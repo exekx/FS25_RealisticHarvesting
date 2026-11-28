@@ -1139,6 +1139,12 @@ end
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.
 function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
+    if self.calibrationGUI and self.calibrationGUI.isOpen and self.calibrationGUI.isSaveModalOpen and self.calibrationGUI.keyEvent then
+        if self.calibrationGUI:keyEvent(unicode, sym, modifier, isDown) then
+            return true
+        end
+    end
+
     if isDown and self.notificationManager and self.notificationManager:keyEvent(unicode, sym, modifier, isDown) then
         return true
     end

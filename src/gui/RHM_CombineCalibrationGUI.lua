@@ -825,6 +825,16 @@ function RHMCombineCalibrationGUI.new(modDirectory)
         profile_row_unsel       = {   4, 864, 764,  46 },
         profile_row_hover       = {   4, 916, 764,  46 },
         profile_row_sel_hover   = {   4, 968, 764,  46 },
+        chassis_tl              = { 780, 784,  12,  12 },
+        chassis_t               = { 792, 784,  40,  12 },
+        chassis_tr              = { 832, 784,  12,  12 },
+        chassis_l               = { 780, 796,  12,  40 },
+        chassis_c               = { 792, 796,  40,  40 },
+        chassis_r               = { 832, 796,  12,  40 },
+        chassis_bl              = { 780, 836,  12,  12 },
+        chassis_b               = { 792, 836,  40,  12 },
+        chassis_br              = { 832, 836,  12,  12 },
+        clear_icon_slot         = { 860, 784,  44,  44 },
     }
     self.uiUVs = {}
     for name, coords in pairs(uiSlices) do
@@ -1069,6 +1079,9 @@ end
 
 function RHMCombineCalibrationGUI:close()
     if not self.isOpen then return end
+    if self.isSaveModalOpen then
+        self:closeSaveProfileModal()
+    end
     self.isOpen = false
     self.isCursorActive = false
     self.draggingSlider = nil
@@ -1637,14 +1650,18 @@ function RHMCombineCalibrationGUI:draw()
             self:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
         end
 
-        -- [ CALIBRATION ] TAB: Full settings overview
-        self:drawAllTab(spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, theme)
+        if not self.isSaveModalOpen then
+            -- [ CALIBRATION ] TAB: Full settings overview (suppressed when modal dialog is open so renderText labels never bleed through!)
+            self:drawAllTab(spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, theme)
 
-        -- Action Footer for Tab 1: [RESET], [PROFILES], [SAVE PROFILE], [AI AUTO-CALIB]
-        self:drawActionFooter(memory, theme, packageLevel)
+            -- Action Footer for Tab 1: [RESET], [PROFILES], [SAVE PROFILE], [AI AUTO-CALIB]
+            self:drawActionFooter(memory, theme, packageLevel)
+        end
     else
         -- [ PROFILES ] TAB: Preset save/load management
-        self:drawProfilesTab(memory, theme, packageLevel)
+        if not self.isSaveModalOpen then
+            self:drawProfilesTab(memory, theme, packageLevel)
+        end
     end
 
     -- Scroll Wheel Handling
@@ -1667,6 +1684,11 @@ function RHMCombineCalibrationGUI:draw()
     -- 6. Live Native Game Colors Swatch Panel (interactive engine probe)
     if self.showColorSwatches then
         self:drawNativeColorSwatches()
+    end
+
+    -- 7. Modal Overlay for Custom Named Profile Saving
+    if self.isSaveModalOpen then
+        self:drawSaveProfileModal(spec, memory, ui.h / UI_CONFIG.layout.artboardH)
     end
 
     self:_resetTextState()
@@ -2381,26 +2403,301 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
     self:drawParameterRowFigma(loadRowY, "targetEngineLoad", loadLabel, memory, machineType, packageLevel, cachedCropSettings, theme, true)
 end
 
----EN: Saves the current crop configuration profile directly under the active crop name.
----UA: Зберігає поточний профіль налаштувань культури під назвою активної культури.
+---EN: Opens the in-tablet modal dialog to name and save a custom crop configuration profile.
+---    Pre-fills a smart context-aware title (Crop + Dry/Wet % + Field/Machine) and allows custom typing or quick tags.
+---UA: Відкриває вбудоване модальне вікно планшета для введення назви та збереження профілю налаштувань.
 function RHMCombineCalibrationGUI:openSaveProfileDialog(memory)
     if not memory then return end
     local cropName = memory.currentCrop or "WHEAT"
-    local defaultTitle = cropName
+    local cropTitle = cropName
     if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName then
-        defaultTitle = RHM_CombineSettingsDatabase:getCropDisplayName(cropName)
+        cropTitle = RHM_CombineSettingsDatabase:getCropDisplayName(cropName)
     end
 
-    local clean = tostring(defaultTitle or cropName)
+    local v = self.activeVehicle
+    local spec = v and v.spec_rhm_Combine
+    local moist = (spec and spec.data and spec.data.moisture) or 0
+    if moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+        local fillType = (spec and spec.lastFillType) or cropName
+        moist = RHM_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
+    end
+    local mLimit = 14.0
+    if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType) or 14.0
+    end
+
+    local condTag = ""
+    if moist > (mLimit + 1.5) then
+        condTag = string.format("Wet %.0f%%", moist)
+    elseif moist > 0 then
+        condTag = string.format("Dry %.0f%%", moist)
+    end
+
+    local defaultName = tostring(cropTitle or cropName)
+    if condTag ~= "" then
+        defaultName = string.format("%s - %s", defaultName, condTag)
+    end
+
+    self.saveModalCropName = cropName
+    self.saveModalCropTitle = tostring(cropTitle or cropName)
+    self.saveModalText = defaultName
+    self.isSaveModalOpen = true
+    self.saveModalCursorTimer = 0
+
+    if g_inputBinding and g_inputBinding.setContext then
+        g_inputBinding:setContext("RHM_PROFILE_INPUT", true, false)
+        self._hasProfileInputContext = true
+    end
+end
+
+function RHMCombineCalibrationGUI:closeSaveProfileModal()
+    if not self.isSaveModalOpen then return end
+    self.isSaveModalOpen = false
+    if self._hasProfileInputContext and g_inputBinding and g_inputBinding.revertContext then
+        g_inputBinding:revertContext(false)
+    end
+    self._hasProfileInputContext = false
+end
+
+function RHMCombineCalibrationGUI:confirmSaveProfileModal(memory)
+    memory = memory or (self.activeVehicle and self.activeVehicle.spec_rhm_Combine and self.activeVehicle.spec_rhm_Combine.combineMemory)
+    if not memory then
+        self:closeSaveProfileModal()
+        return
+    end
+    local cropName = self.saveModalCropName or memory.currentCrop or "WHEAT"
+    local rawText = tostring(self.saveModalText or ""):match("^%s*(.-)%s*$")
+    if not rawText or rawText == "" then
+        rawText = tostring(self.saveModalCropTitle or cropName)
+    end
+
     if memory.saveCurrentProfileNamed then
-        memory:saveCurrentProfileNamed(clean, cropName)
+        memory:saveCurrentProfileNamed(rawText, cropName)
     elseif memory.saveCurrentProfile then
         memory:saveCurrentProfile(cropName)
     end
-    local msg = string.format(g_i18n:getText("rhm_msg_profile_saved") or "Profile saved: %s", clean)
+
+    self:closeSaveProfileModal()
+    local msg = string.format((g_i18n and g_i18n:hasText("rhm_msg_profile_saved") and g_i18n:getText("rhm_msg_profile_saved")) or "Profile saved: %s", rawText)
     if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
         RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
     end
+end
+
+function RHMCombineCalibrationGUI:appendSaveModalTag(tagStr)
+    if not tagStr or tagStr == "" then return end
+    local cur = tostring(self.saveModalText or ""):match("^%s*(.-)%s*$") or ""
+    if cur == "" then
+        self.saveModalText = tagStr
+    elseif not string.find(string.upper(cur), string.upper(tagStr), 1, true) then
+        local candidate = cur .. " - " .. tagStr
+        local maxLen = 38
+        local len = (utf8Strlen and utf8Strlen(candidate)) or string.len(candidate)
+        if len <= maxLen then
+            self.saveModalText = candidate
+        end
+    end
+end
+
+function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
+    local ui = self.ui
+    fScale = fScale or (ui.h / UI_CONFIG.layout.artboardH)
+
+    -- Discard underlying tablet buttons/sliders while modal is active so clicks only hit modal controls
+    self.buttons = {}
+    self.sliders = {}
+
+    -- Modal card in 802x573 artboard coordinates (540 x 252, centered cleanly below the 3 telemetry cards)
+    local mFX, mFY, mFW, mFH = 131, 184, 540, 252
+    local mX, mY, mW, mH = self:figmaToScreen(mFX, mFY, mFW, mFH)
+
+    -- 1. Render 9-slice rugged tablet mini-chassis from rhm_atlas.dds (exact 12px bezel corners without stretching)
+    if self.uiUVs and self.uiUVs["chassis_tl"] then
+        local _, _, cW, cH = self:figmaToScreen(0, 0, 12, 12)
+        local midW = math.max(0, mW - cW * 2)
+        local midH = math.max(0, mH - cH * 2)
+
+        self:drawUITexture("chassis_bl", mX, mY, cW, cH)
+        self:drawUITexture("chassis_b",  mX + cW, mY, midW, cH)
+        self:drawUITexture("chassis_br", mX + cW + midW, mY, cW, cH)
+
+        self:drawUITexture("chassis_l",  mX, mY + cH, cW, midH)
+        self:drawUITexture("chassis_c",  mX + cW, mY + cH, midW, midH)
+        self:drawUITexture("chassis_r",  mX + cW + midW, mY + cH, cW, midH)
+
+        self:drawUITexture("chassis_tl", mX, mY + cH + midH, cW, cH)
+        self:drawUITexture("chassis_t",  mX + cW, mY + cH + midH, midW, cH)
+        self:drawUITexture("chassis_tr", mX + cW + midW, mY + cH + midH, cW, cH)
+    else
+        self:drawRoundedBox(mX, mY, mW, mH, UI_CONFIG.colors.chassisBg, UI_CONFIG.colors.cardBorder, 8, 2)
+    end
+
+    -- 2. Section Header: green category_notch (8x16) + Bold Title + Crop tier_badge (106x21) + category_line (2px)
+    local nX, nY, nW, nH = self:figmaToScreen(mFX + 24, mFY + 22, UI_CONFIG.layout.notchW, UI_CONFIG.layout.notchH)
+    if self.uiUVs and self.uiUVs["category_notch"] then
+        self:drawUITexture("category_notch", nX, nY, nW, nH)
+    end
+
+    local titleStr = (g_i18n and g_i18n:hasText("rhm_ui_btn_save_profile")) and string.upper(g_i18n:getText("rhm_ui_btn_save_profile")) or "SAVE PROFILE"
+    local hX, hY, _, hH = self:figmaToScreen(mFX + 38, mFY + 22, 300, 16)
+    local hFont = 12.0 * fScale
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(true)
+    safeSetTextColor(UI_CONFIG.colors.textWhite)
+    renderText(hX, hY + (hH - hFont * 0.72) * 0.5, hFont, titleStr)
+
+    -- Crop badge on top-right of modal header using native 106x21 tier_badge slice
+    local cropBadge = string.upper(tostring(self.saveModalCropTitle or (memory and memory.currentCrop) or "CROP"))
+    local bX, bY, bW, bH = self:figmaToScreen(mFX + mFW - 24 - 106, mFY + 19, 106, 21)
+    if self.uiUVs and self.uiUVs["tier_badge"] then
+        self:drawUITexture("tier_badge", bX, bY, bW, bH)
+    end
+    local bFont = 9.5 * fScale
+    setTextAlignment(RenderText.ALIGN_CENTER)
+    setTextBold(true)
+    safeSetTextColor(UI_CONFIG.colors.tierBadgeText)
+    renderText(bX + bW * 0.5, bY + (bH - bFont * 0.72) * 0.5, bFont, cropBadge)
+
+    -- Native category divider line
+    local dlX, dlY, dlW, dlH = self:figmaToScreen(mFX + 24, mFY + 47, mFW - 48, 2)
+    if self.uiUVs and self.uiUVs["category_line"] then
+        self:drawUITexture("category_line", dlX, dlY, dlW, dlH)
+    else
+        self:drawRect(dlX, dlY, dlW, dlH, UI_CONFIG.colors.dividerLine)
+    end
+
+    -- 3. Text Input Box using native profile_row_unsel (46px height) + left green active indicator bar
+    local inX, inY, inW, inH = self:figmaToScreen(mFX + 24, mFY + 60, mFW - 48, 42)
+    if self.uiUVs and self.uiUVs["profile_row_unsel"] then
+        self:drawUITexture("profile_row_unsel", inX, inY, inW, inH)
+    else
+        self:drawRoundedBox(inX, inY, inW, inH, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, 5, 2)
+    end
+    local barX, barY, barW, barH = self:figmaToScreen(mFX + 32, mFY + 70, 4, 22)
+    if self.uiUVs and self.uiUVs["slider_tick"] then
+        self:drawUITexture("slider_tick", barX, barY, barW, barH, UI_CONFIG.colors.accent)
+    end
+
+    self.saveModalCursorTimer = ((self.saveModalCursorTimer or 0) + 16) % 1000
+    local cursorChar = (self.saveModalCursorTimer < 520) and "|" or ""
+    local shownText = tostring(self.saveModalText or "") .. cursorChar
+
+    local txtX, _, _, _ = self:figmaToScreen(mFX + 46, mFY + 60, mFW - 140, 42)
+    local inFont = 13.5 * fScale
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(true)
+    safeSetTextColor(UI_CONFIG.colors.textWhite)
+    renderText(txtX, inY + (inH - inFont * 0.72) * 0.5, inFont, shownText)
+
+    -- [CLEAR] pill inside the right edge of the input box (native 79x21 pill_status_alert)
+    local clrX, clrY, clrW, clrH = self:figmaToScreen(mFX + mFW - 24 - 88, mFY + 70, 79, 21)
+    self:drawButton(clrX, clrY, clrW, clrH, "CLEAR", function()
+        self.saveModalText = tostring(self.saveModalCropTitle or "")
+    end, UI_CONFIG.colors.statusAlertBg, UI_CONFIG.colors.statusAlertBrd, true, 9.0 * fScale, UI_CONFIG.colors.statusAlertTxt, 4, "pill_status_alert")
+
+    -- 4. Quick Context Tag Chips Row: 5 exact 89x21 native profile_badge_unsel pills (zero distortion!)
+    local v = self.activeVehicle
+    local moist = (spec and spec.data and spec.data.moisture) or 0
+    local wetTag = (moist > 0) and string.format("Wet %.0f%%", moist) or "Wet"
+    local dryTag = (moist > 0) and string.format("Dry %.0f%%", moist) or "Dry"
+    local vehName = (v and v.getName and v:getName()) or "Combine"
+    if string.len(vehName) > 11 then
+        vehName = string.sub(vehName, 1, 11)
+    end
+    local fieldId = (spec and spec.trip and spec.trip.fieldId and spec.trip.fieldId > 0 and spec.trip.fieldId)
+        or (spec and spec._lastDetectedFieldId and spec._lastDetectedFieldId > 0 and spec._lastDetectedFieldId)
+        or 0
+    local fieldTag = (fieldId > 0) and string.format("Field %d", fieldId) or "Field 1"
+    local loadVal = (memory and memory.currentSettings and memory.currentSettings.targetEngineLoad) or 85
+    local loadTag = string.format("Load %d%%", loadVal)
+
+    local chips = {
+        { label = "+ " .. dryTag,   action = function() self:appendSaveModalTag(dryTag) end },
+        { label = "+ " .. wetTag,   action = function() self:appendSaveModalTag(wetTag) end },
+        { label = "+ " .. vehName,  action = function() self:appendSaveModalTag(vehName) end },
+        { label = "+ " .. fieldTag, action = function() self:appendSaveModalTag(fieldTag) end },
+        { label = "+ " .. loadTag,  action = function() self:appendSaveModalTag(loadTag) end },
+    }
+
+    local chipY = mFY + 116
+    local chipW = 89 -- Exact 1:1 width of profile_badge_unsel (89x21)
+    local chipH = 21 -- Exact 1:1 height of profile_badge_unsel (89x21)
+    local chipGap = 11 -- 5 * 89 + 4 * 11 = 445 + 44 = 489px (matches mFW - 48 = 492px!)
+    for idx, ch in ipairs(chips) do
+        local cFX = mFX + 25 + (idx - 1) * (chipW + chipGap)
+        local cX, cY, cW, cH = self:figmaToScreen(cFX, chipY, chipW, chipH)
+        local isChipHov = self:checkHover(cX, cY, cW, cH)
+        local chipTex = isChipHov and "pill_status_optimal" or "profile_badge_unsel"
+        local chipTxtCol = isChipHov and UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.tabInactiveText
+        self:drawButton(cX, cY, cW, cH, ch.label, ch.action,
+            UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, true, 9.0 * fScale, chipTxtCol, 4, chipTex)
+    end
+
+    -- 5. Subtle keyboard hint text & bottom divider line
+    local hintX, hintY, _, _ = self:figmaToScreen(mFX + 24, mFY + 154, mFW - 48, 16)
+    setTextAlignment(RenderText.ALIGN_CENTER)
+    setTextBold(false)
+    safeSetTextColor(UI_CONFIG.colors.textDim)
+    renderText(mX + mW * 0.5, hintY, 9.5 * fScale, "Type custom name on keyboard or click quick tags above  •  Enter = Save  •  Esc = Cancel")
+
+    local flX, flY, flW, flH = self:figmaToScreen(mFX + 24, mFY + 182, mFW - 48, 2)
+    if self.uiUVs and self.uiUVs["category_line"] then
+        self:drawUITexture("category_line", flX, flY, flW, flH)
+    end
+
+    -- 6. Modal Footer Buttons: exact 1:1 native 184x34 btn_footer_action and 188x34 btn_footer_ai!
+    local btnCancelTxt = (g_i18n and g_i18n:hasText("button_cancel") and string.upper(g_i18n:getText("button_cancel"))) or "CANCEL"
+    local btnSaveTxt = (g_i18n and g_i18n:hasText("rhm_ui_btn_save_profile") and string.upper(g_i18n:getText("rhm_ui_btn_save_profile"))) or "SAVE PROFILE"
+
+    local cBtnX, cBtnY, cBtnW, cBtnH = self:figmaToScreen(mFX + 74, mFY + 196, 184, 34)
+    self:drawButton(cBtnX, cBtnY, cBtnW, cBtnH, btnCancelTxt, function()
+        self:closeSaveProfileModal()
+    end, UI_CONFIG.colors.btnActionBg, UI_CONFIG.colors.btnActionBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnActionText, 5, "btn_footer_action")
+
+    local sBtnX, sBtnY, sBtnW, sBtnH = self:figmaToScreen(mFX + 278, mFY + 196, 188, 34)
+    self:drawButton(sBtnX, sBtnY, sBtnW, sBtnH, btnSaveTxt, function()
+        self:confirmSaveProfileModal(memory)
+    end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, {0.05, 0.07, 0.05, 1.0}, 5, "btn_footer_ai")
+end
+
+function RHMCombineCalibrationGUI:keyEvent(unicode, sym, modifier, isDown)
+    if not self.isOpen or not self.isSaveModalOpen then
+        return false
+    end
+    if not isDown then
+        return true
+    end
+
+    if sym == Input.KEY_esc then
+        self:closeSaveProfileModal()
+        return true
+    elseif sym == Input.KEY_return or sym == Input.KEY_KP_enter then
+        self:confirmSaveProfileModal()
+        return true
+    elseif sym == Input.KEY_backspace then
+        local cur = tostring(self.saveModalText or "")
+        local len = (utf8Strlen and utf8Strlen(cur)) or string.len(cur)
+        if len > 0 then
+            if utf8Substr then
+                self.saveModalText = utf8Substr(cur, 0, len - 1)
+            else
+                self.saveModalText = string.sub(cur, 1, len - 1)
+            end
+        end
+        return true
+    elseif unicode and unicode >= 32 and unicode ~= 127 then
+        local cur = tostring(self.saveModalText or "")
+        local len = (utf8Strlen and utf8Strlen(cur)) or string.len(cur)
+        if len < 38 then
+            local ch = (unicodeToUtf8 and unicodeToUtf8(unicode)) or (unicode < 128 and string.char(unicode)) or ""
+            if ch ~= "" then
+                self.saveModalText = cur .. ch
+            end
+        end
+        return true
+    end
+
+    return true
 end
 
 ---EN: Draws the 4-button quick action footer: [RESET], [LOAD], [SAVE], [AI AUTO].

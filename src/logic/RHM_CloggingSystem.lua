@@ -359,28 +359,6 @@ function RHM_CloggingSystem:update(
         if clogFactors ~= RHM_CloggingSystem.FACTOR_OVERLOAD_ONLY and isActivelyFeeding then
             local loadWeight = math.min(1.85, math.max(0.55, (load - 35.0) / 40.0))
 
-            -- Excess moisture beyond +1.5% margin (e.g. midnight dew >=16%) under >=50% load
-            local mPct = moisturePct or 0.0
-            local mLim = moistureLimitPct or 14.0
-            local isDamp = load >= 50.0 and mPct > (mLim + 1.5)
-            if isDamp then
-                local mExcess = (mPct - (mLim + 1.5)) / 4.8
-                rateMoisture = mExcess * 1.75 * loadWeight
-            end
-
-            -- Green weeds wrapping onto auger/drum (PF patchy weed fields average >5% across wide headers at >=45% load)
-            local wRatio = weedRatio or 0.0
-            local hasWeeds = load >= 45.0 and wRatio > 0.05
-            if hasWeeds then
-                local wExcess = (wRatio - 0.05) / 0.30
-                rateWeeds = wExcess * 2.15 * loadWeight
-            end
-
-            -- Damp sap synergy: wet stems + green weed sap stick together even faster
-            if isDamp and hasWeeds then
-                rateWeeds = rateWeeds + 0.35 * loadWeight
-            end
-
             -- Suboptimal machine calibration: proportional to slider exit from Green Zone (settingsClogRisk > 0)
             -- All sliders inside green zone -> settingsClogRisk == 0 -> 0% clog buildup.
             -- Small exit from green zone -> gentle buildup; extreme LOW/HIGH miscalibration -> strong buildup up to 100%.
@@ -396,6 +374,32 @@ function RHM_CloggingSystem:update(
             end
             if load >= 25.0 and calibRisk > 0.03 then
                 rateSettings = calibRisk * 2.85 * loadWeight
+            end
+
+            -- Excess moisture beyond +1.5% margin under >=50% load:
+            -- Up to +10% excess moisture (e.g. high-moisture corn/grain for drying) can be overcome by tuning
+            -- the combine sliders into the moisture-adapted Green Zone (calibRisk <= 0.03 -> wetCalibRelief = 1.0).
+            local mPct = moisturePct or 0.0
+            local mLim = moistureLimitPct or 14.0
+            local wetCalibRelief = math.max(0.0, 1.0 - math.min(1.0, calibRisk * 1.8))
+            local effectiveMoistureMargin = 1.5 + (8.5 * wetCalibRelief)
+            local isDamp = load >= 50.0 and mPct > (mLim + effectiveMoistureMargin)
+            if isDamp then
+                local mExcess = (mPct - (mLim + effectiveMoistureMargin)) / 4.8
+                rateMoisture = mExcess * 1.75 * loadWeight
+            end
+
+            -- Green weeds wrapping onto auger/drum (PF patchy weed fields average >5% across wide headers at >=45% load)
+            local wRatio = weedRatio or 0.0
+            local hasWeeds = load >= 45.0 and wRatio > 0.05
+            if hasWeeds then
+                local wExcess = (wRatio - 0.05) / 0.30
+                rateWeeds = wExcess * 2.15 * loadWeight
+            end
+
+            -- Damp sap synergy: wet stems + green weed sap stick together even faster
+            if (mPct > (mLim + 1.5)) and hasWeeds then
+                rateWeeds = rateWeeds + 0.35 * loadWeight
             end
 
             -- Sudden mass slug surge (entering dense patch or heavy windrow at >=85% load)
@@ -462,7 +466,7 @@ function RHM_CloggingSystem:update(
                 local mLim = moistureLimitPct or 14.0
                 local calibRiskNow = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.loadCalculator and vehicle.spec_rhm_Combine.loadCalculator.settingsClogRisk) or 0.0
                 local cleanEnvelope = (weedRatio or 0.0) <= 0.04
-                    and (moisturePct or 0.0) <= (mLim + 1.0)
+                    and (moisturePct or 0.0) <= (mLim + 10.0)
                     and calibRiskNow <= 0.03
                 if cleanEnvelope then
                     if load <= 70.0 then

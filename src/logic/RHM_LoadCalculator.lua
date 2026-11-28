@@ -2262,10 +2262,25 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         end
 
         if currentMoisture > moistureLimit then
-            -- Excess moisture above safe threshing limit
+            -- Excess moisture above ideal dry storage limit:
+            -- When the operator tunes the combine sliders into the moisture-adapted Green Zone
+            -- (wetCalibFactor -> 1.0), up to +10% excess moisture (e.g. 18-25% corn for grain drying)
+            -- is compensated by higher rotor RPM, fan airflow, and sieve opening, reducing moisture loss to ~0.0 - 0.5%!
+            -- Uncalibrated combines (wetCalibFactor -> 0.0) suffer full wet-threshing losses.
             local excessMoisture = currentMoisture - moistureLimit
+            local miscalibNorm = math.min(1.0, ((self.settingsClogRisk or 0.0) * 1.15) + ((self.settingsLoss or 0.0) / 14.0))
+            local wetCalibFactor = math.max(0.0, 1.0 - miscalibNorm)
+
+            local compensatedZone = math.min(10.0, excessMoisture)
+            local extremeZone = math.max(0.0, excessMoisture - 10.0)
+
+            -- Inside the +10% high-moisture harvest envelope: well-tuned combine cancels 92% of moisture loss
+            local effectiveExcess = compensatedZone * (1.0 - wetCalibFactor * 0.92) + extremeZone * (1.0 - wetCalibFactor * 0.50)
             local moistureLossRate = 0.35
-            moistureLoss = math.min(8.0, excessMoisture * moistureLossRate)
+            moistureLoss = math.min(8.0, effectiveExcess * moistureLossRate)
+            if moistureLoss < 0.15 then
+                moistureLoss = 0.0
+            end
         end
 
         -- Extra wet weather penalty if actively raining

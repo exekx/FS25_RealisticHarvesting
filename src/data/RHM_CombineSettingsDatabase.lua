@@ -655,15 +655,20 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
         -- C. Physical Crop Moisture (from provider or simulated)
+        -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain dryer):
+        -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
+        -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
         if moisture > 0 then
             local refMoisture = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
                 and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType))
                 or baseTemplate.moistureLimit or 14.0
-            local deltaM = math.max(-5.0, math.min(10.0, moisture - refMoisture))
+            local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
             if deltaM > 0 then
-                rotorOffset = rotorOffset + (deltaM * 1.0)
-                fanOffset = fanOffset + (deltaM * 0.7)
-                upperOffset = upperOffset + (deltaM * 0.5)
+                rotorOffset = rotorOffset + (deltaM * 1.15)
+                fanOffset = fanOffset + (deltaM * 0.85)
+                upperOffset = upperOffset + (deltaM * 0.60)
+                lowerOffset = lowerOffset + (deltaM * 0.35)
+                feederOffset = feederOffset + (deltaM * 0.40)
             elseif deltaM < -1.5 then
                 local dryDelta = math.abs(deltaM + 1.5)
                 rotorOffset = rotorOffset - (dryDelta * 0.8)
@@ -741,21 +746,43 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
     end
 
-    -- Apply offsets safely and clamp within valid range
+    -- Apply offsets safely and clamp within valid physical slider range (5..95%)
+    -- Expand dynamic min/max bounds when environmental offsets push optimal pins for high-moisture crops
     if adjusted.rotor then
-        adjusted.rotor.optimal = math.max(adjusted.rotor.min, math.min(adjusted.rotor.max, math.floor(adjusted.rotor.optimal + rotorOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.rotor.optimal + rotorOffset + 0.5)))
+        adjusted.rotor.optimal = newOpt
+        adjusted.rotor.min = math.min(adjusted.rotor.min, math.max(5, newOpt - 15))
+        adjusted.rotor.max = math.max(adjusted.rotor.max, math.min(98, newOpt + 15))
     end
     if adjusted.fan then
-        adjusted.fan.optimal = math.max(adjusted.fan.min, math.min(adjusted.fan.max, math.floor(adjusted.fan.optimal + fanOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.fan.optimal + fanOffset + 0.5)))
+        adjusted.fan.optimal = newOpt
+        adjusted.fan.min = math.min(adjusted.fan.min, math.max(5, newOpt - 15))
+        adjusted.fan.max = math.max(adjusted.fan.max, math.min(98, newOpt + 15))
     end
     if adjusted.upperSieve then
-        adjusted.upperSieve.optimal = math.max(adjusted.upperSieve.min, math.min(adjusted.upperSieve.max, math.floor(adjusted.upperSieve.optimal + upperOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.upperSieve.optimal + upperOffset + 0.5)))
+        adjusted.upperSieve.optimal = newOpt
+        adjusted.upperSieve.min = math.min(adjusted.upperSieve.min, math.max(5, newOpt - 15))
+        adjusted.upperSieve.max = math.max(adjusted.upperSieve.max, math.min(98, newOpt + 15))
     end
     if adjusted.lowerSieve then
-        adjusted.lowerSieve.optimal = math.max(adjusted.lowerSieve.min, math.min(adjusted.lowerSieve.max, math.floor(adjusted.lowerSieve.optimal + lowerOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.lowerSieve.optimal + lowerOffset + 0.5)))
+        adjusted.lowerSieve.optimal = newOpt
+        adjusted.lowerSieve.min = math.min(adjusted.lowerSieve.min, math.max(5, newOpt - 15))
+        adjusted.lowerSieve.max = math.max(adjusted.lowerSieve.max, math.min(98, newOpt + 15))
     end
     if adjusted.feeder then
-        adjusted.feeder.optimal = math.max(adjusted.feeder.min, math.min(adjusted.feeder.max, math.floor(adjusted.feeder.optimal + feederOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.feeder.optimal + feederOffset + 0.5)))
+        adjusted.feeder.optimal = newOpt
+        adjusted.feeder.min = math.min(adjusted.feeder.min, math.max(5, newOpt - 12))
+        adjusted.feeder.max = math.max(adjusted.feeder.max, math.min(98, newOpt + 12))
+    end
+    if adjusted.concave then
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.concave.optimal + feederOffset + 0.5)))
+        adjusted.concave.optimal = newOpt
+        adjusted.concave.min = math.min(adjusted.concave.min, math.max(5, newOpt - 15))
+        adjusted.concave.max = math.max(adjusted.concave.max, math.min(98, newOpt + 15))
     end
 
     -- Store in cache
