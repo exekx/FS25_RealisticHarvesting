@@ -103,10 +103,11 @@ function RHMSettings.new(manager)
     self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED -- EN: 1=Compact (4 cells), 2=Yield Monitor (8 cells)
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card, 3=Clean, 4=Stacked
 
-    -- EN: HUD position (client-side). nil = automatic positioning.
-    -- UA: Позиція HUD (клієнтська). nil = автоматичне позиціонування.
+    -- EN: HUD position and per-cell display modes (client-side). nil = automatic positioning / default modes.
+    -- UA: Позиція HUD та режими відображення комірок (клієнтські). nil = автоматичне позиціонування / дефолтні режими.
     self.hudPosX = nil
     self.hudPosY = nil
+    self.hudCellModes = nil
 
     -- EN: Display unit system preference (client-side). Auto-detect from game settings if unset.
     -- UA: Перевага системи одиниць відображення (клієнтська). Авто-визначення з налаштувань гри.
@@ -297,6 +298,10 @@ function RHMSettings:resetToDefaults()
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM
     self.hudPosX = nil -- EN: Reset to automatic HUD positioning / UA: Скидаємо на автоматичну позицію HUD
     self.hudPosY = nil
+    self.hudCellModes = nil
+    if g_realisticHarvestManager and g_realisticHarvestManager.hud and g_realisticHarvestManager.hud.resetDisplayModes then
+        g_realisticHarvestManager.hud:resetDisplayModes()
+    end
 
     self:saveAndSync()
 

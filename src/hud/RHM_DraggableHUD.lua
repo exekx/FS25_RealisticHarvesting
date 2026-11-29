@@ -73,6 +73,14 @@ function RHMDraggableHUD.new(modDirectory, settings)
         cell8 = "mass"
     }
 
+    if settings and type(settings.hudCellModes) == "table" then
+        for k, v in pairs(settings.hudCellModes) do
+            if self.displayModes[k] ~= nil and type(v) == "string" and v ~= "" then
+                self.displayModes[k] = v
+            end
+        end
+    end
+
     self.uiScale = 1.0
     self.width = 0.176
     local hudStyle = (settings and settings.hudStyle) or 2
@@ -2184,6 +2192,31 @@ function RHMDraggableHUD:isMouseOver(posX, posY)
            posY >= self.y and posY <= (self.y + self.height)
 end
 
+function RHMDraggableHUD:saveDisplayModes()
+    if not self.settings then return end
+    self.settings.hudCellModes = self.settings.hudCellModes or {}
+    for k, v in pairs(self.displayModes) do
+        self.settings.hudCellModes[k] = v
+    end
+    if g_realisticHarvestManager and g_realisticHarvestManager.settingsManager then
+        g_realisticHarvestManager.settingsManager:saveClientSettings(self.settings)
+    end
+end
+
+function RHMDraggableHUD:resetDisplayModes()
+    self.displayModes.cell1 = "load"
+    self.displayModes.cell2 = "loss"
+    self.displayModes.cell3 = "moisture"
+    self.displayModes.cell4 = "yield"
+    self.displayModes.cell4_weed = "weed"
+    self.displayModes.cell5 = "flowRate"
+    self.displayModes.cell6 = "yield"
+    self.displayModes.cell7 = "area"
+    self.displayModes.cell8 = "mass"
+    self.cachedCells = nil
+    self.displayTimer = 9999
+end
+
 function RHMDraggableHUD:handleCellClickCompact(clickedCol)
     local handled = false
     if clickedCol == 1 then
@@ -2233,6 +2266,7 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
     if handled then
         self.cachedCells = nil
         self.displayTimer = 9999
+        self:saveDisplayModes()
         return true
     end
     return false
@@ -2298,6 +2332,7 @@ function RHMDraggableHUD:handleCellClickExpanded(cellIndex)
     if handled then
         self.cachedCells = nil
         self.displayTimer = 9999
+        self:saveDisplayModes()
         return true
     end
     return false
