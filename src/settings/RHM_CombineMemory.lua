@@ -276,20 +276,6 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         return true
     end
 
-    local isAlreadyCalibrated = false
-    if self.isCalibrated then
-        isAlreadyCalibrated = true
-    end
-    if cropName and self.calibratedCrops and self.calibratedCrops[cropName] then
-        isAlreadyCalibrated = true
-    end
-    if self.hasManualTuning and (not self.manualTunedCrop or self.manualTunedCrop == cropName) then
-        isAlreadyCalibrated = true
-    end
-    if self.combine and self.combine._rhmSettingsLoadedFromSavegame and (self.currentCrop == cropName or not cropName or self.currentCrop == "") then
-        isAlreadyCalibrated = true
-    end
-
     -- EN: All AI workers calibrate combine on entry according to their electronics tier.
     -- UA: Усі наймити калібрують комбайн при посадці відповідно до свого рівня електроніки.
     self.currentCrop = cropName
@@ -654,10 +640,30 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
             local isRoot   = (self.machineType == "root")
             local isGrapeOrOlive = (self.machineType == "grape" or self.machineType == "olive")
 
-            if isForage or isRoot then
-                -- EN: All params on forage/root affect only efficiency (no grain to lose)
-                efficiencyScore = efficiencyScore + score
-                effParamCount = effParamCount + 1
+            if isForage then
+                -- EN: FORAGE: drum/feeder govern chopping power efficiency; accelerator blower & drum over-deviation can cause light blowout/shredding loss
+                if param == "fan" then
+                    efficiencyScore = efficiencyScore + (score * 0.65)
+                    lossScore = lossScore + (score * 0.35)
+                    effParamCount = effParamCount + 0.65
+                    lossParamCount = lossParamCount + 0.35
+                else
+                    efficiencyScore = efficiencyScore + (score * 0.80)
+                    lossScore = lossScore + (score * 0.20)
+                    effParamCount = effParamCount + 0.80
+                    lossParamCount = lossParamCount + 0.20
+                end
+            elseif isRoot then
+                -- EN: ROOT: cleaning turbines (rotor) and shaker webs (fan) govern both soil drag efficiency and root bruising/drop loss
+                if param == "feeder" then
+                    efficiencyScore = efficiencyScore + score
+                    effParamCount = effParamCount + 1
+                else
+                    efficiencyScore = efficiencyScore + (score * 0.60)
+                    lossScore = lossScore + (score * 0.40)
+                    effParamCount = effParamCount + 0.60
+                    lossParamCount = lossParamCount + 0.40
+                end
             elseif isGrapeOrOlive then
                 -- EN: GRAPE/OLIVE:
                 --     rotor (shakers): under-shaking leaves fruit on vine; over-shaking crushes fruit & increases drag
@@ -721,6 +727,107 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
     self.settingsClogRisk = math.min(1.5, (clogRiskSum / totalActiveParams) * 1.45)
 
     return efficiencyPenalty, lossPenalty, warnings
+end
+
+---EN: Evaluates physical subsystem symptom diagnostics for SEPARATION (threshing/intake) and CLEANING (fan/sieves).
+---    Helps operators (especially on Tier 1 without green-zone markers) diagnose whether drag/loss comes from
+---    over-tight/slow threshing or excessive airflow/pinched sieves.
+---UA: Оцінює фізичну діагностику вузлів SEPARATION (обмолот/подача) та CLEANING (вентилятор/решета).
+---    Допомагає комбайнерам (особливо на Tier 1 без зелених зон) зрозуміти причину опору або втрат.
+function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
+    cropName = cropName or self.currentCrop
+    if not cropName then return nil end
+
+    if not context and self.combine then
+        local spec = self.combine.spec_rhm_Combine
+        context = {
+            moisture    = (spec and spec.data and spec.data.moisture) or 14,
+            yield       = (spec and spec.data and spec.data.yield) or 8,
+            weedRatio   = (spec and spec.data and spec.data.weedRatio) or 0,
+            machineType = self.machineType,
+        }
+    end
+
+    local optimalSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
+    if not optimalSettings then return nil end
+
+    local cur = self.currentSettings or {}
+
+    -- 1. SEPARATION Subsystem (Rotor + Concave/Feeder)
+    local sepStatus = "OPTIMAL"
+    local sepSeverity = 0 -- 0=Optimal, 1=Mild, 2=Critical
+    local rOpt = optimalSettings.rotor and optimalSettings.rotor.optimal
+    local rTol = (optimalSettings.rotor and optimalSettings.rotor.tolerance) or 6
+    local rVal = cur.rotor or rOpt or 50
+    local rExcess = rOpt and (math.abs(rVal - rOpt) - rTol) or 0
+
+    local cParam = optimalSettings.feeder and "feeder" or (optimalSettings.concave and "concave" or nil)
+    local cOpt = cParam and optimalSettings[cParam] and optimalSettings[cParam].optimal
+    local cTol = (cParam and optimalSettings[cParam] and optimalSettings[cParam].tolerance) or 6
+    local cVal = (cParam and cur[cParam]) or cur.feeder or cur.concave or cOpt or 50
+    local cExcess = cOpt and (math.abs(cVal - cOpt) - cTol) or 0
+
+    if (rExcess > 0) or (cExcess > 0) then
+        local maxExc = math.max(rExcess, cExcess)
+        sepSeverity = (maxExc > 10) and 2 or 1
+        if rExcess >= cExcess and rOpt then
+            if rVal < rOpt then
+                sepStatus = "UNDER-THRESH / SLUG RISK"
+            else
+                sepStatus = "OVER-SPEED / GRAIN CRACK"
+            end
+        elseif cOpt then
+            if cVal < cOpt then
+                sepStatus = "TIGHT CONCAVE / HIGH DRAG"
+            else
+                sepStatus = "WIDE CLEARANCE / UNTHRESHED"
+            end
+        end
+    end
+
+    -- 2. CLEANING Subsystem (Fan + Upper/Lower Sieves)
+    local clnStatus = "OPTIMAL"
+    local clnSeverity = 0
+    local fOpt = optimalSettings.fan and optimalSettings.fan.optimal
+    local fTol = (optimalSettings.fan and optimalSettings.fan.tolerance) or 6
+    local fVal = cur.fan or fOpt or 50
+    local fExcess = fOpt and (math.abs(fVal - fOpt) - fTol) or 0
+
+    local uOpt = optimalSettings.upperSieve and optimalSettings.upperSieve.optimal
+    local uTol = (optimalSettings.upperSieve and optimalSettings.upperSieve.tolerance) or 6
+    local uVal = cur.upperSieve or uOpt or 50
+    local uExcess = uOpt and (math.abs(uVal - uOpt) - uTol) or 0
+
+    local lOpt = optimalSettings.lowerSieve and optimalSettings.lowerSieve.optimal
+    local lTol = (optimalSettings.lowerSieve and optimalSettings.lowerSieve.tolerance) or 6
+    local lVal = cur.lowerSieve or lOpt or 50
+    local lExcess = lOpt and (math.abs(lVal - lOpt) - lTol) or 0
+
+    if (fExcess > 0) or (uExcess > 0) or (lExcess > 0) then
+        local maxExc = math.max(fExcess, uExcess, lExcess)
+        clnSeverity = (maxExc > 10) and 2 or 1
+        if fExcess >= uExcess and fExcess >= lExcess and fOpt then
+            if fVal > fOpt then
+                clnStatus = "HIGH AIRFLOW / BLOWOUT LOSS"
+            else
+                clnStatus = "LOW AIRFLOW / CHAFF MAT"
+            end
+        else
+            local isSieveTight = (uExcess >= lExcess and uOpt and uVal < uOpt) or (lExcess > uExcess and lOpt and lVal < lOpt)
+            if isSieveTight then
+                clnStatus = "SIEVES TIGHT / TAILINGS OVERFLOW"
+            else
+                clnStatus = "SIEVES WIDE / TRASH IN TANK"
+            end
+        end
+    end
+
+    return {
+        sepStatus = sepStatus,
+        sepSeverity = sepSeverity,
+        clnStatus = clnStatus,
+        clnSeverity = clnSeverity
+    }
 end
 
 -- EN: Sets a single parameter value (0-100) and switches to MANUAL mode.

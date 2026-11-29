@@ -129,19 +129,31 @@ function rhm_Cutter.registerEventListeners(vehicleType)
 end
 
 function rhm_Cutter:getIsWorkAreaActive(superFunc, workArea)
-    if workArea ~= nil and workArea.type == WorkAreaType.CUTTER then
-        local isClogged, isReversing = getAttachedCombineState(self)
+    if workArea ~= nil and (workArea.type == WorkAreaType.CUTTER or (workArea.type == WorkAreaType.FRUITPREPARER and self.spec_cutter ~= nil)) then
+        local isClogged, isReversing, combine = getAttachedCombineState(self)
         if isClogged or isReversing then
             return false
+        end
+        if workArea.type == WorkAreaType.FRUITPREPARER and combine ~= nil and combine ~= self then
+            local isAIActive = (rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(combine))
+                or (combine.getIsAIActive and combine:getIsAIActive())
+            if not isAIActive and combine.spec_turnOnVehicle ~= nil and combine.getIsTurnedOn and not combine:getIsTurnedOn() then
+                return false
+            end
         end
     end
     return superFunc(self, workArea)
 end
 
 function rhm_Cutter:getIsSpeedRotatingPartActive(superFunc, speedRotatingPart)
-    local isClogged, isReversing = getAttachedCombineState(self)
+    local isClogged, isReversing, combine = getAttachedCombineState(self)
     if isReversing then
-        local isFolded = self.spec_foldable ~= nil and self.getIsUnfolded ~= nil and not self:getIsUnfolded()
+        local isFolded = false
+        if rhm_Combine and rhm_Combine.isCutterFoldedForTransit then
+            isFolded = rhm_Combine.isCutterFoldedForTransit(combine, self)
+        else
+            isFolded = self.spec_foldable ~= nil and self.getIsUnfolded ~= nil and not self:getIsUnfolded()
+        end
         if not isFolded then
             return true
         end

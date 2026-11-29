@@ -634,19 +634,34 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
     return headerHp, maxWorkingSpeed, isCutterActive, isPickup, isForageCutter, cutterCount
 end
 
----EN: Dynamically calculates the physical specific processing energy (HP per t/h) based on FS25 crop traits.
----UA: Динамічно розраховує питому енергію обмолоту/подрібнення (к.с. на т/год) на основі властивостей культури з FS25.
+---EN: Dynamically calculates the physical specific processing energy (HP per t/h) from authentic FS25 FruitTypeDesc & FillTypeDesc data
+---    using an agricultural two-component biomass model (ASABE D497.7 / EP496: harvested product stream + MOG/stem biomass stream).
+---UA: Динамічно розраховує питому енергію обмолоту/подрібнення (к.с. на т/год) з реальних даних FruitTypeDesc та FillTypeDesc у FS25
+---    за двокомпонентною фізичною моделлю біомаси (ASABE D497.7 / EP496: потік продукту в бункер + потік стебел/соломи MOG).
 function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex, machineType, isPickup, isForageCutter)
     machineType = machineType or "grain"
 
     local fruitTypeDesc = nil
-    if g_fruitTypeManager and fruitTypeIndex and fruitTypeIndex ~= 0 and fruitTypeIndex ~= FruitType.UNKNOWN then
-        fruitTypeDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitTypeIndex)
+    if g_fruitTypeManager then
+        if fruitTypeIndex and fruitTypeIndex ~= 0 and fruitTypeIndex ~= FruitType.UNKNOWN then
+            fruitTypeDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitTypeIndex)
+        end
+        -- Reverse lookup for windrow/cut fillTypes when picking up swaths (where inputFruitType == 0)
+        if not fruitTypeDesc and fillTypeIndex and fillTypeIndex ~= 0 and fillTypeIndex ~= FillType.UNKNOWN then
+            local revIdx = (g_fruitTypeManager.windrowCutFillTypeIndexToFruitTypeIndex and g_fruitTypeManager.windrowCutFillTypeIndexToFruitTypeIndex[fillTypeIndex])
+                or (g_fruitTypeManager.getFruitTypeIndexByFillTypeIndex and g_fruitTypeManager:getFruitTypeIndexByFillTypeIndex(fillTypeIndex))
+            if revIdx and revIdx ~= 0 then
+                fruitTypeDesc = g_fruitTypeManager:getFruitTypeByIndex(revIdx)
+            end
+        end
     end
 
     local fillTypeDesc = nil
     if g_fillTypeManager and fillTypeIndex and fillTypeIndex ~= 0 and fillTypeIndex ~= FillType.UNKNOWN then
         fillTypeDesc = g_fillTypeManager:getFillTypeByIndex(fillTypeIndex)
+    end
+    if not fillTypeDesc and fruitTypeDesc and fruitTypeDesc.fillType then
+        fillTypeDesc = fruitTypeDesc.fillType
     end
 
     local cropName = "UNKNOWN"
@@ -658,205 +673,193 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         cropName = string.upper(self.currentCrop)
     end
 
-    -- Bulk density (kg/L)
-    local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter and RHM_UnitConverter.getCropDensityKgPerLiter(fillTypeDesc and fillTypeDesc.index or cropName)) or 0.75
-
-    -- Does this crop generate straw/windrows in the thresher?
-    local hasStraw = false
-    if fruitTypeDesc and fruitTypeDesc.hasWindrow ~= nil then
-        hasStraw = fruitTypeDesc.hasWindrow
-    else
-        hasStraw = (cropName == "WHEAT" or cropName == "BARLEY" or cropName == "OAT" or cropName == "OATS"
-                 or cropName == "RYE" or cropName == "SPELT" or cropName == "TRITICALE" or cropName:find("RICE"))
+    if not fruitTypeDesc and g_fruitTypeManager and g_fruitTypeManager.getFruitTypeByName and cropName ~= "UNKNOWN" then
+        local cleanCrop = cropName:gsub("_WINDROW$", ""):gsub("_CUT$", ""):gsub("_FORAGE$", "")
+        fruitTypeDesc = g_fruitTypeManager:getFruitTypeByName(cleanCrop) or g_fruitTypeManager:getFruitTypeByName(cropName)
     end
 
-    local baseESpec = 6.0
+    -- 1. Resolve product bulk density (kg/L = t/m^3) directly from FS25 FillTypeManager
+    local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter
+        and RHM_UnitConverter.getCropDensityKgPerLiter((fillTypeDesc and fillTypeDesc.index) or (fruitTypeDesc and fruitTypeDesc.fillType and fruitTypeDesc.fillType.index) or cropName)) or 0.75
 
-    -- 1. FORAGE HARVESTERS (Chopping whole plant: corn silage, grass, poplar, etc.)
-    if machineType == "forage" or isForageCutter then
-        if cropName:find("POPLAR") or cropName:find("WOOD") then
-            baseESpec = 9.5 -- Poplar wood chipping: high-resistance wood cutting drum
-        elseif isPickup then
-            -- Swath pickup headers (e.g. EasyFlow, Pick Up 300): pre-wilted windrow, cracker rolls disengaged
-            if cropName:find("STRAW") or cropName:find("HAY") or cropName:find("DRYGRASS") then
-                -- EN: Dry fibrous windrows (85-90% dry matter): high shearing resistance per ton of dry fiber (ASABE D497)
-                -- UA: Сухі волокнисті валки (85-90% сухої речовини): високий питомий опір різанню сухої маси
-                baseESpec = 2.75
-            else
-                -- EN: Wilted grass / alfalfa / clover / whole-crop windrow (ASABE D497 ~1.3-1.6 kWh/t FM * 1.341 HP/kW)
-                -- UA: Пров'ялена трава / сінаж / конюшина у валках
-                baseESpec = 1.95
-            end
-        elseif cropName:find("MAIZE") or cropName:find("CORN") or cropName:find("SILAGE") or cropName:find("CHAFF") or cropName:find("GPS") then
-            -- Standing whole corn silage or direct-cut sorghum: heavy woody stalk + active corn cracker roller mills (ASABE EP496)
-            baseESpec = 2.70
-        elseif cropName:find("GRASS") or cropName:find("MEADOW") or cropName:find("ALFALFA") or cropName:find("LUCERNE") or cropName:find("CLOVER") then
-            -- Direct-cut standing fresh grass disc header (e.g. XDisc): tough elastic standing stems
-            baseESpec = 3.10
-        else
-            baseESpec = 2.60 -- Universal direct-cut forage fallback
-        end
-
-    -- 2. ROOT & SPECIALIZED VEGETABLE HARVESTERS (Lifting, cleaning, pod stripping, stalk cutting)
-    elseif machineType == "root" then
-        if cropName:find("SUGARCANE") or cropName:find("CANE") then
-            -- Sugarcane harvesters categorized as root vehicles in FS25
-            baseESpec = 4.8
-        elseif cropName:find("SPINACH") then
-            -- Spinach: dense wet leafy biomass, Oxbo cutter bar
-            baseESpec = 7.8
-        elseif (cropName:find("GREEN") and (cropName:find("BEAN") or cropName:find("PEA")))
-               or cropName:find("GREENBEANS") or cropName:find("GREENBEAN") then
-            -- Fresh green beans: pod stripping reel through massive bush mass
-            baseESpec = 14.5
-        elseif cropName:find("PEA") or cropName:find("BEAN") or cropName:find("LENTIL") or cropName:find("LUPIN") then
-            baseESpec = 14.0
-        elseif cropName:find("POTATO") then
-            -- Potatoes: heavy ridge lifting, soil separation sieves, haulm chopper
-            baseESpec = 2.55
-        elseif cropName:find("SUGARBEET") or cropName:find("BEET") then
-            -- Sugar beets: round shape, squeeze wheels, heavy turbine cleaning
-            baseESpec = 2.10
-        elseif cropName:find("BEETROOT") or cropName:find("RED BEET") or cropName:find("REDBEET") then
-            -- Red table beet: firm root, rubber pulling belts
-            baseESpec = 2.40
-        elseif cropName:find("CARROT") then
-            -- Carrots: deep taproots, pulling belts, haulm cutters
-            baseESpec = 1.65
-        elseif cropName:find("PARSNIP") or cropName:find("RUTABAGA") or cropName:find("TURNIP") then
-            -- Parsnips: tapered taproot, firm soil suction
-            baseESpec = 2.10
-        elseif cropName:find("ONION") then
-            baseESpec = 2.20
-        elseif cropName:find("GARLIC") then
-            baseESpec = 2.30
-        else
-            baseESpec = 2.10 -- Universal root fallback
-        end
-
-    -- 3. COTTON HARVESTERS (Fluffy, low density lint picking & baling)
-    elseif machineType == "cotton" or cropName:find("COTTON") then
-        baseESpec = 55.0 -- High-speed spindle drums + on-board round/square bale chamber hydraulic compaction
-
-    -- 4. SUGARCANE HARVESTERS
-    elseif cropName:find("SUGARCANE") or cropName:find("CANE") then
-        baseESpec = 4.8 -- Heavy stalk base cutter, dual billet chopper drums, high-power extractor fans
-
-    -- 5. GRAPES & OLIVES (Specialized straddle harvesters)
-    elseif machineType == "grape" or cropName:find("GRAPE") then
-        baseESpec = 3.8 -- Shaker rod frequency, sorting belts, destemmer
-    elseif machineType == "olive" or cropName:find("OLIVE") then
-        baseESpec = 2.6 -- Olive shaker beaters, leaf blowers
-
-    -- 6. GRAIN COMBINE HARVESTERS (Grain tank stream processing)
-    else
-        if isPickup then
-            baseESpec = 2.2 -- Windrow pickup for grain combine
-        elseif cropName:find("CORN") or cropName:find("MAIZE") then
-            -- Corn for grain: cobs snapped on header, threshed in rotor with minimal MOG
-            baseESpec = 3.8
-        elseif cropName:find("ONION") or cropName:find("GARLIC") then
-            baseESpec = 2.20 -- Trailed onion lifters running on tractor/grain spec
-        elseif cropName:find("SUNFLOWER") then
-            -- Sunflower: low density (0.35), massive head volume, stalk cutting
-            baseESpec = 14.5
-        elseif cropName:find("CANOLA") or cropName:find("RAPESEED") then
-            baseESpec = 9.2
-        elseif cropName:find("SOYBEAN") then
-            baseESpec = 8.8
-        elseif cropName:find("OAT") or cropName:find("OATS") then
-            -- Oat: light seeds (0.50 kg/L) with heavy tough fibrous straw
-            baseESpec = 9.5
-        elseif cropName:find("POPPY") then
-            baseESpec = 14.0
-        elseif cropName:find("LINSEED") or cropName:find("FLAX") then
-            baseESpec = 10.5
-        elseif cropName:find("MUSTARD") then
-            baseESpec = 10.0
-        elseif cropName:find("HEMP") then
-            baseESpec = 9.5
-        elseif cropName:find("LENTIL") then
-            baseESpec = 8.5
-        elseif cropName:find("CHICKPEA") then
-            baseESpec = 8.0
-        elseif cropName:find("BUCKWHEAT") then
-            baseESpec = 8.0
-        elseif cropName:find("SPELT") then
-            baseESpec = 5.4
-        elseif cropName:find("MILLET") then
-            baseESpec = 6.2
-        elseif cropName:find("RICE") then
-            if cropName:find("LONG") then
-                baseESpec = 5.2 -- Rice Long Grain (US)
-            else
-                baseESpec = 6.5 -- Asian Rice (higher silica straw resistance)
-            end
-        elseif cropName:find("RYE") then
-            baseESpec = 5.2
-        elseif cropName:find("TRITICALE") then
-            baseESpec = 5.2
-        elseif cropName:find("BARLEY") then
-            baseESpec = 5.0
-        elseif cropName:find("PEA") then
-            baseESpec = 5.2
-        elseif cropName:find("SORGHUM") then
-            baseESpec = 5.0
-        elseif cropName:find("WHEAT") then
-            baseESpec = 4.8
-        elseif hasStraw then
-            baseESpec = 5.0 -- Standard straw cereals
-        else
-            -- Universal dynamic fallback for custom or unclassified crops based on physical density
-            if density < 0.50 then
-                baseESpec = 12.0 -- Very light seed with high biomass
-            elseif density < 0.70 then
-                baseESpec = 9.0  -- Medium density oilseeds/legumes
-            else
-                baseESpec = 5.0  -- Dense grain
-            end
-        end
-    end
-
-    -- DYNAMIC YIELD & BIOMASS ADAPTATION:
-    -- Resolves natural nominal crop yield baseline (t/ha) directly from FS25 engine data.
-    -- Dynamically scales processing energy based on the physical Harvest Index of local field yield.
+    -- 2. Resolve base harvest litersPerSqm and windrow litersPerSqm from FS25 FruitTypeDesc
     local lpsqm = 0.85
+    local windrowLpsqm = 0.0
+    local hasStraw = false
     if fruitTypeDesc then
-        if fruitTypeDesc.harvest and fruitTypeDesc.harvest.literPerSqm and fruitTypeDesc.harvest.literPerSqm > 0 then
-            lpsqm = fruitTypeDesc.harvest.literPerSqm
-        elseif fruitTypeDesc.literPerSqm and fruitTypeDesc.literPerSqm > 0 then
+        if fruitTypeDesc.literPerSqm and fruitTypeDesc.literPerSqm > 0 then
             lpsqm = fruitTypeDesc.literPerSqm
+        elseif fruitTypeDesc.harvest and fruitTypeDesc.harvest.literPerSqm and fruitTypeDesc.harvest.literPerSqm > 0 then
+            lpsqm = fruitTypeDesc.harvest.literPerSqm
         elseif fruitTypeDesc.litersPerSqm and fruitTypeDesc.litersPerSqm > 0 then
             lpsqm = fruitTypeDesc.litersPerSqm
         end
+        if fruitTypeDesc.windrowLiterPerSqm and fruitTypeDesc.windrowLiterPerSqm > 0 then
+            windrowLpsqm = fruitTypeDesc.windrowLiterPerSqm
+        end
+        if fruitTypeDesc.hasWindrow ~= nil then
+            hasStraw = fruitTypeDesc.hasWindrow
+        end
+    else
+        hasStraw = (cropName == "WHEAT" or cropName == "BARLEY" or cropName == "OAT" or cropName == "OATS"
+                 or cropName == "RYE" or cropName == "SPELT" or cropName == "TRITICALE" or cropName:find("RICE") ~= nil)
+        if hasStraw then
+            windrowLpsqm = 3.68
+        end
     end
 
-    -- Natural baseline yield in t/ha (average fertilized crop ~ 1.1x base literPerSqm)
-    local yRef = math.max(1.0, lpsqm * 10.0 * density * 1.10)
+    -- 3. Resolve FORAGEHARVESTER converter multiplier when operating as a forage chopper (e.g. MAIZE -> CHAFF 7.8x, cereals -> CHAFF 4.0x, POPLAR -> WOODCHIPS 3.0x)
+    local convFactor = 1.0
+    if (machineType == "forage" or isForageCutter) and not isPickup and g_fruitTypeManager and g_fruitTypeManager.getConverterDataByName then
+        local forageConv = g_fruitTypeManager:getConverterDataByName("FORAGEHARVESTER")
+        local fIdx = (fruitTypeDesc and fruitTypeDesc.index) or fruitTypeIndex
+        if forageConv and fIdx and forageConv[fIdx] and forageConv[fIdx].conversionFactor and forageConv[fIdx].conversionFactor > 0 then
+            convFactor = forageConv[fIdx].conversionFactor
+            if forageConv[fIdx].fillTypeIndex and g_fillTypeManager then
+                local convFill = g_fillTypeManager:getFillTypeByIndex(forageConv[fIdx].fillTypeIndex)
+                if convFill and convFill.massPerLiter and convFill.massPerLiter > 0 then
+                    density = convFill.massPerLiter * 1000.0
+                end
+            end
+        elseif cropName == "MAIZE" or cropName == "CORN" or cropName == "MAIZE_FORAGE" then
+            convFactor = 7.8
+        elseif cropName:find("SUNFLOWER") then
+            convFactor = 6.0
+        elseif cropName:find("POPLAR") or cropName:find("WOOD") then
+            convFactor = 3.0
+        elseif hasStraw then
+            convFactor = 4.0
+        end
+    end
 
+    -- Effective liters per sqm entering the machine's processing stream
+    local effectiveLpsqm = lpsqm * convFactor
+    if isPickup and (machineType == "forage" or isForageCutter) and windrowLpsqm > lpsqm then
+        effectiveLpsqm = windrowLpsqm
+    end
+
+    -- Base unfertilized yield (t/ha) and reference mid-fertilized field yield yRef (t/ha)
+    local baseYieldTHa = math.max(0.5, effectiveLpsqm * 10.0 * density)
+    local yRef = math.max(1.0, baseYieldTHa * 1.15)
+    self.lastBaseYieldTHa = baseYieldTHa
+    self.lastYRef = yRef
+
+    -- 4. Physical Two-Component Specific Energy Calculation (HP per t/h of harvested output)
+    --    Zero hardcoded per-crop eSpec constants: derived dynamically from FS25 product density (kg/L),
+    --    effectiveLpsqm (L/m^2), baseYieldTHa (t/ha), windrowLiterPerSqm, and cutHeight!
+    local cutHeight = (fruitTypeDesc and fruitTypeDesc.cutHeight) or 0.15
+    local rawSpecificEnergy = 5.0
+    local alpha = 0.68
+    local minFactor = 0.45
+
+    if machineType == "forage" or isForageCutter then
+        -- FORAGE HARVESTERS (ASABE D497.7 cutterhead + kernel processor + accelerator blower):
+        -- Entire above-ground biomass enters the chopping drum.
+        -- Specific shearing + acceleration work scales inversely with bulk density (fibrous/woody mass vs wet silage)
+        -- and proportionally with dry-matter / stem height.
+        alpha = 0.15
+        minFactor = 0.75
+        if isPickup then
+            -- Swath pickup: pre-cut windrow, kernel processor disengaged.
+            -- Low-density dry swaths (straw 0.043 kg/L, hay 0.07 kg/L) require more air/compression work per ton than dense grass windrows (0.20 kg/L).
+            local densityRelief = math.max(0.45, math.min(1.20, 0.18 / math.max(0.04, density)))
+            rawSpecificEnergy = 1.65 + (0.65 * densityRelief)
+        else
+            -- Direct-cut standing forage (corn/sorghum silage, whole-crop cereal GPS, standing grass, or short-rotation woodchips):
+            -- Woody chipper crops (convFactor <= 3.1 with high dry density >= 0.38 kg/L and high yield > 20 t/ha) draw high cutterhead shear power;
+            -- Kernel-processed high-conversion crops (convFactor >= 5.0) draw drum + cracker roll power;
+            -- Direct-cut grass/legumes draw disc mower + wet stem shear power.
+            local isWoodyChip = (convFactor >= 2.5 and convFactor <= 3.2 and baseYieldTHa >= 20.0 and density >= 0.35)
+            if isWoodyChip then
+                rawSpecificEnergy = 2.20 + (185.0 / math.max(15.0, baseYieldTHa))
+            else
+                local kpPower = (convFactor >= 5.0) and 0.55 or 0.0
+                local stemShear = 1.45 + (18.0 / math.max(8.0, baseYieldTHa))
+                rawSpecificEnergy = stemShear + kpPower
+            end
+        end
+
+    elseif machineType == "root" then
+        -- ROOT, TUBER, CANE & VEGETABLE HARVESTERS:
+        -- Combines mass-proportional lifting/cleaning/conveying work with area-proportional vine/soil separation:
+        --   E_spec = e_mass + (P_area_separation / baseYieldTHa)
+        -- Automatically adapts across 3 t/ha leafy/pod vegetables, 20 t/ha cane, and 30-50 t/ha subterranean root crops!
+        alpha = 0.15
+        minFactor = 0.75
+        local eMass = 1.25
+        local areaSeparationHp = 38.0
+        if density <= 0.25 then
+            -- Low-density stalk/leaf biomass (sugarcane 0.18 kg/L, spinach 0.13 kg/L): extractor fans + cutter bars
+            eMass = 1.65 + (0.35 / math.max(0.10, density))
+            areaSeparationHp = 18.5
+        end
+        rawSpecificEnergy = eMass + (areaSeparationHp / math.max(2.2, baseYieldTHa))
+
+    elseif machineType == "cotton" then
+        -- High-speed spindle picking drums + pneumatic air ducts + on-board bale compaction chamber:
+        -- Automatically derived from low lint bulk density (0.23 kg/L) and base lint yield per hectare (~1.14 t/ha)
+        alpha = 0.15
+        minFactor = 0.75
+        rawSpecificEnergy = (1.60 / math.max(0.15, density)) + (54.0 / math.max(0.8, baseYieldTHa))
+
+    elseif machineType == "grape" or machineType == "olive" then
+        -- Straddle shaker rods + pneumatic leaf extractors + sorting conveyors:
+        -- Scales automatically with fruit yield per hectare (baseYieldTHa ~ 11 t/ha)
+        alpha = 0.15
+        minFactor = 0.75
+        local shakerWorkPerHa = (machineType == "grape") and 22.0 or 14.0
+        rawSpecificEnergy = 1.55 + (shakerWorkPerHa / math.max(4.0, baseYieldTHa))
+
+    else
+        -- GRAIN COMBINE HARVESTERS (Two-Component Grain + MOG Threshing Physics):
+        -- 1. Pure kernel threshing, auger elevation, and cleaning shoe load: eGrain = 1.45 HP per (t/h of grain).
+        -- 2. Straw & chaff (MOG) deformation, walker/rotor transport: derived directly from FS25 crop traits
+        --    (windrowLiterPerSqm, cutHeight, hasWindrow, and baseYieldTHa) without any crop-name table!
+        local eGrain = 1.45
+
+        -- Base MOG power per hectare derived from physical FS25 foliage properties:
+        --   a) Crops with windrow straw (hasStraw / windrowLpsqm > 0): scales with windrowLiterPerSqm relative to 3.68 L/m^2.
+        --   b) High-cut row crops without straw windrow (cutHeight >= 0.50m, e.g. sunflower 1.0m): only upper heads enter drum.
+        --   c) Ear-snapping row crops without straw windrow and dense grain (density >= 0.78 kg/L, hasStraw == false, cutHeight >= 0.18m, e.g. maize):
+        --      stalks are pulled down by snapping rolls under the header; only cobs enter the rotor!
+        --   d) Low-cut pod/pulse crops without cereal straw windrow: moderate vine volume.
+        local mogPowerPerBaseHa = 23.5
+        if windrowLpsqm > 0 then
+            local strawRatio = math.max(0.65, math.min(1.45, windrowLpsqm / 3.68))
+            -- Light oilseeds/hulls with full windrow (density < 0.65 kg/L) have branched pod/hull volume in the drum
+            local podCanopyFactor = (density < 0.65) and 1.08 or 1.00
+            mogPowerPerBaseHa = 23.5 * strawRatio * podCanopyFactor
+        elseif not hasStraw then
+            if cutHeight >= 0.50 then
+                mogPowerPerBaseHa = 22.5
+            elseif density >= 0.78 and cutHeight >= 0.18 then
+                mogPowerPerBaseHa = 17.2
+            else
+                mogPowerPerBaseHa = 23.0
+            end
+        end
+
+        rawSpecificEnergy = eGrain + (mogPowerPerBaseHa / math.max(1.2, baseYieldTHa))
+
+        -- Swath pickup header on grain combine: pre-cut sun-cured windrow reduces cylinder threshing resistance by ~35%
+        if isPickup then
+            rawSpecificEnergy = rawSpecificEnergy * 0.65
+        end
+    end
+
+    -- 5. DYNAMIC HARVEST INDEX & FIELD YIELD ADAPTATION (Precision Farming / Fertilization / Bee Bonus):
+    -- As local field yield rises above yRef, grain mass grows faster than straw mass (Harvest Index improvement),
+    -- so specific energy per ton of grain decreases smoothly along (yRef / actualYield)^alpha, while total power (avgTph * eSpec) still rises!
     local actualYield = self.currentYield or 0
     if actualYield < 0.5 then
         actualYield = yRef
-    end
-
-    -- Agricultural Harvest Index curve:
-    -- In grain combines, grain-to-straw ratio improves at high yields (alpha = 0.70).
-    -- In root, vegetable, forage, and whole-crop harvesters, the entire mass is processed without straw dilution (alpha = 0.12).
-    local alpha = 0.70
-    local minFactor = 0.45
-    if machineType == "root" then
-        alpha = 0.12
-        minFactor = 0.75
-    elseif machineType == "forage" or machineType == "cotton" or machineType == "sugarcane" or machineType == "grape" or machineType == "olive" then
-        alpha = 0.15
-        minFactor = 0.75
     end
 
     local yieldRatio = yRef / actualYield
     local yieldFactor = math.pow(yieldRatio, alpha)
     yieldFactor = math.max(minFactor, math.min(1.25, yieldFactor))
 
-    return baseESpec * yieldFactor
+    return rawSpecificEnergy * yieldFactor
 end
 
 
@@ -1061,10 +1064,10 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             end
         end
         
-        if machineType ~= "forage" and machineType ~= "root" then
+        if machineType ~= "forage" then
             if currentMoisture > moistureLimit then
                 local diff = currentMoisture - moistureLimit
-                local penaltyPerPercent = 0.020 -- Standard crop moisture power penalty
+                local penaltyPerPercent = (machineType == "root") and 0.015 or 0.020
                 if rhmSpec.packageLevel and rhmSpec.packageLevel >= 4 then
                     penaltyPerPercent = penaltyPerPercent * 0.50 -- Opti-Harvest reduces penalty by 50%
                 end
@@ -1146,6 +1149,12 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
 
     local isActivelyHarvesting = (avgTph > 0.05) or (rawTph > 0.05)
     self.isActivelyHarvesting = isActivelyHarvesting
+    self.lastMoistureFactor = moistureFactor
+    self.lastWeedHeaderMult = 1.0
+    self.lastWeedDrumMult = 1.0
+    self.lastClogDragMult = 1.0
+    self.lastWetSoilMult = 1.0
+    self.lastRotorOverRevMult = 1.0
 
     if isCutterActive or isActivelyHarvesting then
         -- Base mechanical & driveline losses:
@@ -1173,7 +1182,9 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             -- Weed resistance at cutterbar: heavy weeds resist knife stroke (+0..15%)
             local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
             if isWeedLoadEnabled and self.currentWeedRatio and self.currentWeedRatio > 0.02 then
-                pHeader = pHeader * (1.0 + math.min(0.15, self.currentWeedRatio * 0.15))
+                local hdrWeedMult = 1.0 + math.min(0.15, self.currentWeedRatio * 0.15)
+                self.lastWeedHeaderMult = hdrWeedMult
+                pHeader = pHeader * hdrWeedMult
             end
         end
     end
@@ -1256,6 +1267,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         if isWeedLoadEnabled and self.currentWeedRatio and self.currentWeedRatio > 0.02 then
             weedFactor = 1.0 + math.min(0.25, self.currentWeedRatio * 0.25)
         end
+        self.lastWeedDrumMult = weedFactor
+        self.lastRotorOverRevMult = pRotorExtra
 
         pProcess = ((avgTph * eSpec * procMoisture * weedFactor) / eff) * pRotorExtra
         self.lastPowerProcessClean = pProcess
@@ -1266,7 +1279,9 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         local activeClogLevel = (clogSpec and ((clogSpec.cloggingSystem and clogSpec.cloggingSystem.clogLevel) or (clogSpec.data and clogSpec.data.clogLevel))) or 0
         if activeClogLevel > 45.0 then
             local clogDragRatio = math.min(1.0, (activeClogLevel - 45.0) / 50.0)
-            pProcess = pProcess * (1.0 + clogDragRatio * 0.16)
+            local clogDragMult = 1.0 + clogDragRatio * 0.16
+            self.lastClogDragMult = clogDragMult
+            pProcess = pProcess * clogDragMult
         end
 
         -- EN: Worn threshing and chopping parts demand more power, as a registered wear provider reports
@@ -1343,7 +1358,16 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 end
             end
             if width == 0 then width = 3.0 end
-            pSoil = width * 7.0 -- ~7 HP per meter of cutting width in soil
+            -- Wet soil adhesion drag: heavy wet soil clings to digging shares and cleaning turbines (+0..25% in wet ground),
+            -- partially relieved when cleaning turbines (rotor) are tuned up into the wet-crop Green Zone.
+            local wetSoilFactor = 1.0
+            if moistureFactor > 1.0 then
+                local rawSoilWet = math.min(0.25, (moistureFactor - 1.0) * 1.10)
+                local calibRelief = math.max(0.0, 1.0 - math.min(1.0, (self.settingsClogRisk or 0.0) * 1.25))
+                wetSoilFactor = 1.0 + rawSoilWet * (1.0 - calibRelief * 0.45)
+            end
+            self.lastWetSoilMult = wetSoilFactor
+            pSoil = width * 7.0 * wetSoilFactor -- ~7 HP/m dry baseline, scaling up in heavy wet soil
         end
     end
 
@@ -1596,6 +1620,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
 
     -- Clamp analytical target within physical bounds
     vEquilibrium = math.max(minSpeed, math.min(maxAllowedSpeed, vEquilibrium))
+    self.lastVEquilibrium = vEquilibrium
 
     -- ASYMMETRIC DUAL-LOOP CONTROLLER:
     -- Check if we are in the initial entry phase of a new pass (< 2.8s)
@@ -1961,10 +1986,28 @@ function RHM_LoadCalculator:reset()
     self.cropPowerSlope = 0
     self.steadyFieldMass = 0
     self.isStrawChopperActive = false
+    self.lastPowerBase = 0
+    self.lastPowerHeader = 0
+    self.lastPowerProcess = 0
+    self.lastPowerProcessClean = 0
+    self.lastPowerSoil = 0
+    self.lastPowerTotal = 0
     self.lastPowerChopper = 0
     self.lastPowerForageFeed = 0
     self.lastPowerForageDrum = 0
     self.lastPowerForageBlower = 0
+    self.baseLoss = 0
+    self.settingsLoss = 0
+    self.moistureLoss = 0
+    self.slopeLoss = 0
+    self.lastWeedHeaderMult = 1.0
+    self.lastWeedDrumMult = 1.0
+    self.lastClogDragMult = 1.0
+    self.lastWetSoilMult = 1.0
+    self.lastMoistureFactor = 1.0
+    self.lastRotorOverRevMult = 1.0
+    self.lastClogLossPct = 0
+    self.lastVEquilibrium = 0
 end
 
 ---EN: Calculates engine load based crop losses / UA: Розраховує втрати врожаю від перевантаження
@@ -2163,9 +2206,9 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         return 0
     end
 
-    -- EN: Forage and Cotton harvesters never have crop loss — bypass all calculations.
-    -- UA: Силосні та бавовняні комбайни ніколи не мають втрат врожаю — пропускаємо всі розрахунки.
-    if self.combineMemory and (self.combineMemory.machineType == "forage" or self.combineMemory.machineType == "cotton") then
+    -- EN: Cotton harvesters never have crop loss — bypass all calculations.
+    -- UA: Бавовняні комбайни не мають втрат зерна — пропускаємо розрахунки.
+    if self.combineMemory and self.combineMemory.machineType == "cotton" then
         self.cropLoss = 0
         self.baseLoss = 0
         self.settingsAddedLoss = 0
@@ -2175,6 +2218,7 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         self.totalWearLoss = 0
         self.slopeLoss = 0
         self.moistureLoss = 0
+        self.lastClogLossPct = 0
         return 0
     end
     if self.combineMemory and self.combineMemory.currentCrop then
@@ -2212,17 +2256,19 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         self.totalWearLoss = 0
         self.slopeLoss = 0
         self.moistureLoss = 0
+        self.lastClogLossPct = 0
         return 0
     end
 
     local baseLoss = self:calculateCropLoss()
     local settingsAddedLoss = self.settingsLoss or 0
 
-    -- 4. Slope Loss: Lateral tilt causes grain pooling on one side of cleaning shoe sieves
+    -- 4. Slope Loss: Lateral tilt causes grain pooling on one side of cleaning shoe sieves (grain combines only)
     -- Damped with low-pass filter (tau = 1.8s) so terrain suspension bumps don't flicker the loss gauge
+    local isForageMachine = (self.combineMemory and self.combineMemory.machineType == "forage")
     local slopeLoss = 0
     local isSlopeLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSlopeLoss ~= false)
-    if isSlopeLossEnabled and vehicle and vehicle.rootNode then
+    if not isForageMachine and isSlopeLossEnabled and vehicle and vehicle.rootNode then
         local _, upY, _ = localDirectionToWorld(vehicle.rootNode, 0, 1, 0)
         upY = math.min(1.0, math.max(-1.0, upY))
         local angleDeg = math.deg(math.acos(upY))
@@ -2240,9 +2286,9 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         self.smoothedSlopeAngle = 0
     end
 
-    -- 5. Moisture & Dew Loss: High moisture causes straw matting and walker/rotor grain adhesion
+    -- 5. Moisture & Dew Loss: High moisture causes straw matting and walker/rotor grain adhesion (not applied to silage choppers)
     local moistureLoss = 0
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false then
+    if not isForageMachine and g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false then
         local currentMoisture = self.currentMoisture or 0
         if currentMoisture == 0 and vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.data then
             currentMoisture = vehicle.spec_rhm_Combine.data.moisture or 0
@@ -2302,6 +2348,7 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         clogLoss = (clogNorm ^ 1.15) * 7.0 * lossMult
     end
 
+    self.lastClogLossPct = clogLoss
     self.baseLoss = baseLoss + clogLoss
     self.overloadLoss = self.baseLoss
     self.settingsAddedLoss = settingsAddedLoss

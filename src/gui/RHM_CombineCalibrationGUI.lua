@@ -2222,7 +2222,7 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
     end
     local efficiencyVal = math.max(0, 100.0 - math.max(0, effPenalty))
 
-    local isForage = (machineType == "forage")
+    local isCotton = (machineType == "cotton")
     local isCropLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     local cards = {
@@ -2257,14 +2257,14 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
             fW         = UI_CONFIG.layout.cardW,
             fH         = UI_CONFIG.layout.cardH,
             title      = (g_i18n and g_i18n:hasText("rhm_ui_card_predicted_loss")) and g_i18n:getText("rhm_ui_card_predicted_loss") or "PREDICTED LOSS",
-            valStr     = (isForage or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
+            valStr     = (isCotton or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
             ratio      = 0.15,
             color      = UI_CONFIG.colors.activeGreen,
             icon       = "loss",
         }
     }
 
-    if not (isForage or (not isCropLossEnabled)) then
+    if not (isCotton or (not isCropLossEnabled)) then
         local settingsLoss = math.max(0, lossPenalty)
         local wearLoss = 0
         if spec.loadCalculator and self.activeVehicle then
@@ -2322,9 +2322,9 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
     setTextBold(false)
 end
 
----EN: Draws category header with green vertical notch and divider line.
----UA: Малює заголовок категорії із зеленим вертикальним пазом та розділювальною лінією.
-function RHMCombineCalibrationGUI:drawCategoryHeader(fY, defaultTitle, i18nKey)
+---EN: Draws category header with green vertical notch, divider line, and optional live subsystem diagnostic status.
+---UA: Малює заголовок категорії із зеленим вертикальним пазом, розділювальною лінією та живою діагностикою вузла.
+function RHMCombineCalibrationGUI:drawCategoryHeader(fY, defaultTitle, i18nKey, diagText, diagSeverity)
     local ui = self.ui
     local fScale = ui.h / UI_CONFIG.layout.artboardH
 
@@ -2349,6 +2349,22 @@ function RHMCombineCalibrationGUI:drawCategoryHeader(fY, defaultTitle, i18nKey)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.textWhite)
     renderText(tX, tY + (nH - fontSize * 0.72) * 0.5, fontSize, string.upper(title))
+
+    if diagText and diagText ~= "" then
+        local dX, _, _, _ = self:figmaToScreen(780, fY, 1, 14)
+        local dCol = UI_CONFIG.colors.activeGreen
+        if diagSeverity == 2 then
+            dCol = UI_CONFIG.colors.alertRed
+        elseif diagSeverity == 1 then
+            dCol = UI_CONFIG.colors.availableYellow
+        end
+        local dFontSize = 9.5 * fScale
+        setTextAlignment(RenderText.ALIGN_RIGHT)
+        setTextBold(true)
+        safeSetTextColor(dCol)
+        renderText(dX, tY + (nH - dFontSize * 0.72) * 0.5, dFontSize, ">> " .. tostring(diagText))
+        setTextAlignment(RenderText.ALIGN_LEFT)
+    end
 end
 
 ---EN: Draws the [ALL] tab containing all subsystems compactly stacked.
@@ -2365,11 +2381,13 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
         end
     end
 
+    local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop)) or nil
     local curFigmaY = UI_CONFIG.layout.sec1NotchY
 
     -- 1. SEPARATION Category Header & Rows
     if #sepParams > 0 then
-        self:drawCategoryHeader(curFigmaY, "SEPARATION", "rhm_ui_section_separation")
+        self:drawCategoryHeader(curFigmaY, "SEPARATION", "rhm_ui_section_separation",
+            diag and diag.sepStatus, diag and diag.sepSeverity)
         local rowY = curFigmaY + 27
 
         for _, p in ipairs(sepParams) do
@@ -2383,7 +2401,8 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
 
     -- 2. CLEANING Category Header & Rows
     if #clnParams > 0 then
-        self:drawCategoryHeader(curFigmaY, "CLEANING", "rhm_ui_section_cleaning")
+        self:drawCategoryHeader(curFigmaY, "CLEANING", "rhm_ui_section_cleaning",
+            diag and diag.clnStatus, diag and diag.clnSeverity)
         local rowY = curFigmaY + 28
 
         for _, p in ipairs(clnParams) do
@@ -2638,7 +2657,7 @@ function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
     setTextAlignment(RenderText.ALIGN_CENTER)
     setTextBold(false)
     safeSetTextColor(UI_CONFIG.colors.textDim)
-    renderText(mX + mW * 0.5, hintY, 9.5 * fScale, "Type custom name on keyboard or click quick tags above  •  Enter = Save  •  Esc = Cancel")
+    renderText(mX + mW * 0.5, hintY, 9.5 * fScale, "Type custom name on keyboard or click quick tags above  |  Enter = Save  |  Esc = Cancel")
 
     local flX, flY, flW, flH = self:figmaToScreen(mFX + 24, mFY + 182, mFW - 48, 2)
     if self.uiUVs and self.uiUVs["category_line"] then
@@ -2841,12 +2860,27 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
         local startIdx = self.profileScrollOffset + 1
         local endIdx = math.min(#profiles, startIdx + maxVisible - 1)
 
+        local curMemSettings = (memory and memory.currentSettings) or {}
+        local curCropUpper = string.upper(tostring((memory and memory.currentCrop) or ""))
+        local machineType = (memory and memory.machineType) or "grain"
+
         for i = startIdx, endIdx do
             local prof = profiles[i]
             local rowTop = 136 + (i - startIdx) * 51
             local isSelected = (self.selectedProfileIndex == i)
             local rX, rY, rW, rH = self:figmaToScreen(19, rowTop - 1, 764, 46)
             local isHovered = self:checkHover(rX, rY, rW, rH)
+
+            local s = prof.settings or {}
+            local profCropUpper = string.upper(tostring(prof.cropName or ""))
+            local isProfileActive = (profCropUpper == curCropUpper)
+                and math.abs((s.rotor or 50) - (curMemSettings.rotor or 50)) <= 1
+                and math.abs((s.feeder or 50) - (curMemSettings.feeder or 50)) <= 1
+                and math.abs((s.fan or 50) - (curMemSettings.fan or 50)) <= 1
+                and (machineType ~= "grain" or (
+                    math.abs((s.upperSieve or 50) - (curMemSettings.upperSieve or 50)) <= 1
+                    and math.abs((s.lowerSieve or 50) - (curMemSettings.lowerSieve or 50)) <= 1
+                ))
 
             local rowTexKey
             local titleColor
@@ -2858,7 +2892,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
                 summaryColor = {0.14, 0.22, 0.03, 1.0}
             else
                 rowTexKey = (isHovered and self.uiUVs and self.uiUVs["profile_row_hover"]) and "profile_row_hover" or "profile_row_unsel"
-                titleColor = UI_CONFIG.colors.textWhite
+                titleColor = isProfileActive and UI_CONFIG.colors.activeGreen or UI_CONFIG.colors.textWhite
                 summaryColor = isHovered and UI_CONFIG.colors.tabInactiveText or UI_CONFIG.colors.textDim
             end
 
@@ -2882,13 +2916,19 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             setTextBold(true)
             safeSetTextColor(titleColor)
             local pNameSize = 13.0 * fScale
-            renderText(textLeftX, rY + rH * 0.56, pNameSize, tostring(prof.name or prof.cropName))
+            local dispProfileName = tostring(prof.name or prof.cropName)
+            if isProfileActive then
+                dispProfileName = dispProfileName .. "  [ACTIVE]"
+            end
+            renderText(textLeftX, rY + rH * 0.56, pNameSize, dispProfileName)
 
-            local s = prof.settings or {}
-            local summaryFmt = (g_i18n and g_i18n:hasText("rhm_ui_profile_summary_fmt")) and g_i18n:getText("rhm_ui_profile_summary_fmt")
-                or "Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%"
-            local summaryStr = string.format(summaryFmt,
-                s.rotor or 50, s.feeder or 50, s.fan or 50, s.upperSieve or 50, s.lowerSieve or 50, s.targetEngineLoad or 80)
+            local rStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("rotor", s.rotor or 50, "grain")) or string.format("%d%%", s.rotor or 50)
+            local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, "grain")) or string.format("%d%%", s.feeder or 50)
+            local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, "grain")) or string.format("%d%%", s.fan or 50)
+            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
+            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
+            local summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
+                rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 80)
             setTextBold(isSelected)
             safeSetTextColor(summaryColor)
             local pSubSize = 9.5 * fScale
@@ -2899,8 +2939,8 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
                 cropDisplayName = RHM_CombineSettingsDatabase:getCropDisplayName(prof.cropName)
             end
             local badgeX, badgeY, badgeW, badgeH = self:figmaToScreen(681, rowTop + 11, 89, 21)
-            local badgeTexKey = isSelected and "profile_badge_sel" or "profile_badge_unsel"
-            local badgeTextColor = isSelected and UI_CONFIG.colors.tabActiveBg or UI_CONFIG.colors.tabInactiveText
+            local badgeTexKey = isSelected and "profile_badge_sel" or (isProfileActive and "pill_status_optimal" or "profile_badge_unsel")
+            local badgeTextColor = isSelected and UI_CONFIG.colors.tabActiveBg or (isProfileActive and UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.tabInactiveText)
 
             if self.uiUVs and self.uiUVs[badgeTexKey] then
                 self:drawUITexture(badgeTexKey, badgeX, badgeY, badgeW, badgeH, {1.0, 1.0, 1.0, 1.0})
@@ -2968,8 +3008,39 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
         end
     end, UI_CONFIG.colors.btnDeleteBg, UI_CONFIG.colors.btnDeleteBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnDeleteText, 5, "btn_footer_reset")
 
+    -- 3. UPDATE / OVERWRITE Selected Profile with current combine sliders at (400, 518, 184, 34)
+    local uX, uY, uW, uH = self:figmaToScreen(
+        UI_CONFIG.layout.footerBtn3X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn3W, UI_CONFIG.layout.footerH
+    )
+    local btnUpdateText = "UPDATE PRESET"
+    self:drawButton(uX, uY, uW, uH, btnUpdateText, function()
+        if (packageLevel or 1) < 2 then
+            local msg = (g_i18n and g_i18n:hasText("rhm_msg_req_tier2") and g_i18n:getText("rhm_msg_req_tier2"))
+                     or "Profiles require Sensors Package (Tier 2)"
+            if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
+                RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
+            end
+            return
+        end
+        if pm and self.selectedProfileIndex and profiles[self.selectedProfileIndex] and memory then
+            local sel = profiles[self.selectedProfileIndex]
+            local targetName = tostring(sel.name or sel.cropName or memory.currentCrop)
+            local targetCrop = tostring(sel.cropName or memory.currentCrop or "WHEAT")
+            if memory.saveCurrentProfileNamed then
+                memory:saveCurrentProfileNamed(targetName, targetCrop)
+            elseif pm.saveNamedProfile then
+                pm:saveNamedProfile(targetName, targetCrop, memory.currentSettings)
+            end
+            local msg = string.format((g_i18n and g_i18n:hasText("rhm_msg_profile_saved") and g_i18n:getText("rhm_msg_profile_saved")) or "Profile updated: %s", targetName)
+            if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
+                RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
+            end
+        end
+    end, UI_CONFIG.colors.btnActionBg, UI_CONFIG.colors.btnActionBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnActionText, 5, "btn_footer_action")
+
+    -- 4. LOAD PRESET at (590, 518, 188, 34)
     local loadX, loadY, loadW, loadH = self:figmaToScreen(
-        UI_CONFIG.layout.footerLoadX, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerLoadW, UI_CONFIG.layout.footerH
+        UI_CONFIG.layout.footerBtn4X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn4W, UI_CONFIG.layout.footerH
     )
     local btnApplyText = (g_i18n and g_i18n:hasText("rhm_ui_btn_load_preset") and string.upper(g_i18n:getText("rhm_ui_btn_load_preset")))
         or ((g_i18n and g_i18n:hasText("rhm_ui_btn_load_combine") and string.upper(g_i18n:getText("rhm_ui_btn_load_combine"))) or "LOAD PRESET")
@@ -2999,7 +3070,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             end
             self.activeTab = 1
         end
-    end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, UI_CONFIG.colors.tabActiveText, 5, "btn_footer_load")
+    end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, {0.05, 0.07, 0.05, 1.0}, 5, "btn_footer_ai")
 end
 
 ---EN: Draws an interactive parameter slider row with sweet-spot optimal band, micro-buttons, and physical readout matching Figma specs.

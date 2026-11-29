@@ -64,6 +64,7 @@ if RHM_ModCompatibility and RHM_ModCompatibility.init then
 end
 source(modDirectory .. "src/logic/RHM_CloggingSystem.lua")
 source(modDirectory .. "src/logic/RHM_LoadCalculator.lua")
+source(modDirectory .. "src/integration/RHM_DashboardBridge.lua")
 source(modDirectory .. "src/rhm_Combine.lua")
 -- EN: CRITICAL: rhm_Cutter must be loaded AFTER rhm_Combine for independent header launch to work.
 -- UA: КРИТИЧНО: rhm_Cutter має бути завантажений ПІСЛЯ rhm_Combine, щоб роздільний запуск жатки працював.
@@ -210,6 +211,9 @@ end
 -- UA: Викликається при видаленні місії (вихід з гри, зміна карти).
 --     Знищує менеджер та видаляє глобальне посилання.
 local function unload()
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.delete then
+        RHM_DiagnosticTool:delete()
+    end
     if rhm ~= nil then
         rhm:delete()
         rhm = nil
@@ -430,6 +434,10 @@ local function onMissionDraw()
         rhm:draw()
     end
 
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.draw then
+        RHM_DiagnosticTool:draw()
+    end
+
     isDrawing = false
 end
 if Mission00 ~= nil then
@@ -443,6 +451,13 @@ end
 -- UA: Хук події миші — перехоплює введення миші для GUI калібрування та перетягування HUD.
 --     Підключається до Mission00 (або FSBaseMission фолбек), уникаючи подвійної обробки дельт миші.
 local function onMissionMouseEvent(mission, superFunc, posX, posY, isDown, isUp, button)
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.mouseEvent then
+        local usedDiag = RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
+        if usedDiag then
+            return true
+        end
+    end
+
     if rhm then
         local wasUsed = rhm:mouseEvent(posX, posY, isDown, isUp, button)
         if wasUsed then

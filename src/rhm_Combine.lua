@@ -41,81 +41,6 @@ end
 -- Pre-allocated reusable table for zero-allocation cutter resolution in hot loops
 local _reusableCuttersList = {}
 
--- Static specification for native GIANTS DashboardValueType ("rhm.*") telemetry channels.
--- Getters are allocated once at load time to avoid per-vehicle closures or hot-loop allocations.
-local RHM_DASHBOARD_VALUE_SPECS = {
-    -- Live physics & telemetry
-    { name = "load",               field = "forDBL_load",               default = 0 },
-    { name = "loadNormalized",     field = "forDBL_loadNormalized",     default = 0 },
-    { name = "targetLoad",         field = "forDBL_targetLoad",         default = 80 },
-    { name = "cropLoss",           field = "forDBL_cropLoss",           default = 0 },
-    { name = "moisture",           field = "forDBL_moisture",           default = 0 },
-    { name = "moistureLimit",      field = "forDBL_moistureLimit",      default = 14 },
-    { name = "tonPerHour",         field = "forDBL_tonPerHour",         default = 0 },
-    { name = "flowRateKgS",        field = "forDBL_flowRateKgS",        default = 0 },
-    { name = "litersPerHour",      field = "forDBL_litersPerHour",      default = 0 },
-    { name = "hectaresPerHour",    field = "forDBL_hectaresPerHour",    default = 0 },
-    { name = "yield",              field = "forDBL_yield",              default = 0 },
-    { name = "weedRatio",          field = "forDBL_weedRatio",          default = 0 },
-    { name = "recommendedSpeed",   field = "forDBL_recommendedSpeed",   default = 0 },
-    { name = "slopeAngle",         field = "forDBL_slopeAngle",         default = 0 },
-    { name = "wearLoss",           field = "forDBL_wearLoss",           default = 0 },
-    { name = "effectiveHp",        field = "forDBL_effectiveHp",        default = 0 },
-    -- Mechanical settings (%)
-    { name = "rotor",              field = "forDBL_rotor",              default = 50 },
-    { name = "concave",            field = "forDBL_concave",            default = 50 },
-    { name = "feeder",             field = "forDBL_feeder",             default = 50 },
-    { name = "fan",                field = "forDBL_fan",                default = 50 },
-    { name = "upperSieve",         field = "forDBL_upperSieve",         default = 50 },
-    { name = "lowerSieve",         field = "forDBL_lowerSieve",         default = 50 },
-    -- Mechanical settings (physical units)
-    { name = "rotorRpm",           field = "forDBL_rotorRpm",           default = 650 },
-    { name = "fanRpm",             field = "forDBL_fanRpm",             default = 750 },
-    { name = "feederRpm",          field = "forDBL_feederRpm",          default = 25 },
-    { name = "rotorRpmLive",       field = "forDBL_rotorRpmLive",       default = 0 },
-    { name = "fanRpmLive",         field = "forDBL_fanRpmLive",         default = 0 },
-    { name = "feederRpmLive",      field = "forDBL_feederRpmLive",      default = 0 },
-    { name = "concaveMm",          field = "forDBL_concaveMm",          default = 25 },
-    { name = "upperSieveMm",       field = "forDBL_upperSieveMm",       default = 15 },
-    { name = "lowerSieveMm",       field = "forDBL_lowerSieveMm",       default = 12 },
-    -- Status, warnings & machine info
-    { name = "overload",           field = "forDBL_overload",           default = false },
-    { name = "overloadLevel",      field = "forDBL_overloadLevel",      default = 0 },
-    { name = "highMoisture",       field = "forDBL_highMoisture",       default = false },
-    { name = "isHarvesting",       field = "forDBL_isHarvesting",       default = false },
-    { name = "isCalibrated",       field = "forDBL_isCalibrated",       default = true },
-    { name = "strawChopperActive", field = "forDBL_strawChopperActive", default = false },
-    { name = "packageLevel",       field = "forDBL_packageLevel",       default = 1 },
-    { name = "machineType",        field = "forDBL_machineType",        default = "grain" },
-    { name = "cropName",           field = "forDBL_cropName",           default = "--" },
-    { name = "clogLevel",          field = "forDBL_clogLevel",          default = 0 },
-    { name = "clogState",          field = "forDBL_clogState",          default = 0 },
-    { name = "isClogged",          field = "forDBL_isClogged",          default = false },
-    -- Trip odometer
-    { name = "tripAreaHa",         field = "forDBL_tripAreaHa",         default = 0 },
-    { name = "tripMassT",          field = "forDBL_tripMassT",          default = 0 },
-    { name = "tripLiters",         field = "forDBL_tripLiters",         default = 0 },
-    { name = "tripLostLiters",     field = "forDBL_tripLostLiters",     default = 0 },
-    { name = "tripLossPct",        field = "forDBL_tripLossPct",        default = 0 },
-    { name = "tripFuelL",          field = "forDBL_tripFuelL",          default = 0 },
-    { name = "tripFieldId",        field = "forDBL_tripFieldId",        default = 0 }
-}
-
-local RHM_DASHBOARD_XML_NAMES = {}
-for i, entry in ipairs(RHM_DASHBOARD_VALUE_SPECS) do
-    local fieldName = entry.field
-    local defVal = entry.default
-    entry.getter = function(vehicle, _)
-        local spec = vehicle and vehicle.spec_rhm_Combine
-        if spec == nil or spec.isRhmCombine ~= true then
-            return defVal
-        end
-        local v = spec[fieldName]
-        return (v ~= nil) and v or defVal
-    end
-    RHM_DASHBOARD_XML_NAMES[i] = entry.name
-end
-
 -- EN: Checks if the vehicle has the base Combine specialization.
 --     Returns true for all machines including modular systems like NEXAT.
 -- UA: Перевіряє чи транспортний засіб має базову спеціалізацію Combine.
@@ -140,8 +65,8 @@ function rhm_Combine.initSpecialization()
         end
     end
 
-    if Vehicle.xmlSchema ~= nil and Dashboard ~= nil and Dashboard.registerDashboardXMLPaths ~= nil then
-        Dashboard.registerDashboardXMLPaths(Vehicle.xmlSchema, "vehicle.rhm.dashboards", RHM_DASHBOARD_XML_NAMES)
+    if RHM_DashboardBridge and RHM_DashboardBridge.registerXMLPaths then
+        RHM_DashboardBridge.registerXMLPaths(Vehicle.xmlSchema)
     end
 end
 
@@ -628,179 +553,16 @@ end
 ---EN: Registers native "rhm.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
 ---UA: Реєструє нативні типи приладів "rhm.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
 function rhm_Combine:onRegisterDashboardValueTypes()
-    if self.registerDashboardValueType == nil or DashboardValueType == nil then
-        return
+    if RHM_DashboardBridge and RHM_DashboardBridge.registerValueTypes then
+        RHM_DashboardBridge.registerValueTypes(self)
     end
-
-    for _, entry in ipairs(RHM_DASHBOARD_VALUE_SPECS) do
-        local vt = DashboardValueType.new("rhm", entry.name)
-        vt:setXMLKey("vehicle.rhm.dashboards")
-        vt:setValue(self, entry.getter)
-        self:registerDashboardValueType(vt)
-    end
-end
-
-local function sanitizeDashboardNumber(val, fallback)
-    if val == nil or val ~= val then
-        return fallback or 0
-    end
-    return val
-end
-
-local function getPhysicalSettingValue(paramName, pctValue, machineType)
-    local safeVal = sanitizeDashboardNumber(pctValue, 50)
-    if RHM_UnitConverter ~= nil and RHM_UnitConverter.getPhysicalRange ~= nil then
-        local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType or "grain")
-        if range ~= nil then
-            local safePct = math.max(0, math.min(100, safeVal))
-            local span = range.max - range.min
-            local physVal = range.min + (span * (safePct / 100.0))
-            if range.step and range.step > 0 then
-                physVal = math.floor((physVal / range.step) + 0.5) * range.step
-            end
-            return physVal
-        end
-    end
-    return safeVal
 end
 
 ---EN: Synchronizes cached cab dashboard bridge fields from replicated RHM telemetry and settings (zero allocations).
 ---UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RHM та налаштувань (без алокацій).
 function rhm_Combine.syncDashboardBridge(vehicle, spec)
-    if vehicle == nil or spec == nil or spec.isRhmCombine ~= true then
-        return
-    end
-
-    local data = spec.data
-    local memory = spec.combineMemory
-    local settings = memory and memory.currentSettings
-    local calc = spec.loadCalculator
-    local mType = spec.machineType or "grain"
-
-    local loadPct = sanitizeDashboardNumber(data and data.load, 0)
-    local cropLoss = sanitizeDashboardNumber(data and data.cropLoss, 0)
-    local moisturePct = sanitizeDashboardNumber(data and data.moisture, 0)
-    local tonPerHour = sanitizeDashboardNumber(data and data.tonPerHour, 0)
-    local litersPerHour = sanitizeDashboardNumber(data and data.litersPerHour, 0)
-    local hectaresPerHour = sanitizeDashboardNumber(data and data.hectaresPerHour, 0)
-    local yieldTha = sanitizeDashboardNumber(data and data.yield, 0)
-    local weedRatio = sanitizeDashboardNumber(data and data.weedRatio, 0)
-    local recSpeed = sanitizeDashboardNumber(data and data.recommendedSpeed, 0)
-    local slopeAngle = sanitizeDashboardNumber((data and data.slopeAngle) or (calc and calc.smoothedSlopeAngle), 0)
-    local wearLoss = sanitizeDashboardNumber((data and data.wearLoss) or (calc and calc.wearLoss), 0)
-    local effectiveHp = sanitizeDashboardNumber((data and data.effectiveHp) or (calc and calc.lastEffectiveHp), 0)
-    local overloadLevel = sanitizeDashboardNumber(data and data.overloadLevel, 0)
-
-    local cropName = memory and memory.currentCrop
-    local fillType = spec.lastFillType
-    if spec._rhmBridgeLimitVal == nil or spec._rhmBridgeLimitCrop ~= cropName or spec._rhmBridgeLimitFillType ~= fillType then
-        spec._rhmBridgeLimitCrop = cropName
-        spec._rhmBridgeLimitFillType = fillType
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            spec._rhmBridgeLimitVal = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillType) or 14.0
-        else
-            spec._rhmBridgeLimitVal = 14.0
-        end
-    end
-
-    local limitVal = sanitizeDashboardNumber(spec._rhmBridgeLimitVal, 14.0)
-    local highMoisture = (moisturePct > 0 and limitVal > 0 and moisturePct > limitVal)
-
-    local rotorPct = sanitizeDashboardNumber(settings and settings.rotor, 50)
-    local concavePct = sanitizeDashboardNumber(settings and (settings.feeder or settings.concave), 50)
-    local feederPct = sanitizeDashboardNumber(settings and (settings.feeder or settings.concave), 50)
-    local fanPct = sanitizeDashboardNumber(settings and settings.fan, 50)
-    local upperPct = sanitizeDashboardNumber(settings and settings.upperSieve, 50)
-    local lowerPct = sanitizeDashboardNumber(settings and settings.lowerSieve, 50)
-    local targetLoadPct = sanitizeDashboardNumber(settings and settings.targetEngineLoad, 80)
-
-    local isStrawChopperActive = ((data and data.isStrawChopperActive == true)
-        or (calc and calc.isStrawChopperActive == true)) and true or false
-
-    local trip = spec.trip
-    local tripAreaHa = sanitizeDashboardNumber(trip and trip.harvestedAreaHa, 0)
-    local tripMassT = sanitizeDashboardNumber(trip and trip.harvestedMassKg, 0) * 0.001
-    local tripLiters = sanitizeDashboardNumber(trip and trip.harvestedLiters, 0)
-    local tripLostLiters = sanitizeDashboardNumber(trip and trip.lostLiters, 0)
-    local tripTotalLiters = tripLiters + tripLostLiters
-    local tripLossPct = (tripTotalLiters > 0.01) and ((tripLostLiters / tripTotalLiters) * 100.0) or 0
-    local tripFuelL = sanitizeDashboardNumber(trip and trip.fuelUsedL, 0)
-    local tripFieldId = sanitizeDashboardNumber(trip and trip.fieldId, 0)
-
-    -- Live physics & telemetry
-    spec.forDBL_load = loadPct
-    spec.forDBL_loadNormalized = loadPct * 0.01
-    spec.forDBL_targetLoad = targetLoadPct
-    spec.forDBL_cropLoss = cropLoss
-    spec.forDBL_moisture = moisturePct
-    spec.forDBL_moistureLimit = limitVal
-    spec.forDBL_tonPerHour = tonPerHour
-    spec.forDBL_flowRateKgS = tonPerHour / 3.6
-    spec.forDBL_litersPerHour = litersPerHour
-    spec.forDBL_hectaresPerHour = hectaresPerHour
-    spec.forDBL_yield = yieldTha
-    spec.forDBL_weedRatio = weedRatio * 100.0
-    spec.forDBL_recommendedSpeed = recSpeed
-    spec.forDBL_slopeAngle = slopeAngle
-    spec.forDBL_wearLoss = wearLoss
-    spec.forDBL_effectiveHp = effectiveHp
-
-    -- Mechanical settings (%)
-    spec.forDBL_rotor = rotorPct
-    spec.forDBL_concave = concavePct
-    spec.forDBL_feeder = feederPct
-    spec.forDBL_fan = fanPct
-    spec.forDBL_upperSieve = upperPct
-    spec.forDBL_lowerSieve = lowerPct
-
-    -- Mechanical settings (physical units)
-    local isThreshingActive = (vehicle.getIsTurnedOn ~= nil and vehicle:getIsTurnedOn() == true)
-        or (vehicle.spec_combine ~= nil and vehicle.spec_combine.isThreshing == true)
-    local rotorRpmVal = getPhysicalSettingValue("rotor", rotorPct, mType)
-    local fanRpmVal = getPhysicalSettingValue("fan", fanPct, mType)
-    local feederRpmVal = getPhysicalSettingValue("feeder", feederPct, mType)
-    spec.forDBL_rotorRpm = rotorRpmVal
-    spec.forDBL_fanRpm = fanRpmVal
-    spec.forDBL_feederRpm = feederRpmVal
-    spec.forDBL_rotorRpmLive = isThreshingActive and rotorRpmVal or 0
-    spec.forDBL_fanRpmLive = isThreshingActive and fanRpmVal or 0
-    spec.forDBL_feederRpmLive = isThreshingActive and feederRpmVal or 0
-    spec.forDBL_concaveMm = (mType == "grain") and getPhysicalSettingValue("feeder", concavePct, "grain") or 0
-    spec.forDBL_upperSieveMm = (mType == "grain") and getPhysicalSettingValue("upperSieve", upperPct, "grain") or 0
-    spec.forDBL_lowerSieveMm = (mType == "grain") and getPhysicalSettingValue("lowerSieve", lowerPct, "grain") or 0
-
-    -- Status, warnings & machine info
-    spec.forDBL_overload = (overloadLevel > 0)
-    spec.forDBL_overloadLevel = overloadLevel
-    spec.forDBL_highMoisture = highMoisture
-    spec.forDBL_isHarvesting = (tonPerHour > 0.01 or loadPct > 1.0)
-    spec.forDBL_isCalibrated = (memory and memory.isCalibrated == true) or false
-    spec.forDBL_strawChopperActive = isStrawChopperActive
-    spec.forDBL_packageLevel = spec.packageLevel or 1
-    spec.forDBL_machineType = mType
-    spec.forDBL_cropName = cropName or "--"
-    local cLevel = sanitizeDashboardNumber(data and data.clogLevel, 0)
-    local cState = sanitizeDashboardNumber(data and data.clogState, 0)
-    spec.forDBL_clogLevel = cLevel
-    spec.forDBL_clogState = cState
-    spec.forDBL_isClogged = (cState >= 2)
-
-    -- Trip odometer
-    spec.forDBL_tripAreaHa = tripAreaHa
-    spec.forDBL_tripMassT = tripMassT
-    spec.forDBL_tripLiters = tripLiters
-    spec.forDBL_tripLostLiters = tripLostLiters
-    spec.forDBL_tripLossPct = tripLossPct
-    spec.forDBL_tripFuelL = tripFuelL
-    spec.forDBL_tripFieldId = tripFieldId
-
-    if vehicle._rhmOwnsXpBridge == true and vehicle.spec_xpCombine ~= nil and vehicle.spec_xpCombine.mrCombineLimiter ~= nil then
-        local mr = vehicle.spec_xpCombine.mrCombineLimiter
-        mr.engineLoad = loadPct / 100.0
-        mr.loadMultiplier = 100.0
-        mr.tonPerHour = tonPerHour
-        mr.yield = yieldTha
-        mr.highMoisture = highMoisture
+    if RHM_DashboardBridge and RHM_DashboardBridge.sync then
+        RHM_DashboardBridge.sync(vehicle, spec)
     end
 end
 
@@ -1098,8 +860,10 @@ function rhm_Combine:onLoad(savegame)
         self.spec_xpCombine = { mrCombineLimiter = spec._rhmDashboardBridge }
     end
 
-    for _, entry in ipairs(RHM_DASHBOARD_VALUE_SPECS) do
-        spec[entry.field] = entry.default
+    if RHM_DashboardBridge and RHM_DashboardBridge.VALUE_SPECS then
+        for _, entry in ipairs(RHM_DashboardBridge.VALUE_SPECS) do
+            spec[entry.field] = entry.default
+        end
     end
     
     -- Лічильник для збереження площі з addCutterArea
@@ -1934,10 +1698,94 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
     return false
 end
 
+---EN: Reliably checks if a cutter/header is truly folded into transport configuration.
+---    Handles headers whose working foldAnimTime sits within a non-zero [minLimit, maxLimit] band
+---    (e.g. Ropa RR-XL 9x45 with turnOnFoldMaxLimit=0.1) or harvesters where Foldable controls
+---    bunkers/pipes separately from an integrated cutting bar.
+---UA: Надійно перевіряє чи жатка справді складена в транспортне положення.
+---    Коректно обробляє жатки з ненульовим робочим діапазоном складання (наприклад RR-XL 9x45)
+---    та самохідні/причіпні комбайни з вбудованим бункером.
+function rhm_Combine.isCutterFoldedForTransit(combine, cutter)
+    if not cutter or not cutter.spec_foldable then
+        return false
+    end
+
+    local fSpec = cutter.spec_foldable
+    if fSpec.hasFoldingParts == false then
+        return false
+    end
+    if fSpec.foldingParts and #fSpec.foldingParts == 0 then
+        return false
+    end
+
+    local foldAnimTime = (cutter.getFoldAnimTime and cutter:getFoldAnimTime()) or fSpec.foldAnimTime
+    if type(foldAnimTime) == "number" then
+        -- 1. If cutter is actively turned on and allows cutting at this fold state, respect turnOn limits
+        if cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true then
+            local tMin = fSpec.turnOnFoldMinLimit or 0
+            local tMax = fSpec.turnOnFoldMaxLimit or 1
+            if (tMax - tMin) < 0.99 and foldAnimTime >= (tMin - 0.02) and foldAnimTime <= (tMax + 0.02) then
+                return false
+            end
+            if cutter == combine then
+                return false
+            end
+        end
+
+        -- 2. Tight turnOnFold working window (e.g. RR-XL 9x45 [0..0.1], HR6 [0..0.15], Ventor [0..0.1], Evo290 [0..0.2])
+        if fSpec.turnOnFoldMinLimit ~= nil and fSpec.turnOnFoldMaxLimit ~= nil then
+            if (fSpec.turnOnFoldMaxLimit - fSpec.turnOnFoldMinLimit) < 0.99 then
+                if foldAnimTime >= (fSpec.turnOnFoldMinLimit - 0.02) and foldAnimTime <= (fSpec.turnOnFoldMaxLimit + 0.02) then
+                    return false
+                end
+            end
+        end
+
+        -- 3. Tight cutter workArea folding band
+        local waSpec = cutter.spec_workArea
+        if waSpec and waSpec.workAreas then
+            for _, wa in ipairs(waSpec.workAreas) do
+                if wa.type == WorkAreaType.CUTTER and wa.foldMinLimit ~= nil and wa.foldMaxLimit ~= nil then
+                    if (wa.foldMaxLimit - wa.foldMinLimit) < 0.99 then
+                        if foldAnimTime >= (wa.foldMinLimit - 0.02) and foldAnimTime <= (wa.foldMaxLimit + 0.02) then
+                            return false
+                        end
+                    end
+                end
+            end
+        end
+
+        -- 4. Fold-middle working range (liftable root/potato/onion harvesters like Ventor 4150, Evo 290, Keiler 2)
+        if fSpec.foldMiddleAnimTime ~= nil then
+            local dir = fSpec.turnOnFoldDirection or -1
+            if (dir == -1 and foldAnimTime < fSpec.foldMiddleAnimTime + 0.02)
+                or (dir == 1 and foldAnimTime > fSpec.foldMiddleAnimTime - 0.02) then
+                return false
+            end
+        else
+            -- 5. Unfolded endpoint with small epsilon for slight motor creep (e.g. 0.0001 on RR-XL)
+            local dir = fSpec.turnOnFoldDirection or -1
+            if (dir == -1 and foldAnimTime <= 0.02) or (dir == 1 and foldAnimTime >= 0.98) then
+                return false
+            end
+        end
+    end
+
+    if cutter.getIsUnfolded and not cutter:getIsUnfolded() then
+        return true
+    end
+    if cutter.getIsFolded and cutter:getIsFolded() then
+        return true
+    end
+
+    return false
+end
+
 ---EN: Reliably checks if a cutter or cutting implement is in lowered working position.
----    Prioritizes cutter's native getIsLowered (standard GIANTS Engine 10 Attachable/Cutter API).
+---    Prioritizes active cutting continuity, attacher joint lowering state, Foldable foldMiddle state,
+---    and native Cutter getIsLowered(true) for trailed/integrated root, potato, and onion harvesters.
 ---UA: Надійно перевіряє чи опущена жатка в робоче положення.
----    Надає пріоритет нативному методу самої жатки getIsLowered (стандартний API GIANTS Engine 10).
+---    Враховує неперервність зрізу між пікселями ряду, шарнір навіски, foldMiddleAnimTime та причіпні/вбудовані агрегати.
 function rhm_Combine.getIsCutterLowered(combine, cutter)
     if not cutter then
         return false
@@ -1948,57 +1796,92 @@ function rhm_Combine.getIsCutterLowered(combine, cutter)
         return false
     end
 
-    -- 2. Foldable check: Folded cutters are strictly in transport configuration, NEVER lowered for harvesting
-    if cutter.spec_foldable ~= nil then
-        if cutter.getIsUnfolded and not cutter:getIsUnfolded() then
-            return false
-        elseif cutter.getIsFolded and cutter:getIsFolded() then
-            return false
+    -- 2. Foldable transit check
+    if rhm_Combine.isCutterFoldedForTransit(combine, cutter) then
+        return false
+    end
+
+    -- 3. Resolve attacher joint descriptor first so explicit raised joint is respected
+    local jDesc = nil
+    if cutter ~= combine then
+        local attacherVeh = (cutter.getAttacherVehicle and cutter:getAttacherVehicle()) or combine
+        if attacherVeh and attacherVeh.getAttacherJointDescFromObject then
+            jDesc = attacherVeh:getAttacherJointDescFromObject(cutter)
+        end
+        if jDesc == nil and combine and combine.getAttachedImplements then
+            for _, impl in pairs(combine:getAttachedImplements()) do
+                if impl.object == cutter and impl.jointDescIndex then
+                    jDesc = combine.spec_attacherJoints and combine.spec_attacherJoints.attacherJoints and combine.spec_attacherJoints.attacherJoints[impl.jointDescIndex]
+                    break
+                end
+            end
         end
     end
 
-    -- 3. Fast-path: If crop is actively being cut/harvested by this combine or cutter, it is definitively lowered
+    -- 4. Fast-path: If crop is actively being cut/harvested OR within GIANTS inter-row pixel gap (<= 450ms)
     local spec = combine and combine.spec_rhm_Combine
     if spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
         return true
     end
+    local cutterSpec = cutter.spec_cutter
+    local isCutterTurnedOn = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
+    local lastCutTime = cutterSpec and cutterSpec.lastAreaBiggerZeroTime
+    if isCutterTurnedOn and lastCutTime and g_currentMission and (lastCutTime + 450 >= g_currentMission.time) then
+        if not (jDesc and jDesc.allowsLowering and jDesc.moveDown == false) then
+            return true
+        end
+    end
 
-    -- 4. Primary check: Native cutter lowering status (official GIANTS Engine 10 Attachable/Cutter implementation)
-    --    This correctly respects Attachable:getIsLowered(false), jointDesc.allowsLowering, and external attacher controllers.
+    -- 5. Attacher joint lowering state (if attached implement explicitly supports hitch lowering)
+    if jDesc ~= nil and (jDesc.allowsLowering or jDesc.isDefaultLowered) then
+        if jDesc.moveDown ~= true then
+            return false
+        end
+        if cutter.getIsLowered then
+            local isLowered = cutter:getIsLowered(true)
+            if isLowered ~= nil then
+                return isLowered
+            end
+        end
+        return true
+    end
+
+    -- 6. Integrated / trailer-hitched harvesters without hitch lowering (e.g. Evo 290, Keiler 2, Ventor 4150, onion harvesters)
+    local fSpec = cutter.spec_foldable
+    if fSpec and fSpec.foldMiddleAnimTime ~= nil and cutter.getIsLowered then
+        local isFoldLowered = cutter:getIsLowered(true)
+        if isFoldLowered ~= nil then
+            return isFoldLowered
+        end
+    end
+
+    -- Check ground reference contact on cutter workAreas if present
+    local waSpec = cutter.spec_workArea
+    if waSpec and waSpec.workAreas and cutter.getIsGroundReferenceNodeActive then
+        for _, wa in ipairs(waSpec.workAreas) do
+            if wa.type == WorkAreaType.CUTTER and wa.requiresGroundContact ~= false and wa.groundReferenceNode ~= nil then
+                return cutter:getIsGroundReferenceNodeActive(wa.groundReferenceNode) == true
+            end
+        end
+    end
+
+    -- If cutter has allowCuttingWhileRaised or does not allow lowering at all (GIANTS Cutter.lua pattern)
+    if cutterSpec and cutterSpec.allowCuttingWhileRaised then
+        return true
+    end
+    if cutter.getAllowsLowering and not cutter:getAllowsLowering() then
+        return true
+    end
+
+    -- 7. Fallback to native getIsLowered(true) (matches GIANTS Cutter:getIsWorkAreaActive)
     if cutter.getIsLowered then
-        local isLowered = cutter:getIsLowered(false)
+        if cutter == combine then
+            -- Base Vehicle:getIsLowered() ignores default and returns false when self-propelled lacks foldMiddle
+            return isCutterTurnedOn or (combine.getIsTurnedOn and combine:getIsTurnedOn() == true)
+        end
+        local isLowered = cutter:getIsLowered(true)
         if isLowered ~= nil then
             return isLowered
-        end
-    end
-
-    -- 5. Fallback: Query direct attacher vehicle joint descriptor if cutter lacks getIsLowered
-    local attacherVeh = (cutter.getAttacherVehicle and cutter:getAttacherVehicle()) or combine
-    if attacherVeh and attacherVeh.getAttacherJointDescFromObject then
-        local jDesc = attacherVeh:getAttacherJointDescFromObject(cutter)
-        if jDesc then
-            if jDesc.allowsLowering or jDesc.isDefaultLowered then
-                return jDesc.moveDown == true
-            else
-                return false -- Joint lowering disabled/locked (e.g. transport lock) means cutter is NOT lowered
-            end
-        end
-    end
-
-    -- 6. Fallback: Query combine's attachedImplements wrapper
-    if combine and combine.getAttachedImplements then
-        for _, impl in pairs(combine:getAttachedImplements()) do
-            if impl.object == cutter and impl.jointDescIndex then
-                local jDesc = combine.spec_attacherJoints and combine.spec_attacherJoints.attacherJoints and combine.spec_attacherJoints.attacherJoints[impl.jointDescIndex]
-                if jDesc then
-                    if jDesc.allowsLowering or jDesc.isDefaultLowered then
-                        return jDesc.moveDown == true
-                    else
-                        return false
-                    end
-                end
-                break
-            end
         end
     end
 
@@ -2562,7 +2445,7 @@ function rhm_Combine:startThreshing(superFunc)
         local cutters = rhm_Combine.getAllAttachedCutters(self, self.spec_rhm_Combine and self.spec_rhm_Combine._attachedCuttersBuffer)
         for cutter, _ in pairs(cutters) do
             if type(cutter) == "table" and cutter ~= self then
-                local isFolded = cutter.spec_foldable and ((cutter.getIsUnfolded and not cutter:getIsUnfolded()) or (cutter.getIsFolded and cutter:getIsFolded()))
+                local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
                 if not isFolded and cutter.setIsTurnedOn then
                     cutter:setIsTurnedOn(true, true)
                 end
@@ -3043,14 +2926,16 @@ function rhm_Combine.getIsCutterWorking(self)
     local cutterIsTurnedOn = false
     local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
-        local isFolded = cutter.spec_foldable and ((cutter.getIsUnfolded and not cutter:getIsUnfolded()) or (cutter.getIsFolded and cutter:getIsFolded()))
+        local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
         if not isFolded then
+            local cutterSpec = cutter.spec_cutter
+            local hasRecentCut = cutterSpec and cutterSpec.lastAreaBiggerZeroTime and g_currentMission and (cutterSpec.lastAreaBiggerZeroTime + 450 >= g_currentMission.time)
             local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
             local isTurned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
                 or (spec_combine and spec_combine.isThreshing)
                 or (self.getIsTurnedOn and self:getIsTurnedOn())
 
-            if isLowered and isTurned then
+            if (isLowered and isTurned) or (hasRecentCut and isTurned) then
                 cutterIsTurnedOn = true
                 break
             end
@@ -3078,7 +2963,7 @@ function rhm_Combine.getIsAnyCutterTurnedOn(self)
     local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         if cutter ~= self then
-            local isFolded = cutter.spec_foldable and ((cutter.getIsUnfolded and not cutter:getIsUnfolded()) or (cutter.getIsFolded and cutter:getIsFolded()))
+            local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
             if not isFolded and cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true then
                 return true
             end
@@ -3253,6 +3138,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
 
     if not isTurnedOn or isReversing then
+        spec.isActivelyHarvesting = false
         spec._rhmCutterWasDisengaged = true
         spec._rhmTimeSinceLastHarvest = (spec._rhmTimeSinceLastHarvest or 0) + (dt * 0.001)
         -- EN: Thresher off or reversing — release motor limit and reset load calculation.
@@ -3384,6 +3270,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         and ((spec._rhmTimeSinceLastHarvest or 0) < 3.0)
 
     if (not cutterIsTurnedOn or isHelperTurning) and not isCutterGraceActive then
+        spec.isActivelyHarvesting = false
         spec._rhmCutterDisengagedTime = nil
         -- EN: Preserve cruise speed before reset if active so headland turns don't wipe memory
         -- UA: Зберігаємо робочу швидкість перед скиданням щоб розвороти на краю поля не стирали пам'ять
@@ -3412,6 +3299,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         spec._rhmLastMotorSpeedLimit = nil
         spec._rhmSmoothedMotorLimit = nil
+        spec.lastArea = 0
+        spec.lastRawArea = 0
+        spec.lastLiters = 0
+        spec.lastRawLiters = 0
+        spec._fallbackLiters = 0
         spec.loadCalculator:reset() 
         spec.currentWeedRatio = 0
         if spec.data then
@@ -3548,6 +3440,14 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         currentSpeed = carrier:getLastSpeed()
     end
 
+    if areaForYield <= 0 and (liters > 0 or rawLiters > 0) and currentSpeed >= 0.5 then
+        local pickupWidth = (spec.loadCalculator and spec.loadCalculator.lastHeaderWidth) or (RHM_Api and RHM_Api.getWorkingWidth and RHM_Api.getWorkingWidth(self)) or 3.0
+        if pickupWidth <= 0 then pickupWidth = 3.0 end
+        areaForYield = pickupWidth * (currentSpeed / 3.6) * (dt * 0.001)
+        spec.lastRawArea = areaForYield
+        spec.lastArea = areaForYield
+    end
+
     -- WEEDS: Retrieve live weed presence at cutter bar (throttled to 350ms intervals to preserve FPS)
     local isCutterTurnedOn = false
     local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
@@ -3610,6 +3510,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- EN: Accumulate telemetry deltas across frames so pulsed cutter deliveries conserve all area, time and grain.
     -- UA: Накопичуємо дельти телеметрії між кадрами, щоб дискретні імпульси жатки зберігали всю площу, час та зерно.
     local isActivelyHarvesting = isCutterTurnedOn and currentSpeed >= 0.5 and (liters > 0 or (spec._rhmTimeSinceLastHarvest or 0) < 1.0)
+    spec.isActivelyHarvesting = (isActivelyHarvesting == true)
     if isActivelyHarvesting then
         spec._trackerDtBuffer = (spec._trackerDtBuffer or 0) + dt
         spec._trackerAreaBuffer = (spec._trackerAreaBuffer or 0) + (areaForYield or 0)
@@ -3650,8 +3551,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- HARVEST TRACKER & FIELD TRIP TELEMETRY INTEGRATION
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if tracker and self.isServer and (spec._trackerLitersBuffer or 0) > 0 then
-        local areaHaThisTick = (spec._trackerAreaBuffer or 0) / 10000.0
-        local isActivelyCutting = (areaHaThisTick and areaHaThisTick > 0.0001)
+        local areaSqmThisTick = spec._trackerAreaBuffer or 0
+        local areaHaThisTick = areaSqmThisTick / 10000.0
+        local isActivelyCutting = (areaSqmThisTick > 0.01)
 
         -- EN: Sample world position strictly from the active cutting bar center (not the chassis rootNode),
         --     preventing combine rear overhang from falsely sampling neighbor fields or road verges during headland turns.

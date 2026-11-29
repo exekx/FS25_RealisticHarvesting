@@ -1,5 +1,16 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.2 (beta-6, testers):
+- ADDED: New in-game Diagnostics window for testers. Open it with the console command `rhmDiag` (or `rhmUI`). It floats on screen without pausing the game and shows live data for every harvester: crop, moisture, header and combine model, speed, engine load, flow (t/h), yield, losses, weeds, clogging, calibration and more. Use the buttons in its title bar: `[<]` `[>]` switch machine, `[REC]` auto-records snapshots, `[SNAP]` saves one snapshot right now, `[CLR]` clears the saved file, `[X]` closes it.
+- ADDED: Everything is saved to a text file you can send to us: `Documents/My Games/FarmingSimulator2025/modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt`. Just harvest as usual with `[REC]` on, then attach this file (and `log.txt`) to your report.
+- FIXED: Sugar beet, potato and onion harvesters showed 0% engine load (the machine thought the header was folded or raised between rows).
+- FIXED: Narrow headers (about 3 m, e.g. carrot harvesters) were not linked to a field, so their harvest was missing from the field statistics.
+- FIXED: Windrow pickups (grass swath on forage harvesters) now count the area they drive over, so hectares, yield (t/ha) and field statistics work for them too.
+- FIXED: The clog "pile" counter no longer fills up to the maximum during normal work without any real clogging.
+- FIXED: A parked machine no longer shows old power/load numbers from its last work, and it no longer stays in the "active" list of the diagnostics window forever.
+- FIXED: Reference yield (`yRef`) in diagnostics showed 0 instead of the real value.
+- FIXED: A harmless font warning (`Character '8226' not found in texture font`) in the calibration tablet.
+
 Changelog 1.6.5.2:
 - ADDED: Realistic combine, forage, and root harvester clogging system (`RHM_CloggingSystem`) with progressive warning (`35%`), slip-clutch (`65%`), and hard-blockage (`100%`) states driven by sustained engine overload (`>=95%`), excess crop moisture, heavy weeds, mass surges, and poor calibration. Includes optional slip-clutch ground speed slowdown (`Clog Auto-Slowdown (>65%)`, default OFF), full-stop braking and intake cutoff at `100%` blockage, partial-clog power/loss penalties, in-cab feeder reverse (`RShift+B`), cutter reel/auger motion reversal (`rhm_Cutter`), on-foot manual clearing near the header (`RShift+C`) with a tablet-styled 9-slice HUD progress panel, optional ground pile drop, AI worker `Auto-Recover`, 6 global admin settings, mastered 2D mechanical audio feedback, `rhm.*` dashboard channels, public API accessors, and full localization across all 27 languages (606 keys per file).
 - ADDED: Interactive custom-named profile save modal (`[SAVE PROFILE]` in `Shift+K`) styled with 9-slice `rhm_atlas.dds` components, keyboard input, and one-click contextual quick tags (`+ Dry`, `+ Wet`, `+ Combine`, `+ Field`, `+ Load`).

@@ -426,7 +426,9 @@ function RHM_CloggingSystem:update(
 
     if totalPosRate > 0.05 then
         self.clogLevel = math.min(100.0, self.clogLevel + totalPosRate * dtSec)
-        self.clearedMassAccumLiters = math.min(600.0, self.clearedMassAccumLiters + math.max(1.0, safeMass * 1.2) * dtSec * 8.0)
+        if self.clogLevel >= 25.0 then
+            self.clearedMassAccumLiters = math.min(600.0, self.clearedMassAccumLiters + math.max(0.5, safeMass * 0.6) * dtSec * 3.0)
+        end
 
         -- Determine dominant physical cause for HUD/Tablet diagnostics
         local maxRate = rateOverload
@@ -507,6 +509,7 @@ function RHM_CloggingSystem:update(
         self.clogState = RHM_CloggingSystem.STATE_NORMAL
         if self.clogLevel < 5.0 then
             self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+            self.clearedMassAccumLiters = 0.0
         end
     end
 end

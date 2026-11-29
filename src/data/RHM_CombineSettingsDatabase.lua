@@ -304,16 +304,20 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
     else
 
         local knownDensities = {
-            WHEAT = 0.78, BARLEY = 0.62, OAT = 0.52, OATS = 0.52,
-            CANOLA = 0.42, SUNFLOWER = 0.42, SAFFLOWER = 0.42,
-            CORN = 0.76, MAIZE = 0.76, SOYBEAN = 0.75, SORGHUM = 0.72,
-            RICE = 0.58, RICE_LONG_GRAIN = 0.58,
-            PEA = 0.75, LENTIL = 0.75, CHICKPEA = 0.75,
+            WHEAT = 0.78, BARLEY = 0.68, OAT = 0.50, OATS = 0.50,
+            CANOLA = 0.60, SUNFLOWER = 0.35, SAFFLOWER = 0.42,
+            CORN = 0.80, MAIZE = 0.80, SOYBEAN = 0.70, SORGHUM = 0.85,
+            RICE = 0.79, RICE_LONG_GRAIN = 0.77,
+            PEA = 0.72, LENTIL = 0.75, CHICKPEA = 0.75,
             BEANS = 0.76, BEAN = 0.76, FABABEAN = 0.78,
-            RYE = 0.72, SPELT = 0.53, TRITICALE = 0.70,
+            RYE = 0.72, SPELT = 0.53, TRITICALE = 0.72,
             MILLET = 0.65, BUCKWHEAT = 0.60,
             LINSEED = 0.45, FLAX = 0.45, MUSTARD = 0.45, POPPY = 0.40,
             HEMP = 0.50, GRASS_SEED = 0.28, CLOVER = 0.35,
+            POTATO = 0.75, SUGARBEET = 0.70, BEETROOT = 0.52,
+            CARROT = 0.64, PARSNIP = 0.58, ONION = 0.60,
+            SPINACH = 0.13, GREENBEAN = 0.42, COTTON = 0.23,
+            SUGARCANE = 0.18, GRAPE = 0.60, OLIVE = 0.60, POPLAR = 0.40,
         }
         densityKgPerL = knownDensities[cropName] or 0.75
     end
