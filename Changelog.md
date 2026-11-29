@@ -1,6 +1,17 @@
 # Realistic Harvesting - Changelog
 
 Changelog 1.6.5.2 (beta-6, testers):
+- IMPROVED: Engine load physics rewritten. How hard a machine works is now calculated from the real crop data of the game (crop density, how much it yields per square metre, straw/stem amount, stem height) instead of a fixed number per crop. In simple words: heavy, bulky crops (sugar beet, silage maize, grass swaths) and light, thin crops (cotton, spinach, beans) now load the engine in a realistic way for their own harvester type (combine, forage harvester, root harvester, cotton picker, grape/olive). Higher yield in the field (fertilizer, Precision Farming) now raises total power use but lowers the power needed per ton, like in real life.
+- IMPROVED: Forage harvesters show their power split (feed rolls / chopping drum / blower), and grass pickups choke earlier when you feed them a very heavy swath.
+- IMPROVED: Root harvesters (beet, potato, carrot, onion) now also pay for digging in the soil; wet soil sticks to the machine and adds extra load, which a well-tuned cleaning turbine reduces. Surface vegetables (beans, peas, spinach) do not dig, so no soil load.
+- IMPROVED: Weeds add extra load to the header and to the threshing drum, and clogging adds extra drag. All of it is visible in the diagnostics window.
+- IMPROVED: Crop weights (density) updated for more realistic numbers (e.g. barley, canola, rice, sorghum) and added for root crops, vegetables, cotton, cane, grapes and olives.
+- IMPROVED: Speed governor keeps the machine near its target load more steadily when you enter a field or switch crops.
+- ADDED: Calibration tablet (`Right Shift + K`, ALL tab) now shows a short live hint next to SEPARATION and CLEANING, for example "TIGHT CONCAVE / HIGH DRAG" or "HIGH AIRFLOW / BLOWOUT LOSS", so you can see what is wrong with your settings. Green = OK, yellow = small problem, red = big problem.
+- IMPROVED: "Predicted loss" on the tablet now works for forage harvesters too (only cotton pickers show N/A).
+- ADDED: Cab dashboard bridge (`RHM_DashboardBridge`): live `rhm.*` values (load, target load, moisture, flow, losses, clogging and more) for 3D dashboards in cabs, with no extra lag.
+- FIXED: Folded or raised headers are now detected properly (including root-crop headers that fold in the middle) and the header no longer counts as "working" while folded. Short gaps between rows no longer reset the load to 0.
+- FIXED: Combined headers with a fruit preparer (e.g. beet toppers) stop working when the machine is clogged, reversing, or the thresher is off.
 - ADDED: New in-game Diagnostics window for testers. Open it with the console command `rhmDiag` (or `rhmUI`). It floats on screen without pausing the game and shows live data for every harvester: crop, moisture, header and combine model, speed, engine load, flow (t/h), yield, losses, weeds, clogging, calibration and more. Use the buttons in its title bar: `[<]` `[>]` switch machine, `[REC]` auto-records snapshots, `[SNAP]` saves one snapshot right now, `[CLR]` clears the saved file, `[X]` closes it.
 - ADDED: Everything is saved to a text file you can send to us: `Documents/My Games/FarmingSimulator2025/modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt`. Just harvest as usual with `[REC]` on, then attach this file (and `log.txt`) to your report.
 - FIXED: Sugar beet, potato and onion harvesters showed 0% engine load (the machine thought the header was folded or raised between rows).
