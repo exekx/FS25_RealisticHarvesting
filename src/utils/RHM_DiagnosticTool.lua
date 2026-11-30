@@ -771,7 +771,7 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     end
 end
 
-function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile)
+function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, focusedOnly)
     if not g_currentMission then
         print("Warning: RHM_Diag: No active mission loaded.")
         return
@@ -791,27 +791,34 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile)
     local parkedCounts = {}
     local parkedTotal = 0
 
-    for idx, c in ipairs(harvesters) do
-        local isUnattendedIdle = (not c.isEntered) and (not c.isAI) and (not c.combineOn) and (not c.cutterTurnedOn)
-            and ((tonumber(c.speedKmh) or 0) < 0.5) and ((c.clogLevel or 0) < 15.0) and ((c.clogState or 0) == 0)
-        local isActiveUnit = (not isUnattendedIdle) and (
-            c.isEntered
-            or c.isAI
-            or c.isMotorStarted
-            or c.combineOn
-            or c.cutterTurnedOn
-            or c.cutterWorking
-            or c.isActivelyHarvesting
-            or c.clogLevel > 0.5
-            or (tonumber(c.speedKmh) or 0) >= 0.5
-            or (c.tph or 0) >= 0.05
-        )
+    if focusedOnly and not includeAllYard then
+        local targetData, targetIdx = self:resolveTargetHarvester(harvesters)
+        if targetData ~= nil and targetIdx > 0 then
+            table.insert(activeList, { idx = targetIdx, data = targetData })
+        end
+    else
+        for idx, c in ipairs(harvesters) do
+            local isUnattendedIdle = (not c.isEntered) and (not c.isAI) and (not c.combineOn) and (not c.cutterTurnedOn)
+                and ((tonumber(c.speedKmh) or 0) < 0.5) and ((c.clogLevel or 0) < 15.0) and ((c.clogState or 0) == 0)
+            local isActiveUnit = (not isUnattendedIdle) and (
+                c.isEntered
+                or c.isAI
+                or c.isMotorStarted
+                or c.combineOn
+                or c.cutterTurnedOn
+                or c.cutterWorking
+                or c.isActivelyHarvesting
+                or c.clogLevel > 0.5
+                or (tonumber(c.speedKmh) or 0) >= 0.5
+                or (c.tph or 0) >= 0.05
+            )
 
-        if includeAllYard or isActiveUnit then
-            table.insert(activeList, { idx = idx, data = c })
-        else
-            parkedTotal = parkedTotal + 1
-            parkedCounts[c.name] = (parkedCounts[c.name] or 0) + 1
+            if includeAllYard or isActiveUnit then
+                table.insert(activeList, { idx = idx, data = c })
+            else
+                parkedTotal = parkedTotal + 1
+                parkedCounts[c.name] = (parkedCounts[c.name] or 0) + 1
+            end
         end
     end
 
@@ -823,15 +830,21 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile)
 
     local lines = {}
     table.insert(lines, "================================================================================")
-    table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-        tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+    if focusedOnly and not includeAllYard then
+        local focusedIdx = activeList[1] and activeList[1].idx or 1
+        table.insert(lines, string.format("Info: RHM_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+    else
+        table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+    end
     table.insert(lines, "================================================================================")
 
     for _, item in ipairs(activeList) do
         self:formatHarvesterLines(item.idx, item.data, lines)
     end
 
-    if parkedTotal > 0 then
+    if (not focusedOnly) and parkedTotal > 0 then
         local summary = {}
         for mName, cnt in pairs(parkedCounts) do
             table.insert(summary, string.format("%dx %s", cnt, tostring(mName)))
@@ -842,9 +855,11 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile)
 
     local farm = tracker and tracker:getFarmData(farmId)
     if farm and farm.fieldStats then
+        local focusedFieldId = (focusedOnly and activeList[1] and activeList[1].data and tonumber(activeList[1].data.fieldId)) or nil
         local fCount = 0
         for fId, fStat in pairs(farm.fieldStats) do
-            if fStat.lastYear == currentYear and ((fStat.harvestedLiters or 0) > 0 or (fStat.harvestedAreaHa or 0) > 0) then
+            local allowField = (not focusedOnly) or (focusedFieldId ~= nil and focusedFieldId > 0 and tonumber(fId) == focusedFieldId)
+            if allowField and fStat.lastYear == currentYear and ((fStat.harvestedLiters or 0) > 0 or (fStat.harvestedAreaHa or 0) > 0) then
                 if fCount == 0 then
                     table.insert(lines, "Info: RHM_Diag: --- Farm Field Cumulative Stats (Season " .. tostring(currentYear) .. ") ---")
                 end
@@ -1037,7 +1052,7 @@ function RHM_DiagnosticTool:draw()
     local snapW = 48 * pxX
     curRight = curRight - snapW
     self:addButton("snap", curRight, btnY, snapW, btnH, "SNAP", COL.btnBg, COL.textCyan, function()
-        self:printSnapshot(false, true)
+        self:printSnapshot(false, true, true)
     end)
 
     curRight = curRight - 4 * pxX
@@ -1047,7 +1062,7 @@ function RHM_DiagnosticTool:draw()
         self.isPeriodicLoggingEnabled and COL.btnActive or COL.btnBg,
         self.isPeriodicLoggingEnabled and COL.green or COL.textWhite,
         function()
-            self:consoleTogglePeriodicLogging()
+            self:consoleTogglePeriodicLogging(nil, true)
         end)
 
     curRight = curRight - 6 * pxX
@@ -1670,13 +1685,18 @@ function RHM_DiagnosticTool:consoleSelectHarvester(idxArg)
     end
 end
 
-function RHM_DiagnosticTool:consoleTogglePeriodicLogging(intervalSecArg)
+function RHM_DiagnosticTool:consoleTogglePeriodicLogging(intervalSecArg, focusedOnly)
     local sec = tonumber(intervalSecArg)
     if sec and sec >= 1 and sec <= 60 then
         self.logIntervalMs = sec * 1000
         self.isPeriodicLoggingEnabled = true
     else
         self.isPeriodicLoggingEnabled = not self.isPeriodicLoggingEnabled
+    end
+    if self.isPeriodicLoggingEnabled then
+        self.recordFocusedOnly = (focusedOnly == true) or (self.isWindowOpen == true)
+    else
+        self.recordFocusedOnly = false
     end
     self.timer = self.logIntervalMs
     local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt"
@@ -1721,7 +1741,7 @@ function RHM_DiagnosticTool:update(dt)
     end
     self.timer = 0
 
-    self:printSnapshot(false, true)
+    self:printSnapshot(false, true, (self.recordFocusedOnly == true) or (self.isWindowOpen == true))
 end
 
 function RHM_DiagnosticTool:delete()
