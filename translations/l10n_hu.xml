@@ -643,5 +643,10 @@
         <text name="rhm_tut_clog_msg" text="Tartós túlterhelés vagy nedves, gyomos termény megcsúszathatja a kuplungot vagy eldugíthatja a dobot. Állj meg és tartsd az RShift+B-t (Reális módban gyalog tisztítsd az RShift+C-vel)." />
         <text name="rhm_setting_clog_slowdown_title" text="Automatikus lassítás eltömődésnél (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatikusan csökkenti a haladási sebességet 65% feletti eltömődésnél a 100%-os teljes elakadás megelőzésére." />
+        <text name="rhm_speed_governor_mode_short" text="Sebességszabályzó mód" />
+        <text name="rhm_speed_governor_mode_long" text="Kiválasztja a sebességhatároló működését: Predictive PI (előreolvasás + terhelésvezérlés), Szint-alapú (fizikai fulladás 1-2. szinten, Predictive PI 3-4. szinten és MI-nél) vagy Klasszikus." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Szint-alapú" />
+        <text name="rhm_speed_governor_classic" text="Klasszikus" />
     </texts>
 </l10n>

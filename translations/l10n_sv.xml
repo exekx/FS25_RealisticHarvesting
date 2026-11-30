@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="Långvarig överbelastning eller fuktig gröda med ogräs kan lösa ut slirkopplingen eller sätta igen tröskan. Stanna och håll RShift+B (i Realistiskt läge rensas hårda stopp till fots med RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Auto-inbromsning vid igensättning (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Sänker automatiskt körhastigheten när igensättningen överstiger 65% för att motverka ett totalstopp vid 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Hastighetsregulator-läge" />
+        <text name="rhm_speed_governor_mode_long" text="Väljer hur fartbegränsaren styr hastigheten: Predictive PI (framåtblick + lastfarthållare), Nivåbaserat (fysisk motorkraftsminskning på Tier 1-2, Predictive PI på Tier 3-4 och AI) eller Klassiskt." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Nivåbaserat" />
+        <text name="rhm_speed_governor_classic" text="Klassiskt" />
     </texts>
 </l10n>

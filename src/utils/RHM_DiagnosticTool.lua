@@ -17,10 +17,10 @@ RHM_DiagnosticTool.timer = 0
 -- Live Overlay Window State
 RHM_DiagnosticTool.isWindowOpen = false
 RHM_DiagnosticTool.selectedIndex = nil
-RHM_DiagnosticTool.winX = 0.56
-RHM_DiagnosticTool.winY = 0.25
-RHM_DiagnosticTool.winW = 0.430
-RHM_DiagnosticTool.winH = 0.64
+RHM_DiagnosticTool.winX = 0.55
+RHM_DiagnosticTool.winY = 0.17
+RHM_DiagnosticTool.winW = 0.440
+RHM_DiagnosticTool.winH = 0.75
 RHM_DiagnosticTool.isDragging = false
 RHM_DiagnosticTool.dragStartX = 0
 RHM_DiagnosticTool.dragStartY = 0
@@ -441,6 +441,15 @@ function RHM_DiagnosticTool:collectHarvesters()
             local clogDropPile = (settings and settings.clogDropPile == true)
             local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, aiClogIdx, clogAutoSlow)) or 1.0
 
+            local motorLim = nil
+            if carrier and carrier.spec_motorized and carrier.spec_motorized.motor and carrier.spec_motorized.motor.getSpeedLimit then
+                motorLim = carrier.spec_motorized.motor:getSpeedLimit()
+            end
+            local govTraceLines = {}
+            if calc and calc.getGovTraceLines then
+                calc:getGovTraceLines(govTraceLines, 6)
+            end
+
             local item = {
                 vehicle = veh,
                 carrier = carrier,
@@ -487,6 +496,9 @@ function RHM_DiagnosticTool:collectHarvesters()
                 isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
                 speedKmh = speedKmh,
                 speedLimit = (spec.data and spec.data.recommendedSpeed) or (calc and calc.speedLimit) or 0,
+                calcLimit = (calc and calc.speedLimit) or 0,
+                motorLim = motorLim,
+                smoothedLim = spec._rhmSmoothedMotorLimit,
                 genLimit = (calc and calc.genuineSpeedLimit and calc.genuineSpeedLimit > 0 and calc.genuineSpeedLimit) or 0,
                 engineLoad = engineLoad,
                 targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 80,
@@ -494,6 +506,15 @@ function RHM_DiagnosticTool:collectHarvesters()
                 effHp = (spec.data and spec.data.effectiveHp) or (calc and calc.lastEffectiveHp) or (calc and calc:getEnginePowerHp(veh)) or 0,
                 diffMode = MOTOR_DIFF_NAMES[(settings and settings.difficultyMotor) or 3] or "Realistic",
                 lossDiffMode = LOSS_DIFF_NAMES[(settings and settings.difficultyLoss) or 2] or "Normal",
+                govModeName = ((settings and settings.speedGovernorMode) == 3 and "Classic") or (((settings and settings.speedGovernorMode) == 2) and "TierBased" or "Predictive"),
+                govAction = (calc and calc.lastGovAction) or "IDLE",
+                lookStatus = (calc and calc.lastLookAheadStatus) or "OFF",
+                lookCrop = (calc and calc.lastLookAheadCrop) or "--",
+                vPred = (calc and calc.lastVPredicted) or 0,
+                entrySpd = (calc and calc.entryStartSpeed) or 0,
+                entryPeakLoad = (calc and calc.entryPeakLoadPct) or 0,
+                entryPeakT = (calc and calc.entryPeakTimeSec) or 0,
+                govTraceLines = govTraceLines,
                 powerBoostPct = powerBoostPct,
                 lossMult = lossMult,
                 enableSpeedLimit = (not settings or settings.enableSpeedLimit ~= false),
@@ -665,9 +686,17 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         table.insert(outLines, string.format("Info: RHM_Diag:    Power Balance: Total=%.1f HP [Base=%.1f | Header=%.1f | Thresh=%.1f | Chopper=%.1f | Soil=%.1f]%s",
             tonumber(c.pTotal) or 0, tonumber(c.pBase) or 0, tonumber(c.pHeader) or 0,
             tonumber(c.pProcess) or 0, tonumber(c.pChopper) or 0, tonumber(c.pSoil) or 0, forageExtra))
-        table.insert(outLines, string.format("Info: RHM_Diag:    Governor: Entry=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f | Pickup=%s | ForageCut=%s | RotorExtra=+%.1f%%",
+        local motStr = (c.motorLim == nil and "--") or (c.motorLim == math.huge and "INF") or string.format("%.1f", tonumber(c.motorLim) or 0)
+        local smthStr = (c.smoothedLim == nil and "--") or string.format("%.1f", tonumber(c.smoothedLim) or 0)
+        table.insert(outLines, string.format("Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
+            c.govModeName or "Predictive", tostring(c.govAction or "IDLE"), tostring(c.lookStatus or "OFF"), tostring(c.lookCrop or "--"),
+            tonumber(c.vPred) or 0, tonumber(c.calcLimit) or 0, smthStr, motStr,
+            tonumber(c.entrySpd) or 0, tonumber(c.entryPeakLoad) or 0, tonumber(c.entryPeakT) or 0,
             fmtBool(c.isEntryPhase), tonumber(c.avgMassKgS) or 0, tonumber(c.steadyMassKgS) or 0,
-            tonumber(c.underloadTimer) or 0, tonumber(c.kCrop) or 0, fmtBool(c.isPickup), fmtBool(c.isForageCutter), tonumber(c.rotorExtraPct) or 0))
+            (tonumber(c.underloadTimer) or 0) * 0.001, tonumber(c.kCrop) or 0))
+        if c.govTraceLines and #c.govTraceLines > 0 then
+            table.insert(outLines, "Info: RHM_Diag:    [GOV TRACE] " .. table.concat(c.govTraceLines, "  ||  "))
+        end
     else
         table.insert(outLines, string.format("Info: RHM_Diag:    Client Telemetry: Speed=%.1f km/h (Limit=%.1f) | Load=%.0f%% | Power=%.0f HP",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.engineLoad) or 0, tonumber(c.effHp) or 0))
@@ -1256,6 +1285,83 @@ function RHM_DiagnosticTool:draw()
     renderText(rightX + 8 * pxX, curTop + physH - 116 * pxY, txtM,
         string.format("Throughput: %.1f t/h  |  %.0f L/h  |  %.2f ha/h",
             tonumber(cData.tph) or 0, tonumber(cData.lph) or 0, tonumber(cData.haph) or 0))
+
+    -- CARD 2B: GOVERNOR, LOOK-AHEAD & ENTRY TRACE DETECTOR
+    curTop = curTop - 6 * pxY
+    local govH = 112 * pxY
+    curTop = curTop - govH
+    self:drawBorderedBox(innerX, curTop, innerW, govH, COL.bgCard, COL.borderCard, pxX, pxY)
+
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(true)
+    setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
+    renderText(innerX + 8 * pxX, curTop + govH - 16 * pxY, txtS, "GOVERNOR, LOOK-AHEAD & ENTRY DETECTOR")
+
+    local govAct = tostring(cData.govAction or "IDLE")
+    local actCol = COL.textCyan
+    if govAct:find("SURGE") or govAct:find("BOG_BRK") then
+        actCol = COL.red
+    elseif govAct:find("BRK") or govAct:find("DAMP") then
+        actCol = COL.yellow
+    elseif govAct:find("LOOK_CROP") or govAct:find("ACC") then
+        actCol = COL.green
+    end
+    setTextAlignment(RenderText.ALIGN_RIGHT)
+    setTextColor(actCol[1], actCol[2], actCol[3], 1)
+    renderText(innerX + innerW - 8 * pxX, curTop + govH - 16 * pxY, txtS,
+        string.format("Mode: %s | Act: %s", tostring(cData.govModeName or "Predictive"), govAct))
+
+    local motStr = (cData.motorLim == nil and "--")
+        or (cData.motorLim == math.huge and "INF")
+        or string.format("%.1f", tonumber(cData.motorLim) or 0)
+    local smthStr = (cData.smoothedLim == nil and "--")
+        or string.format("%.1f", tonumber(cData.smoothedLim) or 0)
+    local lookText = (tostring(cData.lookStatus) == "CROP" or tostring(cData.lookStatus) == "CROP_VEH")
+        and string.format("%s(%s->%.1f)", tostring(cData.lookStatus), tostring(cData.lookCrop), tonumber(cData.vPred) or 0)
+        or tostring(cData.lookStatus or "OFF")
+
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(false)
+    setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
+    renderText(innerX + 8 * pxX, curTop + govH - 33 * pxY, txtS * 0.94,
+        string.format("Look: %s | RHM: %.1f | Smth: %s | MotLim: %s | vEq: %.1f",
+            lookText, tonumber(cData.calcLimit) or 0, smthStr, motStr, tonumber(cData.vEq) or 0))
+
+    local peakLoad = tonumber(cData.entryPeakLoad) or 0
+    local peakCol = (peakLoad >= 98 and COL.red) or ((peakLoad >= 90 and COL.yellow) or COL.green)
+    setTextBold(true)
+    setTextColor(peakCol[1], peakCol[2], peakCol[3], 1)
+    renderText(innerX + 8 * pxX, curTop + govH - 49 * pxY, txtS * 0.94,
+        string.format("Last Entry: %.1f km/h -> Peak %.0f%% @ %.1fs (Target %d%%, UnderT %.1fs)",
+            tonumber(cData.entrySpd) or 0, peakLoad, tonumber(cData.entryPeakT) or 0,
+            tonumber(cData.targetLoadPct) or 85, (tonumber(cData.underloadTimer) or 0) * 0.001))
+
+    setTextBold(false)
+    local traceLines = cData.govTraceLines or {}
+    if #traceLines == 0 then
+        setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
+        renderText(innerX + 8 * pxX, curTop + govH - 66 * pxY, txtS * 0.88,
+            "Trace: Waiting for crop look-ahead / entry / load transition...")
+    else
+        local startIdx = math.max(1, #traceLines - 3)
+        local rowIdx = 0
+        for i = #traceLines, startIdx, -1 do
+            local line = traceLines[i]
+            local col = COL.textMuted
+            if line:find("PEAK") then
+                col = COL.red
+            elseif line:find("BRAKE") then
+                col = COL.yellow
+            elseif line:find("LOOK") or line:find("ENTRY") then
+                col = COL.textCyan
+            elseif line:find("SETTLE") then
+                col = COL.green
+            end
+            setTextColor(col[1], col[2], col[3], 1)
+            renderText(innerX + 8 * pxX, curTop + govH - (66 + rowIdx * 13) * pxY, txtS * 0.86, line)
+            rowIdx = rowIdx + 1
+        end
+    end
 
     -- CARD 3: CONDITIONS, CALIBRATION & SUBSYSTEMS
     curTop = curTop - 6 * pxY

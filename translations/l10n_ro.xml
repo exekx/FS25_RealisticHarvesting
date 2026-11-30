@@ -641,5 +641,10 @@
         <text name="rhm_tut_clog_msg" text="Suprasarcina prelungită sau cultura umedă cu buruieni pot declanșa ambreiajul sau bloca batoza. Oprește și ține RShift+B (în modul Realist, curăță pe jos cu RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Încetinire automată la înfundare (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduce automat viteza de deplasare când înfundarea depășește 65% pentru a preveni blocarea completă la 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Mod regulator viteză" />
+        <text name="rhm_speed_governor_mode_long" text="Alege modul de control al vitezei: Predictive PI (citire anticipată + control sarcină), Pe nivel (scădere fizică la Tier 1-2, Predictive PI la Tier 3-4 și AI) sau Clasic." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Pe nivel (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Clasic" />
     </texts>
 </l10n>

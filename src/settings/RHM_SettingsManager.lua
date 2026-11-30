@@ -22,6 +22,7 @@ RHMSettingsManager.SERVER_SETTINGS = {
     "aiHelperTuning",
     "autoResetTripMode",
     "enableSpeedLimit",
+    "speedGovernorMode",
     "enableCropLoss",
     "enableWearLoss",
     "enableSlopeLoss",
@@ -68,6 +69,7 @@ RHMSettingsManager.defaultConfig = {
     showHUD = true,
     showYield = true,
     enableSpeedLimit = true,
+    speedGovernorMode = 1,
     enableCropLoss = true,
     enableWearLoss = true,
     enableSlopeLoss = true,
@@ -157,7 +159,8 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
                 if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
-                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode" then
+                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                    or key == "speedGovernorMode" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 else
                     settingsObject[key] = xml:getBool(xmlKey, self.defaultConfig[key])
@@ -281,7 +284,8 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
             if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
-                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode" then
+                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                or key == "speedGovernorMode" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else
                 xml:setBool(xmlKey, settingsObject[key])

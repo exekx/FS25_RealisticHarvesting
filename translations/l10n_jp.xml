@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="長時間の過負荷や湿った雑草の多い作物ではクラッチが滑ったり脱穀部が詰まります。停車して RShift+B を長押ししてください（リアルでは RShift+C で降車除去）。" />
         <text name="rhm_setting_clog_slowdown_title" text="詰まり時の自動減速 (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="詰まりが65%を超えた際に自動で車速を落とし、100%の完全停止を防ぎます。" />
+        <text name="rhm_speed_governor_mode_short" text="速度制御モード" />
+        <text name="rhm_speed_governor_mode_long" text="速度リミッターの制御方式を選択します: 予測PI (前方スキャン + 負荷クルーズ)、ティア別 (Tier 1-2は物理的負荷減速、Tier 3-4とAIは予測PI)、またはクラシック。" />
+        <text name="rhm_speed_governor_predictive" text="予測 PI" />
+        <text name="rhm_speed_governor_tier_based" text="ティア別" />
+        <text name="rhm_speed_governor_classic" text="クラシック" />
     </texts>
 </l10n>

@@ -641,5 +641,10 @@
         <text name="rhm_tut_clog_msg" text="Sobrecarga prolongada ou lavoura úmida e com mato podem patinar a embreagem ou travar o rotor. Pare e segure RShift+B (no modo Realista, limpe a pé perto da barra com RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Redução auto de velocidade (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduz automaticamente a velocidade de avanço quando o embuchamento passa de 65% para evitar um travamento total em 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Modo do regulador de velocidade" />
+        <text name="rhm_speed_governor_mode_long" text="Define o comportamento do limitador: Predictive PI (leitura prévia + cruzeiro de carga), Por nível (queda física no Nível 1-2, Predictive PI no Nível 3-4 e IA) ou Clássico." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Por nível (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Clássico" />
     </texts>
 </l10n>

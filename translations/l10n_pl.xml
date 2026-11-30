@@ -643,5 +643,10 @@
         <text name="rhm_tut_clog_msg" text="Długotrwałe przeciążenie lub wilgotne, zachwaszczone zboże mogą uruchomić sprzęgło lub zablokować młocarnię. Zatrzymaj się i przytrzymaj RShift+B (w trybie Realistycznym czyść pieszo przy hederze klawiszem RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Auto-zwalnianie przy zapychaniu (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatycznie zmniejsza prędkość jazdy, gdy zapchanie przekroczy 65%, aby zapobiec całkowitemu zablokowaniu na 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Tryb regulatora prędkości" />
+        <text name="rhm_speed_governor_mode_long" text="Wybiera sposób działania ogranicznika prędkości: Predictive PI (skanowanie z przodu + tempomat obciążenia), Zależny od poziomu (fizyczny spadek mocy na Tier 1-2, Predictive PI na Tier 3-4 i AI) lub Klasyczny." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Wg poziomu (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Klasyczny" />
     </texts>
 </l10n>

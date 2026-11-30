@@ -641,5 +641,10 @@
         <text name="rhm_tut_clog_msg" text="Uzun süreli aşırı yük veya nemli/otlu ürün kavramayı kaydırabilir veya tamburu tıkayabilir. Durup RShift+B basılı tutun (Gerçekçi modda inip RShift+C ile açın)." />
         <text name="rhm_setting_clog_slowdown_title" text="Tıkanmada Otomatik Yavaşlama (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Tıkanma %65'i aştığında %100 tam sıkışmayı önlemek için sürüş hızını otomatik olarak düşürür." />
+        <text name="rhm_speed_governor_mode_short" text="Hız Regülatörü Modu" />
+        <text name="rhm_speed_governor_mode_long" text="Hız sınırlayıcının nasıl çalışacağını seçer: Predictive PI (ileri algılama + yük sabitleyici), Seviye Tabanlı (Tier 1-2&apos;de fiziksel bayılma, Tier 3-4 ve YZ&apos;de Predictive PI) veya Klasik." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Seviye Tabanlı" />
+        <text name="rhm_speed_governor_classic" text="Klasik" />
     </texts>
 </l10n>

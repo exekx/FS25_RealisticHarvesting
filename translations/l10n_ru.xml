@@ -643,5 +643,10 @@
         <text name="rhm_tut_clog_msg" text="Длительный перегруз или влажные засорённые посевы могут вызвать пробуксовку муфты или клин. Остановитесь и удерживайте RShift+B (в Реалистичном режиме клин чистится пешком у жатки через RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Авто-снижение скорости (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Автоматически снижает скорость движения при забивании свыше 65%, чтобы предотвратить полный клин на 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Режим регулятора скорости" />
+        <text name="rhm_speed_governor_mode_long" text="Выбирает алгоритм ограничителя скорости: Прогнозируемый PI (сканирование впереди + круиз нагрузки), По уровню электроники (просадка двигателя на Tier 1-2, Predictive PI на Tier 3-4 и ИИ) или Классический." />
+        <text name="rhm_speed_governor_predictive" text="Прогнозируемый PI" />
+        <text name="rhm_speed_governor_tier_based" text="По уровню (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Классический" />
     </texts>
 </l10n>

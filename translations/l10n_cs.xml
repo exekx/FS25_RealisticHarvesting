@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="持续超载或高湿多草作物会导致安全离合打滑或滚筒卡死。请停车按住 RShift+B 反转清理（真实模式下彻底卡死需下车按 RShift+C）。" />
         <text name="rhm_setting_clog_slowdown_title" text="堵塞自动减速 (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="当喂入堵塞超过 65% 时自动降低行驶速度，以防止达到 100% 完全卡死。" />
+        <text name="rhm_speed_governor_mode_short" text="速度调节器模式" />
+        <text name="rhm_speed_governor_mode_long" text="选择限速器工作方式：预测 PI（前方探测 + 负载巡航）、按配置等级（1-2级纯物理憋车降速，3-4级及AI使用预测PI）或经典模式。" />
+        <text name="rhm_speed_governor_predictive" text="预测 PI" />
+        <text name="rhm_speed_governor_tier_based" text="按等级 (Tier)" />
+        <text name="rhm_speed_governor_classic" text="经典" />
     </texts>
 </l10n>

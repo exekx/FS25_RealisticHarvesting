@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="Langvarig overbelastning eller våt avling med ugress kan utløse slurekoblingen eller tette treskeren. Stopp og hold RShift+B (i Realistisk modus renses blokkeringer til fots med RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Auto-nedbremsing ved tilstopping (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduserer automatisk kjørehastigheten når tilstoppingen overstiger 65% for å forhindre 100% full blokkering." />
+        <text name="rhm_speed_governor_mode_short" text="Hastighetsregulator-modus" />
+        <text name="rhm_speed_governor_mode_long" text="Velger hvordan fartsbegrenseren styrer farten: Predictive PI (forhåndslesing + belastningscruise), Nivåbasert (fysisk motortap på Tier 1-2, Predictive PI på Tier 3-4 og AI) eller Klassisk." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Nivåbasert" />
+        <text name="rhm_speed_governor_classic" text="Klassisk" />
     </texts>
 </l10n>

@@ -192,6 +192,21 @@ function RHMSettingsUI.inject(settings)
     if speedOpt and speedOpt.setDisabled then speedOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.speedLimitOption = speedOpt
 
+    local govModeOptions = {
+        g_i18n:hasText("rhm_speed_governor_predictive") and g_i18n:getText("rhm_speed_governor_predictive") or "Predictive PI",
+        g_i18n:hasText("rhm_speed_governor_tier_based") and g_i18n:getText("rhm_speed_governor_tier_based") or "Tier-Based",
+        g_i18n:hasText("rhm_speed_governor_classic") and g_i18n:getText("rhm_speed_governor_classic") or "Classic",
+    }
+    local govModeOpt = addMultiRow(settingsPage, gameLayout, "speed_governor_mode", "rhm_speed_governor_mode_short", "rhm_speed_governor_mode_long",
+        govModeOptions, settings.speedGovernorMode or 1,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.speedGovernorMode = val
+            settings:saveAndSync("speedGovernorMode")
+        end)
+    if govModeOpt and govModeOpt.setDisabled then govModeOpt:setDisabled(not isAdmin) end
+    RHMSettingsUI.speedGovernorModeOption = govModeOpt
+
     local cropLossOpt = addBinaryRow(settingsPage, gameLayout, "croploss", "rhm_croploss_short", "rhm_croploss_long",
         settings.enableCropLoss,
         function(val)
@@ -505,7 +520,8 @@ function RHMSettingsUI.refreshUI(settings)
 
     setOpt(RHMSettingsUI.difficultyMotorOption, settings.difficultyMotor, not isAdmin)
     setOpt(RHMSettingsUI.difficultyLossOption,  settings.difficultyLoss,  not isAdmin)
-    setOpt(RHMSettingsUI.speedLimitOption,      settings.enableSpeedLimit and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.speedLimitOption,        settings.enableSpeedLimit and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.speedGovernorModeOption, settings.speedGovernorMode or 1,        not isAdmin)
     setOpt(RHMSettingsUI.cropLossOption,        settings.enableCropLoss   and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.wearLossOption,        (settings.enableWearLoss ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.slopeLossOption,       (settings.enableSlopeLoss ~= false) and 2 or 1, not isAdmin)

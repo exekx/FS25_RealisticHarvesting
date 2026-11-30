@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="Pitkä ylikuorma tai märkä, rikkakasvipitoinen kasvusto voi laukaista luistokytkimen tai tukkia puintikelan. Pysähdy ja pidä RShift+B (Realistisessa tilassa avaa jalan painamalla RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Autom. hidastus tukkeutuessa (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Laskee ajonopeutta automaattisesti tukkeuman ylittäessä 65% täyden 100% jumiutumisen estämiseksi." />
+        <text name="rhm_speed_governor_mode_short" text="Nopeudensäätimen tila" />
+        <text name="rhm_speed_governor_mode_long" text="Valitsee nopeudenrajoittimen toimintatavan: Predictive PI (ennakointi + kuormitusvakionopeus), Tasopohjainen (moottorin hyytyminen tasolla 1-2, Predictive PI tasolla 3-4 ja tekoäly) tai Klassinen." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Tasopohjainen" />
+        <text name="rhm_speed_governor_classic" text="Klassinen" />
     </texts>
 </l10n>

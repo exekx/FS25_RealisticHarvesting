@@ -3272,9 +3272,12 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     if (not cutterIsTurnedOn or isHelperTurning) and not isCutterGraceActive then
         spec.isActivelyHarvesting = false
         spec._rhmCutterDisengagedTime = nil
-        -- EN: Preserve cruise speed before reset if active so headland turns don't wipe memory
-        -- UA: Зберігаємо робочу швидкість перед скиданням щоб розвороти на краю поля не стирали пам'ять
-        if spec.loadCalculator and spec.loadCalculator.speedLimit and spec.loadCalculator.speedLimit > 5.5 then
+        -- EN: Preserve steady working speed only when actively harvesting near target load (never save empty headland cruise!)
+        -- UA: Зберігаємо сталу робочу швидкість лише при реальному косінні під навантаженням (ніколи не записуємо холостий хід!)
+        if spec.loadCalculator and spec.loadCalculator.speedLimit and spec.loadCalculator.speedLimit > 3.5
+            and (spec.loadCalculator.harvestActiveTime or 0) >= 2800
+            and (spec.loadCalculator.engineLoad or 0) >= 0.60
+            and (spec.loadCalculator.currentAvgMass or 0) >= 0.25 then
             local activeCrop = spec.loadCalculator.currentCrop or (spec.combineMemory and spec.combineMemory.currentCrop)
             local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
                 RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
@@ -3850,10 +3853,12 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                     end
 
                     if currentLimit and currentLimit > 0 and currentLimit ~= math.huge then
-                        -- EN: Continuous frame-level hydrostatic ramping prevents chunky speed staircase steps
-                        -- UA: Безперервне пофреймове згладжування гідростатики запобігає драбинчастим ривкам
+                        -- EN: Continuous frame-level hydrostatic ramping prevents chunky speed staircase steps (Classic mode or active clog braking)
+                        -- UA: Безперервне пофреймове згладжування гідростатики запобігає драбинчастим ривкам (Classic або активне забивання)
+                        local govSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                        local govMode = (govSettings and govSettings.speedGovernorMode) or 1
                         local smoothed = spec._rhmSmoothedMotorLimit
-                        if smoothed == nil then
+                        if smoothed == nil or (govMode ~= 3 and clogLvlNow < 45.0) then
                             smoothed = currentLimit
                         else
                             local dtSec = math.min(0.1, dt * 0.001)

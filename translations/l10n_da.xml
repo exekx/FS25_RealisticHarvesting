@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="Langvarig overbelastning eller våde afgrøder med ukrudt kan aktivere koblingen eller blokere tærskeren. Stop og hold RShift+B (i Realistisk tilstand renses hårde stop til fods med RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Auto-nedbremsning ved tilstopning (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reducerer automatisk kørehastigheden, når tilstopningen overstiger 65%, for at forhindre en 100% blokering." />
+        <text name="rhm_speed_governor_mode_short" text="Hastighedsregulator-tilstand" />
+        <text name="rhm_speed_governor_mode_long" text="Vælger hvordan fartbegrænseren styrer hastigheden: Predictive PI (forudsigelse + belastningsfartpilot), Niveau-baseret (fysisk motortab på Tier 1-2, Predictive PI på Tier 3-4 og AI) eller Klassisk." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Niveau-baseret" />
+        <text name="rhm_speed_governor_classic" text="Klassisk" />
     </texts>
 </l10n>

@@ -12,6 +12,7 @@ local integerSettings = {
     difficultyLoss = 3,
     aiHelperTuning = 3,
     autoResetTripMode = 3,
+    speedGovernorMode = 3,
     cloggingMode = 3,
     clogSensitivity = 3,
     clogFactors = 2,

@@ -639,5 +639,10 @@
         <text name="rhm_tut_clog_msg" text="지속적인 과부하나 젖고 잡초가 많은 작물은 클러치를 미끄러지게 하거나 탈곡통을 막습니다. 정차 후 RShift+B를 누르세요 (현실적 모드에서는 하차 후 RShift+C로 제거)." />
         <text name="rhm_setting_clog_slowdown_title" text="막힘 시 자동 감속 (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="막힘 수준이 65%를 초과하면 주행 속도를 자동으로 줄여 100% 완전 막힘을 방지합니다." />
+        <text name="rhm_speed_governor_mode_short" text="속도 조절기 모드" />
+        <text name="rhm_speed_governor_mode_long" text="속도 제한기의 작동 방식을 선택합니다: 예측 PI (전방 스캔 + 부하 크루즈), 티어 기반 (Tier 1-2 물리적 부하 감속, Tier 3-4 및 AI는 예측 PI) 또는 클래식." />
+        <text name="rhm_speed_governor_predictive" text="예측 PI" />
+        <text name="rhm_speed_governor_tier_based" text="티어 기반" />
+        <text name="rhm_speed_governor_classic" text="클래식" />
     </texts>
 </l10n>

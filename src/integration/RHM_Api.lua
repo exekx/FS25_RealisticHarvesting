@@ -1528,6 +1528,13 @@ function RHM_Api.isSpeedLimitEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSpeedLimit ~= false) or false
 end
 
+---EN: Returns the active speed governor mode (1=Predictive PI, 2=Tier-Based, 3=Classic).
+---UA: Повертає активний режим регулятора швидкості (1=Predictive PI, 2=Tier-Based, 3=Classic).
+---@return number speedGovernorMode
+function RHM_Api.getSpeedGovernorMode()
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
+end
+
 ---EN: Returns true if mechanical wear loss simulation is enabled.
 ---UA: Повертає true, якщо додаткові втрати від зносу техніки увімкнені.
 ---@return boolean

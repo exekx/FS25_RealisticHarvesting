@@ -642,5 +642,10 @@
         <text name="rhm_tut_clog_msg" text="Тривале перевантаження, волога маса чи бур'яни можуть призвести до пробуксовки муфти або повного клину. Зупиніться і утримуйте RShift+B для реверсу (у Реалістичному режимі повний клин чиститься пішки біля жатки через RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Авто-зменшення швидкості (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Автоматично знижує швидкість руху при забиванні понад 65%, щоб запобігти повному клину на 100%. Вимкніть, якщо хочете контролювати швидкість самостійно." />
+        <text name="rhm_speed_governor_mode_short" text="Режим регулятора швидкості" />
+        <text name="rhm_speed_governor_mode_long" text="Обирає алгоритм обмежувача швидкості: Прогнозований PI (сканування попереду + круїз навантаження), За рівнем електроніки (просідання двигуна на Tier 1-2, Predictive PI на Tier 3-4 та AI), або Класичний." />
+        <text name="rhm_speed_governor_predictive" text="Прогнозований PI" />
+        <text name="rhm_speed_governor_tier_based" text="За рівнем (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Класичний" />
     </texts>
 </l10n>

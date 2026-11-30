@@ -47,6 +47,12 @@ RHMSettings.AUTO_RESET_SMART = 1       -- EN: Smart (Field or Crop change, merge
 RHMSettings.AUTO_RESET_CROP_ONLY = 2  -- EN: Crop Change Only / UA: Лише зміна культури
 RHMSettings.AUTO_RESET_DISABLED = 3   -- EN: Disabled (Manual Only) / UA: Вимкнено (Вручну)
 
+-- EN: Speed governor algorithm modes.
+-- UA: Режими роботи регулятора швидкості.
+RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
+RHMSettings.SPEED_GOVERNOR_TIER_BASED = 2 -- EN: Tier-Based (physical bogging T1-2, Predictive PI T3-4 & AI) / UA: За рівнем електроніки
+RHMSettings.SPEED_GOVERNOR_CLASSIC = 3    -- EN: Classic (legacy fixed entry & dual-loop controller) / UA: Класичний
+
 -- EN: HUD layout style constants.
 -- UA: Константи стилю компонування HUD.
 RHMSettings.HUD_STYLE_COMPACT = 1     -- EN: Compact (1 row, 4 cells) / UA: Компактний (1 рядок, 4 комірки)
@@ -75,6 +81,7 @@ function RHMSettings.new(manager)
     -- EN: Feature toggle flags (server-side, global for all players).
     -- UA: Прапорці перемикання функцій (серверні, глобальні для всіх гравців).
     self.enableSpeedLimit = true
+    self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
     self.enableCropLoss = true
     self.enableWearLoss = true
     self.enableSlopeLoss = true        -- EN: Slope-induced shoe sieve crop loss / UA: Втрати врожаю від нахилу решітного стану
@@ -272,6 +279,7 @@ function RHMSettings:resetToDefaults()
         self.aiHelperTuning = RHMSettings.AI_TUNING_KEEP_PLAYER
         self.autoResetTripMode = RHMSettings.AUTO_RESET_SMART
         self.enableSpeedLimit = true
+        self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
         self.enableCropLoss = true
         self.enableWearLoss = true
         self.enableSlopeLoss = true

@@ -643,5 +643,10 @@
         <text name="rhm_tut_clog_msg" text="Anhaltende Überlast oder feuchtes, verunkrautetes Erntegut kann die Rutschkupplung auslösen oder den Einzug blockieren. Anhalten und RShift+B halten (im Realistisch-Modus Blockaden zu Fuß am Schneidwerk mit RShift+C lösen)." />
         <text name="rhm_setting_clog_slowdown_title" text="Auto-Verlangsamung bei Verstopfung (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduziert automatisch die Fahrgeschwindigkeit ab 65% Einzugsbelastung, um eine 100%-Blockade zu verhindern. Ausschalten für volle manuelle Geschwindigkeitskontrolle." />
+        <text name="rhm_speed_governor_mode_short" text="Geschwindigkeitsregler-Modus" />
+        <text name="rhm_speed_governor_mode_long" text="Wählt die Arbeitsweise des Geschwindigkeitsbegrenzers: Predictive PI (Vorausschau + Lastregelung), Tier-Basiert (Motorabwürgen bei Stufe 1-2, Predictive PI bei Stufe 3-4 und Helfer) oder Klassisch." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Tier-Basiert" />
+        <text name="rhm_speed_governor_classic" text="Klassisch" />
     </texts>
 </l10n>

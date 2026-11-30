@@ -69,6 +69,12 @@ function RHM_LoadCalculator.new(modDirectory)
     self.currentCrop = nil    -- EN: Current crop for loss calc / UA: Поточна культура для розрахунку втрат
     self.lastHarvestingSpeed = nil -- EN: Remembered stable harvesting speed / UA: Запам'ятована швидкість збирання
     self.cropHarvestingSpeeds = {} -- EN: Per-crop remembered harvesting speeds / UA: Запам'ятовані швидкості по культурах
+    self.cropObservedYields = {}   -- EN: Per-crop observed field yields (t/ha) / UA: Спостережені врожайності по культурах (т/га)
+    self.lastRawLoadRatio = 0
+    self.lastPowerCropRaw = 0
+    self.lastRawTotalLoad = 0
+    self.engineLoadRate = 0
+    self._lastLookLogTime = -99999
     self.isActivelyHarvesting = false
     self.isStrawChopperActive = false -- EN: Whether straw chopper is actively engaging straw / UA: Чи активний подрібнювач соломи
     self.lastPowerChopper = 0     -- EN: Current straw chopper power consumption (HP) / UA: Споживання подрібнювача (к.с.)
@@ -107,6 +113,28 @@ function RHM_LoadCalculator.new(modDirectory)
     self.yieldRingHead = 1
     self.yieldSumMass = 0
     self.yieldSumArea = 0
+
+    -- EN: Governor & entry-peak diagnostic telemetry (pre-allocated circular trace, zero hot-loop table allocations)
+    -- UA: Телеметрія регулятора та детектор піку заходу (попередньо виділений буфер без алокацій у гарячому циклі)
+    self.lastGovAction = "IDLE"
+    self.lastLookAheadStatus = "OFF"
+    self.lastLookAheadCrop = "--"
+    self.entryStartSpeed = 0
+    self.entryPeakLoadPct = 0
+    self.entryPeakTimeSec = 0
+    self._inCropPass = false
+    self._traceBrakeLogged = false
+    self._tracePeakLogged = false
+    self._tracePeakLoggedVal = 0
+    self._traceSettledLogged = false
+    self._lastLookLogged = false
+    self.govTraceSize = 6
+    self.govTrace = {}
+    for i = 1, self.govTraceSize do
+        self.govTrace[i] = ""
+    end
+    self.govTraceHead = 0
+    self.govTraceCount = 0
 
     self.debug = false  -- EN: Kept for compatibility, unused / UA: Залишено для сумісності, не використовується
     rhm_log("RHM [RHM_LoadCalculator]: RHM: RHM_LoadCalculator initialized")
@@ -870,7 +898,8 @@ function RHM_LoadCalculator:setBasePerformance(basePerfMass)
     if not self.lastEffectiveHp and basePerfMass and basePerfMass > 0 then
         self.lastEffectiveHp = math.max(100, basePerfMass * 3.6 * 5.2)
     end
-    if self.lastEffectiveHp and self.lastEffectiveHp < 160 and (not self.speedLimit or self.speedLimit > 3.5) then
+    local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
+    if govMode == 3 and self.lastEffectiveHp and self.lastEffectiveHp < 160 and (not self.speedLimit or self.speedLimit > 3.5) then
         self.speedLimit = 3.5
     end
     
@@ -947,6 +976,8 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
             -- Reset entry grace period after 3.5s of no crop intake (e.g. at field turns/headlands)
             self.harvestActiveTime = 0
             self.underloadTimer = 0
+            self._inCropPass = false
+            self._lastLookLogged = false
         end
     end
 
@@ -1023,11 +1054,13 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local inputFruitType = spec_combine.lastValidInputFruitType or 0
     local outputFillType = (rhmSpec and rhmSpec.lastFillType) or 0
 
-    -- Fallback pickup detection: WINDROW or fruitType 0
+    -- Fallback pickup detection: WINDROW, or fruitType 0 only when actively feeding non-root swath mass
     if not isPickup then
         local fruitTypeDesc = g_fruitTypeManager and g_fruitTypeManager:getFruitTypeByIndex(inputFruitType)
         local fruitName = (fruitTypeDesc and fruitTypeDesc.name and string.upper(fruitTypeDesc.name)) or ""
-        if fruitName:find("WINDROW") or inputFruitType == 0 then
+        local hasSwathFeed = (inputFruitType == 0 and machineType ~= "root" and outputFillType ~= 0
+            and ((self.loadAccumulatedMass or 0) > 0 or (self.currentAvgMass or 0) > 0.05))
+        if fruitName:find("WINDROW") or hasSwathFeed then
             isPickup = true
             self.isPickup = true
         end
@@ -1147,10 +1180,12 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local pHeader = 0
     local pProcess = 0
     local pChopper = 0
+    local pChopperRaw = 0
     local pForageFeed = 0
     local pForageDrum = 0
     local pForageBlower = 0
     local pSoil = 0
+    local pProcessRaw = 0
 
     local isActivelyHarvesting = (avgTph > 0.05) or (rawTph > 0.05)
     self.isActivelyHarvesting = isActivelyHarvesting
@@ -1225,6 +1260,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                     chopperSpecHp = 0.0 -- Corn stalk residue handled by header shredder
                 end
                 pChopper = avgTph * chopperSpecHp * moistureFactor
+                pChopperRaw = rawTph * chopperSpecHp * moistureFactor
             elseif isCutterActive then
                 -- Idle aerodynamic drag and drive friction of high-speed chopper rotor (~2500-3500 RPM)
                 pChopper = math.max(1.5, effectiveEngineHp * 0.015)
@@ -1275,14 +1311,12 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastWeedDrumMult = weedFactor
         self.lastRotorOverRevMult = pRotorExtra
 
-        pProcess = ((avgTph * eSpec * procMoisture * weedFactor) / eff) * pRotorExtra
-
-        -- EN: Worn threshing and chopping parts demand more power, as a registered wear provider reports
-        -- UA: Зношені молотильні та подрібнювальні вузли потребують більше потужності (за даними провайдера зносу)
-        local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
+        local processUnitHp = ((eSpec * procMoisture * weedFactor) / eff) * pRotorExtra
         if powerDemandFactor ~= nil then
-            pProcess = pProcess * math.max(1.0, powerDemandFactor)
+            processUnitHp = processUnitHp * math.max(1.0, powerDemandFactor)
         end
+        pProcess = avgTph * processUnitHp
+        pProcessRaw = rawTph * processUnitHp
 
         self.lastPowerProcessClean = pProcess
 
@@ -1417,6 +1451,13 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     self.lastPowerSoil = pSoil
     self.lastPowerTotal = pTotal
     self.lastEffectiveHp = effectiveEngineHp
+    if isActivelyHarvesting then
+        self.lastPowerCropRaw = (pProcessRaw + pChopperRaw) * demandScale
+        self.lastRawTotalLoad = (pBase + pHeader + self.lastPowerCropRaw + pSoil) / math.max(1.0, effectiveEngineHp)
+    else
+        self.lastPowerCropRaw = 0
+        self.lastRawTotalLoad = pTotal / math.max(1.0, effectiveEngineHp)
+    end
 
     -- 7. RESULTING ENGINE LOAD
     local isArcade = false
@@ -1428,22 +1469,31 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         -- EN: In Arcade mode, engine load is completely removed (0.0%).
         -- UA: В режимі Аркада навантаження двигуна повністю прибране (0.0%).
         self.engineLoad = 0.0
+        self.lastRawLoadRatio = 0.0
+        self.engineLoadRate = 0.0
         return
     else
         local loadRatio = pTotal / math.max(1.0, effectiveEngineHp)
+        self.lastRawLoadRatio = loadRatio
 
-        -- Smooth engineLoad transitions
+        -- Smooth engineLoad transitions and compute filtered dLoad/dt for lead-damped governor control
         if not isActivelyHarvesting and not isCutterActive then
             self.engineLoad = 0
+            self.engineLoadRate = 0
         elseif self.engineLoad == 0 then
             self.engineLoad = math.min(0.60, loadRatio)
+            self.engineLoadRate = self.engineLoad / math.max(0.10, dtSec)
         else
             -- Asymmetric governor & hydrostatic load smoothing:
             -- Load surges are absorbed smoothly by rotor inertia (tau = 1.20s),
             -- easing off is cushioned as kinetic energy dissipates (tau = 1.50s).
-            local tauLoad = (loadRatio > self.engineLoad) and 1.20 or 1.50
+            local prevLoad = self.engineLoad
+            local tauLoad = (loadRatio > prevLoad) and 1.20 or 1.50
             local loadBlend = 1.0 - math.exp(-dtSec / tauLoad)
-            self.engineLoad = self.engineLoad + (loadRatio - self.engineLoad) * loadBlend
+            self.engineLoad = prevLoad + (loadRatio - prevLoad) * loadBlend
+            local instRate = (self.engineLoad - prevLoad) / math.max(0.05, dtSec)
+            local rateBlend = 1.0 - math.exp(-dtSec / 0.45)
+            self.engineLoadRate = (self.engineLoadRate or instRate) + (instRate - (self.engineLoadRate or instRate)) * rateBlend
         end
     end
 
@@ -1455,6 +1505,295 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             RHM_Api.dispatch("onOverload", vehicle, self.engineLoad * 100, self.speedLimit)
         end
     end
+end
+
+---EN: Records discrete governor transition events into the pre-allocated 6-entry circular trace buffer.
+---UA: Записує дискретні переходи регулятора у попередньо виділений кільцевий буфер на 6 подій.
+function RHM_LoadCalculator:pushGovTrace(tag, speedKmh, speedLim, loadPct, vTarget, note)
+    if not self.govTrace then
+        return
+    end
+    local size = self.govTraceSize or 6
+    self.govTraceHead = ((self.govTraceHead or 0) % size) + 1
+    self.govTraceCount = math.min(size, (self.govTraceCount or 0) + 1)
+    local tSec = ((g_currentMission and g_currentMission.time) or 0) * 0.001
+    local extra = (note and note ~= "") and (" " .. tostring(note)) or ""
+    self.govTrace[self.govTraceHead] = string.format(
+        "t=%.1fs %-6s Spd=%.1f Lim=%.1f vTgt=%.1f Load=%.0f%%%s",
+        tSec, tostring(tag), tonumber(speedKmh) or 0, tonumber(speedLim) or 0,
+        tonumber(vTarget) or 0, tonumber(loadPct) or 0, extra
+    )
+end
+
+---EN: Writes chronological governor trace lines into outList (newest last).
+---UA: Записує хронологічний список подій регулятора у outList (найновіші в кінці).
+function RHM_LoadCalculator:getGovTraceLines(outList, maxLines)
+    local count = self.govTraceCount or 0
+    if count == 0 or not self.govTrace then
+        return outList
+    end
+    local size = self.govTraceSize or 6
+    local head = self.govTraceHead or 0
+    local want = math.min(count, maxLines or count)
+    local startOffset = count - want
+    for i = startOffset, count - 1 do
+        local idx = ((head - count + i) % size) + 1
+        local entry = self.govTrace[idx]
+        if entry and entry ~= "" then
+            table.insert(outList, entry)
+        end
+    end
+    return outList
+end
+
+---EN: Scans 2.5m ahead of the active cutting bar for harvestable standing crop using FS25 FSDensityMapUtil
+---    and analytically solves the expected harvesting speed before contact (zero runtime table allocations).
+---UA: Сканує простір за 2.5 м перед жаткою на наявність зрілого врожаю через FS25 FSDensityMapUtil
+---    та аналітично обчислює очікувану швидкість збирання ще до заходу в культуру (без алокацій таблиць).
+function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoad, effectiveHp, demandScale)
+    local now = (g_currentMission and g_currentMission.time) or 0
+    if self._lookAheadNextScanTime and now < self._lookAheadNextScanTime then
+        return self._lookAheadVPred, self._lookAheadHasCrop == true
+    end
+    self._lookAheadNextScanTime = now + 250
+
+    if not vehicle or not g_fruitTypeManager or not FSDensityMapUtil or not FSDensityMapUtil.getFruitTypeIndexAtWorldPos then
+        self._lookAheadVPred = nil
+        self._lookAheadHasCrop = false
+        self.lastLookAheadStatus = "NO_API"
+        self.lastLookAheadCrop = "--"
+        return nil, false
+    end
+
+    local rhmSpec = vehicle.spec_rhm_Combine
+    local machineType = (self.combineMemory and self.combineMemory.machineType) or (rhmSpec and rhmSpec.machineType) or "grain"
+    local isPickup = self.isPickup == true
+    local isForageCutter = self.isForageCutter == true
+
+    -- Windrow pickups collect cut material from density-height heaps rather than standing fruit rows;
+    -- reuse remembered working speed if available without imposing a low artificial entry wall.
+    if isPickup then
+        local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
+        local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
+            and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+        local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop])) or self.lastHarvestingSpeed
+        if remembered and remembered > minSpeed then
+            remembered = math.max(minSpeed, math.min(maxAllowedSpeed, remembered))
+            self.lastVPredicted = remembered
+            self._lookAheadVPred = remembered
+            self._lookAheadHasCrop = true
+            self.lastLookAheadStatus = "PICKUP"
+            self.lastLookAheadCrop = tostring(activeCrop or "WINDROW")
+            return remembered, true
+        end
+        self._lookAheadVPred = nil
+        self._lookAheadHasCrop = false
+        self.lastLookAheadStatus = "PICKUP_NO_MEM"
+        self.lastLookAheadCrop = tostring(activeCrop or "WINDROW")
+        return nil, false
+    end
+
+    local sx, sz = nil, nil
+    local wx, wz = nil, nil
+    local fx, fz = 0, 1
+    local width = self.lastHeaderWidth or 3.0
+
+    local cutters = rhm_Combine and rhm_Combine.getAllAttachedCutters and rhm_Combine.getAllAttachedCutters(vehicle, rhmSpec and rhmSpec._attachedCuttersBuffer)
+    local activeCutter = nil
+    if cutters then
+        for cutter, _ in pairs(cutters) do
+            if type(cutter) == "table" then
+                local lowered = not (rhm_Combine and rhm_Combine.getIsCutterLowered) or rhm_Combine.getIsCutterLowered(vehicle, cutter)
+                local turned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true) or (vehicle.getIsTurnedOn and vehicle:getIsTurnedOn() == true)
+                if lowered and turned then
+                    activeCutter = cutter
+                    break
+                end
+            end
+        end
+    end
+
+    if activeCutter then
+        local cutterNode = activeCutter.rootNode or (activeCutter.components and activeCutter.components[1] and activeCutter.components[1].node)
+        if cutterNode then
+            fx, _, fz = localDirectionToWorld(cutterNode, 0, 0, 1)
+        end
+        if activeCutter.spec_workArea and activeCutter.spec_workArea.workAreas then
+            for _, wa in pairs(activeCutter.spec_workArea.workAreas) do
+                if wa.start and wa.width then
+                    local x1, _, z1 = getWorldTranslation(wa.start)
+                    local x2, _, z2 = getWorldTranslation(wa.width)
+                    local wLen = MathUtil.vector2Length(x2 - x1, z2 - z1)
+                    if wLen > 0.5 then
+                        sx, sz, wx, wz = x1, z1, x2, z2
+                        width = wLen
+                        break
+                    end
+                end
+            end
+        end
+        if not sx and cutterNode then
+            if activeCutter.getWorkingWidth then
+                local w = activeCutter:getWorkingWidth()
+                if w and w > 0 then width = w end
+            elseif activeCutter.spec_cutter and activeCutter.spec_cutter.workingWidth then
+                width = activeCutter.spec_cutter.workingWidth
+            end
+            local rx, _, rz = localDirectionToWorld(cutterNode, 1, 0, 0)
+            local kx, _, kz = localToWorld(cutterNode, 0, 0, 2.0)
+            local halfW = width * 0.5
+            sx, sz = kx - rx * halfW, kz - rz * halfW
+            wx, wz = kx + rx * halfW, kz + rz * halfW
+        end
+    end
+
+    if not sx then
+        local vehNode = vehicle.components and vehicle.components[1] and vehicle.components[1].node
+        if vehNode then
+            fx, _, fz = localDirectionToWorld(vehNode, 0, 0, 1)
+            local rx, _, rz = localDirectionToWorld(vehNode, 1, 0, 0)
+            local kx, _, kz = localToWorld(vehNode, 0, 0, 2.5)
+            local halfW = width * 0.5
+            sx, sz = kx - rx * halfW, kz - rz * halfW
+            wx, wz = kx + rx * halfW, kz + rz * halfW
+        end
+    end
+
+    if not sx or not wx then
+        self._lookAheadVPred = nil
+        self._lookAheadHasCrop = false
+        self.lastLookAheadStatus = "NO_POS"
+        self.lastLookAheadCrop = "--"
+        return nil, false
+    end
+
+    local fLen = MathUtil.vector2Length(fx, fz)
+    if fLen > 0.001 then
+        fx = fx / fLen
+        fz = fz / fLen
+    else
+        fx, fz = 0, 1
+    end
+
+    local supportsPrepared = (machineType == "root")
+        or (activeCutter ~= nil and activeCutter.spec_fruitPreparer ~= nil)
+        or (vehicle.spec_fruitPreparer ~= nil)
+    local detectedFruitIdx = nil
+    local sawFruitWrongGrowth = false
+    for pass = 1, 2 do
+        local scanDist = (pass == 1) and 5.5 or 2.5
+        for i = 1, 3 do
+            local t = (i == 1) and 0.25 or ((i == 2) and 0.50 or 0.75)
+            local px = sx + (wx - sx) * t + fx * scanDist
+            local pz = sz + (wz - sz) * t + fz * scanDist
+            local fIdx, growthState = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(px, pz)
+            if fIdx and fIdx ~= 0 and fIdx ~= FruitType.UNKNOWN then
+                local fDesc = g_fruitTypeManager:getFruitTypeByIndex(fIdx)
+                if fDesc then
+                    local minState = isForageCutter and (fDesc.minForageGrowthState or fDesc.minHarvestingGrowthState or 1) or (fDesc.minHarvestingGrowthState or 1)
+                    local maxState = fDesc.maxHarvestingGrowthState or 99
+                    local isReady = (growthState and growthState >= minState and growthState <= maxState)
+                    if (not isReady) and supportsPrepared and growthState and fDesc.minPreparingGrowthState and fDesc.minPreparingGrowthState >= 0 then
+                        local prepMax = fDesc.maxPreparingGrowthState or fDesc.minPreparingGrowthState
+                        if (growthState >= fDesc.minPreparingGrowthState and growthState <= prepMax)
+                            or (fDesc.preparedGrowthState and fDesc.preparedGrowthState >= 0 and growthState == fDesc.preparedGrowthState) then
+                            isReady = true
+                        end
+                    end
+                    if isReady then
+                        detectedFruitIdx = fIdx
+                        break
+                    else
+                        sawFruitWrongGrowth = true
+                    end
+                end
+            end
+        end
+        if detectedFruitIdx then
+            break
+        end
+    end
+
+    if not detectedFruitIdx then
+        self._lookAheadVPred = nil
+        self._lookAheadHasCrop = false
+        self.lastVPredicted = 0
+        self.lastLookAheadStatus = sawFruitWrongGrowth and "NOT_RIPE" or "NO_FRUIT"
+        self.lastLookAheadCrop = "--"
+        self._lastLookLogged = false
+        return nil, false
+    end
+
+    local prevYRef = self.lastYRef
+    local prevBaseYield = self.lastBaseYieldTHa
+    local fDesc = g_fruitTypeManager:getFruitTypeByIndex(detectedFruitIdx)
+    local fillIdx = fDesc and fDesc.fillType and fDesc.fillType.index or nil
+    local eSpec = self:getCropSpecificEnergy(detectedFruitIdx, fillIdx, machineType, isPickup, isForageCutter) or 4.5
+    local yRef = self.lastYRef or 8.0
+    self.lastYRef = prevYRef
+    self.lastBaseYieldTHa = prevBaseYield
+
+    local cropUpper = (fDesc and fDesc.name and string.upper(fDesc.name)) or ""
+    local activeCrop = (cropUpper ~= "" and cropUpper) or self.currentCrop
+    if machineType == "forage" and (activeCrop == "MAIZE" or activeCrop == "CORN") then
+        activeCrop = "MAIZE_FORAGE"
+    end
+    local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
+        and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+
+    -- Scale reference yield toward real field yield measured earlier for this crop (fertilizer / PF calibration)
+    local observedYield = activeCrop and self.cropObservedYields and (self.cropObservedYields[canonical] or self.cropObservedYields[activeCrop])
+    if observedYield and observedYield > 0.5 then
+        yRef = (yRef * 0.25) + (observedYield * 0.75)
+    end
+
+    local eChopper = 0
+    local spec_combine = vehicle.spec_combine
+    if machineType == "grain" and spec_combine and spec_combine.isSwathActive == false then
+        eChopper = 1.25
+        if cropUpper:find("OAT") or cropUpper:find("RYE") then
+            eChopper = 1.40
+        elseif cropUpper:find("CANOLA") or cropUpper:find("SOYBEAN") then
+            eChopper = 0.90
+        elseif cropUpper:find("CORN") or cropUpper:find("MAIZE") then
+            eChopper = 0.0
+        end
+    end
+
+    local baseFrac = (machineType == "root") and 0.10 or ((machineType == "forage") and 0.09 or 0.08)
+    local pBase = effectiveHp * baseFrac
+    local isSurfaceCrop = (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
+    local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 7.0 * demandScale) or 0
+    local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
+    local pVariable = (effectiveHp * targetLoad) - (pBase + pSoil + pHeaderFixed)
+
+    local vPred = minSpeed
+    if pVariable > 0 then
+        local kHeader = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
+        local kCropPred = ((width * yRef) / 10.0) * (eSpec + eChopper) * demandScale
+        vPred = pVariable / math.max(0.5, kHeader + kCropPred)
+    end
+    vPred = math.max(minSpeed, math.min(maxAllowedSpeed, vPred))
+
+    -- Blend with field-calibrated speed learned for this crop if available
+    local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop]))
+    if remembered and remembered > minSpeed then
+        vPred = (vPred * 0.55) + (math.min(maxAllowedSpeed, remembered) * 0.45)
+    end
+
+    vPred = math.max(minSpeed, math.min(maxAllowedSpeed, vPred))
+    self.lastVPredicted = vPred
+    self._lookAheadVPred = vPred
+    self._lookAheadHasCrop = true
+    self.lastLookAheadStatus = activeCutter and "CROP" or "CROP_VEH"
+    self.lastLookAheadCrop = cropUpper ~= "" and cropUpper or tostring(activeCrop or "CROP")
+    if (not self._lastLookLogged) and ((now - (self._lastLookLogTime or -99999)) > 3000) then
+        self._lastLookLogged = true
+        self._lastLookLogTime = now
+        local curSpd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 0
+        self:pushGovTrace("LOOK", curSpd, self.speedLimit or 0, (self.engineLoad or 0) * 100, vPred, "(" .. self.lastLookAheadCrop .. ")")
+    end
+    return vPred, true
 end
 
 ---EN: Calculates Vehicle Speed Limit based on physical power load and target load.
@@ -1475,6 +1814,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         isArcade = (g_realisticHarvestManager.settings.difficultyMotor == 1)
     end
     if isArcade then
+        self.lastGovAction = "ARCADE"
         local rhmSpecArcade = vehicle and vehicle.spec_rhm_Combine
         if rhmSpecArcade and rhmSpecArcade.cloggingSystem then
             local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
@@ -1518,9 +1858,80 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     end
 
     local dtSec = math.min(1.0, math.max(0.05, (self.lastUpdateInterval or 300) / 1000.0))
+    local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
+    local isAiWorker = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
+    local packageTier = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.packageLevel) or 1
+    local demandScale = self.lastDemandScale or 1.0
+    local currentSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 7.0
 
-    -- If not harvesting, smoothly maintain an intelligent approach/entry speed.
-    -- This prevents the combine from charging into the standing crop at high speed and choking the cylinder!
+    -- MODE 2 (TIER-BASED) ON TIER 1-2 PLAYER-DRIVEN MACHINES:
+    -- Pure physical engine bogging without an artificial cruise-pilot cap below 94% load.
+    if govMode == 2 and (not isAiWorker) and packageTier <= 2 then
+        local curLim = self.speedLimit or maxAllowedSpeed
+        local curLoad = self.engineLoad or 0
+        local loadPctNow = curLoad * 100
+        self.lastVEquilibrium = maxAllowedSpeed
+        self.lastVPredicted = 0
+        self.lastLookAheadStatus = "TIER_BOG"
+        if (self.currentAvgMass or 0) > 0.05 then
+            if not self._inCropPass then
+                self._inCropPass = true
+                self.entryStartSpeed = currentSpeed
+                self.entryPeakLoadPct = loadPctNow
+                self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
+                self._traceBrakeLogged = false
+                self._tracePeakLogged = false
+                self._tracePeakLoggedVal = 0
+                self._traceSettledLogged = false
+                self:pushGovTrace("ENTRY", currentSpeed, curLim, loadPctNow, maxAllowedSpeed, "(TierBog)")
+            elseif loadPctNow > (self.entryPeakLoadPct or 0) then
+                self.entryPeakLoadPct = loadPctNow
+                self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
+            end
+        end
+
+        if (self.currentAvgMass or 0) > 0.05 and curLoad >= 0.94 then
+            local vBog = math.max(minSpeed, math.min(maxAllowedSpeed, math.max(minSpeed, currentSpeed) * math.pow(0.96 / curLoad, 1.35)))
+            self.lastVEquilibrium = vBog
+            local blend = 1.0 - math.exp(-dtSec / 0.70)
+            local delta = math.max(-2.0 * dtSec, (vBog - curLim) * blend)
+            self.speedLimit = math.max(minSpeed, curLim + delta)
+            self.lastGovAction = "BOG_BRK"
+            if not self._traceBrakeLogged then
+                self._traceBrakeLogged = true
+                self:pushGovTrace("BRAKE", currentSpeed, self.speedLimit, loadPctNow, vBog, "(Bog94%)")
+            end
+        else
+            local blend = 1.0 - math.exp(-dtSec / 0.70)
+            local delta = math.min(2.0 * dtSec, (maxAllowedSpeed - curLim) * blend)
+            self.speedLimit = math.min(maxAllowedSpeed, curLim + delta)
+            self.lastGovAction = "BOG_CLR"
+        end
+        if loadPctNow >= 98.0 and ((not self._tracePeakLogged) or (loadPctNow >= (self._tracePeakLoggedVal or 0) + 5.0)) then
+            self._tracePeakLogged = true
+            self._tracePeakLoggedVal = loadPctNow
+            self:pushGovTrace("PEAK", currentSpeed, self.speedLimit, loadPctNow, self.lastVEquilibrium, "(TierBog)")
+        end
+
+        local rhmSpecBog = vehicle and vehicle.spec_rhm_Combine
+        if rhmSpecBog and rhmSpecBog.cloggingSystem then
+            local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local aiClogMode = (settings and settings.aiCloggingMode) or 1
+            local clogAutoSlow = settings and settings.clogAutoSlowdown == true
+            local clogMult = rhmSpecBog.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow)
+            if clogMult <= 0.01 then
+                self.speedLimit = 0.001
+            elseif clogMult < 0.99 then
+                local capSpeed = math.max(1.2, (maxAllowedSpeed or self.speedLimit or 10.0) * clogMult)
+                self.speedLimit = math.min(self.speedLimit, capSpeed)
+            end
+        end
+        return
+    end
+
+    local usePredictivePI = (govMode ~= 3)
+
+    -- If not harvesting, smoothly maintain approach speed (Classic) or predictive look-ahead / full release (Predictive PI).
     if (self.currentAvgMass or 0) <= 0.01 and (self.tonPerHour or 0) <= 0.05 then
         local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
         local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
@@ -1534,13 +1945,13 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         local isMidPassGap = (self.idleHarvestTime or 0) < 3500 and (self.harvestActiveTime or 0) >= 1500
         if isMidPassGap then
             self.underloadTimer = 0
+            self.lastGovAction = "MID_GAP"
             local rhmSpecGap = vehicle and vehicle.spec_rhm_Combine
             if rhmSpecGap and rhmSpecGap.cloggingSystem then
-                local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local aiClogMode = (settings and settings.aiCloggingMode) or 1
                 local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-                local clogMult = rhmSpecGap.cloggingSystem:getSpeedMultiplier(isAi, aiClogMode, clogAutoSlow)
+                local clogMult = rhmSpecGap.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow)
                 if clogMult <= 0.01 then
                     self.speedLimit = 0.001
                 elseif clogMult < 0.99 then
@@ -1550,6 +1961,31 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             end
             return
         end
+
+        if usePredictivePI then
+            local targetLoadPred = 0.85
+            if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
+                targetLoadPred = self.combineMemory.currentSettings.targetEngineLoad / 100.0
+            end
+            local vPred, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoadPred, effectiveHp, demandScale)
+            local target = (hasCropAhead and vPred) or maxAllowedSpeed
+            local curLim = self.speedLimit or maxAllowedSpeed
+            local isSlowing = target < curLim
+            local tauLook = isSlowing and 0.45 or 0.75
+            local maxStep = (isSlowing and 4.5 or 3.0) * dtSec
+            local blend = 1.0 - math.exp(-dtSec / tauLook)
+            local delta = (target - curLim) * blend
+            if delta > maxStep then delta = maxStep end
+            if delta < -maxStep then delta = -maxStep end
+            self.speedLimit = math.max(minSpeed, math.min(maxAllowedSpeed, curLim + delta))
+            self.lastVEquilibrium = target
+            self.underloadTimer = 0
+            self.lastGovAction = hasCropAhead and "LOOK_CROP" or "LOOK_CLR"
+            return
+        end
+
+        self.lastGovAction = "CLS_WAIT"
+        self.lastLookAheadStatus = "CLASSIC"
 
         local defaultEntry = isLowPower and 3.5 or 5.5
         if self.vanillaWorkingSpeed and self.vanillaWorkingSpeed < defaultEntry then
@@ -1612,10 +2048,10 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             instantKCrop = 0.1
         end
 
-        -- Smooth crop power slope to filter out transient tramlines and micro-dips:
-        -- In steady harvesting, update the filtered slope (tau = 3.0s).
-        -- In transient dips / gaps (where instant intake is depressed), hold the established slope steady!
-        local isCropFlowSteady = (self.rawAvgMass or 0) >= ((self.currentAvgMass or 0) * 0.70) and (self.currentAvgMass or 0) > 0.20
+        -- Smooth crop power slope ONLY after feederhouse transport ramp (~2.5s) finishes,
+        -- so initial low entry-ramp throughput cannot freeze kCrop at a tiny fraction of real demand.
+        local pastEntryRamp = (self.harvestActiveTime or 0) >= 2500
+        local isCropFlowSteady = pastEntryRamp and (self.rawAvgMass or 0) >= ((self.currentAvgMass or 0) * 0.70) and (self.currentAvgMass or 0) > 0.20
         if isCropFlowSteady and instantKCrop > 0.5 then
             if not self.cropPowerSlope or self.cropPowerSlope < 0.5 then
                 self.cropPowerSlope = instantKCrop
@@ -1625,13 +2061,13 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             end
         end
 
-        local kCrop = (self.cropPowerSlope and self.cropPowerSlope > 0.5) and self.cropPowerSlope or instantKCrop
-        -- Only jump directly to instantKCrop when genuinely near target load; otherwise damp transient spikes
+        local kCrop = (pastEntryRamp and self.cropPowerSlope and self.cropPowerSlope > 0.5) and self.cropPowerSlope or instantKCrop
         if instantKCrop > kCrop then
-            if (self.engineLoad or 0) >= (targetLoad * 0.90) then
+            local rawLoadNow = self.lastRawLoadRatio or (self.engineLoad or 0)
+            if (self.engineLoad or 0) >= (targetLoad * 0.85) or rawLoadNow >= (targetLoad * 0.90) then
                 kCrop = instantKCrop
             else
-                kCrop = kCrop + (instantKCrop - kCrop) * 0.30
+                kCrop = kCrop + (instantKCrop - kCrop) * 0.65
             end
         end
 
@@ -1679,7 +2115,104 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local deadbandBrake = math.min(0.25, math.max(0.08, currentLimit * 0.035))
     local deadbandAccel = math.min(0.30, math.max(0.08, currentLimit * 0.040))
 
-    if isEntry then
+    -- Track pass entry speed & peak load detector for diagnostics
+    local activeLoadPct = (self.engineLoad or 0) * 100
+    if not self._inCropPass then
+        self._inCropPass = true
+        self.entryStartSpeed = currentSpeed
+        self.entryPeakLoadPct = activeLoadPct
+        self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
+        self._traceBrakeLogged = false
+        self._tracePeakLogged = false
+        self._tracePeakLoggedVal = 0
+        self._traceSettledLogged = false
+        self:pushGovTrace("ENTRY", currentSpeed, self.speedLimit or maxAllowedSpeed, activeLoadPct, vEquilibrium,
+            string.format("(vPred=%.1f)", tonumber(self.lastVPredicted) or 0))
+    elseif activeLoadPct > (self.entryPeakLoadPct or 0) then
+        self.entryPeakLoadPct = activeLoadPct
+        self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
+    end
+
+    if usePredictivePI then
+        -- PREDICTIVE LEAD-DAMPED PI CONTROLLER:
+        -- Combines:
+        --   1. Unlagged raw-mass equilibrium speed (vEqRaw) so entry doesn't target 10 km/h while feederhouse fills.
+        --   2. Rate-of-rise lead damper (projectedLoad = curLoad + max(0, dLoad/dt) * T_lead + rawTotalLoad)
+        --      so speed finishes settling cleanly AS engineLoad arrives at any chosen targetLoad (70%-100%).
+        local curLoad = self.engineLoad or 0
+        local dLoadDt = math.max(0, self.engineLoadRate or 0)
+        local rawTotalLoad = self.lastRawTotalLoad or curLoad
+        local leadTimeSec = 1.60
+        local projectedLoad = curLoad + (dLoadDt * leadTimeSec)
+        local effectiveLoad = math.max(curLoad, projectedLoad, rawTotalLoad * 0.94)
+        local loadError = targetLoad - curLoad
+        local damperError = targetLoad - effectiveLoad
+
+        local vEqTarget = vEquilibrium
+        if pVariable > 0 and (self.rawAvgMass or 0) > 0.25 and (self.lastPowerCropRaw or 0) > 0.5 then
+            local kHeaderEff = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
+            local kCropRaw = (self.lastPowerCropRaw or 0) / effectiveSpeed
+            local vEqRaw = math.max(minSpeed, math.min(maxAllowedSpeed, pVariable / math.max(0.5, kHeaderEff + kCropRaw)))
+            if (self.harvestActiveTime or 0) < 4200 or ((self.currentAvgMass or 0) < (self.rawAvgMass or 0) * 0.88) then
+                vEqTarget = math.min(vEquilibrium, vEqRaw)
+            else
+                vEqTarget = (vEquilibrium * 0.65) + (vEqRaw * 0.35)
+            end
+        end
+        vEqTarget = math.max(minSpeed, math.min(maxAllowedSpeed, vEqTarget))
+        self.lastVEquilibrium = vEqTarget
+
+        local isFillSettling = (self.harvestActiveTime or 0) < 4200
+            or ((self.currentAvgMass or 0) > 0.05 and (self.rawAvgMass or 0) > ((self.currentAvgMass or 0) * 1.12))
+            or dLoadDt > 0.025
+
+        if isTransientDip and curLoad <= targetLoad + 0.03 and rawTotalLoad <= targetLoad + 0.05 then
+            -- Brief tramline / unseeded patch hold: pause acceleration without braking
+            self.underloadTimer = math.max(0, (self.underloadTimer or 0) - (self.lastUpdateInterval or 300))
+            self.lastGovAction = "PI_DIP"
+        elseif isSurge or loadError < -0.02 or damperError < -0.02 or (vEqTarget < (currentLimit - deadbandBrake) and effectiveLoad > (targetLoad - 0.04)) then
+            self.underloadTimer = 0
+            local worstError = math.min(loadError, damperError)
+            local overSeverity = math.max(0, -worstError)
+            local isSevere = isSurge or (curLoad > targetLoad + 0.12) or (rawTotalLoad > targetLoad + 0.18)
+            local tauBrake = isSevere and 0.45 or math.max(0.45, 1.05 - math.min(0.55, overSeverity * 2.4))
+            local maxBrakeRate = isSevere and 3.2 or (1.10 + math.min(1.60, overSeverity * 5.0))
+            local blend = 1.0 - math.exp(-dtSec / tauBrake)
+            local delta = (vEqTarget - currentLimit) * blend
+            local maxStep = -maxBrakeRate * dtSec
+            if delta < maxStep then
+                delta = maxStep
+            end
+            self.speedLimit = math.max(minSpeed, currentLimit + delta)
+            self.lastGovAction = isSurge and "PI_SURGE" or ((loadError >= 0 and damperError < -0.02) and "PI_DAMP" or "PI_BRK")
+        elseif isFillSettling then
+            -- Hold approach/damper speed steady while feederhouse & flywheel finish filling (never surge mid-entry)
+            self.underloadTimer = 0
+            self.lastGovAction = "PI_ENT"
+        elseif loadError > 0.03 and damperError > 0.02 and vEqTarget > (currentLimit + deadbandAccel) then
+            local dtMs = self.lastUpdateInterval or 300
+            self.underloadTimer = (self.underloadTimer or 0) + dtMs
+            if self.underloadTimer >= 450 then
+                local underSeverity = math.max(0, math.min(loadError, damperError))
+                local tauAccel = 1.40 - math.min(0.45, underSeverity * 1.2)
+                local maxAccelRate = 0.55 + math.min(1.05, underSeverity * 3.0)
+                local blend = 1.0 - math.exp(-dtSec / math.max(0.85, tauAccel))
+                local delta = (vEqTarget - currentLimit) * blend
+                local maxStep = maxAccelRate * dtSec
+                if delta > maxStep then
+                    delta = maxStep
+                end
+                self.speedLimit = math.min(maxAllowedSpeed, currentLimit + delta)
+                self.lastGovAction = "PI_ACC"
+            else
+                self.lastGovAction = "PI_WAIT"
+            end
+        else
+            self.underloadTimer = 0
+            self.lastGovAction = "PI_HOLD"
+        end
+    elseif isEntry then
+        self.lastGovAction = "CLS_ENT"
         -- GENTLE ROW ENTRY:
         -- While entering standing crop, the feederhouse and drum are still filling up (~2.5s - 3.0s).
         -- The measured engine load during this filling phase is artificially low.
@@ -1692,10 +2225,12 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             local maxStep = -0.70 * dtSec
             if delta < maxStep then delta = maxStep end
             self.speedLimit = currentLimit + delta
+            self.lastGovAction = "CLS_BRK"
         else
             -- Hold the remembered approach/average speed steady — no surging into crop!
         end
     elseif isTransientDip then
+        self.lastGovAction = "CLS_DIP"
         -- TRAMLINE / GAP HOLD:
         -- Hold current cruise speed steady across tramlines and unseeded patches.
         -- Decay underload timer gradually at low load so grid aliasing cannot permanently trap crawl speeds.
@@ -1705,6 +2240,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             self.underloadTimer = 0
         end
     elseif isSurge or vEquilibrium < (currentLimit - deadbandBrake) then
+        self.lastGovAction = isSurge and "CLS_SURGE" or "CLS_BRK"
         -- BRAKING / OVERLOAD / SURGE:
         -- Reset underload confirmation timer immediately
         self.underloadTimer = 0
@@ -1761,10 +2297,30 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                 speedDelta = maxStep
             end
             self.speedLimit = currentLimit + speedDelta
+            self.lastGovAction = "CLS_ACC"
+        else
+            self.lastGovAction = "CLS_ACC_WAIT"
         end
     else
         -- Stable deadzone within [-deadbandBrake .. +deadbandAccel]: hold steady!
         self.underloadTimer = 0
+        self.lastGovAction = "CLS_HOLD"
+    end
+
+    -- Emit transition trace events for braking/damping, overload spikes (>=98%), and post-brake load stabilization
+    local isBrakeAct = (self.lastGovAction == "PI_BRK" or self.lastGovAction == "PI_DAMP" or self.lastGovAction == "PI_SURGE" or self.lastGovAction == "CLS_BRK" or self.lastGovAction == "CLS_SURGE")
+    if isBrakeAct and not self._traceBrakeLogged then
+        self._traceBrakeLogged = true
+        self:pushGovTrace("BRAKE", currentSpeed, self.speedLimit, activeLoadPct, self.lastVEquilibrium or vEquilibrium, "(" .. tostring(self.lastGovAction) .. ")")
+    end
+    if activeLoadPct >= 98.0 and ((not self._tracePeakLogged) or (activeLoadPct >= (self._tracePeakLoggedVal or 0) + 5.0)) then
+        self._tracePeakLogged = true
+        self._tracePeakLoggedVal = activeLoadPct
+        self:pushGovTrace("PEAK", currentSpeed, self.speedLimit, activeLoadPct, self.lastVEquilibrium or vEquilibrium, "(" .. tostring(self.lastGovAction) .. ")")
+    end
+    if (self._traceBrakeLogged or self._tracePeakLogged) and not self._traceSettledLogged and (not isBrakeAct) and math.abs((self.engineLoad or 0) - targetLoad) <= 0.04 then
+        self._traceSettledLogged = true
+        self:pushGovTrace("SETTLE", currentSpeed, self.speedLimit, activeLoadPct, self.lastVEquilibrium or vEquilibrium, "(" .. tostring(self.lastGovAction) .. ")")
     end
 
     -- Rolling average of steady-state harvesting speed:
@@ -1799,6 +2355,16 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                     self.cropHarvestingSpeeds[canonical] = self.cropHarvestingSpeeds[activeCrop]
                 end
                 self.lastHarvestingSpeed = self.cropHarvestingSpeeds[activeCrop]
+
+                if self.currentYield and self.currentYield > 0.5 then
+                    self.cropObservedYields = self.cropObservedYields or {}
+                    local prevY = self.cropObservedYields[canonical] or self.cropObservedYields[activeCrop]
+                    local newY = prevY and (prevY + (self.currentYield - prevY) * (1.0 - math.exp(-dtSec / 4.0))) or self.currentYield
+                    self.cropObservedYields[activeCrop] = newY
+                    if canonical then
+                        self.cropObservedYields[canonical] = newY
+                    end
+                end
             end
         end
     end
@@ -1902,20 +2468,15 @@ function RHM_LoadCalculator:setGenuineSpeedLimit(limit, maxCap)
     self.genuineSpeedLimit = maxCap or limit
 
     local maxLimit = maxCap or limit
+    local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
     local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * 5.2)) or 0
     local baseEntry = (effHp > 0 and effHp < 160) and 3.5 or 5.5
-    local defaultEntry = math.min(baseEntry, maxLimit)
+    local defaultEntry = (govMode == 3) and math.min(baseEntry, maxLimit) or maxLimit
 
-    -- EN: Do NOT overwrite speedLimit if there is already a valid (lower) remembered or starting value.
-    --     This lets the hydrostatic controller ramp up smoothly to the genuine limit via exp-curve,
-    --     giving both AI workers and players a natural field-entry acceleration.
-    -- UA: НЕ перезаписуємо speedLimit якщо вже є дійсне (менше) запам'ятане або стартове значення.
-    --     Це дозволяє гідростатичному контролеру плавно розігнатись до genuineSpeedLimit по exp-кривій,
-    --     забезпечуючи і наймитам, і гравцям природній розгін при вході в загінку.
     local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
     local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
     local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop])) or self.lastHarvestingSpeed
-    if (not remembered or remembered < defaultEntry) and self.speedLimit and self.speedLimit > defaultEntry then
+    if govMode == 3 and (not remembered or remembered < defaultEntry) and self.speedLimit and self.speedLimit > defaultEntry then
         remembered = self.speedLimit
     end
 
@@ -1950,9 +2511,10 @@ function RHM_LoadCalculator:reset()
 
     -- EN: If speedLimit was cruising at working speed, preserve it so header lifts don't collapse to defaultEntry
     -- UA: Якщо speedLimit вже мав робочу швидкість, зберігаємо її щоб підйом жатки на розвороті не скидав до defaultEntry
+    local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
     local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * 5.2)) or 0
     local baseEntry = (effHp > 0 and effHp < 160) and 3.5 or 5.5
-    if (not remembered or remembered < baseEntry) and self.speedLimit and self.speedLimit > baseEntry and self.speedLimit <= 7.5 then
+    if govMode == 3 and (not remembered or remembered < baseEntry) and self.speedLimit and self.speedLimit > baseEntry and self.speedLimit <= 7.5 then
         remembered = self.speedLimit
         self.lastHarvestingSpeed = remembered
         if activeCrop then
@@ -1962,11 +2524,14 @@ function RHM_LoadCalculator:reset()
         end
     end
 
-    local defaultEntry = baseEntry
+    local fullLimit = (self.genuineSpeedLimit and self.genuineSpeedLimit > 0 and self.genuineSpeedLimit)
+        or (self.vanillaWorkingSpeed and self.vanillaWorkingSpeed > 0 and self.vanillaWorkingSpeed)
+        or 10.0
+    local defaultEntry = (govMode == 3) and baseEntry or fullLimit
     if self.vanillaWorkingSpeed and self.vanillaWorkingSpeed < defaultEntry then
         defaultEntry = self.vanillaWorkingSpeed
     end
-    self.speedLimit = remembered or defaultEntry
+    self.speedLimit = (govMode == 3) and (remembered or defaultEntry) or defaultEntry
     -- NOTE: self.lastHarvestingSpeed and self.cropHarvestingSpeeds are intentionally PRESERVED across headland turns!
     self.productivityMass = 0
     self.productivityLiters = 0
@@ -2029,6 +2594,18 @@ function RHM_LoadCalculator:reset()
     self.lastRotorOverRevMult = 1.0
     self.lastClogLossPct = 0
     self.lastVEquilibrium = 0
+    self.lastVPredicted = 0
+    self._lookAheadVPred = nil
+    self._lookAheadHasCrop = false
+    self.lastGovAction = "IDLE"
+    self.lastLookAheadStatus = "OFF"
+    self.lastLookAheadCrop = "--"
+    self.lastRawLoadRatio = 0
+    self.lastPowerCropRaw = 0
+    self.lastRawTotalLoad = 0
+    self.engineLoadRate = 0
+    self._inCropPass = false
+    self._lastLookLogged = false
 end
 
 ---EN: Calculates engine load based crop losses / UA: Розраховує втрати врожаю від перевантаження

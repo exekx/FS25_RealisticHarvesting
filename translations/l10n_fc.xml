@@ -645,5 +645,10 @@
         <text name="rhm_tut_clog_msg" text="Une surcharge prolongée ou une récolte humide peut bloquer le convoyeur. Arrêtez et maintenez RShift+B pour inverser (en mode Réaliste, sortez débourrer à pied avec RShift+C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Ralentissement auto bourrage (>65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Réduit automatiquement la vitesse d'avancement lorsque le bourrage dépasse 65% afin d'éviter un blocage complet à 100%." />
+        <text name="rhm_speed_governor_mode_short" text="Mode du régulateur de vitesse" />
+        <text name="rhm_speed_governor_mode_long" text="Choisit le comportement du limiteur de vitesse : Predictive PI (anticipation + régulateur de charge), Selon niveau (chute de régime sur Niv. 1-2, Predictive PI sur Niv. 3-4 et ouvrier) ou Classique." />
+        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
+        <text name="rhm_speed_governor_tier_based" text="Selon niveau (Tier)" />
+        <text name="rhm_speed_governor_classic" text="Classique" />
     </texts>
 </l10n>
