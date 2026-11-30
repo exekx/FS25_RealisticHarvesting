@@ -1130,12 +1130,17 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local avgTph = avgMass * 3.6
 
     -- 5. AVAILABLE ENGINE HORSEPOWER
+    -- Keep real physical engine horsepower authentic across all difficulty levels;
+    -- engine difficulty scales working load demand (demandScale) instead of inflating displayed HP.
     local engineHp = self:getEnginePowerHp(vehicle)
     local powerBoost = 0
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         powerBoost = g_realisticHarvestManager.settings:getPowerBoost()
     end
-    local effectiveEngineHp = engineHp * (1 + 0.01 * powerBoost)
+    local boostFactor = 1.0 + 0.01 * powerBoost
+    local demandScale = 1.0 / math.max(0.1, boostFactor)
+    local effectiveEngineHp = engineHp
+    self.lastDemandScale = demandScale
 
     -- 6. POWER BREAKDOWN (P_base, P_header, P_process, P_chopper, P_forage, P_soil)
     local pBase = 0
@@ -1271,6 +1276,14 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastRotorOverRevMult = pRotorExtra
 
         pProcess = ((avgTph * eSpec * procMoisture * weedFactor) / eff) * pRotorExtra
+
+        -- EN: Worn threshing and chopping parts demand more power, as a registered wear provider reports
+        -- UA: Зношені молотильні та подрібнювальні вузли потребують більше потужності (за даними провайдера зносу)
+        local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
+        if powerDemandFactor ~= nil then
+            pProcess = pProcess * math.max(1.0, powerDemandFactor)
+        end
+
         self.lastPowerProcessClean = pProcess
 
         -- Feederhouse & concave mat congestion drag: when clogging builds above 45%,
@@ -1282,13 +1295,6 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             local clogDragMult = 1.0 + clogDragRatio * 0.16
             self.lastClogDragMult = clogDragMult
             pProcess = pProcess * clogDragMult
-        end
-
-        -- EN: Worn threshing and chopping parts demand more power, as a registered wear provider reports
-        -- UA: Зношені молотильні та подрібнювальні вузли потребують більше потужності (за даними провайдера зносу)
-        local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
-        if powerDemandFactor ~= nil then
-            pProcess = pProcess * math.max(1.0, powerDemandFactor)
         end
 
         -- Forage harvester stage power decomposition (ASABE S497 / EP496):
@@ -1306,7 +1312,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             if isPickup then
                 local isDryWindrow = (self.currentCrop and (string.find(string.upper(self.currentCrop), "HAY") or string.find(string.upper(self.currentCrop), "STRAW") or
                     string.find(string.upper(self.currentCrop), "DRYGRASS")))
-                local pickupIntakeLimitTph = isDryWindrow and math.max(160.0, (effectiveEngineHp * 0.24) + 40.0) or math.max(280.0, (effectiveEngineHp * 0.40) + 60.0)
+                local scaledPickupHp = effectiveEngineHp * boostFactor
+                local pickupIntakeLimitTph = isDryWindrow and math.max(160.0, (scaledPickupHp * 0.24) + 40.0) or math.max(280.0, (scaledPickupHp * 0.40) + 60.0)
                 if avgTph > pickupIntakeLimitTph then
                     local surgeRatio = (avgTph - pickupIntakeLimitTph) / pickupIntakeLimitTph
                     local feedChokePenalty = pForageFeed * math.min(1.8, surgeRatio * 2.5)
@@ -1368,6 +1375,19 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             end
             self.lastWetSoilMult = wetSoilFactor
             pSoil = width * 7.0 * wetSoilFactor -- ~7 HP/m dry baseline, scaling up in heavy wet soil
+        end
+    end
+
+    if demandScale ~= 1.0 then
+        pHeader = pHeader * demandScale
+        pProcess = pProcess * demandScale
+        pChopper = pChopper * demandScale
+        pForageFeed = pForageFeed * demandScale
+        pForageDrum = pForageDrum * demandScale
+        pForageBlower = pForageBlower * demandScale
+        pSoil = pSoil * demandScale
+        if self.lastPowerProcessClean then
+            self.lastPowerProcessClean = self.lastPowerProcessClean * demandScale
         end
     end
 
@@ -1568,9 +1588,10 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local targetPowerHp = effectiveHp * targetLoad
 
     -- Fixed zero-speed power (transmission mechanical losses + subsurface soil friction + header baseline)
+    local demandScale = self.lastDemandScale or 1.0
     local pBase = self.lastPowerBase or (effectiveHp * 0.08)
     local pSoil = self.lastPowerSoil or 0
-    local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20
+    local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
     local pFixed = pBase + pSoil + pHeaderFixed
 
     -- Power available for speed-dependent work (header rotation + crop processing)
@@ -1579,7 +1600,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local vEquilibrium = minSpeed
     if pVariable > 0 then
         -- Header dynamic slope: HP per (km/h)
-        local kHeader = ((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)
+        local kHeader = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
 
         -- Crop processing & straw chopper power slope: HP per (km/h)
         -- Use clean base process power without temporary clog friction drag so clogging (>45%)
