@@ -696,6 +696,9 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     self.hoveredParameter = nil
     self.draggingSlider = nil
     self.draggingSliderRatio = nil
+    self.profileScrollbar = nil
+    self.isDraggingProfileScroll = false
+    self.profileScrollGrabOffsetY = 0
 
     self.savedCameraRotatableInfo = {}
     self.savedCameraZoomInfo = {}
@@ -1086,6 +1089,9 @@ function RHMCombineCalibrationGUI:close()
     self.isCursorActive = false
     self.draggingSlider = nil
     self.draggingSliderRatio = nil
+    self.profileScrollbar = nil
+    self.isDraggingProfileScroll = false
+    self.profileScrollGrabOffsetY = 0
     self.isDraggingTablet = false
     self.isNearDock = false
 
@@ -1583,6 +1589,7 @@ function RHMCombineCalibrationGUI:draw()
     self.buttons = {}
     self.sliders = {}
     self.hoveredParameter = nil
+    self.profileScrollbar = nil
 
     UI_CONFIG.applyNativePalette()
 
@@ -2817,9 +2824,14 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
         and g_i18n:getText("rhm_ui_profiles_col_breakdown") or "BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)"
     local thCol3 = (g_i18n and g_i18n:hasText("rhm_ui_profiles_col_crop")) and g_i18n:getText("rhm_ui_profiles_col_crop") or "CROP"
 
+    local maxVisible = 7
+    local hasScroll = (#profiles > maxVisible)
+    local badgeFigmaX = hasScroll and 663 or 681
+    local rowFigmaW = hasScroll and 742 or 764
+
     local col1X, _, _, _ = self:figmaToScreen(32, 109, 150, 21)
     local col2X, _, _, _ = self:figmaToScreen(200, 109, 450, 21)
-    local col3CenterX, _, _, _ = self:figmaToScreen(681 + 44.5, 109, 1, 21)
+    local col3CenterX, _, _, _ = self:figmaToScreen(badgeFigmaX + 44.5, 109, 1, 21)
 
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
@@ -2834,7 +2846,6 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     setTextAlignment(RenderText.ALIGN_LEFT)
 
     -- 3. Profiles List Container
-    local maxVisible = 7
     if not self.selectedProfileIndex or self.selectedProfileIndex > #profiles or self.selectedProfileIndex < 1 then
         self.selectedProfileIndex = 1
     end
@@ -2868,7 +2879,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             local prof = profiles[i]
             local rowTop = 136 + (i - startIdx) * 51
             local isSelected = (self.selectedProfileIndex == i)
-            local rX, rY, rW, rH = self:figmaToScreen(19, rowTop - 1, 764, 46)
+            local rX, rY, rW, rH = self:figmaToScreen(19, rowTop - 1, rowFigmaW, 46)
             local isHovered = self:checkHover(rX, rY, rW, rH)
 
             local s = prof.settings or {}
@@ -2938,7 +2949,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName then
                 cropDisplayName = RHM_CombineSettingsDatabase:getCropDisplayName(prof.cropName)
             end
-            local badgeX, badgeY, badgeW, badgeH = self:figmaToScreen(681, rowTop + 11, 89, 21)
+            local badgeX, badgeY, badgeW, badgeH = self:figmaToScreen(badgeFigmaX, rowTop + 11, 89, 21)
             local badgeTexKey = isSelected and "profile_badge_sel" or (isProfileActive and "pill_status_optimal" or "profile_badge_unsel")
             local badgeTextColor = isSelected and UI_CONFIG.colors.tabActiveBg or (isProfileActive and UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.tabInactiveText)
 
@@ -2956,20 +2967,46 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             renderText(badgeX + badgeW * 0.5, badgeY + (badgeH - bFontSize * 0.72) * 0.5, bFontSize, string.upper(cropDisplayName))
         end
 
-        if #profiles > maxVisible then
-            local pUpX, pUpY, pUpW, pUpH = self:figmaToScreen(718, 109, 28, 21)
-            self:drawButton(pUpX, pUpY, pUpW, pUpH, "^", function()
-                if self.profileScrollOffset > 0 then
-                    self.profileScrollOffset = self.profileScrollOffset - 1
-                end
-            end, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, true, 10.0 * fScale, UI_CONFIG.colors.textWhite, 4, "btn_arrow_left")
+        if hasScroll then
+            local maxOffset = math.max(1, #profiles - maxVisible)
 
-            local pDownX, pDownY, pDownW, pDownH = self:figmaToScreen(750, 109, 28, 21)
+            -- Top [^] scroll stepper button (right gutter, never overlaps CROP header)
+            local pUpX, pUpY, pUpW, pUpH = self:figmaToScreen(767, 135, 16, 16)
+            self:drawButton(pUpX, pUpY, pUpW, pUpH, "^", function()
+                self:scrollProfilesList(-1)
+            end, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, true, 9.0 * fScale, UI_CONFIG.colors.textWhite, 4, "btn_arrow_left")
+
+            -- Bottom [v] scroll stepper button
+            local pDownX, pDownY, pDownW, pDownH = self:figmaToScreen(767, 471, 16, 16)
             self:drawButton(pDownX, pDownY, pDownW, pDownH, "v", function()
-                if self.profileScrollOffset < #profiles - maxVisible then
-                    self.profileScrollOffset = self.profileScrollOffset + 1
-                end
-            end, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, true, 10.0 * fScale, UI_CONFIG.colors.textWhite, 4, "btn_arrow_right")
+                self:scrollProfilesList(1)
+            end, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, true, 9.0 * fScale, UI_CONFIG.colors.textWhite, 4, "btn_arrow_right")
+
+            -- Vertical Scrollbar Track Groove
+            local trX, trY, trW, trH = self:figmaToScreen(769, 154, 12, 314)
+            self:drawRoundedBox(trX, trY, trW, trH, UI_CONFIG.colors.trackGroove, UI_CONFIG.colors.trackBorder, 6)
+
+            -- Proportional Draggable Thumb Handle
+            local innerH = 310
+            local thumbFigmaH = math.max(28, math.floor(innerH * (maxVisible / #profiles) + 0.5))
+            local travelFigmaH = math.max(0, innerH - thumbFigmaH)
+            local scrollRatio = math.max(0.0, math.min(1.0, (self.profileScrollOffset or 0) / maxOffset))
+            local thumbTopY = 156 + scrollRatio * travelFigmaH
+
+            local thbX, thbY, thbW, thbH = self:figmaToScreen(771, thumbTopY, 8, thumbFigmaH)
+            local isScrollHover = self:checkHover(trX, trY, trW, trH) or self.isDraggingProfileScroll
+            local thumbCol = isScrollHover and UI_CONFIG.colors.trackFill or UI_CONFIG.colors.thumbBg
+            self:drawRoundedBox(thbX, thbY, thbW, thbH, thumbCol, UI_CONFIG.colors.thumbBorder, 4)
+
+            self.profileScrollbar = {
+                x = trX,
+                y = trY,
+                w = trW,
+                h = trH,
+                thumbY = thbY,
+                thumbH = thbH,
+                maxOffset = maxOffset,
+            }
         end
     end
 
@@ -3628,6 +3665,30 @@ function RHMCombineCalibrationGUI:updateSliderFromMouse(slider, posX)
     end
 end
 
+function RHMCombineCalibrationGUI:scrollProfilesList(deltaRows)
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    local profiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
+    local maxVisible = 7
+    local maxOffset = math.max(0, #profiles - maxVisible)
+    local cur = self.profileScrollOffset or 0
+    self.profileScrollOffset = math.max(0, math.min(maxOffset, cur + (deltaRows or 0)))
+end
+
+function RHMCombineCalibrationGUI:updateProfileScrollFromMouse(posY)
+    local sb = self.profileScrollbar
+    if not sb or not posY or (sb.maxOffset or 0) <= 0 then return end
+    local usableBottom = sb.y + (sb.thumbH * 0.5)
+    local usableTop = (sb.y + sb.h) - (sb.thumbH * 0.5)
+    local span = usableTop - usableBottom
+    local ratioFromTop
+    if span <= 0.0001 then
+        ratioFromTop = 0.0
+    else
+        ratioFromTop = math.max(0.0, math.min(1.0, (usableTop - posY) / span))
+    end
+    self.profileScrollOffset = math.max(0, math.min(sb.maxOffset, math.floor(ratioFromTop * sb.maxOffset + 0.5)))
+end
+
 function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.isOpen then return end
 
@@ -3637,6 +3698,18 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
     local isLMB = (button == 1) or (Input and button == Input.MOUSE_BUTTON_LEFT)
     local insideGUI = posX >= self.ui.x and posX <= self.ui.x + self.ui.w and
                       posY >= self.ui.y and posY <= self.ui.y + self.ui.h
+
+    -- Profiles Vertical Scrollbar Dragging
+    if self.isDraggingProfileScroll then
+        if isUp then
+            self.isDraggingProfileScroll = false
+            self.profileScrollGrabOffsetY = 0
+            return true
+        else
+            self:updateProfileScrollFromMouse(posY - (self.profileScrollGrabOffsetY or 0))
+            return true
+        end
+    end
 
     -- Slider Dragging
     if self.draggingSlider then
@@ -3703,7 +3776,11 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
             local wheelUp = button == Input.MOUSE_BUTTON_WHEEL_UP
             local delta = wheelUp and 1 or -1
             local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
-            if self.hoveredParameter then
+            self.lastScrollTimeStamp = g_time
+            if self.activeTab == 2 and not self.isSaveModalOpen then
+                local step = isFast and 3 or 1
+                self:scrollProfilesList(wheelUp and -step or step)
+            elseif self.hoveredParameter then
                 self:stepParameter(self.hoveredParameter, delta, isFast)
             end
         end
@@ -3711,6 +3788,21 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
     end
 
     if isDown and isLMB then
+        -- Check Profiles vertical scrollbar track/thumb click
+        local sb = self.profileScrollbar
+        if sb and self.activeTab == 2 and not self.isSaveModalOpen and
+           posX >= sb.x and posX <= (sb.x + sb.w) and
+           posY >= sb.y and posY <= (sb.y + sb.h) then
+            self.isDraggingProfileScroll = true
+            if posY >= sb.thumbY and posY <= (sb.thumbY + sb.thumbH) then
+                self.profileScrollGrabOffsetY = posY - (sb.thumbY + sb.thumbH * 0.5)
+            else
+                self.profileScrollGrabOffsetY = 0
+                self:updateProfileScrollFromMouse(posY)
+            end
+            return true
+        end
+
         -- Check slider clicks
         if self.sliders then
             for _, slider in ipairs(self.sliders) do
@@ -3764,8 +3856,13 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
 end
 
 function RHMCombineCalibrationGUI:handleWheelScroll(direction, posX, posY)
-    if not self.hoveredParameter then return end
     local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
+    if self.activeTab == 2 and not self.isSaveModalOpen then
+        local step = isFast and 3 or 1
+        self:scrollProfilesList((direction > 0) and -step or step)
+        return
+    end
+    if not self.hoveredParameter then return end
     self:stepParameter(self.hoveredParameter, direction, isFast)
 end
 

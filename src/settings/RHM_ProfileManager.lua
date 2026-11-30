@@ -17,6 +17,7 @@ function RHM_ProfileManager.new()
     local self = setmetatable({}, ProfileManager_mt)
     self.profiles = {}
     self.namedProfiles = {}
+    self.legacyMigrated = false
     return self
 end
 
@@ -59,9 +60,11 @@ function RHM_ProfileManager:loadProfiles()
     if xml then
         self.profiles = {}
         self.namedProfiles = {}
+        self.legacyMigrated = xml:getBool("realisticHarvestingProfiles#legacyMigrated", false)
 
         -- 1. Load Custom Named Profiles
         local namedTag = "realisticHarvestingProfiles.namedProfiles"
+        local hasNamedTag = xml:hasProperty(namedTag)
         local nIdx = 0
         while true do
             local key = string.format("%s.profile(%d)", namedTag, nIdx)
@@ -101,8 +104,13 @@ function RHM_ProfileManager:loadProfiles()
             nIdx = nIdx + 1
         end
 
+        if nIdx > 0 or hasNamedTag then
+            self.legacyMigrated = true
+        end
+
         -- 2. Load Legacy / Single Crop Profiles
         local i = 0
+        local migratedAnyLegacy = false
         while true do
             local key = string.format("%s.profile(%d)", self.XMLTAG, i)
             if not xml:hasProperty(key) then
@@ -121,8 +129,8 @@ function RHM_ProfileManager:loadProfiles()
                 }
                 self.profiles[cropName] = legacySettings
 
-                -- Migrate legacy profile to named profiles if none exist yet
-                if nIdx == 0 then
+                -- One-time migration for pure pre-namedProfiles saves only
+                if not self.legacyMigrated and nIdx == 0 then
                     table.insert(self.namedProfiles, {
                         id = tostring(i + 1),
                         name = cropName,
@@ -130,9 +138,14 @@ function RHM_ProfileManager:loadProfiles()
                         timestamp = 0,
                         settings = legacySettings
                     })
+                    migratedAnyLegacy = true
                 end
             end
             i = i + 1
+        end
+
+        if migratedAnyLegacy then
+            self.legacyMigrated = true
         end
 
         xml:delete()
@@ -150,6 +163,9 @@ function RHM_ProfileManager:saveProfiles()
 
     local xml = XMLFile.create("RHM_Profiles", xmlPath, "realisticHarvestingProfiles")
     if xml then
+        if self.legacyMigrated then
+            xml:setBool("realisticHarvestingProfiles#legacyMigrated", true)
+        end
         -- 1. Save Named Profiles
         local namedTag = "realisticHarvestingProfiles.namedProfiles"
         for nIdx, prof in ipairs(self.namedProfiles) do
@@ -253,6 +269,7 @@ function RHM_ProfileManager:saveNamedProfile(name, cropName, settings)
 
     -- Update legacy per-crop map as well
     self.profiles[cropName] = settingsCopy
+    self.legacyMigrated = true
 
     self:saveProfiles()
     return true
@@ -276,7 +293,30 @@ function RHM_ProfileManager:deleteNamedProfile(idOrIndex)
     end
 
     if removeIdx then
+        local deletedProf = self.namedProfiles[removeIdx]
         table.remove(self.namedProfiles, removeIdx)
+        self.legacyMigrated = true
+
+        -- Sync fallback per-crop map so deleted presets do not linger in <profiles> or re-trigger migration
+        if deletedProf and deletedProf.cropName then
+            local cropUpper = string.upper(tostring(deletedProf.cropName))
+            local replacement = nil
+            for _, prof in ipairs(self.namedProfiles) do
+                if prof.cropName and string.upper(tostring(prof.cropName)) == cropUpper then
+                    replacement = prof
+                    break
+                end
+            end
+            for k, _ in pairs(self.profiles) do
+                if string.upper(tostring(k)) == cropUpper then
+                    self.profiles[k] = nil
+                end
+            end
+            if replacement and replacement.settings then
+                self.profiles[replacement.cropName] = replacement.settings
+            end
+        end
+
         self:saveProfiles()
         return true
     end
