@@ -2,7 +2,7 @@
 <modDesc descVersion="116">
     <author>exekx</author>
     <contributors>Squallqt</contributors>
-    <version>1.6.5.2-beta-7</version>
+    <version>1.6.5.2</version>
     <modName>FS25_RealisticHarvesting</modName>
     <title>
         <en>Realistic Harvesting</en>
@@ -10,85 +10,67 @@
         <fr>Récolte Réaliste</fr>
     </title>
     <description>
-<en><![CDATA[Adds realistic harvesting mechanics to your combines.
+<en><![CDATA[Transforms harvesting into a true agricultural simulation where engine load, ground speed, crop losses, and clogging respond dynamically to crop mass, moisture, weeds, and machine calibration.
 
 Features:
-- Dynamic engine load calculation based on throughput (mass/sec, t/h)
-- Automatic speed limiting to prevent machine overloading
-- Visual & Physical Crop Loss system with realistic loss penalties
-- Yield Monitor (t/ha, bu/ac) with real-time field fluctuations
-- Customizable HUD with live speed, load, yield, loss, moisture & productivity
-- Touchscreen Combine Calibration Terminal (Right Shift + K) with map crop extraction
-- Fullscreen Field Job Counter & Fleet Harvest History (Right Shift + J)
-- 4-Tier Electronics Progression: Manual, Sensors, Telemetry Monitor & Opti-Harvest AI
-- Multi-tier AI Worker & Courseplay auto-tuning based on electronics package
-- Full savegame persistence for active combine settings and custom crop profiles
-- Full multiplayer support with server-side settings
-- Comprehensive support for Grain, Forage, Root crops, Cotton, Grapes and Olives
-- Pickup Header support (Swathing) & Experimental NEXAT modular carrier support
-- Seamless integration with Precision Farming & Moisture System
-- Realistic Clogging & Feeder Reverse clearing mechanics (Right Shift + B / C)
-- Interactive 11-page in-game help guide in ESC menu
+- Real crop-data engine load physics (throughput t/h, stem/straw load, soil digging drag, weed resistance, and wear integration)
+- 3 Selectable Speed Governor Modes: Predictive PI (crop look-ahead & load cruise), Tier-Based, and Classic
+- Realistic Feederhouse & Drum Clogging (35% warning, 65% slip-clutch, 100% hard jam) with cab reverse (RShift+B), on-foot clearing (RShift+C), audio feedback & AI recovery
+- Compact (4-Cell) & Yield Monitor (8-Cell) HUD with magnetic F1/Control Group docking, live flow (kg/s), yield (t/ha, bu/ac), field progress %, moisture, weeds & loss grades [A-D]
+- Touchscreen Combine Calibration Terminal (Right Shift + K) with live SEP/CLN diagnostic hints, custom SAVE PROFILE modal with quick tags, and scrollable PROFILES list
+- Fullscreen Field Job Counter & Fleet Harvest History (Right Shift + J) with Loss Root Causes & Operator Scorecard
+- 4-Tier Electronics Packages (Standard, Sensor Kit, Telemetry Monitor, Opti-Harvest AI) and multi-tier AI helper auto-tuning
+- Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
+- Full multiplayer sync, native cab dashboard channels (`rhm.*`), 13 mappable hardware actions, 11-page ESC help guide & 27 languages
 
 Changelog 1.6.5.2:
-- ADDED: Realistic combine, forage, and root harvester clogging system with warning, slip-clutch, and hard-blockage states, feeder reverse (Right Shift + B), on-foot clearing (Right Shift + C), custom audio, and AI recovery
-- ADDED: Native cab telemetry dashboard channels (`rhm.*`) and runtime integrity checks
-- FIXED: Live HUD crop loss now reports `0.0%` while idle without active crop flow
-- FIXED: Dynamic per-crop moisture limits from active providers and low-speed 4x map stability
+- ADDED: Realistic Clogging system (slip-clutch slowdown, feeder reverse, on-foot clearing, custom sounds, 6 server settings)
+- ADDED: Selectable Speed Governor Mode (Predictive PI / Tier-Based / Classic) with 5.5m crop look-ahead & smooth load damping
+- ADDED: Live SEP/CLN calibration hints, custom SAVE PROFILE modal with quick tags, vertical scrollbar + wheel scroll in PROFILES, `rhm.*` dashboard channels, and `rhmDiag` diagnostics console window
+- IMPROVED: Load model rewritten from real fruit/field density, forage split & grass pickups, root soil digging, weed/clog drag, and Precision Farming yield scaling
+- FIXED: Live HUD idle crop loss (0.0%), dynamic crop moisture thresholds, root/folded & narrow ~3m header detection, windrow pickup area, 4x map low-speed stability, and clean profile deletion
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></en>
-<de><![CDATA[Fügt Ihren Mähdreschern realistische Erntemechaniken hinzu.
+<de><![CDATA[Macht die Ernte zu einer echten Agrarsimulation, bei der Motorlast, Arbeitsgeschwindigkeit, Kornverluste und Verstopfungen dynamisch auf Durchsatz, Feuchtigkeit, Unkraut und Kalibrierung reagieren.
 
 Funktionen:
-- Dynamische Motorlastberechnung basierend auf Durchsatz (t/h, Masse/s)
-- Automatische Geschwindigkeitsbegrenzung zur Vermeidung von Überlastung
-- Visuelle und physikalische Ernteverlustanzeige mit realistischen Strafen
-- Ertragsmonitor (t/ha, bu/ac) mit realistischen Feldschwankungen
-- Anpassbares HUD mit Echtzeit-Messwerten (Last, Geschwindigkeit, Ertrag, Verlust, Feuchtigkeit)
-- Mähdrescher-Kalibrierungsterminal (Rechts-Shift + K) mit Erkennung von Map-Früchten
-- Feldzähler & Flotten-Erntehistorie im Vollbildmodus (Rechts-Shift + J)
-- 4 Elektronik-Stufen: Manuell, Sensor-Kit, Telemetrie-Monitor & Opti-Harvest KI
-- Mehrstufige automatische Anpassung für KI-Helfer & Courseplay
-- Vollständige Speicherung aktiver Einstellungen und Profile im Spielstand
-- Volle Multiplayer-Unterstützung mit serverseitigen Einstellungen
-- Unterstützung für Getreide, Häckselgut, Hackfrüchte (Kartoffeln, Rüben, Möhren, Zwiebeln, Spinat) und Baumwolle
-- Unterstützung für Pick-Up-Schneidwerke (Schwadablage) & experimentelle NEXAT-Unterstützung
-- Nahtlose Integration mit Precision Farming & Moisture System
-- Realistisches Verstopfungssystem & Rücklauf-Reinigung (Rechts-Shift + B / C)
-- Ausführliche 11-seitige Ingame-Hilfe im ESC-Menü
+- Reale Frucht- und Motorlastphysik (Durchsatz t/h, Stroh-/Stängellast, Bodenwiderstand bei Hackfrüchten, Unkrautlast & Verschleiß-Integration)
+- 3 wählbare Geschwindigkeitsregler-Modi: Predictive PI (Vorausschau & Lastregelung), Tier-Basiert und Klassisch
+- Realistisches Verstopfungssystem (35% Warnung, 65% Rutschkupplung, 100% Blockade) mit Einzug-Rücklauf (RShift+B), Reinigung zu Fuß (RShift+C), Soundeffekten & KI-Wiederherstellung
+- Kompakt- (4 Felder) & Ertragsmonitor-HUD (8 Felder) mit magnetischem Andocken unter F1/Control Group, Echtzeit-Durchfluss (kg/s), Ertrag (t/ha, bu/ac), Feldfortschritt %, Feuchtigkeit, Unkraut & Effizienznoten [A-D]
+- Mähdrescher-Kalibrierungsterminal (Rechts-Shift + K) mit Live-Diagnosehinweisen (SEP/CLN), SAVE-PROFILE-Dialog mit Schnell-Tags und scrollbarer PROFILES-Liste
+- Vollbild-Feldzähler & Flotten-Erntehistorie (Rechts-Shift + J) inklusive Verlustursachen & Fahrer-Bewertung
+- 4 Elektronik-Stufen (Basis, Sensor-Kit, Telemetrie-Monitor, Opti-Harvest KI) sowie mehrstufige automatische KI-Helfer-Anpassung
+- Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
+- Voller Multiplayer-Sync, native Kabinen-Kanäle (`rhm.*`), 13 zuweisbare Hardware-Aktionen, 11-seitige ESC-Hilfe & 27 Sprachen
 
 Changelog 1.6.5.2:
-- HINZUGEFÜGT: Verstopfungssystem mit Warn-, Rutschkupplungs- und Blockadestufe, Einzug-Rücklauf (Rechts-Shift + B), manueller Reinigung (Rechts-Shift + C), Soundeffekten und KI-Wiederherstellung
-- HINZUGEFÜGT: Native Kabinen-Telemetriekanäle (`rhm.*`) und Integritätsprüfung zur Laufzeit
-- BEHOBEN: Live-HUD zeigt im Leerlauf ohne Gutfluss nun `0.0%` Ernteverlust
-- BEHOBEN: Dynamische Fruchtfeuchte-Grenzwerte und stabile Geschwindigkeitsregelung auf 4x-Maps
+- HINZUGEFÜGT: Verstopfungssystem (Rutschkupplung, Einzug-Rücklauf, Reinigung zu Fuß, eigene Sounds, 6 Server-Einstellungen)
+- HINZUGEFÜGT: Wählbarer Geschwindigkeitsregler-Modus (Predictive PI / Tier-Basiert / Klassisch) mit Vorausschau & gedämpfter Lastregelung
+- HINZUGEFÜGT: Live-Kalibrierungshinweise (SEP/CLN), SAVE-PROFILE-Modal mit Tags, Scrollbar + Mausrad bei PROFILES, `rhm.*`-Kanäle und `rhmDiag`-Diagnosefenster
+- VERBESSERT: Lastphysik auf Basis realer Frucht-/Felddichte, Häcksler-Leistungsaufteilung, Hackfrucht-Bodenlast, Unkraut-/Verstopfungswiderstand & Precision-Farming-Ertragsskalierung
+- BEHOBEN: Live-HUD zeigt im Leerlauf 0.0% Verlust, dynamische Feuchtigkeitsgrenzen, Erkennung klappbarer/schmaler (~3 m) Schneidwerke, Pick-Up-Flächenzählung, 4x-Map-Stabilität & sauberes Profillöschen
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></de>
-<fr><![CDATA[Ajoute des mécaniques de récolte réalistes à vos moissonneuses-batteuses.
+<fr><![CDATA[Transforme la récolte en une véritable simulation agricole où la charge moteur, la vitesse d'avancement, les pertes de grain et le bourrage réagissent dynamiquement au débit, à l'humidité, aux mauvaises herbes et au calibrage.
 
-Fonctionnalités:
-- Calcul dynamique de la charge moteur basé sur le débit (t/h, masse/sec)
-- Limitation automatique de vitesse pour éviter toute surcharge de la machine
-- Indicateur visuel et physique de perte de récolte avec pénalités réalistes
-- Moniteur de rendement (t/ha, bu/ac) avec fluctuations réelles du champ
-- HUD personnalisable avec métriques en temps réel (charge, vitesse, rendement, pertes, humidité)
-- Terminal tactile de calibrage de récolte (Shift Droit + K)
-- Compteur de champ et historique de récolte en plein écran (Shift Droit + J)
-- Progression sur 4 niveaux d'électronique: Manuel, Capteurs, Écran Télémétrie & IA Opti-Harvest
-- Réglage automatique multi-niveaux pour ouvriers IA & Courseplay
-- Sauvegarde complète des profils et réglages actifs dans la partie
-- Support multijoueur complet avec paramètres côté serveur
-- Prise en charge de tous types de récoltes: grains, ensilage, racines (pommes de terre, betteraves, carottes, oignons, épinards) et coton
-- Prise en charge des pick-ups d'andains et support expérimental NEXAT
-- Intégration transparente avec Precision Farming et le Moisture System
-- Système réaliste de bourrage et débourrage par inversion (Shift Droit + B / C)
-- Guide d'aide interactif de 11 pages dans le menu ESC
+Fonctionnalités :
+- Physique de charge moteur basée sur les vraies données de récolte (débit t/h, masse de paille, résistance du sol pour racines, mauvaises herbes et usure)
+- 3 modes de régulateur de vitesse : Predictive PI (anticipation & régulation), Par Niveau (Tier) et Classique
+- Système réaliste de bourrage (35% alerte, 65% limiteur de couple, 100% blocage) avec inversion en cabine (RShift+B), nettoyage à pied (RShift+C), sons et reprise IA
+- HUD Compact (4 cases) & Moniteur de Rendement (8 cases) avec ancrage magnétique sous F1/Control Group, débit (kg/s), rendement (t/ha, bu/ac), progression %, humidité, mauvaises herbes et notes [A-D]
+- Terminal de calibrage (Shift Droit + K) avec indices SEP/CLN en direct, fenêtre SAVE PROFILE à tags rapides et liste PROFILES défilante
+- Compteur de champ et historique de flotte en plein écran (Shift Droit + J) avec causes des pertes et notation
+- 4 niveaux d'électronique (Standard, Kit Capteurs, Moniteur Télémétrie, IA Opti-Harvest) et réglage automatique multi-niveaux des ouvriers IA
+- Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
+- Synchronisation multijoueur complète, canaux cabine natifs (`rhm.*`), 13 actions matérielles assignables, aide ESC sur 11 pages & 27 langues
 
 Changelog 1.6.5.2 :
-- AJOUT : Système de bourrage (alerte, limiteur de couple, blocage complet), inversion d'alimentation (Shift Droit + B), nettoyage à pied (Shift Droit + C), sons dédiés et reprise IA
-- AJOUT : Canaux de télémétrie cabine natifs (`rhm.*`) et vérification d'intégrité à l'exécution
-- CORRECTION : Les pertes en direct du HUD affichent désormais `0.0%` à vide sans flux de récolte
-- CORRECTION : Seuils d'humidité dynamiques par culture et régulation de vitesse stable à basse vitesse sur cartes 4x
+- AJOUT : Système de bourrage réaliste (ralentissement limiteur de couple, inversion, nettoyage à pied, sons, 6 paramètres serveur)
+- AJOUT : Mode de régulateur de vitesse sélectionnable (Predictive PI / Par Niveau / Classique) avec anticipation 5,5 m
+- AJOUT : Indices SEP/CLN en direct, modale SAVE PROFILE à tags, barre + molette dans PROFILES, canaux `rhm.*` et fenêtre de diagnostic `rhmDiag`
+- AMÉLIORATION : Physique réécrite selon la densité réelle, répartition ensileuse, traînée du sol pour racines, résistance des mauvaises herbes et rendement Precision Farming
+- CORRECTION : Pertes HUD à vide (0.0%), seuils d'humidité dynamiques, détection des barres pliables/étroites (~3 m), surface en pick-up, stabilité sur cartes 4x et suppression propre des profils
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     </description>
