@@ -6,137 +6,67 @@
 ---
 
 ## 🌟 Vision & Goal
-Realistic Harvesting transforms combine harvesters in Farming Simulator 25 into living, breathing agricultural machines. Through physics-based engine load modeling, authentic throughput limits, equipment degradation, calibration systems, and detailed telemetry, our goal is to deliver the ultimate harvester simulation experience.
+Realistic Harvesting transforms combine harvesters, forage harvesters, root harvesters, and specialty harvesters in Farming Simulator 25 into authentic agricultural machines. Through two-component biomass engine load modeling, feederhouse clogging mechanics, equipment degradation, crop-specific calibration, and detailed farm analytics, our goal is to deliver the most comprehensive harvester simulation in FS25.
 
 ---
 
 ## ✅ Completed Milestones
 
-The following features have been successfully designed, implemented, and released:
+The following systems are implemented and active in **v1.6.5.2**:
 
-*   [x] **Physics-Based Dynamic Engine Load Engine:** Real-time power balance modeling ($P_{total} = P_{base} + P_{header}(v) + P_{process} + P_{soil}$) replacing artificial scripted caps.
-*   [x] **Dynamic Hydrostatic Speed Limiter:** Smooth exponential speed controller preventing drum stall while maintaining optimal equilibrium harvesting speeds.
-*   [x] **Physical & Visual Crop Loss System:** Exponential crop loss penalties that physically deduct grain from the hopper upon severe overload or improper settings.
-*   [x] **Interactive In-Cab Calibration Terminal (Shift + K):** Modern touchscreen terminal for real-time adjustments of fan speed, rotor RPM, concave clearance, and sieves with dynamic map crop extraction.
-*   [x] **4-Tier Electronics Progression:** Shop-configurable upgrade packages from basic Manual Combine to Sensors, Telemetry Monitor, and Opti-Harvest AI.
-*   [x] **Multi-Tier AI Worker & Courseplay Auto-Tuning:** Dynamic field speed and calibration tuning for AI helpers without game freezes.
-*   [x] **Swathing & Pickup Header Integration:** Full support for pickup headers with realistic reduced cutting resistance ($0.75\times$ load factor).
-*   [x] **Full Harvester Category Coverage:** Dedicated physical processing models for Grain, Forage, Root Crops (potatoes, beets, carrots, parsnips, vegetables), Cotton, and Sugarcane.
-*   [x] **Viticulture & Orchard System (Grapes & Olives):** Full support for self-propelled straddle harvesters (New Holland Braud, Grégoire) with 3-parameter viticulture controls (Shaker rods, Bucket conveyor, Extractor fans) and integrated shaker tunnel physics.
-*   [x] **Mechanical Equipment Wear Loss System:** Realistic yield penalties and header drag modeling from blunt cutterbar knives and worn thresher rasp bars with zero double-deduction.
-*   [x] **Smart Cabin Overload Buzzer & Acoustic Balancing:** 3-pulse alert pattern with 18-second reminder pause and uniform volume inside and outside the cab.
-*   [x] **Dedicated Public Integration API (`RHM_Api.lua`):** Safe, zero-friction read-only telemetry API for third-party mods (ADS, Courseplay, AutoDrive, EnhancedVehicle, dashboards).
-*   [x] **Full Multiplayer & Dedicated Server Synchronization:** Server-authoritative physics, dirty flag bitmasks, and persistent client/server XML configs.
-*   [x] **Universal 15-Language Localization:** Native translation strings for all supported languages.
+*   [x] **Two-Component Biomass Engine Load Model (`v1.6.5.2`):** Real-time power balance ($P_{total} = P_{base} + P_{header}(v) + P_{process} + P_{soil}$) derived from live FS25 `FruitTypeDesc` & `FillTypeDesc` data (crop density, yield per m², straw/stem MOG ratio, and cut height), including forage stage decomposition (feed rolls / chopping drum / blower) and root-crop soil adhesion drag.
+*   [x] **3-Mode Speed Governor (`v1.6.5.2`):** Selectable between **Predictive PI** (crop Look-Ahead scanning incl. pre-topped root crops + `dLoad/dt` Lead Damper & raw-flow feedforward for zero-overshoot entry at any target load `70–100%`), **Tier-Based** (physical engine bogging >= 94% on player Tier 1–2, Predictive PI on Tier 3–4 & AI), and **Classic**.
+*   [x] **Feederhouse & Drum Clogging System (`v1.6.5.2`):** Progressive Warning (`35%`), Slip Clutch (`65%`), and Hard Blockage (`100%`) states driven by sustained overload, moisture excess, weed density, mass surges, and calibration risk. Includes hydraulic feeder/cutterbar reverse (`Right Shift + B`), on-foot manual clearing (`Right Shift + C`), optional ground pile drop, optional auto-slowdown (`>65%`), AI Auto-Recover, and dedicated 2D audio.
+*   [x] **Physical & Visual Crop Loss System:** Progressive and exponential grain loss penalties scaled directly at the grain tank intake across speed overload, calibration deviation, moisture, mechanical wear, slope cascade, and clogging drag.
+*   [x] **Redesigned Calibration Tablet (`Right Shift + K`, `v1.6.5.1–1.6.5.2`):** High-resolution touchscreen terminal with radial gauges, live `SEP`/`CLN` diagnostic banners, `ALL` + `PROFILES` tabs, custom-named profile saving modal with quick tags, and 13 bindable external vehicle control actions for hardware button boxes.
+*   [x] **Harvest Records & Fleet Analytics Terminal (`Right Shift + J`):** Fullscreen 4-tab management suite with resettable Trip Odometer (`Right Shift + R`), Farm Fields overview (`All` / `Owned` / `Contracts` filters, fuel & net margin, merged-field clustering), Active Fleet & Seasonal/Sold Archives, and Loss Root Cause Scorecard.
+*   [x] **Dual-Mode & Dual-Layout Telemetry HUD (`v1.6.3.0–1.6.5.0`):** Compact (4-cell) and Yield Monitor (8-cell) modes with `OEM Modern` and `Precision Card` layouts, MMB in-cab cursor interaction, and automatic magnetic docking under F1 / Precision Farming.
+*   [x] **4-Tier Shop Electronics & AI Auto-Tuning:** Configurable from Tier 1 (Manual Mechanical) through Tier 4 (Opti-Harvest AI with `AI AUTO-CALIB` and live moisture auto-trim), plus unified AI/Courseplay tuning (`Keep Player` / `Always Auto` / `Disabled`).
+*   [x] **Full Harvester Category Coverage & Moisture System:** Dedicated calibration and load physics for Grain (Straw Walker, Axial Rotor, Hybrid APS), Forage, Root Crops, Pod Vegetables (beans/peas/spinach), Cotton, Sugarcane, Grapes, and Olives, plus diurnal moisture simulation and live Moisture System integration.
+*   [x] **Mechanical Wear & Weed Canopy Drag:** Live weed sampling across the cutterbar (header & drum drag), cutterbar/thresher wear degradation, and external wear provider support (`RHM_Api.registerWearProvider`).
+*   [x] **3D Cab Dashboard Telemetry Bridge (`rhm.*`) & Public API (`RHM_Api`):** Native dashboard channels (`RHM_DashboardBridge`) and read-only external mod integration API with runtime integrity guard.
+*   [x] **In-Game Live Diagnostics (`rhmDiag`):** Floating real-time telemetry, power breakdown, gate check, and entry-trace logger (`REC` / `SNAP` focused capture) for troubleshooting and balancing.
+*   [x] **Full Multiplayer & 27-Language Localization:** Server-authoritative simulation, high-frequency stream sync, and full localization across all 27 FS25 languages.
 
 ---
 
-## 🚀 Active & Future Development Milestones
+## 🚀 Upcoming Milestones
 
-Based on community feedback and core realism targets, the following major systems are planned:
+Based on community feedback and realism goals, the next planned milestones focus on deeper machine differentiation and threshing trade-offs:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           UPCOMING MILESTONES                               │
 ├───────────────────────────────┬─────────────────────────────────────────────┤
-│ 1. Harvest History & Trip UI  │ Field trip odometer, loss causes, seasons   │
-│ 2. Machine Types & Dynamics   │ Walker vs Single-Rotor vs Twin-Rotor/Hybrid │
-│ 3. Feeder Clogging System     │ Slip clutch, reverse feed, hard blockage    │
-│ 4. Asymmetric Trade-Offs & AI │ Sieve trade-offs, tailings load, strategies │
-└─────────────────────────────────────────────────────────────────────────────┘
+│ 1. Asymmetric Threshing & AI  │ Sieve trade-offs, tailings load, strategies │
+│ 2. Model-Specific & Terrain   │ 3D/4D sieve leveling, brand curves, profiles│
+└───────────────────────────────┴─────────────────────────────────────────────┘
 ```
 
 ---
 
-### Milestone 1: Harvest History & Field Analytics Terminal (Trip Computer)
-*A dedicated statistical terminal inspired by modern combine monitors (e.g. John Deere Operations Center, Claas TELEMATICS, Case IH AFS Connect, ADS / MoistureSystem interfaces).*
-
-*   **Dedicated Analytics GUI Window:**
-    *   Accessible via hotkey or in-game tablet tab.
-    *   Clean, modern dashboard displaying comprehensive harvest records.
-*   **Active Fleet Overview:**
-    *   List of all harvesters currently or previously operated on the farm.
-    *   Total operating hours under load, total hectares harvested, and lifetime throughput.
-*   **Crop-Specific Breakdown:**
-    *   Volume harvested (liters, bushels, metric tons) broken down by crop type.
-    *   Average field yield ($t/ha$, $bu/ac$) and average harvesting speed ($km/h$).
-*   **Transparent Loss Cause Breakdown:**
-    *   Detailed accounting of lost yield with exact causal attribution:
-        *   **Throughput & Speed Overload Loss** (driving too fast for crop density).
-        *   **Calibration & Settings Loss** (suboptimal fan, concave, or sieve adjustments).
-        *   **Moisture & Dew Loss** (harvesting during high moisture conditions).
-        *   **Mechanical Wear Loss** (blunt knife sections and worn rasp bars).
-*   **Field & Seasonal Trip Computer (Resettable Odometer):**
-    *   Operates like a trip meter in a modern car.
-    *   **"Reset Field Trip" button**: Operator resets the trip meter when entering a new field.
-    *   Instantly tracks: Field Area ($ha$), Harvested Mass ($t$), Fuel Used ($L$), Average Load (%), Total Losses ($t$ and %), and Total Harvesting Time.
-    *   Allows comparing operator efficiency across different fields and seasons.
-
----
-
-### Milestone 2: Harvester Architecture & Model-Specific Dynamics
-*Differentiating combine performance based on physical threshing architecture and manufacturer systems.*
-
-*   **Threshing System Architecture Classes:**
-    *   **Conventional Straw Walkers (Клавішні соломотряси):**
-        *   *Examples:* Claas Tucano/Trion Walker, John Deere T-Series, Deutz-Fahr C-Series.
-        *   *Characteristics:* Gentle on straw, lower power requirement on dry crop, highly sensitive to hilly terrain and massive straw volume.
-    *   **Single Axial Rotor (Однороторні):**
-        *   *Examples:* Case IH Axial-Flow, John Deere S-Series, New Holland CR Single.
-        *   *Characteristics:* Superb grain quality and high capacity on dry corn, sunflowers, and cereals; higher power drag and plugging risk in wet, green straw.
-    *   **Twin-Rotor & Hybrid Systems (Двороторні та Гібридні APS):**
-        *   *Examples:* Claas Lexion APS Synflow Hybrid, New Holland CR Twin Rotor, Fendt IDEAL.
-        *   *Characteristics:* Extreme throughput capacity and high separation force under damp conditions; higher base fuel consumption and engine power requirements.
-*   **Model-Specific Tuning & Brand Profiles:**
-    *   Individual moisture tolerance and crop flow curves tailored to real-world machine specs.
-    *   Slope sensitivity modeling: combines without 3D/4D sieve leveling suffer higher sieve losses on steep slopes.
-
----
-
-### Milestone 3: Feederhouse & Drum Clogging System (Verstopfung)
-*Fully integrated, interactive header and threshing drum plugging mechanics when severely overworking equipment.*
-
-*   **Physical Clogging Accumulation:**
-    *   Operating deep in the red zone ($>105\text{--}115\%$ load), slug feeding from uneven windrows, or hitting heavy damp patches progressively builds feederhouse blockage ($0\text{--}100\%$).
-*   **Slip Clutch Warning (Пробуксовка запобіжної муфти):**
-    *   Feeder slip clutch ratchets when torque exceeds safe thresholds, producing authentic mechanical acoustic chatter (`slipClutch` sound).
-    *   Cutterbar and reel stop spinning while the engine continues to run.
-*   **Hydraulic Feederhouse Reversing (Реверс похилої камери):**
-    *   Operator stops the machine, shifts to reverse feed (holding reverse key), and slowly expels the plugged crop wad back onto the header table or ground.
-    *   Reversed crop is deposited onto the ground as a pickable swath.
-*   **Hard Blockage & Manual Clear On-Foot:**
-    *   Premature restart under heavy residual plug ($>30\%$) or severe sudden stall triggers a mechanical hard lock.
-    *   Requires the operator to dismount, walk to the front of the cutterbar/pickup, and manually clear the obstruction with a clearing tool before restarting.
-*   **AI Safety & Automation:**
-    *   AI helpers and Courseplay dynamically regulate speed to prevent plugging, with full configurable safety exemptions.
-
----
-
-### Milestone 4: Asymmetric Threshing Physics & Multi-Strategy Automation (Trade-Off Dynamics)
+### Milestone 1: Asymmetric Threshing Physics & Multi-Strategy Automation (Trade-Off Dynamics)
 *Realistic multi-criteria calibration physics: balancing grain loss vs. cleaning shoe load, grain cleanliness, and mechanical power.*
 
 *   **Directional Asymmetric Sieve & Cleaning Physics:**
-    *   **Over-Opening Upper Chaffer / Sieves:**
-        *   Opening sieves beyond factory tolerance does *not* produce grain loss; instead, sieve losses drop to near zero as grain easily passes through.
-        *   **Trade-Off Penalty:** Excess MOG (material other than grain), broken straw, and unthreshed ears flood the tailings/returns elevator. Dramatically increases tailings volume ($0\text{--}100\%$), drawing extra engine power ($P_{process}$) and risking shoe overloading in high-yield crops.
-    *   **Under-Opening Sieves:**
-        *   Ultra-clean grain in the tank, but steep exponential grain loss cascading out of the rear of the machine over the shoe.
-    *   **Rotor Speed vs. Grain Integrity & Power:**
-        *   Over-spinning the rotor/cylinder guarantees 100% threshing separation (eliminates unthreshed head losses), but incurs severe engine power drag ($P_{process}$), crushes straw (reducing swathed straw volume), and increases grain crack/damage risk.
-        *   Under-spinning saves engine horsepower and preserves straw length, but leaves unthreshed kernels in the heads/pods (direct unthreshed crop loss).
-    *   **Fan RPM Aerodynamics:**
-        *   Excessive air velocity lifts and ejects light grains (canola, oats, grass) with the chaff.
-        *   Insufficient air fails to fluidize the chaff mat on the sieves, causing mat compaction and shoe stall.
+    *   **Over-Opening Upper Chaffer / Sieves:** Opening sieves beyond tolerance keeps sieve losses near zero, but pushes excess MOG (material other than grain), broken straw, and unthreshed ears into the **tailings/returns elevator** ($0\text{--}100\%$), adding extra engine load ($P_{process}$) and shoe overload risk in dense crops.
+    *   **Under-Opening Sieves:** Ultra-clean grain sample in the tank, but steep exponential grain loss over the rear of the shoe.
+    *   **Rotor Speed vs. Grain Integrity & Straw Quality:** Over-spinning eliminates unthreshed head losses at the cost of higher engine power, crushed straw volume, and grain crack/damage risk; under-spinning saves power and preserves straw length, but increases unthreshed losses.
+    *   **Fan RPM Aerodynamics:** Excessive airflow ejects light seeds (canola, oats, grass); insufficient airflow compacts the chaff mat on the sieves.
+*   **Operator Automation Strategies (Tier 4 / Opti-Harvest AI):**
+    *   Selectable Tier 4 strategy profiles directly on the calibration terminal:
+        1. **"Minimum Loss / Throughput":** Biases sieves toward higher capacity and elevates rotor speed to minimize rear losses, accepting heavier tailings recirculation.
+        2. **"Maximum Grain Cleanliness":** Restricts sieves and tunes fan airflow for maximum sample purity.
+        3. **"Balanced / Fuel Economy":** Targets the optimal center of the physical crop band for fuel efficiency and steady throughput.
 
-*   **Operator Automation Strategies (Tier 4 / Opti-Harvest AI Integration):**
-    *   **Manual Mode (`MANUAL`):** Full operator freedom to deliberately push settings beyond standard margins to favor minimum loss or maximum speed based on field conditions.
-    *   **Automation Strategy Selector (Tier 4 `AUTO` Mode):**
-        *   Introduces operator strategy profiles directly on the in-cab calibration terminal (inspired by flagship combine optimization systems):
-            1.  **"Minimum Loss / Throughput" (Максимальна продуктивність / Мінімум втрат):** Biases sieves towards the upper boundary and elevates rotor speed for zero grain loss at higher field speeds, accepting heavier tailings recirculation.
-            2.  **"Maximum Grain Cleanliness" (Ідеальна чистота зерна):** Restricts sieves and optimizes fan velocity for highest sample purity without foreign material.
-            3.  **"Balanced / Fuel Economy" (Збалансований заводський режим):** Precise center of the physical crop tolerance band for optimum fuel efficiency, throughput, and zero blockage.
+---
+
+### Milestone 2: Model-Specific Profiles & Dynamic Slope Sieve Leveling
+*Expanding the existing threshing architecture engine (Straw Walker vs. Single Axial Rotor vs. Hybrid Twin-Rotor) with machine-level physical capabilities.*
+
+*   **3D/4D Self-Leveling Sieve Detection:** Machines equipped with hillside/3D/4D cleaning leveling automatically mitigate slope cascade losses up to their physical inclination limit, while fixed-shoe combines suffer realistic hillside losses.
+*   **Brand & Model Flow Curves:** Fine-tuned moisture tolerance, drum inertia, and crop flow characteristics tailored to individual combine specs and mod machines.
 
 ---
 
 *Note: This roadmap reflects active development priorities and may be adjusted based on community feedback, technical feasibility, and GIANTS Engine updates.*
-

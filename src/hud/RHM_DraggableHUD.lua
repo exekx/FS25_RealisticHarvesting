@@ -14,6 +14,7 @@
 local HUD_BG_COLOR = HUD.COLOR.BACKGROUND
 local DOCK_INNER_BG = {0.04, 0.08, 0.02, 0.60}
 local SNAP_OUTER_COLOR = {0.0, 0.0, 0.0, 0.88}
+local SNAP_GREEN_FALLBACK = {0.61, 0.85, 0.15, 1.0}
 
 local function renderPanelSlice(overlay, sx, sy, sw, sh, uvs)
     if sw <= 0 or sh <= 0 or not uvs then return end
@@ -71,6 +72,14 @@ function RHMDraggableHUD.new(modDirectory, settings)
         cell7 = "area",
         cell8 = "mass"
     }
+
+    if settings and type(settings.hudCellModes) == "table" then
+        for k, v in pairs(settings.hudCellModes) do
+            if self.displayModes[k] ~= nil and type(v) == "string" and v ~= "" then
+                self.displayModes[k] = v
+            end
+        end
+    end
 
     self.uiScale = 1.0
     self.width = 0.176
@@ -298,16 +307,16 @@ local function rhm_initHudHooks()
         if Mission00 and Mission00.draw then
             RHMDraggableHUD.mission00Hooked = true
             Mission00.draw = Utils.prependedFunction(Mission00.draw, rhm_onPreDraw)
-        end
-        if FSBaseMission and FSBaseMission.draw then
+        elseif FSBaseMission and FSBaseMission.draw then
             RHMDraggableHUD.mission00Hooked = true
             FSBaseMission.draw = Utils.prependedFunction(FSBaseMission.draw, rhm_onPreDraw)
         end
     end
 
     -- Hook auxiliary combine telemetry HUD extension for dynamic docking
-    local pfEnv = _G and rawget(_G, "FS25_precisionFarming")
-    local extCombineHudClass = ExtendedCombineHUDExtension or (pfEnv and pfEnv.ExtendedCombineHUDExtension)
+    local rootEnv = _G or (type(getfenv) == "function" and getfenv(0))
+    local pfEnv = rootEnv and rootEnv["FS25_precisionFarming"]
+    local extCombineHudClass = ExtendedCombineHUDExtension or (type(pfEnv) == "table" and pfEnv.ExtendedCombineHUDExtension)
     if not RHMDraggableHUD.pfHooked and extCombineHudClass and extCombineHudClass.draw then
         RHMDraggableHUD.pfHooked = true
         extCombineHudClass.draw = Utils.overwrittenFunction(extCombineHudClass.draw, function(self, superFunc, inputHelpDisplay, posX, posY)
@@ -451,6 +460,16 @@ local function rhm_initHudHooks()
             self.rhm_lastHelpBottomY = currentBottom
             self.rhm_lastHelpFrame = rhm_currentDrawFrame
             return retY
+        end)
+    end
+
+    -- Draw HUD inside the base game HUD pass before controlled vehicle UI info / external HUD overlays
+    if not RHMDraggableHUD.controlledHudHooked and HUD and HUD.drawControlledEntityHUD then
+        RHMDraggableHUD.controlledHudHooked = true
+        HUD.drawControlledEntityHUD = Utils.prependedFunction(HUD.drawControlledEntityHUD, function(hudSelf)
+            if g_realisticHarvestManager and g_realisticHarvestManager.drawHUDLayer then
+                g_realisticHarvestManager:drawHUDLayer()
+            end
         end)
     end
 end
@@ -612,14 +631,18 @@ function RHMDraggableHUD:getDockedPosition()
     end
 
     local baseY = nil
+    local prevDrawFrame = rhm_currentDrawFrame - 1
+    local isChDrawFresh = ch ~= nil and ch.rhm_lastDrawFrame ~= nil and (ch.rhm_lastDrawFrame == rhm_currentDrawFrame or ch.rhm_lastDrawFrame == prevDrawFrame)
+    local isChHelpFresh = ch ~= nil and ch.rhm_lastHelpFrame ~= nil and (ch.rhm_lastHelpFrame == rhm_currentDrawFrame or ch.rhm_lastHelpFrame == prevDrawFrame)
+    local isChSchemaFresh = ch ~= nil and ch.rhm_lastSchemaFrame ~= nil and (ch.rhm_lastSchemaFrame == rhm_currentDrawFrame or ch.rhm_lastSchemaFrame == prevDrawFrame)
 
-    -- Priority 1: Ground-truth lowest Y recorded from InputHelpDisplay.draw this frame
-    if ch and ch.rhm_lastDrawFrame == rhm_currentDrawFrame and ch.rhm_baseHelpBottomY then
+    -- Priority 1: Ground-truth lowest Y recorded from InputHelpDisplay.draw this frame (or immediately preceding pass)
+    if isChDrawFresh and ch.rhm_baseHelpBottomY then
         baseY = ch.rhm_baseHelpBottomY
     end
 
     -- Priority 2: Any help element or wrapped extension drawn in the current frame
-    if ch and ch.rhm_lastHelpFrame == rhm_currentDrawFrame and ch.rhm_lastHelpBottomY then
+    if isChHelpFresh and ch.rhm_lastHelpBottomY then
         if not baseY or ch.rhm_lastHelpBottomY < baseY then
             baseY = ch.rhm_lastHelpBottomY
         end
@@ -629,7 +652,7 @@ function RHMDraggableHUD:getDockedPosition()
     local pfExt = getPfHudExtension(currentVeh)
     if pfExt then
         rhm_wrapHudExtension(pfExt)
-        if pfExt.rhm_lastDrawFrame == rhm_currentDrawFrame and pfExt.rhm_lastBottomY then
+        if pfExt.rhm_lastDrawFrame ~= nil and (pfExt.rhm_lastDrawFrame == rhm_currentDrawFrame or pfExt.rhm_lastDrawFrame == prevDrawFrame) and pfExt.rhm_lastBottomY then
             if not baseY or pfExt.rhm_lastBottomY < baseY then
                 baseY = pfExt.rhm_lastBottomY
             end
@@ -642,7 +665,7 @@ function RHMDraggableHUD:getDockedPosition()
     end
 
     -- Priority 4: Vehicle schema drawn in the current frame
-    if ch and ch.rhm_lastSchemaFrame == rhm_currentDrawFrame and ch.rhm_lastSchemaBottomY then
+    if isChSchemaFresh and ch.rhm_lastSchemaBottomY then
         if not baseY or ch.rhm_lastSchemaBottomY < baseY then
             baseY = ch.rhm_lastSchemaBottomY
         end
@@ -676,7 +699,7 @@ function RHMDraggableHUD:getDockedPosition()
 
     -- EN: Account for extra print texts below the F1 menu only when hook data is not yet available
     -- UA: Враховуємо додаткові тексти під меню F1 тільки коли дані хука ще недоступні
-    if isF1Open and (not ch or ch.rhm_lastDrawFrame ~= rhm_currentDrawFrame or not ch.rhm_baseHelpBottomY) then
+    if isF1Open and (not isChDrawFresh or not ch.rhm_baseHelpBottomY) then
         local extraLines = rhm_getExtraHelpLinesCount(currentVeh, ch)
         if extraLines > 0 then
             local itemH = (ch and ch.lineBg and ch.lineBg.height) or (ch and ch.entryHeight) or (ch and ch.lineHeight) or (0.0260 * uiScale)
@@ -749,6 +772,10 @@ function RHMDraggableHUD:setVehicle(vehicle)
             end
             self.data.speed            = vSpeed
             self.data.weedRatio        = (vData and vData.weedRatio) or 0
+            self.data.clogLevel        = (vData and vData.clogLevel) or 0
+            self.data.clogState        = (vData and vData.clogState) or 0
+            self.data.clogCause        = (vData and vData.clogCause) or 0
+            self.data.isClogReversing  = (vData and vData.isClogReversing == true) and 1 or 0
 
             for k, v in pairs(self.data) do
                 self.displayData[k] = v
@@ -793,6 +820,10 @@ function RHMDraggableHUD:update(dt)
     end
     self.data.speed            = vSpeed
     self.data.weedRatio        = spec.data.weedRatio or 0
+    self.data.clogLevel        = spec.data.clogLevel or 0
+    self.data.clogState        = spec.data.clogState or 0
+    self.data.clogCause        = spec.data.clogCause or 0
+    self.data.isClogReversing  = (spec.data.isClogReversing == true) and 1 or 0
 
     if not self.displayData then
         self.displayData = {}
@@ -831,6 +862,10 @@ function RHMDraggableHUD:update(dt)
     self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, 0.70, 0.15)
     self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, 0.70, 0.25)
     self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, 0.60, 0.20)
+    self.displayData.clogLevel       = self.data.clogLevel
+    self.displayData.clogState       = self.data.clogState
+    self.displayData.clogCause       = self.data.clogCause
+    self.displayData.isClogReversing = self.data.isClogReversing
     
     -- EN: Moisture should not decay to 0 simply because combine stopped at headland or paused.
     -- UA: Вологість не повинна зникати до 0 тільки через те, що комбайн зупинився або очікує.
@@ -923,7 +958,7 @@ function RHMDraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
     local slotW = dockW + (padX * 2)
     local slotH = (dockH or self.height) + (padY * 2)
 
-    local greenBase = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
+    local greenBase = (RHM_UIColors and RHM_UIColors.GREEN) or SNAP_GREEN_FALLBACK
     local pulse = 0.85 + 0.15 * math.sin((g_time or 0) * 0.008)
     local r = greenBase[1] * pulse
     local g = greenBase[2] * pulse
@@ -944,15 +979,34 @@ function RHMDraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
     self:drawPanelBackground(inX, inY, inW, inH, DOCK_INNER_BG)
 end
 
+function RHMDraggableHUD:isVisible()
+    if not (g_currentMission and g_currentMission:getIsClient()) then
+        return false
+    end
+    if not (self.settings and self.settings.showHUD) then
+        return false
+    end
+    if not self.vehicle then
+        return false
+    end
+    if g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible() then
+        return false
+    end
+    if g_currentMission.hud and g_currentMission.hud.getIsVisible and not g_currentMission.hud:getIsVisible() then
+        return false
+    end
+    return true
+end
+
 function RHMDraggableHUD:draw()
-    if not g_currentMission:getIsClient() then return end
-    if not self.settings.showHUD then return end
-    if not self.vehicle then return end
+    if not self:isVisible() then return end
 
     if not self.roundedOverlay then
         self:load()
     end
     if not self.roundedOverlay then return end
+
+    self.lastDrawFrame = rhm_currentDrawFrame
 
     -- Update docked coordinates dynamically each frame to track F1 toggle & PF movement
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
@@ -1457,6 +1511,38 @@ function RHMDraggableHUD:buildActiveCells()
     else
         local loadVal = d.load or 0
         local loadColor, indColor = self:getLoadColors(loadVal)
+        local cState = d.clogState or 0
+        local cLevel = d.clogLevel or 0
+        local isClogRev = (d.isClogReversing or 0) > 0
+        local clogBadge = nil
+        local clogBadgeColor = nil
+        local clogSubStr = nil
+
+        if isClogRev and cLevel > 0 then
+            clogBadge = string.format("REV %.0f%%", cLevel)
+            clogBadgeColor = {0.98, 0.80, 0.20, 1.0}
+            clogSubStr = clogBadge
+        elseif cState == 3 then
+            clogBadge = rhm_getText("rhm_hud_clog_jam", "CLOG")
+            clogBadgeColor = {0.96, 0.24, 0.24, 1.0}
+            loadColor = clogBadgeColor
+            indColor = clogBadgeColor
+            clogSubStr = clogBadge
+        elseif cState == 2 then
+            local blinkOn = ((math.floor((g_time or 0) / 350)) % 2) == 0
+            local slipTxt = rhm_getText("rhm_hud_clog_slip", "SLIP")
+            clogBadge = string.format("%s %.0f%%", slipTxt, cLevel)
+            clogBadgeColor = blinkOn and {0.98, 0.35, 0.20, 1.0} or {0.98, 0.75, 0.18, 1.0}
+            loadColor = clogBadgeColor
+            indColor = clogBadgeColor
+            clogSubStr = clogBadge
+        elseif (cState == 1 or cLevel >= 15) and packageLevel >= 2 then
+            local slugTxt = rhm_getText("rhm_hud_clog_slug", "SLUG")
+            clogBadge = string.format("%s %.0f%%", slugTxt, cLevel)
+            clogBadgeColor = {0.98, 0.72, 0.18, 1.0}
+            clogSubStr = clogBadge
+        end
+
         local mode1 = self.displayModes.cell1 or "load"
         if mode1 == "loadHp" then
             local calc = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.loadCalculator
@@ -1468,10 +1554,12 @@ function RHMDraggableHUD:buildActiveCells()
                 table.insert(cells, {
                     iconName = "load",
                     headerStr = rhm_getText("rhm_hud_hdr_power", "POWER"),
+                    headerBadge = clogBadge,
+                    headerBadgeColor = clogBadgeColor,
                     numStr = string.format("%.0f", curHp),
                     unitStr = locHp,
-                    subStr = string.format("/ %.0f max", effHp),
-                    subColor = grayCol,
+                    subStr = clogSubStr or string.format("/ %.0f max", effHp),
+                    subColor = clogBadgeColor or grayCol,
                     color = loadColor,
                     indicatorColor = indColor
                 })
@@ -1479,8 +1567,12 @@ function RHMDraggableHUD:buildActiveCells()
                 table.insert(cells, {
                     iconName = "load",
                     headerStr = rhm_getText("rhm_hud_hdr_load", "LOAD"),
+                    headerBadge = clogBadge,
+                    headerBadgeColor = clogBadgeColor,
                     numStr = string.format("%.0f%%", loadVal),
                     unitStr = "",
+                    subStr = clogSubStr,
+                    subColor = clogBadgeColor,
                     color = loadColor,
                     indicatorColor = indColor
                 })
@@ -1489,8 +1581,12 @@ function RHMDraggableHUD:buildActiveCells()
             table.insert(cells, {
                 iconName = "load",
                 headerStr = rhm_getText("rhm_hud_hdr_load", "LOAD"),
+                headerBadge = clogBadge,
+                headerBadgeColor = clogBadgeColor,
                 numStr = string.format("%.0f%%", loadVal),
                 unitStr = "",
+                subStr = clogSubStr,
+                subColor = clogBadgeColor,
                 color = loadColor,
                 indicatorColor = indColor
             })
@@ -2096,6 +2192,31 @@ function RHMDraggableHUD:isMouseOver(posX, posY)
            posY >= self.y and posY <= (self.y + self.height)
 end
 
+function RHMDraggableHUD:saveDisplayModes()
+    if not self.settings then return end
+    self.settings.hudCellModes = self.settings.hudCellModes or {}
+    for k, v in pairs(self.displayModes) do
+        self.settings.hudCellModes[k] = v
+    end
+    if g_realisticHarvestManager and g_realisticHarvestManager.settingsManager then
+        g_realisticHarvestManager.settingsManager:saveClientSettings(self.settings)
+    end
+end
+
+function RHMDraggableHUD:resetDisplayModes()
+    self.displayModes.cell1 = "load"
+    self.displayModes.cell2 = "loss"
+    self.displayModes.cell3 = "moisture"
+    self.displayModes.cell4 = "yield"
+    self.displayModes.cell4_weed = "weed"
+    self.displayModes.cell5 = "flowRate"
+    self.displayModes.cell6 = "yield"
+    self.displayModes.cell7 = "area"
+    self.displayModes.cell8 = "mass"
+    self.cachedCells = nil
+    self.displayTimer = 9999
+end
+
 function RHMDraggableHUD:handleCellClickCompact(clickedCol)
     local handled = false
     if clickedCol == 1 then
@@ -2145,6 +2266,7 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
     if handled then
         self.cachedCells = nil
         self.displayTimer = 9999
+        self:saveDisplayModes()
         return true
     end
     return false
@@ -2210,6 +2332,7 @@ function RHMDraggableHUD:handleCellClickExpanded(cellIndex)
     if handled then
         self.cachedCells = nil
         self.displayTimer = 9999
+        self:saveDisplayModes()
         return true
     end
     return false
@@ -2245,6 +2368,19 @@ function RHMDraggableHUD:handleCellClick(clickedCol)
 end
 
 function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
+    if not self:isVisible() then
+        self.isDragging = false
+        self.hasMoved = false
+        self.isNearDock = false
+        return false
+    end
+
+    -- Yield to active external HUD overlays/dropdowns positioned above our HUD layer when not mid-drag
+    if not self.isDragging and RHM_ModCompatibility and RHM_ModCompatibility.isExternalHudBlockingMouse
+        and RHM_ModCompatibility.isExternalHudBlockingMouse(posX, posY, self.vehicle) then
+        return false
+    end
+
     -- 1. Mouse Button Down (LMB): initiate drag or potential click
     local isLMB = (button == 1) or (Input and button == Input.MOUSE_BUTTON_LEFT)
     if isDown and isLMB then
@@ -2331,22 +2467,13 @@ function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
 end
 
 function RHMDraggableHUD:delete()
+    if self.roundedOverlay then
+        self.roundedOverlay:delete()
+        self.roundedOverlay = nil
+    end
     if self.rectOverlay then
         self.rectOverlay:delete()
         self.rectOverlay = nil
-    end
-
-    if self.bgTopOverlay then
-        self.bgTopOverlay:delete()
-        self.bgTopOverlay = nil
-    end
-    if self.bgMidOverlay then
-        self.bgMidOverlay:delete()
-        self.bgMidOverlay = nil
-    end
-    if self.bgBotOverlay then
-        self.bgBotOverlay:delete()
-        self.bgBotOverlay = nil
     end
 
     for _, icon in pairs(self.icons) do

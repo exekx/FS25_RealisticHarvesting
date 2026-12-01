@@ -22,12 +22,19 @@ RHMSettingsManager.SERVER_SETTINGS = {
     "aiHelperTuning",
     "autoResetTripMode",
     "enableSpeedLimit",
+    "speedGovernorMode",
     "enableCropLoss",
     "enableWearLoss",
     "enableSlopeLoss",
     "enableWeedLoad",
     "enableIndependentLaunch",
-    "enableMoisture"
+    "enableMoisture",
+    "cloggingMode",
+    "clogSensitivity",
+    "clogFactors",
+    "aiCloggingMode",
+    "clogDropPile",
+    "clogAutoSlowdown"
 }
 
 -- EN: List of client-side setting keys (personal, per-player, HUD-related).
@@ -62,12 +69,19 @@ RHMSettingsManager.defaultConfig = {
     showHUD = true,
     showYield = true,
     enableSpeedLimit = true,
+    speedGovernorMode = 1,
     enableCropLoss = true,
     enableWearLoss = true,
     enableSlopeLoss = true,
     enableWeedLoad = true,
     enableIndependentLaunch = true,
     enableMoisture = true,
+    cloggingMode = 2,
+    clogSensitivity = 2,
+    clogFactors = 2,
+    aiCloggingMode = 1,
+    clogDropPile = false,
+    clogAutoSlowdown = false,
     showMoisture = true,
     enableAlarmSound = true,
     alarmMode = 1,
@@ -144,7 +158,9 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode" then
+                if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
+                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                    or key == "speedGovernorMode" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 else
                     settingsObject[key] = xml:getBool(xmlKey, self.defaultConfig[key])
@@ -192,7 +208,7 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
                 end
             end
 
-            -- EN: Load seen tutorial flags to prevent repeating hints
+    -- EN: Load seen tutorial flags to prevent repeating hints
             -- UA: Завантажуємо прапорці переглянутих підказок щоб не повторювати їх
             if RHM_NotificationManager then
                 local seenStr = xml:getString(self.XMLTAG..".seenTutorials", "")
@@ -203,6 +219,19 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
                     end
                     if RHM_NotificationManager.INSTANCE then
                         RHM_NotificationManager.INSTANCE.seenTutorials = RHM_NotificationManager.seenTutorials
+                    end
+                end
+            end
+
+            -- EN: Load per-cell HUD display modes (e.g. cell1=loadHp;cell5=tonPerHour)
+            -- UA: Завантажуємо збережені режими комірок HUD
+            local cellModesStr = xml:getString(self.XMLTAG..".hudCellModes", "")
+            if cellModesStr and cellModesStr ~= "" then
+                settingsObject.hudCellModes = {}
+                for pairStr in cellModesStr:gmatch("[^;]+") do
+                    local cKey, cVal = pairStr:match("^([^=]+)=(.+)$")
+                    if cKey and cVal then
+                        settingsObject.hudCellModes[cKey] = cVal
                     end
                 end
             end
@@ -254,7 +283,9 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
     if xml then
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
-            if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode" then
+            if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
+                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                or key == "speedGovernorMode" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else
                 xml:setBool(xmlKey, settingsObject[key])
@@ -312,6 +343,22 @@ function RHMSettingsManager:saveClientSettings(settingsObject)
                 end
             end
             xml:setString(self.XMLTAG..".seenTutorials", table.concat(seenList, ";"))
+        end
+
+        -- EN: Save per-cell HUD display modes
+        -- UA: Зберігаємо вибрані режими відображення комірок HUD
+        if type(settingsObject.hudCellModes) == "table" then
+            local modeList = {}
+            local orderedKeys = { "cell1", "cell2", "cell3", "cell4", "cell4_weed", "cell5", "cell6", "cell7", "cell8" }
+            for _, cKey in ipairs(orderedKeys) do
+                local cVal = settingsObject.hudCellModes[cKey]
+                if type(cVal) == "string" and cVal ~= "" then
+                    table.insert(modeList, cKey .. "=" .. cVal)
+                end
+            end
+            if #modeList > 0 then
+                xml:setString(self.XMLTAG..".hudCellModes", table.concat(modeList, ";"))
+            end
         end
 
         xml:save()

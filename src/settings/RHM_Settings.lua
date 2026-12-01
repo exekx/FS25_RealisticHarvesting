@@ -47,6 +47,12 @@ RHMSettings.AUTO_RESET_SMART = 1       -- EN: Smart (Field or Crop change, merge
 RHMSettings.AUTO_RESET_CROP_ONLY = 2  -- EN: Crop Change Only / UA: Лише зміна культури
 RHMSettings.AUTO_RESET_DISABLED = 3   -- EN: Disabled (Manual Only) / UA: Вимкнено (Вручну)
 
+-- EN: Speed governor algorithm modes.
+-- UA: Режими роботи регулятора швидкості.
+RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
+RHMSettings.SPEED_GOVERNOR_TIER_BASED = 2 -- EN: Tier-Based (physical bogging T1-2, Predictive PI T3-4 & AI) / UA: За рівнем електроніки
+RHMSettings.SPEED_GOVERNOR_CLASSIC = 3    -- EN: Classic (legacy fixed entry & dual-loop controller) / UA: Класичний
+
 -- EN: HUD layout style constants.
 -- UA: Константи стилю компонування HUD.
 RHMSettings.HUD_STYLE_COMPACT = 1     -- EN: Compact (1 row, 4 cells) / UA: Компактний (1 рядок, 4 комірки)
@@ -75,12 +81,19 @@ function RHMSettings.new(manager)
     -- EN: Feature toggle flags (server-side, global for all players).
     -- UA: Прапорці перемикання функцій (серверні, глобальні для всіх гравців).
     self.enableSpeedLimit = true
+    self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
     self.enableCropLoss = true
     self.enableWearLoss = true
     self.enableSlopeLoss = true        -- EN: Slope-induced shoe sieve crop loss / UA: Втрати врожаю від нахилу решітного стану
     self.enableWeedLoad = true         -- EN: Weed resistance and motor load / UA: Опір та навантаження на двигун від бур'янів
     self.enableMoisture = true
     self.enableIndependentLaunch = true -- EN: Separate header start enabled by default / UA: Окремий запуск жатки увімкнено за замовчуванням
+    self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
+    self.clogSensitivity = 2            -- EN: 1=Low (0.6x), 2=Standard (1.0x), 3=High (1.5x) / UA: 1=Низька, 2=Стандартна, 3=Висока
+    self.clogFactors = 2                -- EN: 1=Overload Only, 2=All (Overload + Moisture & Weeds) / UA: 1=Тільки перевантаження, 2=Всі фактори
+    self.aiCloggingMode = 1             -- EN: 1=Auto-Recover, 2=Manual Assist, 3=Off (AI Immune) / UA: 1=Авто-очистка, 2=Ручна, 3=Вимкнено для ШІ
+    self.clogDropPile = false           -- EN: Drop cleared straw/chaff pile ahead of cutter on reverse / UA: Скидати купу соломи при реверсі жатки
+    self.clogAutoSlowdown = false       -- EN: Automatic speed reduction when clogging >= 65% to prevent hard jam / UA: Авто-зменшення швидкості при забиванні >= 65%
     self.alarmMode = RHMSettings.ALARM_MODE_SMART -- EN: Alarm mode (1=Smart, 2=Continuous, 3=Off) / UA: Режим зумера
     self.enableAlarmSound = true        -- EN: Cabin overload buzzer alarm / UA: Кабінний зумер перевантаження
     self.soundVolume = 1.0              -- EN: Sound volume scale (0.0 to 1.0, 0% to 100%) / UA: Рівень гучності звуків (0.0 до 1.0, 0% до 100%)
@@ -97,10 +110,11 @@ function RHMSettings.new(manager)
     self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED -- EN: 1=Compact (4 cells), 2=Yield Monitor (8 cells)
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card, 3=Clean, 4=Stacked
 
-    -- EN: HUD position (client-side). nil = automatic positioning.
-    -- UA: Позиція HUD (клієнтська). nil = автоматичне позиціонування.
+    -- EN: HUD position and per-cell display modes (client-side). nil = automatic positioning / default modes.
+    -- UA: Позиція HUD та режими відображення комірок (клієнтські). nil = автоматичне позиціонування / дефолтні режими.
     self.hudPosX = nil
     self.hudPosY = nil
+    self.hudCellModes = nil
 
     -- EN: Display unit system preference (client-side). Auto-detect from game settings if unset.
     -- UA: Перевага системи одиниць відображення (клієнтська). Авто-визначення з налаштувань гри.
@@ -265,12 +279,19 @@ function RHMSettings:resetToDefaults()
         self.aiHelperTuning = RHMSettings.AI_TUNING_KEEP_PLAYER
         self.autoResetTripMode = RHMSettings.AUTO_RESET_SMART
         self.enableSpeedLimit = true
+        self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
         self.enableCropLoss = true
         self.enableWearLoss = true
         self.enableSlopeLoss = true
         self.enableWeedLoad = true
         self.enableMoisture = true
         self.enableIndependentLaunch = true
+        self.cloggingMode = 2
+        self.clogSensitivity = 2
+        self.clogFactors = 2
+        self.aiCloggingMode = 1
+        self.clogDropPile = false
+        self.clogAutoSlowdown = false
     end
     self.showHUD = true
     self.showLoad = true
@@ -285,6 +306,10 @@ function RHMSettings:resetToDefaults()
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM
     self.hudPosX = nil -- EN: Reset to automatic HUD positioning / UA: Скидаємо на автоматичну позицію HUD
     self.hudPosY = nil
+    self.hudCellModes = nil
+    if g_realisticHarvestManager and g_realisticHarvestManager.hud and g_realisticHarvestManager.hud.resetDisplayModes then
+        g_realisticHarvestManager.hud:resetDisplayModes()
+    end
 
     self:saveAndSync()
 

@@ -64,6 +64,10 @@ function rhm_Combine.initSpecialization()
             schema:compile()
         end
     end
+
+    if RHM_DashboardBridge and RHM_DashboardBridge.registerXMLPaths then
+        RHM_DashboardBridge.registerXMLPaths(Vehicle.xmlSchema)
+    end
 end
 
 -- EN: Registers rhm_Combine member functions on the Vehicle class.
@@ -92,6 +96,7 @@ function rhm_Combine.registerOverwrittenFunctions(vehicleType)
     safeRegisterOverwrittenFunction("stopThreshing", rhm_Combine.stopThreshing)
     safeRegisterOverwrittenFunction("verifyCombine", rhm_Combine.verifyCombine)
     safeRegisterOverwrittenFunction("getCanBeTurnedOn", rhm_Combine.getCanBeTurnedOn)
+    safeRegisterOverwrittenFunction("updateVehiclePhysics", rhm_Combine.updateVehiclePhysics)
 end
 
 -- EN: Registers XML paths for vehicle config (shop/modDesc XML). Persists combine settings per-vehicle.
@@ -138,6 +143,11 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#moisture", "Moisture loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#wear",     "Wear loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#slope",    "Slope loss liters", 0)
+
+    local clogKey = basePath .. ".clog"
+    schema:register(XMLValueType.FLOAT,  clogKey .. "#level", "Clogging buildup percentage", 0)
+    schema:register(XMLValueType.INT,    clogKey .. "#state", "Clogging severity state", 0)
+    schema:register(XMLValueType.INT,    clogKey .. "#cause", "Clogging primary cause code", 0)
 end
 
 -- EN: Mirrors registerXMLPaths for the savegame vehicles.xml schema.
@@ -182,6 +192,10 @@ function rhm_Combine.registerEventListeners(vehicleType)
     SpecializationUtil.registerEventListener(vehicleType, "onEnterVehicle", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onDelete", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onLeaveVehicle", rhm_Combine)
+
+    if Dashboard ~= nil and SpecializationUtil.hasSpecialization(Dashboard, vehicleType.specializations) then
+        SpecializationUtil.registerEventListener(vehicleType, "onRegisterDashboardValueTypes", rhm_Combine)
+    end
 end
 
 -- EN: Global hook for non-combine vehicles in a modular system (e.g. NEXAT main tractor).
@@ -293,7 +307,7 @@ function rhm_Combine.registerExternalControlActions(vehicle, actionEventsTable)
     end
 end
 
-local function RHM_globalOnRegisterActionEvents(vehicle, isActiveForInput, isActiveForInputIgnoreSelection)
+local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgnoreSelection)
     -- Skip if this is already a combine with our spec (handled by rhm_Combine:onRegisterActionEvents)
     if not vehicle or vehicle.spec_rhm_Combine or not vehicle.isClient then
         return
@@ -353,7 +367,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, isActiveForInput, isAct
     if hasCombine then
         if InputAction.RHM_OPEN_MENU then
             local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_OPEN_MENU, vehicle,
-                function(self, ...)
+                function(self)
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleMenu(self)
                     end
@@ -369,7 +383,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, isActiveForInput, isAct
         end
         if InputAction.RHM_TOGGLE_HUD then
             local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_TOGGLE_HUD, vehicle,
-                function(self, ...)
+                function()
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleHUD()
                     end
@@ -386,7 +400,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, isActiveForInput, isAct
     -- Harvest History & Fleet Telemetry Menu is globally accessible in ANY entered vehicle (tractor, car, truck, etc.)
     if InputAction.RHM_OPEN_HARVEST_MENU then
         local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_OPEN_HARVEST_MENU, vehicle,
-            function(self, ...)
+            function(self)
                 if g_realisticHarvestManager then
                     g_realisticHarvestManager:showHarvestHistoryGUI(self)
                 end
@@ -402,7 +416,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, isActiveForInput, isAct
     if hasCombine then
         if InputAction.RHM_TOGGLE_MOUSE_CURSOR then
             local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_TOGGLE_MOUSE_CURSOR, vehicle,
-                function(self, ...)
+                function(self)
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleMouseCursor(self)
                     end
@@ -443,7 +457,7 @@ function rhm_Combine.applyGlobalVehicleHooks()
     if enterableSpec and enterableSpec.onLeaveVehicle then
         enterableSpec.onLeaveVehicle = Utils.appendedFunction(
             enterableSpec.onLeaveVehicle,
-            function(vehicle, wasEntered)
+            function(vehicle)
                 if not vehicle or not vehicle.isClient then return end
                 if vehicle._rhmActionEvents then
                     vehicle:clearActionEventsTable(vehicle._rhmActionEvents)
@@ -475,7 +489,7 @@ function rhm_Combine.applyGlobalVehicleHooks()
     if Vehicle and Vehicle.registerActionEvents then
         Vehicle.registerActionEvents = Utils.appendedFunction(
             Vehicle.registerActionEvents,
-            function(vehicle, ...)
+            function(vehicle)
                 if not vehicle or vehicle.spec_rhm_Combine or not vehicle.isClient then
                     return
                 end
@@ -534,6 +548,22 @@ function rhm_Combine.detectThreshingType(vehicle, machineType)
 
     -- Grain Combine Harvester: Unified conventional grain threshing system
     return "grain"
+end
+
+---EN: Registers native "rhm.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
+---UA: Реєструє нативні типи приладів "rhm.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
+function rhm_Combine:onRegisterDashboardValueTypes()
+    if RHM_DashboardBridge and RHM_DashboardBridge.registerValueTypes then
+        RHM_DashboardBridge.registerValueTypes(self)
+    end
+end
+
+---EN: Synchronizes cached cab dashboard bridge fields from replicated RHM telemetry and settings (zero allocations).
+---UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RHM та налаштувань (без алокацій).
+function rhm_Combine.syncDashboardBridge(vehicle, spec)
+    if RHM_DashboardBridge and RHM_DashboardBridge.sync then
+        RHM_DashboardBridge.sync(vehicle, spec)
+    end
 end
 
 -- EN: Called when the combine vehicle is loaded. Creates and wires up all subsystems:
@@ -807,9 +837,34 @@ function rhm_Combine:onLoad(savegame)
         recommendedSpeed = 0,  -- EN: Updated by server tick, synced to clients / UA: Оновлюється сервером, синхронізується на клієнти
         overloadLevel = 0,     -- EN: 0=normal, 1=HIGH (120%+), 2=CRITICAL (150%+) — synced for warning display / UA: 0=норма, 1=ВИСОКЕ (120%+), 2=КРИТИЧНЕ (150%+)
         moisture = 0,          -- EN: Grain moisture (%) / UA: Вологість зерна (%)
-        weedRatio = 0          -- EN: Active live weed ratio at cutter (0.00-1.00) / UA: Рівень живих бур'янів (0.00-1.00)
+        weedRatio = 0,         -- EN: Active live weed ratio at cutter (0.00-1.00) / UA: Рівень живих бур'янів (0.00-1.00)
+        clogLevel = 0,         -- EN: Feeder/drum clogging buildup (0-100%) / UA: Рівень забивання молотарки (0-100%)
+        clogState = 0,         -- EN: 0=normal, 1=warning, 2=slipClutch, 3=blocked / UA: 0=норма, 1=попередження, 2=муфта, 3=забито
+        clogCause = 0,         -- EN: Primary clogging cause code / UA: Код причини забивання
+        isClogReversing = false,
+        clogAiRecover = false
     }
+    spec.cloggingSystem = RHM_CloggingSystem and RHM_CloggingSystem.new() or nil
     spec.currentWeedRatio = 0
+
+    -- Pre-allocated cab dashboard telemetry bridge (server + client, zero runtime allocations)
+    spec._rhmDashboardBridge = {
+        engineLoad = 0,
+        loadMultiplier = 100.0,
+        tonPerHour = 0,
+        yield = 0,
+        highMoisture = false
+    }
+    if self.spec_xpCombine == nil then
+        self._rhmOwnsXpBridge = true
+        self.spec_xpCombine = { mrCombineLimiter = spec._rhmDashboardBridge }
+    end
+
+    if RHM_DashboardBridge and RHM_DashboardBridge.VALUE_SPECS then
+        for _, entry in ipairs(RHM_DashboardBridge.VALUE_SPECS) do
+            spec[entry.field] = entry.default
+        end
+    end
     
     -- Лічильник для збереження площі з addCutterArea
     spec.lastArea = 0
@@ -817,6 +872,7 @@ function rhm_Combine:onLoad(savegame)
     spec.lastRawLiters = 0  -- Raw intake liters from crop field / Валові літри з поля
     spec.currentLossRatio = 0.0 -- Active physical loss scaling ratio (0.00 - 0.50)
     spec._pendingLostLiters = 0 -- Accumulated discarded grain liters for tracker
+    spec._rhmTimeSinceLastHarvest = 999 -- Initialized high so empty combine reports zero flow loss
     
     -- Відстеження поточної жатки для визначення зміни
     spec.currentCutter = nil
@@ -869,6 +925,21 @@ function rhm_Combine:onLoad(savegame)
             if spec.samples.overloadAlarm == nil then
                 local components = self.components or { { node = self.rootNode } }
                 spec.samples.overloadAlarm = soundManager:loadSampleFromXML(xmlSoundFile, "sounds", "overloadAlarm", modDir, components, 1, AudioGroup.VEHICLE, self.i3dMappings, self)
+            end
+
+            -- 2. Clogging & clearing sound effects (loaded as 2D samples like overloadAlarm so cab/exterior attenuation never mutes them)
+            local components = self.components or { { node = self.rootNode } }
+            local clogSampleNames = { "clogStrain", "slipClutch", "clogJam", "feederReverse", "manualClear" }
+            for _, sName in ipairs(clogSampleNames) do
+                local sLoops = (sName == "clogJam") and 1 or 0
+                local loadedSample = nil
+                if soundManager.loadSample2DFromXML then
+                    loadedSample = soundManager:loadSample2DFromXML(xmlSoundFile, "sounds", sName, modDir, sLoops, audioGroup)
+                end
+                if loadedSample == nil and soundManager.loadSampleFromXML then
+                    loadedSample = soundManager:loadSampleFromXML(xmlSoundFile, "sounds", sName, modDir, components, sLoops, AudioGroup.VEHICLE, self.i3dMappings, self)
+                end
+                spec.samples[sName] = loadedSample
             end
 
             delete(xmlSoundFile)
@@ -925,6 +996,10 @@ function rhm_Combine:onPostLoad(savegame)
             farm.combineTrips = farm.combineTrips or {}
             farm.combineTrips[machineKey] = self.spec_rhm_Combine.trip
         end
+    end
+
+    if self.spec_rhm_Combine ~= nil then
+        rhm_Combine.syncDashboardBridge(self, self.spec_rhm_Combine)
     end
 end
 
@@ -1075,7 +1150,7 @@ end
 --     Перетворює пікселі в квадратні метри з допомогою g_currentMission:getFruitPixelsToSqm().
 --     Також зберігає запасні літри з поверненого значення для форажних комбайнів без бункера.
 function rhm_Combine:addCutterArea(superFunc, ...)
-    local area, realArea, inputFruitType, outputFillType, strawRatio, strawGroundType, farmId, cutterLoad = ...
+    local area, _, inputFruitType, outputFillType = ...
     
     local spec = self.spec_rhm_Combine
     if spec then
@@ -1553,9 +1628,6 @@ function rhm_Combine:onCropTypeChanged(newCropName)
         if spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
             self:raiseDirtyFlags(spec.settingsDirtyFlag)
         end
-        if spec.dirtyFlag and type(spec.dirtyFlag) == "number" then
-            self:raiseDirtyFlags(spec.dirtyFlag)
-        end
     end
 end
 
@@ -1626,10 +1698,94 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
     return false
 end
 
+---EN: Reliably checks if a cutter/header is truly folded into transport configuration.
+---    Handles headers whose working foldAnimTime sits within a non-zero [minLimit, maxLimit] band
+---    (e.g. Ropa RR-XL 9x45 with turnOnFoldMaxLimit=0.1) or harvesters where Foldable controls
+---    bunkers/pipes separately from an integrated cutting bar.
+---UA: Надійно перевіряє чи жатка справді складена в транспортне положення.
+---    Коректно обробляє жатки з ненульовим робочим діапазоном складання (наприклад RR-XL 9x45)
+---    та самохідні/причіпні комбайни з вбудованим бункером.
+function rhm_Combine.isCutterFoldedForTransit(combine, cutter)
+    if not cutter or not cutter.spec_foldable then
+        return false
+    end
+
+    local fSpec = cutter.spec_foldable
+    if fSpec.hasFoldingParts == false then
+        return false
+    end
+    if fSpec.foldingParts and #fSpec.foldingParts == 0 then
+        return false
+    end
+
+    local foldAnimTime = (cutter.getFoldAnimTime and cutter:getFoldAnimTime()) or fSpec.foldAnimTime
+    if type(foldAnimTime) == "number" then
+        -- 1. If cutter is actively turned on and allows cutting at this fold state, respect turnOn limits
+        if cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true then
+            local tMin = fSpec.turnOnFoldMinLimit or 0
+            local tMax = fSpec.turnOnFoldMaxLimit or 1
+            if (tMax - tMin) < 0.99 and foldAnimTime >= (tMin - 0.02) and foldAnimTime <= (tMax + 0.02) then
+                return false
+            end
+            if cutter == combine then
+                return false
+            end
+        end
+
+        -- 2. Tight turnOnFold working window (e.g. RR-XL 9x45 [0..0.1], HR6 [0..0.15], Ventor [0..0.1], Evo290 [0..0.2])
+        if fSpec.turnOnFoldMinLimit ~= nil and fSpec.turnOnFoldMaxLimit ~= nil then
+            if (fSpec.turnOnFoldMaxLimit - fSpec.turnOnFoldMinLimit) < 0.99 then
+                if foldAnimTime >= (fSpec.turnOnFoldMinLimit - 0.02) and foldAnimTime <= (fSpec.turnOnFoldMaxLimit + 0.02) then
+                    return false
+                end
+            end
+        end
+
+        -- 3. Tight cutter workArea folding band
+        local waSpec = cutter.spec_workArea
+        if waSpec and waSpec.workAreas then
+            for _, wa in ipairs(waSpec.workAreas) do
+                if wa.type == WorkAreaType.CUTTER and wa.foldMinLimit ~= nil and wa.foldMaxLimit ~= nil then
+                    if (wa.foldMaxLimit - wa.foldMinLimit) < 0.99 then
+                        if foldAnimTime >= (wa.foldMinLimit - 0.02) and foldAnimTime <= (wa.foldMaxLimit + 0.02) then
+                            return false
+                        end
+                    end
+                end
+            end
+        end
+
+        -- 4. Fold-middle working range (liftable root/potato/onion harvesters like Ventor 4150, Evo 290, Keiler 2)
+        if fSpec.foldMiddleAnimTime ~= nil then
+            local dir = fSpec.turnOnFoldDirection or -1
+            if (dir == -1 and foldAnimTime < fSpec.foldMiddleAnimTime + 0.02)
+                or (dir == 1 and foldAnimTime > fSpec.foldMiddleAnimTime - 0.02) then
+                return false
+            end
+        else
+            -- 5. Unfolded endpoint with small epsilon for slight motor creep (e.g. 0.0001 on RR-XL)
+            local dir = fSpec.turnOnFoldDirection or -1
+            if (dir == -1 and foldAnimTime <= 0.02) or (dir == 1 and foldAnimTime >= 0.98) then
+                return false
+            end
+        end
+    end
+
+    if cutter.getIsUnfolded and not cutter:getIsUnfolded() then
+        return true
+    end
+    if cutter.getIsFolded and cutter:getIsFolded() then
+        return true
+    end
+
+    return false
+end
+
 ---EN: Reliably checks if a cutter or cutting implement is in lowered working position.
----    Prioritizes cutter's native getIsLowered (standard GIANTS Engine 10 Attachable/Cutter API).
+---    Prioritizes active cutting continuity, attacher joint lowering state, Foldable foldMiddle state,
+---    and native Cutter getIsLowered(true) for trailed/integrated root, potato, and onion harvesters.
 ---UA: Надійно перевіряє чи опущена жатка в робоче положення.
----    Надає пріоритет нативному методу самої жатки getIsLowered (стандартний API GIANTS Engine 10).
+---    Враховує неперервність зрізу між пікселями ряду, шарнір навіски, foldMiddleAnimTime та причіпні/вбудовані агрегати.
 function rhm_Combine.getIsCutterLowered(combine, cutter)
     if not cutter then
         return false
@@ -1640,57 +1796,92 @@ function rhm_Combine.getIsCutterLowered(combine, cutter)
         return false
     end
 
-    -- 2. Foldable check: Folded cutters are strictly in transport configuration, NEVER lowered for harvesting
-    if cutter.spec_foldable ~= nil then
-        if cutter.getIsUnfolded and not cutter:getIsUnfolded() then
-            return false
-        elseif cutter.getIsFolded and cutter:getIsFolded() then
-            return false
+    -- 2. Foldable transit check
+    if rhm_Combine.isCutterFoldedForTransit(combine, cutter) then
+        return false
+    end
+
+    -- 3. Resolve attacher joint descriptor first so explicit raised joint is respected
+    local jDesc = nil
+    if cutter ~= combine then
+        local attacherVeh = (cutter.getAttacherVehicle and cutter:getAttacherVehicle()) or combine
+        if attacherVeh and attacherVeh.getAttacherJointDescFromObject then
+            jDesc = attacherVeh:getAttacherJointDescFromObject(cutter)
+        end
+        if jDesc == nil and combine and combine.getAttachedImplements then
+            for _, impl in pairs(combine:getAttachedImplements()) do
+                if impl.object == cutter and impl.jointDescIndex then
+                    jDesc = combine.spec_attacherJoints and combine.spec_attacherJoints.attacherJoints and combine.spec_attacherJoints.attacherJoints[impl.jointDescIndex]
+                    break
+                end
+            end
         end
     end
 
-    -- 3. Fast-path: If crop is actively being cut/harvested by this combine or cutter, it is definitively lowered
+    -- 4. Fast-path: If crop is actively being cut/harvested OR within GIANTS inter-row pixel gap (<= 450ms)
     local spec = combine and combine.spec_rhm_Combine
     if spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
         return true
     end
+    local cutterSpec = cutter.spec_cutter
+    local isCutterTurnedOn = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
+    local lastCutTime = cutterSpec and cutterSpec.lastAreaBiggerZeroTime
+    if isCutterTurnedOn and lastCutTime and g_currentMission and (lastCutTime + 450 >= g_currentMission.time) then
+        if not (jDesc and jDesc.allowsLowering and jDesc.moveDown == false) then
+            return true
+        end
+    end
 
-    -- 4. Primary check: Native cutter lowering status (official GIANTS Engine 10 Attachable/Cutter implementation)
-    --    This correctly respects Attachable:getIsLowered(false), jointDesc.allowsLowering, and external attacher controllers.
+    -- 5. Attacher joint lowering state (if attached implement explicitly supports hitch lowering)
+    if jDesc ~= nil and (jDesc.allowsLowering or jDesc.isDefaultLowered) then
+        if jDesc.moveDown ~= true then
+            return false
+        end
+        if cutter.getIsLowered then
+            local isLowered = cutter:getIsLowered(true)
+            if isLowered ~= nil then
+                return isLowered
+            end
+        end
+        return true
+    end
+
+    -- 6. Integrated / trailer-hitched harvesters without hitch lowering (e.g. Evo 290, Keiler 2, Ventor 4150, onion harvesters)
+    local fSpec = cutter.spec_foldable
+    if fSpec and fSpec.foldMiddleAnimTime ~= nil and cutter.getIsLowered then
+        local isFoldLowered = cutter:getIsLowered(true)
+        if isFoldLowered ~= nil then
+            return isFoldLowered
+        end
+    end
+
+    -- Check ground reference contact on cutter workAreas if present
+    local waSpec = cutter.spec_workArea
+    if waSpec and waSpec.workAreas and cutter.getIsGroundReferenceNodeActive then
+        for _, wa in ipairs(waSpec.workAreas) do
+            if wa.type == WorkAreaType.CUTTER and wa.requiresGroundContact ~= false and wa.groundReferenceNode ~= nil then
+                return cutter:getIsGroundReferenceNodeActive(wa.groundReferenceNode) == true
+            end
+        end
+    end
+
+    -- If cutter has allowCuttingWhileRaised or does not allow lowering at all (GIANTS Cutter.lua pattern)
+    if cutterSpec and cutterSpec.allowCuttingWhileRaised then
+        return true
+    end
+    if cutter.getAllowsLowering and not cutter:getAllowsLowering() then
+        return true
+    end
+
+    -- 7. Fallback to native getIsLowered(true) (matches GIANTS Cutter:getIsWorkAreaActive)
     if cutter.getIsLowered then
-        local isLowered = cutter:getIsLowered(false)
+        if cutter == combine then
+            -- Base Vehicle:getIsLowered() ignores default and returns false when self-propelled lacks foldMiddle
+            return isCutterTurnedOn or (combine.getIsTurnedOn and combine:getIsTurnedOn() == true)
+        end
+        local isLowered = cutter:getIsLowered(true)
         if isLowered ~= nil then
             return isLowered
-        end
-    end
-
-    -- 5. Fallback: Query direct attacher vehicle joint descriptor if cutter lacks getIsLowered
-    local attacherVeh = (cutter.getAttacherVehicle and cutter:getAttacherVehicle()) or combine
-    if attacherVeh and attacherVeh.getAttacherJointDescFromObject then
-        local jDesc = attacherVeh:getAttacherJointDescFromObject(cutter)
-        if jDesc then
-            if jDesc.allowsLowering or jDesc.isDefaultLowered then
-                return jDesc.moveDown == true
-            else
-                return false -- Joint lowering disabled/locked (e.g. transport lock) means cutter is NOT lowered
-            end
-        end
-    end
-
-    -- 6. Fallback: Query combine's attachedImplements wrapper
-    if combine and combine.getAttachedImplements then
-        for _, impl in pairs(combine:getAttachedImplements()) do
-            if impl.object == cutter and impl.jointDescIndex then
-                local jDesc = combine.spec_attacherJoints and combine.spec_attacherJoints.attacherJoints and combine.spec_attacherJoints.attacherJoints[impl.jointDescIndex]
-                if jDesc then
-                    if jDesc.allowsLowering or jDesc.isDefaultLowered then
-                        return jDesc.moveDown == true
-                    else
-                        return false
-                    end
-                end
-                break
-            end
         end
     end
 
@@ -1811,12 +2002,12 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
     local sx, sy, sz = nil, nil, nil
     local wx, wy, wz = nil, nil, nil
     local cutterWidth = 3.0
-    local fx, fy, fz = 0, 0, 1
+    local fx, _, fz = 0, 0, 1
 
     if activeCutter then
         local cutterNode = activeCutter.rootNode or (activeCutter.components and activeCutter.components[1] and activeCutter.components[1].node)
         if cutterNode then
-            fx, fy, fz = localDirectionToWorld(cutterNode, 0, 0, 1)
+            fx, _, fz = localDirectionToWorld(cutterNode, 0, 0, 1)
         end
 
         -- Primary Method: workArea defines exact left (start) and right (width) ends of the knife bar
@@ -1852,7 +2043,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
     if not sx then
         local vehNode = vehicle.components and vehicle.components[1] and vehicle.components[1].node
         if vehNode then
-            fx, fy, fz = localDirectionToWorld(vehNode, 0, 0, 1)
+            fx, _, fz = localDirectionToWorld(vehNode, 0, 0, 1)
             local rx, ry, rz = localDirectionToWorld(vehNode, 1, 0, 0)
             if vehicle.spec_workArea and vehicle.spec_workArea.workAreas then
                 for _, wa in pairs(vehicle.spec_workArea.workAreas) do
@@ -2008,9 +2199,12 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
         return limit, doCheckSpeedLimit
     end
     
-    -- EN: Check if speed limiting is enabled in settings.
-    -- UA: Перевіряємо чи увімкнено обмеження швидкості в налаштуваннях.
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+    -- EN: Check if speed limiting is enabled in settings (clogging slowdown at >=65% when clogAutoSlowdown is on, or at 100% hard jam).
+    -- UA: Перевіряємо чи увімкнено обмеження швидкості в налаштуваннях (авто-гальмування від забивання >=65% діє коли увімкнено перемикач, або при 100% клині).
+    local clogLvlForLimit = ((spec.data and spec.data.clogLevel) or (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0)
+    local autoSlowSetting = g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown == true
+    local isClogSlowdown = (clogLvlForLimit >= 100.0) or (autoSlowSetting and clogLvlForLimit >= 65.0)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings and not isClogSlowdown then
         if not g_realisticHarvestManager.settings.enableSpeedLimit then
             spec.isSpeedLimitActive = false
             return limit, doCheckSpeedLimit
@@ -2029,15 +2223,30 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
     if firstAttachedCutter ~= spec.currentCutter and firstAttachedCutter ~= nil then
         spec.currentCutter = firstAttachedCutter
         spec.loadCalculator.genuineSpeedLimit = -1 -- EN: Reset to initial value / UA: Скидаємо до початкового значення
+        spec.loadCalculator.vanillaWorkingSpeed = nil
     end
-    
-    -- EN: Set genuineSpeedLimit ONCE from the game's max speed cap (1.5x game limit, min 18 km/h).
-    --     This cap is the ceiling — our dynamic limit oscillates below it.
-    -- UA: Встановлюємо genuineSpeedLimit ОДИН РАЗ з максимального ліміту гри (1.5x ліміту, мін. 18 км/год).
-    --     Цей стеля — наш динамічний ліміт коливається нижче нього.
-    if spec.loadCalculator.genuineSpeedLimit == -1 and limit ~= math.huge then
-        -- EN: Use vanilla game limit as absolute cap (no speed bonus) / UA: Ванільний ліміт як абсолютна межа (без бонусів)
-        spec.loadCalculator:setGenuineSpeedLimit(limit, limit)
+
+    -- EN: Cache genuine working speed ceiling from header design specs or highest valid game limit.
+    --     Permits genuineSpeedLimit to rise if external dynamic modifiers initially returned a depressed crawl limit.
+    -- UA: Кешуємо справжню межу робочої швидкості з жатки або найвищого валідного ліміту гри,
+    --     дозволяючи genuineSpeedLimit піднятись, якщо початково був занижений зовнішнім модифікатором.
+    local headerDesignSpeed = nil
+    if firstAttachedCutter ~= nil then
+        if firstAttachedCutter.spec_cutter and firstAttachedCutter.spec_cutter.maxWorkingSpeed then
+            headerDesignSpeed = firstAttachedCutter.spec_cutter.maxWorkingSpeed
+        elseif firstAttachedCutter.speedLimit and firstAttachedCutter.speedLimit > 0 and firstAttachedCutter.speedLimit < 50 then
+            headerDesignSpeed = firstAttachedCutter.speedLimit
+        end
+    end
+
+    if limit ~= nil and limit ~= math.huge and limit > 0 then
+        if spec.loadCalculator.genuineSpeedLimit == -1 then
+            local initialLimit = (headerDesignSpeed and headerDesignSpeed > limit and headerDesignSpeed < 50) and headerDesignSpeed or limit
+            spec.loadCalculator:setGenuineSpeedLimit(initialLimit, initialLimit)
+        elseif limit > spec.loadCalculator.genuineSpeedLimit and limit < 50 then
+            spec.loadCalculator.genuineSpeedLimit = limit
+            spec.loadCalculator.vanillaWorkingSpeed = limit
+        end
     end
     
     -- EN: MULTIPLAYER FIX: RHM_LoadCalculator only runs on the server.
@@ -2063,7 +2272,6 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
     -- EN: Prefer smoothed hydrostatic limit so AI helpers and cruise control never experience discontinuous steps
     -- UA: Надаємо перевагу згладженому гідростатичному ліміту щоб помічники і круїз-контроль не отримували ривків
     local calculatedLimit = spec._rhmSmoothedMotorLimit or spec.loadCalculator:getSpeedLimit()
-    local engineLoad = spec.loadCalculator:getEngineLoad()
     
     -- Діагностика: логуємо розрахунки (рідше)
     if not self._speedLimitLogTime or (g_currentMission.time - self._speedLimitLogTime) > 2000 then
@@ -2096,6 +2304,22 @@ end
 -- UA: Перевизначення getCanBeTurnedOn. Блокує запуск молотарки якщо будь-яка прикріплена жатка
 --     не готова (напр. складена жатка що не розкладена). Повертається до ванільної логіки без жаток.
 function rhm_Combine:getCanBeTurnedOn(superFunc)
+    local spec_rhm = self.spec_rhm_Combine
+    if spec_rhm then
+        local cState = (spec_rhm.cloggingSystem and spec_rhm.cloggingSystem:getState()) or (spec_rhm.data and spec_rhm.data.clogState) or 0
+        if cState == 3 then
+            if self.isClient and g_currentMission and g_currentMission.showBlinkingWarning and self.getIsActiveForInput and self:getIsActiveForInput(true) then
+                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                local isRealistic = settings and settings.cloggingMode == 3
+                local key = isRealistic and "rhm_clog_warn_blocked_foot" or "rhm_clog_warn_blocked_reverse"
+                local fallback = isRealistic and "Thresher jammed! Exit cab and clear feeder manually!" or "Thresher jammed! Hold RShift+B to reverse feeder!"
+                local msg = (g_i18n and g_i18n:hasText(key) and g_i18n:getText(key)) or fallback
+                g_currentMission:showBlinkingWarning(msg, 2500)
+            end
+            return false
+        end
+    end
+
     local spec_combine = self.spec_combine
     if not spec_combine then
         return superFunc(self)
@@ -2145,6 +2369,46 @@ function rhm_Combine:getMotorLoadPercentage(superFunc)
     return vanillaLoad
 end
 
+-- EN: Override for updateVehiclePhysics. When the thresher suffers a 100% hard blockage (clogState == 3),
+--     forcibly disengages cruise control and brakes forward motion to a full stop (0 km/h),
+--     while still allowing the player to back up in reverse if needed.
+-- UA: Перевизначення updateVehiclePhysics. При повному клині молотарки на 100% (clogState == 3)
+--     примусово вимикає круїз-контроль та гальмує рух уперед до повної зупинки (0 км/год),
+--     залишаючи можливість здати назад заднім ходом.
+function rhm_Combine:updateVehiclePhysics(superFunc, axisForward, axisSide, doHandbrake, dt)
+    local spec_rhm = self.spec_rhm_Combine
+    if not (spec_rhm and spec_rhm.isRhmCombine) and self.getAttachedImplements ~= nil then
+        local implList = self:getAttachedImplements()
+        if implList ~= nil then
+            for i = 1, #implList do
+                local obj = implList[i] and implList[i].object
+                if obj and obj.spec_rhm_Combine and obj.spec_rhm_Combine.isRhmCombine then
+                    spec_rhm = obj.spec_rhm_Combine
+                    break
+                end
+            end
+        end
+    end
+    if spec_rhm and spec_rhm.isRhmCombine then
+        local cState = (spec_rhm.cloggingSystem and spec_rhm.cloggingSystem.clogState) or (spec_rhm.data and spec_rhm.data.clogState) or 0
+        if cState == 3 then
+            if self.setCruiseControlState ~= nil and self.getCruiseControlState ~= nil and Drivable ~= nil then
+                if self:getCruiseControlState() ~= Drivable.CRUISECONTROL_STATE_OFF then
+                    self:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF, true)
+                end
+            end
+            local revDir = (self.getReverserDirection and self:getReverserDirection()) or 1
+            local forwardIntent = (axisForward or 0) * revDir
+            local isMovingForwardNow = (self.movingDirection or 0) > 0 and ((self.getLastSpeed and self:getLastSpeed()) or 0) > 0.15
+            if forwardIntent > 0 or isMovingForwardNow then
+                axisForward = 0
+                doHandbrake = true
+            end
+        end
+    end
+    return superFunc(self, axisForward, axisSide, doHandbrake, dt)
+end
+
 -- EN: Override for startThreshing. Conditionally starts attached cutters based on settings.
 --     If Independent Launch is enabled: cutters only auto-start for AI (not the player).
 --     If Independent Launch is disabled: cutters always auto-start (classic vanilla behavior).
@@ -2181,7 +2445,7 @@ function rhm_Combine:startThreshing(superFunc)
         local cutters = rhm_Combine.getAllAttachedCutters(self, self.spec_rhm_Combine and self.spec_rhm_Combine._attachedCuttersBuffer)
         for cutter, _ in pairs(cutters) do
             if type(cutter) == "table" and cutter ~= self then
-                local isFolded = cutter.spec_foldable and ((cutter.getIsUnfolded and not cutter:getIsUnfolded()) or (cutter.getIsFolded and cutter:getIsFolded()))
+                local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
                 if not isFolded and cutter.setIsTurnedOn then
                     cutter:setIsTurnedOn(true, true)
                 end
@@ -2272,7 +2536,26 @@ end
 --     AI звільнений від цієї перевірки.
 function rhm_Combine:verifyCombine(superFunc, fruitType, outputFillType)
     local isAIActive = rhm_Combine.isAiWorkerActive(self)
-    
+
+    -- EN: Block crop intake only when thresher/feeder is 100% hard-jammed (state 3), simultaneously with full vehicle stop.
+    --     Below 100%, the header continues cutting without leaving unharvested gaps on the field.
+    -- UA: Блокуємо подачу маси лише при 100% повному клині (стан 3), одночасно з повною зупинкою комбайна.
+    --     До 100% жатка продовжує косити без пропусків на полі.
+    local spec_rhm = self.spec_rhm_Combine
+    if spec_rhm then
+        local halted = false
+        if spec_rhm.cloggingSystem and spec_rhm.cloggingSystem.isIntakeHalted then
+            halted = spec_rhm.cloggingSystem:isIntakeHalted()
+        else
+            local cState = (spec_rhm.data and spec_rhm.data.clogState) or 0
+            local cLevel = (spec_rhm.data and spec_rhm.data.clogLevel) or 0
+            halted = (cState == 3) or (cLevel >= 100.0)
+        end
+        if halted then
+            return nil
+        end
+    end
+
     -- EN: Block harvesting if thresher is off.
     -- UA: Блокуємо збирання якщо молотарка вимкнена.
     if self.spec_turnOnVehicle ~= nil and not self:getIsTurnedOn() then
@@ -2285,6 +2568,18 @@ function rhm_Combine:verifyCombine(superFunc, fruitType, outputFillType)
 end
 
 ---Check for safety warnings (Client Side)
+function rhm_Combine.syncCloggingData(vehicle, spec)
+    if spec == nil or spec.data == nil or spec.cloggingSystem == nil then
+        return
+    end
+    local sys = spec.cloggingSystem
+    spec.data.clogLevel = sys.clogLevel or 0
+    spec.data.clogState = sys.clogState or 0
+    spec.data.clogCause = sys.clogCause or 0
+    spec.data.isClogReversing = (sys.isPlayerReversing == true or sys.aiRecoverActive == true)
+    spec.data.clogAiRecover = (sys.aiRecoverActive == true)
+end
+
 function rhm_Combine:updateWarnings(dt)
     -- Only for active vehicle
     if not self:getIsActiveForInput(true) then
@@ -2294,6 +2589,26 @@ function rhm_Combine:updateWarnings(dt)
     local now = g_time
     if self._rhmLastWarningTime and (now - self._rhmLastWarningTime) < 3000 then
         return
+    end
+
+    local spec_rhm = self.spec_rhm_Combine
+    if spec_rhm and spec_rhm.data then
+        local cState = spec_rhm.data.clogState or 0
+        if cState == 3 then
+            if not spec_rhm._warnedBlockedThisJam then
+                spec_rhm._warnedBlockedThisJam = true
+                self._rhmLastWarningTime = now
+                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                local isRealistic = settings and settings.cloggingMode == 3
+                local key = isRealistic and "rhm_clog_warn_blocked_foot" or "rhm_clog_warn_blocked_reverse"
+                local fallback = isRealistic and "Thresher jammed! Exit cab and clear feeder manually!" or "Thresher jammed! Hold RShift+B to reverse feeder!"
+                local msg = (g_i18n and g_i18n:hasText(key) and g_i18n:getText(key)) or fallback
+                g_currentMission:showBlinkingWarning(msg, 2500)
+            end
+            return
+        else
+            spec_rhm._warnedBlockedThisJam = false
+        end
     end
 
     local isCombineOn = self:getIsTurnedOn()
@@ -2370,9 +2685,6 @@ function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
         if g_soundManager.setSampleVolume then
             g_soundManager:setSampleVolume(alarmSample, alarmVol)
         end
-    end
-    if alarmSample.soundSample and type(setAudioSourceVolume) == "function" then
-        setAudioSourceVolume(alarmSample.soundSample, alarmVol)
     end
 end
 
@@ -2489,6 +2801,112 @@ function rhm_Combine:updateSounds(dt)
     end
 end
 
+function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale)
+    if sample == nil then return end
+    local v = math.min(1.0, math.max(0.0, tonumber(targetVol) or 1.0))
+    sample.volume = v
+    sample.originalVolume = v
+    sample.volumeIndoor = v
+    sample.originalVolumeIndoor = v
+    sample.volumeOutdoor = v
+    sample.originalVolumeOutdoor = v
+    sample.volumeScale = v
+    sample.currentVolume = v
+    sample.targetVolume = v
+    if pitchScale ~= nil then
+        sample.pitchScale = pitchScale
+    end
+    if g_soundManager then
+        if g_soundManager.setSampleVolume then
+            g_soundManager:setSampleVolume(sample, v)
+        end
+        if g_soundManager.setSampleVolumeScale then
+            g_soundManager:setSampleVolumeScale(sample, v)
+        end
+        if g_soundManager.updateSampleAttributes then
+            g_soundManager:updateSampleAttributes(sample, true)
+        end
+    end
+end
+
+---EN: Updates clogging mechanical strain, slip clutch, jam, and feeder reverse sounds (client side).
+function rhm_Combine.updateClogSounds(vehicle, spec, dt)
+    if not spec or not spec.samples or not g_soundManager then
+        return
+    end
+
+    local isGuiVisible = (g_gui ~= nil and g_gui.getIsGuiVisible ~= nil and g_gui:getIsGuiVisible())
+    local isPaused = (g_currentMission ~= nil and g_currentMission.isPaused)
+
+    local soundVolMultiplier = 1.0
+    local cloggingEnabled = true
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+        local s = g_realisticHarvestManager.settings
+        if s.soundVolume ~= nil then
+            soundVolMultiplier = tonumber(s.soundVolume) or 1.0
+        end
+        if s.cloggingMode == 1 then
+            cloggingEnabled = false
+        end
+    end
+
+    local isPlayerEntered = (vehicle.getIsEntered and vehicle:getIsEntered())
+        or (vehicle.getIsControlled and vehicle:getIsControlled())
+    if not isPlayerEntered and vehicle.rootVehicle then
+        isPlayerEntered = (vehicle.rootVehicle.getIsEntered and vehicle.rootVehicle:getIsEntered())
+            or (vehicle.rootVehicle.getIsControlled and vehicle.rootVehicle:getIsControlled())
+    end
+
+    local samples = spec.samples
+    local function stopLoop(s)
+        if s and g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(s) then
+            g_soundManager:stopSample(s)
+        end
+    end
+
+    local function syncLoop(s, shouldPlay, relVol, pitchScale)
+        if not s then return end
+        if shouldPlay then
+            local vol = math.min(1.0, math.max(0.0, (relVol or 1.0) * soundVolMultiplier))
+            if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(s)) then
+                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0)
+                g_soundManager:playSample(s)
+            end
+            rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0)
+        else
+            stopLoop(s)
+        end
+    end
+
+    if not cloggingEnabled or soundVolMultiplier <= 0.01 or isGuiVisible or isPaused or not isPlayerEntered then
+        stopLoop(samples.clogStrain)
+        stopLoop(samples.slipClutch)
+        stopLoop(samples.feederReverse)
+        return
+    end
+
+    local data = spec.data or {}
+    local clogLevel = data.clogLevel or 0
+    local clogState = data.clogState or 0
+    local isReversing = (data.isClogReversing == true) or (spec.isHoldingReverseFeeder == true and ((vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0) < 1.2)
+
+    -- Trigger one-shot jam thud on transition into STATE_BLOCKED
+    if clogState == 3 and (spec._prevClientClogState or 0) < 3 and samples.clogJam then
+        local jamVol = math.min(1.0, math.max(0.0, soundVolMultiplier))
+        if g_soundManager.stopSample then g_soundManager:stopSample(samples.clogJam) end
+        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0)
+        g_soundManager:playSample(samples.clogJam)
+        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0)
+    end
+    spec._prevClientClogState = clogState
+
+    syncLoop(samples.feederReverse, isReversing and clogLevel > 0, 0.95, 1.0)
+    syncLoop(samples.slipClutch, (not isReversing) and (clogState == 2), 0.95, 1.0 + math.min(0.12, math.max(0, (clogLevel - 65) / 35) * 0.12))
+    local strainVol = math.min(0.90, 0.35 + ((clogLevel - 35) / 30) * 0.55)
+    local strainPitch = 0.96 + math.min(0.10, (clogLevel - 35) / 30 * 0.10)
+    syncLoop(samples.clogStrain, (not isReversing) and (clogState == 1) and (clogLevel >= 35), strainVol, strainPitch)
+end
+
 -- Use the same working-cutter checks on both peers; harvesting physics remain server-only.
 function rhm_Combine.getIsCutterWorking(self)
     -- Early exit: Automated helpers turning on headlands are NOT actively cutting
@@ -2498,7 +2916,6 @@ function rhm_Combine.getIsCutterWorking(self)
 
     local spec = self.spec_rhm_Combine
     local spec_combine = self.spec_combine
-    local missionTime = (g_currentMission and g_currentMission.time) or 0
     local hasIncomingCrop = spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea)
 
     -- If crop is actively entering the combine, the cutter is 100% working!
@@ -2509,14 +2926,16 @@ function rhm_Combine.getIsCutterWorking(self)
     local cutterIsTurnedOn = false
     local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
-        local isFolded = cutter.spec_foldable and ((cutter.getIsUnfolded and not cutter:getIsUnfolded()) or (cutter.getIsFolded and cutter:getIsFolded()))
+        local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
         if not isFolded then
+            local cutterSpec = cutter.spec_cutter
+            local hasRecentCut = cutterSpec and cutterSpec.lastAreaBiggerZeroTime and g_currentMission and (cutterSpec.lastAreaBiggerZeroTime + 450 >= g_currentMission.time)
             local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
             local isTurned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
                 or (spec_combine and spec_combine.isThreshing)
                 or (self.getIsTurnedOn and self:getIsTurnedOn())
 
-            if isLowered and isTurned then
+            if (isLowered and isTurned) or (hasRecentCut and isTurned) then
                 cutterIsTurnedOn = true
                 break
             end
@@ -2537,6 +2956,29 @@ function rhm_Combine.getIsCutterWorking(self)
     return cutterIsTurnedOn
 end
 
+---EN: Returns true if any attached cutter (or integrated harvester unit) is turned ON regardless of raised/lowered state.
+function rhm_Combine.getIsAnyCutterTurnedOn(self)
+    local spec = self and self.spec_rhm_Combine
+    local spec_combine = self and self.spec_combine
+    local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
+    for cutter, _ in pairs(cutters) do
+        if cutter ~= self then
+            local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
+            if not isFolded and cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true then
+                return true
+            end
+        elseif self.getIsTurnedOn and self:getIsTurnedOn() == true then
+            return true
+        end
+    end
+    if spec and (spec.machineType == "grape" or spec.machineType == "olive" or spec.machineType == "cotton" or self.spec_cutter ~= nil) then
+        if (self.getIsTurnedOn and self:getIsTurnedOn() == true) or (spec_combine and spec_combine.isThreshing) then
+            return true
+        end
+    end
+    return false
+end
+
 -- EN: Called on every game tick. Runs warning checks on client, load/yield/speed calculations on server.
 --     Server side: detects if thresher or cutter is off and resets HUD data accordingly.
 --     Passes harvested mass and area to RHM_LoadCalculator for physics-based engine load calculation.
@@ -2553,6 +2995,21 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     if self.isClient then
         rhm_Combine.updateWarnings(self, dt)
         rhm_Combine.updateSounds(self, dt)
+        rhm_Combine.updateClogSounds(self, spec, dt)
+
+        -- Dynamically show/hide feeder reverse F1 action prompt when strain/clog is active
+        if spec.actionEvents and InputAction.RHM_REVERSE_FEEDER and spec.actionEvents[InputAction.RHM_REVERSE_FEEDER] then
+            local revInfo = spec.actionEvents[InputAction.RHM_REVERSE_FEEDER]
+            local revId = revInfo.actionEventId
+            if revId and g_inputBinding and g_inputBinding.setActionEventTextVisibility then
+                local cLevel = (spec.data and spec.data.clogLevel) or 0
+                local cState = (spec.data and spec.data.clogState) or 0
+                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                local enabled = not settings or (settings.cloggingMode ~= 1)
+                local showPrompt = enabled and (cLevel >= 15 or cState >= 2)
+                g_inputBinding:setActionEventTextVisibility(revId, showPrompt)
+            end
+        end
 
         -- CLIENT: Quick Trip Reset Hold Handling (1.5 seconds)
         if spec.isHoldingReset then
@@ -2593,7 +3050,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     --     Коли автоматичний помічник чи круїз-контроль керують комбайном на клієнті, застосовуємо синхронізовану швидкість безпосередньо до мотора.
     if not self.isServer and self.isClient then
         local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
-        local spec_combine = self.spec_combine
         local isAnyCutterLowered = false
         if not isHelperTurning then
             local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
@@ -2609,8 +3065,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         local isReversing = rhm_Combine.getIsVehicleReversing(self)
         local isThreshing = (self.getIsTurnedOn and self:getIsTurnedOn()) or (self.spec_combine and self.spec_combine.isThreshing)
         local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local speedLimitEnabled = not settings or settings.enableSpeedLimit
-        local isArcade = settings and settings.difficultyMotor == 1
+        local clogLvlClient = (spec.data and spec.data.clogLevel) or 0
+        local isClogSlowdownClient = (clogLvlClient >= 100.0) or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
+        local speedLimitEnabled = (not settings or settings.enableSpeedLimit) or isClogSlowdownClient
+        local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownClient)
 
         if cutterIsWorking and not isReversing and not isHelperTurning then
             spec._rhmClientDisengagedTime = 0
@@ -2656,11 +3114,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     end
 
     if not self.isServer then
+        rhm_Combine.syncDashboardBridge(self, spec)
         return
     end
-    
-    local spec_combine = self.spec_combine
-
     
     if not spec or not spec.loadCalculator then
         return
@@ -2682,6 +3138,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
 
     if not isTurnedOn or isReversing then
+        spec.isActivelyHarvesting = false
         spec._rhmCutterWasDisengaged = true
         spec._rhmTimeSinceLastHarvest = (spec._rhmTimeSinceLastHarvest or 0) + (dt * 0.001)
         -- EN: Thresher off or reversing — release motor limit and reset load calculation.
@@ -2711,6 +3168,30 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
+        if spec.cloggingSystem then
+            local sys = spec.cloggingSystem
+            if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive then
+                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                local cloggingMode = (settings and settings.cloggingMode) or 2
+                local clogSensitivity = (settings and settings.clogSensitivity) or 2
+                local clogFactors = (settings and settings.clogFactors) or 2
+                local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
+                local clogDropPile = settings and settings.clogDropPile == true
+                local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+                local tType = spec.threshingType or "grain"
+                local isAi = rhm_Combine.isAiWorkerActive(self)
+                local spd = (self.getLastSpeed and self:getLastSpeed()) or 0
+                local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(self)
+                sys:update(
+                    self, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
+                    isTurnedOn == true, false, false, spd, isAi,
+                    cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+                    isHeaderTurnedOn
+                )
+            end
+            rhm_Combine.syncCloggingData(self, spec)
+        end
+        rhm_Combine.syncDashboardBridge(self, spec)
         if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
             self:raiseDirtyFlags(spec.dataDirtyFlag)
         end
@@ -2789,10 +3270,14 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         and ((spec._rhmTimeSinceLastHarvest or 0) < 3.0)
 
     if (not cutterIsTurnedOn or isHelperTurning) and not isCutterGraceActive then
+        spec.isActivelyHarvesting = false
         spec._rhmCutterDisengagedTime = nil
-        -- EN: Preserve cruise speed before reset if active so headland turns don't wipe memory
-        -- UA: Зберігаємо робочу швидкість перед скиданням щоб розвороти на краю поля не стирали пам'ять
-        if spec.loadCalculator and spec.loadCalculator.speedLimit and spec.loadCalculator.speedLimit > 5.5 then
+        -- EN: Preserve steady working speed only when actively harvesting near target load (never save empty headland cruise!)
+        -- UA: Зберігаємо сталу робочу швидкість лише при реальному косінні під навантаженням (ніколи не записуємо холостий хід!)
+        if spec.loadCalculator and spec.loadCalculator.speedLimit and spec.loadCalculator.speedLimit > 3.5
+            and (spec.loadCalculator.harvestActiveTime or 0) >= 2800
+            and (spec.loadCalculator.engineLoad or 0) >= 0.60
+            and (spec.loadCalculator.currentAvgMass or 0) >= 0.25 then
             local activeCrop = spec.loadCalculator.currentCrop or (spec.combineMemory and spec.combineMemory.currentCrop)
             local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
                 RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
@@ -2817,6 +3302,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         spec._rhmLastMotorSpeedLimit = nil
         spec._rhmSmoothedMotorLimit = nil
+        spec.lastArea = 0
+        spec.lastRawArea = 0
+        spec.lastLiters = 0
+        spec.lastRawLiters = 0
+        spec._fallbackLiters = 0
         spec.loadCalculator:reset() 
         spec.currentWeedRatio = 0
         if spec.data then
@@ -2837,6 +3327,30 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
+        if spec.cloggingSystem then
+            local sys = spec.cloggingSystem
+            if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive then
+                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                local cloggingMode = (settings and settings.cloggingMode) or 2
+                local clogSensitivity = (settings and settings.clogSensitivity) or 2
+                local clogFactors = (settings and settings.clogFactors) or 2
+                local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
+                local clogDropPile = settings and settings.clogDropPile == true
+                local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+                local tType = spec.threshingType or "grain"
+                local isAi = rhm_Combine.isAiWorkerActive(self)
+                local spd = (self.getLastSpeed and self:getLastSpeed()) or 0
+                local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(self)
+                sys:update(
+                    self, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
+                    isTurnedOn == true, false, false, spd, isAi,
+                    cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+                    isHeaderTurnedOn
+                )
+            end
+            rhm_Combine.syncCloggingData(self, spec)
+        end
+        rhm_Combine.syncDashboardBridge(self, spec)
         
         -- EN: Sync reset to clients so their HUD clears too.
         -- UA: Синхронізуємо скидання на клієнти щоб їх HUD теж очистився.
@@ -2911,7 +3425,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
 
         if RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
-            moisture = RHM_MoistureAdapter.getStandingCropMoisture(self, fillType)
+            moisture = RHM_MoistureAdapter.getStandingCropMoisture(self, fillType, true)
         end
     end
     if moisture and moisture > 0 then
@@ -2927,6 +3441,14 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     local currentSpeed = (self.getLastSpeed and self:getLastSpeed()) or 0
     if currentSpeed < 0.2 and carrier and carrier.getLastSpeed then
         currentSpeed = carrier:getLastSpeed()
+    end
+
+    if areaForYield <= 0 and (liters > 0 or rawLiters > 0) and currentSpeed >= 0.5 then
+        local pickupWidth = (spec.loadCalculator and spec.loadCalculator.lastHeaderWidth) or (RHM_Api and RHM_Api.getWorkingWidth and RHM_Api.getWorkingWidth(self)) or 3.0
+        if pickupWidth <= 0 then pickupWidth = 3.0 end
+        areaForYield = pickupWidth * (currentSpeed / 3.6) * (dt * 0.001)
+        spec.lastRawArea = areaForYield
+        spec.lastArea = areaForYield
     end
 
     -- WEEDS: Retrieve live weed presence at cutter bar (throttled to 350ms intervals to preserve FPS)
@@ -2991,6 +3513,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- EN: Accumulate telemetry deltas across frames so pulsed cutter deliveries conserve all area, time and grain.
     -- UA: Накопичуємо дельти телеметрії між кадрами, щоб дискретні імпульси жатки зберігали всю площу, час та зерно.
     local isActivelyHarvesting = isCutterTurnedOn and currentSpeed >= 0.5 and (liters > 0 or (spec._rhmTimeSinceLastHarvest or 0) < 1.0)
+    spec.isActivelyHarvesting = (isActivelyHarvesting == true)
     if isActivelyHarvesting then
         spec._trackerDtBuffer = (spec._trackerDtBuffer or 0) + dt
         spec._trackerAreaBuffer = (spec._trackerAreaBuffer or 0) + (areaForYield or 0)
@@ -3031,8 +3554,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- HARVEST TRACKER & FIELD TRIP TELEMETRY INTEGRATION
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if tracker and self.isServer and (spec._trackerLitersBuffer or 0) > 0 then
-        local areaHaThisTick = (spec._trackerAreaBuffer or 0) / 10000.0
-        local isActivelyCutting = (areaHaThisTick and areaHaThisTick > 0.0001)
+        local areaSqmThisTick = spec._trackerAreaBuffer or 0
+        local areaHaThisTick = areaSqmThisTick / 10000.0
+        local isActivelyCutting = (areaSqmThisTick > 0.01)
 
         -- EN: Sample world position strictly from the active cutting bar center (not the chassis rootNode),
         --     preventing combine rear overhang from falsely sampling neighbor fields or road verges during headland turns.
@@ -3051,7 +3575,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
 
         spec._fieldCheckTimer = (spec._fieldCheckTimer or 0) + dt
-        local distMovedSq = (cutX - (spec._lastFieldCheckX or 0))^2 + (cutZ - (spec._lastFieldCheckZ or 0))^2
 
         -- EN: Update detected field ID ONLY when actively cutting standing crop on the ground.
         --     When turning on headlands, roads, or verges with 0 area, field identity stays locked to
@@ -3059,7 +3582,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         -- UA: Оновлюємо ID поля ТІЛЬКИ коли йде активний зріз рослин на землі.
         --     Під час розвороту на хедленді чи дорозі з 0 площею ID зафіксовано за поточним полем,
         --     щоб залишки зерна при зсипанні зараховувалися справжньому полю!
-        if isActivelyCutting then
+        if isActivelyCutting and cutX ~= nil and cutZ ~= nil then
+            local distMovedSq = (cutX - (spec._lastFieldCheckX or 0))^2 + (cutZ - (spec._lastFieldCheckZ or 0))^2
             if spec._fieldCheckTimer >= 800 or distMovedSq >= 25.0 or spec._lastDetectedFieldId == nil or spec._lastDetectedFieldId == 0 then
                 spec._fieldCheckTimer = 0
                 spec._lastFieldCheckX = cutX
@@ -3156,6 +3680,68 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         spec.data.forageBlowerPowerHp = (spec.loadCalculator and spec.loadCalculator.lastPowerForageBlower) or 0
     end
 
+    if self.isServer and spec.cloggingSystem then
+        local sys = spec.cloggingSystem
+        local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local cloggingMode = (settings and settings.cloggingMode) or 2
+        local clogSensitivity = (settings and settings.clogSensitivity) or 2
+        local clogFactors = (settings and settings.clogFactors) or 2
+        local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
+        local clogDropPile = settings and settings.clogDropPile == true
+
+        local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+        local tType = spec.threshingType or "grain"
+        local cropName = (spec.combineMemory and spec.combineMemory.currentCrop) or ""
+        local mLimit = 14.0
+        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+            mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec.lastFillType) or 14.0
+        end
+        local loadPct = (spec.data and spec.data.load) or (spec.loadCalculator:getEngineLoad()) or 0
+        local massKgS = (spec.loadCalculator and spec.loadCalculator.rawAvgMass) or 0
+        local moistPct = (spec.data and spec.data.moisture) or 0
+        local weedR = spec.currentWeedRatio or 0
+        local effVal = (spec.loadCalculator and spec.loadCalculator.settingsEfficiency) or 1.0
+        local isAiWorker = rhm_Combine.isAiWorkerActive(self)
+
+        sys:update(
+            self, dt, loadPct, massKgS, moistPct, mLimit, weedR, effVal,
+            mType, tType, true, cutterIsTurnedOn, true, currentSpeed,
+            isAiWorker, cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+            true
+        )
+        rhm_Combine.syncCloggingData(self, spec)
+
+        if sys.justHitBlocked or sys.justHitSlipClutch then
+            if sys.justHitBlocked then
+                -- Stop attached cutters as well when drum jams hard
+                local cuttersToStop = rhm_Combine.getAllAttachedCutters(self, spec._attachedCuttersBuffer)
+                for cutter, _ in pairs(cuttersToStop) do
+                    if cutter ~= self and cutter.setIsTurnedOn and cutter.getIsTurnedOn and cutter:getIsTurnedOn() then
+                        cutter:setIsTurnedOn(false, true)
+                    end
+                end
+                -- Immediately disengage cruise control and command full-stop braking on the carrier
+                local carrierToStop = rhm_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
+                if carrierToStop then
+                    if carrierToStop.setCruiseControlState ~= nil and Drivable ~= nil then
+                        carrierToStop:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF)
+                    end
+                    if carrierToStop.brakeToStop ~= nil then
+                        carrierToStop:brakeToStop()
+                    end
+                    if carrierToStop.brake ~= nil then
+                        carrierToStop:brake(1.0)
+                    end
+                end
+            end
+            if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
+                self:raiseDirtyFlags(spec.dataDirtyFlag)
+            end
+        end
+    end
+
+    rhm_Combine.syncDashboardBridge(self, spec)
+
     local isAi = rhm_Combine.isAiWorkerActive(self)
 
     -- EN: Auto-trim active settings in background strictly when an automated helper is driving in AUTO mode (Level 4).
@@ -3234,7 +3820,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         local motorObj = rhm_Combine.getMotorizedCarrier(self)
         local isAI = rhm_Combine.isAiWorkerActive(self)
         local isPlayerControlled = (type(self.getIsControlled) == "function" and self:getIsControlled())
-        if not isPlayerControlled and motorObj ~= self and type(motorObj.getIsControlled) == "function" then
+        if not isPlayerControlled and motorObj ~= nil and motorObj ~= self and type(motorObj.getIsControlled) == "function" then
             isPlayerControlled = motorObj:getIsControlled()
         end
         local isMoving = (self.getLastSpeed and self:getLastSpeed() > 0.3)
@@ -3245,8 +3831,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 local currentLimit = spec.loadCalculator:getSpeedLimit()
 
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-                local speedLimitEnabled = settings and settings.enableSpeedLimit
-                local isArcade = settings and settings.difficultyMotor == 1 -- DIFFICULTY_ARCADE
+                local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
+                local isClogSlowdownServer = (clogLvlNow >= 100.0) or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
+                local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
+                local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
 
                 if (not speedLimitEnabled) or isArcade then
                     -- EN: In Arcade mode or when speed limiting is disabled, RHM never limits or touches the motor.
@@ -3265,16 +3853,23 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                     end
 
                     if currentLimit and currentLimit > 0 and currentLimit ~= math.huge then
-                        -- EN: Continuous frame-level hydrostatic ramping prevents chunky speed staircase steps
-                        -- UA: Безперервне пофреймове згладжування гідростатики запобігає драбинчастим ривкам
+                        -- EN: Continuous frame-level hydrostatic ramping prevents chunky speed staircase steps (Classic mode or active clog braking)
+                        -- UA: Безперервне пофреймове згладжування гідростатики запобігає драбинчастим ривкам (Classic або активне забивання)
+                        local govSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+                        local govMode = (govSettings and govSettings.speedGovernorMode) or 1
                         local smoothed = spec._rhmSmoothedMotorLimit
-                        if smoothed == nil then
+                        if smoothed == nil or (govMode ~= 3 and clogLvlNow < 45.0) then
                             smoothed = currentLimit
                         else
                             local dtSec = math.min(0.1, dt * 0.001)
                             if currentLimit < smoothed then
                                 local isHighLoad = (spec.data and spec.data.load and spec.data.load > 115)
                                 local maxDecelRate = isHighLoad and 1.4 or 0.65
+                                if clogLvlNow >= 65.0 then
+                                    maxDecelRate = 2.4
+                                elseif clogLvlNow >= 45.0 then
+                                    maxDecelRate = math.max(maxDecelRate, 1.4)
+                                end
                                 local maxStep = maxDecelRate * dtSec
                                 smoothed = math.max(currentLimit, smoothed - maxStep)
                             elseif currentLimit > smoothed then
@@ -3340,6 +3935,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 elseif math.abs((data.hectaresPerHour or 0) - (last.hectaresPerHour or 0)) > 0.05 then hasSignificantChange = true
                 elseif data.overloadLevel ~= last.overloadLevel then hasSignificantChange = true
                 elseif math.abs((data.moisture or 0) - (last.moisture or 0)) > 0.5 then hasSignificantChange = true
+                elseif data.clogState ~= last.clogState or data.clogCause ~= last.clogCause or data.isClogReversing ~= last.isClogReversing then hasSignificantChange = true
+                elseif math.abs((data.clogLevel or 0) - (last.clogLevel or 0)) > 0.8 then hasSignificantChange = true
                 end
             end
             
@@ -3353,6 +3950,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 spec.lastSyncedData.hectaresPerHour = data.hectaresPerHour
                 spec.lastSyncedData.overloadLevel = data.overloadLevel
                 spec.lastSyncedData.moisture = data.moisture
+                spec.lastSyncedData.clogLevel = data.clogLevel
+                spec.lastSyncedData.clogState = data.clogState
+                spec.lastSyncedData.clogCause = data.clogCause
+                spec.lastSyncedData.isClogReversing = data.isClogReversing
                 
                 if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
                     self:raiseDirtyFlags(spec.dataDirtyFlag)
@@ -3451,6 +4052,13 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
             xmlFile:setValue(tKey .. ".reasons#wear",     trip.reasons.wear or 0)
             xmlFile:setValue(tKey .. ".reasons#slope",    trip.reasons.slope or 0)
         end
+    end
+
+    if spec.cloggingSystem then
+        local cKey = key .. ".clog"
+        xmlFile:setValue(cKey .. "#level", spec.cloggingSystem.clogLevel or 0)
+        xmlFile:setValue(cKey .. "#state", spec.cloggingSystem.clogState or 0)
+        xmlFile:setValue(cKey .. "#cause", spec.cloggingSystem.clogCause or 0)
     end
     
     rhm_log(string.format("RHM [Combine]: RHM: [SAVE] Saved combine state for %s: crop=%s, fan=%s, upper=%s, lower=%s, rotor=%s, feeder=%s, load=%s, tripLiters=%.0f", 
@@ -3712,6 +4320,23 @@ function rhm_Combine:loadFromSavegame(savegame)
             self:getFullName() or "?", savedTrip.harvestedAreaHa or 0, savedTrip.harvestedLiters or 0, savedTrip.fuelUsedL or 0))
     end
 
+    if spec.cloggingSystem then
+        local cCandidateKeys = {
+            string.format("%s.%s.clog", savegame.key, modName),
+            string.format("%s.FS25_RealisticHarvesting.rhm_Combine.clog", savegame.key),
+            string.format("%s.rhm_Combine.clog", savegame.key),
+        }
+        for _, cKey in ipairs(cCandidateKeys) do
+            if xmlFile:hasProperty(cKey) then
+                spec.cloggingSystem.clogLevel = math.max(0, math.min(100, readFloat(cKey .. "#level", 0) or 0))
+                spec.cloggingSystem.clogState = math.max(0, math.min(3, readInt(cKey .. "#state", 0) or 0))
+                spec.cloggingSystem.clogCause = math.max(0, math.min(5, readInt(cKey .. "#cause", 0) or 0))
+                rhm_Combine.syncCloggingData(self, spec)
+                break
+            end
+        end
+    end
+
     return true
 end
 
@@ -3780,6 +4405,10 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.wearLoss) or 0)
     streamWriteBool(streamId, spec.loadCalculator and spec.loadCalculator.isStrawChopperActive == true or false)
     streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.lastValidYield) or 0)
+    streamWriteFloat32(streamId, spec.data.clogLevel or 0)
+    streamWriteUInt8(streamId, spec.data.clogState or 0)
+    streamWriteUInt8(streamId, spec.data.clogCause or 0)
+    streamWriteBool(streamId, spec.data.isClogReversing == true)
     
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
@@ -3856,6 +4485,10 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadFloat32(streamId) -- tutorial wear losses
         streamReadBool(streamId)    -- straw chopper activity
         streamReadFloat32(streamId) -- last measured yield
+        streamReadFloat32(streamId) -- clogLevel
+        streamReadUInt8(streamId)   -- clogState
+        streamReadUInt8(streamId)   -- clogCause
+        streamReadBool(streamId)    -- isClogReversing
         -- RHM_CombineMemory defaults (skip)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)
@@ -3863,7 +4496,6 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)   -- targetEngineLoad
-        streamReadString(streamId)
         streamReadString(streamId)
         streamReadBool(streamId)
         local hasTrip = streamReadBool(streamId)
@@ -3911,6 +4543,15 @@ function rhm_Combine:onReadStream(streamId, connection)
     spec.data.wearLoss = streamReadFloat32(streamId)
     spec.data.isStrawChopperActive = streamReadBool(streamId)
     spec.data.lastValidYield = streamReadFloat32(streamId)
+    spec.data.clogLevel = streamReadFloat32(streamId)
+    spec.data.clogState = streamReadUInt8(streamId)
+    spec.data.clogCause = streamReadUInt8(streamId)
+    spec.data.isClogReversing = streamReadBool(streamId)
+    if spec.cloggingSystem then
+        spec.cloggingSystem.clogLevel = spec.data.clogLevel
+        spec.cloggingSystem.clogState = spec.data.clogState
+        spec.cloggingSystem.clogCause = spec.data.clogCause
+    end
     
     -- RHM_CombineMemory settings
     local fan = streamReadUInt8(streamId)
@@ -3929,6 +4570,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.currentSettings.upperSieve = upperSieve
         spec.combineMemory.currentSettings.lowerSieve = lowerSieve
         spec.combineMemory.currentSettings.feeder = feeder
+        spec.combineMemory.currentSettings.concave = feeder
         spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 80
         spec.combineMemory.currentCrop = (currentCrop ~= "" and currentCrop) or nil
         spec.combineMemory.isCalibrated = cropCalibrated
@@ -3977,6 +4619,8 @@ function rhm_Combine:onReadStream(streamId, connection)
             end
         end
     end
+
+    rhm_Combine.syncDashboardBridge(self, spec)
 end
 
 ---Постійна синхронізація: Клієнт читає оновлення від сервера
@@ -4013,6 +4657,27 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             spec.data.wearLoss = streamReadFloat32(streamId)
             spec.data.isStrawChopperActive = streamReadBool(streamId)
             spec.data.lastValidYield = streamReadFloat32(streamId)
+            local prevClogState = spec.data.clogState or 0
+            spec.data.clogLevel = streamReadFloat32(streamId)
+            spec.data.clogState = streamReadUInt8(streamId)
+            spec.data.clogCause = streamReadUInt8(streamId)
+            spec.data.isClogReversing = streamReadBool(streamId)
+            if spec.data.clogState == 3 and prevClogState ~= 3 then
+                local carrierToStop = rhm_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
+                if carrierToStop then
+                    if carrierToStop.setCruiseControlState ~= nil and Drivable ~= nil then
+                        carrierToStop:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF, true)
+                    end
+                    if carrierToStop.brakeToStop ~= nil then
+                        carrierToStop:brakeToStop()
+                    end
+                end
+            end
+            if spec.cloggingSystem then
+                spec.cloggingSystem.clogLevel = spec.data.clogLevel
+                spec.cloggingSystem.clogState = spec.data.clogState
+                spec.cloggingSystem.clogCause = spec.data.clogCause
+            end
 
             -- Active machine trip odometer
             local hasTrip = streamReadBool(streamId)
@@ -4066,6 +4731,10 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 if currentCrop ~= "" then spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil end
             end
         end
+
+        if hasDataUpdate or hasSettingsUpdate then
+            rhm_Combine.syncDashboardBridge(self, spec)
+        end
     end
 end
 
@@ -4112,6 +4781,10 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.wearLoss) or 0)
             streamWriteBool(streamId, spec.loadCalculator and spec.loadCalculator.isStrawChopperActive == true or false)
             streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.lastValidYield) or 0)
+            streamWriteFloat32(streamId, data.clogLevel or 0)
+            streamWriteUInt8(streamId, data.clogState or 0)
+            streamWriteUInt8(streamId, data.clogCause or 0)
+            streamWriteBool(streamId, data.isClogReversing == true)
 
             -- Active machine trip odometer
             local trip = spec.trip
@@ -4245,6 +4918,17 @@ function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIg
                     g_inputBinding:setActionEventTextVisibility(cursorEventId, true)
                 end
             end
+            -- Реєструємо дію Реверсу Жаткового Шнека / Барабана (Утримання RShift+B)
+            if InputAction.RHM_REVERSE_FEEDER then
+                local _, revEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_REVERSE_FEEDER, self, rhm_Combine.actionReverseFeeder, true, true, false, true, nil, nil, true, true)
+                if revEventId then
+                    g_inputBinding:setActionEventTextPriority(revEventId, GS_PRIO_HIGH)
+                    if g_i18n:hasText("input_RHM_REVERSE_FEEDER") then
+                        g_inputBinding:setActionEventText(revEventId, g_i18n:getText("input_RHM_REVERSE_FEEDER"))
+                    end
+                    g_inputBinding:setActionEventTextVisibility(revEventId, false)
+                end
+            end
             rhm_Combine.registerExternalControlActions(self, spec.actionEvents)
         end
     end
@@ -4286,6 +4970,46 @@ function rhm_Combine:actionToggleMouseCursor(actionName, inputValue, callbackSta
     end
 end
 
+function rhm_Combine:actionReverseFeeder(actionName, inputValue, callbackState, isAnalog)
+    local spec = self.spec_rhm_Combine
+    if not spec or not spec.cloggingSystem then return end
+
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    if settings and settings.cloggingMode == 1 then
+        spec.isHoldingReverseFeeder = false
+        return
+    end
+
+    local isDown = (inputValue or 0) > 0
+    if spec.isHoldingReverseFeeder == isDown then
+        return
+    end
+    spec.isHoldingReverseFeeder = isDown
+
+    if isDown then
+        local cState = (spec.data and spec.data.clogState) or 0
+        if cState == 3 and settings and settings.cloggingMode == 3 then
+            local msg = (g_i18n and g_i18n:hasText("rhm_clog_warn_need_onfoot") and g_i18n:getText("rhm_clog_warn_need_onfoot"))
+                or "Hard blockage! Exit cab and clear blockage near feeder manually!"
+            if g_currentMission and g_currentMission.showBlinkingWarning then
+                g_currentMission:showBlinkingWarning(msg, 2500)
+            end
+        elseif ((self.getLastSpeed and self:getLastSpeed()) or 0) >= 1.2 and ((spec.data and spec.data.clogLevel) or 0) > 0 then
+            local msg = (g_i18n and g_i18n:hasText("rhm_clog_warn_stop_first") and g_i18n:getText("rhm_clog_warn_stop_first"))
+                or "Stop the combine completely before reversing the feeder!"
+            if g_currentMission and g_currentMission.showBlinkingWarning then
+                g_currentMission:showBlinkingWarning(msg, 2000)
+            end
+        end
+    end
+
+    if g_server ~= nil then
+        spec.cloggingSystem:setPlayerReversing(self, isDown)
+    elseif g_client and g_client:getServerConnection() then
+        g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(self, RHM_ClogActionEvent.ACTION_SET_REVERSING, isDown))
+    end
+end
+
 -- EN: Self-healing check on vehicle enter: ensure indoor cameras keep allowTranslation = false.
 -- UA: Самозцілення при вході в комбайн: гарантуємо, що салонні камери мають allowTranslation = false.
 function rhm_Combine:onEnterVehicle(isControlling)
@@ -4316,8 +5040,18 @@ end
 function rhm_Combine:onLeaveVehicle(wasEntered)
     if self.isClient then
         local spec_rhm = self.spec_rhm_Combine
-        if spec_rhm and spec_rhm.samples and spec_rhm.samples.overloadAlarm and g_soundManager then
-            g_soundManager:stopSample(spec_rhm.samples.overloadAlarm)
+        if spec_rhm then
+            spec_rhm.isHoldingReverseFeeder = false
+            if spec_rhm.samples and g_soundManager then
+                for _, s in pairs(spec_rhm.samples) do
+                    if s then g_soundManager:stopSample(s) end
+                end
+            end
+        end
+        if g_server ~= nil and spec_rhm and spec_rhm.cloggingSystem then
+            spec_rhm.cloggingSystem:setPlayerReversing(self, false)
+        elseif g_client and g_client:getServerConnection() and spec_rhm and spec_rhm.cloggingSystem and spec_rhm.cloggingSystem.isPlayerReversing then
+            g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(self, RHM_ClogActionEvent.ACTION_SET_REVERSING, false))
         end
 
         if g_realisticHarvestManager then
@@ -4360,11 +5094,15 @@ end
 function rhm_Combine:onDelete()
     local spec = self.spec_rhm_Combine
     if spec and spec.samples and g_soundManager then
-        if spec.samples.overloadAlarm then
-            g_soundManager:stopSample(spec.samples.overloadAlarm)
+        for _, s in pairs(spec.samples) do
+            if s then g_soundManager:stopSample(s) end
         end
         g_soundManager:deleteSamples(spec.samples)
         spec.samples = nil
+    end
+    if self._rhmOwnsXpBridge then
+        self.spec_xpCombine = nil
+        self._rhmOwnsXpBridge = nil
     end
 end
 

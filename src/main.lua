@@ -47,6 +47,7 @@ source(modDirectory .. "src/network/RHM_HarvestSyncInitialEvent.lua")
 source(modDirectory .. "src/network/RHM_HarvestUpdateStatsEvent.lua")
 source(modDirectory .. "src/network/RHM_HarvestResetTripEvent.lua")
 source(modDirectory .. "src/network/RHM_HarvestFarmSettingsEvent.lua")
+source(modDirectory .. "src/network/RHM_ClogActionEvent.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryTrip.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryFields.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryAnalytics.lua")
@@ -61,12 +62,25 @@ end
 if RHM_ModCompatibility and RHM_ModCompatibility.init then
     RHM_ModCompatibility.init()
 end
+source(modDirectory .. "src/logic/RHM_CloggingSystem.lua")
 source(modDirectory .. "src/logic/RHM_LoadCalculator.lua")
+source(modDirectory .. "src/integration/RHM_DashboardBridge.lua")
 source(modDirectory .. "src/rhm_Combine.lua")
 -- EN: CRITICAL: rhm_Cutter must be loaded AFTER rhm_Combine for independent header launch to work.
 -- UA: КРИТИЧНО: rhm_Cutter має бути завантажений ПІСЛЯ rhm_Combine, щоб роздільний запуск жатки працював.
 source(modDirectory .. "src/rhm_Cutter.lua")
 source(modDirectory .. "src/RHM_RealisticHarvestManager.lua")
+
+if RHM_ModCompatibility and RHM_ModCompatibility.registerIntegrityBaseline then
+    RHM_ModCompatibility.registerIntegrityBaseline({
+        { name = "RHM_LoadCalculator.getCropSpecificEnergy", tbl = RHM_LoadCalculator, key = "getCropSpecificEnergy", fn = RHM_LoadCalculator and RHM_LoadCalculator.getCropSpecificEnergy },
+        { name = "RHM_LoadCalculator.calculateEngineLoad",   tbl = RHM_LoadCalculator, key = "calculateEngineLoad",   fn = RHM_LoadCalculator and RHM_LoadCalculator.calculateEngineLoad },
+        { name = "RHM_LoadCalculator.calculateSpeedLimit",   tbl = RHM_LoadCalculator, key = "calculateSpeedLimit",   fn = RHM_LoadCalculator and RHM_LoadCalculator.calculateSpeedLimit },
+        { name = "RHM_LoadCalculator.update",                tbl = RHM_LoadCalculator, key = "update",                fn = RHM_LoadCalculator and RHM_LoadCalculator.update },
+        { name = "RHMSettings.getPowerBoost",                tbl = RHMSettings,        key = "getPowerBoost",         fn = RHMSettings and RHMSettings.getPowerBoost },
+        { name = "RHMDraggableHUD.buildActiveCells",         tbl = RHMDraggableHUD,    key = "buildActiveCells",      fn = RHMDraggableHUD and RHMDraggableHUD.buildActiveCells },
+    })
+end
 
 -- EN: Global reference to the main mod manager instance (nil = disabled/not loaded).
 -- UA: Глобальне посилання на головний екземпляр менеджера мода (nil = вимкнено/не завантажено).
@@ -117,7 +131,7 @@ end
 -- UA: Викликається після завершення завантаження місії.
 --     Ініціалізує коефіцієнти бушелів для конвертора одиниць (потрібен FruitType),
 --     а потім запускає процедуру після завантаження менеджера (налаштування HUD тощо).
-local function loadedMission(mission, node)
+local function loadedMission(mission)
     if not isEnabled() then
         return
     end
@@ -197,6 +211,9 @@ end
 -- UA: Викликається при видаленні місії (вихід з гри, зміна карти).
 --     Знищує менеджер та видаляє глобальне посилання.
 local function unload()
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.delete then
+        RHM_DiagnosticTool:delete()
+    end
     if rhm ~= nil then
         rhm:delete()
         rhm = nil
@@ -355,7 +372,7 @@ end
 
 -- EN: Hook initial client state transmission in multiplayer to sync farm data & settings to joining player
 -- UA: Передаємо повний стан ферм та налаштування гравцю, який приєднується до сесії мультиплеєра
-local function onSendInitialClientState(mission, connection, user, isReconnect)
+local function onSendInitialClientState(mission, connection)
     local manager = rhm or g_realisticHarvestManager
     local tracker = manager and manager.harvestTracker
     if mission and connection and tracker and (g_server ~= nil or (mission.missionDynamicInfo and mission.missionDynamicInfo.isMultiplayer)) then
@@ -380,7 +397,7 @@ FSBaseMission.sendInitialClientState = Utils.appendedFunction(FSBaseMission.send
 -- UA: Хук оновлення — виконується кожен кадр для оновлення даних HUD та стану GUI калібрування.
 --     Захищений від повторного виклику коли Mission00 викликає superClass().update.
 local isUpdating = false
-local function onMissionUpdate(mission, dt)
+local function onMissionUpdate(_, dt)
     if isUpdating then
         return
     end
@@ -407,7 +424,7 @@ end
 -- UA: Хук малювання — виконується кожен кадр для рендерингу HUD оверлеїв.
 --     ВАЖЛИВО: renderOverlay() працює ТІЛЬКИ в draw callbacks, не в update!
 local isDrawing = false
-local function onMissionDraw(mission)
+local function onMissionDraw()
     if isDrawing then
         return
     end
@@ -415,6 +432,10 @@ local function onMissionDraw(mission)
 
     if rhm then
         rhm:draw()
+    end
+
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.draw then
+        RHM_DiagnosticTool:draw()
     end
 
     isDrawing = false
@@ -430,6 +451,13 @@ end
 -- UA: Хук події миші — перехоплює введення миші для GUI калібрування та перетягування HUD.
 --     Підключається до Mission00 (або FSBaseMission фолбек), уникаючи подвійної обробки дельт миші.
 local function onMissionMouseEvent(mission, superFunc, posX, posY, isDown, isUp, button)
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.mouseEvent then
+        local usedDiag = RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
+        if usedDiag then
+            return true
+        end
+    end
+
     if rhm then
         local wasUsed = rhm:mouseEvent(posX, posY, isDown, isUp, button)
         if wasUsed then

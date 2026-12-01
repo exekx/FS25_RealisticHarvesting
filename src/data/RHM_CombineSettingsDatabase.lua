@@ -304,16 +304,20 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
     else
 
         local knownDensities = {
-            WHEAT = 0.78, BARLEY = 0.62, OAT = 0.52, OATS = 0.52,
-            CANOLA = 0.42, SUNFLOWER = 0.42, SAFFLOWER = 0.42,
-            CORN = 0.76, MAIZE = 0.76, SOYBEAN = 0.75, SORGHUM = 0.72,
-            RICE = 0.58, RICE_LONG_GRAIN = 0.58,
-            PEA = 0.75, LENTIL = 0.75, CHICKPEA = 0.75,
+            WHEAT = 0.78, BARLEY = 0.68, OAT = 0.50, OATS = 0.50,
+            CANOLA = 0.60, SUNFLOWER = 0.35, SAFFLOWER = 0.42,
+            CORN = 0.80, MAIZE = 0.80, SOYBEAN = 0.70, SORGHUM = 0.85,
+            RICE = 0.79, RICE_LONG_GRAIN = 0.77,
+            PEA = 0.72, LENTIL = 0.75, CHICKPEA = 0.75,
             BEANS = 0.76, BEAN = 0.76, FABABEAN = 0.78,
-            RYE = 0.72, SPELT = 0.53, TRITICALE = 0.70,
+            RYE = 0.72, SPELT = 0.53, TRITICALE = 0.72,
             MILLET = 0.65, BUCKWHEAT = 0.60,
             LINSEED = 0.45, FLAX = 0.45, MUSTARD = 0.45, POPPY = 0.40,
             HEMP = 0.50, GRASS_SEED = 0.28, CLOVER = 0.35,
+            POTATO = 0.75, SUGARBEET = 0.70, BEETROOT = 0.52,
+            CARROT = 0.64, PARSNIP = 0.58, ONION = 0.60,
+            SPINACH = 0.13, GREENBEAN = 0.42, COTTON = 0.23,
+            SUGARCANE = 0.18, GRAPE = 0.60, OLIVE = 0.60, POPLAR = 0.40,
         }
         densityKgPerL = knownDensities[cropName] or 0.75
     end
@@ -655,13 +659,20 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
         -- C. Physical Crop Moisture (from provider or simulated)
+        -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain dryer):
+        -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
+        -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
         if moisture > 0 then
-            local refMoisture = baseTemplate.moistureLimit or 14.0
-            local deltaM = math.max(-5.0, math.min(10.0, moisture - refMoisture))
+            local refMoisture = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType))
+                or baseTemplate.moistureLimit or 14.0
+            local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
             if deltaM > 0 then
-                rotorOffset = rotorOffset + (deltaM * 1.0)
-                fanOffset = fanOffset + (deltaM * 0.7)
-                upperOffset = upperOffset + (deltaM * 0.5)
+                rotorOffset = rotorOffset + (deltaM * 1.15)
+                fanOffset = fanOffset + (deltaM * 0.85)
+                upperOffset = upperOffset + (deltaM * 0.60)
+                lowerOffset = lowerOffset + (deltaM * 0.35)
+                feederOffset = feederOffset + (deltaM * 0.40)
             elseif deltaM < -1.5 then
                 local dryDelta = math.abs(deltaM + 1.5)
                 rotorOffset = rotorOffset - (dryDelta * 0.8)
@@ -739,21 +750,43 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
     end
 
-    -- Apply offsets safely and clamp within valid range
+    -- Apply offsets safely and clamp within valid physical slider range (5..95%)
+    -- Expand dynamic min/max bounds when environmental offsets push optimal pins for high-moisture crops
     if adjusted.rotor then
-        adjusted.rotor.optimal = math.max(adjusted.rotor.min, math.min(adjusted.rotor.max, math.floor(adjusted.rotor.optimal + rotorOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.rotor.optimal + rotorOffset + 0.5)))
+        adjusted.rotor.optimal = newOpt
+        adjusted.rotor.min = math.min(adjusted.rotor.min, math.max(5, newOpt - 15))
+        adjusted.rotor.max = math.max(adjusted.rotor.max, math.min(98, newOpt + 15))
     end
     if adjusted.fan then
-        adjusted.fan.optimal = math.max(adjusted.fan.min, math.min(adjusted.fan.max, math.floor(adjusted.fan.optimal + fanOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.fan.optimal + fanOffset + 0.5)))
+        adjusted.fan.optimal = newOpt
+        adjusted.fan.min = math.min(adjusted.fan.min, math.max(5, newOpt - 15))
+        adjusted.fan.max = math.max(adjusted.fan.max, math.min(98, newOpt + 15))
     end
     if adjusted.upperSieve then
-        adjusted.upperSieve.optimal = math.max(adjusted.upperSieve.min, math.min(adjusted.upperSieve.max, math.floor(adjusted.upperSieve.optimal + upperOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.upperSieve.optimal + upperOffset + 0.5)))
+        adjusted.upperSieve.optimal = newOpt
+        adjusted.upperSieve.min = math.min(adjusted.upperSieve.min, math.max(5, newOpt - 15))
+        adjusted.upperSieve.max = math.max(adjusted.upperSieve.max, math.min(98, newOpt + 15))
     end
     if adjusted.lowerSieve then
-        adjusted.lowerSieve.optimal = math.max(adjusted.lowerSieve.min, math.min(adjusted.lowerSieve.max, math.floor(adjusted.lowerSieve.optimal + lowerOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.lowerSieve.optimal + lowerOffset + 0.5)))
+        adjusted.lowerSieve.optimal = newOpt
+        adjusted.lowerSieve.min = math.min(adjusted.lowerSieve.min, math.max(5, newOpt - 15))
+        adjusted.lowerSieve.max = math.max(adjusted.lowerSieve.max, math.min(98, newOpt + 15))
     end
     if adjusted.feeder then
-        adjusted.feeder.optimal = math.max(adjusted.feeder.min, math.min(adjusted.feeder.max, math.floor(adjusted.feeder.optimal + feederOffset + 0.5)))
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.feeder.optimal + feederOffset + 0.5)))
+        adjusted.feeder.optimal = newOpt
+        adjusted.feeder.min = math.min(adjusted.feeder.min, math.max(5, newOpt - 12))
+        adjusted.feeder.max = math.max(adjusted.feeder.max, math.min(98, newOpt + 12))
+    end
+    if adjusted.concave then
+        local newOpt = math.max(5, math.min(95, math.floor(adjusted.concave.optimal + feederOffset + 0.5)))
+        adjusted.concave.optimal = newOpt
+        adjusted.concave.min = math.min(adjusted.concave.min, math.max(5, newOpt - 15))
+        adjusted.concave.max = math.max(adjusted.concave.max, math.min(98, newOpt + 15))
     end
 
     -- Store in cache
@@ -1568,7 +1601,6 @@ function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, veh
 
     -- 3. Gather supported fruitType indices from attached or integrated cutters/headers
     local cutterFruitTypes = nil
-    local hasAttachedCutter = false
     if vehicle then
         local cutters = {}
         if rhm_Combine and rhm_Combine.getAllAttachedCutters then
@@ -1607,7 +1639,6 @@ function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, veh
         for _, cutter in ipairs(cutters) do
             local sc = cutter.spec_cutter or cutter.spec_forageHarvesterCutter or cutter.spec_forageCutter
             if sc and sc.fruitTypes and next(sc.fruitTypes) ~= nil then
-                hasAttachedCutter = true
                 cutterFruitTypes = cutterFruitTypes or {}
                 for k, v in pairs(sc.fruitTypes) do
                     if type(k) == "number" and type(v) == "number" then
@@ -1616,8 +1647,6 @@ function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, veh
                         cutterFruitTypes[k] = true
                     end
                 end
-            elseif cutter.spec_pickup ~= nil then
-                hasAttachedCutter = true
             end
         end
     end
