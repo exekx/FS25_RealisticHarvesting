@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Berbasis Tingkat" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
+        <text name="rhm_setting_weed_slowdown_title" text="Peringan Gulma &amp; Perlambatan AI Dini" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Menurunkan target beban mesin secara halus di gulma lebat dan memperlambat pekerja AI lebih awal saat peringatan sumbatan (35-65%). Matikan untuk kontrol kecepatan penuh." />
     </texts>
 </l10n>

@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Szint-alapú" />
         <text name="rhm_speed_governor_classic" text="Klasszikus" />
+        <text name="rhm_setting_weed_slowdown_title" text="Gyomterhelés-csökkentés &amp; korai AI lassítás" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Finoman csökkenti a cél motorterhelést sűrű gyomban, és korán lassítja az AI-t eltömődési figyelmeztetésnél (35-65%). Kapcsolja ki a teljes sebességkontrollhoz." />
     </texts>
 </l10n>

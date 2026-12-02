@@ -204,19 +204,25 @@ function RHM_CloggingSystem:isIntakeHalted()
     return (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) or ((self.clogLevel or 0.0) >= 100.0)
 end
 
----EN: Returns progressive speed multiplier for player (when clogAutoSlowdown is enabled) and AI workers as clogging builds up (>=65%).
-function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, aiCloggingMode, clogAutoSlowdown)
+---EN: Returns progressive speed multiplier for player (when clogAutoSlowdown is enabled) and AI workers
+---    (including gentle early SLUG easing at 35..65% when enableWeedSlowdown is active).
+function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, aiCloggingMode, clogAutoSlowdown, enableWeedSlowdown)
     if self.clogState == RHM_CloggingSystem.STATE_BLOCKED or (self.clogLevel or 0.0) >= 100.0 or self.aiRecoverActive then
         return 0.0
     end
     local lvl = self.clogLevel or 0.0
-    if isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER and lvl >= 78.0 then
+    local isAiAutoRecover = isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER
+    if isAiAutoRecover and lvl >= 78.0 then
         return 0.0
     end
-    local autoSlow = (clogAutoSlowdown == true) or (isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER)
+    local autoSlow = (clogAutoSlowdown == true) or isAiAutoRecover
     if autoSlow and lvl >= 65.0 then
         local t = math.min(1.0, (lvl - 65.0) / 35.0)
         return 0.85 - (t * 0.35)
+    end
+    if isAiAutoRecover and (enableWeedSlowdown ~= false) and lvl >= 35.0 then
+        local tEarly = math.min(1.0, (lvl - 35.0) / 30.0)
+        return 1.0 - (tEarly * 0.15)
     end
     return 1.0
 end
@@ -389,17 +395,24 @@ function RHM_CloggingSystem:update(
                 rateMoisture = mExcess * 1.75 * loadWeight
             end
 
-            -- Green weeds wrapping onto auger/drum (PF patchy weed fields average >5% across wide headers at >=45% load)
+            -- Green weeds wrapping onto auger/drum:
+            -- Paced harvesting (<78% load in dry crop) keeps throughput below wrapping threshold so
+            -- solid weed fields remain passable slowly; pushing >=78% load or harvesting damp weeds builds clog.
             local wRatio = weedRatio or 0.0
-            local hasWeeds = load >= 45.0 and wRatio > 0.05
+            local isDampWeeds = (mPct > (mLim + 1.5))
+            local weedLoadThreshold = isDampWeeds and 65.0 or 78.0
+            local hasWeeds = load >= weedLoadThreshold and wRatio > 0.05
             if hasWeeds then
-                local wExcess = (wRatio - 0.05) / 0.30
-                rateWeeds = wExcess * 2.15 * loadWeight
-            end
-
-            -- Damp sap synergy: wet stems + green weed sap stick together even faster
-            if (mPct > (mLim + 1.5)) and hasWeeds then
-                rateWeeds = rateWeeds + 0.35 * loadWeight
+                local wExcess = math.min(1.75, (wRatio - 0.05) / 0.45)
+                if load >= 78.0 then
+                    local weedLoadScale = math.max(0.20, math.min(1.60, (load - 74.0) / 20.0))
+                    rateWeeds = wExcess * 1.55 * weedLoadScale
+                end
+                -- Damp sap synergy: wet stems + green weed sap stick together even at moderate loads (>=65%)
+                if isDampWeeds then
+                    local dampScale = math.max(0.25, math.min(1.40, (load - 60.0) / 25.0))
+                    rateWeeds = rateWeeds + (0.45 * math.min(1.25, wExcess) * dampScale)
+                end
             end
 
             -- Sudden mass slug surge (entering dense patch or heavy windrow at >=85% load)

@@ -646,5 +646,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Por nível (Tier)" />
         <text name="rhm_speed_governor_classic" text="Clássico" />
+        <text name="rhm_setting_weed_slowdown_title" text="Alívio em ervas daninhas e redução IA precoce" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Reduz suavemente a carga alvo do motor em ervas densas e desacelera a IA mais cedo nos avisos de entupimento (35-65%). Desative para controle total de velocidade." />
     </texts>
 </l10n>

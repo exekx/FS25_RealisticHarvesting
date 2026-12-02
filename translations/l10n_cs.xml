@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="预测 PI" />
         <text name="rhm_speed_governor_tier_based" text="按等级 (Tier)" />
         <text name="rhm_speed_governor_classic" text="经典" />
+        <text name="rhm_setting_weed_slowdown_title" text="杂草负载缓解与AI提前减速" />
+        <text name="rhm_setting_weed_slowdown_desc" text="在杂草茂密区域温和降低目标发动机负载，并在早期堵塞预警（35-65%）时提前降低AI速度以防堵死。如需完全手动控制速度请关闭。" />
     </texts>
 </l10n>

@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Tasopohjainen" />
         <text name="rhm_speed_governor_classic" text="Klassinen" />
+        <text name="rhm_setting_weed_slowdown_title" text="Rikkaruohokevennys &amp; AI:n varhainen hidastus" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Laskee kevyesti tavoitemoottorikuormaa tiheässä rikkaruohossa ja hidastaa tekoälyä jo varhaisessa tukkeutumisvaroituksessa (35-65 %). Poista käytöstä täyttä hallintaa varten." />
     </texts>
 </l10n>

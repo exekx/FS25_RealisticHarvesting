@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Nivåbaserat" />
         <text name="rhm_speed_governor_classic" text="Klassiskt" />
+        <text name="rhm_setting_weed_slowdown_title" text="Ogräslindring &amp; tidig AI-inbromsning" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Sänker mjukt målmotorbelastningen i tätt ogräs och bromsar AI-arbetare tidigt vid igensättningsvarning (35-65%). Stäng av för full manuell hastighetskontroll." />
     </texts>
 </l10n>

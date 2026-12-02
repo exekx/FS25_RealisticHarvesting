@@ -1,5 +1,11 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.3-Beta-1:
+- ADDED: Global server toggle `Weed Speed Relief & Early AI Slowdown` (`enableWeedSlowdown`, default ON) in game settings with full multiplayer sync, `RHM_Api.isWeedSlowdownEnabled()`, and 27-language localization (613 keys per file). Reduces target engine load gently in dense weeds (`-14%` max, floored at `58%`) and lets AI workers ease speed early during `SLUG` warnings (`35%–65%`).
+- IMPROVED: `rhm_Combine.getLiveWeedRatio()` now queries optional external crop-protection state via `g_currentMission.soilFertilityManager`: when active herbicide protection is registered on the farmland, residual live-weed density map states are suppressed proportionally (up to `4%` cap, `0%` at zero pressure) while preserving full weed penalties on untreated fields.
+- IMPROVED: `RHM_CloggingSystem` weed wrapping threshold raised to `>=78%` engine load in dry crops (`>=65%` in damp weeds) with smoothed excess curves, allowing paced operation through continuous weed fields without inevitable rapid jamming while keeping `+15%` header and `+25%` drum drag penalties intact.
+- IMPROVED: Re-exported `icon_FS25_RealisticHarvesting.dds` as crisp `512x512` `DXT1` without mipmaps (`131,200` bytes).
+
 Changelog 1.6.5.2 (beta-6, testers):
 - IMPROVED: Engine load physics rewritten. How hard a machine works is now calculated from the real crop data of the game (crop density, how much it yields per square metre, straw/stem amount, stem height) instead of a fixed number per crop. In simple words: heavy, bulky crops (sugar beet, silage maize, grass swaths) and light, thin crops (cotton, spinach, beans) now load the engine in a realistic way for their own harvester type (combine, forage harvester, root harvester, cotton picker, grape/olive). Higher yield in the field (fertilizer, Precision Farming) now raises total power use but lowers the power needed per ton, like in real life.
 - IMPROVED: Forage harvesters show their power split (feed rolls / chopping drum / blower), and grass pickups choke earlier when you feed them a very heavy swath.

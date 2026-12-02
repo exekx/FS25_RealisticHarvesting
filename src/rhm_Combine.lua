@@ -1888,6 +1888,48 @@ function rhm_Combine.getIsCutterLowered(combine, cutter)
     return false
 end
 
+---EN: Queries optional external crop-protection state when late herbicide leaves mature weeds
+---    standing in the base-game density map. Returns a multiplier in [0.0, 0.04] while
+---    herbicide protection is active on the farmland, or nil when untreated/unavailable.
+---UA: Перевіряє опційний зовнішній стан захисту посівів, коли пізній гербіцид лишає
+---    дорослі бур'яни видимими на карті щільності гри. Повертає множник [0.0, 0.04]
+---    за активного гербіцидного захисту ділянки або nil, якщо поле не оброблене.
+local function getExternalHerbicideWeedScale(mission, wx, wz)
+    local sfm = mission and mission.soilFertilityManager
+    if type(sfm) ~= "table" then
+        return nil
+    end
+
+    local sfmSettings = sfm.settings
+    if type(sfmSettings) == "table" and (sfmSettings.enabled == false or sfmSettings.weedPressure == false) then
+        return nil
+    end
+
+    local soilSys = sfm.soilSystem
+    if type(soilSys) ~= "table" or type(soilSys.fieldData) ~= "table" then
+        return nil
+    end
+
+    local farmlandMgr = g_farmlandManager
+    local farmlandId = (farmlandMgr and farmlandMgr.getFarmlandIdAtWorldPosition)
+        and farmlandMgr:getFarmlandIdAtWorldPosition(wx, wz) or nil
+    if not farmlandId or farmlandId <= 0 then
+        return nil
+    end
+
+    local fieldEntry = soilSys.fieldData[farmlandId]
+    if type(fieldEntry) ~= "table" then
+        return nil
+    end
+
+    if (fieldEntry.herbicideDaysLeft or 0) > 0 then
+        local pressureFrac = math.max(0.0, math.min(1.0, (fieldEntry.weedPressure or 0.0) / 100.0))
+        return math.min(0.04, pressureFrac)
+    end
+
+    return nil
+end
+
 ---EN: Samples live weed density at the cutterbar.
 ---    Strictly ignores sprayed/withered dead weeds and unweeded/clean ground.
 ---    Returns weed infestation ratio in range [0.00, 1.00].
@@ -2080,6 +2122,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
 
     local liveCount = 0
     local validSamples = 0
+    local sampleX, sampleZ = nil, nil
     local terrainRoot = mission.terrainRootNode
 
     for i = 0, numSamples - 1 do
@@ -2107,15 +2150,28 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
             local s = rhm_bitAND(rhm_bitShiftRight(d, firstChan), mask)
             if liveStates[s] then
                 liveCount = liveCount + 1
+                sampleX = px
+                sampleZ = pz
             end
         end
     end
 
-    if validSamples == 0 then
+    if validSamples == 0 or liveCount == 0 then
         return 0.0
     end
 
-    return liveCount / validSamples
+    local rawRatio = liveCount / validSamples
+    local cx = (sx + wx) * 0.5 + fx * lookAhead
+    local cz = (sz + wz) * 0.5 + fz * lookAhead
+    local extScale = getExternalHerbicideWeedScale(mission, cx, cz)
+    if extScale == nil and sampleX ~= nil then
+        extScale = getExternalHerbicideWeedScale(mission, sampleX, sampleZ)
+    end
+    if extScale ~= nil then
+        return rawRatio * extScale
+    end
+
+    return rawRatio
 end
 
 -- EN: Override for getSpeedLimit. Returns a dynamically calculated speed cap from RHM_LoadCalculator
@@ -3832,7 +3888,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
-                local isClogSlowdownServer = (clogLvlNow >= 100.0) or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
+                local aiEarlySlow = isAI and (not settings or (settings.aiCloggingMode or 1) == 1)
+                    and (not settings or settings.enableWeedSlowdown ~= false) and clogLvlNow >= 35.0
+                local isClogSlowdownServer = (clogLvlNow >= 100.0) or aiEarlySlow
+                    or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
                 local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
                 local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
 

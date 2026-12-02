@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Per livello (Tier)" />
         <text name="rhm_speed_governor_classic" text="Classica" />
+        <text name="rhm_setting_weed_slowdown_title" text="Riduzione carico erbacce e freno IA anticipato" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Riduce dolcemente il carico motore target su erbacce fitte e rallenta l'IA già all'avviso di ingolfamento (35-65%). Disattiva per controllo manuale completo." />
     </texts>
 </l10n>

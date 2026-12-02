@@ -1546,6 +1546,54 @@ function RHM_LoadCalculator:getGovTraceLines(outList, maxLines)
     return outList
 end
 
+---EN: Computes target engine load fraction, applying preventive relief in dense weeds when enabled.
+---UA: Обчислює цільове навантаження двигуна з м'яким профілактичним зниженням у густих бур'янах.
+function RHM_LoadCalculator:getEffectiveTargetLoad()
+    local baseTargetLoad = 0.85
+    if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
+        baseTargetLoad = self.combineMemory.currentSettings.targetEngineLoad / 100.0
+    end
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local isWeedLoad = (not settings) or (settings.enableWeedLoad ~= false)
+    local isWeedSlowdown = (not settings) or (settings.enableWeedSlowdown ~= false)
+    local wRatio = self.currentWeedRatio or 0
+    if isWeedLoad and isWeedSlowdown and wRatio > 0.10 then
+        local wFactor = math.min(1.0, (wRatio - 0.10) / 0.90)
+        return math.max(0.58, baseTargetLoad - (wFactor * 0.14))
+    end
+    return baseTargetLoad
+end
+
+---EN: Applies clogging speed multiplier cap or full stop to self.speedLimit.
+---    Returns true when a hard stop (<= 0.01) or active slowdown (< 0.99) was applied.
+---UA: Застосовує обмеження швидкості або зупинку від системи забивання до self.speedLimit.
+function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
+    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
+    if not (rhmSpec and rhmSpec.cloggingSystem) then
+        return false
+    end
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local aiClogMode = (settings and settings.aiCloggingMode) or 1
+    local clogAutoSlow = settings and settings.clogAutoSlowdown == true
+    local weedSlowdown = (not settings) or (settings.enableWeedSlowdown ~= false)
+    local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow, weedSlowdown)
+    if clogMult <= 0.01 then
+        self.speedLimit = 0.001
+        return true
+    elseif clogMult < 0.99 then
+        local baseMax = maxAllowedSpeed or self.genuineSpeedLimit or self.maxWorkingSpeed or self.speedLimit or 10.0
+        if baseMax <= 0 then baseMax = 10.0 end
+        local capSpeed = math.max(1.2, baseMax * clogMult)
+        if self.speedLimit and self.speedLimit ~= math.huge then
+            self.speedLimit = math.min(self.speedLimit, capSpeed)
+        else
+            self.speedLimit = capSpeed
+        end
+        return true
+    end
+    return false
+end
+
 ---EN: Scans 2.5m ahead of the active cutting bar for harvestable standing crop using FS25 FSDensityMapUtil
 ---    and analytically solves the expected harvesting speed before contact (zero runtime table allocations).
 ---UA: Сканує простір за 2.5 м перед жаткою на наявність зрілого врожаю через FS25 FSDensityMapUtil
@@ -1815,22 +1863,9 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     end
     if isArcade then
         self.lastGovAction = "ARCADE"
-        local rhmSpecArcade = vehicle and vehicle.spec_rhm_Combine
-        if rhmSpecArcade and rhmSpecArcade.cloggingSystem then
-            local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
-            local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-            local aiClogMode = (settings and settings.aiCloggingMode) or 1
-            local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-            local clogMult = rhmSpecArcade.cloggingSystem:getSpeedMultiplier(isAi, aiClogMode, clogAutoSlow)
-            if clogMult <= 0.01 then
-                self.speedLimit = 0.001
-                return
-            elseif clogMult < 0.99 then
-                local baseMax = self.genuineSpeedLimit or self.maxWorkingSpeed or 10.0
-                if baseMax <= 0 then baseMax = 10.0 end
-                self.speedLimit = math.max(1.2, baseMax * clogMult)
-                return
-            end
+        local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
+        if self:applyClogSpeedLimit(vehicle, self.genuineSpeedLimit or self.maxWorkingSpeed or 10.0, isAi) then
+            return
         end
         self.speedLimit = math.huge
         return
@@ -1913,19 +1948,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             self:pushGovTrace("PEAK", currentSpeed, self.speedLimit, loadPctNow, self.lastVEquilibrium, "(TierBog)")
         end
 
-        local rhmSpecBog = vehicle and vehicle.spec_rhm_Combine
-        if rhmSpecBog and rhmSpecBog.cloggingSystem then
-            local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-            local aiClogMode = (settings and settings.aiCloggingMode) or 1
-            local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-            local clogMult = rhmSpecBog.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow)
-            if clogMult <= 0.01 then
-                self.speedLimit = 0.001
-            elseif clogMult < 0.99 then
-                local capSpeed = math.max(1.2, (maxAllowedSpeed or self.speedLimit or 10.0) * clogMult)
-                self.speedLimit = math.min(self.speedLimit, capSpeed)
-            end
-        end
+        self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
         return
     end
 
@@ -1946,27 +1969,12 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         if isMidPassGap then
             self.underloadTimer = 0
             self.lastGovAction = "MID_GAP"
-            local rhmSpecGap = vehicle and vehicle.spec_rhm_Combine
-            if rhmSpecGap and rhmSpecGap.cloggingSystem then
-                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-                local aiClogMode = (settings and settings.aiCloggingMode) or 1
-                local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-                local clogMult = rhmSpecGap.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow)
-                if clogMult <= 0.01 then
-                    self.speedLimit = 0.001
-                elseif clogMult < 0.99 then
-                    local capSpeed = math.max(1.2, (maxAllowedSpeed or self.speedLimit or 10.0) * clogMult)
-                    self.speedLimit = math.min(self.speedLimit, capSpeed)
-                end
-            end
+            self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
             return
         end
 
         if usePredictivePI then
-            local targetLoadPred = 0.85
-            if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
-                targetLoadPred = self.combineMemory.currentSettings.targetEngineLoad / 100.0
-            end
+            local targetLoadPred = self:getEffectiveTargetLoad()
             local vPred, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoadPred, effectiveHp, demandScale)
             local target = (hasCropAhead and vPred) or maxAllowedSpeed
             local curLim = self.speedLimit or maxAllowedSpeed
@@ -2009,11 +2017,8 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         return
     end
 
-    -- Target engine load from combine settings or default to 85% (standard ISO/DIN rating)
-    local targetLoad = 0.85
-    if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
-        targetLoad = self.combineMemory.currentSettings.targetEngineLoad / 100.0
-    end
+    -- Target engine load from combine settings or default to 85% (with optional weed relief)
+    local targetLoad = self:getEffectiveTargetLoad()
 
     -- Current vehicle physical speed (km/h)
     local currentSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 7.0
@@ -2418,22 +2423,10 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     end
 
     -- CLOGGING PREVENTION & AUTO-RECOVER HOLD:
-    -- Proactively slows AI workers (and player when clogAutoSlowdown is enabled) as clog buildup crosses 65%,
+    -- Proactively slows AI workers (and player when clogAutoSlowdown is enabled) as clog buildup builds up,
     -- and halts forward feed during active blockage/auto-recover.
-    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
-    if rhmSpec and rhmSpec.cloggingSystem then
-        local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
-        local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local aiClogMode = (settings and settings.aiCloggingMode) or 1
-        local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-        local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(isAi, aiClogMode, clogAutoSlow)
-        if clogMult <= 0.01 then
-            self.speedLimit = 0.001
-        elseif clogMult < 0.99 then
-            local capSpeed = math.max(1.2, (maxAllowedSpeed or self.speedLimit or 10.0) * clogMult)
-            self.speedLimit = math.min(self.speedLimit, capSpeed)
-        end
-    end
+    local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
+    self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAi)
 end
 
 ---EN: Returns current engine load factor / UA: Повертає поточне навантаження двигуна

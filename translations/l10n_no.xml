@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Nivåbasert" />
         <text name="rhm_speed_governor_classic" text="Klassisk" />
+        <text name="rhm_setting_weed_slowdown_title" text="Ugress-avlastning og tidlig AI-bremsing" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Senker målmotorbelastningen mykt i tett ugress og bremser AI-hjelpere tidlig ved tilstoppingsvarsel (35-65 %). Slå av for full manuell fartskontroll." />
     </texts>
 </l10n>

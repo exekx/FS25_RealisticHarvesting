@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Por nivel (Tier)" />
         <text name="rhm_speed_governor_classic" text="Clásico" />
+        <text name="rhm_setting_weed_slowdown_title" text="Alivio en malezas y frenado IA temprano" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Reduce suavemente la carga objetivo del motor en maleza densa y frena al trabajador IA antes del atascamiento (35-65 %). Desactivar para control total de velocidad." />
     </texts>
 </l10n>

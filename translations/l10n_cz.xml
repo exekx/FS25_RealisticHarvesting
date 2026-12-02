@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Podle úrovně (Tier)" />
         <text name="rhm_speed_governor_classic" text="Klasický" />
+        <text name="rhm_setting_weed_slowdown_title" text="Úleva v pleveli a včasné zpomalení AI" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Mírně snižuje cílové zatížení motoru v hustém pleveli a zpomaluje AI již při včasném varování ucpání (35-65 %). Vypněte pro plnou ruční kontrolu rychlosti." />
     </texts>
 </l10n>

@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Tier-Basiert" />
         <text name="rhm_speed_governor_classic" text="Klassisch" />
+        <text name="rhm_setting_weed_slowdown_title" text="Unkraut-Entlastung &amp; frühe KI-Bremsung" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Senkt bei dichtem Unkraut sanft die Motor-Ziellast und bremst KI-Helfer bereits bei Verstopfungswarnung (35-65 %) ab. Deaktivieren für volle Geschwindigkeitskontrolle." />
     </texts>
 </l10n>

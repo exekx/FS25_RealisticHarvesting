@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Wg poziomu (Tier)" />
         <text name="rhm_speed_governor_classic" text="Klasyczny" />
+        <text name="rhm_setting_weed_slowdown_title" text="Odciążenie w chwastach i wczesne hamowanie AI" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Łagodnie obniża docelowe obciążenie silnika w gęstych chwastach i zwalnia AI przy wczesnym zapychaniu (35-65%). Wyłącz, aby zachować pełną kontrolę prędkości." />
     </texts>
 </l10n>

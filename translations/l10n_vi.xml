@@ -644,5 +644,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Theo cấp độ" />
         <text name="rhm_speed_governor_classic" text="Cổ điển" />
+        <text name="rhm_setting_weed_slowdown_title" text="Giảm tải cỏ dại &amp; làm chậm AI sớm" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Nhẹ nhàng hạ mức tải động cơ mục tiêu ở nơi cỏ dày và giảm tốc công nhân AI sớm hơn khi cảnh báo nghẽn (35-65%). Tắt nếu muốn tự kiểm soát hoàn toàn tốc độ." />
     </texts>
 </l10n>

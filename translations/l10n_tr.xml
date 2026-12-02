@@ -646,5 +646,7 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Seviye Tabanlı" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
+        <text name="rhm_setting_weed_slowdown_title" text="Yabani Ot Yük Azaltma &amp; Erken AI Yavaşlatma" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Yoğun yabani otlarda hedef motor yükünü yumuşakça düşürür ve tıkanma uyarısında (35-65%) AI işçileri erken yavaşlatır. Tam hız kontrolü için kapatın." />
     </texts>
 </l10n>

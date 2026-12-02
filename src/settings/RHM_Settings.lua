@@ -86,6 +86,7 @@ function RHMSettings.new(manager)
     self.enableWearLoss = true
     self.enableSlopeLoss = true        -- EN: Slope-induced shoe sieve crop loss / UA: Втрати врожаю від нахилу решітного стану
     self.enableWeedLoad = true         -- EN: Weed resistance and motor load / UA: Опір та навантаження на двигун від бур'янів
+    self.enableWeedSlowdown = true     -- EN: Preventive target-load relief in weeds & early AI slowdown / UA: Профілактичне зниження навантаження у бур'янах та раннє пригальмування ШІ
     self.enableMoisture = true
     self.enableIndependentLaunch = true -- EN: Separate header start enabled by default / UA: Окремий запуск жатки увімкнено за замовчуванням
     self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
@@ -284,6 +285,7 @@ function RHMSettings:resetToDefaults()
         self.enableWearLoss = true
         self.enableSlopeLoss = true
         self.enableWeedLoad = true
+        self.enableWeedSlowdown = true
         self.enableMoisture = true
         self.enableIndependentLaunch = true
         self.cloggingMode = 2
@@ -371,6 +373,20 @@ function RHMSettings:setEnableWeedLoad(enabled)
     if not self:canChangeServerSettings() then return end
     self.enableWeedLoad = enabled
     self:saveAndSync("enableWeedLoad")
+end
+
+---EN: Gets whether preventive target-load relief in weeds and early AI slowdown are enabled
+---UA: Повертає чи увімкнено профілактичне зниження навантаження у бур'янах та раннє пригальмування ШІ
+function RHMSettings:getEnableWeedSlowdown()
+    return self.enableWeedSlowdown ~= false
+end
+
+---EN: Sets whether preventive target-load relief in weeds and early AI slowdown are enabled
+---UA: Встановлює чи увімкнено профілактичне зниження навантаження у бур'янах та раннє пригальмування ШІ
+function RHMSettings:setEnableWeedSlowdown(enabled)
+    if not self:canChangeServerSettings() then return end
+    self.enableWeedSlowdown = enabled
+    self:saveAndSync("enableWeedSlowdown")
 end
 
 ---EN: Gets HUD layout style (1=Compact, 2=Yield Monitor)
