@@ -177,7 +177,11 @@ function rhm_Cutter.applyTurnedOnReelPhase(vehicle, isReversing)
     if rhmCutterSpec == nil or turnOnSpec == nil or turnOnSpec.turnedOnAnimations == nil or vehicle.setAnimationSpeed == nil then
         return
     end
+
+    local targetMode = isReversing and "reverse" or "stopped"
+    local prevMode = rhmCutterSpec._reelPhaseMode
     rhmCutterSpec._wasReelControlled = true
+    rhmCutterSpec._reelPhaseMode = targetMode
 
     for _, anim in ipairs(turnOnSpec.turnedOnAnimations) do
         local name = anim ~= nil and anim.name or nil
@@ -189,7 +193,9 @@ function rhm_Cutter.applyTurnedOnReelPhase(vehicle, isReversing)
                 end
                 if isReversing then
                     local revSpd = -math.max(0.25, math.abs(anim._rhmOrigSpeed) * 0.65)
-                    if vehicle.playAnimation ~= nil and vehicle.getAnimationTime ~= nil then
+                    local needsStart = (prevMode ~= "reverse")
+                        or (vehicle.getIsAnimationPlaying ~= nil and not vehicle:getIsAnimationPlaying(name))
+                    if needsStart and vehicle.playAnimation ~= nil and vehicle.getAnimationTime ~= nil then
                         vehicle:playAnimation(name, revSpd, vehicle:getAnimationTime(name), true, false)
                     end
                     vehicle:setAnimationSpeed(name, revSpd)
@@ -205,7 +211,10 @@ function rhm_Cutter.restoreTurnedOnReelPhase(vehicle)
     local rhmCutterSpec = vehicle.spec_rhm_Cutter
     local turnOnSpec = vehicle.spec_turnOnVehicle
     if rhmCutterSpec == nil or turnOnSpec == nil or turnOnSpec.turnedOnAnimations == nil or vehicle.setAnimationSpeed == nil then
-        if rhmCutterSpec then rhmCutterSpec._wasReelControlled = false end
+        if rhmCutterSpec then
+            rhmCutterSpec._wasReelControlled = false
+            rhmCutterSpec._reelPhaseMode = nil
+        end
         return
     end
     local isVehicleTurnedOn = (vehicle.getIsTurnedOn ~= nil and vehicle:getIsTurnedOn() == true)
@@ -223,35 +232,28 @@ function rhm_Cutter.restoreTurnedOnReelPhase(vehicle)
         end
     end
     rhmCutterSpec._wasReelControlled = false
+    rhmCutterSpec._reelPhaseMode = nil
 end
 
-local function updateCutterEffectsMotion(effectTable, isClogged, isReversing)
+local function freezeCutterEffectsTable(effectTable, shouldFreeze)
     if type(effectTable) ~= "table" then
         return
     end
     for _, effect in pairs(effectTable) do
         if type(effect) == "table" and (effect.effectSpeedScale ~= nil or effect.effectSpeedScaleOrig ~= nil) then
-            if effect._rhmOrigEffectSpeed == nil then
-                local fwd = effect.effectSpeedScaleOrig or effect.effectSpeedScale
-                if type(fwd) == "number" and math.abs(fwd) > 0.0001 then
-                    effect._rhmOrigEffectSpeed = fwd
+            if shouldFreeze then
+                if not effect._rhmWasFrozen then
+                    local orig = effect.effectSpeedScaleOrig or effect.effectSpeedScale
+                    if type(orig) == "number" and orig > 0.0001 then
+                        effect._rhmOrigEffectSpeed = orig
+                    end
+                    effect._rhmWasFrozen = true
                 end
-            end
-
-            if isReversing then
-                local fwd = effect._rhmOrigEffectSpeed or effect.effectSpeedScaleOrig or 0.25
-                effect.effectSpeedScale = -math.abs(fwd) * 0.35
-                effect._rhmReversed = true
-            elseif isClogged then
                 effect.effectSpeedScale = 0
-                effect._rhmReversed = true
-            elseif effect._rhmReversed then
-                if effect._rhmOrigEffectSpeed ~= nil then
-                    effect.effectSpeedScale = effect._rhmOrigEffectSpeed
-                elseif effect.effectSpeedScaleOrig ~= nil then
-                    effect.effectSpeedScale = effect.effectSpeedScaleOrig
-                end
-                effect._rhmReversed = false
+            elseif effect._rhmWasFrozen then
+                effect.effectSpeedScale = effect._rhmOrigEffectSpeed or effect.effectSpeedScaleOrig or 0.5
+                effect._rhmOrigEffectSpeed = nil
+                effect._rhmWasFrozen = false
             end
         end
     end
@@ -266,6 +268,15 @@ function rhm_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
     if cutterSpec == nil or rhmCutterSpec == nil then
         return
     end
+    -- Skip parked/unattached idle headers with no active reel/effect overrides
+    if self.getAttacherVehicle ~= nil and self:getAttacherVehicle() == nil
+        and not rhmCutterSpec._nativeReelStopped
+        and not rhmCutterSpec._effectsSuppressedForClog
+        and not rhmCutterSpec._effectsStoppedForReverse then
+        return
+    end
+    local _perfDiag = RHM_DiagnosticTool
+    local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
     local isClogged, isReversing, _, combineSpec = getAttachedCombineState(self)
     local machineType = (combineSpec and combineSpec.machineType) or "grain"
@@ -317,19 +328,51 @@ function rhm_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
         end
     end
 
-    -- Control visible crop motion effects on cutter bar & feeder pickup
-    if cutterSpec.cutterEffects ~= nil then
-        if isReversing and g_effectManager ~= nil and cutterSpec.lastValidInputFruitType ~= nil and cutterSpec.lastValidInputFruitType ~= FruitType.UNKNOWN then
-            g_effectManager:startEffects(cutterSpec.cutterEffects)
-            rhmCutterSpec._startedReverseCutterFx = true
-        elseif rhmCutterSpec._startedReverseCutterFx and not isReversing and g_effectManager ~= nil then
-            g_effectManager:stopEffects(cutterSpec.cutterEffects)
-            rhmCutterSpec._startedReverseCutterFx = false
+    -- Freeze crop ears/stalks inside the header at 0 speed while jammed, smoothly clear
+    -- at positive speed during feeder reverse (no negative speed or startEffects spam),
+    -- and reset shader state once when clearing completes so forage corn never glitches.
+    if isClogged and not isReversing then
+        freezeCutterEffectsTable(cutterSpec.cutterEffects, true)
+        freezeCutterEffectsTable(cutterSpec.fillEffects, true)
+        if cutterSpec.samples ~= nil and cutterSpec.samples.cut ~= nil and g_soundManager ~= nil and g_soundManager:getIsSamplePlaying(cutterSpec.samples.cut) then
+            g_soundManager:stopSample(cutterSpec.samples.cut)
         end
-        updateCutterEffectsMotion(cutterSpec.cutterEffects, isClogged, isReversing)
+        rhmCutterSpec._effectsSuppressedForClog = true
+    elseif isReversing then
+        freezeCutterEffectsTable(cutterSpec.cutterEffects, false)
+        freezeCutterEffectsTable(cutterSpec.fillEffects, false)
+        if g_effectManager ~= nil then
+            local recentCutActive = (cutterSpec.lastAreaBiggerZeroTime ~= nil and g_currentMission ~= nil and (cutterSpec.lastAreaBiggerZeroTime + 350 >= g_currentMission.time))
+            if (not rhmCutterSpec._effectsStoppedForReverse) or recentCutActive then
+                if cutterSpec.cutterEffects ~= nil then
+                    g_effectManager:stopEffects(cutterSpec.cutterEffects)
+                end
+                if cutterSpec.fillEffects ~= nil then
+                    g_effectManager:stopEffects(cutterSpec.fillEffects)
+                end
+                rhmCutterSpec._effectsStoppedForReverse = true
+            end
+        end
+        if cutterSpec.samples ~= nil and cutterSpec.samples.cut ~= nil and g_soundManager ~= nil and g_soundManager:getIsSamplePlaying(cutterSpec.samples.cut) then
+            g_soundManager:stopSample(cutterSpec.samples.cut)
+        end
+        rhmCutterSpec._effectsSuppressedForClog = true
+    elseif rhmCutterSpec._effectsSuppressedForClog then
+        rhmCutterSpec._effectsSuppressedForClog = false
+        rhmCutterSpec._effectsStoppedForReverse = false
+        freezeCutterEffectsTable(cutterSpec.cutterEffects, false)
+        freezeCutterEffectsTable(cutterSpec.fillEffects, false)
+        if g_effectManager ~= nil and g_effectManager.resetEffects ~= nil then
+            if cutterSpec.cutterEffects ~= nil then
+                g_effectManager:resetEffects(cutterSpec.cutterEffects)
+            end
+            if cutterSpec.fillEffects ~= nil then
+                g_effectManager:resetEffects(cutterSpec.fillEffects)
+            end
+        end
     end
-    if cutterSpec.fillEffects ~= nil then
-        updateCutterEffectsMotion(cutterSpec.fillEffects, isClogged, isReversing)
+    if _perfT0 ~= nil then
+        _perfDiag.perfSample("cutterTick", (getTimeSec() - _perfT0) * 1000.0)
     end
 end
 

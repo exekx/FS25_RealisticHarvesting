@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_classic" text="Clasic" />
         <text name="rhm_setting_weed_slowdown_title" text="Reducere sarcină buruieni &amp; frânare AI timpurie" />
         <text name="rhm_setting_weed_slowdown_desc" text="Scade ușor sarcina țintă a motorului în buruieni dese și încetinește lucrătorii AI mai devreme la avertizarea de blocaj (35-65%). Dezactivați pentru control manual complet." />
+        <text name="rhm_clog_cab_prompt" text="Tine apasat RShift+B pentru inversare" />
+        <text name="rhm_clog_reversing_title" text="Inversare alimentator..." />
     </texts>
 </l10n>

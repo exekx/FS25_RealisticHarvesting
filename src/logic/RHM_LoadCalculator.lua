@@ -9,6 +9,54 @@
 RHM_LoadCalculator = {}
 local LoadCalculator_mt = Class(RHM_LoadCalculator)
 
+local function resolveMachineNominalHpPerTph(calc, vehicle)
+    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
+    local machineType = (calc and calc.combineMemory and calc.combineMemory.machineType)
+        or (rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.machineType)
+        or (rhmSpec and rhmSpec.machineType)
+        or (calc and calc.threshingType)
+        or ""
+
+    if machineType == "forage" or (calc and calc.isForageCutter == true) then
+        return 1.4
+    elseif machineType == "root" then
+        return 0.75
+    elseif machineType == "cotton" then
+        return 18.0
+    elseif machineType == "grape" or machineType == "olive" then
+        return 3.2
+    end
+
+    if vehicle then
+        local category = ""
+        if vehicle.configFileName and g_storeManager and g_storeManager.getItemByXMLFilename then
+            local item = g_storeManager:getItemByXMLFilename(vehicle.configFileName)
+            if item and item.categoryName then
+                category = tostring(item.categoryName):lower()
+            end
+        end
+        if category == "" and vehicle.xmlFile then
+            local rawCat = vehicle.xmlFile:getValue("vehicle.storeData.category")
+            if type(rawCat) == "table" then
+                category = table.concat(rawCat, " "):lower()
+            elseif type(rawCat) == "string" then
+                category = rawCat:lower()
+            end
+        end
+        if category:find("forage") ~= nil then
+            return 1.4
+        elseif category:find("beet") ~= nil or category:find("potato") ~= nil or category:find("vegetable") ~= nil then
+            return 0.75
+        elseif category:find("cotton") ~= nil then
+            return 18.0
+        elseif category:find("grape") ~= nil or category:find("olive") ~= nil then
+            return 3.2
+        end
+    end
+
+    return 5.2
+end
+
 function RHM_LoadCalculator.new(modDirectory)
     local self = setmetatable({}, LoadCalculator_mt)
     
@@ -145,14 +193,6 @@ end
 ---EN: Resolves engine horsepower (HP) from vehicle motorized spec, configuration, or carrier tractor (NEXAT/towed).
 ---UA: Визначає потужність двигуна (к.с.) зі специфікації, конфігурації техніки або тягового трактора (NEXAT/причіпні).
 function RHM_LoadCalculator:getEnginePowerHp(vehicle)
-    -- EN: A registered wear provider gives the power the engine has now (tuning, power losses)
-    -- UA: Зареєстрований провайдер зносу дає потужність, яку двигун має зараз (тюнінг, втрати потужності)
-    local providerHp = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getEnginePowerHp", vehicle)
-    if providerHp ~= nil and providerHp > 0 then
-        self.lastEffectiveHp = providerHp
-        return providerHp
-    end
-
     -- 1. Check motorized spec on vehicle or root/attacher carrier (for trailed harvesters, tractor setups, or NEXAT)
     local motorObj = vehicle
     if not (vehicle.spec_motorized and vehicle.spec_motorized.motor) then
@@ -167,83 +207,57 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
         end
     end
 
+    -- EN: A registered wear provider gives the power the engine has now (tuning, power losses); fallback to towing carrier for trailed harvesters
+    -- UA: Зареєстрований провайдер зносу дає потужність, яку двигун має зараз (тюнінг, втрати потужності); для причіпних комбайнів фолбек на тягач
+    local providerHp = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getEnginePowerHp", vehicle)
+    if (providerHp == nil or providerHp <= 0) and motorObj ~= nil and motorObj ~= vehicle then
+        providerHp = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getEnginePowerHp", motorObj)
+    end
+    if providerHp ~= nil and providerHp > 0 then
+        self.lastEffectiveHp = providerHp
+        return providerHp
+    end
+
     local motorInstance = motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor
     local motorConfigIndex = (motorObj.configurations and tonumber(motorObj.configurations.motor)) or (vehicle.configurations and tonumber(vehicle.configurations.motor)) or 1
     local extraConfigIndex = (motorObj.configurations and (tonumber(motorObj.configurations.enginePower) or tonumber(motorObj.configurations.powertrain) or 0)) or 0
     local carrierConfigIndex = motorConfigIndex
+    local motorPowerMult = (motorInstance and tonumber(motorInstance.powerMultiplier)) or 1.0
 
     if vehicle._rhm_engineHp and vehicle._rhm_engineHpConfig == motorConfigIndex and vehicle._rhm_engineExtraConfig == extraConfigIndex
-        and vehicle._rhm_engineMotor == motorInstance and vehicle._rhm_engineHp > 0 then
+        and vehicle._rhm_engineMotor == motorInstance and math.abs((vehicle._rhm_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
+        and vehicle._rhm_engineHp > 0 then
         self.lastEffectiveHp = vehicle._rhm_engineHp
         return vehicle._rhm_engineHp
     end
 
     if motorObj._rhm_engineHp and motorObj._rhm_engineHpConfig == motorConfigIndex and motorObj._rhm_engineExtraConfig == extraConfigIndex
-        and motorObj._rhm_engineMotor == motorInstance and motorObj._rhm_engineHp > 0 then
+        and motorObj._rhm_engineMotor == motorInstance and math.abs((motorObj._rhm_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
+        and motorObj._rhm_engineHp > 0 then
         self.lastEffectiveHp = motorObj._rhm_engineHp
         vehicle._rhm_engineHp = motorObj._rhm_engineHp
         vehicle._rhm_engineHpConfig = motorConfigIndex
         vehicle._rhm_engineExtraConfig = extraConfigIndex
         vehicle._rhm_engineMotor = motorInstance
+        vehicle._rhm_enginePowerMult = motorPowerMult
         return motorObj._rhm_engineHp
     end
 
     local resolvedHp = nil
 
-    -- 2. Primary check: Live runtime VehicleMotor instance (respects powertrain upgrade, chip tuning, and runtime motor scaling)
-    if motorInstance then
-        local kw = nil
-        if motorInstance.getPeakMotorPower then
-            local val = motorInstance:getPeakMotorPower()
-            if val and tonumber(val) and tonumber(val) > 0 then kw = tonumber(val) end
-        elseif motorInstance.getMaxMotorPower then
-            local val = motorInstance:getMaxMotorPower()
-            if val and tonumber(val) and tonumber(val) > 0 then kw = tonumber(val) end
-        end
-
-        if not kw then
-            if motorInstance.peakMotorPower and tonumber(motorInstance.peakMotorPower) and tonumber(motorInstance.peakMotorPower) > 0 then
-                kw = tonumber(motorInstance.peakMotorPower)
-            elseif motorInstance.maxMotorPower and tonumber(motorInstance.maxMotorPower) and tonumber(motorInstance.maxMotorPower) > 0 then
-                kw = tonumber(motorInstance.maxMotorPower)
-            elseif motorInstance.motorPeakPower and tonumber(motorInstance.motorPeakPower) and tonumber(motorInstance.motorPeakPower) > 0 then
-                kw = tonumber(motorInstance.motorPeakPower)
-            elseif motorInstance.motorPower and tonumber(motorInstance.motorPower) and tonumber(motorInstance.motorPower) > 0 then
-                kw = tonumber(motorInstance.motorPower)
-            elseif motorInstance.maxPower and tonumber(motorInstance.maxPower) and tonumber(motorInstance.maxPower) > 0 then
-                kw = tonumber(motorInstance.maxPower)
-            end
-        end
-
-        if kw then
-            resolvedHp = kw * 1.35962
-        elseif motorInstance.hp and tonumber(motorInstance.hp) and tonumber(motorInstance.hp) > 0 then
-            resolvedHp = tonumber(motorInstance.hp)
-        elseif motorInstance.getHp then
-            local val = motorInstance:getHp()
-            if val and tonumber(val) and tonumber(val) > 0 then resolvedHp = tonumber(val) end
-        end
-
-        -- Check for dynamic powerMultiplier / motorScale if defined on motor
-        if resolvedHp and resolvedHp > 0 then
-            if motorInstance.powerMultiplier and tonumber(motorInstance.powerMultiplier) and tonumber(motorInstance.powerMultiplier) > 0 then
-                resolvedHp = resolvedHp * tonumber(motorInstance.powerMultiplier)
-            end
-        end
-    end
-
-    -- 3. Fallback: Official GIANTS engine shop specification method (Motorized.getSpecValuePower)
-    -- This correctly resolves encrypted DLC vehicles (e.g. NEXAT Pack) where XMLFile cannot inspect files.
-    if not resolvedHp and Motorized and Motorized.getSpecValuePower and motorObj.spec_motorized and motorObj.configFileName and g_storeManager then
+    -- 2. Primary check: Official GIANTS engine shop specification method (Motorized.getSpecValuePower)
+    --    Uses the purchased motor configuration's rated HP (never torqueScale-inflated peakMotorPower)
+    --    and correctly resolves encrypted DLC vehicles (e.g. modular carriers) where XMLFile cannot inspect files.
+    if Motorized and Motorized.getSpecValuePower and motorObj.spec_motorized and motorObj.configFileName and g_storeManager then
         local storeItem = g_storeManager:getItemByXMLFilename(motorObj.configFileName)
         if storeItem then
             local configs = motorObj.configurations or {}
-            -- Try with returnValues = true (returns raw minPower, maxPower in HP)
+            -- Try with returnValues = true (returns raw minPower, maxPower in HP; identical for realItem config)
             local p1, p2 = Motorized.getSpecValuePower(storeItem, motorObj, configs, nil, true)
-            if p2 and tonumber(p2) and tonumber(p2) > 0 then
-                resolvedHp = tonumber(p2)
-            elseif p1 and tonumber(p1) and tonumber(p1) > 0 then
+            if p1 and tonumber(p1) and tonumber(p1) > 0 then
                 resolvedHp = tonumber(p1)
+            elseif p2 and tonumber(p2) and tonumber(p2) > 0 then
+                resolvedHp = tonumber(p2)
             else
                 -- Try with returnValues = false (returns formatted string, e.g. "809 kW / 1100 hp" or "1100 hp")
                 local pStr = Motorized.getSpecValuePower(storeItem, motorObj, configs, nil, false)
@@ -265,7 +279,7 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
         end
     end
 
-    -- 4. Check in-memory spec_motorized.motorConfigurations table
+    -- 3. Check in-memory spec_motorized.motorConfigurations table
     if not resolvedHp and motorObj.spec_motorized and motorObj.spec_motorized.motorConfigurations then
         local cfgs = motorObj.spec_motorized.motorConfigurations
         local cfg = cfgs[carrierConfigIndex] or cfgs[1]
@@ -281,7 +295,7 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
         end
     end
 
-    -- 5. Inspect vehicle XML configuration for engine power rating
+    -- 4. Inspect vehicle XML configuration for rated engine power
     if not resolvedHp and motorObj.configFileName then
         local xmlFile = nil
         local schema = (Vehicle and Vehicle.xmlSchema) or nil
@@ -331,7 +345,7 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
         end
     end
 
-    -- 6. Direct storeItem.specs fallback
+    -- 5. Direct storeItem.specs fallback
     if not resolvedHp and motorObj.configFileName and g_storeManager and g_storeManager.getItemByXMLFilename then
         local storeItem = g_storeManager:getItemByXMLFilename(motorObj.configFileName)
         if storeItem and storeItem.specs then
@@ -340,6 +354,49 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
             elseif storeItem.specs.neededPower and tonumber(storeItem.specs.neededPower) and tonumber(storeItem.specs.neededPower) > 0 then
                 resolvedHp = tonumber(storeItem.specs.neededPower)
             end
+        end
+    end
+
+    -- 6. Fallback: Live runtime VehicleMotor instance if rated shop/XML power is unavailable
+    if not resolvedHp and motorInstance then
+        local kw = nil
+        if motorInstance.getPeakMotorPower then
+            local val = motorInstance:getPeakMotorPower()
+            if val and tonumber(val) and tonumber(val) > 0 then kw = tonumber(val) end
+        elseif motorInstance.getMaxMotorPower then
+            local val = motorInstance:getMaxMotorPower()
+            if val and tonumber(val) and tonumber(val) > 0 then kw = tonumber(val) end
+        end
+
+        if not kw then
+            if motorInstance.peakMotorPower and tonumber(motorInstance.peakMotorPower) and tonumber(motorInstance.peakMotorPower) > 0 then
+                kw = tonumber(motorInstance.peakMotorPower)
+            elseif motorInstance.maxMotorPower and tonumber(motorInstance.maxMotorPower) and tonumber(motorInstance.maxMotorPower) > 0 then
+                kw = tonumber(motorInstance.maxMotorPower)
+            elseif motorInstance.motorPeakPower and tonumber(motorInstance.motorPeakPower) and tonumber(motorInstance.motorPeakPower) > 0 then
+                kw = tonumber(motorInstance.motorPeakPower)
+            elseif motorInstance.motorPower and tonumber(motorInstance.motorPower) and tonumber(motorInstance.motorPower) > 0 then
+                kw = tonumber(motorInstance.motorPower)
+            elseif motorInstance.maxPower and tonumber(motorInstance.maxPower) and tonumber(motorInstance.maxPower) > 0 then
+                kw = tonumber(motorInstance.maxPower)
+            end
+        end
+
+        if kw then
+            resolvedHp = kw * 1.35962
+        elseif motorInstance.hp and tonumber(motorInstance.hp) and tonumber(motorInstance.hp) > 0 then
+            resolvedHp = tonumber(motorInstance.hp)
+        elseif motorInstance.getHp then
+            local val = motorInstance:getHp()
+            if val and tonumber(val) and tonumber(val) > 0 then resolvedHp = tonumber(val) end
+        end
+    end
+
+    -- Apply dynamic runtime powerMultiplier (e.g. external motor scaling) without double-multiplying
+    if resolvedHp and resolvedHp > 0 and motorInstance and motorInstance.powerMultiplier then
+        local pm = tonumber(motorInstance.powerMultiplier)
+        if pm and pm > 0 and math.abs(pm - 1.0) > 0.001 then
+            resolvedHp = resolvedHp * pm
         end
     end
 
@@ -362,7 +419,7 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
 
     -- 8. Check basePerfMass back-calculation if cached
     if not resolvedHp and self.basePerfMass and self.basePerfMass > 0 then
-        resolvedHp = math.max(150, self.basePerfMass * 3.6 * 5.2)
+        resolvedHp = math.max(150, self.basePerfMass * 3.6 * resolveMachineNominalHpPerTph(self, vehicle))
     end
 
     resolvedHp = resolvedHp or 400
@@ -371,11 +428,13 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
     vehicle._rhm_engineHpConfig = motorConfigIndex
     vehicle._rhm_engineExtraConfig = extraConfigIndex
     vehicle._rhm_engineMotor = motorInstance
+    vehicle._rhm_enginePowerMult = motorPowerMult
 
     motorObj._rhm_engineHp = resolvedHp
     motorObj._rhm_engineHpConfig = motorConfigIndex
     motorObj._rhm_engineExtraConfig = extraConfigIndex
     motorObj._rhm_engineMotor = motorInstance
+    motorObj._rhm_enginePowerMult = motorPowerMult
 
     rhm_log(string.format("RHM [RHM_LoadCalculator]: Detected engine power for %s: %.0f HP (config #%d)", 
         motorObj.getFullName and motorObj:getFullName() or "Harvester", resolvedHp, motorConfigIndex))
@@ -575,13 +634,19 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                 width = 6.0
             end
 
-            local minHpPerM = 7.5 -- Standard grain/draper cutter (7.5 HP/m - matches base engine PTO specifications)
+            -- D: Enforce physical min/max power bounds based on working width and cutter type
+            --    Prevents XML store "neededPower" (often combine engine recommendations) from over-penalizing small grain combines
+            local minHpPerM = 5.5 -- Standard grain/draper cutter (cutterbar, reel, auger)
+            local maxHpPerM = 8.5
             if isForageCutter then
-                minHpPerM = 20.0 -- High-speed rotary forage cutter (~18-20 HP/m)
+                minHpPerM = 11.0 -- Rotary row-independent forage header (~11-16 HP/m; avoids XML neededMaxPtoPower double-counting chop load)
+                maxHpPerM = 16.0
             elseif isPickup then
-                minHpPerM = 15.0 -- Windrow pickup reel
+                minHpPerM = 12.0 -- Windrow pickup reel
+                maxHpPerM = 18.0
             elseif isTrailedHarvester then
-                minHpPerM = 25.0
+                minHpPerM = 22.0
+                maxHpPerM = 32.0
             end
 
             local cropUpper = (self.currentCrop and string.upper(self.currentCrop)) or ""
@@ -595,16 +660,19 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
 
             if cropUpper:find("CORN") or cropUpper:find("MAIZE") then
                 if not isForageCutter then
-                    minHpPerM = 18.0 -- Chopping corn header with stalk shredders
+                    minHpPerM = 16.0 -- Chopping corn header with stalk shredders
+                    maxHpPerM = 22.0
                 end
             elseif cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH") then
-                minHpPerM = 28.0 -- Vegetable pod stripper / spinach cutter
+                minHpPerM = 24.0 -- Vegetable pod stripper / spinach cutter
+                maxHpPerM = 32.0
             elseif cropUpper:find("POTATO") or cropUpper:find("BEET") or cropUpper:find("CARROT") or cropUpper:find("PARSNIP")
                 or cropUpper:find("ONION") or cropUpper:find("GARLIC") then
-                minHpPerM = 22.0 -- Root intake & lifting knives / topper
+                minHpPerM = 20.0 -- Root intake & lifting knives / topper
+                maxHpPerM = 30.0
             end
 
-            ptoHp = math.max(ptoHp, width * minHpPerM)
+            ptoHp = math.min(width * maxHpPerM, math.max(ptoHp, width * minHpPerM))
             headerHp = headerHp + ptoHp
         end
     end
@@ -801,8 +869,8 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
             if isWoodyChip then
                 rawSpecificEnergy = 2.20 + (185.0 / math.max(15.0, baseYieldTHa))
             else
-                local kpPower = (convFactor >= 5.0) and 0.55 or 0.0
-                local stemShear = 1.45 + (18.0 / math.max(8.0, baseYieldTHa))
+                local kpPower = (convFactor >= 5.0) and 0.40 or 0.0
+                local stemShear = 1.10 + (13.0 / math.max(8.0, baseYieldTHa))
                 rawSpecificEnergy = stemShear + kpPower
             end
         end
@@ -896,7 +964,7 @@ end
 function RHM_LoadCalculator:setBasePerformance(basePerfMass)
     self.basePerfMass = basePerfMass
     if not self.lastEffectiveHp and basePerfMass and basePerfMass > 0 then
-        self.lastEffectiveHp = math.max(100, basePerfMass * 3.6 * 5.2)
+        self.lastEffectiveHp = math.max(100, basePerfMass * 3.6 * resolveMachineNominalHpPerTph(self, nil))
     end
     local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
     if govMode == 3 and self.lastEffectiveHp and self.lastEffectiveHp < 160 and (not self.speedLimit or self.speedLimit > 3.5) then
@@ -911,43 +979,8 @@ end
 ---UA: Розраховує номінальну базову пропускну здатність (кг/с) на основі потужності двигуна та типу машини.
 function RHM_LoadCalculator:getBasePerformanceFromPower(vehicle)
     local hp = self:getEnginePowerHp(vehicle)
-    local category = ""
-    if vehicle.configFileName and g_storeManager and g_storeManager.getItemByXMLFilename then
-        local item = g_storeManager:getItemByXMLFilename(vehicle.configFileName)
-        if item and item.categoryName then
-            category = tostring(item.categoryName):lower()
-        end
-    end
-    if category == "" and vehicle.xmlFile then
-        local rawCat = vehicle.xmlFile:getValue("vehicle.storeData.category")
-        if type(rawCat) == "table" then
-            category = table.concat(rawCat, " "):lower()
-        elseif type(rawCat) == "string" then
-            category = rawCat:lower()
-        end
-    end
-
-    local rhmSpec = vehicle.spec_rhm_Combine
-    local machineType = (rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.machineType) or (rhmSpec and rhmSpec.machineType) or ""
-
-    local isForage = (machineType == "forage" or category:find("forage") ~= nil)
-    local isRoot = (machineType == "root" or category:find("beet") ~= nil or category:find("potato") ~= nil or category:find("vegetable") ~= nil)
-    local isCotton = (machineType == "cotton" or category:find("cotton") ~= nil)
-    local isGrapeOrOlive = (machineType == "grape" or machineType == "olive" or category:find("grape") ~= nil or category:find("olive") ~= nil)
-
-    -- Nominal throughput at 100% processing load (t/h)
-    local nominalTph = 0
-    if isForage then
-        nominalTph = hp / 1.4 -- ~1.4 HP per t/h average for whole-crop / swath chopping
-    elseif isRoot then
-        nominalTph = hp / 0.75 -- ~0.75 HP per t/h
-    elseif isCotton then
-        nominalTph = hp / 18.0 -- ~18 HP per t/h for cotton
-    elseif isGrapeOrOlive then
-        nominalTph = hp / 3.2 -- ~3.2 HP per t/h for grape/olive picking & shaking
-    else
-        nominalTph = hp / 5.2 -- ~5.2 HP per t/h for grain
-    end
+    local hpPerTph = resolveMachineNominalHpPerTph(self, vehicle)
+    local nominalTph = hp / hpPerTph
 
     local nominalKgPerSec = (nominalTph * 1000) / 3600
     rhm_log(string.format("RHM [RHM_LoadCalculator]: Nominal base capacity for %s (%d HP): %.1f t/h (%.2f kg/s)", 
@@ -1008,9 +1041,14 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
 
     if readyToUpdate then
         self.lastUpdateInterval = self.currentTime
+        local _perfDiag = RHM_DiagnosticTool
+        local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
         self:updateSettingsImpact() -- EN: Recalculate settings penalty / UA: Перераховання штрафу налаштувань
         self:calculateEngineLoad(vehicle)
         self:calculateSpeedLimit(vehicle)
+        if _perfT0 ~= nil then
+            _perfDiag.perfSample("loadCalc", (getTimeSec() - _perfT0) * 1000.0)
+        end
         
         -- EN: Reset tick accumulators / UA: Скидаємо лічильники
         self.currentTime = 0
@@ -1043,7 +1081,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local machineType = (rhmSpec and rhmSpec.combineMemory) and rhmSpec.combineMemory.machineType or "grain"
 
     -- 1. HEADER INFO & POWER CONSUMPTION (PTO)
-    local headerHp, maxWorkingSpeed, isCutterActive, isPickup, isForageCutter, cutterCount = self:getAttachedHeaderInfo(vehicle)
+    local headerHp, maxWorkingSpeed, isCutterActive, isPickup, isForageCutter = self:getAttachedHeaderInfo(vehicle)
     self.headerHp = headerHp
     self.maxWorkingSpeed = maxWorkingSpeed
     self.isCutterActive = isCutterActive
@@ -1312,6 +1350,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastRotorOverRevMult = pRotorExtra
 
         local processUnitHp = ((eSpec * procMoisture * weedFactor) / eff) * pRotorExtra
+        local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
         if powerDemandFactor ~= nil then
             processUnitHp = processUnitHp * math.max(1.0, powerDemandFactor)
         end
@@ -1549,7 +1588,7 @@ end
 ---EN: Computes target engine load fraction, applying preventive relief in dense weeds when enabled.
 ---UA: Обчислює цільове навантаження двигуна з м'яким профілактичним зниженням у густих бур'янах.
 function RHM_LoadCalculator:getEffectiveTargetLoad()
-    local baseTargetLoad = 0.85
+    local baseTargetLoad = 0.90
     if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
         baseTargetLoad = self.combineMemory.currentSettings.targetEngineLoad / 100.0
     end
@@ -1871,12 +1910,18 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         return
     end
 
-    -- EN: Reuse maxWorkingSpeed calculated in calculateEngineLoad to avoid duplicate hierarchy/XML scans.
-    -- UA: Перевикористовуємо maxWorkingSpeed з calculateEngineLoad без повторного сканування ієрархії/XML.
+    -- EN: Reuse headerHp & maxWorkingSpeed calculated in calculateEngineLoad to avoid duplicate hierarchy/XML scans.
+    -- UA: Перевикористовуємо headerHp і maxWorkingSpeed з calculateEngineLoad без повторного сканування ієрархії/XML.
     local maxWorkingSpeed = self.maxWorkingSpeed
-    if not maxWorkingSpeed then
-        local _, mws = self:getAttachedHeaderInfo(vehicle)
-        maxWorkingSpeed = mws or 10.0
+    local headerHp = self.headerHp
+    if not maxWorkingSpeed or headerHp == nil then
+        local hHp, mws = self:getAttachedHeaderInfo(vehicle)
+        if headerHp == nil then
+            headerHp = hHp
+        end
+        if not maxWorkingSpeed then
+            maxWorkingSpeed = mws or 10.0
+        end
     end
     local maxAllowedSpeed = self.genuineSpeedLimit
     if maxAllowedSpeed and maxAllowedSpeed > 0 then
@@ -1975,7 +2020,12 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
 
         if usePredictivePI then
             local targetLoadPred = self:getEffectiveTargetLoad()
+            local _perfDiag = RHM_DiagnosticTool
+            local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
             local vPred, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoadPred, effectiveHp, demandScale)
+            if _perfT0 ~= nil then
+                _perfDiag.perfSample("lookAhead", (getTimeSec() - _perfT0) * 1000.0)
+            end
             local target = (hasCropAhead and vPred) or maxAllowedSpeed
             local curLim = self.speedLimit or maxAllowedSpeed
             local isSlowing = target < curLim
@@ -2017,7 +2067,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         return
     end
 
-    -- Target engine load from combine settings or default to 85% (with optional weed relief)
+    -- Target engine load from combine settings or default to 90% (with optional weed relief)
     local targetLoad = self:getEffectiveTargetLoad()
 
     -- Current vehicle physical speed (km/h)
@@ -2462,7 +2512,7 @@ function RHM_LoadCalculator:setGenuineSpeedLimit(limit, maxCap)
 
     local maxLimit = maxCap or limit
     local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
-    local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * 5.2)) or 0
+    local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * resolveMachineNominalHpPerTph(self, nil))) or 0
     local baseEntry = (effHp > 0 and effHp < 160) and 3.5 or 5.5
     local defaultEntry = (govMode == 3) and math.min(baseEntry, maxLimit) or maxLimit
 
@@ -2505,7 +2555,7 @@ function RHM_LoadCalculator:reset()
     -- EN: If speedLimit was cruising at working speed, preserve it so header lifts don't collapse to defaultEntry
     -- UA: Якщо speedLimit вже мав робочу швидкість, зберігаємо її щоб підйом жатки на розвороті не скидав до defaultEntry
     local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
-    local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * 5.2)) or 0
+    local effHp = self.lastEffectiveHp or (self.basePerfMass and self.basePerfMass > 0 and (self.basePerfMass * 3.6 * resolveMachineNominalHpPerTph(self, nil))) or 0
     local baseEntry = (effHp > 0 and effHp < 160) and 3.5 or 5.5
     if govMode == 3 and (not remembered or remembered < baseEntry) and self.speedLimit and self.speedLimit > baseEntry and self.speedLimit <= 7.5 then
         remembered = self.speedLimit

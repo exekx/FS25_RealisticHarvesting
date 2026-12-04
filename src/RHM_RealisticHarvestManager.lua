@@ -223,6 +223,7 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
                         )
                         if clearEventId then
                             self._clearClogEventId = clearEventId
+                            self._lastClearClogPromptVisible = false
                             g_inputBinding:setActionEventTextPriority(clearEventId, GS_PRIO_VERY_HIGH)
                             if g_i18n and g_i18n:hasText("input_RHM_CLEAR_CLOG") then
                                 g_inputBinding:setActionEventText(clearEventId, g_i18n:getText("input_RHM_CLEAR_CLOG"))
@@ -580,7 +581,14 @@ function RHM_RealisticHarvestManager:update(dt)
     -- EN: Server-side tracker ticks to broadcast stats to clients
     -- UA: Серверний трекер оновлює стан та транслює статистику клієнтам
     if self.harvestTracker then
-        self.harvestTracker:update(dt)
+        local diag = RHM_DiagnosticTool
+        if diag and diag.isPerfEnabled == true and getTimeSec ~= nil then
+            local t0 = getTimeSec()
+            self.harvestTracker:update(dt)
+            diag.perfSample("trackerUpdate", (getTimeSec() - t0) * 1000.0)
+        else
+            self.harvestTracker:update(dt)
+        end
     end
 
     -- EN: Dedicated servers have no local client, HUD or UI. Skip client updates.
@@ -666,10 +674,31 @@ function RHM_RealisticHarvestManager:update(dt)
     else
         self.nearbyBlockedCombine = nil
         self.isHoldingClearClog = false
-        if self._clearClogEventId and g_inputBinding and g_inputBinding.setActionEventTextVisibility then
-            g_inputBinding:setActionEventTextVisibility(self._clearClogEventId, false)
+        self:setClearClogPromptVisible(false)
+        self:stopManualClearSample()
+    end
+end
+
+function RHM_RealisticHarvestManager:setClearClogPromptVisible(visible)
+    local isVis = (visible == true)
+    if self._clearClogEventId and g_inputBinding and g_inputBinding.setActionEventTextVisibility
+        and self._lastClearClogPromptVisible ~= isVis then
+        self._lastClearClogPromptVisible = isVis
+        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+            RHM_DiagnosticTool.perfCount("actionVis", 1)
+        end
+        g_inputBinding:setActionEventTextVisibility(self._clearClogEventId, isVis)
+    end
+end
+
+function RHM_RealisticHarvestManager:stopManualClearSample()
+    local s = self._activeManualClearSample
+    if s ~= nil and g_soundManager then
+        if g_soundManager.getIsSamplePlaying == nil or g_soundManager:getIsSamplePlaying(s) then
+            g_soundManager:stopSample(s)
         end
     end
+    self._activeManualClearSample = nil
 end
 
 function RHM_RealisticHarvestManager:onGlobalActionClearClog(actionName, inputValue, callbackState, isAnalog)
@@ -719,20 +748,22 @@ end
 
 function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
     self._clogProximityTimer = (self._clogProximityTimer or 0) + (dt or 0)
-    if self._clogProximityTimer >= 180 or self.isHoldingClearClog then
+    if self._clogProximityTimer >= 180 or self.nearbyBlockedCombine == nil then
         self._clogProximityTimer = 0
+        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+            RHM_DiagnosticTool.perfCount("nearbyScan", 1)
+        end
         self.nearbyBlockedCombine = self:findNearbyBlockedCombine()
     end
 
     local target = self.nearbyBlockedCombine
     local hasTarget = (target ~= nil and target.spec_rhm_Combine ~= nil and target.spec_rhm_Combine.cloggingSystem ~= nil)
 
-    if self._clearClogEventId and g_inputBinding and g_inputBinding.setActionEventTextVisibility then
-        g_inputBinding:setActionEventTextVisibility(self._clearClogEventId, hasTarget)
-    end
+    self:setClearClogPromptVisible(hasTarget)
 
     if not hasTarget then
         self.isHoldingClearClog = false
+        self:stopManualClearSample()
         return
     end
 
@@ -744,14 +775,22 @@ function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
     if spec.samples and spec.samples.manualClear and g_soundManager then
         local vol = (self.settings and tonumber(self.settings.soundVolume)) or 1.0
         if self.isHoldingClearClog and vol > 0.01 then
-            if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(spec.samples.manualClear)) then
-                rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0)
-                g_soundManager:playSample(spec.samples.manualClear)
+            if self._activeManualClearSample ~= spec.samples.manualClear then
+                self:stopManualClearSample()
             end
-            rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0)
+            if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(spec.samples.manualClear)) then
+                rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, true)
+                g_soundManager:playSample(spec.samples.manualClear)
+            else
+                rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, false)
+            end
+            self._activeManualClearSample = spec.samples.manualClear
         else
             if g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(spec.samples.manualClear) then
                 g_soundManager:stopSample(spec.samples.manualClear)
+            end
+            if self._activeManualClearSample == spec.samples.manualClear then
+                self._activeManualClearSample = nil
             end
         end
     end
@@ -759,6 +798,7 @@ function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
     if completed then
         self.isHoldingClearClog = false
         self.nearbyBlockedCombine = nil
+        self:stopManualClearSample()
         if spec.samples and spec.samples.manualClear and g_soundManager then
             g_soundManager:stopSample(spec.samples.manualClear)
         end
@@ -784,7 +824,7 @@ function RHM_RealisticHarvestManager:initClearIndicatorOverlay()
         return
     end
 
-    local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+    local atlasPath = Utils.getFilename("textures/rhm_atlas.png", self.modDirectory)
     self.clearIndicatorOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
     self.clearIndicatorUVs = {
         chassisTL       = GuiUtils.getUVs({780, 784, 12, 12}, ATLAS_SIZE_1024),
@@ -807,13 +847,7 @@ function RHM_RealisticHarvestManager:initClearIndicatorOverlay()
     }
 end
 
-function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
-    local spec = combine and combine.spec_rhm_Combine
-    local sys = spec and spec.cloggingSystem
-    if sys == nil then
-        return
-    end
-
+function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptText, subLine, statusLbl, isClearing, prog)
     if self.clearIndicatorOverlay == nil then
         self:initClearIndicatorOverlay()
     end
@@ -823,8 +857,7 @@ function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
         return
     end
 
-    local prog = math.max(0.0, math.min(1.0, sys.manualClearProgress or 0.0))
-    local isClearing = prog > 0.01
+    prog = math.max(0.0, math.min(1.0, prog or 0.0))
 
     local screenW = g_screenWidth or 1920
     local screenH = g_screenHeight or 1080
@@ -838,7 +871,7 @@ function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
     local boxW = math.floor(468.0 * refScale + 0.5) * pxW
     local boxH = math.floor(80.0 * refScale + 0.5) * pxH
     local boxX = math.floor((0.5 - boxW * 0.5) * screenW + 0.5) * pxW
-    local boxY = math.floor(0.185 * screenH + 0.5) * pxH
+    local boxY = math.floor((boxYNorm or 0.185) * screenH + 0.5) * pxH
 
     -- 1. Rugged tablet mini-chassis (9-slice preserving crisp 12px bezel matching tablet_frame.dds)
     local cW = math.min(math.floor(12.0 * refScale + 0.5) * pxW, boxW * 0.35)
@@ -883,17 +916,13 @@ function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
     local contentLeft = slotX + slotW + math.floor(12.0 * refScale + 0.5) * pxW
     local contentRight = boxX + boxW - padX
 
-    -- 3. Top-right tablet status badge (CLOG / CLEAR)
+    -- 3. Top-right tablet status badge
     local statusW = math.floor(76.0 * refScale + 0.5) * pxW
     local statusH = math.floor(20.0 * refScale + 0.5) * pxH
     local statusX = contentRight - statusW
     local statusY = boxY + boxH - padY - statusH
     local statusUV = isClearing and uvs.pillStatusOpt or uvs.pillStatusAlert
     renderClearOverlaySlice(overlay, statusX, statusY, statusW, statusH, statusUV, 1.0, 1.0, 1.0, 1.0)
-
-    local statusKey = isClearing and "rhm_hud_clog_clear" or "rhm_hud_clog_jam"
-    local statusFallback = isClearing and "CLEAR" or "CLOG"
-    local statusLbl = (g_i18n and g_i18n:hasText(statusKey) and g_i18n:getText(statusKey)) or statusFallback
 
     local statusFont = 9.5 * refScale * pxH
     setTextAlignment(RenderText.ALIGN_CENTER)
@@ -908,19 +937,13 @@ function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
     -- 4. Prompt title & machine/cause subtitle
     local titleFont = 11.5 * refScale * pxH
     local subFont = 9.5 * refScale * pxH
-    local promptText = (g_i18n and g_i18n:hasText("rhm_clog_onfoot_prompt") and g_i18n:getText("rhm_clog_onfoot_prompt"))
-        or "Hold RShift+C to clear feeder"
-
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(0.96, 0.97, 0.98, 1.0)
     renderText(contentLeft, statusY + statusH * 0.42, titleFont, promptText)
 
-    local combineName = (combine.getFullName and combine:getFullName()) or "Combine"
-    local causeStr = (RHM_CloggingSystem and RHM_CloggingSystem.getCauseText and RHM_CloggingSystem.getCauseText(sys.clogCause)) or ""
-    local subLine = (causeStr ~= "" and string.format("%s  -  %s", combineName, causeStr)) or combineName
-    if string.len(subLine) > 40 then
-        subLine = string.sub(subLine, 1, 38) .. ".."
+    if string.len(subLine) > 42 then
+        subLine = string.sub(subLine, 1, 40) .. ".."
     end
     setTextBold(false)
     setTextColor(0.62, 0.65, 0.69, 1.0)
@@ -969,6 +992,110 @@ function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
     setTextColor(1, 1, 1, 1)
 end
 
+function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
+    local spec = combine and combine.spec_rhm_Combine
+    local sys = spec and spec.cloggingSystem
+    if sys == nil then
+        return
+    end
+
+    local prog = math.max(0.0, math.min(1.0, sys.manualClearProgress or 0.0))
+    local isClearing = prog > 0.01
+    local statusKey = isClearing and "rhm_hud_clog_clear" or "rhm_hud_clog_jam"
+    local statusFallback = isClearing and "CLEAR" or "CLOG"
+    local statusLbl = (g_i18n and g_i18n:hasText(statusKey) and g_i18n:getText(statusKey)) or statusFallback
+    local promptText = (g_i18n and g_i18n:hasText("rhm_clog_onfoot_prompt") and g_i18n:getText("rhm_clog_onfoot_prompt"))
+        or "Hold RShift+C to clear feeder"
+    local combineName = (combine.getFullName and combine:getFullName()) or "Combine"
+    local causeStr = (RHM_CloggingSystem and RHM_CloggingSystem.getCauseText and RHM_CloggingSystem.getCauseText(sys.clogCause)) or ""
+    local subLine = (causeStr ~= "" and string.format("%s  -  %s", combineName, causeStr)) or combineName
+
+    self:renderClearIndicatorBox(0.185, promptText, subLine, statusLbl, isClearing, prog)
+end
+
+function RHM_RealisticHarvestManager:drawCabReverseIndicator(combine)
+    if not combine or not combine.spec_rhm_Combine then
+        self._cabReverseActive = false
+        return
+    end
+    if self.settings and self.settings.cloggingMode == 1 then
+        self._cabReverseActive = false
+        return
+    end
+    if not (rhm_Combine and rhm_Combine.isLocalPlayerEntered and rhm_Combine.isLocalPlayerEntered(combine)) then
+        self._cabReverseActive = false
+        return
+    end
+
+    local spec = combine.spec_rhm_Combine
+    local data = spec.data
+    if not data then
+        self._cabReverseActive = false
+        return
+    end
+
+    local cLevel = data.clogLevel or 0
+    local cState = data.clogState or 0
+    local cCause = data.clogCause or 0
+    local spd = (combine.getLastSpeed and combine:getLastSpeed()) or 0
+    local isReversing = (cLevel > 0) and (
+        (data.isClogReversing == true)
+        or (spec.isHoldingReverseFeeder == true and spd < 1.2)
+    )
+
+    if not isReversing and cState < 2 then
+        self._cabReverseActive = false
+        return
+    end
+    if not isReversing and cState == 2 and spd >= 1.2 then
+        self._cabReverseActive = false
+        return
+    end
+
+    local isRealistic = self.settings and self.settings.cloggingMode == 3
+    local prog = 0.0
+    local promptText
+    local statusLbl
+
+    if isReversing then
+        if self._cabReverseVeh ~= combine or not self._cabReverseActive or cLevel > (self._cabReverseStartLevel or 0) then
+            self._cabReverseStartLevel = math.max(10.0, cLevel)
+            self._cabReverseVeh = combine
+        end
+        self._cabReverseActive = true
+        local startLvl = self._cabReverseStartLevel or 100.0
+        local denom = math.max(1.0, startLvl - 4.0)
+        prog = math.max(0.0, math.min(1.0, (startLvl - cLevel) / denom))
+        promptText = (g_i18n and g_i18n:hasText("rhm_clog_reversing_title") and g_i18n:getText("rhm_clog_reversing_title"))
+            or "Reversing feeder..."
+        statusLbl = (g_i18n and g_i18n:hasText("rhm_hud_clog_clear") and g_i18n:getText("rhm_hud_clog_clear")) or "CLEAR"
+    else
+        self._cabReverseActive = false
+        if cState == 3 and isRealistic then
+            promptText = (g_i18n and g_i18n:hasText("rhm_clog_onfoot_prompt") and g_i18n:getText("rhm_clog_onfoot_prompt"))
+                or "Hold RShift+C to clear feeder"
+            statusLbl = (g_i18n and g_i18n:hasText("rhm_hud_clog_jam") and g_i18n:getText("rhm_hud_clog_jam")) or "CLOG"
+        else
+            promptText = (g_i18n and g_i18n:hasText("rhm_clog_cab_prompt") and g_i18n:getText("rhm_clog_cab_prompt"))
+                or "Hold RShift+B to reverse feeder"
+            if cState == 3 then
+                statusLbl = (g_i18n and g_i18n:hasText("rhm_hud_clog_jam") and g_i18n:getText("rhm_hud_clog_jam")) or "CLOG"
+            else
+                statusLbl = (g_i18n and g_i18n:hasText("rhm_hud_clog_slip") and g_i18n:getText("rhm_hud_clog_slip")) or "SLIP"
+            end
+        end
+        prog = math.max(0.0, math.min(1.0, (100.0 - cLevel) / 96.0))
+    end
+
+    local combineName = (combine.getFullName and combine:getFullName()) or "Combine"
+    local causeStr = (RHM_CloggingSystem and RHM_CloggingSystem.getCauseText and RHM_CloggingSystem.getCauseText(cCause)) or ""
+    local subLine = (causeStr ~= "" and string.format("%s  -  %s (%.0f%%)", combineName, causeStr, cLevel))
+        or string.format("%s (%.0f%%)", combineName, cLevel)
+
+    local boxYNorm = (self.calibrationGUI and self.calibrationGUI.isOpen) and 0.095 or 0.185
+    self:renderClearIndicatorBox(boxYNorm, promptText, subLine, statusLbl, isReversing, prog)
+end
+
 -- EN: Draws the telemetry HUD inside the base game HUD layer so external vehicle HUDs and dropdowns render on top.
 -- UA: Малює телеметричний HUD на базовому шарі HUD гри, щоб зовнішні HUD та випадаючі списки рендерилися поверх нього.
 function RHM_RealisticHarvestManager:drawHUDLayer()
@@ -985,7 +1112,14 @@ function RHM_RealisticHarvestManager:drawHUDLayer()
     if not playerVehicle then
         return
     end
-    self.hud:draw()
+    local diag = RHM_DiagnosticTool
+    if diag and diag.isPerfEnabled == true and getTimeSec ~= nil then
+        local t0 = getTimeSec()
+        self.hud:draw()
+        diag.perfSample("hudDraw", (getTimeSec() - t0) * 1000.0)
+    else
+        self.hud:draw()
+    end
 end
 
 -- EN: Called every game frame to draw the HUD and calibration GUI.
@@ -1030,6 +1164,9 @@ function RHM_RealisticHarvestManager:draw()
     end
 
     local combineVehicle = self.lastActiveCombine
+    if combineVehicle then
+        self:drawCabReverseIndicator(combineVehicle)
+    end
     if not (self.hud and combineVehicle) then
         return
     end

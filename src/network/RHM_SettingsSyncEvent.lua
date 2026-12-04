@@ -76,8 +76,10 @@ function RHM_SettingsSyncEvent:run(connection)
     local isServer = g_currentMission:getIsServer()
     if isServer then
         if not connection or connection:getIsServer() then return end
-        local user = g_currentMission.userManager and g_currentMission.userManager:getUserByConnection(connection)
-        if not user or not user:getIsMasterUser() then return end
+        if not (RHM_SettingsSync and RHM_SettingsSync.isConnectionMasterUser and RHM_SettingsSync.isConnectionMasterUser(connection)) then
+            rhm_log("RHM [Network]: RHM_SettingsSyncEvent rejected (connection is not master user)")
+            return
+        end
         for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
             if (name == "" or name == key) and integerSettings[key] then
                 local value = self[key]

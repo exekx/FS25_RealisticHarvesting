@@ -646,5 +646,7 @@
         <text name="rhm_speed_governor_classic" text="Klassisk" />
         <text name="rhm_setting_weed_slowdown_title" text="Ugress-avlastning og tidlig AI-bremsing" />
         <text name="rhm_setting_weed_slowdown_desc" text="Senker målmotorbelastningen mykt i tett ugress og bremser AI-hjelpere tidlig ved tilstoppingsvarsel (35-65 %). Slå av for full manuell fartskontroll." />
+        <text name="rhm_clog_cab_prompt" text="Hold RShift+B for a reversere innmating" />
+        <text name="rhm_clog_reversing_title" text="Reverserer innmating..." />
     </texts>
 </l10n>

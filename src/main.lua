@@ -403,12 +403,21 @@ local function onMissionUpdate(_, dt)
     end
     isUpdating = true
 
+    local diag = RHM_DiagnosticTool
+    local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
+
     if rhm then
-        rhm:update(dt)
+        if perfOn then
+            local t0 = getTimeSec()
+            rhm:update(dt)
+            diag.perfSample("mgrUpdate", (getTimeSec() - t0) * 1000.0)
+        else
+            rhm:update(dt)
+        end
     end
 
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.update then
-        RHM_DiagnosticTool:update(dt)
+    if diag and diag.update then
+        diag:update(dt)
     end
 
     isUpdating = false
@@ -430,12 +439,27 @@ local function onMissionDraw()
     end
     isDrawing = true
 
+    local diag = RHM_DiagnosticTool
+    local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
+
     if rhm then
-        rhm:draw()
+        if perfOn then
+            local t0 = getTimeSec()
+            rhm:draw()
+            diag.perfSample("mgrDraw", (getTimeSec() - t0) * 1000.0)
+        else
+            rhm:draw()
+        end
     end
 
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.draw then
-        RHM_DiagnosticTool:draw()
+    if diag and diag.draw then
+        if perfOn then
+            local t0 = getTimeSec()
+            diag:draw()
+            diag.perfSample("diagDraw", (getTimeSec() - t0) * 1000.0)
+        else
+            diag:draw()
+        end
     end
 
     isDrawing = false

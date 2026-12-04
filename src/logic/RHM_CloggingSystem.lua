@@ -261,17 +261,29 @@ function RHM_CloggingSystem:update(
         return
     end
 
-    -- Player holding RHM_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host
+    -- Player holding RHM_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host & MP
     if self.isPlayerReversing and (speedKmh or 0) < 1.2 and self.clogLevel > 0.0 then
         local canClearHard = (cloggingMode == RHM_CloggingSystem.MODE_REVERSE)
         if self.clogState == RHM_CloggingSystem.STATE_BLOCKED and not canClearHard then
             -- Realistic mode: hard blockage stays locked at 100% until cleared manually on foot (RShift+C)
             return
         else
-            local drainRate = (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) and 6.5 or 9.5
+            local drainRate = (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) and 10.5 or 9.5
             self.clogLevel = math.max(0.0, self.clogLevel - drainRate * dtSec)
             if self.clogLevel <= 4.0 then
                 self:clearBlockage(vehicle, clogDropPile)
+            elseif self.clogState == RHM_CloggingSystem.STATE_BLOCKED then
+                -- In Reverse-Only mode, step down severity cleanly as clog drains just like slip-clutch
+                if self.clogLevel < 35.0 then
+                    self.clogState = RHM_CloggingSystem.STATE_NORMAL
+                    if self.clogLevel < 25.0 then
+                        self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+                    end
+                elseif self.clogLevel < 50.0 then
+                    self.clogState = RHM_CloggingSystem.STATE_WARNING
+                elseif self.clogLevel < 65.0 then
+                    self.clogState = RHM_CloggingSystem.STATE_SLIP_CLUTCH
+                end
             elseif self.clogState == RHM_CloggingSystem.STATE_SLIP_CLUTCH and self.clogLevel < 50.0 then
                 self.clogState = (self.clogLevel >= 35.0) and RHM_CloggingSystem.STATE_WARNING or RHM_CloggingSystem.STATE_NORMAL
                 if self.clogLevel < 25.0 then
@@ -335,7 +347,7 @@ function RHM_CloggingSystem:update(
     -- Machine type & threshing geometry factors
     local typeMult = 1.0
     if machineType == "forage" then
-        typeMult = 1.12
+        typeMult = 0.96
     elseif machineType == "root" then
         typeMult = 0.85
     elseif machineType == "grain" then

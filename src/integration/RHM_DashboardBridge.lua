@@ -16,7 +16,7 @@ RHM_DashboardBridge.VALUE_SPECS = {
     -- Live physics & telemetry
     { name = "load",               field = "forDBL_load",               default = 0 },
     { name = "loadNormalized",     field = "forDBL_loadNormalized",     default = 0 },
-    { name = "targetLoad",         field = "forDBL_targetLoad",         default = 80 },
+    { name = "targetLoad",         field = "forDBL_targetLoad",         default = 90 },
     { name = "cropLoss",           field = "forDBL_cropLoss",           default = 0 },
     { name = "moisture",           field = "forDBL_moisture",           default = 0 },
     { name = "moistureLimit",      field = "forDBL_moistureLimit",      default = 14 },
@@ -180,7 +180,7 @@ function RHM_DashboardBridge.sync(vehicle, spec)
     local fanPct = sanitizeDashboardNumber(settings and settings.fan, 50)
     local upperPct = sanitizeDashboardNumber(settings and settings.upperSieve, 50)
     local lowerPct = sanitizeDashboardNumber(settings and settings.lowerSieve, 50)
-    local targetLoadPct = sanitizeDashboardNumber(settings and settings.targetEngineLoad, 80)
+    local targetLoadPct = sanitizeDashboardNumber(settings and settings.targetEngineLoad, 90)
 
     local isStrawChopperActive = ((data and data.isStrawChopperActive == true)
         or (calc and calc.isStrawChopperActive == true)) and true or false

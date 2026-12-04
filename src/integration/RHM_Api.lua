@@ -295,7 +295,7 @@ function RHM_Api.getNormalizedEngineLoad(vehicle)
     return math.max(0.0, math.min(1.0, raw / 100.0))
 end
 
----EN: Returns user-configured target engine load percentage (e.g., 80%).
+---EN: Returns user-configured target engine load percentage (e.g., 90%).
 ---UA: Повертає задане цільове навантаження у відсотках.
 ---@param vehicle table|nil
 ---@return number targetLoadPct
@@ -307,7 +307,7 @@ function RHM_Api.getTargetEngineLoad(vehicle)
             return mem.currentSettings.targetEngineLoad
         end
     end
-    return 85.0
+    return 90.0
 end
 
 ---EN: Returns physical power distribution table in Horsepower (HP):

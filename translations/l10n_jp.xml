@@ -646,5 +646,7 @@
         <text name="rhm_speed_governor_classic" text="クラシック" />
         <text name="rhm_setting_weed_slowdown_title" text="雑草時の負荷緩和とAI早期減速" />
         <text name="rhm_setting_weed_slowdown_desc" text="雑草が濃い場所では目標エンジン負荷を穏やかに下げ、詰まり警告段階(35-65%)でAI作業員を早めに減速させます。手動で速度を制御したい場合はオフにしてください。" />
+        <text name="rhm_clog_cab_prompt" text="RShift+B長押しでフィーダー逆転" />
+        <text name="rhm_clog_reversing_title" text="フィーダー逆転中..." />
     </texts>
 </l10n>

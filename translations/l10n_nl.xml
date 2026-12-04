@@ -648,5 +648,7 @@
         <text name="rhm_speed_governor_classic" text="Klassiek" />
         <text name="rhm_setting_weed_slowdown_title" text="Onkruid-ontlasting &amp; vroege AI-vertraging" />
         <text name="rhm_setting_weed_slowdown_desc" text="Verlaagt zachtjes de doelmotorbelasting bij dicht onkruid en remt AI-helpers vroeg af bij waarschuwingen (35-65%). Schakel uit voor volledige handmatige snelheidsregeling." />
+        <text name="rhm_clog_cab_prompt" text="Houd RShift+B ingedrukt om terug te draaien" />
+        <text name="rhm_clog_reversing_title" text="Invoer terugdraaien..." />
     </texts>
 </l10n>

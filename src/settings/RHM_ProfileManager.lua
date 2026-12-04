@@ -86,7 +86,7 @@ function RHM_ProfileManager:loadProfiles()
                         upperSieve = xml:getInt(key .. "#upperSieve", 50),
                         lowerSieve = xml:getInt(key .. "#lowerSieve", 50),
                         feeder = xml:getInt(key .. "#feeder", 50),
-                        targetEngineLoad = xml:getInt(key .. "#targetEngineLoad", 80),
+                        targetEngineLoad = xml:getInt(key .. "#targetEngineLoad", 90),
                         -- Machine-specific parameters support
                         drumSpeed = xml:getInt(key .. "#drumSpeed", nil),
                         rollerSpeed = xml:getInt(key .. "#rollerSpeed", nil),
@@ -125,7 +125,7 @@ function RHM_ProfileManager:loadProfiles()
                     upperSieve = xml:getInt(key .. "#upperSieve", 50),
                     lowerSieve = xml:getInt(key .. "#lowerSieve", 50),
                     feeder = xml:getInt(key .. "#feeder", 50),
-                    targetEngineLoad = xml:getInt(key .. "#targetEngineLoad", 80)
+                    targetEngineLoad = xml:getInt(key .. "#targetEngineLoad", 90)
                 }
                 self.profiles[cropName] = legacySettings
 
@@ -181,7 +181,7 @@ function RHM_ProfileManager:saveProfiles()
             xml:setInt(key .. "#upperSieve", s.upperSieve or 50)
             xml:setInt(key .. "#lowerSieve", s.lowerSieve or 50)
             xml:setInt(key .. "#feeder", s.feeder or 50)
-            xml:setInt(key .. "#targetEngineLoad", s.targetEngineLoad or 80)
+            xml:setInt(key .. "#targetEngineLoad", s.targetEngineLoad or 90)
 
             if s.drumSpeed ~= nil then xml:setInt(key .. "#drumSpeed", s.drumSpeed) end
             if s.rollerSpeed ~= nil then xml:setInt(key .. "#rollerSpeed", s.rollerSpeed) end
@@ -200,7 +200,7 @@ function RHM_ProfileManager:saveProfiles()
             xml:setInt(key .. "#upperSieve", settings.upperSieve or 50)
             xml:setInt(key .. "#lowerSieve", settings.lowerSieve or 50)
             xml:setInt(key .. "#feeder", settings.feeder or 50)
-            xml:setInt(key .. "#targetEngineLoad", settings.targetEngineLoad or 80)
+            xml:setInt(key .. "#targetEngineLoad", settings.targetEngineLoad or 90)
             i = i + 1
         end
 
@@ -365,7 +365,7 @@ function RHM_ProfileManager:saveProfile(cropName, settings)
         upperSieve = settings.upperSieve or 50,
         lowerSieve = settings.lowerSieve or 50,
         feeder = settings.feeder or 50,
-        targetEngineLoad = settings.targetEngineLoad or 80
+        targetEngineLoad = settings.targetEngineLoad or 90
     }
 
     self:saveProfiles()

@@ -38,6 +38,184 @@ RHM_DiagnosticTool.maxSessionSnapshots = 200
 RHM_DiagnosticTool.totalSavedCount = 0
 RHM_DiagnosticTool.lastSaveStatus = ""
 
+-- Lightweight Zero-Allocation Performance Profiler (console: 'rhmPerf')
+RHM_DiagnosticTool.isPerfEnabled = false
+RHM_DiagnosticTool.perfIntervalMs = 5000
+RHM_DiagnosticTool.perfTimer = 0
+RHM_DiagnosticTool.perfFrames = 0
+RHM_DiagnosticTool.perfFrameDtSum = 0
+RHM_DiagnosticTool.perfMaxFrameDt = 0
+RHM_DiagnosticTool.lastPerfSummary = ""
+
+local PERF_BUCKET_NAMES = {
+    "mgrUpdate", "mgrDraw", "hudDraw", "diagDraw",
+    "combineClient", "combineServer", "cutterTick",
+    "loadCalc", "lookAhead", "trackerUpdate",
+    "netRead", "netWrite"
+}
+local PERF_BUCKETS = {}
+for _, name in ipairs(PERF_BUCKET_NAMES) do
+    PERF_BUCKETS[name] = { totalMs = 0, maxMs = 0, calls = 0 }
+end
+
+local PERF_COUNTER_NAMES = {
+    "actionVis", "dblSync", "sampleAttr", "dirtyRaise",
+    "netReadPkts", "netWritePkts", "cutterScan", "weedSample", "nearbyScan"
+}
+local PERF_COUNTERS = {}
+for _, name in ipairs(PERF_COUNTER_NAMES) do
+    PERF_COUNTERS[name] = 0
+end
+
+function RHM_DiagnosticTool.perfSample(bucketName, elapsedMs)
+    local b = PERF_BUCKETS[bucketName]
+    if b ~= nil and elapsedMs ~= nil and elapsedMs >= 0 then
+        b.totalMs = b.totalMs + elapsedMs
+        b.calls = b.calls + 1
+        if elapsedMs > b.maxMs then
+            b.maxMs = elapsedMs
+        end
+    end
+end
+
+function RHM_DiagnosticTool.perfCount(counterName, delta)
+    local cur = PERF_COUNTERS[counterName]
+    if cur ~= nil then
+        PERF_COUNTERS[counterName] = cur + (delta or 1)
+    end
+end
+
+function RHM_DiagnosticTool:resetPerfCounters()
+    self.perfTimer = 0
+    self.perfFrames = 0
+    self.perfFrameDtSum = 0
+    self.perfMaxFrameDt = 0
+    for _, name in ipairs(PERF_BUCKET_NAMES) do
+        local b = PERF_BUCKETS[name]
+        b.totalMs = 0
+        b.maxMs = 0
+        b.calls = 0
+    end
+    for _, name in ipairs(PERF_COUNTER_NAMES) do
+        PERF_COUNTERS[name] = 0
+    end
+end
+
+function RHM_DiagnosticTool:flushPerfReport()
+    local elapsedSec = math.max(0.001, (self.perfTimer or 0) * 0.001)
+    local frames = math.max(1, self.perfFrames or 1)
+    local avgFPS = (self.perfFrameDtSum > 0) and (self.perfFrames * 1000.0 / self.perfFrameDtSum) or 0
+    local minFPS = (self.perfMaxFrameDt > 0) and (1000.0 / self.perfMaxFrameDt) or 0
+    local avgFrameMs = (self.perfFrameDtSum > 0) and (self.perfFrameDtSum / frames) or 16.67
+
+    local isMp = g_currentMission and g_currentMission.missionDynamicInfo and g_currentMission.missionDynamicInfo.isMultiplayer
+    local isSrv = g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer()
+    local isCli = g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient()
+    local roleTag = (isMp and (isSrv and (isCli and "HOST MP" or "DEDICATED SERVER") or "CLIENT MP")) or "SP"
+
+    local totalCombines = 0
+    local activeCombines = 0
+    local vehicleList = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicleList ~= nil then
+        for _, v in ipairs(vehicleList) do
+            local spec = v and v.spec_rhm_Combine
+            if spec and spec.isRhmCombine == true then
+                totalCombines = totalCombines + 1
+                local isOn = (v.getIsTurnedOn and v:getIsTurnedOn()) or (v.spec_combine and v.spec_combine.isThreshing)
+                if isOn or spec.isActivelyHarvesting or ((spec.data and spec.data.clogLevel or 0) > 0.1) then
+                    activeCombines = activeCombines + 1
+                end
+            end
+        end
+    end
+
+    local bMgrUpd = PERF_BUCKETS.mgrUpdate
+    local bMgrDrw = PERF_BUCKETS.mgrDraw
+    local bHudDrw = PERF_BUCKETS.hudDraw
+    local bDiagDrw = PERF_BUCKETS.diagDraw
+    local bCli = PERF_BUCKETS.combineClient
+    local bSrv = PERF_BUCKETS.combineServer
+    local bCut = PERF_BUCKETS.cutterTick
+    local bLoad = PERF_BUCKETS.loadCalc
+    local bLook = PERF_BUCKETS.lookAhead
+    local bTrk = PERF_BUCKETS.trackerUpdate
+    local bNetR = PERF_BUCKETS.netRead
+    local bNetW = PERF_BUCKETS.netWrite
+
+    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs
+    local rhmFrameMs = rhmTotalMs / frames
+    local rhmPct = (avgFrameMs > 0.01) and ((rhmFrameMs / avgFrameMs) * 100.0) or 0
+
+    local l1 = string.format(
+        "Info: RHM_Perf [%s | Combines:%d (active:%d) | Win:%.1fs] FPS: %.1f (min %.1f, maxFrame %.1fms) | RHM Total: %.2fms/f (%.1f%%)",
+        roleTag, totalCombines, activeCombines, elapsedSec, avgFPS, minFPS, self.perfMaxFrameDt or 0, rhmFrameMs, rhmPct
+    )
+    local l2 = string.format(
+        "Info: RHM_Perf   [Client/UI ms/f] MgrUpd:%.2f(pk %.2f) | MgrDrw:%.2f(pk %.2f) | HUD:%.2f(pk %.2f) | Diag:%.2f | CombCli:%.2f(%.0f/s,pk %.2f) | Cut:%.2f(%.0f/s)",
+        bMgrUpd.totalMs / frames, bMgrUpd.maxMs,
+        bMgrDrw.totalMs / frames, bMgrDrw.maxMs,
+        bHudDrw.totalMs / frames, bHudDrw.maxMs,
+        bDiagDrw.totalMs / frames,
+        bCli.totalMs / frames, bCli.calls / elapsedSec, bCli.maxMs,
+        bCut.totalMs / frames, bCut.calls / elapsedSec
+    )
+    local l3 = string.format(
+        "Info: RHM_Perf   [Server/Sim ms/f] CombSrv:%.2f(%.0f/s,pk %.2f) | LoadCalc:%.2f(%.0f/s,pk %.2f) | LookAhead:%.2f(%.0f/s,pk %.2f) | Tracker:%.2f(%.0f/s)",
+        bSrv.totalMs / frames, bSrv.calls / elapsedSec, bSrv.maxMs,
+        bLoad.totalMs / frames, bLoad.calls / elapsedSec, bLoad.maxMs,
+        bLook.totalMs / frames, bLook.calls / elapsedSec, bLook.maxMs,
+        bTrk.totalMs / frames, bTrk.calls / elapsedSec
+    )
+    local l4 = string.format(
+        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
+        PERF_COUNTERS.netReadPkts / elapsedSec, bNetR.totalMs / frames, bNetR.maxMs,
+        PERF_COUNTERS.netWritePkts / elapsedSec, bNetW.totalMs / frames, bNetW.maxMs,
+        PERF_COUNTERS.actionVis / elapsedSec,
+        PERF_COUNTERS.dblSync / elapsedSec,
+        PERF_COUNTERS.sampleAttr / elapsedSec,
+        PERF_COUNTERS.dirtyRaise / elapsedSec,
+        PERF_COUNTERS.cutterScan / elapsedSec,
+        PERF_COUNTERS.weedSample / elapsedSec,
+        PERF_COUNTERS.nearbyScan / elapsedSec
+    )
+
+    local diagHint = nil
+    if (PERF_COUNTERS.actionVis / elapsedSec) > 5.0 then
+        diagHint = string.format("Info: RHM_Perf   [DIAG] High InputBinding visibility churn (%.1f/s) -> check F1 prompt state caching.", PERF_COUNTERS.actionVis / elapsedSec)
+    elseif (bHudDrw.totalMs / frames) > 1.5 or (bMgrDrw.totalMs / frames) > 1.5 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated UI/HUD draw time -> check RHM_DraggableHUD or diagnostic overlay rendering."
+    elseif (bCli.totalMs / frames) > 1.0 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated client combine tick -> check non-entered combine gating or dashboard sync."
+    elseif (bLoad.totalMs / frames) > 1.5 or (bLook.totalMs / frames) > 1.0 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated server physics/density-map scan -> check LookAhead or weed sampling rate."
+    elseif isCli and rhmFrameMs < 1.0 and avgFPS > 0 and avgFPS < 45 then
+        diagHint = "Info: RHM_Perf   [DIAG] RHM Lua time is <1.0ms/frame despite low FPS -> check Net/Calls/s above or other mods/GPU."
+    end
+
+    print(l1)
+    print(l2)
+    print(l3)
+    print(l4)
+    if diagHint then
+        print(diagHint)
+    end
+
+    local outLines = { l1, l2, l3, l4 }
+    if diagHint then
+        table.insert(outLines, diagHint)
+    end
+    self:appendLinesToSession(outLines)
+
+    self.lastPerfSummary = string.format(
+        "PERF %.0f FPS (min %.0f) | RHM %.2fms/f | Cli:%.2f HUD:%.2f Net:%.1f/s",
+        avgFPS, minFPS, rhmFrameMs, bCli.totalMs / frames, bHudDrw.totalMs / frames,
+        (PERF_COUNTERS.netReadPkts + PERF_COUNTERS.netWritePkts) / elapsedSec
+    )
+
+    self:resetPerfCounters()
+end
+
 local CLOG_STATE_NAMES = {
     [0] = "NORMAL",
     [1] = "WARNING",
@@ -501,7 +679,7 @@ function RHM_DiagnosticTool:collectHarvesters()
                 smoothedLim = spec._rhmSmoothedMotorLimit,
                 genLimit = (calc and calc.genuineSpeedLimit and calc.genuineSpeedLimit > 0 and calc.genuineSpeedLimit) or 0,
                 engineLoad = engineLoad,
-                targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 80,
+                targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 90,
                 fuelUsageLh = (carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage) or 0,
                 effHp = (spec.data and spec.data.effectiveHp) or (calc and calc.lastEffectiveHp) or (calc and calc:getEnginePowerHp(veh)) or 0,
                 diffMode = MOTOR_DIFF_NAMES[(settings and settings.difficultyMotor) or 3] or "Realistic",
@@ -676,7 +854,7 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     if v.isServer then
         table.insert(outLines, string.format("Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.genLimit) or 0, tonumber(c.vEq) or 0,
-            tonumber(c.engineLoad) or 0, tonumber(c.targetLoadPct) or 80,
+            tonumber(c.engineLoad) or 0, tonumber(c.targetLoadPct) or 90,
             tonumber(c.fuelUsageLh) or 0, tonumber(c.effHp) or 0, c.diffMode, tonumber(c.powerBoostPct) or 0))
         local forageExtra = ""
         if c.machineType == "forage" then
@@ -893,7 +1071,7 @@ end
 
 function RHM_DiagnosticTool:ensureOverlay()
     if self.pixelOverlay == nil then
-        self.pixelOverlay = Overlay.new("dataS/menu/base/graph_pixel.dds", 0, 0, 1, 1)
+        self.pixelOverlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
         self.pixelOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
     end
     return self.pixelOverlay
@@ -1065,6 +1243,16 @@ function RHM_DiagnosticTool:draw()
             self:consoleTogglePeriodicLogging(nil, true)
         end)
 
+    curRight = curRight - 4 * pxX
+    local perfW = 50 * pxX
+    curRight = curRight - perfW
+    self:addButton("perf", curRight, btnY, perfW, btnH, "PERF",
+        self.isPerfEnabled and COL.btnActive or COL.btnBg,
+        self.isPerfEnabled and COL.green or COL.textWhite,
+        function()
+            self:consoleTogglePerf(nil)
+        end)
+
     curRight = curRight - 6 * pxX
     local nextW = 24 * pxX
     curRight = curRight - nextW
@@ -1094,8 +1282,9 @@ function RHM_DiagnosticTool:draw()
 
     -- 2. FOOTER BAR
     self:drawBorderedBox(x, y, w, footerH, COL.bgHeader, COL.borderCard, pxX, pxY)
-    local footText = (self.lastSaveStatus ~= "" and self.lastSaveStatus)
-        or "Console: rhmDiag | rhmLogToggle | rhmSnap | rhmDump | MMB: Cursor/Move"
+    local footText = (self.isPerfEnabled and self.lastPerfSummary ~= "" and self.lastPerfSummary)
+        or (self.lastSaveStatus ~= "" and self.lastSaveStatus)
+        or "Console: rhmDiag | rhmPerf | rhmLogToggle | rhmSnap | rhmDump | MMB: Move"
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(false)
     setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
@@ -1118,7 +1307,6 @@ function RHM_DiagnosticTool:draw()
     local curTop = hdrY - 6 * pxY
     local txtS = 11.5 * pxY
     local txtM = 12.5 * pxY
-    local txtL = 13.5 * pxY
 
     -- IDENTITY STRIP
     local idH = 26 * pxY
@@ -1213,7 +1401,7 @@ function RHM_DiagnosticTool:draw()
     local loadCol = loadRatio > 0.98 and COL.red or (loadRatio > 0.85 and COL.yellow or COL.green)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
     renderText(leftX + 8 * pxX, curTop + physH - 36 * pxY, txtM,
-        string.format("Load: %.0f%% (Tgt %d%%)", tonumber(cData.engineLoad) or 0, tonumber(cData.targetLoadPct) or 80))
+        string.format("Load: %.0f%% (Tgt %d%%)", tonumber(cData.engineLoad) or 0, tonumber(cData.targetLoadPct) or 90))
     setTextAlignment(RenderText.ALIGN_RIGHT)
     renderText(leftX + halfW - 8 * pxX, curTop + physH - 36 * pxY, txtS,
         string.format("%.0f HP (%s)", tonumber(cData.effHp) or 0, tostring(cData.diffMode)))
@@ -1349,7 +1537,7 @@ function RHM_DiagnosticTool:draw()
     renderText(innerX + 8 * pxX, curTop + govH - 49 * pxY, txtS * 0.94,
         string.format("Last Entry: %.1f km/h -> Peak %.0f%% @ %.1fs (Target %d%%, UnderT %.1fs)",
             tonumber(cData.entrySpd) or 0, peakLoad, tonumber(cData.entryPeakT) or 0,
-            tonumber(cData.targetLoadPct) or 85, (tonumber(cData.underloadTimer) or 0) * 0.001))
+            tonumber(cData.targetLoadPct) or 90, (tonumber(cData.underloadTimer) or 0) * 0.001))
 
     setTextBold(false)
     local traceLines = cData.govTraceLines or {}
@@ -1717,6 +1905,32 @@ function RHM_DiagnosticTool:consoleSnap(arg)
     print("Info: RHM_Diag: Snapshot appended to " .. tostring(self:getSessionFilePath()))
 end
 
+function RHM_DiagnosticTool:consoleTogglePerf(intervalSecArg)
+    local sec = tonumber(intervalSecArg)
+    if sec and sec >= 1 and sec <= 60 then
+        self.perfIntervalMs = sec * 1000
+        self.isPerfEnabled = true
+    else
+        self.isPerfEnabled = not self.isPerfEnabled
+    end
+    self:resetPerfCounters()
+    if not self.isPerfEnabled then
+        self.lastPerfSummary = ""
+    else
+        self.lastPerfSummary = string.format("PERF sampling (%.0fs window)...", self.perfIntervalMs * 0.001)
+    end
+    local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt"
+    local msg = string.format("RHM Perf Profiler: %s (%.1fs) -> log.txt & %s",
+        self.isPerfEnabled and "ON" or "OFF", self.perfIntervalMs * 0.001, path)
+    print("Info: RHM_Diag: " .. msg)
+    if g_currentMission and g_currentMission.showBlinkingWarning then
+        g_currentMission:showBlinkingWarning(
+            string.format("RHM Perf: %s (%.0fs)", self.isPerfEnabled and "ON" or "OFF", self.perfIntervalMs * 0.001),
+            2500
+        )
+    end
+end
+
 function RHM_DiagnosticTool:consoleClearSessionFile()
     self:clearSessionFile()
 end
@@ -1728,6 +1942,19 @@ function RHM_DiagnosticTool:update(dt)
         if self.cacheTimer >= 200 then
             self.cacheTimer = 0
             self.cachedHarvesters = self:collectHarvesters()
+        end
+    end
+
+    if self.isPerfEnabled then
+        local frameDt = dt or 0
+        self.perfTimer = self.perfTimer + frameDt
+        self.perfFrames = self.perfFrames + 1
+        self.perfFrameDtSum = self.perfFrameDtSum + frameDt
+        if frameDt > self.perfMaxFrameDt then
+            self.perfMaxFrameDt = frameDt
+        end
+        if self.perfTimer >= self.perfIntervalMs then
+            self:flushPerfReport()
         end
     end
 
@@ -1773,6 +2000,7 @@ function RHM_DiagnosticTool:init()
         addConsoleCommand("rhmClearHistory", "Clears all RHM harvest history for current farm", "consoleClearHistory", self)
         addConsoleCommand("rhmLogToggle", "Toggles periodic telemetry recording [intervalSec] -> log.txt & rhm_diag_session.txt", "consoleTogglePeriodicLogging", self)
         addConsoleCommand("rhmSnap", "Prints & saves immediate telemetry snapshot ['all' includes yard]", "consoleSnap", self)
-        print("Info: RHM_Diag: Commands registered: rhmDiag, rhmUI, rhmDiagSelect, rhmDiagClearFile, rhmLogToggle, rhmSnap, rhmDump, rhmClearHistory")
+        addConsoleCommand("rhmPerf", "Toggles lightweight CPU/FPS/MP network profiler [intervalSec]", "consoleTogglePerf", self)
+        print("Info: RHM_Diag: Commands registered: rhmDiag, rhmUI, rhmPerf, rhmDiagSelect, rhmDiagClearFile, rhmLogToggle, rhmSnap, rhmDump, rhmClearHistory")
     end
 end

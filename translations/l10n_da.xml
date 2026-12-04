@@ -646,5 +646,7 @@
         <text name="rhm_speed_governor_classic" text="Klassisk" />
         <text name="rhm_setting_weed_slowdown_title" text="Ukrudts-aflastning &amp; tidlig AI-opbremsning" />
         <text name="rhm_setting_weed_slowdown_desc" text="Sænker blidt målmotorbelastningen i tæt ukrudt og bremser AI-hjælpere tidligt ved tilstopningsadvarsel (35-65%). Slå fra for fuld hastighedskontrol." />
+        <text name="rhm_clog_cab_prompt" text="Hold RShift+B for at bakke indfoering" />
+        <text name="rhm_clog_reversing_title" text="Bakker indfoering..." />
     </texts>
 </l10n>

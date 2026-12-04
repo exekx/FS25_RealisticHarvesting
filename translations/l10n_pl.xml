@@ -650,5 +650,7 @@
         <text name="rhm_speed_governor_classic" text="Klasyczny" />
         <text name="rhm_setting_weed_slowdown_title" text="Odciążenie w chwastach i wczesne hamowanie AI" />
         <text name="rhm_setting_weed_slowdown_desc" text="Łagodnie obniża docelowe obciążenie silnika w gęstych chwastach i zwalnia AI przy wczesnym zapychaniu (35-65%). Wyłącz, aby zachować pełną kontrolę prędkości." />
+        <text name="rhm_clog_cab_prompt" text="Przytrzymaj RShift+B, aby cofnac podajnik" />
+        <text name="rhm_clog_reversing_title" text="Cofanie podajnika..." />
     </texts>
 </l10n>
