@@ -652,5 +652,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Łagodnie obniża docelowe obciążenie silnika w gęstych chwastach i zwalnia AI przy wczesnym zapychaniu (35-65%). Wyłącz, aby zachować pełną kontrolę prędkości." />
         <text name="rhm_clog_cab_prompt" text="Przytrzymaj RShift+B, aby cofnac podajnik" />
         <text name="rhm_clog_reversing_title" text="Cofanie podajnika..." />
+        <text name="rhm_warn_detected_mod" text="Wykryty mod(y): %s" />
+        <text name="rhm_warn_modified_functions" text="Zmodyfikowane funkcje: %s" />
     </texts>
 </l10n>

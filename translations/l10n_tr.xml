@@ -650,5 +650,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Yoğun yabani otlarda hedef motor yükünü yumuşakça düşürür ve tıkanma uyarısında (35-65%) AI işçileri erken yavaşlatır. Tam hız kontrolü için kapatın." />
         <text name="rhm_clog_cab_prompt" text="Besleyiciyi geri almak icin RShift+B basili tut" />
         <text name="rhm_clog_reversing_title" text="Besleyici geri aliniyor..." />
+        <text name="rhm_warn_detected_mod" text="Algılanan mod(lar): %s" />
+        <text name="rhm_warn_modified_functions" text="Değiştirilen işlev(ler): %s" />
     </texts>
 </l10n>

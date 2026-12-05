@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Sænker blidt målmotorbelastningen i tæt ukrudt og bremser AI-hjælpere tidligt ved tilstopningsadvarsel (35-65%). Slå fra for fuld hastighedskontrol." />
         <text name="rhm_clog_cab_prompt" text="Hold RShift+B for at bakke indfoering" />
         <text name="rhm_clog_reversing_title" text="Bakker indfoering..." />
+        <text name="rhm_warn_detected_mod" text="Fundet mod(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Ændrede funktion(er): %s" />
     </texts>
 </l10n>

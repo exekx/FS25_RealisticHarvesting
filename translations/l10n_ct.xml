@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="在雜草茂密區域溫和降低目標引擎負載，並在早期堵塞預警（35-65%）時提前降低AI速度以防堵死。如需完全手動控制速度請關閉。" />
         <text name="rhm_clog_cab_prompt" text="按住 RShift+B 反轉餵入器" />
         <text name="rhm_clog_reversing_title" text="正在反轉清理..." />
+        <text name="rhm_warn_detected_mod" text="偵測到的模組：%s" />
+        <text name="rhm_warn_modified_functions" text="被修改的函式：%s" />
     </texts>
 </l10n>

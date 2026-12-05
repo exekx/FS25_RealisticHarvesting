@@ -651,5 +651,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="М'яко знижує цільове навантаження двигуна в густих бур'янах і завчасно пригальмовує ШІ на стадії ПІДПОР (35-65%), щоб запобігти забиванню. Вимкніть для повного ручного контролю." />
         <text name="rhm_clog_cab_prompt" text="Утримуйте RShift+B для реверсу жатки" />
         <text name="rhm_clog_reversing_title" text="Реверс жатки..." />
+        <text name="rhm_warn_detected_mod" text="Виявлений мод(и): %s" />
+        <text name="rhm_warn_modified_functions" text="Змінені функції: %s" />
     </texts>
 </l10n>

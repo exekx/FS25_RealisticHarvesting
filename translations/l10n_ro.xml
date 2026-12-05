@@ -650,5 +650,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Scade ușor sarcina țintă a motorului în buruieni dese și încetinește lucrătorii AI mai devreme la avertizarea de blocaj (35-65%). Dezactivați pentru control manual complet." />
         <text name="rhm_clog_cab_prompt" text="Tine apasat RShift+B pentru inversare" />
         <text name="rhm_clog_reversing_title" text="Inversare alimentator..." />
+        <text name="rhm_warn_detected_mod" text="Mod(uri) detectat(e): %s" />
+        <text name="rhm_warn_modified_functions" text="Funcții modificate: %s" />
     </texts>
 </l10n>

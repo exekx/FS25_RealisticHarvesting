@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="雑草が濃い場所では目標エンジン負荷を穏やかに下げ、詰まり警告段階(35-65%)でAI作業員を早めに減速させます。手動で速度を制御したい場合はオフにしてください。" />
         <text name="rhm_clog_cab_prompt" text="RShift+B長押しでフィーダー逆転" />
         <text name="rhm_clog_reversing_title" text="フィーダー逆転中..." />
+        <text name="rhm_warn_detected_mod" text="検出されたMOD: %s" />
+        <text name="rhm_warn_modified_functions" text="変更された関数: %s" />
     </texts>
 </l10n>

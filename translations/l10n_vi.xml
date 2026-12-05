@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Nhẹ nhàng hạ mức tải động cơ mục tiêu ở nơi cỏ dày và giảm tốc công nhân AI sớm hơn khi cảnh báo nghẽn (35-65%). Tắt nếu muốn tự kiểm soát hoàn toàn tốc độ." />
         <text name="rhm_clog_cab_prompt" text="Giu RShift+B de dao nguoc bo nap" />
         <text name="rhm_clog_reversing_title" text="Dang dao nguoc bo nap..." />
+        <text name="rhm_warn_detected_mod" text="Mod đã phát hiện: %s" />
+        <text name="rhm_warn_modified_functions" text="Hàm bị chỉnh sửa: %s" />
     </texts>
 </l10n>

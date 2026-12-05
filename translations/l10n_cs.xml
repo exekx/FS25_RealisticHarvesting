@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="在杂草茂密区域温和降低目标发动机负载，并在早期堵塞预警（35-65%）时提前降低AI速度以防堵死。如需完全手动控制速度请关闭。" />
         <text name="rhm_clog_cab_prompt" text="Halte RShift+B gedrueckt (Vorsatz rueckwaerts)" />
         <text name="rhm_clog_reversing_title" text="Einzug wird reversiert..." />
+        <text name="rhm_warn_detected_mod" text="检测到的模组：%s" />
+        <text name="rhm_warn_modified_functions" text="被修改的函数：%s" />
     </texts>
 </l10n>

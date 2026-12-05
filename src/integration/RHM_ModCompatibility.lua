@@ -11,8 +11,11 @@ RHM_ModCompatibility.isInitialized = false
 RHM_ModCompatibility.isICHooked = false
 RHM_ModCompatibility.isVMCHooked = false
 RHM_ModCompatibility.hasExternalCloggingMod = false
+RHM_ModCompatibility.externalCloggingModName = nil
 
 local _integrityBaseline = nil
+local _rhmModEnv = (type(getfenv) == "function") and getfenv(0) or nil
+local _globalScopeEnv = (_rhmModEnv and rawget(_rhmModEnv, "_G")) or _G
 
 function RHM_ModCompatibility.registerIntegrityBaseline(entries)
     if _integrityBaseline ~= nil or type(entries) ~= "table" then
@@ -21,21 +24,176 @@ function RHM_ModCompatibility.registerIntegrityBaseline(entries)
     _integrityBaseline = entries
 end
 
+--- Formats a technical mod identifier into a user-friendly "Title (modName)" label when available.
+---@param modName string|nil
+---@return string|nil
+function RHM_ModCompatibility.formatModLabel(modName)
+    if type(modName) ~= "string" or modName == "" then
+        return nil
+    end
+    if g_modManager ~= nil and type(g_modManager.getModByName) == "function" then
+        local modItem = g_modManager:getModByName(modName)
+        if modItem ~= nil and type(modItem.title) == "string" and modItem.title ~= "" and modItem.title ~= modName then
+            return string.format("%s (%s)", modItem.title, modName)
+        end
+    end
+    return modName
+end
+
+local function extractModNameFromEnv(env)
+    if type(env) ~= "table" or env == _rhmModEnv or env == _globalScopeEnv then
+        return nil
+    end
+
+    local directName = rawget(env, "g_currentModName")
+    if type(directName) == "string" and directName ~= "" and directName ~= "FS25_RealisticHarvesting" then
+        return directName
+    end
+
+    local directDir = rawget(env, "g_currentModDirectory")
+    if type(directDir) == "string" and directDir ~= "" and Utils ~= nil and type(Utils.getModNameAndBaseDirectory) == "function" then
+        local dirMod = Utils.getModNameAndBaseDirectory(directDir)
+        if type(dirMod) == "string" and dirMod ~= "" and dirMod ~= "FS25_RealisticHarvesting" then
+            return dirMod
+        end
+    end
+
+    if type(g_modIsLoaded) == "table" and _rhmModEnv ~= nil then
+        for loadedModName, isLoaded in pairs(g_modIsLoaded) do
+            if isLoaded == true and loadedModName ~= "FS25_RealisticHarvesting" and _rhmModEnv[loadedModName] == env then
+                return tostring(loadedModName)
+            end
+        end
+    end
+
+    return nil
+end
+
+local function resolveDebugSourceMod(fn)
+    if type(debug) ~= "table" or type(debug.getinfo) ~= "function" then
+        return nil, nil
+    end
+    local info = debug.getinfo(fn, "S")
+    if type(info) ~= "table" or type(info.source) ~= "string" or info.source == "" then
+        return nil, nil
+    end
+
+    local src = info.source:gsub("^@", "")
+    if src:sub(1, 6) == "dataS/" or src:sub(1, 1) == "=" then
+        return nil, nil
+    end
+
+    if Utils ~= nil and type(Utils.getModNameAndBaseDirectory) == "function" then
+        local parsedMod = Utils.getModNameAndBaseDirectory(src)
+        if type(parsedMod) == "string" and parsedMod ~= "" and parsedMod ~= "FS25_RealisticHarvesting" then
+            return parsedMod, src
+        end
+    end
+
+    local dirMod = src:match("[/\\]mods[/\\]([^/\\]+)[/\\]")
+    if type(dirMod) == "string" and dirMod ~= "" and dirMod ~= "FS25_RealisticHarvesting" then
+        return dirMod, src
+    end
+
+    return nil, src
+end
+
+local function inspectCallableSource(targetFn, baselineFn, depth, visited)
+    if type(targetFn) ~= "function" or targetFn == baselineFn or visited[targetFn] then
+        return nil, nil
+    end
+    visited[targetFn] = true
+
+    local fallbackSrc = nil
+    if type(getfenv) == "function" then
+        local envMod = extractModNameFromEnv(getfenv(targetFn))
+        if envMod ~= nil then
+            local _, src = resolveDebugSourceMod(targetFn)
+            return envMod, src
+        end
+    end
+
+    local dbgMod, dbgSrc = resolveDebugSourceMod(targetFn)
+    if dbgMod ~= nil then
+        return dbgMod, dbgSrc
+    end
+    if dbgSrc ~= nil then
+        fallbackSrc = dbgSrc
+    end
+
+    -- Walk upvalues so wrapped hooks (e.g. Utils.overwrittenFunction) reveal the caller mod when debug.getupvalue exists.
+    if depth < 4 and type(debug) == "table" and type(debug.getupvalue) == "function" then
+        local idx = 1
+        while true do
+            local upName, upVal = debug.getupvalue(targetFn, idx)
+            if upName == nil then
+                break
+            end
+            if type(upVal) == "function" then
+                local foundMod, foundSrc = inspectCallableSource(upVal, baselineFn, depth + 1, visited)
+                if foundMod ~= nil then
+                    return foundMod, foundSrc
+                end
+                if fallbackSrc == nil and foundSrc ~= nil then
+                    fallbackSrc = foundSrc
+                end
+            end
+            idx = idx + 1
+        end
+    end
+
+    return nil, fallbackSrc
+end
+
 function RHM_ModCompatibility.checkRuntimeIntegrity()
     if _integrityBaseline == nil then
-        return false, nil
+        return false, nil, nil
     end
     local modified = nil
+    local culprits = nil
+    local seenCulprits = nil
+
+    local function addCulprit(label)
+        if type(label) ~= "string" or label == "" then
+            return
+        end
+        culprits = culprits or {}
+        seenCulprits = seenCulprits or {}
+        if not seenCulprits[label] then
+            seenCulprits[label] = true
+            table.insert(culprits, label)
+        end
+    end
+
     for _, entry in ipairs(_integrityBaseline) do
         if entry.tbl ~= nil and entry.fn ~= nil and entry.tbl[entry.key] ~= entry.fn then
             modified = modified or {}
-            table.insert(modified, entry.name)
+            local modName, srcPath = inspectCallableSource(entry.tbl[entry.key], entry.fn, 0, {})
+            local culpritLabel = modName and RHM_ModCompatibility.formatModLabel(modName) or nil
+            if culpritLabel ~= nil then
+                addCulprit(culpritLabel)
+                table.insert(modified, string.format("%s [%s]", entry.name, culpritLabel))
+            elseif srcPath ~= nil then
+                addCulprit(srcPath)
+                table.insert(modified, string.format("%s [%s]", entry.name, srcPath))
+            else
+                table.insert(modified, entry.name)
+            end
         end
     end
+
     if modified ~= nil and #modified > 0 then
-        return true, modified
+        -- Secondary fallback: if wrapper internals are opaque in sandbox, check loaded clogging addons by signature.
+        if culprits == nil then
+            local hasExtClog, extClogName = RHM_ModCompatibility.detectExternalCloggingMod()
+            if hasExtClog and extClogName ~= nil then
+                local label = RHM_ModCompatibility.formatModLabel(extClogName) or extClogName
+                addCulprit(label)
+            end
+        end
+        return true, modified, culprits
     end
-    return false, nil
+    return false, nil, nil
 end
 
 --- Detects mutually exclusive combine physics and speed controller specializations loaded alongside RHM.
@@ -72,13 +230,14 @@ end
 
 --- Detects an external harvester clogging/blockage addon to prevent double-jamming.
 ---@return boolean detected
+---@return string|nil sourceName
 function RHM_ModCompatibility.detectExternalCloggingMod()
     if g_modIsLoaded ~= nil then
         for modName, loaded in pairs(g_modIsLoaded) do
             if loaded == true and modName ~= "FS25_RealisticHarvesting" then
                 local low = string.lower(tostring(modName))
                 if low:find("clog", 1, true) or low:find("verstopf", 1, true) or low:find("harvesterjam", 1, true) then
-                    return true
+                    return true, tostring(modName)
                 end
             end
         end
@@ -91,26 +250,30 @@ function RHM_ModCompatibility.detectExternalCloggingMod()
             for specName, _ in pairs(specs) do
                 local low = string.lower(tostring(specName))
                 if not low:find("rhm", 1, true) and (low:find("clog", 1, true) or low:find("verstopf", 1, true)) then
-                    return true
+                    return true, tostring(specName)
                 end
             end
         end
     end
 
-    return false
+    return false, nil
 end
 
 function RHM_ModCompatibility.init()
+    local extDetected, extModName = RHM_ModCompatibility.detectExternalCloggingMod()
+    RHM_ModCompatibility.hasExternalCloggingMod = extDetected
+    RHM_ModCompatibility.externalCloggingModName = extModName
+
     if RHM_ModCompatibility.isInitialized then
         return
     end
 
     RHM_ModCompatibility.hookInteractiveControl()
     RHM_ModCompatibility.hookVehicleMouseCursor()
-    RHM_ModCompatibility.hasExternalCloggingMod = RHM_ModCompatibility.detectExternalCloggingMod()
 
     RHM_ModCompatibility.isInitialized = true
-    rhm_log(string.format("RHM [Compat]: Compatibility layer initialized (externalClog=%s).", tostring(RHM_ModCompatibility.hasExternalCloggingMod)))
+    rhm_log(string.format("RHM [Compat]: Compatibility layer initialized (externalClog=%s, name=%s).",
+        tostring(RHM_ModCompatibility.hasExternalCloggingMod), tostring(RHM_ModCompatibility.externalCloggingModName)))
 end
 
 --- Hook interactive vehicle controller systems

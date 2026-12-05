@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Sänker mjukt målmotorbelastningen i tätt ogräs och bromsar AI-arbetare tidigt vid igensättningsvarning (35-65%). Stäng av för full manuell hastighetskontroll." />
         <text name="rhm_clog_cab_prompt" text="Hall RShift+B for att backa inmatning" />
         <text name="rhm_clog_reversing_title" text="Backar inmatning..." />
+        <text name="rhm_warn_detected_mod" text="Upptäckt mod(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Ändrad(e) funktion(er): %s" />
     </texts>
 </l10n>

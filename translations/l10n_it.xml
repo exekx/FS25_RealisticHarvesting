@@ -652,5 +652,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Riduce dolcemente il carico motore target su erbacce fitte e rallenta l'IA già all'avviso di ingolfamento (35-65%). Disattiva per controllo manuale completo." />
         <text name="rhm_clog_cab_prompt" text="Tieni RShift+B per invertire l&apos;alimentatore" />
         <text name="rhm_clog_reversing_title" text="Inversione alimentatore..." />
+        <text name="rhm_warn_detected_mod" text="Mod rilevata/e: %s" />
+        <text name="rhm_warn_modified_functions" text="Funzione/i modificata/e: %s" />
     </texts>
 </l10n>

@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Menurunkan target beban mesin secara halus di gulma lebat dan memperlambat pekerja AI lebih awal saat peringatan sumbatan (35-65%). Matikan untuk kontrol kecepatan penuh." />
         <text name="rhm_clog_cab_prompt" text="Tahan RShift+B untuk membalikkan feeder" />
         <text name="rhm_clog_reversing_title" text="Membalikkan feeder..." />
+        <text name="rhm_warn_detected_mod" text="Mod terdeteksi: %s" />
+        <text name="rhm_warn_modified_functions" text="Fungsi yang diubah: %s" />
     </texts>
 </l10n>

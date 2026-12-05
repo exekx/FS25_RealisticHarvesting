@@ -648,5 +648,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Laskee kevyesti tavoitemoottorikuormaa tiheässä rikkaruohossa ja hidastaa tekoälyä jo varhaisessa tukkeutumisvaroituksessa (35-65 %). Poista käytöstä täyttä hallintaa varten." />
         <text name="rhm_clog_cab_prompt" text="Pida RShift+B peruuttaaksesi syoton" />
         <text name="rhm_clog_reversing_title" text="Syottoa peruutetaan..." />
+        <text name="rhm_warn_detected_mod" text="Havaittu modi(t): %s" />
+        <text name="rhm_warn_modified_functions" text="Muokattu toiminto(ja): %s" />
     </texts>
 </l10n>

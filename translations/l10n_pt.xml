@@ -650,5 +650,7 @@
         <text name="rhm_setting_weed_slowdown_desc" text="Reduz suavemente a carga alvo do motor em infestantes densas e abranda a IA mais cedo nos avisos de entupimento (35-65%). Desative para controlo total." />
         <text name="rhm_clog_cab_prompt" text="Mantenha RShift+B para reverter alimentador" />
         <text name="rhm_clog_reversing_title" text="Revertendo alimentador..." />
+        <text name="rhm_warn_detected_mod" text="Mod(s) detectado(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Função(ões) modificada(s): %s" />
     </texts>
 </l10n>

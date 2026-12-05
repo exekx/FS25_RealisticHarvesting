@@ -479,10 +479,13 @@ end
 -- UA: Викликається щоразу за кадр гри. Оновлює GUI калібрування і дані HUD.
 --     Шукає в ієрархії транспорту гравця специфікацію комбайна для відстеження живих даних.
 --     Оновлює HUD тільки коли знайдено і запущено комбайн.
-local function showWarningModal(l10nKey, fallbackText)
+local function showWarningModal(l10nKey, fallbackText, extraDetails)
     local warnText = (g_i18n and l10nKey and g_i18n:hasText(l10nKey))
         and g_i18n:getText(l10nKey)
         or fallbackText
+    if type(extraDetails) == "string" and extraDetails ~= "" then
+        warnText = warnText .. "\n\n" .. extraDetails
+    end
     if InfoDialog ~= nil and type(InfoDialog.show) == "function" then
         InfoDialog.show(warnText, nil, nil, DialogElement and DialogElement.TYPE_WARNING or nil)
     elseif g_gui ~= nil and type(g_gui.showInfoDialog) == "function" then
@@ -513,14 +516,20 @@ function RHM_RealisticHarvestManager:update(dt)
 
         if shouldProbe then
             if not self._integrityWarned and RHM_ModCompatibility.checkRuntimeIntegrity then
-                local isTampered, tamperedList = RHM_ModCompatibility.checkRuntimeIntegrity()
+                local isTampered, tamperedList, culpritList = RHM_ModCompatibility.checkRuntimeIntegrity()
                 if isTampered and tamperedList then
+                    self._integrityTamperedList = tamperedList
+                    self._integrityCulprits = culpritList
                     if not self._integrityLogged then
                         self._integrityLogged = true
+                        local culpritSummary = (culpritList ~= nil and #culpritList > 0)
+                            and table.concat(culpritList, ", ")
+                            or "unresolved (wrapped override)"
                         Logging.warning(
-                            "RHM [Integrity]: External script modified internal RHM function(s): %s. "
+                            "RHM [Integrity]: External script modified internal RHM function(s): %s | Detected mod(s): %s. "
                                 .. "Unofficial overrides may cause inaccurate load, speed limiting, or crop losses.",
-                            table.concat(tamperedList, ", ")
+                            table.concat(tamperedList, ", "),
+                            culpritSummary
                         )
                     end
                     if self.mission and self.mission:getIsClient() then
@@ -534,13 +543,16 @@ function RHM_RealisticHarvestManager:update(dt)
             if isInitialStage and not self._conflictWarned and RHM_ModCompatibility.checkConflictingCombineMods then
                 local hasConflict, conflictModName = RHM_ModCompatibility.checkConflictingCombineMods()
                 if hasConflict then
+                    local conflictLabel = (RHM_ModCompatibility.formatModLabel and RHM_ModCompatibility.formatModLabel(conflictModName))
+                        or tostring(conflictModName)
+                    self._conflictModLabel = conflictLabel
                     if not self._conflictLogged then
                         self._conflictLogged = true
                         Logging.warning(
                             "RHM [Compatibility]: Conflicting combine physics controller detected (%s). "
                                 .. "Running multiple combine load/speed controllers simultaneously may cause erratic speed limits or inaccurate telemetry. "
                                 .. "Please keep only one enabled in this savegame.",
-                            tostring(conflictModName)
+                            conflictLabel
                         )
                     end
                     if self.mission and self.mission:getIsClient() then
@@ -558,20 +570,38 @@ function RHM_RealisticHarvestManager:update(dt)
                 if self._integrityPendingModal then
                     self._integrityPendingModal = false
                     self._integrityWarned = true
+                    local details = nil
+                    if self._integrityCulprits ~= nil and #self._integrityCulprits > 0 then
+                        local fmt = (g_i18n and g_i18n:hasText("rhm_warn_detected_mod") and g_i18n:getText("rhm_warn_detected_mod"))
+                            or "Detected mod(s): %s"
+                        details = string.format(fmt, table.concat(self._integrityCulprits, ", "))
+                    elseif self._integrityTamperedList ~= nil and #self._integrityTamperedList > 0 then
+                        local fmt = (g_i18n and g_i18n:hasText("rhm_warn_modified_functions") and g_i18n:getText("rhm_warn_modified_functions"))
+                            or "Modified function(s): %s"
+                        details = string.format(fmt, table.concat(self._integrityTamperedList, ", "))
+                    end
                     showWarningModal(
                         "rhm_warn_external_physics_override",
                         "Warning: An external mod has modified internal Realistic Harvesting physics functions outside the official API. "
                             .. "This may cause inaccurate engine load, stuck speed limits, or incorrect crop losses. "
-                            .. "Please disable unofficial third-party addons that patch this mod."
+                            .. "Please disable unofficial third-party addons that patch this mod.",
+                        details
                     )
                 elseif self._conflictPendingModal then
                     self._conflictPendingModal = false
                     self._conflictWarned = true
+                    local conflictDetails = nil
+                    if self._conflictModLabel ~= nil and self._conflictModLabel ~= "" then
+                        local fmt = (g_i18n and g_i18n:hasText("rhm_warn_detected_mod") and g_i18n:getText("rhm_warn_detected_mod"))
+                            or "Detected mod(s): %s"
+                        conflictDetails = string.format(fmt, self._conflictModLabel)
+                    end
                     showWarningModal(
                         "rhm_warn_conflicting_combine_mod",
                         "Warning: Another combine realism or speed/load controller mod is loaded alongside Realistic Harvesting. "
                             .. "Running two combine physics controllers at the same time may cause conflicting speed limits, engine loads, and crop losses. "
-                            .. "Please keep only one enabled in this savegame."
+                            .. "Please keep only one enabled in this savegame.",
+                        conflictDetails
                     )
                 end
             end
