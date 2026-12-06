@@ -115,7 +115,7 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.INT,    cur .. "#kernelProcessor", "Kernel processor clearance", 50)
     schema:register(XMLValueType.INT,    cur .. "#blower",          "Discharge blower accelerator", 50)
     schema:register(XMLValueType.INT,    cur .. "#shakingIntensity","Root shaking intensity", 50)
-    schema:register(XMLValueType.INT,    cur .. "#targetEngineLoad", "Target engine load", 80)
+    schema:register(XMLValueType.INT,    cur .. "#targetEngineLoad", "Target engine load", 90)
     schema:register(XMLValueType.BOOL,   cur .. "#isCalibrated",    "Combine calibration status", true)
     schema:register(XMLValueType.STRING, cur .. "#calibratedCrops", "List of calibrated crops", "")
     schema:register(XMLValueType.STRING, cur .. "#machineId",       "Persistent machine identifier", "")
@@ -560,10 +560,142 @@ end
 
 ---EN: Synchronizes cached cab dashboard bridge fields from replicated RHM telemetry and settings (zero allocations).
 ---UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RHM та налаштувань (без алокацій).
-function rhm_Combine.syncDashboardBridge(vehicle, spec)
+function rhm_Combine.syncDashboardBridge(vehicle, spec, force)
+    if vehicle == nil or not vehicle.isClient then
+        return
+    end
+    if not force and not rhm_Combine.isLocalPlayerEntered(vehicle) then
+        return
+    end
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+        RHM_DiagnosticTool.perfCount("dblSync", 1)
+    end
     if RHM_DashboardBridge and RHM_DashboardBridge.sync then
         RHM_DashboardBridge.sync(vehicle, spec)
     end
+end
+
+---EN: Returns true if a local player, MP player, or AI worker is currently occupying or operating this combine.
+---UA: Повертає true, якщо локальний гравець, гравець у МП або ШІ-помічник зараз перебуває в комбайні чи керує ним.
+function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
+    if vehicle == nil then
+        return false
+    end
+    if (vehicle.getIsEntered ~= nil and vehicle:getIsEntered())
+        or (vehicle.spec_enterable ~= nil and vehicle.spec_enterable.isEntered == true)
+        or (vehicle.getIsControlled ~= nil and vehicle:getIsControlled())
+        or rhm_Combine.isAiWorkerActive(vehicle) then
+        return true
+    end
+    local root = vehicle.rootVehicle
+    if root ~= nil and root ~= vehicle then
+        if (root.getIsEntered ~= nil and root:getIsEntered())
+            or (root.spec_enterable ~= nil and root.spec_enterable.isEntered == true)
+            or (root.getIsControlled ~= nil and root:getIsControlled())
+            or rhm_Combine.isAiWorkerActive(root) then
+            return true
+        end
+    end
+    if carrier ~= nil and carrier ~= vehicle and carrier ~= root then
+        if (carrier.getIsEntered ~= nil and carrier:getIsEntered())
+            or (carrier.spec_enterable ~= nil and carrier.spec_enterable.isEntered == true)
+            or (carrier.getIsControlled ~= nil and carrier:getIsControlled())
+            or rhm_Combine.isAiWorkerActive(carrier) then
+            return true
+        end
+    end
+    return false
+end
+
+---EN: Updates clogging physics while the combine is turned off, reversing, or headlands-disengaged.
+---UA: Оновлює фізику забивання коли комбайн вимкнений, рухається назад або підняв жатку на розвороті.
+function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
+    if spec == nil or spec.cloggingSystem == nil then
+        return
+    end
+    local sys = spec.cloggingSystem
+    if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive or (sys.reingestCooldownTimer or 0) > 0 then
+        local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local cloggingMode = (settings and settings.cloggingMode) or 2
+        local clogSensitivity = (settings and settings.clogSensitivity) or 2
+        local clogFactors = (settings and settings.clogFactors) or 2
+        local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
+        local clogDropPile = settings and settings.clogDropPile == true
+        local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+        local tType = spec.threshingType or "grain"
+        local isAi = rhm_Combine.isAiWorkerActive(vehicle)
+        local spd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
+        local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(vehicle)
+        sys:update(
+            vehicle, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
+            isTurnedOn == true, false, false, spd, isAi,
+            cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+            isHeaderTurnedOn
+        )
+    end
+    rhm_Combine.syncCloggingData(vehicle, spec)
+end
+
+---EN: Throttled server dirty-flag synchronization shared across active, headland, and idle states.
+---UA: Тротлінгова синхронізація dirty-прапорців сервера, спільна для активного, розворотного та неактивного станів.
+function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowIdleHeartbeat, perfDiag, perfT0)
+    if vehicle == nil or not vehicle.isServer or spec == nil then
+        return false
+    end
+    local now = g_currentMission and g_currentMission.time or g_time or 0
+    local interval = spec.dataUpdateInterval or 200
+    local lastUpdate = spec.lastDataUpdateTime or 0
+    spec.lastSyncedData = spec.lastSyncedData or {}
+    local data = spec.data or {}
+    local last = spec.lastSyncedData
+
+    local urgentClogFlip = (last.load == nil)
+        or (data.clogState ~= last.clogState)
+        or (data.clogCause ~= last.clogCause)
+        or (data.isClogReversing ~= last.isClogReversing)
+
+    if not urgentClogFlip and (now - lastUpdate) < interval then
+        return false
+    end
+
+    local hasSignificantChange = urgentClogFlip
+    if not hasSignificantChange then
+        if math.abs((data.load or 0) - (last.load or 0)) > 2.0 then hasSignificantChange = true
+        elseif math.abs((data.cropLoss or 0) - (last.cropLoss or 0)) > 0.5 then hasSignificantChange = true
+        elseif math.abs((data.recommendedSpeed or 0) - (last.recommendedSpeed or 0)) > 0.2 then hasSignificantChange = true
+        elseif math.abs((data.yield or 0) - (last.yield or 0)) > 0.1 then hasSignificantChange = true
+        elseif math.abs((data.hectaresPerHour or 0) - (last.hectaresPerHour or 0)) > 0.05 then hasSignificantChange = true
+        elseif data.overloadLevel ~= last.overloadLevel then hasSignificantChange = true
+        elseif math.abs((data.moisture or 0) - (last.moisture or 0)) > 0.5 then hasSignificantChange = true
+        elseif math.abs((data.clogLevel or 0) - (last.clogLevel or 0)) > 0.8 then hasSignificantChange = true
+        end
+    end
+
+    local shouldHeartbeat = isActiveNow or allowIdleHeartbeat
+    local heartbeatMs = isActiveNow and 1000 or 15000
+    if hasSignificantChange or (shouldHeartbeat and (now - lastUpdate) >= heartbeatMs) then
+        spec.lastDataUpdateTime = now
+        last.load = data.load
+        last.cropLoss = data.cropLoss
+        last.recommendedSpeed = data.recommendedSpeed
+        last.yield = data.yield
+        last.hectaresPerHour = data.hectaresPerHour
+        last.overloadLevel = data.overloadLevel
+        last.moisture = data.moisture
+        last.clogLevel = data.clogLevel
+        last.clogState = data.clogState
+        last.clogCause = data.clogCause
+        last.isClogReversing = data.isClogReversing
+
+        if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
+            if perfT0 ~= nil and perfDiag ~= nil then
+                perfDiag.perfCount("dirtyRaise", 1)
+            end
+            vehicle:raiseDirtyFlags(spec.dataDirtyFlag)
+        end
+        return true
+    end
+    return false
 end
 
 -- EN: Called when the combine vehicle is loaded. Creates and wires up all subsystems:
@@ -999,7 +1131,7 @@ function rhm_Combine:onPostLoad(savegame)
     end
 
     if self.spec_rhm_Combine ~= nil then
-        rhm_Combine.syncDashboardBridge(self, self.spec_rhm_Combine)
+        rhm_Combine.syncDashboardBridge(self, self.spec_rhm_Combine, true)
     end
 end
 
@@ -1428,6 +1560,9 @@ end
 ---EN: Resolves all active cutting headers attached directly to the combine or to its motorized carrier vehicle.
 ---UA: Визначає всі активні жатки, приєднані безпосередньо до комбайна або до його тягача-носія.
 function rhm_Combine.getAllAttachedCutters(vehicle, outTable)
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+        RHM_DiagnosticTool.perfCount("cutterScan", 1)
+    end
     local result = outTable or _reusableCuttersList
     for k in pairs(result) do
         result[k] = nil
@@ -1631,6 +1766,52 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     end
 end
 
+---EN: Resolves player forward/reverse drive intent accurately across both automatic and manual
+---    direction-change modes, reversible cabs, and crab-steering carriers.
+---UA: Точно визначає намір руху вперед/назад для автоматичного та ручного перемикання напрямку.
+function rhm_Combine.getDriveDirectionIntent(vehicle, axisForwardOverride)
+    if not vehicle then
+        return false, false, false, nil
+    end
+
+    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local drvVeh = (carrier and carrier.spec_drivable and carrier)
+                or (vehicle and vehicle.spec_drivable and vehicle)
+    local motorObj = (carrier and carrier.spec_motorized and carrier.spec_motorized.motor and carrier)
+                  or (vehicle and vehicle.spec_motorized and vehicle.spec_motorized.motor and vehicle)
+    local motor = motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor
+
+    local axis = axisForwardOverride
+    if axis == nil and drvVeh and drvVeh.spec_drivable then
+        axis = drvVeh.spec_drivable.axisForward
+    end
+    axis = axis or 0
+
+    local revCab = (drvVeh and drvVeh.getReverserDirection and drvVeh:getReverserDirection())
+                or (drvVeh and drvVeh.spec_drivable and drvVeh.spec_drivable.reverserDirection)
+                or 1
+    local isManualDir = (drvVeh and drvVeh.getIsManualDirectionChangeActive and drvVeh:getIsManualDirectionChangeActive() == true) or false
+    local hasCrab = (carrier ~= nil and carrier.spec_crabSteering ~= nil) or (vehicle.spec_crabSteering ~= nil)
+
+    local wantsForward = false
+    local wantsReverse = false
+    if isManualDir then
+        local gearDir = (motor and motor.currentDirection) or 1
+        if hasCrab and revCab >= 0 then
+            gearDir = 1
+        end
+        local effectiveDir = gearDir * revCab
+        wantsForward = (axis > 0.05) and (effectiveDir > 0)
+        wantsReverse = (axis > 0.05) and (effectiveDir < 0)
+    else
+        local signedAxis = axis * revCab
+        wantsForward = (signedAxis > 0.05)
+        wantsReverse = (signedAxis < -0.05)
+    end
+
+    return wantsForward, wantsReverse, isManualDir, motor
+end
+
 ---EN: Checks if vehicle is driving or maneuvering in reverse. Harvesters NEVER harvest in reverse.
 ---UA: Перевіряє чи комбайн рухається або маневрує назад. Комбайни НІКОЛИ не збирають врожай заднім ходом.
 function rhm_Combine.getIsVehicleReversing(vehicle)
@@ -1639,8 +1820,9 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
     end
 
     local spec = vehicle.spec_rhm_Combine
-    -- Fast exit: If actively harvesting crop (crop is entering), the machine is physically moving forward into standing crop!
-    if spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
+    local cState = spec and ((spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState)) or 0
+    -- Fast exit: If actively harvesting crop while not jammed, the machine is physically moving forward into standing crop!
+    if spec and cState < 2 and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
         return false
     end
 
@@ -1650,47 +1832,50 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
         speedKmh = carrier:getLastSpeed()
     end
 
-    -- If virtually stationary (< 0.2 km/h), verify if reverse gear/pedal is being pressed
     local target = (carrier.spec_drivable and carrier) or (vehicle.spec_drivable and vehicle)
-    if target and target.spec_drivable then
-        local revDir = target.spec_drivable.reverserDirection or 1
+    local revDir = (target and ((target.getReverserDirection and target:getReverserDirection()) or (target.spec_drivable and target.spec_drivable.reverserDirection))) or 1
+    local _, wantsReverse, isManualDir, motor = rhm_Combine.getDriveDirectionIntent(vehicle, nil)
+    local hasCrab = (carrier.spec_crabSteering ~= nil) or (vehicle.spec_crabSteering ~= nil)
+
+    if hasCrab then
         if revDir < 0 then
             return true
         end
-        local axis = target.spec_drivable.axisForward or 0
-        if speedKmh < 0.5 and axis < -0.1 then
+        if speedKmh < 0.8 and wantsReverse then
             return true
         end
+        return false
     end
 
-    -- Check motor transmission direction on motorized carrier
-    local motorObj = (carrier.spec_motorized and carrier.spec_motorized.motor and carrier)
-                  or (vehicle.spec_motorized and vehicle.spec_motorized.motor and vehicle)
-    if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
-        local motor = motorObj.spec_motorized.motor
-        if motor.currentDirection and motor.currentDirection < 0 then
-            -- On crab-steering / modular platforms (NEXAT), wheel currentDirection can be inverted relative to chassis
-            -- So verify reverserDirection confirms reverse intent:
-            if target and target.spec_drivable then
-                if target.spec_drivable.reverserDirection == -1 then
-                    return true
-                end
-            else
-                return true
-            end
-        end
+    if revDir < 0 then
+        return true
+    end
+
+    if isManualDir and motor and motor.currentDirection and motor.currentDirection < 0 then
+        return true
+    end
+
+    local physTarget = (carrier ~= vehicle and carrier) or vehicle
+    local movDir = physTarget.movingDirection or vehicle.movingDirection or 0
+    if wantsReverse and (speedKmh < 1.8 or movDir <= 0 or cState >= 2) then
+        return true
     end
 
     -- For standard non-crab combines moving backward:
-    local hasCrab = (carrier.spec_crabSteering ~= nil) or (vehicle.spec_crabSteering ~= nil)
-    if not hasCrab and carrier == vehicle then
-        if vehicle.getIsDrivingBackward and vehicle:getIsDrivingBackward() then
+    if vehicle.getIsDrivingBackward and vehicle:getIsDrivingBackward() then
+        return true
+    end
+    if vehicle.getDrivingDirection and vehicle:getDrivingDirection() < 0 and speedKmh > 0.5 then
+        return true
+    end
+    if vehicle.movingDirection and vehicle.movingDirection < 0 and speedKmh > 0.5 then
+        return true
+    end
+    if carrier ~= vehicle then
+        if carrier.getIsDrivingBackward and carrier:getIsDrivingBackward() then
             return true
         end
-        if vehicle.getDrivingDirection and vehicle:getDrivingDirection() < 0 and speedKmh > 0.5 then
-            return true
-        end
-        if vehicle.movingDirection and vehicle.movingDirection < 0 and speedKmh > 0.5 then
+        if carrier.movingDirection and carrier.movingDirection < 0 and speedKmh > 0.5 then
             return true
         end
     end
@@ -1888,6 +2073,48 @@ function rhm_Combine.getIsCutterLowered(combine, cutter)
     return false
 end
 
+---EN: Queries optional external crop-protection state when late herbicide leaves mature weeds
+---    standing in the base-game density map. Returns a multiplier in [0.0, 0.04] while
+---    herbicide protection is active on the farmland, or nil when untreated/unavailable.
+---UA: Перевіряє опційний зовнішній стан захисту посівів, коли пізній гербіцид лишає
+---    дорослі бур'яни видимими на карті щільності гри. Повертає множник [0.0, 0.04]
+---    за активного гербіцидного захисту ділянки або nil, якщо поле не оброблене.
+local function getExternalHerbicideWeedScale(mission, wx, wz)
+    local sfm = mission and mission.soilFertilityManager
+    if type(sfm) ~= "table" then
+        return nil
+    end
+
+    local sfmSettings = sfm.settings
+    if type(sfmSettings) == "table" and (sfmSettings.enabled == false or sfmSettings.weedPressure == false) then
+        return nil
+    end
+
+    local soilSys = sfm.soilSystem
+    if type(soilSys) ~= "table" or type(soilSys.fieldData) ~= "table" then
+        return nil
+    end
+
+    local farmlandMgr = g_farmlandManager
+    local farmlandId = (farmlandMgr and farmlandMgr.getFarmlandIdAtWorldPosition)
+        and farmlandMgr:getFarmlandIdAtWorldPosition(wx, wz) or nil
+    if not farmlandId or farmlandId <= 0 then
+        return nil
+    end
+
+    local fieldEntry = soilSys.fieldData[farmlandId]
+    if type(fieldEntry) ~= "table" then
+        return nil
+    end
+
+    if (fieldEntry.herbicideDaysLeft or 0) > 0 then
+        local pressureFrac = math.max(0.0, math.min(1.0, (fieldEntry.weedPressure or 0.0) / 100.0))
+        return math.min(0.04, pressureFrac)
+    end
+
+    return nil
+end
+
 ---EN: Samples live weed density at the cutterbar.
 ---    Strictly ignores sprayed/withered dead weeds and unweeded/clean ground.
 ---    Returns weed infestation ratio in range [0.00, 1.00].
@@ -1968,6 +2195,10 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
     local mapId = rhm_Combine.weedMapId
     if not mapId or mapId == 0 then
         return 0.0
+    end
+
+    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+        RHM_DiagnosticTool.perfCount("weedSample", 1)
     end
 
     -- 1. Identify primary cutter and cutting geometry
@@ -2080,6 +2311,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
 
     local liveCount = 0
     local validSamples = 0
+    local sampleX, sampleZ = nil, nil
     local terrainRoot = mission.terrainRootNode
 
     for i = 0, numSamples - 1 do
@@ -2107,15 +2339,28 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
             local s = rhm_bitAND(rhm_bitShiftRight(d, firstChan), mask)
             if liveStates[s] then
                 liveCount = liveCount + 1
+                sampleX = px
+                sampleZ = pz
             end
         end
     end
 
-    if validSamples == 0 then
+    if validSamples == 0 or liveCount == 0 then
         return 0.0
     end
 
-    return liveCount / validSamples
+    local rawRatio = liveCount / validSamples
+    local cx = (sx + wx) * 0.5 + fx * lookAhead
+    local cz = (sz + wz) * 0.5 + fz * lookAhead
+    local extScale = getExternalHerbicideWeedScale(mission, cx, cz)
+    if extScale == nil and sampleX ~= nil then
+        extScale = getExternalHerbicideWeedScale(mission, sampleX, sampleZ)
+    end
+    if extScale ~= nil then
+        return rawRatio * extScale
+    end
+
+    return rawRatio
 end
 
 -- EN: Override for getSpeedLimit. Returns a dynamically calculated speed cap from RHM_LoadCalculator
@@ -2163,32 +2408,15 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
     -- UA: КРИТИЧНЕ ВИПРАВЛЕННЯ: Перевіряємо чи жатка дійсно ПРАЦЮЄ (не просто прикріплена).
     --     Використовує уніфіковані фізичні перевірки з rhm_Combine.getIsCutterWorking.
     local spec_combine = self.spec_combine
-    local firstAttachedCutter = nil
-    local isAnyCutterLowered = false
-
-    local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
-    for cutter, _ in pairs(cutters) do
-        if not firstAttachedCutter then
-            firstAttachedCutter = cutter
-        end
-        if not isAnyCutterLowered and rhm_Combine.getIsCutterLowered(self, cutter) then
-            isAnyCutterLowered = true
-        end
-        if firstAttachedCutter and isAnyCutterLowered then
-            break
-        end
-    end
-
     local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
     if isHelperTurning then
         spec.isSpeedLimitActive = false
         return limit, doCheckSpeedLimit
     end
 
-    local cutterIsWorking = rhm_Combine.getIsCutterWorking(self)
-    local isReversing = rhm_Combine.getIsVehicleReversing(self)
+    local cutterIsWorking, isAnyCutterLowered = rhm_Combine.getIsCutterWorking(self)
     local isThreshing = (self.getIsTurnedOn and self:getIsTurnedOn()) or (spec_combine and spec_combine.isThreshing)
-    local isCutterGraceActive = (not isHelperTurning) and (not cutterIsWorking) and (not isReversing) and isThreshing and isAnyCutterLowered
+    local isCutterGraceActive = (not isHelperTurning) and (not cutterIsWorking) and isThreshing and isAnyCutterLowered
         and ((spec._rhmCutterDisengagedTime or spec._rhmClientDisengagedTime or 0) < 2.0)
         and (spec._rhmSmoothedMotorLimit ~= nil or (spec.data and spec.data.recommendedSpeed and spec.data.recommendedSpeed > 0))
 
@@ -2218,6 +2446,25 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
         end
     end
     
+    -- EN: Resolve primary attached cutter without table allocations (preserving currentCutter when still attached).
+    -- UA: Визначаємо основну приєднану жатку без алокацій таблиць (зберігаючи currentCutter, якщо вона ще приєднана).
+    local firstAttachedCutter = nil
+    if spec_combine and spec_combine.attachedCutters then
+        if spec.currentCutter and spec_combine.attachedCutters[spec.currentCutter] then
+            firstAttachedCutter = spec.currentCutter
+        else
+            firstAttachedCutter = next(spec_combine.attachedCutters)
+        end
+    end
+    if firstAttachedCutter == nil then
+        local cutters = rhm_Combine.getAllAttachedCutters(self, spec._attachedCuttersBuffer)
+        if spec.currentCutter and cutters[spec.currentCutter] then
+            firstAttachedCutter = spec.currentCutter
+        else
+            firstAttachedCutter = next(cutters)
+        end
+    end
+
     -- EN: If the cutter changed, reset genuineSpeedLimit to recalibrate for the new header's speed range.
     -- UA: Якщо жатка змінилась, скидаємо genuineSpeedLimit для рекалібрування під новий діапазон швидкостей.
     if firstAttachedCutter ~= spec.currentCutter and firstAttachedCutter ~= nil then
@@ -2397,10 +2644,17 @@ function rhm_Combine:updateVehiclePhysics(superFunc, axisForward, axisSide, doHa
                     self:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF, true)
                 end
             end
-            local revDir = (self.getReverserDirection and self:getReverserDirection()) or 1
-            local forwardIntent = (axisForward or 0) * revDir
-            local isMovingForwardNow = (self.movingDirection or 0) > 0 and ((self.getLastSpeed and self:getLastSpeed()) or 0) > 0.15
-            if forwardIntent > 0 or isMovingForwardNow then
+            local wantsForward, wantsReverse, _, motor = rhm_Combine.getDriveDirectionIntent(self, axisForward)
+            local speedKmh = (self.getLastSpeed and self:getLastSpeed()) or 0
+            local isMovingForwardNow = (self.movingDirection or 0) > 0 and speedKmh > 0.25
+            if wantsReverse and not isMovingForwardNow then
+                if motor and motor.getSpeedLimit and motor.setSpeedLimit then
+                    local curLim = motor:getSpeedLimit()
+                    if curLim ~= nil and curLim < 2.0 then
+                        motor:setSpeedLimit(math.huge)
+                    end
+                end
+            elseif wantsForward or isMovingForwardNow then
                 axisForward = 0
                 doHandbrake = true
             end
@@ -2662,22 +2916,11 @@ function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
     -- UA: Стабільний рівень гучності зумера, масштабований налаштуванням гравця (0.0 до 1.0)
     local alarmVol = math.min(1.0, math.max(0.0, soundVolMultiplier))
 
-    -- EN: Update all sample volume properties directly to prevent SoundManager resets
-    -- UA: Безпосередньо оновлюємо всі параметри гучності в таблиці семпла, щоб уникнути скидання
-    alarmSample.volume = alarmVol
-    alarmSample.originalVolume = alarmVol
-    alarmSample.volumeIndoor = alarmVol
-    alarmSample.originalVolumeIndoor = alarmVol
-    alarmSample.volumeOutdoor = alarmVol
-    alarmSample.originalVolumeOutdoor = alarmVol
-    alarmSample.volumeScale = soundVolMultiplier
-    alarmSample.currentVolume = alarmVol
-    alarmSample.targetVolume = alarmVol
+    -- EN: Sync sample volume properties using forceUpdate before one-shot alarm playback
+    -- UA: Синхронізуємо параметри гучності семпла з примусовим оновленням перед зумером
+    rhm_Combine.applySampleVolume(alarmSample, alarmVol, nil, true)
 
     if g_soundManager then
-        if g_soundManager.setSampleVolume then
-            g_soundManager:setSampleVolume(alarmSample, alarmVol)
-        end
         if g_soundManager.stopSample then
             g_soundManager:stopSample(alarmSample)
         end
@@ -2686,6 +2929,34 @@ function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
             g_soundManager:setSampleVolume(alarmSample, alarmVol)
         end
     end
+end
+
+---EN: Returns true ONLY when the local client player is physically entered inside this combine
+---    (or its carrier / rootVehicle for trailed & modular rigs). Never uses getIsControlled().
+---UA: Повертає true ТІЛЬКИ коли локальний гравець сів саме в цей комбайн (або його тягач/носій).
+function rhm_Combine.isLocalPlayerEntered(vehicle)
+    if not vehicle then
+        return false
+    end
+    if (vehicle.getIsEntered and vehicle:getIsEntered())
+        or (vehicle.spec_enterable and vehicle.spec_enterable.isEntered == true) then
+        return true
+    end
+    local root = vehicle.rootVehicle
+    if root and root ~= vehicle then
+        if (root.getIsEntered and root:getIsEntered())
+            or (root.spec_enterable and root.spec_enterable.isEntered == true) then
+            return true
+        end
+    end
+    local carrier = rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle) or nil
+    if carrier and carrier ~= vehicle and carrier ~= root then
+        if (carrier.getIsEntered and carrier:getIsEntered())
+            or (carrier.spec_enterable and carrier.spec_enterable.isEntered == true) then
+            return true
+        end
+    end
+    return false
 end
 
 function rhm_Combine:updateSounds(dt)
@@ -2714,13 +2985,8 @@ function rhm_Combine:updateSounds(dt)
         end
     end
 
-    -- Check if player is entered in or controlling this vehicle (or rootVehicle in modular rigs)
-    local isPlayerEntered = (self.getIsEntered and self:getIsEntered())
-                         or (self.getIsControlled and self:getIsControlled())
-    if not isPlayerEntered and self.rootVehicle then
-        isPlayerEntered = (self.rootVehicle.getIsEntered and self.rootVehicle:getIsEntered())
-                       or (self.rootVehicle.getIsControlled and self.rootVehicle:getIsControlled())
-    end
+    -- Check ONLY if the local player is entered in this vehicle (or root/carrier in modular rigs)
+    local isPlayerEntered = rhm_Combine.isLocalPlayerEntered(self)
 
     local isTurnedOn = false
     if self.getIsTurnedOn then
@@ -2736,7 +3002,9 @@ function rhm_Combine:updateSounds(dt)
     -- If alarm disabled, muted (0%), player not in vehicle, combine turned off, game paused, or in any GUI/menu: stop active sounds
     if alarmMode == 3 or soundVolMultiplier <= 0.01 or not isPlayerEntered or not isTurnedOn or isGuiVisible or isPaused then
         if spec.samples.overloadAlarm and g_soundManager then
-            g_soundManager:stopSample(spec.samples.overloadAlarm)
+            if g_soundManager.getIsSamplePlaying == nil or g_soundManager:getIsSamplePlaying(spec.samples.overloadAlarm) then
+                g_soundManager:stopSample(spec.samples.overloadAlarm)
+            end
         end
         spec._rhmAlarmTimer = 1500
         spec._rhmAlarmBurstCount = 0
@@ -2801,9 +3069,17 @@ function rhm_Combine:updateSounds(dt)
     end
 end
 
-function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale)
+function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale, forceUpdate)
     if sample == nil then return end
     local v = math.min(1.0, math.max(0.0, tonumber(targetVol) or 1.0))
+    local p = (pitchScale ~= nil) and tonumber(pitchScale) or sample.pitchScale or 1.0
+    if not forceUpdate and sample._rhmLastAppliedVol ~= nil
+        and math.abs(sample._rhmLastAppliedVol - v) < 0.005
+        and math.abs((sample._rhmLastAppliedPitch or 1.0) - p) < 0.005 then
+        return
+    end
+    sample._rhmLastAppliedVol = v
+    sample._rhmLastAppliedPitch = p
     sample.volume = v
     sample.originalVolume = v
     sample.volumeIndoor = v
@@ -2814,9 +3090,12 @@ function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale)
     sample.currentVolume = v
     sample.targetVolume = v
     if pitchScale ~= nil then
-        sample.pitchScale = pitchScale
+        sample.pitchScale = p
     end
     if g_soundManager then
+        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
+            RHM_DiagnosticTool.perfCount("sampleAttr", 1)
+        end
         if g_soundManager.setSampleVolume then
             g_soundManager:setSampleVolume(sample, v)
         end
@@ -2850,12 +3129,7 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
         end
     end
 
-    local isPlayerEntered = (vehicle.getIsEntered and vehicle:getIsEntered())
-        or (vehicle.getIsControlled and vehicle:getIsControlled())
-    if not isPlayerEntered and vehicle.rootVehicle then
-        isPlayerEntered = (vehicle.rootVehicle.getIsEntered and vehicle.rootVehicle:getIsEntered())
-            or (vehicle.rootVehicle.getIsControlled and vehicle.rootVehicle:getIsControlled())
-    end
+    local isPlayerEntered = rhm_Combine.isLocalPlayerEntered(vehicle)
 
     local samples = spec.samples
     local function stopLoop(s)
@@ -2869,34 +3143,36 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
         if shouldPlay then
             local vol = math.min(1.0, math.max(0.0, (relVol or 1.0) * soundVolMultiplier))
             if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(s)) then
-                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0)
+                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0, true)
                 g_soundManager:playSample(s)
+            else
+                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0, false)
             end
-            rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0)
         else
             stopLoop(s)
         end
     end
 
+    local data = spec.data or {}
+    local clogLevel = data.clogLevel or 0
+    local clogState = data.clogState or 0
+
     if not cloggingEnabled or soundVolMultiplier <= 0.01 or isGuiVisible or isPaused or not isPlayerEntered then
         stopLoop(samples.clogStrain)
         stopLoop(samples.slipClutch)
         stopLoop(samples.feederReverse)
+        spec._prevClientClogState = clogState
         return
     end
 
-    local data = spec.data or {}
-    local clogLevel = data.clogLevel or 0
-    local clogState = data.clogState or 0
     local isReversing = (data.isClogReversing == true) or (spec.isHoldingReverseFeeder == true and ((vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0) < 1.2)
 
     -- Trigger one-shot jam thud on transition into STATE_BLOCKED
     if clogState == 3 and (spec._prevClientClogState or 0) < 3 and samples.clogJam then
         local jamVol = math.min(1.0, math.max(0.0, soundVolMultiplier))
         if g_soundManager.stopSample then g_soundManager:stopSample(samples.clogJam) end
-        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0)
+        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0, true)
         g_soundManager:playSample(samples.clogJam)
-        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0)
     end
     spec._prevClientClogState = clogState
 
@@ -2908,10 +3184,11 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
 end
 
 -- Use the same working-cutter checks on both peers; harvesting physics remain server-only.
+-- Returns (cutterIsTurnedOn, isAnyCutterLowered) in a single cutter hierarchy scan.
 function rhm_Combine.getIsCutterWorking(self)
     -- Early exit: Automated helpers turning on headlands are NOT actively cutting
     if rhm_Combine.getIsHelperTurning(self) then
-        return false
+        return false, false
     end
 
     local spec = self.spec_rhm_Combine
@@ -2920,10 +3197,11 @@ function rhm_Combine.getIsCutterWorking(self)
 
     -- If crop is actively entering the combine, the cutter is 100% working!
     if hasIncomingCrop then
-        return true
+        return true, true
     end
 
     local cutterIsTurnedOn = false
+    local isAnyCutterLowered = false
     local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
@@ -2931,13 +3209,18 @@ function rhm_Combine.getIsCutterWorking(self)
             local cutterSpec = cutter.spec_cutter
             local hasRecentCut = cutterSpec and cutterSpec.lastAreaBiggerZeroTime and g_currentMission and (cutterSpec.lastAreaBiggerZeroTime + 450 >= g_currentMission.time)
             local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
+            if isLowered then
+                isAnyCutterLowered = true
+            end
             local isTurned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
                 or (spec_combine and spec_combine.isThreshing)
                 or (self.getIsTurnedOn and self:getIsTurnedOn())
 
             if (isLowered and isTurned) or (hasRecentCut and isTurned) then
                 cutterIsTurnedOn = true
-                break
+                if isAnyCutterLowered then
+                    break
+                end
             end
         end
     end
@@ -2953,7 +3236,7 @@ function rhm_Combine.getIsCutterWorking(self)
         end
     end
 
-    return cutterIsTurnedOn
+    return cutterIsTurnedOn, isAnyCutterLowered
 end
 
 ---EN: Returns true if any attached cutter (or integrated harvester unit) is turned ON regardless of raised/lowered state.
@@ -2989,10 +3272,22 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     local spec = self.spec_rhm_Combine
     if not spec or spec.isRhmCombine ~= true then return end
 
+    local _perfDiag = RHM_DiagnosticTool
+    local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
+
 
     -- EN: Client-side: update safety warnings, audio feedback, and quick trip reset hold.
     -- UA: Клієнтська сторона: оновлення попереджень безпеки, звуків та швидкого скидання одометра.
     if self.isClient then
+        -- Safety release if the player exited or opened a GUI menu while holding RHM_REVERSE_FEEDER
+        if spec.isHoldingReverseFeeder == true and not (self.getIsActiveForInput and self:getIsActiveForInput(true)) then
+            spec.isHoldingReverseFeeder = false
+            if g_server ~= nil and spec.cloggingSystem then
+                spec.cloggingSystem:setPlayerReversing(self, false)
+            elseif g_client and g_client:getServerConnection() then
+                g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(self, RHM_ClogActionEvent.ACTION_SET_REVERSING, false))
+            end
+        end
         rhm_Combine.updateWarnings(self, dt)
         rhm_Combine.updateSounds(self, dt)
         rhm_Combine.updateClogSounds(self, spec, dt)
@@ -3007,7 +3302,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local enabled = not settings or (settings.cloggingMode ~= 1)
                 local showPrompt = enabled and (cLevel >= 15 or cState >= 2)
-                g_inputBinding:setActionEventTextVisibility(revId, showPrompt)
+                if spec._lastRevPromptVisible ~= showPrompt then
+                    spec._lastRevPromptVisible = showPrompt
+                    if _perfT0 ~= nil then
+                        _perfDiag.perfCount("actionVis", 1)
+                    end
+                    g_inputBinding:setActionEventTextVisibility(revId, showPrompt)
+                end
             end
         end
 
@@ -3049,76 +3350,100 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- UA: Примусове обмеження швидкості на клієнті для виділеного сервера:
     --     Коли автоматичний помічник чи круїз-контроль керують комбайном на клієнті, застосовуємо синхронізовану швидкість безпосередньо до мотора.
     if not self.isServer and self.isClient then
-        local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
-        local isAnyCutterLowered = false
-        if not isHelperTurning then
-            local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
-            for cutter, _ in pairs(cutters) do
-                if rhm_Combine.getIsCutterLowered(self, cutter) then
-                    isAnyCutterLowered = true
-                    break
-                end
-            end
-        end
+        local isLocallyEntered = rhm_Combine.isLocalPlayerEntered(self)
+        local carrierClient = rhm_Combine.getMotorizedCarrier(self) or self
+        local isMovingClient = ((self.getLastSpeed and self:getLastSpeed()) or 0) > 0.25
+            or (carrierClient ~= self and carrierClient.getLastSpeed ~= nil and carrierClient:getLastSpeed() > 0.25)
+        local hasClientLimit = (spec._rhmLastMotorSpeedLimit ~= nil)
 
-        local cutterIsWorking = (not isHelperTurning) and rhm_Combine.getIsCutterWorking(self)
-        local isReversing = rhm_Combine.getIsVehicleReversing(self)
-        local isThreshing = (self.getIsTurnedOn and self:getIsTurnedOn()) or (self.spec_combine and self.spec_combine.isThreshing)
-        local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local clogLvlClient = (spec.data and spec.data.clogLevel) or 0
-        local isClogSlowdownClient = (clogLvlClient >= 100.0) or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
-        local speedLimitEnabled = (not settings or settings.enableSpeedLimit) or isClogSlowdownClient
-        local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownClient)
+        if isLocallyEntered or isMovingClient or hasClientLimit then
+            local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
+            local cutterIsWorking = (not isHelperTurning) and rhm_Combine.getIsCutterWorking(self)
+            local isReversing = rhm_Combine.getIsVehicleReversing(self)
+            local isThreshing = (self.getIsTurnedOn and self:getIsTurnedOn()) or (self.spec_combine and self.spec_combine.isThreshing)
+            local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local clogLvlClient = (spec.data and spec.data.clogLevel) or 0
+            local isClogSlowdownClient = (clogLvlClient >= 100.0) or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
+            local speedLimitEnabled = (not settings or settings.enableSpeedLimit) or isClogSlowdownClient
+            local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownClient)
 
-        if cutterIsWorking and not isReversing and not isHelperTurning then
-            spec._rhmClientDisengagedTime = 0
-            local syncedLimit = spec.data and spec.data.recommendedSpeed
-            if speedLimitEnabled and not isArcade and syncedLimit and syncedLimit > 0 and syncedLimit ~= math.huge then
-                local motorObj = rhm_Combine.getMotorizedCarrier(self)
-                if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
-                    local motor = motorObj.spec_motorized.motor
-                    local currentMotorLimit = motor:getSpeedLimit()
-                    local prev = spec._rhmLastMotorSpeedLimit
-                    if prev == nil or currentMotorLimit == nil or currentMotorLimit == math.huge
-                        or math.abs(currentMotorLimit - syncedLimit) >= 0.05
-                        or math.abs(prev - syncedLimit) >= 0.05 then
-                        spec._rhmLastMotorSpeedLimit = syncedLimit
-                        motor:setSpeedLimit(syncedLimit)
+            if cutterIsWorking and not isReversing and not isHelperTurning then
+                spec._rhmClientDisengagedTime = 0
+                local syncedLimit = spec.data and spec.data.recommendedSpeed
+                if speedLimitEnabled and not isArcade and syncedLimit and syncedLimit > 0 and syncedLimit ~= math.huge then
+                    local motor = carrierClient and carrierClient.spec_motorized and carrierClient.spec_motorized.motor
+                    if motor then
+                        local currentMotorLimit = motor:getSpeedLimit()
+                        local prev = spec._rhmLastMotorSpeedLimit
+                        if prev == nil or currentMotorLimit == nil or currentMotorLimit == math.huge
+                            or math.abs(currentMotorLimit - syncedLimit) >= 0.05
+                            or math.abs(prev - syncedLimit) >= 0.05 then
+                            spec._rhmLastMotorSpeedLimit = syncedLimit
+                            motor:setSpeedLimit(syncedLimit)
+                        end
                     end
                 end
-            end
-        elseif not isReversing and not isHelperTurning and isThreshing and isAnyCutterLowered and ((spec._rhmClientDisengagedTime or 0) < 2.0)
-            and (spec._rhmLastMotorSpeedLimit ~= nil) and speedLimitEnabled and not isArcade then
-            -- EN: Client grace period: maintain last governed speed limit during transient disengagement/handover
-            -- UA: Пільговий період клієнта: утримуємо останній ліміт швидкості під час тимчасового перепідключення чи маневру
-            spec._rhmClientDisengagedTime = (spec._rhmClientDisengagedTime or 0) + (dt * 0.001)
-            local motorObj = rhm_Combine.getMotorizedCarrier(self)
-            if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
-                local motor = motorObj.spec_motorized.motor
-                local currentMotorLimit = motor:getSpeedLimit()
-                if currentMotorLimit == nil or currentMotorLimit == math.huge or math.abs(currentMotorLimit - spec._rhmLastMotorSpeedLimit) >= 0.05 then
-                    motor:setSpeedLimit(spec._rhmLastMotorSpeedLimit)
+            else
+                local isAnyCutterLowered = false
+                if not isReversing and not isHelperTurning and isThreshing and ((spec._rhmClientDisengagedTime or 0) < 2.0)
+                    and (spec._rhmLastMotorSpeedLimit ~= nil) and speedLimitEnabled and not isArcade then
+                    local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
+                    for cutter, _ in pairs(cutters) do
+                        if rhm_Combine.getIsCutterLowered(self, cutter) then
+                            isAnyCutterLowered = true
+                            break
+                        end
+                    end
+                end
+
+                if isAnyCutterLowered then
+                    -- EN: Client grace period: maintain last governed speed limit during transient disengagement/handover
+                    -- UA: Пільговий період клієнта: утримуємо останній ліміт швидкості під час тимчасового перепідключення чи маневру
+                    spec._rhmClientDisengagedTime = (spec._rhmClientDisengagedTime or 0) + (dt * 0.001)
+                    local motor = carrierClient and carrierClient.spec_motorized and carrierClient.spec_motorized.motor
+                    if motor then
+                        local currentMotorLimit = motor:getSpeedLimit()
+                        if currentMotorLimit == nil or currentMotorLimit == math.huge or math.abs(currentMotorLimit - spec._rhmLastMotorSpeedLimit) >= 0.05 then
+                            motor:setSpeedLimit(spec._rhmLastMotorSpeedLimit)
+                        end
+                    end
+                else
+                    spec._rhmClientDisengagedTime = nil
+                    local motor = carrierClient and carrierClient.spec_motorized and carrierClient.spec_motorized.motor
+                    if motor then
+                        local currentMotorLimit = motor:getSpeedLimit()
+                        if currentMotorLimit ~= nil and currentMotorLimit ~= math.huge then
+                            motor:setSpeedLimit(math.huge)
+                        end
+                    end
+                    spec._rhmLastMotorSpeedLimit = nil
                 end
             end
-        else
-            spec._rhmClientDisengagedTime = nil
-            local motorObj = rhm_Combine.getMotorizedCarrier(self)
-            if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
-                local currentMotorLimit = motorObj.spec_motorized.motor:getSpeedLimit()
-                if currentMotorLimit ~= nil and currentMotorLimit ~= math.huge then
-                    motorObj.spec_motorized.motor:setSpeedLimit(math.huge)
-                end
-            end
-            spec._rhmLastMotorSpeedLimit = nil
         end
     end
 
     if not self.isServer then
-        rhm_Combine.syncDashboardBridge(self, spec)
+        local curTurnedOn = (self.getIsTurnedOn ~= nil and self:getIsTurnedOn() == true)
+            or (self.spec_combine ~= nil and self.spec_combine.isThreshing == true)
+        if spec._lastClientBridgeTurnedOn ~= curTurnedOn then
+            spec._lastClientBridgeTurnedOn = curTurnedOn
+            rhm_Combine.syncDashboardBridge(self, spec)
+        end
+        if _perfT0 ~= nil then
+            _perfDiag.perfSample("combineClient", (getTimeSec() - _perfT0) * 1000.0)
+        end
         return
+    end
+    if _perfT0 ~= nil then
+        local nowSec = getTimeSec()
+        _perfDiag.perfSample("combineClient", (nowSec - _perfT0) * 1000.0)
+        _perfT0 = nowSec
     end
     
     if not spec or not spec.loadCalculator then
+        if _perfT0 ~= nil then
+            _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
+        end
         return
     end
     
@@ -3138,18 +3463,41 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
 
     if not isTurnedOn or isReversing then
+        local sys = spec.cloggingSystem
+        local isOccupied = rhm_Combine.isCombineOccupiedOrActive(self, carrier)
+        local isMoving = ((self.getLastSpeed and self:getLastSpeed()) or 0) > 0.35
+        local clogNeedsTick = sys ~= nil and (
+            sys.isPlayerReversing == true
+            or sys.aiRecoverActive == true
+            or (sys.reingestCooldownTimer or 0) > 0
+            or (isTurnedOn and ((sys.clogLevel or 0) > 0 or (sys.clogState or 0) > 0))
+        )
+        local clogDirty = sys ~= nil and (
+            spec._rhmDormantClogLevel ~= sys.clogLevel
+            or spec._rhmDormantClogState ~= sys.clogState
+        )
+
+        -- Dormant sleep for parked/unattended combines: 0 DblSync, 0 Dirty flags, 0 reset spam
+        if spec._rhmDormantIdle == true and not isOccupied and not isMoving and not isReversing and not clogNeedsTick and not clogDirty then
+            if _perfT0 ~= nil then
+                _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
+            end
+            return
+        end
+
         spec.isActivelyHarvesting = false
         spec._rhmCutterWasDisengaged = true
         spec._rhmTimeSinceLastHarvest = (spec._rhmTimeSinceLastHarvest or 0) + (dt * 0.001)
         -- EN: Thresher off or reversing — release motor limit and reset load calculation.
         -- UA: Молотарка вимкнена або рухається назад — відпускаємо ліміт мотора і скидаємо навантаження.
-        if spec._rhmLastMotorSpeedLimit ~= nil then
-            local motorObj = rhm_Combine.getMotorizedCarrier(self)
-            if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
+        local motorObj = rhm_Combine.getMotorizedCarrier(self)
+        if motorObj and motorObj.spec_motorized and motorObj.spec_motorized.motor then
+            local curLim = motorObj.spec_motorized.motor:getSpeedLimit()
+            if spec._rhmLastMotorSpeedLimit ~= nil or (curLim ~= nil and curLim < 1.0) then
                 motorObj.spec_motorized.motor:setSpeedLimit(math.huge)
             end
-            spec._rhmLastMotorSpeedLimit = nil
         end
+        spec._rhmLastMotorSpeedLimit = nil
         spec._rhmSmoothedMotorLimit = nil
         spec.loadCalculator:reset()
         spec.currentWeedRatio = 0
@@ -3168,37 +3516,26 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
-        if spec.cloggingSystem then
-            local sys = spec.cloggingSystem
-            if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive then
-                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-                local cloggingMode = (settings and settings.cloggingMode) or 2
-                local clogSensitivity = (settings and settings.clogSensitivity) or 2
-                local clogFactors = (settings and settings.clogFactors) or 2
-                local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
-                local clogDropPile = settings and settings.clogDropPile == true
-                local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
-                local tType = spec.threshingType or "grain"
-                local isAi = rhm_Combine.isAiWorkerActive(self)
-                local spd = (self.getLastSpeed and self:getLastSpeed()) or 0
-                local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(self)
-                sys:update(
-                    self, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
-                    isTurnedOn == true, false, false, spd, isAi,
-                    cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
-                    isHeaderTurnedOn
-                )
-            end
-            rhm_Combine.syncCloggingData(self, spec)
+        rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
+        rhm_Combine.syncDashboardBridge(self, spec, spec._rhmDormantIdle == false)
+        local isReverseOrRecover = sys ~= nil and (sys.isPlayerReversing == true or sys.aiRecoverActive == true)
+        rhm_Combine.raiseThrottledDataDirty(self, spec, isReverseOrRecover, isOccupied or isMoving or isReversing, _perfDiag, _perfT0)
+
+        if not isOccupied and not isMoving and not isReversing and not clogNeedsTick and spec.lastSyncedData and spec.lastSyncedData.load ~= nil then
+            spec._rhmDormantIdle = true
+            spec._rhmDormantClogLevel = sys and sys.clogLevel or 0
+            spec._rhmDormantClogState = sys and sys.clogState or 0
+        else
+            spec._rhmDormantIdle = false
         end
-        rhm_Combine.syncDashboardBridge(self, spec)
-        if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-            self:raiseDirtyFlags(spec.dataDirtyFlag)
+        if _perfT0 ~= nil then
+            _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
         end
         return
     end
-    
-    local cutterIsTurnedOn = rhm_Combine.getIsCutterWorking(self)
+    spec._rhmDormantIdle = false
+
+    local cutterIsTurnedOn, isAnyCutterLowered = rhm_Combine.getIsCutterWorking(self)
 
     -- EN: Field transit and road tracking for smart auto-reset of field trip odometer
     -- UA: Відстеження переїздів та доріг для розумного авто-скидання лічильника поля
@@ -3254,15 +3591,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     end
     
     local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
-    local isAnyCutterLowered = false
-    if not isHelperTurning then
-        local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
-        for cutter, _ in pairs(cutters) do
-            if rhm_Combine.getIsCutterLowered(self, cutter) then
-                isAnyCutterLowered = true
-                break
-            end
-        end
+    if isHelperTurning then
+        isAnyCutterLowered = false
     end
 
     local isCutterGraceActive = (not isHelperTurning) and (not cutterIsTurnedOn) and (not isReversing) and isTurnedOn and isAnyCutterLowered
@@ -3327,37 +3657,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
-        if spec.cloggingSystem then
-            local sys = spec.cloggingSystem
-            if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive then
-                local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-                local cloggingMode = (settings and settings.cloggingMode) or 2
-                local clogSensitivity = (settings and settings.clogSensitivity) or 2
-                local clogFactors = (settings and settings.clogFactors) or 2
-                local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
-                local clogDropPile = settings and settings.clogDropPile == true
-                local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
-                local tType = spec.threshingType or "grain"
-                local isAi = rhm_Combine.isAiWorkerActive(self)
-                local spd = (self.getLastSpeed and self:getLastSpeed()) or 0
-                local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(self)
-                sys:update(
-                    self, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
-                    isTurnedOn == true, false, false, spd, isAi,
-                    cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
-                    isHeaderTurnedOn
-                )
-            end
-            rhm_Combine.syncCloggingData(self, spec)
-        end
+        rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)
-        
-        -- EN: Sync reset to clients so their HUD clears too.
-        -- UA: Синхронізуємо скидання на клієнти щоб їх HUD теж очистився.
-        if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-            self:raiseDirtyFlags(spec.dataDirtyFlag)
+        local isReverseOrRecover = spec.cloggingSystem ~= nil and (spec.cloggingSystem.isPlayerReversing == true or spec.cloggingSystem.aiRecoverActive == true)
+        rhm_Combine.raiseThrottledDataDirty(self, spec, isReverseOrRecover, true, _perfDiag, _perfT0)
+        if _perfT0 ~= nil then
+            _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
         end
-        
         return
     end
     
@@ -3832,7 +4138,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
-                local isClogSlowdownServer = (clogLvlNow >= 100.0) or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
+                local aiEarlySlow = isAI and (not settings or (settings.aiCloggingMode or 1) == 1)
+                    and (not settings or settings.enableWeedSlowdown ~= false) and clogLvlNow >= 35.0
+                local isClogSlowdownServer = (clogLvlNow >= 100.0) or aiEarlySlow
+                    or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
                 local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
                 local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
 
@@ -3908,58 +4217,18 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     end
     
     -- EN: MULTIPLAYER: Throttled dirty flag raising — only sync when data has changed significantly
-    --     or at least once per second. Sensitivity thresholds reduce network traffic.
-    -- UA: МУЛЬТИПЛЕЕР: Тротлінговий підйом dirty flag — синхронізуємо лише коли дані суттєво змінились
-    --     або принаймні раз на секунду. Пороги чутливості зменшують мережевий трафік.
+    --     or on active/occupied heartbeat. Sensitivity thresholds reduce network traffic.
     if self.isServer then
-        local now = g_currentMission.time
-        local interval = spec.dataUpdateInterval or 200
-        local lastUpdate = spec.lastDataUpdateTime or 0
-        
-        -- Перевіряємо чи пройшло достатньо часу
-        if (now - lastUpdate) >= interval then
-            spec.lastSyncedData = spec.lastSyncedData or {}
-            local data = spec.data or {}
-            local last = spec.lastSyncedData
-            
-            -- Перевіряємо чи є "суттєві" зміни
-            local hasSignificantChange = false
-            if last.load == nil then
-                hasSignificantChange = true
-            else
-                -- Пороги чутливості для зменшення трафіку
-                if math.abs((data.load or 0) - (last.load or 0)) > 2.0 then hasSignificantChange = true
-                elseif math.abs((data.cropLoss or 0) - (last.cropLoss or 0)) > 0.5 then hasSignificantChange = true
-                elseif math.abs((data.recommendedSpeed or 0) - (last.recommendedSpeed or 0)) > 0.2 then hasSignificantChange = true
-                elseif math.abs((data.yield or 0) - (last.yield or 0)) > 0.1 then hasSignificantChange = true
-                elseif math.abs((data.hectaresPerHour or 0) - (last.hectaresPerHour or 0)) > 0.05 then hasSignificantChange = true
-                elseif data.overloadLevel ~= last.overloadLevel then hasSignificantChange = true
-                elseif math.abs((data.moisture or 0) - (last.moisture or 0)) > 0.5 then hasSignificantChange = true
-                elseif data.clogState ~= last.clogState or data.clogCause ~= last.clogCause or data.isClogReversing ~= last.isClogReversing then hasSignificantChange = true
-                elseif math.abs((data.clogLevel or 0) - (last.clogLevel or 0)) > 0.8 then hasSignificantChange = true
-                end
-            end
-            
-            -- Також форсуємо оновлення раз на секунду
-            if hasSignificantChange or (now - lastUpdate) >= 1000 then
-                spec.lastDataUpdateTime = now
-                spec.lastSyncedData.load = data.load
-                spec.lastSyncedData.cropLoss = data.cropLoss
-                spec.lastSyncedData.recommendedSpeed = data.recommendedSpeed
-                spec.lastSyncedData.yield = data.yield
-                spec.lastSyncedData.hectaresPerHour = data.hectaresPerHour
-                spec.lastSyncedData.overloadLevel = data.overloadLevel
-                spec.lastSyncedData.moisture = data.moisture
-                spec.lastSyncedData.clogLevel = data.clogLevel
-                spec.lastSyncedData.clogState = data.clogState
-                spec.lastSyncedData.clogCause = data.clogCause
-                spec.lastSyncedData.isClogReversing = data.isClogReversing
-                
-                if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-                    self:raiseDirtyFlags(spec.dataDirtyFlag)
-                end
-            end
-        end
+        local data = spec.data or {}
+        local isCombineActiveNow = (isTurnedOn == true)
+            or (spec.isActivelyHarvesting == true)
+            or ((data.load or 0) > 0.5)
+            or ((data.clogLevel or 0) > 0.1)
+            or ((data.tonPerHour or 0) > 0.05)
+        rhm_Combine.raiseThrottledDataDirty(self, spec, isCombineActiveNow, true, _perfDiag, _perfT0)
+    end
+    if _perfT0 ~= nil then
+        _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
     end
 end
 
@@ -4003,7 +4272,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     if settings.kernelProcessor ~= nil then xmlFile:setValue(cur .. "#kernelProcessor", settings.kernelProcessor) end
     if settings.blower ~= nil then xmlFile:setValue(cur .. "#blower", settings.blower) end
     if settings.shakingIntensity ~= nil then xmlFile:setValue(cur .. "#shakingIntensity", settings.shakingIntensity) end
-    xmlFile:setValue(cur .. "#targetEngineLoad",   settings.targetEngineLoad or 80)
+    xmlFile:setValue(cur .. "#targetEngineLoad",   settings.targetEngineLoad or 90)
     
     local isCalib = (mem.isCalibrated == true) or (mem.hasManualTuning == true) or (mem.calibratedCrops ~= nil and mem.currentCrop ~= nil and mem.calibratedCrops[mem.currentCrop] == true)
     xmlFile:setValue(cur .. "#isCalibrated",       isCalib == true)
@@ -4381,7 +4650,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 50)  -- upperSieve
         streamWriteUInt8(streamId, 50)  -- lowerSieve
         streamWriteUInt8(streamId, 50)  -- feeder
-        streamWriteUInt8(streamId, 80)  -- targetEngineLoad
+        streamWriteUInt8(streamId, 90)  -- targetEngineLoad
         streamWriteString(streamId, "")      -- currentCrop (empty = nil)
         streamWriteBool(streamId, false) -- crop calibration
         streamWriteBool(streamId, false)     -- hasTrip
@@ -4418,7 +4687,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, mem.currentSettings.upperSieve or 50)
         streamWriteUInt8(streamId, mem.currentSettings.lowerSieve or 50)
         streamWriteUInt8(streamId, mem.currentSettings.feeder or 50)
-        streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 80)
+        streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 90)
         streamWriteString(streamId, mem.currentCrop or "")
         streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
     else
@@ -4427,7 +4696,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 50)
         streamWriteUInt8(streamId, 50)
         streamWriteUInt8(streamId, 50)
-        streamWriteUInt8(streamId, 80)
+        streamWriteUInt8(streamId, 90)
         streamWriteString(streamId, "")
         streamWriteBool(streamId, false)
     end
@@ -4571,7 +4840,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.currentSettings.lowerSieve = lowerSieve
         spec.combineMemory.currentSettings.feeder = feeder
         spec.combineMemory.currentSettings.concave = feeder
-        spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 80
+        spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
         spec.combineMemory.currentCrop = (currentCrop ~= "" and currentCrop) or nil
         spec.combineMemory.isCalibrated = cropCalibrated
         spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
@@ -4630,6 +4899,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
         if not spec then 
             return 
         end
+        local _perfDiag = RHM_DiagnosticTool
+        local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
         
         -- Читаємо прапорці оновлення
         local hasDataUpdate = streamReadBool(streamId)
@@ -4677,6 +4948,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.cloggingSystem.clogLevel = spec.data.clogLevel
                 spec.cloggingSystem.clogState = spec.data.clogState
                 spec.cloggingSystem.clogCause = spec.data.clogCause
+                spec.cloggingSystem.isPlayerReversing = (spec.data.isClogReversing == true)
             end
 
             -- Active machine trip odometer
@@ -4724,7 +4996,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.combineMemory.currentSettings.lowerSieve = lowerSieve
                 spec.combineMemory.currentSettings.feeder = feeder
                 spec.combineMemory.currentSettings.concave = concave
-                spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 80
+                spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
                 spec.combineMemory.currentCrop = (currentCrop ~= "" and currentCrop) or nil
                 spec.combineMemory.isCalibrated = cropCalibrated
                 spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
@@ -4734,6 +5006,10 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
 
         if hasDataUpdate or hasSettingsUpdate then
             rhm_Combine.syncDashboardBridge(self, spec)
+            if _perfT0 ~= nil then
+                _perfDiag.perfCount("netReadPkts", 1)
+                _perfDiag.perfSample("netRead", (getTimeSec() - _perfT0) * 1000.0)
+            end
         end
     end
 end
@@ -4747,6 +5023,8 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteBool(streamId, false)
             return
         end
+        local _perfDiag = RHM_DiagnosticTool
+        local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
         
         -- Перевіряємо чи є зміни (GIANTS Engine 10: rhm_bitAND)
         local hasDataUpdate = false
@@ -4821,7 +5099,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteUInt8(streamId, mem.currentSettings.lowerSieve or 50)
                 streamWriteUInt8(streamId, mem.currentSettings.feeder or 50)
                 streamWriteUInt8(streamId, mem.currentSettings.concave or mem.currentSettings.feeder or 50)
-                streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 80)
+                streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 90)
                 streamWriteString(streamId, mem.currentCrop or "")
                 streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
             else
@@ -4831,10 +5109,14 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteUInt8(streamId, 50)
                 streamWriteUInt8(streamId, 50)
                 streamWriteUInt8(streamId, 50)
-                streamWriteUInt8(streamId, 80)
+                streamWriteUInt8(streamId, 90)
                 streamWriteString(streamId, "")
                 streamWriteBool(streamId, false)
             end
+        end
+        if _perfT0 ~= nil and (hasDataUpdate or hasSettingsUpdate) then
+            _perfDiag.perfCount("netWritePkts", 1)
+            _perfDiag.perfSample("netWrite", (getTimeSec() - _perfT0) * 1000.0)
         end
     end
 end
@@ -4851,6 +5133,7 @@ function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIg
             return
         end
         self:clearActionEventsTable(spec.actionEvents)
+        spec._lastRevPromptVisible = nil
         
         -- EN: Allow registration when player is inside the combine, even while an automated worker is operating it.
         -- UA: Дозволяємо реєстрацію коли гравець у комбайні, навіть якщо ним керує автоматичний водій.
@@ -4920,13 +5203,14 @@ function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIg
             end
             -- Реєструємо дію Реверсу Жаткового Шнека / Барабана (Утримання RShift+B)
             if InputAction.RHM_REVERSE_FEEDER then
-                local _, revEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_REVERSE_FEEDER, self, rhm_Combine.actionReverseFeeder, true, true, false, true, nil, nil, true, true)
+                local _, revEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_REVERSE_FEEDER, self, rhm_Combine.actionReverseFeeder, true, true, true, true, nil, nil, true, true)
                 if revEventId then
                     g_inputBinding:setActionEventTextPriority(revEventId, GS_PRIO_HIGH)
                     if g_i18n:hasText("input_RHM_REVERSE_FEEDER") then
                         g_inputBinding:setActionEventText(revEventId, g_i18n:getText("input_RHM_REVERSE_FEEDER"))
                     end
                     g_inputBinding:setActionEventTextVisibility(revEventId, false)
+                    spec._lastRevPromptVisible = false
                 end
             end
             rhm_Combine.registerExternalControlActions(self, spec.actionEvents)
@@ -5013,6 +5297,9 @@ end
 -- EN: Self-healing check on vehicle enter: ensure indoor cameras keep allowTranslation = false.
 -- UA: Самозцілення при вході в комбайн: гарантуємо, що салонні камери мають allowTranslation = false.
 function rhm_Combine:onEnterVehicle(isControlling)
+    if self.isClient and self.spec_rhm_Combine ~= nil then
+        rhm_Combine.syncDashboardBridge(self, self.spec_rhm_Combine, true)
+    end
     if self.isClient and self.spec_enterable and self.spec_enterable.cameras then
         for _, camera in pairs(self.spec_enterable.cameras) do
             local isIndoor = camera.isInside or (camera.rotateNode ~= nil and camera.rotateNode == camera.cameraNode)

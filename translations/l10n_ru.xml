@@ -648,5 +648,11 @@
         <text name="rhm_speed_governor_predictive" text="Прогнозируемый PI" />
         <text name="rhm_speed_governor_tier_based" text="По уровню (Tier)" />
         <text name="rhm_speed_governor_classic" text="Классический" />
+        <text name="rhm_setting_weed_slowdown_title" text="Смягчение в сорняках и раннее замедление ИИ" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Плавно снижает целевую нагрузку двигателя в густых сорняках и заранее замедляет ИИ-рабочих при раннем подпоре (35-65%) для защиты от забивания. Выключите для ручного контроля." />
+        <text name="rhm_clog_cab_prompt" text="Удерживайте RShift+B для реверса жатки" />
+        <text name="rhm_clog_reversing_title" text="Реверс жатки..." />
+        <text name="rhm_warn_detected_mod" text="Обнаруженный мод(ы): %s" />
+        <text name="rhm_warn_modified_functions" text="Изменённые функции: %s" />
     </texts>
 </l10n>

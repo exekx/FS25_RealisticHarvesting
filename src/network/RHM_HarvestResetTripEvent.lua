@@ -110,8 +110,12 @@ function RHM_HarvestResetTripEvent:run(connection)
     local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles) or g_currentMission.vehicles
 
     if connection and not connection:getIsServer() then
-        local user = g_currentMission.userManager and g_currentMission.userManager:getUserByConnection(connection)
-        if not user then return end
+        local user, userId = nil, nil
+        if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+        end
+        if user == nil and userId == nil then return end
+        local actor = user or { userId = userId }
         local combine = self.vehicle
         if not combine and key ~= "" then
             for _, vehicle in pairs(vehicles or {}) do
@@ -123,11 +127,11 @@ function RHM_HarvestResetTripEvent:run(connection)
         end
         if combine then
             if combine:getOwnerFarmId() ~= self.farmId then return end
-            tracker:resetTripForCombine(self.farmId, combine, user)
+            tracker:resetTripForCombine(self.farmId, combine, actor)
         elseif key ~= "" then
-            tracker:resetTripForMachineKey(self.farmId, key, user)
+            tracker:resetTripForMachineKey(self.farmId, key, actor)
         else
-            tracker:resetTrip(self.farmId, user)
+            tracker:resetTrip(self.farmId, actor)
         end
         return
     end

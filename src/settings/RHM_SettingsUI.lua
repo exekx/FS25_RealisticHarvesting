@@ -263,6 +263,16 @@ function RHMSettingsUI.inject(settings)
     if weedLoadOpt and weedLoadOpt.setDisabled then weedLoadOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.weedLoadOption = weedLoadOpt
 
+    local weedSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "weed_slowdown", "rhm_setting_weed_slowdown_title", "rhm_setting_weed_slowdown_desc",
+        settings.enableWeedSlowdown ~= false,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.enableWeedSlowdown = val
+            settings:saveAndSync("enableWeedSlowdown")
+        end)
+    if weedSlowdownOpt and weedSlowdownOpt.setDisabled then weedSlowdownOpt:setDisabled(not isAdmin) end
+    RHMSettingsUI.weedSlowdownOption = weedSlowdownOpt
+
     local moistureEnableOpt = addBinaryRow(settingsPage, gameLayout, "moisture_enable", "rhm_moisture_enable_short", "rhm_moisture_enable_long",
         settings.enableMoisture,
         function(val)
@@ -526,6 +536,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.wearLossOption,        (settings.enableWearLoss ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.slopeLossOption,       (settings.enableSlopeLoss ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.weedLoadOption,        (settings.enableWeedLoad ~= false) and 2 or 1,  not isAdmin)
+    setOpt(RHMSettingsUI.weedSlowdownOption,    (settings.enableWeedSlowdown ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.aiTuningOption,        settings.aiHelperTuning or 1,        not isAdmin)
     setOpt(RHMSettingsUI.autoResetOption,       settings.autoResetTripMode or 1,     not isAdmin)
     setOpt(RHMSettingsUI.moistureEnableOption,  settings.enableMoisture   and 2 or 1, not isAdmin)

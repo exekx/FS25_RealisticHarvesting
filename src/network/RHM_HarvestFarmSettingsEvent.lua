@@ -51,9 +51,12 @@ function RHM_HarvestFarmSettingsEvent:run(connection)
     if not tracker then return end
 
     if g_currentMission:getIsServer() then
-        local user = connection and g_currentMission.userManager:getUserByConnection(connection)
-        if connection and not connection:getIsServer() and not user then return end
-        tracker:updateFarmSettings(self.farmId, self.settings, user)
+        local user, userId = nil, nil
+        if connection and RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+        end
+        if connection and not connection:getIsServer() and user == nil and userId == nil then return end
+        tracker:updateFarmSettings(self.farmId, self.settings, user or { userId = userId })
     else
         local farm = tracker:getFarmData(self.farmId)
         if farm and farm.farmSettings then

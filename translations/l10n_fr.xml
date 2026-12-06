@@ -650,5 +650,11 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Selon niveau (Tier)" />
         <text name="rhm_speed_governor_classic" text="Classique" />
+        <text name="rhm_setting_weed_slowdown_title" text="Ralentissement herbes &amp; freinage IA précoce" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Réduit en douceur la charge moteur cible dans les mauvaises herbes denses et ralentit l'IA dès l'alerte de bourrage (35-65 %). Désactiver pour garder le contrôle total." />
+        <text name="rhm_clog_cab_prompt" text="Maintenez RShift+B pour inverser l&apos;alimentation" />
+        <text name="rhm_clog_reversing_title" text="Inversion de l&apos;alimentation..." />
+        <text name="rhm_warn_detected_mod" text="Mod(s) détecté(s) : %s" />
+        <text name="rhm_warn_modified_functions" text="Fonction(s) modifiée(s) : %s" />
     </texts>
 </l10n>

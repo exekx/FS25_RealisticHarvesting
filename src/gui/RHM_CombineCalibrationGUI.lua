@@ -127,18 +127,6 @@ local function getParamSection(machineType, param)
     return PARAM_SECTION_MAP[param] or "SEPARATION"
 end
 
-local THRESHING_TYPE_LABELS = {
-    grain     = { key = "typeDesc_combine",        default = "GRAIN COMBINE" },
-    forage    = { key = "rhm_threshing_forage",    default = "FORAGE CHOPPER" },
-    root      = { key = "rhm_threshing_root",      default = "ROOT HARVESTER" },
-    specialty = { key = "rhm_threshing_specialty", default = "SPECIALTY" },
-}
-
-local TABS = {
-    { id = 1, key = "CALIBRATION", labelKey = "rhm_ui_page_settings", default = "CALIBRATION" },
-    { id = 2, key = "PROFILES",    labelKey = "rhm_ui_page_profiles", default = "PROFILES" },
-}
-
 local BRAND_CONFIGS = {
     CLAAS          = { brandTitle = "CLAAS",           terminalName = "CEBIS TOUCH" },
     JOHNDEERE      = { brandTitle = "JOHN DEERE",      terminalName = "COMMANDCENTER 4600" },
@@ -492,17 +480,6 @@ function UI_CONFIG.applyNativePalette()
     c.frameDark        = darkBg
     c.defBlue          = blue
     c.inactiveGray     = gray
-
-    if FIGMA_PALETTE then
-        FIGMA_PALETTE.CHASSIS   = c.chassisBg
-        FIGMA_PALETTE.GLASS     = c.screenBg
-        FIGMA_PALETTE.ACCENT    = c.accent
-        FIGMA_PALETTE.LIGHT     = c.thumbBg
-        FIGMA_PALETTE.WHITE     = c.textWhite
-        FIGMA_PALETTE.BORDER    = c.cardBorder
-        FIGMA_PALETTE.TEXT_DIM  = c.textDim
-        FIGMA_PALETTE.DARK_TEXT = c.accentDarkText
-    end
 end
 
 local function resolveColorRGBA(color, defAlpha)
@@ -532,17 +509,6 @@ local function safeSetTextColor(color, defAlpha)
     local r, g, b, a = resolveColorRGBA(color, defAlpha or 1.0)
     setTextColor(r, g, b, a)
 end
-
-local FIGMA_PALETTE = {
-    CHASSIS   = UI_CONFIG.colors.chassisBg,
-    GLASS     = UI_CONFIG.colors.screenBg,
-    ACCENT    = UI_CONFIG.colors.accent,
-    LIGHT     = UI_CONFIG.colors.thumbBg,
-    WHITE     = UI_CONFIG.colors.textWhite,
-    BORDER    = UI_CONFIG.colors.cardBorder,
-    TEXT_DIM  = UI_CONFIG.colors.textDim,
-    DARK_TEXT = UI_CONFIG.colors.accentDarkText,
-}
 
 local TIER_THEMES = {
     [1] = {
@@ -725,10 +691,10 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     }
 
     -- Pixel overlay for pure solid rendering (identical to native engine graph_pixel.dds)
-    self.overlay = Overlay.new("dataS/menu/base/graph_pixel.dds", 0, 0, 1, 1)
+    self.overlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
     self.overlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
 
-    local panelTexturePath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+    local panelTexturePath = Utils.getFilename("textures/rhm_atlas.png", self.modDirectory)
     self.roundedOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
 
     local pxUVs = {
@@ -767,7 +733,7 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     self.atlasOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
 
     -- Full-resolution Rugged Tablet Chassis Frame (Exact 802x573 Figma Asset)
-    local frameTexturePath = Utils.getFilename("textures/tablet_frame.dds", self.modDirectory)
+    local frameTexturePath = Utils.getFilename("textures/tablet_frame.png", self.modDirectory)
     self.frameOverlay = Overlay.new(frameTexturePath, 0, 0, 1, 1)
 
     -- EN: White sprites and high-contrast indicators for dynamic tinting via overlay:setColor.
@@ -1618,7 +1584,7 @@ function RHMCombineCalibrationGUI:draw()
     ui.w = (802.0 / 1080.0) / aspect
 
     -- Docked canonical position calculation
-    local dockX, dockY, dockW, dockH = self:getDockedPosition()
+    local dockX, dockY, dockW, _ = self:getDockedPosition()
     if not self.hasCustomPosition and not self.isDraggingTablet then
         ui.x = dockX
         ui.y = dockY
@@ -1867,7 +1833,9 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
 
     -- Engine HP Pill at (464, 20, 84, 21)
     local engineHp = nil
-    if spec and spec.data and spec.data.effectiveHp and spec.data.effectiveHp > 0 then
+    if v and v.isServer and spec and not spec.isActivelyHarvesting and spec.loadCalculator and spec.loadCalculator.getEnginePowerHp then
+        engineHp = spec.loadCalculator:getEnginePowerHp(v)
+    elseif spec and spec.data and spec.data.effectiveHp and spec.data.effectiveHp > 0 then
         engineHp = spec.data.effectiveHp
     elseif spec and spec.loadCalculator and spec.loadCalculator.getEnginePowerHp then
         engineHp = spec.loadCalculator:getEnginePowerHp(v)
@@ -2102,11 +2070,22 @@ function RHMCombineCalibrationGUI:drawHorizontalTabs(theme)
         local textCol = UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.activeGreen
         local pillText
         local labelText = string.upper(riskLbl)
+        local vehSpeed = (self.activeVehicle.getLastSpeed and self.activeVehicle:getLastSpeed()) or 0
+        local isReversing = clogEnabled and cLevel > 0 and (
+            vSpec.data.isClogReversing == true
+            or (vSpec.isHoldingReverseFeeder == true and vehSpeed < 1.2)
+        )
 
         if not clogEnabled then
             texKey = "profile_badge_unsel"
             textCol = UI_CONFIG.colors.textDim
             pillText = (g_i18n and g_i18n:hasText("rhm_clog_mode_off")) and string.upper(g_i18n:getText("rhm_clog_mode_off")) or "OFF"
+        elseif isReversing then
+            texKey = "pill_status_optimal"
+            textCol = UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.activeGreen
+            pillText = string.format("REV %.0f%%", cLevel)
+            local revLbl = (g_i18n and g_i18n:hasText("rhm_clog_reversing_title")) and g_i18n:getText("rhm_clog_reversing_title") or "Reversing feeder..."
+            labelText = string.upper((revLbl:gsub("%.+$", "")))
         else
             if cState == 3 then
                 texKey = "pill_status_alert"
@@ -2135,7 +2114,7 @@ function RHMCombineCalibrationGUI:drawHorizontalTabs(theme)
         local lblFontSz = 10.0 * fScale
         setTextAlignment(RenderText.ALIGN_RIGHT)
         setTextBold(true)
-        safeSetTextColor((cState >= 2 and clogEnabled) and textCol or UI_CONFIG.colors.tabInactiveText)
+        safeSetTextColor((isReversing or (cState >= 2 and clogEnabled)) and textCol or UI_CONFIG.colors.tabInactiveText)
         renderText(lblX, lblY + (pH - lblFontSz * 0.72) * 0.5, lblFontSz, labelText)
 
         -- Exact 1:1 Figma status pill texture (zero horizontal stretching)
@@ -2634,7 +2613,7 @@ function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
         or (spec and spec._lastDetectedFieldId and spec._lastDetectedFieldId > 0 and spec._lastDetectedFieldId)
         or 0
     local fieldTag = (fieldId > 0) and string.format("Field %d", fieldId) or "Field 1"
-    local loadVal = (memory and memory.currentSettings and memory.currentSettings.targetEngineLoad) or 85
+    local loadVal = (memory and memory.currentSettings and memory.currentSettings.targetEngineLoad) or 90
     local loadTag = string.format("Load %d%%", loadVal)
 
     local chips = {
@@ -2660,7 +2639,7 @@ function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
     end
 
     -- 5. Subtle keyboard hint text & bottom divider line
-    local hintX, hintY, _, _ = self:figmaToScreen(mFX + 24, mFY + 154, mFW - 48, 16)
+    local _, hintY, _, _ = self:figmaToScreen(mFX + 24, mFY + 154, mFW - 48, 16)
     setTextAlignment(RenderText.ALIGN_CENTER)
     setTextBold(false)
     safeSetTextColor(UI_CONFIG.colors.textDim)
@@ -2939,7 +2918,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
             local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
             local summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
-                rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 80)
+                rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
             setTextBold(isSelected)
             safeSetTextColor(summaryColor)
             local pSubSize = 9.5 * fScale
@@ -3159,7 +3138,7 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
     end
 
     -- 1. Parameter Label & Subtitle on Left
-    local lX, lY, lW, lH = self:figmaToScreen(20, rowTop, 200, 24)
+    local lX, lY, _, lH = self:figmaToScreen(20, rowTop, 200, 24)
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.textWhite)

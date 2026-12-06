@@ -648,5 +648,11 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Por nivel (Tier)" />
         <text name="rhm_speed_governor_classic" text="Clásico" />
+        <text name="rhm_setting_weed_slowdown_title" text="Alivio en malezas y frenado IA temprano" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Reduce suavemente la carga objetivo del motor en maleza densa y frena al trabajador IA antes del atascamiento (35-65 %). Desactivar para control total de velocidad." />
+        <text name="rhm_clog_cab_prompt" text="Manten RShift+B para revertir alimentador" />
+        <text name="rhm_clog_reversing_title" text="Revirtiendo alimentador..." />
+        <text name="rhm_warn_detected_mod" text="Mod(s) detectado(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Función(es) modificada(s): %s" />
     </texts>
 </l10n>

@@ -648,5 +648,11 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Tier-Based" />
         <text name="rhm_speed_governor_classic" text="Classic" />
+        <text name="rhm_setting_weed_slowdown_title" text="Weed Speed Relief &amp; Early AI Slowdown" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Gently lowers target engine load in dense weeds and slows AI workers earlier during SLUG warnings (35-65%) to prevent jamming. Turn Off if you prefer full speed control." />
+        <text name="rhm_clog_cab_prompt" text="Hold RShift+B to reverse feeder" />
+        <text name="rhm_clog_reversing_title" text="Reversing feeder..." />
+        <text name="rhm_warn_detected_mod" text="Detected mod(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Modified function(s): %s" />
     </texts>
 </l10n>

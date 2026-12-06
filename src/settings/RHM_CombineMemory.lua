@@ -40,7 +40,7 @@ function RHM_CombineMemory.new(combine, machineType, threshingType)
         local offset = math.random(-8, 8)
         self.currentSettings[paramName] = math.max(25, math.min(75, 50 + offset))
     end
-    self.currentSettings["targetEngineLoad"] = 80
+    self.currentSettings["targetEngineLoad"] = 90
 
     self.currentYieldCalibration = 1.0
 
@@ -226,6 +226,7 @@ function RHM_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
         for _, pName in ipairs(activeParams) do
             self.currentSettings[pName] = 50
         end
+        self.currentSettings["targetEngineLoad"] = 90
 
         self.isCalibrated = false
         self.hasManualTuning = false
@@ -522,7 +523,7 @@ function RHM_CombineMemory:loadUserPreset(forAiWorker)
                     self.currentSettings[paramName] = profile[paramName]
                 end
             end
-            self.currentSettings.targetEngineLoad = profile.targetEngineLoad or 80
+            self.currentSettings.targetEngineLoad = profile.targetEngineLoad or 90
             self.isCalibrated = true
             if self.currentCrop and self.currentCrop ~= "" then
                 self.calibratedCrops = self.calibratedCrops or {}

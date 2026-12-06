@@ -646,5 +646,11 @@
         <text name="rhm_speed_governor_predictive" text="Predictive PI" />
         <text name="rhm_speed_governor_tier_based" text="Op niveau (Tier)" />
         <text name="rhm_speed_governor_classic" text="Klassiek" />
+        <text name="rhm_setting_weed_slowdown_title" text="Onkruid-ontlasting &amp; vroege AI-vertraging" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Verlaagt zachtjes de doelmotorbelasting bij dicht onkruid en remt AI-helpers vroeg af bij waarschuwingen (35-65%). Schakel uit voor volledige handmatige snelheidsregeling." />
+        <text name="rhm_clog_cab_prompt" text="Houd RShift+B ingedrukt om terug te draaien" />
+        <text name="rhm_clog_reversing_title" text="Invoer terugdraaien..." />
+        <text name="rhm_warn_detected_mod" text="Gedetecteerde mod(s): %s" />
+        <text name="rhm_warn_modified_functions" text="Gewijzigde functie(s): %s" />
     </texts>
 </l10n>

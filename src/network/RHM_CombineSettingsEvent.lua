@@ -79,7 +79,7 @@ function RHM_CombineSettingsEvent:writeStream(streamId, connection)
         streamWriteUInt8(streamId, s.upperSieve or 50)
         streamWriteUInt8(streamId, s.lowerSieve or 50)
         streamWriteUInt8(streamId, s.feeder or 50)
-        streamWriteUInt8(streamId, s.targetEngineLoad or 80)
+        streamWriteUInt8(streamId, s.targetEngineLoad or 90)
         streamWriteString(streamId, self.cropName or "")
         streamWriteBool(streamId, self.cropCalibrated == true)
         streamWriteString(streamId, self.parameter or "")
@@ -115,8 +115,12 @@ function RHM_CombineSettingsEvent:run(connection)
     if g_server ~= nil then
         local autoAccepted = false
         if self.isFullProfile and self.parameter == "AI_PRESET" then
-            local user = connection and not connection:getIsServer() and g_currentMission.userManager:getUserByConnection(connection)
-            local farm = user and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId())
+            local user, userId = nil, nil
+            if connection and not connection:getIsServer() and RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+                user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+            end
+            local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
+                or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
             local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
             local crop = mem.currentCrop
             local isProtected = mem.hasManualTuning and (not mem.manualTunedCrop or mem.manualTunedCrop == crop)
@@ -274,6 +278,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem.currentCrop = self.cropName
             end
         elseif self.parameter == "RESET_SET" then
+            mem.currentSettings.targetEngineLoad = 90
             mem.isCalibrated = false
             mem.hasManualTuning = false
             if mem.currentCrop and mem.currentCrop ~= "" and mem.calibratedCrops then

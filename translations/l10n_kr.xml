@@ -644,5 +644,11 @@
         <text name="rhm_speed_governor_predictive" text="예측 PI" />
         <text name="rhm_speed_governor_tier_based" text="티어 기반" />
         <text name="rhm_speed_governor_classic" text="클래식" />
+        <text name="rhm_setting_weed_slowdown_title" text="잡초 구간 부하 완화 및 AI 조기 감속" />
+        <text name="rhm_setting_weed_slowdown_desc" text="잡초가 짙은 구간에서 목표 엔진 부하를 부드럽게 낮추고 막힘 경고 단계(35-65%)에서 AI 작업자를 미리 감속해 막힘을 예방합니다. 수동 제어를 원하면 끄세요." />
+        <text name="rhm_clog_cab_prompt" text="RShift+B를 길게 눌러 피더 역회전" />
+        <text name="rhm_clog_reversing_title" text="피더 역회전 중..." />
+        <text name="rhm_warn_detected_mod" text="감지된 모드: %s" />
+        <text name="rhm_warn_modified_functions" text="수정된 함수: %s" />
     </texts>
 </l10n>

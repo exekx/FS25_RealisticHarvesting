@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.5.2"
+RHM_Api.VERSION = "1.6.5.3"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -295,7 +295,7 @@ function RHM_Api.getNormalizedEngineLoad(vehicle)
     return math.max(0.0, math.min(1.0, raw / 100.0))
 end
 
----EN: Returns user-configured target engine load percentage (e.g., 80%).
+---EN: Returns user-configured target engine load percentage (e.g., 90%).
 ---UA: Повертає задане цільове навантаження у відсотках.
 ---@param vehicle table|nil
 ---@return number targetLoadPct
@@ -307,7 +307,7 @@ function RHM_Api.getTargetEngineLoad(vehicle)
             return mem.currentSettings.targetEngineLoad
         end
     end
-    return 85.0
+    return 90.0
 end
 
 ---EN: Returns physical power distribution table in Horsepower (HP):
@@ -1554,6 +1554,13 @@ end
 ---@return boolean
 function RHM_Api.isWeedLoadEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false) or false
+end
+
+---EN: Returns true if preventive target-load relief in weeds and early AI slowdown are enabled.
+---UA: Повертає true, якщо увімкнено профілактичне зниження цільового навантаження у бур'янах та раннє пригальмування ШІ.
+---@return boolean
+function RHM_Api.isWeedSlowdownEnabled()
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedSlowdown ~= false) or false
 end
 
 ---EN: Returns true if in-cab interactive mouse cursor mode is currently active.
