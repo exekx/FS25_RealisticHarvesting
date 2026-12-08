@@ -821,6 +821,30 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     end
 end
 
+local function resetNotificationTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 ---EN: Draws the notification panel on screen
 ---UA: Малює панель сповіщень на екрані
 function RHM_NotificationManager:draw()
@@ -830,6 +854,8 @@ function RHM_NotificationManager:draw()
     if not self.roundedOverlay or not self.rectOverlay then
         self:load()
     end
+
+    resetNotificationTextState()
 
     local panelX = notification.panelX
     local panelY = notification.panelY
@@ -945,10 +971,7 @@ function RHM_NotificationManager:draw()
     end
 
     -- Reset engine render states
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BOTTOM)
+    resetNotificationTextState()
 end
 
 function RHM_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)

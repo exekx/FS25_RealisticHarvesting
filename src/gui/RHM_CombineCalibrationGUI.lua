@@ -1552,6 +1552,8 @@ function RHMCombineCalibrationGUI:draw()
     if not self.isOpen then return end
     if not (g_currentMission and g_currentMission.hud) then return end
 
+    self:_resetTextState()
+
     self.buttons = {}
     self.sliders = {}
     self.hoveredParameter = nil
@@ -3550,6 +3552,24 @@ function RHMCombineCalibrationGUI:_resetTextState()
     setTextBold(false)
     setTextColor(1, 1, 1, 1)
     setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
 end
 
 function RHMCombineCalibrationGUI:checkHover(x, y, w, h)

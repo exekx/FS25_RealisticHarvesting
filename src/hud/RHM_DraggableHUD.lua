@@ -998,6 +998,30 @@ function RHMDraggableHUD:isVisible()
     return true
 end
 
+local function resetHudTextRenderState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHMDraggableHUD:draw()
     if not self:isVisible() then return end
 
@@ -1005,6 +1029,8 @@ function RHMDraggableHUD:draw()
         self:load()
     end
     if not self.roundedOverlay then return end
+
+    resetHudTextRenderState()
 
     self.lastDrawFrame = rhm_currentDrawFrame
 
@@ -1121,9 +1147,7 @@ function RHMDraggableHUD:draw()
         self:drawRect(x, barY, barW * spec.resetHoldProgress, barH, 0.55, 0.72, 0.0, 0.95)
     end
 
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
-    setTextAlignment(RenderText.ALIGN_LEFT)
+    resetHudTextRenderState()
 end
 
 ---EN: Returns short uppercase header title for a given HUD cell icon or mode.

@@ -877,6 +877,30 @@ function RHM_RealisticHarvestManager:initClearIndicatorOverlay()
     }
 end
 
+local function resetIndicatorTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptText, subLine, statusLbl, isClearing, prog)
     if self.clearIndicatorOverlay == nil then
         self:initClearIndicatorOverlay()
@@ -886,6 +910,8 @@ function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptTex
     if overlay == nil or uvs == nil then
         return
     end
+
+    resetIndicatorTextState()
 
     prog = math.max(0.0, math.min(1.0, prog or 0.0))
 
@@ -1017,9 +1043,7 @@ function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptTex
         end
     end
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
+    resetIndicatorTextState()
 end
 
 function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)

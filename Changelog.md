@@ -1,5 +1,8 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4:
+- FIXED: Calibration terminal (`Right Shift + K`) and 2D HUD overlays shifting text downward when another HUD script leaves global engine text rendering states modified (`setTextVerticalAlignment`, `setTextWrapWidth`, `setTextLineHeightScale`, `setTextLineBounds`, `setTextFirstLineIndentation`, `setTextClipArea`). All 2D RHM renderers (`RHM_CombineCalibrationGUI`, `RHM_DraggableHUD`, `RHM_NotificationManager`, `RHM_RealisticHarvestManager` clearing indicator, and `RHM_DiagnosticTool`) now explicitly reset text render state to GIANTS Engine defaults (`RenderText.VERTICAL_ALIGN_BASELINE`) before and after drawing.
+
 Changelog 1.6.5.3:
 - ADDED: Selectable `Speed Governor Mode` (`Predictive PI`, `Tier-Based`, `Classic`) with crop look-ahead scanning, lead-damped crop entry, and diagnostic governor tracing (`RHM_LoadCalculator`).
 - ADDED: Global server toggle `Weed Speed Relief & Early AI Slowdown` (`enableWeedSlowdown`, default ON) in game settings with multiplayer sync, `RHM_Api.isWeedSlowdownEnabled()`, and 27-language localization. Gently lowers target engine load in dense weeds (`-14%` max, floored at `58%`) and lets AI workers ease speed early during `SLUG` warnings (`35%–65%`).

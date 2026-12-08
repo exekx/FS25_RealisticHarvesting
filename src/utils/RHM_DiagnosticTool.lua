@@ -1165,6 +1165,30 @@ function RHM_DiagnosticTool:resolveTargetHarvester(list)
     return list[1], 1
 end
 
+local function resetDiagTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHM_DiagnosticTool:draw()
     if not self.isWindowOpen or not g_currentMission then
         return
@@ -1172,6 +1196,8 @@ function RHM_DiagnosticTool:draw()
     if g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible() then
         return
     end
+
+    resetDiagTextState()
 
     local pxX = 1 / 1920
     local pxY = 1 / 1080
@@ -1296,8 +1322,7 @@ function RHM_DiagnosticTool:draw()
         setTextBold(true)
         setTextColor(COL.yellow[1], COL.yellow[2], COL.yellow[3], 1)
         renderText(x + w * 0.5, y + h * 0.5, 15 * pxY, "No RHM harvesters detected on map.")
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(false)
+        resetDiagTextState()
         return
     end
 
@@ -1696,9 +1721,7 @@ function RHM_DiagnosticTool:draw()
                 fmtBool(cData.enableWeedLoad), fmtBool(cData.enableMoisture), fmtBool(cData.enableIndepLaunch), cData.aiTuningName))
     end
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
+    resetDiagTextState()
 end
 
 function RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
