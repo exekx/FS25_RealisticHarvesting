@@ -45,7 +45,8 @@ function RHM_SettingsSyncEvent:writeStream(streamId, connection)
     for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
         if self.settingName == "" or self.settingName == key then
             if integerSettings[key] then
-                streamWriteUInt8(streamId, self[key])
+                local iv = self[key]
+                streamWriteUInt8(streamId, (type(iv) == "number") and iv or 1)
             else
                 streamWriteBool(streamId, self[key])
             end
@@ -102,6 +103,12 @@ function RHM_SettingsSyncEvent:run(connection)
                 farm.farmSettings.autoResetOnFieldChange = settings.autoResetTripMode ~= 3
             end
         end
+    end
+    if (name == "" or name == "enableIndependentLaunch") and RHMSettings and RHMSettings.refreshAllCutterLaunchStates then
+        RHMSettings.refreshAllCutterLaunchStates()
+    end
+    if (name == "" or name == "moistureSource" or name == "enableMoisture") and RHMSettings and RHMSettings.refreshAllCombineMoistureTelemetry then
+        RHMSettings.refreshAllCombineMoistureTelemetry()
     end
 
     if isServer then

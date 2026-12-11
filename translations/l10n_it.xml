@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Nessun dato di umidità per questo carico"/>
         <text name="rhm_tut_ext_moisture_title" text="RILEVATA MOD UMIDITÀ ESTERNA"/>
         <text name="rhm_tut_ext_moisture_msg" text="In questo salvataggio è attiva una mod esterna per l&#x27;umidità. Realistic Harvesting usa il proprio sistema predefinito; per sincronizzare l&#x27;umidità dei cereali con la mod esterna, imposta Sorgente umidità su &#x27;Sincronizzazione esterna&#x27; nelle impostazioni di gioco."/>
+        <text name="rhm_indep_launch_short" text="Avvio indipendente della barra"/>
+        <text name="rhm_indep_launch_long" text="Separa l&#x27;attivazione della barra falciante da quella del battitore della mietitrebbia per un controllo indipendente."/>
+        <text name="rhm_probe_disabled_title" text="Sistema umidità disattivato"/>
+        <text name="rhm_probe_disabled_badge" text="OFF"/>
+        <text name="rhm_probe_disabled_hint" text="Attiva la simulazione dell&#x27;umidità nelle impostazioni di gioco"/>
     </texts>
 </l10n>

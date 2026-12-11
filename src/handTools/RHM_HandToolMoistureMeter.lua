@@ -612,6 +612,33 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
+    local isMoistureEnabled = not (g_realisticHarvestManager ~= nil
+        and g_realisticHarvestManager.settings ~= nil
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    if not isMoistureEnabled then
+        local r = spec.reading
+        r.mode = spec.mode
+        r.valid = false
+        r.isContainer = false
+        r.isExternalSource = false
+        r.fieldId = 0
+        r.title = getL10n("rhm_probe_disabled_title", "Moisture system disabled")
+        r.sourceTag = "--"
+        r.statusBadge = getL10n("rhm_probe_disabled_badge", "OFF")
+        r.primaryPct = 0.0
+        r.limitPct = 0.0
+        r.strawPct = 0.0
+        r.trendPerHour = 0.0
+        r.microText = "--"
+        r.forecastText = getL10n("rhm_probe_disabled_hint", "Enable Moisture Simulation in Game Settings")
+        r.adviceText = ""
+        r.severity = 1
+        spec.hasReading = true
+        spec.lastReadTimeMs = g_time or 0
+        self:updateProbeLcd3D(spec)
+        return
+    end
+
     local player = self:getCarryingPlayer()
     if player == nil then return end
 
@@ -694,6 +721,12 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                             overrideMoisture = extObj
                                         end
                                     end
+                                    if overrideMoisture == nil and mSys ~= nil and mSys.getContainerMoisture ~= nil and obj.uniqueId ~= nil then
+                                        local storedM = mSys:getContainerMoisture(obj.uniqueId)
+                                        if storedM ~= nil and storedM > 0 then
+                                            overrideMoisture = storedM
+                                        end
+                                    end
                                     if overrideMoisture == nil and obj.rhmStoredMoisturePct ~= nil and obj.rhmStoredMoisturePct > 0 then
                                         overrideMoisture = obj.rhmStoredMoisturePct
                                     end
@@ -707,6 +740,9 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 if cropName == nil then
                     if not isCombineObj then
                         obj.rhmStoredMoisturePct = nil
+                        if mSys ~= nil and mSys.setContainerMoisture ~= nil and obj.uniqueId ~= nil then
+                            mSys:setContainerMoisture(obj.uniqueId, nil, nil, g_server ~= nil)
+                        end
                     end
                     r.valid = false
                     r.isContainer = true
@@ -864,7 +900,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     r.isContainer = isContainer
     r.isExternalSource = usedExternal
     r.title = cropTitle or cropName
-    r.sourceTag = usedExternal and (sourceTag .. " • EXT") or sourceTag
+    r.sourceTag = usedExternal and (sourceTag .. " | EXT") or sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
     if mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then

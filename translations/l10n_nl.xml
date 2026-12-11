@@ -747,5 +747,10 @@
         <text name="rhm_probe_no_stored_data" text="Geen vochtgegevens voor deze lading"/>
         <text name="rhm_tut_ext_moisture_title" text="EXTERNE VOCHT-MOD GEDETECTEERD"/>
         <text name="rhm_tut_ext_moisture_msg" text="Er is een externe vocht-mod actief in dit spel. Realistic Harvesting gebruikt standaard zijn eigen vochtsysteem; schakel Vochtbron naar &#x27;Externe sync&#x27; in de spelinstellingen om graanvocht te synchroniseren."/>
+        <text name="rhm_indep_launch_short" text="Onafhankelijke maaibordstart"/>
+        <text name="rhm_indep_launch_long" text="Scheidt het inschakelen van het maaibord van de dorser zodat het maaibord afzonderlijk kan worden bediend."/>
+        <text name="rhm_probe_disabled_title" text="Vochtsysteem uitgeschakeld"/>
+        <text name="rhm_probe_disabled_badge" text="UIT"/>
+        <text name="rhm_probe_disabled_hint" text="Schakel vochtsimulatie in bij de spelinstellingen"/>
     </texts>
 </l10n>

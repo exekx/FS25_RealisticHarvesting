@@ -892,15 +892,29 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         return
     end
 
-    -- TRIGGER 5: High Moisture (> 15% or Rain)
+    -- TRIGGER 5: High Moisture / Muddy Soil (respects per-crop limits and enableMoisture)
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
     local isRaining = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather and g_currentMission.environment.weather:getIsRaining()
-    if not self.seenTutorials["MOISTURE"] and isHarvesting and (moisture > 15.0 or isRaining) then
-        local title = g_i18n:hasText("rhm_tut_moisture_title") and g_i18n:getText("rhm_tut_moisture_title") or "HIGH MOISTURE"
-        local msg = g_i18n:hasText("rhm_tut_moisture_msg") and g_i18n:getText("rhm_tut_moisture_msg") or
-            "Damp straw and grain require significantly more horsepower to thresh, reducing your harvesting speed and increasing " ..
-            "loss risk. Harvest during dry conditions for optimal efficiency."
-        self:showNotification(title, msg, 0, true, "MOISTURE")
-        return
+    local mType = spec.machineType or (spec.combineMemory and spec.combineMemory.machineType) or "grain"
+    if isMoistureEnabled and mType ~= "forage" and mType ~= "cotton" and not self.seenTutorials["MOISTURE"] and isHarvesting then
+        local mLimit = (spec.data and spec.data.moistureLimit) or 14.5
+        local mMode = (spec.data and spec.data.moistureMode) or ((mType == "root") and "soil" or "grain")
+        local strawRatio = (spec.data and spec.data.strawWetnessRatio) or 0.0
+        local isHighMoisture = false
+        if mMode == "soil" then
+            isHighMoisture = (moisture > (mLimit + 1.5))
+        else
+            isHighMoisture = (moisture > (mLimit + 0.5)) or (strawRatio > 0.55) or isRaining
+        end
+        if isHighMoisture then
+            local title = g_i18n:hasText("rhm_tut_moisture_title") and g_i18n:getText("rhm_tut_moisture_title") or "HIGH MOISTURE"
+            local msg = g_i18n:hasText("rhm_tut_moisture_msg") and g_i18n:getText("rhm_tut_moisture_msg") or
+                "Damp straw and grain require significantly more horsepower to thresh, reducing your harvesting speed and increasing " ..
+                "loss risk. Harvest during dry conditions for optimal efficiency."
+            self:showNotification(title, msg, 0, true, "MOISTURE")
+            return
+        end
     end
 
     -- TRIGGER 6: Weed Resistance (dense weed biomass >= 20%)

@@ -1875,10 +1875,12 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     renderText(hpX + hpW * 0.5, hpY + (hpH - 9.5 * fScale * 0.72) * 0.5, 9.5 * fScale, hpStr)
 
     -- Moisture Pill at (368, 20, 90, 21)
-    local liveMoisture = (spec and spec.data and spec.data.moisture) or 0
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local liveMoisture = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
     local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
     local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.5
-    if liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
+    if isMoistureEnabled and liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
         local fillType = spec and (spec.lastFillType or (memory and memory.currentCrop))
         local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
         if sample then
@@ -1888,11 +1890,18 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
         end
     end
     local mSuffix = (mMode == "soil") and "SOIL" or "H2O"
-    local moistureStr = (liveMoisture > 0) and string.format("%.1f%% %s", liveMoisture, mSuffix) or string.format("14.0%% %s", mSuffix)
+    local moistureStr
+    local mCol
+    if not isMoistureEnabled then
+        moistureStr = (g_i18n and g_i18n:hasText("rhm_probe_disabled_badge") and g_i18n:getText("rhm_probe_disabled_badge")) or "OFF"
+        mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
+    else
+        moistureStr = (liveMoisture > 0) and string.format("%.1f%% %s", liveMoisture, mSuffix) or string.format("14.0%% %s", mSuffix)
+        local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
+        mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
+            or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
+    end
     local mX, mY, mW, mH = self:figmaToScreen(UI_CONFIG.layout.moistureX, UI_CONFIG.layout.headerY, UI_CONFIG.layout.moistureW, UI_CONFIG.layout.headerH)
-    local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
-    local mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
-        or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
     if self.uiUVs and self.uiUVs["pill_moisture"] then
         self:drawUITexture("pill_moisture", mX, mY, mW, mH, {1.0, 1.0, 1.0, 1.0})
     else
@@ -2380,7 +2389,8 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
         end
     end
 
-    local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop)) or nil
+    local diagCtx = self.getHarvestContext and self:getHarvestContext(machineType) or nil
+    local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop, diagCtx)) or nil
     local curFigmaY = UI_CONFIG.layout.sec1NotchY
 
     -- 1. SEPARATION Category Header & Rows
@@ -2434,8 +2444,10 @@ function RHMCombineCalibrationGUI:openSaveProfileDialog(memory)
 
     local v = self.activeVehicle
     local spec = v and v.spec_rhm_Combine
-    local moist = (spec and spec.data and spec.data.moisture) or 0
-    if moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local moist = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
+    if isMoistureEnabled and moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
         local fillType = (spec and spec.lastFillType) or cropName
         moist = RHM_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
     end
@@ -3885,14 +3897,16 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
 
     self._cachedHarvestContext = self._cachedHarvestContext or {}
     local ctx = self._cachedHarvestContext
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
     if self.activeVehicle and self.activeVehicle.spec_rhm_Combine then
         local rhmSpec = self.activeVehicle.spec_rhm_Combine
-        local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
+        local m = isMoistureEnabled and ((rhmSpec.data and rhmSpec.data.moisture) or 0) or 0
         local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
-        local mMode = rhmSpec.data and rhmSpec.data.moistureMode
-        local strawRatio = rhmSpec.data and rhmSpec.data.strawWetnessRatio
-        local soilPct = rhmSpec.data and rhmSpec.data.soilMoisturePct
-        if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
+        local mMode = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        local strawRatio = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        local soilPct = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
+        if isMoistureEnabled and m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
             local fillType = rhmSpec.lastFillType or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
             local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
             if sample then

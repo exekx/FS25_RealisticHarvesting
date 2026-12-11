@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="Ingen fuktighetsdata for dette lasset"/>
         <text name="rhm_tut_ext_moisture_title" text="EKSTERN FUKT-MOD OPPDAGET"/>
         <text name="rhm_tut_ext_moisture_msg" text="En ekstern fuktighets-mod er aktiv i denne lagringen. Realistic Harvesting bruker sitt eget system som standard; sett Fuktighetskilde til &#x27;Ekstern synk&#x27; i spillinnstillingene for å synkronisere kornfuktighet."/>
+        <text name="rhm_indep_launch_short" text="Uavhengig skjærebordsstart"/>
+        <text name="rhm_indep_launch_long" text="Skiller aktivering av skjærebordet fra treskeverket slik at skjærebordet kan startes og stoppes uavhengig."/>
+        <text name="rhm_probe_disabled_title" text="Fuktighetssystem deaktivert"/>
+        <text name="rhm_probe_disabled_badge" text="AV"/>
+        <text name="rhm_probe_disabled_hint" text="Aktiver fuktighetssimulering i spillinnstillingene"/>
     </texts>
 </l10n>

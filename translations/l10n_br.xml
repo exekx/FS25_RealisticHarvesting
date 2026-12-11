@@ -747,5 +747,10 @@
         <text name="rhm_probe_no_stored_data" text="Sem registro de umidade para esta carga"/>
         <text name="rhm_tut_ext_moisture_title" text="MOD DE UMIDADE EXTERNO DETECTADO"/>
         <text name="rhm_tut_ext_moisture_msg" text="Um mod de umidade externo está ativo neste save. O Realistic Harvesting usa seu próprio sistema por padrão; para sincronizar a umidade dos grãos com esse mod, mude Fonte de Umidade para &#x27;Sincronização Externa&#x27; nas Configurações do Jogo."/>
+        <text name="rhm_indep_launch_short" text="Acionamento independente da plataforma"/>
+        <text name="rhm_indep_launch_long" text="Separa o acionamento da plataforma de corte da ativação da trilha da colheitadeira."/>
+        <text name="rhm_probe_disabled_title" text="Sistema de umidade desativado"/>
+        <text name="rhm_probe_disabled_badge" text="DESLIG."/>
+        <text name="rhm_probe_disabled_hint" text="Ative a simulação de umidade nas configurações do jogo"/>
     </texts>
 </l10n>

@@ -102,10 +102,6 @@ function RHM_CloggingSystem:getLevel()
     return self.clogLevel or 0.0
 end
 
-function RHM_CloggingSystem:getCauseCode()
-    return self.clogCause or RHM_CloggingSystem.CAUSE_NONE
-end
-
 function RHM_CloggingSystem.getCauseText(causeCode)
     local code = causeCode or 0
     local key = CAUSE_KEYS[code]

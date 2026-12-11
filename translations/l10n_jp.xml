@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="この積載の水分記録がありません"/>
         <text name="rhm_tut_ext_moisture_title" text="外部水分MODを検出しました"/>
         <text name="rhm_tut_ext_moisture_msg" text="このセーブデータでは外部の水分MODが有効です。Realistic Harvestingはデフォルトで独自システムを使用します。穀物水分を外部MODと同期するには、ゲーム設定で水分ソースを「外部同期」に切り替えてください。"/>
+        <text name="rhm_indep_launch_short" text="ヘッダー独立起動"/>
+        <text name="rhm_indep_launch_long" text="ヘッダーの作動とコンバインの脱穀起動を分離し、カッターバーを個別に操作できるようにします。"/>
+        <text name="rhm_probe_disabled_title" text="水分システム無効"/>
+        <text name="rhm_probe_disabled_badge" text="OFF"/>
+        <text name="rhm_probe_disabled_hint" text="ゲーム設定で水分シミュレーションを有効にしてください"/>
     </texts>
 </l10n>

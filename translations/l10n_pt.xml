@@ -747,5 +747,10 @@
         <text name="rhm_probe_no_stored_data" text="Sem registo de humidade para esta carga"/>
         <text name="rhm_tut_ext_moisture_title" text="MOD DE HUMIDADE EXTERNO DETETADO"/>
         <text name="rhm_tut_ext_moisture_msg" text="Um mod de humidade externo está ativo neste jogo. O Realistic Harvesting usa o seu próprio sistema por predefinição; para sincronizar a humidade do grão com esse mod, mude Fonte de Humidade para &#x27;Sincronização Externa&#x27; nas Definições de Jogo."/>
+        <text name="rhm_indep_launch_short" text="Arranque independente da barra"/>
+        <text name="rhm_indep_launch_long" text="Separa o acionamento da barra de corte da ativação do sistema de debulha da ceifeira."/>
+        <text name="rhm_probe_disabled_title" text="Sistema de humidade desativado"/>
+        <text name="rhm_probe_disabled_badge" text="DESLIG."/>
+        <text name="rhm_probe_disabled_hint" text="Ative a simulação de humidade nas definições do jogo"/>
     </texts>
 </l10n>

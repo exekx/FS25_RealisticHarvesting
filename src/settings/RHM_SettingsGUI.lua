@@ -143,6 +143,11 @@ function RHMSettingsGUI:consoleCommandShowSettings()
     local settings = g_realisticHarvestManager.settings
     local userRole = settings:isAdmin() and "Administrator" or "User"
 
+    local diffNames = {"Arcade", "Normal", "Realistic"}
+    local motorName = diffNames[settings.difficultyMotor] or tostring(settings.difficultyMotor)
+    local lossName = diffNames[settings.difficultyLoss] or tostring(settings.difficultyLoss)
+    local moistSourceName = (settings.moistureSource == 2) and "External Sync" or "Built-in (RHM)"
+
     local info = string.format(
         "=== Realistic Harvesting Settings ===\n" ..
         "Role: %s\n" ..
@@ -152,17 +157,20 @@ function RHMSettingsGUI:consoleCommandShowSettings()
         "Speed Limiting: %s\n" ..
         "Crop Loss: %s\n" ..
         "Wear Loss: %s\n" ..
-        "Moisture System: %s\n" ..
+        "Moisture System: %s (%s)\n" ..
+        "Independent Header Launch: %s\n" ..
         "\n[Client Settings]\n" ..
         "Show HUD: %s\n" ..
         "Unit System: %s",
         userRole,
-        settings.getDifficultyMotorName and settings:getDifficultyMotorName() or tostring(settings.difficultyMotor),
-        settings.getDifficultyLossName and settings:getDifficultyLossName() or tostring(settings.difficultyLoss),
+        motorName,
+        lossName,
         settings.enableSpeedLimit and "ON" or "OFF",
         settings.enableCropLoss and "ON" or "OFF",
         settings.enableWearLoss and "ON" or "OFF",
         settings.enableMoisture and "ON" or "OFF",
+        moistSourceName,
+        (settings.enableIndependentLaunch ~= false) and "ON" or "OFF",
         settings.showHUD and "ON" or "OFF",
         settings.unitSystem == 1 and "Metric" or (settings.unitSystem == 2 and "Imperial" or "Bushels")
     )
@@ -176,8 +184,8 @@ function RHMSettingsGUI:consoleCommandResetSettings()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:resetToDefaults()
 
-        if g_realisticHarvestManager.settingsUI then
-            g_realisticHarvestManager.settingsUI:refreshUI()
+        if RHMSettingsUI and RHMSettingsUI.refreshUI then
+            RHMSettingsUI.refreshUI(g_realisticHarvestManager.settings)
         end
 
         return "RHM: RHMSettings reset to defaults! UI refreshed. HUD position reset."
@@ -428,17 +436,22 @@ function RHMSettingsGUI:consoleCommandMoistureStatus()
         x, z = px, pz
     end
 
-    local sample = ms:sampleInto({}, x, z, cropName, machineType, isPickup)
-    local forecast = ms:getHarvestWindowForecast(x, z, cropName, machineType, isPickup)
+    local sample = (RHM_MoistureAdapter and RHM_MoistureAdapter.samplePositionInto)
+        and RHM_MoistureAdapter.samplePositionInto({}, x, z, cropName, machineType, isPickup)
+        or ms:sampleInto({}, x, z, cropName, machineType, isPickup)
+    local extOverride = (sample and sample.source == "external") and sample.primaryMoisturePct or nil
+    local extLimit = (sample and sample.source == "external") and sample.moistureLimitPct or nil
+    local forecast = ms:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, extOverride, extLimit)
     local dryStr = forecast.dryAtHour and string.format("%02d:%02d (+%.1fh)", math.floor(forecast.dryAtHour), math.floor((forecast.dryAtHour % 1) * 60), forecast.hoursUntilDry or 0) or "--"
     local rainStr = forecast.nextRainInHours and string.format("in %.1fh", forecast.nextRainInHours) or "none (18h)"
 
     return string.format(
-        "RHM Moisture [src=%s | crop=%s | mode=%s]\n"
+        "RHM Moisture [cfg=%s | active=%s | crop=%s | mode=%s]\n"
         .. "  Global layers: straw=%.2f | grainRain=%.2f | soil=%.2f | temp=%.1fC | wind=%.1fm/s\n"
         .. "  Local sample:  primary=%.1f%% (limit=%.1f%%) | grain=%.1f%% | straw=%.0f%% | soil=%.1f%% (%s, pfSoil=%d)\n"
         .. "  Microclimate:  tag=%s | trend=%+.2f%%/h | status=%s | dryAt=%s | nextRain=%s",
         tostring((manager.settings and manager.settings.moistureSource == 2) and "ExternalSync" or "RHM_Native"),
+        tostring(sample.source or "rhm"),
         tostring(cropName), tostring(sample.moistureMode),
         ms.strawWetness, ms.cropRainRetention, ms.soilWetness, ms.lastTempC or 0, ms.lastWindSpeed or 0,
         sample.primaryMoisturePct, sample.moistureLimitPct, sample.grainMoisturePct, sample.strawWetnessPct,

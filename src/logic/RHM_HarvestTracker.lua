@@ -2326,7 +2326,7 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
         avgLoadSum = 0,
         avgLoadCount = 0,
         fieldOperations = 0,
-        reasons = { speed = 0, moisture = 0, wear = 0, slope = 0 },
+        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
         cropVolumes = {}
     }
 
@@ -2360,6 +2360,7 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
 
         if stat.reasons then
             summary.reasons.speed = summary.reasons.speed + (stat.reasons.speed or 0)
+            summary.reasons.settings = summary.reasons.settings + (stat.reasons.settings or 0)
             summary.reasons.moisture = summary.reasons.moisture + (stat.reasons.moisture or 0)
             summary.reasons.wear = summary.reasons.wear + (stat.reasons.wear or 0)
             summary.reasons.slope = summary.reasons.slope + (stat.reasons.slope or 0)
@@ -2738,7 +2739,7 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         cropName = curTrip.cropName
                     end
 
-                    local fReasons = (fStat and fStat.reasons) or { speed = 0, moisture = 0, wear = 0, slope = 0 }
+                    local fReasons = (fStat and fStat.reasons) or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
                     local ops = (fStat and fStat.operationsCount) or 0
                     if ops == 0 and (totalHLiters > 50 or totalHArea > 0.01) then
                         ops = 1
@@ -3671,7 +3672,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     fStat.lostLiters = fStat.lostLiters + (entry.lost or 0)
                     fStat.lossMoney = fStat.lossMoney + (entry.lossMoney or 0)
                     fStat.operationsCount = fStat.operationsCount + 1
-                    fStat.reasons = fStat.reasons or { speed = 0, moisture = 0, wear = 0, slope = 0 }
+                    fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
                     if entry.dominantReason and (entry.lost or 0) > 0 then
                         local dKey = entry.dominantReason
                         if fStat.reasons[dKey] ~= nil then

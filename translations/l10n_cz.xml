@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Pro tento náklad není záznam vlhkosti"/>
         <text name="rhm_tut_ext_moisture_title" text="ZJIŠTĚN EXTERNÍ MOD VLHKOSTI"/>
         <text name="rhm_tut_ext_moisture_msg" text="V této hře je aktivní externí mod vlhkosti. Realistic Harvesting ve výchozím nastavení používá vlastní systém vlhkosti; chcete-li synchronizovat vlhkost zrna s externím modem, přepněte Zdroj vlhkosti na &#x27;Externí synchronizace&#x27; v nastavení hry."/>
+        <text name="rhm_indep_launch_short" text="Nezávislé spuštění žací lišty"/>
+        <text name="rhm_indep_launch_long" text="Odděluje zapnutí žací lišty od spuštění mlátičky kombajnu pro nezávislé ovládání."/>
+        <text name="rhm_probe_disabled_title" text="Systém vlhkosti vypnut"/>
+        <text name="rhm_probe_disabled_badge" text="VYP"/>
+        <text name="rhm_probe_disabled_hint" text="Zapněte simulaci vlhkosti v nastavení hry"/>
     </texts>
 </l10n>

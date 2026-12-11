@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="No moisture record for this load"/>
         <text name="rhm_tut_ext_moisture_title" text="EXTERNAL MOISTURE MOD DETECTED"/>
         <text name="rhm_tut_ext_moisture_msg" text="An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; to synchronize grain moisture readings with your external mod, switch Moisture Source to &#x27;External Sync&#x27; in Game Settings."/>
+        <text name="rhm_indep_launch_short" text="Independent Header Start"/>
+        <text name="rhm_indep_launch_long" text="Separates header engagement from combine threshing activation so the cutterbar can be started and stopped independently."/>
+        <text name="rhm_probe_disabled_title" text="Moisture system disabled"/>
+        <text name="rhm_probe_disabled_badge" text="OFF"/>
+        <text name="rhm_probe_disabled_hint" text="Enable Moisture Simulation in Game Settings"/>
     </texts>
 </l10n>

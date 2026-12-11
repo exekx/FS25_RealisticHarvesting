@@ -747,5 +747,10 @@
         <text name="rhm_probe_no_stored_data" text="Bu yük için nem kaydı yok"/>
         <text name="rhm_tut_ext_moisture_title" text="HARİCİ NEM MODU ALGILANDI"/>
         <text name="rhm_tut_ext_moisture_msg" text="Bu kayıtta harici bir nem modu etkin. Realistic Harvesting varsayılan olarak kendi nem sistemini kullanır; tahıl nemini harici modla eşitlemek için Oyun Ayarlarından Nem Kaynağını &#x27;Harici Eşitleme&#x27; yapın."/>
+        <text name="rhm_indep_launch_short" text="Bağımsız Tabla Başlatma"/>
+        <text name="rhm_indep_launch_long" text="Biçerdöver harman ünitesi ile tabla çalıştırmayı ayırarak tablanın bağımsız kontrol edilmesini sağlar."/>
+        <text name="rhm_probe_disabled_title" text="Nem sistemi devre dışı"/>
+        <text name="rhm_probe_disabled_badge" text="KAPALI"/>
+        <text name="rhm_probe_disabled_hint" text="Oyun Ayarlarından Nem Simülasyonunu etkinleştirin"/>
     </texts>
 </l10n>

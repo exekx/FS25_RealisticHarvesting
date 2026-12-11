@@ -164,7 +164,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
                 local xmlKey = self.XMLTAG.."."..key
                 if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
                     or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
-                    or key == "speedGovernorMode" then
+                    or key == "speedGovernorMode" or key == "moistureSource" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 else
                     settingsObject[key] = xml:getBool(xmlKey, self.defaultConfig[key])
@@ -289,7 +289,7 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
             local xmlKey = self.XMLTAG.."."..key
             if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
                 or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
-                or key == "speedGovernorMode" then
+                or key == "speedGovernorMode" or key == "moistureSource" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else
                 xml:setBool(xmlKey, settingsObject[key])

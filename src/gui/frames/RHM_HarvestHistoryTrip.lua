@@ -112,7 +112,7 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
                 avgLoadSum = 0,
                 avgLoadCount = 0,
                 efficiencyRank = RHM_HarvestTracker.RANK_A,
-                reasons = { speed = 0, moisture = 0, wear = 0, slope = 0 },
+                reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 isActive = false
             }
             if farm then

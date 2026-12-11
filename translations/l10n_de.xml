@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Keine Feuchtigkeitsdaten für diese Ladung"/>
         <text name="rhm_tut_ext_moisture_title" text="EXTERNER FEUCHTIGKEITS-MOD ERKANNT"/>
         <text name="rhm_tut_ext_moisture_msg" text="In diesem Spielstand ist ein externer Feuchtigkeits-Mod aktiv. Realistic Harvesting nutzt standardmäßig sein eigenes Feuchtigkeitssystem. Um die Kornfeuchtigkeit zu synchronisieren, stelle die Feuchtigkeitsquelle in den Spieleinstellungen auf &#x27;Externe Sync&#x27;."/>
+        <text name="rhm_indep_launch_short" text="Unabhängiger Schneidwerksstart"/>
+        <text name="rhm_indep_launch_long" text="Trennt das Einschalten des Schneidwerks vom Dreschwerk des Mähdreschers, sodass das Schneidwerk unabhängig gesteuert werden kann."/>
+        <text name="rhm_probe_disabled_title" text="Feuchtigkeitssystem deaktiviert"/>
+        <text name="rhm_probe_disabled_badge" text="AUS"/>
+        <text name="rhm_probe_disabled_hint" text="Aktiviere die Feuchtigkeitssimulation in den Spieleinstellungen"/>
     </texts>
 </l10n>

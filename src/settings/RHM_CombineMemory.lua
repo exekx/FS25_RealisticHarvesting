@@ -743,14 +743,25 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
     cropName = cropName or self.currentCrop
     if not cropName then return nil end
 
-    if not context and self.combine then
-        local spec = self.combine.spec_rhm_Combine
-        context = {
-            moisture    = (spec and spec.data and spec.data.moisture) or 14,
-            yield       = (spec and spec.data and spec.data.yield) or 8,
-            weedRatio   = (spec and spec.data and spec.data.weedRatio) or 0,
-            machineType = self.machineType,
-        }
+    if not context and self.combine and self.combine.spec_rhm_Combine then
+        local rhmSpec = self.combine.spec_rhm_Combine
+        self._cachedContext = self._cachedContext or {}
+        local ctx = self._cachedContext
+        local dayTimeHours, isRaining = getEnvironmentContext()
+        ctx.machineType = self.machineType
+        ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+        ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
+        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+        ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+        ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+        ctx.fruitType = rhmSpec.lastFruitType
+        ctx.dayTime = dayTimeHours
+        ctx.isRaining = isRaining
+        context = ctx
     end
 
     local optimalSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
@@ -834,12 +845,13 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         end
     end
 
-    return {
-        sepStatus = sepStatus,
-        sepSeverity = sepSeverity,
-        clnStatus = clnStatus,
-        clnSeverity = clnSeverity
-    }
+    self._cachedDiagResult = self._cachedDiagResult or {}
+    local res = self._cachedDiagResult
+    res.sepStatus = sepStatus
+    res.sepSeverity = sepSeverity
+    res.clnStatus = clnStatus
+    res.clnSeverity = clnSeverity
+    return res
 end
 
 -- EN: Sets a single parameter value (0-100) and switches to MANUAL mode.

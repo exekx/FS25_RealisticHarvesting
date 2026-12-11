@@ -165,11 +165,16 @@ function RHM_DashboardBridge.sync(vehicle, spec)
 
     local cropName = memory and memory.currentCrop
     local fillType = spec.lastFillType
-    if spec._rhmBridgeLimitVal == nil or spec._rhmBridgeLimitCrop ~= cropName or spec._rhmBridgeLimitFillType ~= fillType then
+    local isPickup = (data and data.isPickup == true) or false
+    local srcMode = (RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode()) or 1
+    if spec._rhmBridgeLimitVal == nil or spec._rhmBridgeLimitCrop ~= cropName or spec._rhmBridgeLimitFillType ~= fillType
+        or spec._rhmBridgeLimitSource ~= srcMode or spec._rhmBridgeLimitPickup ~= isPickup then
         spec._rhmBridgeLimitCrop = cropName
         spec._rhmBridgeLimitFillType = fillType
+        spec._rhmBridgeLimitSource = srcMode
+        spec._rhmBridgeLimitPickup = isPickup
         if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            spec._rhmBridgeLimitVal = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillType) or 14.0
+            spec._rhmBridgeLimitVal = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillType, mType, isPickup) or 14.0
         else
             spec._rhmBridgeLimitVal = 14.0
         end

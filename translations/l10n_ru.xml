@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Нет данных о влажности для этого груза"/>
         <text name="rhm_tut_ext_moisture_title" text="ОБНАРУЖЕН ВНЕШНИЙ МОД ВЛАЖНОСТИ"/>
         <text name="rhm_tut_ext_moisture_msg" text="В этом сохранении активен внешний мод влажности. Realistic Harvesting по умолчанию использует собственную систему влажности; чтобы синхронизировать влажность зерна с внешним модом, переключите Источник влажности на &#x27;Внешняя синхронизация&#x27; в настройках игры."/>
+        <text name="rhm_indep_launch_short" text="Раздельный запуск жатки"/>
+        <text name="rhm_indep_launch_long" text="Отделяет включение жатки от запуска молотилки комбайна, позволяя управлять жаткой независимо."/>
+        <text name="rhm_probe_disabled_title" text="Система влажности отключена"/>
+        <text name="rhm_probe_disabled_badge" text="ВЫКЛ"/>
+        <text name="rhm_probe_disabled_hint" text="Включите симуляцию влажности в настройках игры"/>
     </texts>
 </l10n>

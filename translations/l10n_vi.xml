@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="Không có dữ liệu độ ẩm cho lô hàng này"/>
         <text name="rhm_tut_ext_moisture_title" text="PHÁT HIỆN MOD ĐỘ ẨM BÊN NGOÀI"/>
         <text name="rhm_tut_ext_moisture_msg" text="Một mod độ ẩm bên ngoài đang bật trong bản lưu này. Realistic Harvesting mặc định dùng hệ thống độ ẩm tích hợp; để đồng bộ độ ẩm hạt với mod bên ngoài, hãy chuyển Nguồn Độ Ẩm sang &#x27;Đồng bộ ngoài&#x27; trong Cài đặt Trò chơi."/>
+        <text name="rhm_indep_launch_short" text="Khởi động dàn cắt độc lập"/>
+        <text name="rhm_indep_launch_long" text="Tách riêng việc bật dàn cắt khỏi trống đập của máy gặt để điều khiển độc lập."/>
+        <text name="rhm_probe_disabled_title" text="Hệ thống độ ẩm đã tắt"/>
+        <text name="rhm_probe_disabled_badge" text="TẮT"/>
+        <text name="rhm_probe_disabled_hint" text="Hãy bật Mô phỏng Độ ẩm trong Cài đặt Trò chơi"/>
     </texts>
 </l10n>

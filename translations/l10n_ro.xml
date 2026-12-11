@@ -747,5 +747,10 @@
         <text name="rhm_probe_no_stored_data" text="Fără înregistrare de umiditate pentru această încărcătură"/>
         <text name="rhm_tut_ext_moisture_title" text="MOD EXTERN DE UMIDITATE DETECTAT"/>
         <text name="rhm_tut_ext_moisture_msg" text="Un mod extern de umiditate este activ în această salvare. Realistic Harvesting folosește propriul sistem implicit; pentru a sincroniza umiditatea cerealelor, comutați Sursa de umiditate pe &#x27;Sincronizare externă&#x27; în Setările jocului."/>
+        <text name="rhm_indep_launch_short" text="Pornire independentă a hederului"/>
+        <text name="rhm_indep_launch_long" text="Separă cuplarea hederului de activarea batozei combinei pentru control independent."/>
+        <text name="rhm_probe_disabled_title" text="Sistemul de umiditate dezactivat"/>
+        <text name="rhm_probe_disabled_badge" text="OPRIT"/>
+        <text name="rhm_probe_disabled_hint" text="Activați simularea umidității în Setările jocului"/>
     </texts>
 </l10n>

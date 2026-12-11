@@ -748,5 +748,10 @@
         <text name="rhm_probe_no_stored_data" text="Для цього вантажу немає запису вологості"/>
         <text name="rhm_tut_ext_moisture_title" text="ВИЯВЛЕНО ЗОВНІШНІЙ МОД ВОЛОГОСТІ"/>
         <text name="rhm_tut_ext_moisture_msg" text="У цьому збереженні активний зовнішній мод вологості. Realistic Harvesting за замовчуванням використовує власну систему вологості; щоб синхронізувати вологість зерна із зовнішнім модом, перемкніть «Джерело вологості» на «Зовнішня синхронізація» в налаштуваннях гри."/>
+        <text name="rhm_indep_launch_short" text="Окремий запуск жатки"/>
+        <text name="rhm_indep_launch_long" text="Відокремлює запуск жатки від ввімкнення молотарки комбайна, дозволяючи запускати й зупиняти жатку окремо."/>
+        <text name="rhm_probe_disabled_title" text="Систему вологості вимкнено"/>
+        <text name="rhm_probe_disabled_badge" text="ВИМК"/>
+        <text name="rhm_probe_disabled_hint" text="Увімкніть симуляцію вологості в налаштуваннях гри"/>
     </texts>
 </l10n>

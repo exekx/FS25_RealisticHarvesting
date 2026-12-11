@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="Ingen fuktdata för detta lass"/>
         <text name="rhm_tut_ext_moisture_title" text="EXTERN FUKT-MOD UPPTÄCKT"/>
         <text name="rhm_tut_ext_moisture_msg" text="En extern fukt-mod är aktiv i denna sparning. Realistic Harvesting använder sitt eget system som standard; byt Fuktkälla till &#x27;Extern synk&#x27; i spelinställningarna för att synkronisera spannmålsfukt."/>
+        <text name="rhm_indep_launch_short" text="Oberoende skärbordsstart"/>
+        <text name="rhm_indep_launch_long" text="Separerar aktivering av skärbordet från tröskverket så att skärbordet kan startas och stoppas oberoende."/>
+        <text name="rhm_probe_disabled_title" text="Fuktsystem inaktiverat"/>
+        <text name="rhm_probe_disabled_badge" text="AV"/>
+        <text name="rhm_probe_disabled_hint" text="Aktivera fuktsimulering i spelinställningarna"/>
     </texts>
 </l10n>

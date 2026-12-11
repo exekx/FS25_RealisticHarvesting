@@ -1934,14 +1934,69 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local baseFrac = (machineType == "root") and 0.10 or ((machineType == "forage") and 0.09 or 0.08)
     local pBase = effectiveHp * baseFrac
     local isSurfaceCrop = (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
-    local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 7.0 * demandScale) or 0
+
+    -- Factor live 3-layer moisture, straw dew, wet soil drag, and calibration efficiency into look-ahead prediction
+    local isMoistureEnabled = (not g_realisticHarvestManager or not g_realisticHarvestManager.settings
+        or g_realisticHarvestManager.settings.enableMoisture ~= false)
+    local predMoistureFactor = 1.0
+    local predChopperMult = 1.0
+    local predWetSoilMult = 1.0
+    local rhmData = rhmSpec and rhmSpec.data
+    if isMoistureEnabled and rhmData ~= nil then
+        local mMode = rhmData.moistureMode or self.currentMoistureMode or ((machineType == "root") and "soil" or ((machineType == "forage") and (isPickup and "windrow" or "forage") or "grain"))
+        local strawRatio = rhmData.strawWetnessRatio or self.currentStrawWetnessRatio or 0.0
+        local soilPct = rhmData.soilMoisturePct or self.currentSoilMoisturePct or 18.0
+        local curM = rhmData.moisture or self.currentMoisture or 0.0
+        local mLim = rhmData.moistureLimit or self.currentMoistureLimit
+            or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                and RHM_MoistureAdapter.getCropMoistureLimit(activeCrop, fillIdx, machineType, isPickup))
+            or 14.5
+        local tier4Relief = (rhmSpec and rhmSpec.packageLevel and rhmSpec.packageLevel >= 4) and 0.50 or 1.0
+
+        if (self.lastMoistureFactor or 1.0) > 1.0 and (self.currentCrop == activeCrop or self.currentCrop == canonical) then
+            predMoistureFactor = self.lastMoistureFactor
+        elseif machineType == "forage" then
+            local excessDrag = (curM > mLim) and ((curM - mLim) * ((mMode == "windrow") and 0.011 or 0.008)) or 0.0
+            local dewDrag = (strawRatio > 0.35) and (math.min(1.0, (strawRatio - 0.35) / 0.65) * ((mMode == "windrow") and 0.10 or 0.07)) or 0.0
+            local maxFD = (mMode == "windrow") and 0.18 or 0.12
+            predMoistureFactor = 1.0 + math.min(maxFD, (excessDrag + dewDrag) * tier4Relief)
+        elseif machineType == "root" then
+            if mMode == "soil" and not isSurfaceCrop then
+                local refSoil = math.max(16.0, mLim)
+                if soilPct > refSoil then
+                    predMoistureFactor = 1.0 + math.min(0.22, (soilPct - refSoil) * 0.012 * tier4Relief)
+                end
+            elseif curM > mLim then
+                predMoistureFactor = 1.0 + math.min(0.25, (curM - mLim) * 0.015 * tier4Relief)
+            end
+        else
+            local grainDrag = (curM > mLim) and ((curM - mLim) * 0.020 * tier4Relief) or 0.0
+            local dewMat = (strawRatio > 0.35) and (math.min(1.0, (strawRatio - 0.35) / 0.65) * ((self.threshingType == "walker") and 0.06 or 0.035) * tier4Relief) or 0.0
+            predMoistureFactor = 1.0 + grainDrag + dewMat
+        end
+
+        if eChopper > 0 and strawRatio > 0.25 then
+            predChopperMult = 1.0 + (math.min(1.0, (strawRatio - 0.25) / 0.75) * 0.30)
+        end
+        if machineType == "root" and not isSurfaceCrop and mMode == "soil" then
+            local refSoil = math.max(16.0, mLim)
+            if soilPct > refSoil then
+                local rawSoilWet = math.min(0.35, (soilPct - refSoil) * 0.025)
+                local calibRelief = math.max(0.0, 1.0 - math.min(1.0, (self.settingsClogRisk or 0.0) * 1.25))
+                predWetSoilMult = 1.0 + rawSoilWet * (1.0 - calibRelief * 0.45)
+            end
+        end
+    end
+
+    local predEff = math.max(0.25, self.settingsEfficiency or 1.0)
+    local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 7.0 * predWetSoilMult * demandScale) or 0
     local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
     local pVariable = (effectiveHp * targetLoad) - (pBase + pSoil + pHeaderFixed)
 
     local vPred = minSpeed
     if pVariable > 0 then
         local kHeader = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
-        local kCropPred = ((width * yRef) / 10.0) * (eSpec + eChopper) * demandScale
+        local kCropPred = ((width * yRef) / 10.0) * (((eSpec * predMoistureFactor) / predEff) + (eChopper * predMoistureFactor * predChopperMult)) * demandScale
         vPred = pVariable / math.max(0.5, kHeader + kCropPred)
     end
     vPred = math.max(minSpeed, math.min(maxAllowedSpeed, vPred))
@@ -3098,6 +3153,15 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     end
 
     self.lastClogLossPct = clogLoss
+    local isRealisticLoss = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.difficultyLoss == 3) == true
+    local envLossMult = isRealisticLoss and 1.35 or 1.0
+    if envLossMult ~= 1.0 then
+        settingsAddedLoss = math.min(30.0, settingsAddedLoss * envLossMult)
+        slopeLoss = math.min(6.75, slopeLoss * envLossMult)
+        moistureLoss = math.min(13.5, moistureLoss * envLossMult)
+    end
+
     self.baseLoss = baseLoss + clogLoss
     self.overloadLoss = self.baseLoss
     self.settingsAddedLoss = settingsAddedLoss
@@ -3114,16 +3178,17 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
 end
 
 
----EN: Returns instantaneous breakdown of loss causes in percentage
----UA: Повертає моментальний розподіл причин втрат у відсотках
+---EN: Returns instantaneous breakdown of loss causes in percentage (zero hot-loop allocations)
+---UA: Повертає моментальний розподіл причин втрат у відсотках (без алокацій)
 function RHM_LoadCalculator:getLossBreakdown()
-    return {
-        speedPct = self.baseLoss or 0,
-        settingsPct = self.settingsAddedLoss or 0,
-        moisturePct = self.moistureLoss or 0,
-        wearPct = self.wearLoss or 0,
-        slopePct = self.slopeLoss or 0
-    }
+    self._lossBreakdown = self._lossBreakdown or {}
+    local b = self._lossBreakdown
+    b.speedPct = self.baseLoss or 0
+    b.settingsPct = self.settingsAddedLoss or 0
+    b.moisturePct = self.moistureLoss or 0
+    b.wearPct = self.wearLoss or 0
+    b.slopePct = self.slopeLoss or 0
+    return b
 end
 
 ---EN: Returns instantaneous processed metric tonnes per clock hour / UA: Перерахунок в тонни на годину

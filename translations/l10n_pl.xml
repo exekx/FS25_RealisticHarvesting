@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Brak zapisu wilgotności dla tego ładunku"/>
         <text name="rhm_tut_ext_moisture_title" text="WYKRYTO ZEWNĘTRZNY MOD WILGOTNOŚCI"/>
         <text name="rhm_tut_ext_moisture_msg" text="W tym zapisie aktywny jest zewnętrzny mod wilgotności. Realistic Harvesting domyślnie używa własnego systemu wilgotności; aby zsynchronizować wilgotność ziarna z zewnętrznym modem, zmień Źródło wilgotności na &#x27;Synchronizacja zewnętrzna&#x27; w ustawieniach gry."/>
+        <text name="rhm_indep_launch_short" text="Niezależny start hedera"/>
+        <text name="rhm_indep_launch_long" text="Rozdziela włączanie hedera od napędu młocarni kombajnu, umożliwiając niezależne sterowanie hederem."/>
+        <text name="rhm_probe_disabled_title" text="System wilgotności wyłączony"/>
+        <text name="rhm_probe_disabled_badge" text="WYŁ."/>
+        <text name="rhm_probe_disabled_hint" text="Włącz symulację wilgotności w ustawieniach gry"/>
     </texts>
 </l10n>

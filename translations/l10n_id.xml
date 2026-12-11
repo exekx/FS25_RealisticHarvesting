@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="Tidak ada catatan kadar air untuk muatan ini"/>
         <text name="rhm_tut_ext_moisture_title" text="MOD KELEMBAPAN EKSTERNAL TERDETEKSI"/>
         <text name="rhm_tut_ext_moisture_msg" text="Mod kelembapan eksternal aktif di savegame ini. Realistic Harvesting memakai sistem bawaannya secara default; untuk menyinkronkan kadar air gabah dengan mod eksternal, ubah Sumber Kelembapan ke &#x27;Sinkronisasi Eksternal&#x27; di Pengaturan Game."/>
+        <text name="rhm_indep_launch_short" text="Start Header Independen"/>
+        <text name="rhm_indep_launch_long" text="Memisahkan pengaktifan header dari perontok combine sehingga bilah pemotong dapat dikontrol secara terpisah."/>
+        <text name="rhm_probe_disabled_title" text="Sistem kelembapan nonaktif"/>
+        <text name="rhm_probe_disabled_badge" text="MATI"/>
+        <text name="rhm_probe_disabled_hint" text="Aktifkan Simulasi Kelembapan di Pengaturan Game"/>
     </texts>
 </l10n>

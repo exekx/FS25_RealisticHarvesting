@@ -67,8 +67,6 @@ RHMSettings.HUD_STYLE_EXPANDED = 2    -- EN: Yield Monitor (2 rows, 8 cells) / U
 -- UA: Константи варіантів розмітки комірок HUD (стиль відображення чисел, підписів та одиниць у комірці).
 RHMSettings.HUD_LAYOUT_OEM = 1        -- EN: OEM Modern Terminal (inline units, unified baseline) / UA: Сучасний OEM (в один рядок)
 RHMSettings.HUD_LAYOUT_CARD = 2       -- EN: Precision Farming Card (micro-header on top, value below) / UA: Картка точного землеробства (підпис зверху)
-RHMSettings.HUD_LAYOUT_CLEAN = 3      -- EN: Minimalist Clean (icons + values only, zero clutter) / UA: Чистий мінімалізм (іконки та числа)
-RHMSettings.HUD_LAYOUT_STACKED = 4    -- EN: Classic Stacked (2-floor stacked layout) / UA: Двоповерховий класичний (підписи знизу)
 
 -- EN: Creates and initializes a new RHMSettings instance with default values.
 -- UA: Створює та ініціалізує новий екземпляр RHMSettings зі значеннями за замовчуванням.
@@ -109,13 +107,15 @@ function RHMSettings.new(manager)
     -- EN: HUD visibility toggles (client-side, per-player).
     -- UA: Перемикачі видимості HUD (клієнтські, для кожного гравця).
     self.showHUD = true
+    self.showYield = true
     self.showLoad = true
     self.showProductivity = true
     self.showCropLoss = true
     self.showSpeed = true
     self.showMoisture = true
+    self.hudDocked = true
     self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED -- EN: 1=Compact (4 cells), 2=Yield Monitor (8 cells)
-    self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card, 3=Clean, 4=Stacked
+    self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card
 
     -- EN: HUD position and per-cell display modes (client-side). nil = automatic positioning / default modes.
     -- UA: Позиція HUD та режими відображення комірок (клієнтські). nil = автоматичне позиціонування / дефолтні режими.
@@ -249,6 +249,43 @@ function RHMSettings:load()
     -- UA: Гарантуємо, що числові типи дійсні після завантаження XML (захист від пошкоджених збережень).
     if type(self.difficultyLoss) ~= "number" then self.difficultyLoss = RHMSettings.DIFFICULTY_NORMAL end
     if type(self.difficultyMotor) ~= "number" then self.difficultyMotor = RHMSettings.DIFFICULTY_NORMAL end
+    if type(self.moistureSource) ~= "number" or (self.moistureSource ~= 1 and self.moistureSource ~= 2) then
+        self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
+    end
+end
+
+-- EN: Propagates live independent header launch setting to all currently loaded cutters.
+-- UA: Оновлює налаштування роздільного запуску жатки для всіх поточних жаток у світі.
+function RHMSettings.refreshAllCutterLaunchStates()
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles ~= nil then
+        for _, v in ipairs(vehicles) do
+            if v ~= nil and v.spec_rhm_Cutter ~= nil and v.updateIndependentLaunchState ~= nil then
+                v:updateIndependentLaunchState()
+            end
+        end
+    end
+end
+
+-- EN: Invalidates database environmental cache and refreshes telemetry on active combines when moisture settings change.
+-- UA: Скидає кеш середовища та оновлює телеметрію на всіх комбайнах при зміні налаштувань вологості.
+function RHMSettings.refreshAllCombineMoistureTelemetry()
+    if RHM_CombineSettingsDatabase ~= nil then
+        RHM_CombineSettingsDatabase._envCache = {}
+    end
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles ~= nil and rhm_Combine ~= nil and rhm_Combine.refreshMoistureTelemetry ~= nil then
+        for _, v in ipairs(vehicles) do
+            if v ~= nil and v.spec_rhm_Combine ~= nil and v.spec_rhm_Combine.isRhmCombine == true then
+                rhm_Combine.refreshMoistureTelemetry(v, v.spec_rhm_Combine, nil, false, false)
+                if rhm_Combine.syncDashboardBridge ~= nil then
+                    rhm_Combine.syncDashboardBridge(v, v.spec_rhm_Combine, true)
+                end
+            end
+        end
+    end
 end
 
 -- EN: Saves settings to XML files via the RHMSettingsManager.
@@ -267,6 +304,14 @@ function RHMSettings:saveAndSync(settingName)
                 farm.farmSettings.autoResetMode = self.autoResetTripMode
                 farm.farmSettings.autoResetOnFieldChange = self.autoResetTripMode ~= 3
             end
+        end
+    end
+    if self:isAdmin() then
+        if settingName == nil or settingName == "enableIndependentLaunch" then
+            RHMSettings.refreshAllCutterLaunchStates()
+        end
+        if settingName == nil or settingName == "moistureSource" or settingName == "enableMoisture" then
+            RHMSettings.refreshAllCombineMoistureTelemetry()
         end
     end
     self:save()
@@ -303,6 +348,7 @@ function RHMSettings:resetToDefaults()
         self.clogAutoSlowdown = false
     end
     self.showHUD = true
+    self.showYield = true
     self.showLoad = true
     self.showProductivity = true
     self.showCropLoss = true

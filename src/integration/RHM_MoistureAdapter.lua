@@ -162,6 +162,17 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
         resolvedCrop = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIdx)
     end
 
+    -- Protect subterranean root crops and whole-crop forage choppers from grain-style external overrides
+    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local profile = nil
+    if nativeSys ~= nil and nativeSys.resolveCropProfile ~= nil then
+        profile = nativeSys:resolveCropProfile(resolvedCrop, machineType, isPickup)
+        if profile ~= nil and profile.limit ~= nil
+            and (profile.mode == RHM_MoistureSystem.MODE_SOIL or profile.mode == RHM_MoistureSystem.MODE_FORAGE) then
+            return profile.limit
+        end
+    end
+
     -- External provider limit lookup ONLY when External Sync mode is explicitly active
     if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
         local provider, kind = RHM_MoistureAdapter.getProvider()
@@ -193,12 +204,8 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
         end
     end
 
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
-    if nativeSys ~= nil and nativeSys.resolveCropProfile ~= nil then
-        local profile = nativeSys:resolveCropProfile(resolvedCrop, machineType, isPickup)
-        if profile and profile.limit then
-            return profile.limit
-        end
+    if profile ~= nil and profile.limit ~= nil then
+        return profile.limit
     end
 
     if type(resolvedCrop) == "string" and resolvedCrop ~= "" and resolvedCrop ~= "--" and resolvedCrop ~= "UNKNOWN"
@@ -294,6 +301,41 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
     return nil
 end
 
+-- Queries ONLY an active external moisture provider at world (x, z); returns nil if none or unavailable.
+local function queryExternalPositionMoisture(x, z, cropName)
+    if not x or not z or RHM_MoistureAdapter.getMoistureSourceMode() ~= 2 then
+        return nil
+    end
+    local provider, kind = RHM_MoistureAdapter.getProvider()
+    if provider ~= nil and kind == "global" and provider.getMoistureAtPosition then
+        local result = provider:getMoistureAtPosition(x, z)
+        local safeM = sanitizeExternalMoisture(result)
+        if safeM ~= nil then
+            return safeM
+        end
+    elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and type(provider.moistFor) == "function" then
+        local okC, cropDef = pcall(provider.cropByName, provider, cropName or "WHEAT")
+        if okC and cropDef ~= nil then
+            local okW, wet = pcall(provider.wetness)
+            if not okW then
+                Logging.devWarning("RHM [Moisture]: External grain provider wetness() error: %s", tostring(wet))
+            end
+            local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
+                and (g_farmlandManager:getFarmlandIdAtWorldPosition(x, z) or 0) or 0
+            local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, x, z)
+            local safeM = okM and sanitizeExternalMoisture(val) or nil
+            if safeM ~= nil then
+                return safeM
+            elseif not okM then
+                Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
+            end
+        elseif not okC then
+            Logging.devWarning("RHM [Moisture]: External grain provider cropByName() error: %s", tostring(cropDef))
+        end
+    end
+    return nil
+end
+
 ---Fetches moisture level at a specific world coordinate from an external provider (when External Sync is enabled)
 ---or from the native RHM_MoistureSystem.
 ---@param x number X coordinate
@@ -303,34 +345,9 @@ end
 function RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
     if not x or not z then return nil end
 
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
-        local provider, kind = RHM_MoistureAdapter.getProvider()
-        if provider ~= nil and kind == "global" and provider.getMoistureAtPosition then
-            local result = provider:getMoistureAtPosition(x, z)
-            local safeM = sanitizeExternalMoisture(result)
-            if safeM ~= nil then
-                return safeM
-            end
-        elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and type(provider.moistFor) == "function" then
-            local okC, cropDef = pcall(provider.cropByName, provider, cropName or "WHEAT")
-            if okC and cropDef ~= nil then
-                local okW, wet = pcall(provider.wetness)
-                if not okW then
-                    Logging.devWarning("RHM [Moisture]: External grain provider wetness() error: %s", tostring(wet))
-                end
-                local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
-                    and (g_farmlandManager:getFarmlandIdAtWorldPosition(x, z) or 0) or 0
-                local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, x, z)
-                local safeM = okM and sanitizeExternalMoisture(val) or nil
-                if safeM ~= nil then
-                    return safeM
-                elseif not okM then
-                    Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
-                end
-            elseif not okC then
-                Logging.devWarning("RHM [Moisture]: External grain provider cropByName() error: %s", tostring(cropDef))
-            end
-        end
+    local extM = queryExternalPositionMoisture(x, z, cropName)
+    if extM ~= nil then
+        return extM
     end
 
     local nativeSys = RHM_MoistureAdapter.getNativeSystem()
@@ -640,7 +657,7 @@ function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType
             end
         end
         if extM == nil then
-            extM = RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
+            extM = queryExternalPositionMoisture(x, z, cropName)
         end
         if extM ~= nil then
             target.primaryMoisturePct = extM

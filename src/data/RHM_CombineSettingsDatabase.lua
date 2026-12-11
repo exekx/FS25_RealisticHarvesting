@@ -595,16 +595,24 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
 
     local moisture = context.moisture or 0
     local yield = context.yield or 0
-    local strawWetnessRatio = context.strawWetnessRatio
-    local moistureMode = context.moistureMode or ""
-    local soilMoisturePct = context.soilMoisturePct or 0
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local strawWetnessRatio = isMoistureEnabled and context.strawWetnessRatio or nil
+    local moistureMode = isMoistureEnabled and (context.moistureMode or "") or ""
+    local soilMoisturePct = isMoistureEnabled and (context.soilMoisturePct or 0) or 0
+    if not isMoistureEnabled then
+        moisture = 0
+        isRaining = false
+    end
 
     -- EN: High-performance bucketed caching (Rule 7: zero allocations in hot onDraw/onUpdate loops)
     -- UA: Високопродуктивне кешування за бакетами (нуль алокацій таблиць у гарячих циклах)
+    local moistEnabledKey = isMoistureEnabled and 1 or 0
     local rainKey = isRaining and 1 or 0
     local weedRatio = context.weedRatio or 0
     local timeBucket = math.floor(dayTimeHours * 30) -- 2 in-game minutes granularity
     local moistBucket = math.floor(moisture * 5)     -- 0.2% moisture granularity
+    local limitBucket = math.floor((context.moistureLimit or 0) * 10)
     local yieldBucket = math.floor(yield * 5)        -- 0.2 t/ha yield granularity
     local weedBucket = math.floor(weedRatio * 10)    -- 10% weed granularity
     local strawBucket = (strawWetnessRatio ~= nil) and math.floor(strawWetnessRatio * 20) or -1
@@ -613,7 +621,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     self._envCache = self._envCache or {}
     local cKey = tostring(cropName or "GENERIC") .. "_" .. tostring(machineType)
     local cached = self._envCache[cKey]
-    if cached and cached.timeBucket == timeBucket and cached.moistBucket == moistBucket and cached.yieldBucket == yieldBucket
+    if cached and cached.moistEnabledKey == moistEnabledKey and cached.timeBucket == timeBucket and cached.moistBucket == moistBucket
+        and cached.limitBucket == limitBucket and cached.yieldBucket == yieldBucket
         and cached.rainKey == rainKey and cached.weedBucket == weedBucket
         and cached.strawBucket == strawBucket and cached.soilBucket == soilBucket and cached.moistureMode == moistureMode then
         return cached.template
@@ -646,58 +655,60 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
 
     if machineType == "grain" then
         -- A. Surface Dew / Stalk Wetness (prefer physical 3-layer strawWetnessRatio; fallback to diurnal curve)
-        if strawWetnessRatio ~= nil then
-            -- Dry brittle afternoon straw (< 0.15) allows gentler RPM; damp morning dew / rain (> 0.25) toughens stalks
-            if strawWetnessRatio > 0.25 then
-                local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
-                rotorOffset = rotorOffset + (dewNorm * 5.0)
-                fanOffset = fanOffset + (dewNorm * 3.0)
-                upperOffset = upperOffset - (dewNorm * 1.5)
-            elseif strawWetnessRatio < 0.15 then
-                local dryNorm = (0.15 - strawWetnessRatio) / 0.15
-                rotorOffset = rotorOffset - (dryNorm * 2.5)
-                fanOffset = fanOffset - (dryNorm * 1.5)
-                upperOffset = upperOffset + (dryNorm * 1.5)
-            end
-        else
-            if diurnalFactor > 0 then
-                rotorOffset = rotorOffset + (diurnalFactor * 4.5)
-                fanOffset = fanOffset + (diurnalFactor * 2.5)
-                upperOffset = upperOffset - (diurnalFactor * 1.5)
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                -- Dry brittle afternoon straw (< 0.15) allows gentler RPM; damp morning dew / rain (> 0.25) toughens stalks
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 5.0)
+                    fanOffset = fanOffset + (dewNorm * 3.0)
+                    upperOffset = upperOffset - (dewNorm * 1.5)
+                elseif strawWetnessRatio < 0.15 then
+                    local dryNorm = (0.15 - strawWetnessRatio) / 0.15
+                    rotorOffset = rotorOffset - (dryNorm * 2.5)
+                    fanOffset = fanOffset - (dryNorm * 1.5)
+                    upperOffset = upperOffset + (dryNorm * 1.5)
+                end
             else
-                rotorOffset = rotorOffset + (diurnalFactor * 3.0)
-                fanOffset = fanOffset + (diurnalFactor * 1.5)
-                upperOffset = upperOffset - (diurnalFactor * 2.0)
+                if diurnalFactor > 0 then
+                    rotorOffset = rotorOffset + (diurnalFactor * 4.5)
+                    fanOffset = fanOffset + (diurnalFactor * 2.5)
+                    upperOffset = upperOffset - (diurnalFactor * 1.5)
+                else
+                    rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                    fanOffset = fanOffset + (diurnalFactor * 1.5)
+                    upperOffset = upperOffset - (diurnalFactor * 2.0)
+                end
             end
-        end
 
-        -- B. Precipitation / Rain
-        if isRaining then
-            rotorOffset = rotorOffset + 4.0
-            fanOffset = fanOffset + 3.0
-            feederOffset = feederOffset + 3.0
-        end
+            -- B. Precipitation / Rain
+            if isRaining then
+                rotorOffset = rotorOffset + 4.0
+                fanOffset = fanOffset + 3.0
+                feederOffset = feederOffset + 3.0
+            end
 
-        -- C. Physical Crop Moisture (native 3-layer or external sync)
-        -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain drying):
-        -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
-        -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
-        if moisture > 0 then
-            local refMoisture = context.moistureLimit
-                or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-                    and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType, machineType, context.isPickup))
-                or baseTemplate.moistureLimit or 14.0
-            local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
-            if deltaM > 0 then
-                rotorOffset = rotorOffset + (deltaM * 1.15)
-                fanOffset = fanOffset + (deltaM * 0.85)
-                upperOffset = upperOffset + (deltaM * 0.60)
-                lowerOffset = lowerOffset + (deltaM * 0.35)
-                feederOffset = feederOffset + (deltaM * 0.40)
-            elseif deltaM < -1.5 then
-                local dryDelta = math.abs(deltaM + 1.5)
-                rotorOffset = rotorOffset - (dryDelta * 0.8)
-                fanOffset = fanOffset - (dryDelta * 0.5)
+            -- C. Physical Crop Moisture (native 3-layer or external sync)
+            -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain drying):
+            -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
+            -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
+            if moisture > 0 then
+                local refMoisture = context.moistureLimit
+                    or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                        and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType, machineType, context.isPickup))
+                    or baseTemplate.moistureLimit or 14.0
+                local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
+                if deltaM > 0 then
+                    rotorOffset = rotorOffset + (deltaM * 1.15)
+                    fanOffset = fanOffset + (deltaM * 0.85)
+                    upperOffset = upperOffset + (deltaM * 0.60)
+                    lowerOffset = lowerOffset + (deltaM * 0.35)
+                    feederOffset = feederOffset + (deltaM * 0.40)
+                elseif deltaM < -1.5 then
+                    local dryDelta = math.abs(deltaM + 1.5)
+                    rotorOffset = rotorOffset - (dryDelta * 0.8)
+                    fanOffset = fanOffset - (dryDelta * 0.5)
+                end
             end
         end
 
@@ -726,35 +737,37 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
 
     elseif machineType == "forage" then
         -- Wet windrow / rain-soaked biomass demands faster accelerator blower & chopping drum speed
-        if strawWetnessRatio ~= nil then
-            if strawWetnessRatio > 0.25 then
-                local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
-                rotorOffset = rotorOffset + (dewNorm * 5.0)
-                fanOffset = fanOffset + (dewNorm * 6.0)
-            elseif strawWetnessRatio < 0.15 then
-                rotorOffset = rotorOffset - 1.5
-                fanOffset = fanOffset - 1.0
-            end
-        else
-            if diurnalFactor > 0 then
-                rotorOffset = rotorOffset + (diurnalFactor * 3.0)
-                fanOffset = fanOffset + (diurnalFactor * 2.0)
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 5.0)
+                    fanOffset = fanOffset + (dewNorm * 6.0)
+                elseif strawWetnessRatio < 0.15 then
+                    rotorOffset = rotorOffset - 1.5
+                    fanOffset = fanOffset - 1.0
+                end
             else
-                rotorOffset = rotorOffset + (diurnalFactor * 2.0)
-                fanOffset = fanOffset + (diurnalFactor * 1.0)
+                if diurnalFactor > 0 then
+                    rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                    fanOffset = fanOffset + (diurnalFactor * 2.0)
+                else
+                    rotorOffset = rotorOffset + (diurnalFactor * 2.0)
+                    fanOffset = fanOffset + (diurnalFactor * 1.0)
+                end
             end
-        end
-        if moisture > 0 then
-            local refForage = context.moistureLimit or baseTemplate.moistureLimit or 68.0
-            local deltaF = math.max(-6.0, math.min(12.0, moisture - refForage))
-            if deltaF > 0 then
-                rotorOffset = rotorOffset + math.min(4.0, deltaF * 0.45)
-                fanOffset = fanOffset + math.min(6.0, deltaF * 0.65)
+            if moisture > 0 then
+                local refForage = context.moistureLimit or baseTemplate.moistureLimit or 68.0
+                local deltaF = math.max(-6.0, math.min(12.0, moisture - refForage))
+                if deltaF > 0 then
+                    rotorOffset = rotorOffset + math.min(4.0, deltaF * 0.45)
+                    fanOffset = fanOffset + math.min(6.0, deltaF * 0.65)
+                end
             end
-        end
-        if isRaining then
-            rotorOffset = rotorOffset + 2.5
-            fanOffset = fanOffset + 3.0
+            if isRaining then
+                rotorOffset = rotorOffset + 2.5
+                fanOffset = fanOffset + 3.0
+            end
         end
         if yield > 0 then
             local refYield = 25.0
@@ -763,44 +776,46 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "root" then
-        if moistureMode == "surface" then
-            -- Surface vegetables (spinach, green beans, cabbage): driven by surface dew & foliage wetness, NOT underground soil
-            if strawWetnessRatio ~= nil and strawWetnessRatio > 0.25 then
-                local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
-                rotorOffset = rotorOffset + (dewNorm * 3.5)
-                fanOffset = fanOffset + (dewNorm * 4.0)
-            end
-            if moisture > 0 then
-                local refSurf = context.moistureLimit or baseTemplate.moistureLimit or 19.0
-                local deltaSurf = math.max(0.0, math.min(12.0, moisture - refSurf))
-                if deltaSurf > 0 then
-                    rotorOffset = rotorOffset + (deltaSurf * 0.45)
-                    fanOffset = fanOffset + (deltaSurf * 0.55)
+        if isMoistureEnabled then
+            if moistureMode == "surface" then
+                -- Surface vegetables (spinach, green beans, cabbage): driven by surface dew & foliage wetness, NOT underground soil
+                if strawWetnessRatio ~= nil and strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 3.5)
+                    fanOffset = fanOffset + (dewNorm * 4.0)
                 end
-            end
-            if isRaining then
+                if moisture > 0 then
+                    local refSurf = context.moistureLimit or baseTemplate.moistureLimit or 19.0
+                    local deltaSurf = math.max(0.0, math.min(12.0, moisture - refSurf))
+                    if deltaSurf > 0 then
+                        rotorOffset = rotorOffset + (deltaSurf * 0.45)
+                        fanOffset = fanOffset + (deltaSurf * 0.55)
+                    end
+                end
+                if isRaining then
+                    rotorOffset = rotorOffset + 2.5
+                    fanOffset = fanOffset + 2.0
+                end
+            elseif moistureMode == "soil" or soilMoisturePct > 0 then
+                -- Subterranean root crops: sticky/muddy topsoil shifts cleaning turbines (rotor) & blower (fan) up
+                -- and slightly eases intake elevator speed (feeder) to shake off clinging mud clods cleanly.
+                -- Driven strictly by subsurface soil moisture (no double-counted rain penalty when ground is still dry).
+                local activeSoil = (moistureMode == "soil" and moisture > 0) and moisture or soilMoisturePct
+                local refSoil = context.moistureLimit or baseTemplate.moistureLimit or 22.0
+                local deltaS = math.max(-8.0, math.min(16.0, activeSoil - refSoil))
+                if deltaS > 0 then
+                    rotorOffset = rotorOffset + math.min(14.0, deltaS * 1.10)
+                    fanOffset = fanOffset + math.min(10.0, deltaS * 0.75)
+                    feederOffset = feederOffset - math.min(5.0, deltaS * 0.35)
+                elseif deltaS < -4.0 then
+                    -- Very dry friable soil: lower turbine speed gently to avoid skin bruising
+                    local dryS = math.abs(deltaS + 4.0)
+                    rotorOffset = rotorOffset - math.min(4.0, dryS * 0.65)
+                end
+            elseif isRaining then
                 rotorOffset = rotorOffset + 2.5
                 fanOffset = fanOffset + 2.0
             end
-        elseif moistureMode == "soil" or soilMoisturePct > 0 then
-            -- Subterranean root crops: sticky/muddy topsoil shifts cleaning turbines (rotor) & blower (fan) up
-            -- and slightly eases intake elevator speed (feeder) to shake off clinging mud clods cleanly.
-            -- Driven strictly by subsurface soil moisture (no double-counted rain penalty when ground is still dry).
-            local activeSoil = (moistureMode == "soil" and moisture > 0) and moisture or soilMoisturePct
-            local refSoil = context.moistureLimit or baseTemplate.moistureLimit or 22.0
-            local deltaS = math.max(-8.0, math.min(16.0, activeSoil - refSoil))
-            if deltaS > 0 then
-                rotorOffset = rotorOffset + math.min(14.0, deltaS * 1.10)
-                fanOffset = fanOffset + math.min(10.0, deltaS * 0.75)
-                feederOffset = feederOffset - math.min(5.0, deltaS * 0.35)
-            elseif deltaS < -4.0 then
-                -- Very dry friable soil: lower turbine speed gently to avoid skin bruising
-                local dryS = math.abs(deltaS + 4.0)
-                rotorOffset = rotorOffset - math.min(4.0, dryS * 0.65)
-            end
-        elseif isRaining then
-            rotorOffset = rotorOffset + 2.5
-            fanOffset = fanOffset + 2.0
         end
         if yield > 0 then
             local refYield = 40.0
@@ -809,29 +824,43 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "cotton" then
-        if strawWetnessRatio ~= nil and strawWetnessRatio > 0.25 then
-            local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
-            rotorOffset = rotorOffset + (dewNorm * 4.0)
-            fanOffset = fanOffset + (dewNorm * 3.5)
-        elseif diurnalFactor > 0 then
-            rotorOffset = rotorOffset + (diurnalFactor * 3.0)
-            fanOffset = fanOffset + (diurnalFactor * 2.0)
-        end
-        if moisture > 10.0 then
-            local deltaC = math.min(10.0, moisture - 10.0)
-            rotorOffset = rotorOffset + (deltaC * 0.55)
-            fanOffset = fanOffset + (deltaC * 0.45)
-        end
-        if isRaining then
-            rotorOffset = rotorOffset + 4.0
-            fanOffset = fanOffset + 3.0
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 4.0)
+                    fanOffset = fanOffset + (dewNorm * 3.5)
+                end
+            elseif diurnalFactor > 0 then
+                rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                fanOffset = fanOffset + (diurnalFactor * 2.0)
+            end
+            if moisture > 0 then
+                local refCotton = context.moistureLimit or baseTemplate.moistureLimit or 12.0
+                if moisture > refCotton then
+                    local deltaC = math.min(10.0, moisture - refCotton)
+                    rotorOffset = rotorOffset + (deltaC * 0.55)
+                    fanOffset = fanOffset + (deltaC * 0.45)
+                end
+            end
+            if isRaining then
+                rotorOffset = rotorOffset + 4.0
+                fanOffset = fanOffset + 3.0
+            end
         end
 
     else
         -- Grape / Olive / Special machinery
-        if (strawWetnessRatio ~= nil and strawWetnessRatio > 0.35) or diurnalFactor > 0 or isRaining then
-            rotorOffset = rotorOffset + 2.0
-            fanOffset = fanOffset + 2.0
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.35 or isRaining then
+                    rotorOffset = rotorOffset + 2.0
+                    fanOffset = fanOffset + 2.0
+                end
+            elseif diurnalFactor > 0 or isRaining then
+                rotorOffset = rotorOffset + 2.0
+                fanOffset = fanOffset + 2.0
+            end
         end
     end
 
@@ -877,8 +906,10 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     -- Store in cache
     self._envCache[cKey] = {
         template = adjusted,
+        moistEnabledKey = moistEnabledKey,
         timeBucket = timeBucket,
         moistBucket = moistBucket,
+        limitBucket = limitBucket,
         yieldBucket = yieldBucket,
         rainKey = rainKey,
         weedBucket = weedBucket,

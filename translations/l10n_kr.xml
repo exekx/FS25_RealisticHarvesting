@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="이 적재물에 대한 수분 기록이 없습니다"/>
         <text name="rhm_tut_ext_moisture_title" text="외부 수분 모드 감지됨"/>
         <text name="rhm_tut_ext_moisture_msg" text="이 저장 파일에서 외부 수분 모드가 활성화되어 있습니다. Realistic Harvesting은 기본적으로 자체 수분 시스템을 사용합니다. 외부 모드와 곡물 수분을 동기화하려면 게임 설정에서 수분 소스를 &#x27;외부 동기화&#x27;로 변경하세요."/>
+        <text name="rhm_indep_launch_short" text="헤더 독립 작동"/>
+        <text name="rhm_indep_launch_long" text="헤더 작동과 콤바인 탈곡 시동을 분리하여 커터바를 독립적으로 제어할 수 있습니다."/>
+        <text name="rhm_probe_disabled_title" text="수분 시스템 비활성화됨"/>
+        <text name="rhm_probe_disabled_badge" text="꺼짐"/>
+        <text name="rhm_probe_disabled_hint" text="게임 설정에서 수분 시뮬레이션을 활성화하세요"/>
     </texts>
 </l10n>

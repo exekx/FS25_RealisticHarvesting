@@ -1682,7 +1682,7 @@ function RHMDraggableHUD:buildActiveCells()
     local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
     local areWeedsInGame = (g_currentMission and g_currentMission.missionInfo and g_currentMission.missionInfo.weedsEnabled ~= false)
     local canShowWeeds = isWeedLoadEnabled and areWeedsInGame and (self.settings and self.settings.showWeeds ~= false)
-    local canShowMoisture = (self.settings and self.settings.showMoisture ~= false)
+    local canShowMoisture = (self.settings and self.settings.showMoisture ~= false and self.settings.enableMoisture ~= false)
 
     if hudStyle == 1 then
         -- Compact Mode: Cell 3 toggles between moisture and weed
@@ -1748,7 +1748,7 @@ function RHMDraggableHUD:buildActiveCells()
                     if mVal > (mLimit + 4.0) then
                         mColor = {0.95, 0.28, 0.28, 1.0}
                         indColor = {0.95, 0.28, 0.28, 1.0}
-                    elseif mVal > mLimit or strawRatio >= 0.55 then
+                    elseif mVal > mLimit or strawRatio >= 0.45 then
                         mColor = {0.98, 0.75, 0.20, 1.0}
                         indColor = {0.95, 0.80, 0.20, 0.95}
                     else
@@ -2315,7 +2315,7 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
         local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
         local areWeedsInGame = (g_currentMission and g_currentMission.missionInfo and g_currentMission.missionInfo.weedsEnabled ~= false)
         local canShowWeeds = isWeedLoadEnabled and areWeedsInGame and (self.settings and self.settings.showWeeds ~= false)
-        local canShowMoisture = (self.settings and self.settings.showMoisture ~= false)
+        local canShowMoisture = (self.settings and self.settings.showMoisture ~= false and self.settings.enableMoisture ~= false)
 
         local curMode = self.displayModes.cell3 or "moisture"
         if curMode == "moisture" then

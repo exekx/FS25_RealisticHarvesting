@@ -736,6 +736,10 @@ end
 ---@param vehicle table|nil
 ---@return number moisturePct
 function RHM_Api.getMoisture(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
     local combine = RHM_Api.findCombine(vehicle)
     if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
         local m = combine.spec_rhm_Combine.data.moisture or 0.0
@@ -772,10 +776,16 @@ end
 function RHM_Api.getMoistureLimit(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
     if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if spec.data and spec.data.moistureLimit and spec.data.moistureLimit > 0 then
+            return spec.data.moistureLimit
+        end
         local crop = RHM_Api.getCurrentCrop(combine)
-        local fillType = combine.spec_rhm_Combine.lastFillType
+        local fillType = spec.lastFillType
+        local mType = spec.machineType or "grain"
+        local isPickup = (spec.data and spec.data.isPickup == true) or false
         if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            return RHM_MoistureAdapter.getCropMoistureLimit(crop, fillType)
+            return RHM_MoistureAdapter.getCropMoistureLimit(crop, fillType, mType, isPickup)
         end
         if crop and crop ~= "" and crop ~= "--" and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
             local settings = RHM_CombineSettingsDatabase:getSettingsForCrop(crop)
@@ -826,7 +836,16 @@ end
 ---@param vehicle table|nil
 ---@return number strawWetnessPct
 function RHM_Api.getStrawWetness(vehicle)
-    local snap = RHM_Api.getMoistureSnapshot(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.strawWetnessPct ~= nil then
+        return data.strawWetnessPct
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
     return (snap and snap.strawWetnessPct) or 0.0
 end
 
@@ -835,7 +854,16 @@ end
 ---@param vehicle table|nil
 ---@return number soilMoisturePct
 function RHM_Api.getSoilMoisture(vehicle)
-    local snap = RHM_Api.getMoistureSnapshot(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.soilMoisturePct ~= nil then
+        return data.soilMoisturePct
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
     return (snap and snap.soilMoisturePct) or 18.0
 end
 
@@ -844,7 +872,12 @@ end
 ---@param vehicle table|nil
 ---@return string mode
 function RHM_Api.getMoistureMode(vehicle)
-    local snap = RHM_Api.getMoistureSnapshot(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.moistureMode ~= nil then
+        return data.moistureMode
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
     return (snap and snap.moistureMode) or "grain"
 end
 

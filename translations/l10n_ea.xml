@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Sin registro de humedad para esta carga"/>
         <text name="rhm_tut_ext_moisture_title" text="MOD DE HUMEDAD EXTERNO DETECTADO"/>
         <text name="rhm_tut_ext_moisture_msg" text="Hay un mod de humedad externo activo en esta partida. Realistic Harvesting usa su propio sistema por defecto; para sincronizar la humedad del grano con el mod externo, cambia Fuente de humedad a &#x27;Sincronización externa&#x27; en la configuración del juego."/>
+        <text name="rhm_indep_launch_short" text="Encendido independiente del cabezal"/>
+        <text name="rhm_indep_launch_long" text="Separa la activación del cabezal de la trilla de la cosechadora para poder encenderlo y apagarlo por separado."/>
+        <text name="rhm_probe_disabled_title" text="Sistema de humedad desactivado"/>
+        <text name="rhm_probe_disabled_badge" text="DESACT."/>
+        <text name="rhm_probe_disabled_hint" text="Activa la simulación de humedad en la configuración del juego"/>
     </texts>
 </l10n>

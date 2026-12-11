@@ -749,5 +749,10 @@
         <text name="rhm_probe_no_stored_data" text="Nincs nedvességadat ehhez a rakományhoz"/>
         <text name="rhm_tut_ext_moisture_title" text="KÜLSŐ NEDVESSÉG MOD ÉSZLELVE"/>
         <text name="rhm_tut_ext_moisture_msg" text="Egy külső nedvesség mod aktív ebben a mentésben. A Realistic Harvesting alapértelmezésben a saját rendszerét használja; a gabona nedvességének szinkronizálásához állítsa a Nedvesség forrása opciót &#x27;Külső szinkron&#x27; értékre a Játékbeállításokban."/>
+        <text name="rhm_indep_launch_short" text="Független vágóasztal-indítás"/>
+        <text name="rhm_indep_launch_long" text="Elválasztja a vágóasztal bekapcsolását a cséplőszerkezet indításától az önálló vezérlés érdekében."/>
+        <text name="rhm_probe_disabled_title" text="Nedvességrendszer kikapcsolva"/>
+        <text name="rhm_probe_disabled_badge" text="KI"/>
+        <text name="rhm_probe_disabled_hint" text="Engedélyezze a nedvességszimulációt a Játékbeállításokban"/>
     </texts>
 </l10n>

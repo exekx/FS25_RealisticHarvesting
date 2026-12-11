@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="Ingen fugtighedsdata for dette læs"/>
         <text name="rhm_tut_ext_moisture_title" text="EKSTERN FUGT-MOD FUNDET"/>
         <text name="rhm_tut_ext_moisture_msg" text="En ekstern fugt-mod er aktiv i dette spil. Realistic Harvesting bruger sit eget system som standard; skift Fugtkilde til &#x27;Ekstern synkronisering&#x27; i spilindstillinger for at synkronisere kornfugtighed."/>
+        <text name="rhm_indep_launch_short" text="Uafhængig skærebordsstart"/>
+        <text name="rhm_indep_launch_long" text="Adskiller aktivering af skærebord fra tærskeværket, så skærebordet kan startes og stoppes uafhængigt."/>
+        <text name="rhm_probe_disabled_title" text="Fugtsystem deaktiveret"/>
+        <text name="rhm_probe_disabled_badge" text="FRA"/>
+        <text name="rhm_probe_disabled_hint" text="Aktiver fugtsimulering i spilindstillinger"/>
     </texts>
 </l10n>

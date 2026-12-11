@@ -483,11 +483,16 @@ function RHM_MoistureSystem.new()
     -- Update & MP broadcast pacing
     self.updateAccumMs = 0
     self.updateIntervalMs = 500
+    self.clientSensorAccumMs = 0
+    self._clientSensorsSeeded = false
     self.syncAccumMs = 0
     self.syncIntervalMs = 5000
     self.lastSyncedStraw = -1
     self.lastSyncedGrain = -1
     self.lastSyncedSoil = -1
+
+    -- Stored trailer / container moisture records keyed by vehicle.uniqueId
+    self.containerMoisture = {}
 
     -- Cached environmental trend snapshot (updated every simulation tick)
     self.lastPrecipIntensity = 0.0
@@ -519,6 +524,7 @@ function RHM_MoistureSystem:delete()
     self.siteCache = {}
     self.siteCacheCount = 0
     self.profileCache = {}
+    self.containerMoisture = {}
     self._engineCategoryBuilt = false
     self._engineGrainSet = {}
     self._engineForageSet = {}
@@ -656,6 +662,18 @@ end
 function RHM_MoistureSystem:update(dt)
     local isServer = (g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer()) or (g_server ~= nil)
     if not isServer then
+        -- MP client: keep local engine weather sensors fresh for handheld probes, forecasts, and ambient display
+        self.clientSensorAccumMs = (self.clientSensorAccumMs or 0) + (dt or 0)
+        if not self._clientSensorsSeeded or self.clientSensorAccumMs >= 2000 then
+            self.clientSensorAccumMs = 0
+            self._clientSensorsSeeded = true
+            local precip, isRaining, tempC, weatherType, windSpeed = readNativeWeatherSensors()
+            self.lastPrecipIntensity = precip
+            self.lastIsRaining = isRaining
+            self.lastTempC = tempC
+            self.lastWindSpeed = windSpeed
+            self.lastWeatherType = weatherType
+        end
         return
     end
     if not self.isInitialized then
@@ -714,21 +732,167 @@ function RHM_MoistureSystem:broadcastState()
     self.lastSyncedStraw = self.strawWetness
     self.lastSyncedGrain = self.cropRainRetention
     self.lastSyncedSoil = self.soilWetness
-    g_server:broadcastEvent(RHM_MoistureSyncEvent.new(self.strawWetness, self.cropRainRetention, self.soilWetness))
+    g_server:broadcastEvent(RHM_MoistureSyncEvent.new(
+        self.strawWetness, self.cropRainRetention, self.soilWetness,
+        self.lastStrawDeltaPerHour, self.lastGrainDeltaPerHour, self.lastSoilDeltaPerHour
+    ))
 end
 
 function RHM_MoistureSystem:sendInitialStateToClient(connection)
     if connection == nil or RHM_MoistureSyncEvent == nil then
         return
     end
-    connection:sendEvent(RHM_MoistureSyncEvent.new(self.strawWetness, self.cropRainRetention, self.soilWetness))
+    connection:sendEvent(RHM_MoistureSyncEvent.new(
+        self.strawWetness, self.cropRainRetention, self.soilWetness,
+        self.lastStrawDeltaPerHour, self.lastGrainDeltaPerHour, self.lastSoilDeltaPerHour
+    ))
+    if RHM_ContainerMoistureEvent ~= nil and self.containerMoisture ~= nil then
+        self:pruneContainerMoisture()
+        local batch = {}
+        for uid, entry in pairs(self.containerMoisture) do
+            if type(entry) == "table" and (entry.moisture or 0) > 0 then
+                table.insert(batch, {
+                    uid = uid,
+                    moisture = entry.moisture,
+                    fillType = entry.fillType or 0
+                })
+            end
+        end
+        if #batch > 0 then
+            connection:sendEvent(RHM_ContainerMoistureEvent.new(batch))
+        end
+    end
 end
 
-function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, soilWetness)
+function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta)
     self.strawWetness = clamp(tonumber(strawWetness) or 0.0, 0.0, 1.0)
     self.cropRainRetention = clamp(tonumber(cropRainRetention) or 0.0, 0.0, 1.0)
     self.soilWetness = clamp(tonumber(soilWetness) or 0.24, 0.0, 1.0)
+    if type(strawDelta) == "number" then
+        self.lastStrawDeltaPerHour = strawDelta
+    end
+    if type(grainDelta) == "number" then
+        self.lastGrainDeltaPerHour = grainDelta
+    end
+    if type(soilDelta) == "number" then
+        self.lastSoilDeltaPerHour = soilDelta
+    end
+    if not self._clientSensorsSeeded then
+        self._clientSensorsSeeded = true
+        local precip, isRaining, tempC, weatherType, windSpeed = readNativeWeatherSensors()
+        self.lastPrecipIntensity = precip
+        self.lastIsRaining = isRaining
+        self.lastTempC = tempC
+        self.lastWindSpeed = windSpeed
+        self.lastWeatherType = weatherType
+    end
     self.isInitialized = true
+end
+
+local function findVehicleByUniqueId(uid)
+    if type(uid) ~= "string" or uid == "" then
+        return nil
+    end
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles == nil then
+        return nil
+    end
+    for _, v in ipairs(vehicles) do
+        if v ~= nil and v.uniqueId == uid then
+            return v
+        end
+    end
+    return nil
+end
+
+function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx)
+    if type(uniqueId) ~= "string" or uniqueId == "" then
+        return
+    end
+    self.containerMoisture = self.containerMoisture or {}
+    local m = tonumber(moisturePct) or 0.0
+    local ft = tonumber(fillTypeIdx) or 0
+    if m <= 0.01 then
+        self.containerMoisture[uniqueId] = nil
+        local veh = findVehicleByUniqueId(uniqueId)
+        if veh ~= nil then
+            veh.rhmStoredMoisturePct = nil
+        end
+    else
+        self.containerMoisture[uniqueId] = {
+            moisture = m,
+            fillType = ft
+        }
+        local veh = findVehicleByUniqueId(uniqueId)
+        if veh ~= nil then
+            veh.rhmStoredMoisturePct = m
+        end
+    end
+end
+
+function RHM_MoistureSystem:setContainerMoisture(uniqueId, moisturePct, fillTypeIdx, shouldBroadcast)
+    if type(uniqueId) ~= "string" or uniqueId == "" then
+        return
+    end
+    local m = tonumber(moisturePct) or 0.0
+    local ft = tonumber(fillTypeIdx) or 0
+    self:applySyncedContainerMoisture(uniqueId, m, ft)
+    if shouldBroadcast and g_server ~= nil and RHM_ContainerMoistureEvent ~= nil then
+        g_server:broadcastEvent(RHM_ContainerMoistureEvent.new(uniqueId, m, ft))
+    end
+end
+
+function RHM_MoistureSystem:getContainerMoisture(uniqueId)
+    if type(uniqueId) ~= "string" or uniqueId == "" or self.containerMoisture == nil then
+        return nil, nil
+    end
+    local entry = self.containerMoisture[uniqueId]
+    if type(entry) == "table" and (entry.moisture or 0) > 0.01 then
+        return entry.moisture, entry.fillType
+    end
+    return nil, nil
+end
+
+function RHM_MoistureSystem:pruneContainerMoisture()
+    if self.containerMoisture == nil then
+        return
+    end
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles == nil then
+        return
+    end
+    local byUid = {}
+    for _, v in ipairs(vehicles) do
+        if v ~= nil and type(v.uniqueId) == "string" and v.uniqueId ~= "" then
+            byUid[v.uniqueId] = v
+        end
+    end
+    for uid, _ in pairs(self.containerMoisture) do
+        local veh = byUid[uid]
+        local keep = false
+        if veh ~= nil and veh.getFillUnits ~= nil then
+            local fus = veh:getFillUnits()
+            if fus ~= nil then
+                for _, fu in ipairs(fus) do
+                    if fu ~= nil and (fu.fillLevel or 0) > 1.0 and fu.fillType ~= nil and fu.fillType ~= FillType.UNKNOWN then
+                        local ftDesc = g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and g_fillTypeManager:getFillTypeNameByIndex(fu.fillType)
+                        if ftDesc ~= nil and ftDesc ~= "DIESEL" and ftDesc ~= "DEF" and ftDesc ~= "AIR" and ftDesc ~= "ELECTRICCHARGE" then
+                            keep = true
+                            break
+                        end
+                    end
+                end
+            end
+        end
+        if not keep then
+            self.containerMoisture[uid] = nil
+            if veh ~= nil then
+                veh.rhmStoredMoisturePct = nil
+            end
+        end
+    end
 end
 
 -- ============================================================================
@@ -1243,11 +1407,15 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
     local simStraw = self.strawWetness
     local simGrain = self.cropRainRetention
     local simSoil = self.soilWetness
-    local siteDeltaPct = nowSample.primaryMoisturePct - (
-        (profile.mode == "soil")
-            and (12.0 + self.soilWetness * 26.0)
-            or (profile.base + profile.rain * self.cropRainRetention + profile.dew * self.strawWetness)
-    )
+    local baseNowPct
+    if profile.mode == RHM_MoistureSystem.MODE_SOIL then
+        baseNowPct = 12.0 + self.soilWetness * 26.0
+    elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+        baseNowPct = profile.base + profile.rain * math.max(self.cropRainRetention, self.strawWetness * 0.75) + profile.dew * self.strawWetness
+    else
+        baseNowPct = profile.base + profile.rain * self.cropRainRetention + profile.dew * self.strawWetness
+    end
+    local siteDeltaPct = nowSample.primaryMoisturePct - baseNowPct
     local soilFloor = (month >= 6 and month <= 8) and 0.14 or ((month >= 10 or month <= 2) and 0.25 or 0.18)
 
     for q = 1, 72 do
@@ -1276,8 +1444,10 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         end
 
         local simPct
-        if profile.mode == "soil" then
+        if profile.mode == RHM_MoistureSystem.MODE_SOIL then
             simPct = 12.0 + simSoil * 26.0 + siteDeltaPct
+        elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+            simPct = profile.base + profile.rain * math.max(simGrain, simStraw * 0.75) + profile.dew * simStraw + siteDeltaPct
         else
             simPct = profile.base + profile.rain * simGrain + profile.dew * simStraw + siteDeltaPct
         end
@@ -1305,6 +1475,20 @@ function RHM_MoistureSystem:saveToXMLFile(xmlFile, baseKey)
     setXMLFloat(xmlFile, key .. "#cropRainRetention", self.cropRainRetention or 0.0)
     setXMLFloat(xmlFile, key .. "#soilWetness", self.soilWetness or 0.24)
     setXMLFloat(xmlFile, key .. "#lastGameMinutes", self.lastGameMinutes or getCurrentGameMinutes())
+
+    self:pruneContainerMoisture()
+    if self.containerMoisture ~= nil then
+        local idx = 0
+        for uid, entry in pairs(self.containerMoisture) do
+            if type(uid) == "string" and uid ~= "" and type(entry) == "table" and (entry.moisture or 0) > 0.01 then
+                local cKey = string.format("%s.containers.container(%d)", key, idx)
+                setXMLString(xmlFile, cKey .. "#uniqueId", uid)
+                setXMLFloat(xmlFile, cKey .. "#moisture", entry.moisture)
+                setXMLInt(xmlFile, cKey .. "#fillType", math.floor(entry.fillType or 0))
+                idx = idx + 1
+            end
+        end
+    end
 end
 
 function RHM_MoistureSystem:loadFromXMLFile(xmlFile, baseKey)
@@ -1322,6 +1506,26 @@ function RHM_MoistureSystem:loadFromXMLFile(xmlFile, baseKey)
     if type(savedMin) == "number" and savedMin > 0 then
         self.lastGameMinutes = savedMin
     end
+
+    self.containerMoisture = {}
+    local idx = 0
+    while true do
+        local cKey = string.format("%s.containers.container(%d)", key, idx)
+        if not hasXMLProperty(xmlFile, cKey .. "#uniqueId") then
+            break
+        end
+        local uid = getXMLString(xmlFile, cKey .. "#uniqueId")
+        local m = getXMLFloat(xmlFile, cKey .. "#moisture")
+        local ft = getXMLInt(xmlFile, cKey .. "#fillType") or 0
+        if type(uid) == "string" and uid ~= "" and type(m) == "number" and m > 0.01 then
+            self.containerMoisture[uid] = {
+                moisture = clamp(m, 4.0, 92.0),
+                fillType = ft
+            }
+        end
+        idx = idx + 1
+    end
+
     self.loadedFromSave = true
     self.isInitialized = true
     rhm_log(string.format(

@@ -288,7 +288,7 @@ function RHMSettingsUI.inject(settings)
         g_i18n:hasText("rhm_moisture_source_external") and g_i18n:getText("rhm_moisture_source_external") or "External Sync",
     }
     local moistureSourceOpt = addMultiRow(settingsPage, gameLayout, "moisture_source", "rhm_moisture_source_title", "rhm_moisture_source_desc",
-        moistureSourceOptions, settings.moistureSource or 1,
+        moistureSourceOptions, (settings.moistureSource == 2) and 2 or 1,
         function(val)
             if not settings:canChangeServerSettings() then return end
             settings.moistureSource = val
@@ -296,6 +296,16 @@ function RHMSettingsUI.inject(settings)
         end)
     if moistureSourceOpt and moistureSourceOpt.setDisabled then moistureSourceOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.moistureSourceOption = moistureSourceOpt
+
+    local indepLaunchOpt = addBinaryRow(settingsPage, gameLayout, "indep_launch", "rhm_indep_launch_short", "rhm_indep_launch_long",
+        settings.enableIndependentLaunch ~= false,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.enableIndependentLaunch = val
+            settings:saveAndSync("enableIndependentLaunch")
+        end)
+    if indepLaunchOpt and indepLaunchOpt.setDisabled then indepLaunchOpt:setDisabled(not isAdmin) end
+    RHMSettingsUI.independentLaunchOption = indepLaunchOpt
 
     local autoResetOptions = {
         g_i18n:hasText("rhm_setting_autoreset_smart") and g_i18n:getText("rhm_setting_autoreset_smart") or "Smart (Field/Crop)",
@@ -554,7 +564,8 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.aiTuningOption,        settings.aiHelperTuning or 1,        not isAdmin)
     setOpt(RHMSettingsUI.autoResetOption,       settings.autoResetTripMode or 1,     not isAdmin)
     setOpt(RHMSettingsUI.moistureEnableOption,  settings.enableMoisture   and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.moistureSourceOption,  settings.moistureSource or 1,         not isAdmin)
+    setOpt(RHMSettingsUI.moistureSourceOption,  (settings.moistureSource == 2) and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.independentLaunchOption, (settings.enableIndependentLaunch ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.cloggingModeOption,    settings.cloggingMode or 2,          not isAdmin)
     setOpt(RHMSettingsUI.clogSensitivityOption, settings.clogSensitivity or 2,       not isAdmin)
     setOpt(RHMSettingsUI.clogFactorsOption,     settings.clogFactors or 2,           not isAdmin)

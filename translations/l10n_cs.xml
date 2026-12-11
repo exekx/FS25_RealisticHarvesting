@@ -745,5 +745,10 @@
         <text name="rhm_probe_no_stored_data" text="该装载批次无水分记录"/>
         <text name="rhm_tut_ext_moisture_title" text="检测到外部水分模组"/>
         <text name="rhm_tut_ext_moisture_msg" text="当前存档已启用外部水分模组。Realistic Harvesting 默认使用内置水分系统；如需与外部模组同步谷物水分读数，请在游戏设置中将水分来源切换为“外部同步”。"/>
+        <text name="rhm_indep_launch_short" text="割台独立启动"/>
+        <text name="rhm_indep_launch_long" text="将割台接合与联合收割机脱粒启动分离，使割台可独立启停。"/>
+        <text name="rhm_probe_disabled_title" text="水分系统已禁用"/>
+        <text name="rhm_probe_disabled_badge" text="关闭"/>
+        <text name="rhm_probe_disabled_hint" text="请在游戏设置中启用水分模拟"/>
     </texts>
 </l10n>

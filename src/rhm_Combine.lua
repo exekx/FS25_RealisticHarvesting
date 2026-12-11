@@ -624,10 +624,15 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
             spec.data.moisture = 0
             spec.data.strawWetnessPct = 0
             spec.data.strawWetnessRatio = 0
+            spec.data.soilMoisturePct = 0
+            spec.data.soilWetnessRatio = 0
+            spec.data.moistureTrend = 0
         end
         if spec.loadCalculator then
             spec.loadCalculator.currentMoisture = 0
             spec.loadCalculator.currentStrawWetnessRatio = 0
+            spec.loadCalculator.currentSoilMoisturePct = 0
+            spec.loadCalculator.currentSoilWetnessRatio = 0
         end
         return
     end
@@ -744,6 +749,7 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         elseif math.abs((data.hectaresPerHour or 0) - (last.hectaresPerHour or 0)) > 0.05 then hasSignificantChange = true
         elseif data.overloadLevel ~= last.overloadLevel then hasSignificantChange = true
         elseif math.abs((data.moisture or 0) - (last.moisture or 0)) > 0.5 then hasSignificantChange = true
+        elseif math.abs((spec.tankMoisturePct or 0) - (last.tankMoisturePct or 0)) > 0.3 then hasSignificantChange = true
         elseif math.abs((data.clogLevel or 0) - (last.clogLevel or 0)) > 0.8 then hasSignificantChange = true
         end
     end
@@ -759,6 +765,7 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         last.hectaresPerHour = data.hectaresPerHour
         last.overloadLevel = data.overloadLevel
         last.moisture = data.moisture
+        last.tankMoisturePct = spec.tankMoisturePct or 0
         last.clogLevel = data.clogLevel
         last.clogState = data.clogState
         last.clogCause = data.clogCause
@@ -1291,7 +1298,8 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                     spec.lastFillUnitIndex = fillUnitIndex
                 end
                 local curM = spec.data and spec.data.moisture
-                if type(curM) == "number" and curM > 0 then
+                local curMode = spec.data and spec.data.moistureMode
+                if curMode ~= "soil" and type(curM) == "number" and curM > 0 then
                     if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0 and prevFill > 0.1 then
                         spec.tankMoisturePct = ((prevFill * spec.tankMoisturePct) + (actualAdded * curM)) / (prevFill + actualAdded)
                     else
@@ -1322,7 +1330,8 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
     end
 
     local srcMoisture = nil
-    if spec ~= nil then
+    local mMode = spec ~= nil and spec.data ~= nil and spec.data.moistureMode or "grain"
+    if spec ~= nil and mMode ~= "soil" then
         if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0 then
             srcMoisture = spec.tankMoisturePct
         elseif spec.data ~= nil and spec.data.moisture ~= nil and spec.data.moisture > 0 then
@@ -1333,14 +1342,42 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
     local dischargedLiters = superFunc(self, dischargeNode, emptyLiters, object, targetFillUnitIndex)
     local transferred = math.abs(dischargedLiters or 0)
 
-    if object ~= nil and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
+    if self.isServer and object ~= nil and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
+        local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
         local oldM = object.rhmStoredMoisturePct
-        if oldM ~= nil and oldM > 0 and prevTargetFill > 1.0 then
-            object.rhmStoredMoisturePct = ((prevTargetFill * oldM) + (transferred * srcMoisture)) / (prevTargetFill + transferred)
-        else
-            object.rhmStoredMoisturePct = srcMoisture
+        if (oldM == nil or oldM <= 0) and ms ~= nil and ms.getContainerMoisture ~= nil and object.uniqueId ~= nil then
+            oldM = ms:getContainerMoisture(object.uniqueId)
         end
+        local newM = srcMoisture
+        if oldM ~= nil and oldM > 0 and prevTargetFill > 1.0 then
+            newM = ((prevTargetFill * oldM) + (transferred * srcMoisture)) / (prevTargetFill + transferred)
+        end
+        object.rhmStoredMoisturePct = newM
         object.rhmStoredMoistureFillUnit = targetFillUnitIndex
+
+        local targetFt = spec.lastFillType or 0
+        if targetFillUnitIndex ~= nil and object.getFillUnitFillType ~= nil then
+            local ft = object:getFillUnitFillType(targetFillUnitIndex)
+            if ft ~= nil and ft ~= FillType.UNKNOWN and ft > 0 then
+                targetFt = ft
+            end
+        end
+
+        if ms ~= nil and ms.setContainerMoisture ~= nil and type(object.uniqueId) == "string" and object.uniqueId ~= "" then
+            local now = (g_currentMission and g_currentMission.time) or g_time or 0
+            local lastSyncVal = object._rhmLastMoistSyncVal
+            local lastSyncTime = object._rhmLastMoistSyncTime or 0
+            local shouldBroadcast = (g_server ~= nil) and (
+                lastSyncVal == nil
+                or math.abs(newM - lastSyncVal) >= 0.25
+                or (now - lastSyncTime) >= 1500
+            )
+            ms:setContainerMoisture(object.uniqueId, newM, targetFt, shouldBroadcast)
+            if shouldBroadcast then
+                object._rhmLastMoistSyncVal = newM
+                object._rhmLastMoistSyncTime = now
+            end
+        end
     end
 
     return dischargedLiters
@@ -4077,7 +4114,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- EN: Update HUD live data table from RHM_LoadCalculator outputs.
     -- UA: Оновлюємо таблицю живих даних HUD з виводів RHM_LoadCalculator.
     if spec.data then
-        spec.data.moisture = (moisture and moisture > 0) and moisture or spec.data.moisture or 0
         spec.data.weedRatio = spec.currentWeedRatio or spec.data.weedRatio or 0
         spec.data.load = spec.loadCalculator:getEngineLoad()
         spec.data.effectiveHp = spec.loadCalculator.lastEffectiveHp or 0
@@ -4788,6 +4824,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 0)   -- clogState
         streamWriteUInt8(streamId, 0)   -- clogCause
         streamWriteBool(streamId, false) -- isClogReversing
+        streamWriteFloat32(streamId, 0) -- tankMoisturePct
         -- RHM_CombineMemory: write defaults
         streamWriteUInt8(streamId, 50)  -- fan
         streamWriteUInt8(streamId, 50)  -- rotor
@@ -4822,6 +4859,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt8(streamId, spec.data.clogState or 0)
     streamWriteUInt8(streamId, spec.data.clogCause or 0)
     streamWriteBool(streamId, spec.data.isClogReversing == true)
+    streamWriteFloat32(streamId, spec.tankMoisturePct or 0)
     
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
@@ -4902,6 +4940,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadUInt8(streamId)   -- clogState
         streamReadUInt8(streamId)   -- clogCause
         streamReadBool(streamId)    -- isClogReversing
+        streamReadFloat32(streamId) -- tankMoisturePct
         -- RHM_CombineMemory defaults (skip)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)
@@ -4960,6 +4999,8 @@ function rhm_Combine:onReadStream(streamId, connection)
     spec.data.clogState = streamReadUInt8(streamId)
     spec.data.clogCause = streamReadUInt8(streamId)
     spec.data.isClogReversing = streamReadBool(streamId)
+    local initTankM = streamReadFloat32(streamId)
+    spec.tankMoisturePct = (initTankM ~= nil and initTankM > 0.1) and initTankM or nil
     if spec.cloggingSystem then
         spec.cloggingSystem.clogLevel = spec.data.clogLevel
         spec.cloggingSystem.clogState = spec.data.clogState
@@ -5078,6 +5119,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             spec.data.clogState = streamReadUInt8(streamId)
             spec.data.clogCause = streamReadUInt8(streamId)
             spec.data.isClogReversing = streamReadBool(streamId)
+            local updTankM = streamReadFloat32(streamId)
+            spec.tankMoisturePct = (updTankM ~= nil and updTankM > 0.1) and updTankM or nil
             if spec.data.clogState == 3 and prevClogState ~= 3 then
                 local carrierToStop = rhm_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
                 if carrierToStop then
@@ -5213,6 +5256,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteUInt8(streamId, data.clogState or 0)
             streamWriteUInt8(streamId, data.clogCause or 0)
             streamWriteBool(streamId, data.isClogReversing == true)
+            streamWriteFloat32(streamId, spec.tankMoisturePct or 0)
 
             -- Active machine trip odometer
             local trip = spec.trip
