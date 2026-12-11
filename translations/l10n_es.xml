@@ -708,5 +708,14 @@
         <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
         <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
         <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+            <text name="rhm_probe_dew_damp" text="Damp"/>
+        <text name="rhm_probe_dew_dry" text="Dry"/>
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew"/>
+        <text name="rhm_probe_lbl_aim" text="Target"/>
+        <text name="rhm_probe_lbl_crop" text="Crop"/>
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend"/>
+        <text name="rhm_probe_lbl_location" text="Location"/>
+        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE"/>
+        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE"/>
     </texts>
 </l10n>

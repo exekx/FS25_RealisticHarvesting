@@ -707,5 +707,14 @@
         <text name="rhm_probe_soiltype_silty_clay" text="Глина/мул"/>
         <text name="rhm_probe_topsoil" text="Проба ґрунту"/>
         <text name="rhm_probe_use_soil_probe" text="Коренеплоди: перевірте щупом ґрунту"/>
+            <text name="rhm_probe_dew_damp" text="Волого"/>
+        <text name="rhm_probe_dew_dry" text="Сухо"/>
+        <text name="rhm_probe_dew_heavy" text="Сильна роса"/>
+        <text name="rhm_probe_lbl_aim" text="Ціль"/>
+        <text name="rhm_probe_lbl_crop" text="Культура"/>
+        <text name="rhm_probe_lbl_limit_trend" text="Норма / Тренд"/>
+        <text name="rhm_probe_lbl_location" text="Локація"/>
+        <text name="rhm_probe_unit_grain" text="ВОЛОГІСТЬ ЗЕРНА"/>
+        <text name="rhm_probe_unit_soil" text="ВОЛОГІСТЬ ҐРУНТУ"/>
     </texts>
 </l10n>

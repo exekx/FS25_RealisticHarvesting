@@ -708,5 +708,14 @@
         <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
         <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
         <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+            <text name="rhm_probe_dew_damp" text="Влажно"/>
+        <text name="rhm_probe_dew_dry" text="Сухо"/>
+        <text name="rhm_probe_dew_heavy" text="Сильная роса"/>
+        <text name="rhm_probe_lbl_aim" text="Цель"/>
+        <text name="rhm_probe_lbl_crop" text="Культура"/>
+        <text name="rhm_probe_lbl_limit_trend" text="Норма / Тренд"/>
+        <text name="rhm_probe_lbl_location" text="Локация"/>
+        <text name="rhm_probe_unit_grain" text="ВЛАЖНОСТЬ ЗЕРНА"/>
+        <text name="rhm_probe_unit_soil" text="ВЛАЖНОСТЬ ПОЧВЫ"/>
     </texts>
 </l10n>
