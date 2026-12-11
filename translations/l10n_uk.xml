@@ -743,5 +743,10 @@
         <text name="rhm_probe_unit_crop" text="ВОЛОГІСТЬ КУЛЬТУРИ"/>
         <text name="rhm_probe_unit_forage" text="ВОЛОГІСТЬ СИЛОСУ"/>
         <text name="rhm_ui_terminal_default" text="ТЕРМІНАЛ ОПЕРАТОРА"/>
+        <text name="rhm_probe_empty_container" text="Ємність порожня"/>
+        <text name="rhm_probe_empty_hint" text="Усередині немає зібраного зерна для проби"/>
+        <text name="rhm_probe_no_stored_data" text="Для цього вантажу немає запису вологості"/>
+        <text name="rhm_tut_ext_moisture_title" text="ВИЯВЛЕНО ЗОВНІШНІЙ МОД ВОЛОГОСТІ"/>
+        <text name="rhm_tut_ext_moisture_msg" text="У цьому збереженні активний зовнішній мод вологості. Realistic Harvesting за замовчуванням використовує власну систему вологості; щоб синхронізувати вологість зерна із зовнішнім модом, перемкніть «Джерело вологості» на «Зовнішня синхронізація» в налаштуваннях гри."/>
     </texts>
 </l10n>

@@ -744,5 +744,10 @@
         <text name="rhm_probe_unit_crop" text="VLHKOST PLODINY"/>
         <text name="rhm_probe_unit_forage" text="VLHKOST SILÁŽE"/>
         <text name="rhm_ui_terminal_default" text="TERMINÁL OPERÁTORA"/>
+        <text name="rhm_probe_empty_container" text="Zásobník je prázdný"/>
+        <text name="rhm_probe_empty_hint" text="Uvnitř není žádné sklizené zrno k odběru vzorku"/>
+        <text name="rhm_probe_no_stored_data" text="Pro tento náklad není záznam vlhkosti"/>
+        <text name="rhm_tut_ext_moisture_title" text="ZJIŠTĚN EXTERNÍ MOD VLHKOSTI"/>
+        <text name="rhm_tut_ext_moisture_msg" text="V této hře je aktivní externí mod vlhkosti. Realistic Harvesting ve výchozím nastavení používá vlastní systém vlhkosti; chcete-li synchronizovat vlhkost zrna s externím modem, přepněte Zdroj vlhkosti na &#x27;Externí synchronizace&#x27; v nastavení hry."/>
     </texts>
 </l10n>

@@ -18,6 +18,32 @@ RHM_MoistureAdapter = {}
 RHM_MoistureAdapter.isActive = false
 RHM_MoistureAdapter._scratchSample = {}
 
+local function sanitizeExternalMoisture(val)
+    if type(val) ~= "number" or val <= 0.001 then
+        return nil
+    end
+    local pct = (val <= 1.0) and (val * 100.0) or val
+    if pct < 4.0 then
+        return 4.0
+    elseif pct > 92.0 then
+        return 92.0
+    end
+    return pct
+end
+
+local function sanitizeExternalLimit(val)
+    if type(val) ~= "number" or val <= 0.001 then
+        return nil
+    end
+    local pct = (val <= 1.0) and (val * 100.0) or val
+    if pct < 5.0 then
+        return 5.0
+    elseif pct > 85.0 then
+        return 85.0
+    end
+    return pct
+end
+
 ---Returns active server moisture source setting (1 = Built-in RHM, 2 = External Sync).
 ---@return number
 function RHM_MoistureAdapter.getMoistureSourceMode()
@@ -149,14 +175,18 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
                         _, idealMax = cvm.getIdealRange(baseFt)
                     end
                 end
-                if type(idealMax) == "number" and idealMax > 0 then
-                    return (idealMax <= 1.0) and (idealMax * 100.0) or idealMax
+                local safeLim = sanitizeExternalLimit(idealMax)
+                if safeLim ~= nil then
+                    return safeLim
                 end
             end
         elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and resolvedCrop then
             local ok, cropInfo = pcall(provider.cropByName, provider, resolvedCrop)
-            if ok and type(cropInfo) == "table" and type(cropInfo.limit) == "number" and cropInfo.limit > 0 then
-                return cropInfo.limit
+            if ok and type(cropInfo) == "table" then
+                local safeLim = sanitizeExternalLimit(cropInfo.limit)
+                if safeLim ~= nil then
+                    return safeLim
+                end
             elseif not ok then
                 Logging.devWarning("RHM [Moisture]: External grain provider cropByName error: %s", tostring(cropInfo))
             end
@@ -204,8 +234,8 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
     if kind == "grain" then
         if type(provider.live) == "table" and type(vehicle) == "table" then
             local liveEntry = provider.live[vehicle]
-            if liveEntry and type(liveEntry.v) == "number" and liveEntry.v > 0 then
-                return liveEntry.v
+            if liveEntry ~= nil then
+                return sanitizeExternalMoisture(liveEntry.v)
             end
         end
         return nil
@@ -233,21 +263,21 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
             end
 
             if fillTypeName and objectData[fillTypeName] and objectData[fillTypeName].moisture then
-                return objectData[fillTypeName].moisture * 100.0
+                return sanitizeExternalMoisture(objectData[fillTypeName].moisture)
             end
 
             if fillTypeName then
                 local upper = fillTypeName:upper()
                 for name, data in pairs(objectData) do
                     if name:upper() == upper and data and data.moisture then
-                        return data.moisture * 100.0
+                        return sanitizeExternalMoisture(data.moisture)
                     end
                 end
             end
 
             for _, data in pairs(objectData) do
                 if data and data.moisture and type(data.moisture) == "number" then
-                    return data.moisture * 100.0
+                    return sanitizeExternalMoisture(data.moisture)
                 end
             end
         end
@@ -255,8 +285,9 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
 
     if provider.getObjectMoisture then
         local result = provider:getObjectMoisture(uniqueId, fillType)
-        if result and type(result) == "number" then
-            return (result <= 1.0) and (result * 100.0) or result
+        local safeM = sanitizeExternalMoisture(result)
+        if safeM ~= nil then
+            return safeM
         end
     end
 
@@ -276,8 +307,9 @@ function RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
         local provider, kind = RHM_MoistureAdapter.getProvider()
         if provider ~= nil and kind == "global" and provider.getMoistureAtPosition then
             local result = provider:getMoistureAtPosition(x, z)
-            if result and type(result) == "number" then
-                return (result <= 1.0) and (result * 100.0) or result
+            local safeM = sanitizeExternalMoisture(result)
+            if safeM ~= nil then
+                return safeM
             end
         elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and type(provider.moistFor) == "function" then
             local okC, cropDef = pcall(provider.cropByName, provider, cropName or "WHEAT")
@@ -289,8 +321,9 @@ function RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
                 local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
                     and (g_farmlandManager:getFarmlandIdAtWorldPosition(x, z) or 0) or 0
                 local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, x, z)
-                if okM and type(val) == "number" and val > 0 then
-                    return val
+                local safeM = okM and sanitizeExternalMoisture(val) or nil
+                if safeM ~= nil then
+                    return safeM
                 elseif not okM then
                     Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
                 end
@@ -445,31 +478,32 @@ local function queryExternalVehicleMoisture(vehicle, fillType, cropName, preferF
                     end
                     if fillTypeIdx and fillTypeIdx ~= FillType.UNKNOWN then
                         local props = tracker:getPilePropertiesAtPosition(cx, cz, fillTypeIdx)
-                        if props ~= nil and type(props.moisture) == "number" and props.moisture > 0 then
-                            return (props.moisture <= 1.0) and (props.moisture * 100.0) or props.moisture
+                        local safeM = props ~= nil and sanitizeExternalMoisture(props.moisture) or nil
+                        if safeM ~= nil then
+                            return safeM
                         end
                     end
                 end
             end
             if provider.getMoistureAtPosition then
-                local raw = provider:getMoistureAtPosition(cx, cz)
-                if type(raw) == "number" and raw > 0.001 then
-                    return (raw <= 1.0) and (raw * 100.0) or raw
+                local safeM = sanitizeExternalMoisture(provider:getMoistureAtPosition(cx, cz))
+                if safeM ~= nil then
+                    return safeM
                 end
             end
         end
 
         if fillType and fillType ~= FillType.UNKNOWN then
             local objM = RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
-            if objM and objM > 0 then
+            if objM ~= nil then
                 return objM
             end
         end
 
         if cx ~= nil and cz ~= nil and provider.getMoistureAtPosition then
-            local raw = provider:getMoistureAtPosition(cx, cz)
-            if type(raw) == "number" and raw > 0.001 then
-                return (raw <= 1.0) and (raw * 100.0) or raw
+            local safeM = sanitizeExternalMoisture(provider:getMoistureAtPosition(cx, cz))
+            if safeM ~= nil then
+                return safeM
             end
         end
     elseif kind == "grain" then
@@ -483,8 +517,9 @@ local function queryExternalVehicleMoisture(vehicle, fillType, cropName, preferF
                 local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
                     and (g_farmlandManager:getFarmlandIdAtWorldPosition(cx, cz) or 0) or 0
                 local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, cx, cz)
-                if okM and type(val) == "number" and val > 0 then
-                    return val
+                local safeM = okM and sanitizeExternalMoisture(val) or nil
+                if safeM ~= nil then
+                    return safeM
                 elseif not okM then
                     Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
                 end
@@ -562,6 +597,62 @@ function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, p
     return target
 end
 
+---EN: Samples complete 3-layer moisture & microclimate state at world (x, z) into `out` (zero allocations when reused).
+---    Respects Moisture Source setting: applies external grain moisture & limit when External Sync is active.
+function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType, isPickup, fillTypeIdx)
+    local target = out or RHM_MoistureAdapter._scratchSample
+    local resolvedIdx = resolveFillTypeIndex(fillTypeIdx) or resolveFillTypeIndex(cropName)
+    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+
+    if nativeSys ~= nil then
+        nativeSys:sampleInto(target, x, z, cropName, machineType, isPickup)
+    else
+        local dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
+        local limit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+        local fallbackM = RHM_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, limit)
+        target.primaryMoisturePct = fallbackM
+        target.moistureMode = (machineType == "root") and "soil" or "grain"
+        target.moistureLimitPct = limit
+        target.grainMoisturePct = fallbackM
+        target.strawWetnessPct = isRaining and 90.0 or 15.0
+        target.strawWetnessRatio = isRaining and 0.90 or 0.15
+        target.soilMoisturePct = isRaining and 28.0 or 18.0
+        target.soilWetnessRatio = isRaining and 0.62 or 0.24
+        target.soilState = isRaining and "sticky" or "optimal"
+        target.soilTypeIdx = 0
+        target.trendPerHour = 0.0
+        target.microTag = "flat"
+        target.isRaining = isRaining
+        target.source = "rhm"
+    end
+
+    if RHM_MoistureAdapter.getMoistureSourceMode() == 2
+        and target.moistureMode ~= RHM_MoistureSystem.MODE_SOIL
+        and target.moistureMode ~= RHM_MoistureSystem.MODE_FORAGE
+        and x ~= nil and z ~= nil then
+        local extM = nil
+        local provider, kind = RHM_MoistureAdapter.getProvider()
+        if isPickup == true and provider ~= nil and kind == "global" and resolvedIdx ~= nil then
+            local tracker = g_currentMission and g_currentMission.groundPropertyTracker
+            if tracker ~= nil and type(tracker.getPilePropertiesAtPosition) == "function" then
+                local props = tracker:getPilePropertiesAtPosition(x, z, resolvedIdx)
+                extM = props ~= nil and sanitizeExternalMoisture(props.moisture) or nil
+            end
+        end
+        if extM == nil then
+            extM = RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
+        end
+        if extM ~= nil then
+            target.primaryMoisturePct = extM
+            target.grainMoisturePct = extM
+            target.moistureLimitPct = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+            target.source = "external"
+        end
+    end
+
+    return target
+end
+
 ---EN: Resolves live field moisture (%) directly at the active cutter position.
 ---UA: Отримує живу вологість (%) безпосередньо у точці під активною жаткою.
 ---@param vehicle table|nil
@@ -601,5 +692,13 @@ function RHM_MoistureAdapter.getHarvestWindowForecast(vehicle, fillType)
     if activeCutter ~= nil and ((activeCutter.spec_cutter and activeCutter.spec_cutter.useWindrow) or activeCutter.spec_pickup ~= nil) then
         isPickup = true
     end
-    return nativeSys:getHarvestWindowForecast(cx, cz, cropName, machineType, isPickup)
+    local overridePct, overrideLimit = nil, nil
+    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
+        local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(RHM_MoistureAdapter._scratchSample, vehicle, fillType, nil)
+        if sample ~= nil and sample.source == "external" then
+            overridePct = sample.primaryMoisturePct
+            overrideLimit = sample.moistureLimitPct
+        end
+    end
+    return nativeSys:getHarvestWindowForecast(cx, cz, cropName, machineType, isPickup, overridePct, overrideLimit)
 end

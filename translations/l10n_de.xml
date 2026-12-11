@@ -744,5 +744,10 @@
         <text name="rhm_probe_unit_crop" text="FRUCHTFEUCHTE"/>
         <text name="rhm_probe_unit_forage" text="HÄCKSELFEUCHTE"/>
         <text name="rhm_ui_terminal_default" text="BEDIENTERMINAL"/>
+        <text name="rhm_probe_empty_container" text="Behälter ist leer"/>
+        <text name="rhm_probe_empty_hint" text="Kein geerntetes Getreide zur Probenahme vorhanden"/>
+        <text name="rhm_probe_no_stored_data" text="Keine Feuchtigkeitsdaten für diese Ladung"/>
+        <text name="rhm_tut_ext_moisture_title" text="EXTERNER FEUCHTIGKEITS-MOD ERKANNT"/>
+        <text name="rhm_tut_ext_moisture_msg" text="In diesem Spielstand ist ein externer Feuchtigkeits-Mod aktiv. Realistic Harvesting nutzt standardmäßig sein eigenes Feuchtigkeitssystem. Um die Kornfeuchtigkeit zu synchronisieren, stelle die Feuchtigkeitsquelle in den Spieleinstellungen auf &#x27;Externe Sync&#x27;."/>
     </texts>
 </l10n>

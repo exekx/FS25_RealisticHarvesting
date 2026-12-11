@@ -90,6 +90,7 @@ function rhm_Combine.registerOverwrittenFunctions(vehicleType)
 
     safeRegisterOverwrittenFunction("addCutterArea", rhm_Combine.addCutterArea)
     safeRegisterOverwrittenFunction("addFillUnitFillLevel", rhm_Combine.addFillUnitFillLevel)
+    safeRegisterOverwrittenFunction("dischargeToObject", rhm_Combine.dischargeToObject)
     safeRegisterOverwrittenFunction("getSpeedLimit", rhm_Combine.getSpeedLimit)
     safeRegisterOverwrittenFunction("getMotorLoadPercentage", rhm_Combine.getMotorLoadPercentage)
     safeRegisterOverwrittenFunction("startThreshing", rhm_Combine.startThreshing)
@@ -138,6 +139,7 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.INT,    tripKey .. "#avgSpeedCount",    "Average speed samples count", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. "#avgLoadSum",       "Average load accumulator", 0)
     schema:register(XMLValueType.INT,    tripKey .. "#avgLoadCount",     "Average load samples count", 0)
+    schema:register(XMLValueType.FLOAT,  tripKey .. "#tankMoisturePct",  "Weighted average moisture of grain in hopper", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#speed",    "Speed loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#settings", "Settings loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#moisture", "Moisture loss liters", 0)
@@ -1233,6 +1235,10 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
     local spec = self.spec_rhm_Combine
     local rawDelta = fillLevelDelta
     local lostDelta = 0
+    local prevFill = 0
+    if spec and fillUnitIndex and self.getFillUnitFillLevel then
+        prevFill = math.max(0, self:getFillUnitFillLevel(fillUnitIndex) or 0)
+    end
 
     if spec and self.isServer and fillLevelDelta and type(fillLevelDelta) == "number" and fillLevelDelta > 0 then
         local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive" 
@@ -1284,11 +1290,60 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                 if fillUnitIndex then
                     spec.lastFillUnitIndex = fillUnitIndex
                 end
+                local curM = spec.data and spec.data.moisture
+                if type(curM) == "number" and curM > 0 then
+                    if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0 and prevFill > 0.1 then
+                        spec.tankMoisturePct = ((prevFill * spec.tankMoisturePct) + (actualAdded * curM)) / (prevFill + actualAdded)
+                    else
+                        spec.tankMoisturePct = curM
+                    end
+                end
+            end
+        end
+    elseif spec and actualAdded and type(actualAdded) == "number" and actualAdded < 0 then
+        if fillUnitIndex and self.getFillUnitFillLevel then
+            local rem = self:getFillUnitFillLevel(fillUnitIndex) or 0
+            if rem <= 1.0 then
+                spec.tankMoisturePct = nil
             end
         end
     end
 
     return r1, r2, r3, r4, r5, r6
+end
+
+---EN: Transfers weighted-average grain tank moisture onto target trailers during unloading.
+---UA: Передає зважену середню вологість зерна з бункера на причіп під час вивантаження.
+function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, object, targetFillUnitIndex)
+    local spec = self.spec_rhm_Combine
+    local prevTargetFill = 0
+    if object ~= nil and targetFillUnitIndex ~= nil and object.getFillUnitFillLevel ~= nil then
+        prevTargetFill = math.max(0, object:getFillUnitFillLevel(targetFillUnitIndex) or 0)
+    end
+
+    local srcMoisture = nil
+    if spec ~= nil then
+        if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0 then
+            srcMoisture = spec.tankMoisturePct
+        elseif spec.data ~= nil and spec.data.moisture ~= nil and spec.data.moisture > 0 then
+            srcMoisture = spec.data.moisture
+        end
+    end
+
+    local dischargedLiters = superFunc(self, dischargeNode, emptyLiters, object, targetFillUnitIndex)
+    local transferred = math.abs(dischargedLiters or 0)
+
+    if object ~= nil and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
+        local oldM = object.rhmStoredMoisturePct
+        if oldM ~= nil and oldM > 0 and prevTargetFill > 1.0 then
+            object.rhmStoredMoisturePct = ((prevTargetFill * oldM) + (transferred * srcMoisture)) / (prevTargetFill + transferred)
+        else
+            object.rhmStoredMoisturePct = srcMoisture
+        end
+        object.rhmStoredMoistureFillUnit = targetFillUnitIndex
+    end
+
+    return dischargedLiters
 end
 
 -- EN: Windrow pickup vs direct rotary/forage cutter — FS often reports GRASS_WINDROW fruit/fill even when
@@ -4393,6 +4448,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
         xmlFile:setValue(tKey .. "#avgSpeedCount",    trip.avgSpeedCount or 0)
         xmlFile:setValue(tKey .. "#avgLoadSum",       trip.avgLoadSum or 0)
         xmlFile:setValue(tKey .. "#avgLoadCount",     trip.avgLoadCount or 0)
+        xmlFile:setValue(tKey .. "#tankMoisturePct",  spec.tankMoisturePct or 0)
         if trip.reasons then
             xmlFile:setValue(tKey .. ".reasons#speed",    trip.reasons.speed or 0)
             xmlFile:setValue(tKey .. ".reasons#settings", trip.reasons.settings or 0)
@@ -4650,6 +4706,11 @@ function rhm_Combine:loadFromSavegame(savegame)
             }
         }
         spec.trip = savedTrip
+
+        local savedTankM = readFloat(tripKey .. "#tankMoisturePct", 0)
+        if savedTankM ~= nil and savedTankM > 0 then
+            spec.tankMoisturePct = savedTankM
+        end
 
         local farmId = self:getOwnerFarmId()
         local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker

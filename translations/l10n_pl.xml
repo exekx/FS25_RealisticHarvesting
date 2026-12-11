@@ -744,5 +744,10 @@
         <text name="rhm_probe_unit_crop" text="WILGOTNOŚĆ PLONU"/>
         <text name="rhm_probe_unit_forage" text="WILGOTNOŚĆ PASZY"/>
         <text name="rhm_ui_terminal_default" text="TERMINAL OPERATORA"/>
+        <text name="rhm_probe_empty_container" text="Zbiornik jest pusty"/>
+        <text name="rhm_probe_empty_hint" text="Brak zebranego ziarna w środku do pobrania próbki"/>
+        <text name="rhm_probe_no_stored_data" text="Brak zapisu wilgotności dla tego ładunku"/>
+        <text name="rhm_tut_ext_moisture_title" text="WYKRYTO ZEWNĘTRZNY MOD WILGOTNOŚCI"/>
+        <text name="rhm_tut_ext_moisture_msg" text="W tym zapisie aktywny jest zewnętrzny mod wilgotności. Realistic Harvesting domyślnie używa własnego systemu wilgotności; aby zsynchronizować wilgotność ziarna z zewnętrznym modem, zmień Źródło wilgotności na &#x27;Synchronizacja zewnętrzna&#x27; w ustawieniach gry."/>
     </texts>
 </l10n>

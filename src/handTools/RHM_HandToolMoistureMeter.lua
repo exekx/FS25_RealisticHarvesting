@@ -27,11 +27,14 @@ local SOIL_TYPE_LABELS = {
 }
 
 local MICRO_TAG_L10N = {
+    lowland     = "rhm_probe_micro_hollow",
     hollow      = "rhm_probe_micro_hollow",
+    hilltop     = "rhm_probe_micro_ridge",
     ridge       = "rhm_probe_micro_ridge",
     north_slope = "rhm_probe_micro_north",
     south_slope = "rhm_probe_micro_south",
     field_edge  = "rhm_probe_micro_edge",
+    flat        = "rhm_probe_micro_open",
     open        = "rhm_probe_micro_open",
 }
 
@@ -282,6 +285,8 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         adviceText = "",
         severity = 0, -- 0=green, 1=yellow, 2=orange, 3=red
         isRaining = false,
+        isContainer = false,
+        isExternalSource = false,
     }
 
     -- Load dedicated 2D probe audio samples
@@ -631,32 +636,32 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local r = spec.reading
     r.mode = "grain"
     r.valid = false
+    r.isContainer = false
+    r.isExternalSource = false
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
 
     local cropName = nil
     local cropTitle = nil
+    local cropFillTypeIdx = nil
     local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
     local sourceTag = fieldPrefixUpper
     local isPickup = false
+    local isContainer = false
     local overrideMoisture = nil
+    local isExtSync = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.isUsingExternalProvider ~= nil and RHM_MoistureAdapter.isUsingExternalProvider() == true)
 
     -- 1) Vehicle / Combine / Trailer / Bale
     if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil then
         local obj = g_currentMission:getNodeObject(hitObjId)
         if obj ~= nil then
-            if obj.spec_rhm_Combine ~= nil and obj.spec_rhm_Combine.data ~= nil then
-                local cData = obj.spec_rhm_Combine.data
-                if cData.cropName ~= nil and cData.cropName ~= "" and cData.cropName ~= "--" then
-                    cropName = cData.cropName
-                end
-                if cData.moisture ~= nil and cData.moisture > 0 then
-                    overrideMoisture = cData.moisture
-                end
-                sourceTag = string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
-            end
-
+            local isCombineObj = (obj.spec_rhm_Combine ~= nil)
             if obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
+                isContainer = true
+                sourceTag = isCombineObj
+                    and string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
+                    or string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
+
                 local fillUnits = obj:getFillUnits()
                 if fillUnits ~= nil then
                     for i = 1, #fillUnits do
@@ -666,13 +671,31 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                             if fn ~= nil and fn ~= "DIESEL" and fn ~= "DEF" and fn ~= "AIR" and fn ~= "ELECTRICCHARGE" then
                                 cropName = fn
                                 cropTitle = ft
-                                if sourceTag ~= string.upper(getL10n("rhm_probe_src_combine", "COMBINE")) then
-                                    sourceTag = string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
-                                end
-                                if overrideMoisture == nil and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
-                                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
-                                    if extObj ~= nil and extObj > 0 then
-                                        overrideMoisture = extObj
+                                cropFillTypeIdx = fu.fillType
+                                if isCombineObj then
+                                    local cSpec = obj.spec_rhm_Combine
+                                    if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
+                                        local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
+                                        if extObj ~= nil and extObj > 0 then
+                                            overrideMoisture = extObj
+                                        end
+                                    end
+                                    if overrideMoisture == nil then
+                                        if cSpec.tankMoisturePct ~= nil and cSpec.tankMoisturePct > 0 then
+                                            overrideMoisture = cSpec.tankMoisturePct
+                                        elseif cSpec.data ~= nil and cSpec.data.moisture ~= nil and cSpec.data.moisture > 0 then
+                                            overrideMoisture = cSpec.data.moisture
+                                        end
+                                    end
+                                else
+                                    if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
+                                        local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
+                                        if extObj ~= nil and extObj > 0 then
+                                            overrideMoisture = extObj
+                                        end
+                                    end
+                                    if overrideMoisture == nil and obj.rhmStoredMoisturePct ~= nil and obj.rhmStoredMoisturePct > 0 then
+                                        overrideMoisture = obj.rhmStoredMoisturePct
                                     end
                                 end
                                 break
@@ -680,13 +703,58 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                         end
                     end
                 end
+
+                if cropName == nil then
+                    if not isCombineObj then
+                        obj.rhmStoredMoisturePct = nil
+                    end
+                    r.valid = false
+                    r.isContainer = true
+                    r.title = getL10n("rhm_probe_empty_container", "Container is empty")
+                    r.sourceTag = sourceTag
+                    r.statusBadge = "--"
+                    r.primaryPct = 0.0
+                    r.limitPct = 14.5
+                    r.strawPct = 0.0
+                    r.trendPerHour = 0.0
+                    r.microText = "--"
+                    r.forecastText = getL10n("rhm_probe_empty_hint", "No harvested grain inside to sample")
+                    r.adviceText = ""
+                    r.severity = 1
+                    return
+                end
+
+                if not isCombineObj and overrideMoisture == nil then
+                    r.valid = false
+                    r.isContainer = true
+                    r.title = cropTitle or cropName
+                    r.sourceTag = sourceTag
+                    r.statusBadge = "--"
+                    r.primaryPct = 0.0
+                    r.limitPct = 14.5
+                    r.strawPct = 0.0
+                    r.trendPerHour = 0.0
+                    r.microText = "--"
+                    r.forecastText = getL10n("rhm_probe_no_stored_data", "No moisture record for this load")
+                    r.adviceText = ""
+                    r.severity = 1
+                    return
+                end
             elseif obj.getFillType ~= nil then
                 local ftIdx = obj:getFillType()
                 local fn, ft = resolveCropFillInfo(ftIdx)
                 if fn ~= nil then
+                    isContainer = true
                     cropName = fn
                     cropTitle = ft
+                    cropFillTypeIdx = ftIdx
                     sourceTag = string.upper(getL10n("rhm_probe_src_bale", "BALE"))
+                    if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
+                        local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, ftIdx)
+                        if extObj ~= nil and extObj > 0 then
+                            overrideMoisture = extObj
+                        end
+                    end
                 end
             end
         end
@@ -703,6 +771,9 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 cropTitle = (fruitDesc.title ~= nil and fruitDesc.title ~= "") and fruitDesc.title
                     or (fruitDesc.fillType ~= nil and (fruitDesc.fillType.title or fruitDesc.fillType.name))
                     or cropName
+                if fruitDesc.fillType ~= nil then
+                    cropFillTypeIdx = fruitDesc.fillType.index
+                end
                 if cropName ~= nil then
                     sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or fieldPrefixUpper
                 end
@@ -718,6 +789,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
             if fn ~= nil then
                 cropName = fn
                 cropTitle = ft
+                cropFillTypeIdx = ftIdx
                 sourceTag = string.upper(getL10n("rhm_probe_src_windrow", "WINDROW"))
                 isPickup = true
             end
@@ -726,6 +798,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
 
     if cropName == nil then
         r.valid = false
+        r.isContainer = false
         r.title = getL10n("rhm_probe_no_crop", "No crop detected")
         r.sourceTag = "--"
         r.statusBadge = "--"
@@ -749,9 +822,10 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local sample = nil
     local forecast = nil
 
-    if mSys ~= nil then
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.samplePositionInto ~= nil then
+        sample = RHM_MoistureAdapter.samplePositionInto(spec._sample, tx, tz, cropName, machineType, isPickup, cropFillTypeIdx)
+    elseif mSys ~= nil then
         sample = mSys:sampleInto(spec._sample, tx, tz, cropName, machineType, isPickup)
-        forecast = mSys:getHarvestWindowForecast(tx, tz, cropName, machineType, isPickup)
     end
 
     local mMode = sample and sample.moistureMode or RHM_MoistureSystem.MODE_GRAIN
@@ -761,6 +835,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     -- direct the operator cleanly to RHM TerraProbe S1 (Soil Probe) without showing fake grain readings.
     if isSoilCrop then
         r.valid = false
+        r.isContainer = isContainer
         r.title = cropTitle or cropName
         r.sourceTag = sourceTag
         r.statusBadge = getL10n("rhm_probe_badge_soil_only", "SOIL ONLY")
@@ -779,10 +854,17 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local limitPct = (sample and sample.moistureLimitPct) or 14.5
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
+    local usedExternal = (sample ~= nil and sample.source == "external") or (isExtSync and overrideMoisture ~= nil)
+
+    if not isContainer and mSys ~= nil then
+        forecast = mSys:getHarvestWindowForecast(tx, tz, cropName, machineType, isPickup, primaryPct, limitPct)
+    end
 
     r.valid = true
+    r.isContainer = isContainer
+    r.isExternalSource = usedExternal
     r.title = cropTitle or cropName
-    r.sourceTag = sourceTag
+    r.sourceTag = usedExternal and (sourceTag .. " • EXT") or sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
     if mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
@@ -806,7 +888,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
 
     local mTag = (sample and sample.microTag) or "open"
     r.microText = getL10n(MICRO_TAG_L10N[mTag] or "rhm_probe_micro_open", mTag)
-    r.forecastText = formatForecastString(forecast)
+    r.forecastText = isContainer and "--" or formatForecastString(forecast)
 
     local excess = primaryPct - limitPct
     if excess > 3.5 then
@@ -817,7 +899,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         r.adviceText = getL10n("rhm_probe_adv_tune", "Damp - tune Green Zone / slow down")
         r.statusBadge = getL10n("rhm_probe_badge_damp", "DAMP")
         r.severity = 2
-    elseif strawRatio > 0.55 then
+    elseif (not isContainer) and strawRatio > 0.55 then
         r.adviceText = getL10n("rhm_probe_adv_dew", "Heavy dew on straw - avoid chopping")
         r.statusBadge = getL10n("rhm_probe_badge_heavy_dew", "HEAVY DEW")
         r.severity = 1
@@ -832,6 +914,8 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz)
     local r = spec.reading
     r.mode = "soil"
     r.valid = true
+    r.isContainer = false
+    r.isExternalSource = false
     r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0

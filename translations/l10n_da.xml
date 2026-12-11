@@ -740,5 +740,10 @@
         <text name="rhm_probe_unit_crop" text="CROP MOISTURE"/>
         <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE"/>
         <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL"/>
+        <text name="rhm_probe_empty_container" text="Beholderen er tom"/>
+        <text name="rhm_probe_empty_hint" text="Intet høstet korn indeni til måling"/>
+        <text name="rhm_probe_no_stored_data" text="Ingen fugtighedsdata for dette læs"/>
+        <text name="rhm_tut_ext_moisture_title" text="EKSTERN FUGT-MOD FUNDET"/>
+        <text name="rhm_tut_ext_moisture_msg" text="En ekstern fugt-mod er aktiv i dette spil. Realistic Harvesting bruger sit eget system som standard; skift Fugtkilde til &#x27;Ekstern synkronisering&#x27; i spilindstillinger for at synkronisere kornfugtighed."/>
     </texts>
 </l10n>

@@ -503,6 +503,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         timer = 0,
         mode = isSoil and "soil" or "grain",
         isSoil = isSoil,
+        isContainer = (reading.isContainer == true),
         valid = isValid,
         instrumentTitle = instrumentTitle,
         sourceTag = sourceTag,
@@ -512,6 +513,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         limitPct = limitPct,
         heroStr = string.format("%.1f%%", primaryPct),
         limitAndTrend = string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour),
+        limitOnlyStr = string.format("<= %.1f%%", limitPct),
         strawText = tostring(reading.strawText or "--"),
         dragPct = dragPct,
         dragStr = string.format("+%.0f%%", dragPct),
@@ -522,6 +524,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         severity = reading.severity or 0,
         lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
         lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
+        lblSafeLimit = getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
         lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
         lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
         lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
@@ -802,6 +805,20 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         return
     end
 
+    -- TRIGGER 1B: External Environmental Moisture Mod Detected while Built-in Mode is Active
+    if not self.seenTutorials["EXT_MOISTURE_DETECTED"]
+        and RHM_MoistureAdapter ~= nil
+        and RHM_MoistureAdapter.getMoistureSourceMode ~= nil
+        and RHM_MoistureAdapter.getMoistureSourceMode() == 1
+        and RHM_MoistureAdapter.getProvider ~= nil
+        and RHM_MoistureAdapter.getProvider() ~= nil then
+        local title = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_title")) and g_i18n:getText("rhm_tut_ext_moisture_title") or "EXTERNAL MOISTURE MOD DETECTED"
+        local msg = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_msg")) and g_i18n:getText("rhm_tut_ext_moisture_msg") or
+            "An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; to synchronize grain moisture readings with your external mod, switch Moisture Source to 'External Sync' in Game Settings."
+        self:showNotification(title, msg, 0, true, "EXT_MOISTURE_DETECTED")
+        return
+    end
+
     local isArcadeMotor = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.difficultyMotor == 1)
     local isArcadeLoss = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.difficultyLoss == 1)
 
@@ -1053,6 +1070,7 @@ function RHM_NotificationManager:drawProbeReport(n)
     local uiScale = (g_gameSettings ~= nil and g_gameSettings:getValue("uiScale")) or 1.0
     local isSoil = (n.isSoil == true)
     local isValid = (n.valid == true)
+    local isContainer = (n.isContainer == true)
 
     local timer = n.timer or 0
     local durationMs = math.max(1, n.durationMs or 8000)
@@ -1065,7 +1083,7 @@ function RHM_NotificationManager:drawProbeReport(n)
     end
 
     local cardW = (isValid and 0.258 or 0.244) * uiScale
-    local cardH = (isValid and 0.304 or 0.162) * uiScale
+    local cardH = (isValid and (isContainer and 0.238 or 0.304) or 0.162) * uiScale
     local cardX = (1.0 - cardW) * 0.5
     local cardY = (1.0 - cardH) * 0.55
 
@@ -1188,6 +1206,10 @@ function RHM_NotificationManager:drawProbeReport(n)
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblMicro, n.microText, 0.94, 0.94, 0.94, alpha, true, innerW)
             rowY = rowY - rowStep
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblWindow, n.forecastText, 0.06, 0.56, 0.88, alpha, true, innerW)
+        elseif isContainer then
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblSafeLimit, n.limitOnlyStr, 0.94, 0.94, 0.94, alpha, true, innerW)
         else
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
             rowY = rowY - rowStep

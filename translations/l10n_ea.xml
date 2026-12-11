@@ -744,5 +744,10 @@
         <text name="rhm_probe_unit_crop" text="HUMEDAD CULTIVO"/>
         <text name="rhm_probe_unit_forage" text="HUMEDAD FORRAJE"/>
         <text name="rhm_ui_terminal_default" text="TERMINAL DEL OPERADOR"/>
+        <text name="rhm_probe_empty_container" text="El depósito está vacío"/>
+        <text name="rhm_probe_empty_hint" text="No hay grano cosechado adentro para analizar"/>
+        <text name="rhm_probe_no_stored_data" text="Sin registro de humedad para esta carga"/>
+        <text name="rhm_tut_ext_moisture_title" text="MOD DE HUMEDAD EXTERNO DETECTADO"/>
+        <text name="rhm_tut_ext_moisture_msg" text="Hay un mod de humedad externo activo en esta partida. Realistic Harvesting usa su propio sistema por defecto; para sincronizar la humedad del grano con el mod externo, cambia Fuente de humedad a &#x27;Sincronización externa&#x27; en la configuración del juego."/>
     </texts>
 </l10n>

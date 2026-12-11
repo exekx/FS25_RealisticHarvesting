@@ -740,5 +740,10 @@
         <text name="rhm_probe_unit_crop" text="CROP MOISTURE"/>
         <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE"/>
         <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL"/>
+        <text name="rhm_probe_empty_container" text="Tangki kosong"/>
+        <text name="rhm_probe_empty_hint" text="Tidak ada hasil panen di dalam untuk diuji"/>
+        <text name="rhm_probe_no_stored_data" text="Tidak ada catatan kadar air untuk muatan ini"/>
+        <text name="rhm_tut_ext_moisture_title" text="MOD KELEMBAPAN EKSTERNAL TERDETEKSI"/>
+        <text name="rhm_tut_ext_moisture_msg" text="Mod kelembapan eksternal aktif di savegame ini. Realistic Harvesting memakai sistem bawaannya secara default; untuk menyinkronkan kadar air gabah dengan mod eksternal, ubah Sumber Kelembapan ke &#x27;Sinkronisasi Eksternal&#x27; di Pengaturan Game."/>
     </texts>
 </l10n>

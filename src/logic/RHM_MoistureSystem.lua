@@ -69,39 +69,39 @@ local SOIL_TYPE_OFFSET_PCT = {
 -- dew    = max percentage points added at strawWetness = 1.0 (morning dew / wet stalks)
 RHM_MoistureSystem.CROP_PROFILES = {
     -- 1. Cereals
-    WHEAT           = { mode = "grain",   base = 12.6, limit = 14.5, rain = 6.5, dew = 2.6 },
-    BARLEY          = { mode = "grain",   base = 12.5, limit = 14.5, rain = 6.5, dew = 2.6 },
-    OAT             = { mode = "grain",   base = 12.8, limit = 14.5, rain = 6.0, dew = 2.5 },
-    RYE             = { mode = "grain",   base = 12.8, limit = 14.5, rain = 6.2, dew = 2.6 },
-    TRITICALE       = { mode = "grain",   base = 12.8, limit = 14.5, rain = 6.2, dew = 2.6 },
-    SPELT           = { mode = "grain",   base = 12.4, limit = 14.5, rain = 5.8, dew = 2.4 },
-    SORGHUM         = { mode = "grain",   base = 13.0, limit = 14.5, rain = 5.2, dew = 2.2 },
-    MILLET          = { mode = "grain",   base = 13.0, limit = 14.0, rain = 5.2, dew = 2.2 },
-    BUCKWHEAT       = { mode = "grain",   base = 13.2, limit = 14.5, rain = 5.8, dew = 2.4 },
+    WHEAT           = { mode = "grain",   base = 12.4, limit = 14.5, rain = 6.5, dew = 4.6 },
+    BARLEY          = { mode = "grain",   base = 12.3, limit = 14.5, rain = 6.5, dew = 4.6 },
+    OAT             = { mode = "grain",   base = 12.5, limit = 14.5, rain = 6.2, dew = 4.5 },
+    RYE             = { mode = "grain",   base = 12.5, limit = 14.5, rain = 6.2, dew = 4.5 },
+    TRITICALE       = { mode = "grain",   base = 12.5, limit = 14.5, rain = 6.2, dew = 4.5 },
+    SPELT           = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.8, dew = 4.3 },
+    SORGHUM         = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.8, dew = 4.3 },
+    MILLET          = { mode = "grain",   base = 12.2, limit = 14.0, rain = 5.4, dew = 4.2 },
+    BUCKWHEAT       = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.8, dew = 4.3 },
 
     -- 2. Oilseeds (narrow dry window)
-    CANOLA          = { mode = "grain",   base =  8.0, limit =  9.5, rain = 5.0, dew = 2.2 },
-    SUNFLOWER       = { mode = "grain",   base =  8.6, limit = 10.5, rain = 5.2, dew = 2.0 },
-    SAFFLOWER       = { mode = "grain",   base =  8.5, limit = 10.0, rain = 5.0, dew = 2.0 },
-    LINSEED         = { mode = "grain",   base =  8.2, limit =  9.5, rain = 4.8, dew = 2.2 },
-    POPPY           = { mode = "grain",   base =  8.2, limit =  9.5, rain = 4.8, dew = 2.0 },
-    MUSTARD         = { mode = "grain",   base =  8.0, limit =  9.5, rain = 4.8, dew = 2.2 },
-    CAMELINA        = { mode = "grain",   base =  8.2, limit =  9.5, rain = 4.8, dew = 2.0 },
-    HEMP            = { mode = "grain",   base =  9.5, limit = 11.0, rain = 5.0, dew = 2.4 },
+    CANOLA          = { mode = "grain",   base =  7.8, limit =  9.5, rain = 5.2, dew = 3.4 },
+    SUNFLOWER       = { mode = "grain",   base =  8.5, limit = 10.5, rain = 5.4, dew = 3.6 },
+    SAFFLOWER       = { mode = "grain",   base =  8.3, limit = 10.0, rain = 5.2, dew = 3.5 },
+    LINSEED         = { mode = "grain",   base =  7.8, limit =  9.5, rain = 5.2, dew = 3.4 },
+    POPPY           = { mode = "grain",   base =  7.8, limit =  9.5, rain = 5.2, dew = 3.4 },
+    MUSTARD         = { mode = "grain",   base =  7.8, limit =  9.5, rain = 5.2, dew = 3.4 },
+    CAMELINA        = { mode = "grain",   base =  7.8, limit =  9.5, rain = 5.2, dew = 3.4 },
+    HEMP            = { mode = "grain",   base =  9.2, limit = 11.0, rain = 5.2, dew = 3.8 },
 
     -- 3. Pulses / Legumes
-    SOYBEAN         = { mode = "grain",   base = 12.0, limit = 13.5, rain = 5.8, dew = 2.5 },
-    PEA             = { mode = "grain",   base = 12.8, limit = 14.5, rain = 5.5, dew = 2.4 },
-    BEANS           = { mode = "grain",   base = 12.8, limit = 14.5, rain = 5.5, dew = 2.4 },
-    LUPIN           = { mode = "grain",   base = 12.8, limit = 14.5, rain = 5.5, dew = 2.4 },
-    LENTIL          = { mode = "grain",   base = 12.5, limit = 14.0, rain = 5.2, dew = 2.2 },
-    CHICKPEA        = { mode = "grain",   base = 12.2, limit = 14.0, rain = 5.0, dew = 2.2 },
-    QUINOA          = { mode = "grain",   base = 11.2, limit = 12.5, rain = 4.8, dew = 2.0 },
+    SOYBEAN         = { mode = "grain",   base = 11.8, limit = 13.5, rain = 5.8, dew = 4.1 },
+    PEA             = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.6, dew = 4.3 },
+    BEANS           = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.6, dew = 4.3 },
+    LUPIN           = { mode = "grain",   base = 12.5, limit = 14.5, rain = 5.6, dew = 4.3 },
+    LENTIL          = { mode = "grain",   base = 12.2, limit = 14.0, rain = 5.2, dew = 4.0 },
+    CHICKPEA        = { mode = "grain",   base = 12.2, limit = 14.0, rain = 5.2, dew = 4.0 },
+    QUINOA          = { mode = "grain",   base = 10.8, limit = 12.5, rain = 4.8, dew = 3.6 },
 
     -- 4. High-moisture grain crops
-    MAIZE           = { mode = "grain",   base = 19.5, limit = 22.0, rain = 7.0, dew = 2.0 },
-    RICE            = { mode = "grain",   base = 17.5, limit = 19.5, rain = 5.0, dew = 1.8 },
-    RICELONGGRAIN   = { mode = "grain",   base = 17.5, limit = 19.5, rain = 5.0, dew = 1.8 },
+    MAIZE           = { mode = "grain",   base = 19.2, limit = 22.0, rain = 7.0, dew = 4.2 },
+    RICE            = { mode = "grain",   base = 17.2, limit = 19.5, rain = 5.2, dew = 3.6 },
+    RICELONGGRAIN   = { mode = "grain",   base = 17.2, limit = 19.5, rain = 5.2, dew = 3.6 },
 
     -- 5. Subterranean root crops (driven by subsurface soil moisture layer)
     SUGARBEET       = { mode = "soil",    base = 18.0, limit = 22.0, rain = 0.0, dew = 0.0 },
@@ -229,7 +229,7 @@ local CROP_FAMILY_PATTERNS = {
     { "RICE",           "RICE" },
 }
 
-local DEFAULT_GRAIN_PROFILE   = { mode = "grain",   base = 12.8, limit = 14.5, rain = 6.0, dew = 2.5 }
+local DEFAULT_GRAIN_PROFILE   = { mode = "grain",   base = 12.4, limit = 14.5, rain = 6.2, dew = 4.5 }
 local DEFAULT_SOIL_PROFILE    = { mode = "soil",    base = 17.5, limit = 21.0, rain = 0.0, dew = 0.0 }
 local DEFAULT_SURFACE_PROFILE = { mode = "surface", base = 15.0, limit = 19.0, rain = 7.5, dew = 4.0 }
 local DEFAULT_FORAGE_PROFILE  = { mode = "forage",  base = 65.0, limit = 73.0, rain = 10.0, dew = 4.5 }
@@ -289,7 +289,7 @@ local function getCurrentGameMinutes()
     if not env then
         return 720.0
     end
-    local day = env.currentDay or 1
+    local day = env.currentMonotonicDay or env.currentDay or 1
     local dayTimeMs = env.dayTime or (12 * 3600000)
     return ((day - 1) * 1440.0) + (dayTimeMs / 60000.0)
 end
@@ -409,31 +409,36 @@ local function cloudSunFactor(weatherType)
     return 0.85
 end
 
--- Equilibrium morning/evening dew curve (0..0.70):
--- Peaks 05:00-07:00, smoothly evaporates 07:00-11:30, dry midday 11:30-18:00, builds after 18:00
+-- Equilibrium morning/evening dew curve (0..0.96):
+-- Peaks 05:00-07:00 (~0.88+), evaporates 07:00-11:30, dry midday 11:30-18:00, builds after 18:00 (~0.73 at 03:00)
 local function equilibriumDewAt(hour, tempC, weatherType, windSpeed)
     local h = hour % 24.0
     local baseDew = 0.0
     if h >= 5.0 and h < 7.0 then
-        baseDew = 0.65
+        baseDew = 0.88
     elseif h >= 7.0 and h < 11.5 then
         local f = (h - 7.0) / 4.5
-        baseDew = 0.65 * (1.0 - f * f * (3.0 - 2.0 * f))
+        baseDew = 0.88 * (1.0 - f * f * (3.0 - 2.0 * f))
     elseif h >= 11.5 and h < 18.0 then
-        baseDew = 0.0
+        if WeatherType ~= nil and weatherType == WeatherType.CLOUDY and tempC < 15.0 then
+            baseDew = 0.08
+        else
+            baseDew = 0.0
+        end
     elseif h >= 18.0 and h < 21.0 then
-        baseDew = 0.15 * ((h - 18.0) / 3.0)
+        local f = (h - 18.0) / 3.0
+        baseDew = 0.26 * (f * f * (3.0 - 2.0 * f))
     else
         local since21 = (h >= 21.0) and (h - 21.0) or (h + 3.0)
-        baseDew = 0.15 + 0.50 * (since21 / 8.0)
+        baseDew = 0.26 + 0.62 * (since21 / 8.0)
     end
 
-    -- Cool air holds heavier condensation; strong warm wind suppresses dew formation
-    local coldBonus = (tempC < 12.0) and math.min(0.14, (12.0 - tempC) * 0.014) or 0.0
-    local windDamp = clamp(1.0 - math.max(0.0, (windSpeed or 2.0) - 3.0) * 0.045, 0.55, 1.0)
-    local cloudHold = (WeatherType ~= nil and weatherType == WeatherType.CLOUDY and h >= 7.0 and h < 14.0) and 1.18 or 1.0
+    -- Cool air holds heavier condensation; strong wind reduces dew moderately without erasing night moisture
+    local coldBonus = (tempC < 13.0) and math.min(0.10, (13.0 - tempC) * 0.012) or 0.0
+    local windDamp = clamp(1.0 - math.max(0.0, (windSpeed or 2.0) - 3.5) * 0.04, 0.72, 1.0)
+    local cloudHold = (WeatherType ~= nil and weatherType == WeatherType.CLOUDY and h >= 7.0 and h < 14.0) and 1.22 or 1.0
 
-    return clamp((baseDew + coldBonus * (baseDew > 0.01 and 1.0 or 0.45)) * windDamp * cloudHold, 0.0, 0.78)
+    return clamp((baseDew + coldBonus * (baseDew > 0.01 and 1.0 or 0.40)) * windDamp * cloudHold, 0.0, 0.96)
 end
 
 -- Hourly drying rates for each physical layer (fraction per in-game hour)
@@ -489,6 +494,7 @@ function RHM_MoistureSystem.new()
     self.lastIsRaining = false
     self.lastTempC = 18.0
     self.lastWindSpeed = 2.5
+    self.lastWeatherType = nil
     self.lastStrawDeltaPerHour = 0.0
     self.lastGrainDeltaPerHour = 0.0
     self.lastSoilDeltaPerHour = 0.0
@@ -549,6 +555,7 @@ function RHM_MoistureSystem:seedFromNativeEngine()
     self.lastIsRaining = isRaining
     self.lastTempC = tempC
     self.lastWindSpeed = windSpeed
+    self.lastWeatherType = weatherType
     self.isInitialized = true
     rhm_log(string.format(
         "RHM [Moisture]: Seeded native 3-layer state (straw=%.2f, grainRain=%.2f, soil=%.2f, groundWet=%.2f, tsr=%.0fm)",
@@ -611,8 +618,8 @@ function RHM_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, t
             if self.strawWetness > eqDew then
                 self.strawWetness = math.max(eqDew, self.strawWetness - (strawDry * stepHours * periodScale))
             elseif self.strawWetness < eqDew then
-                -- Dew settles smoothly (~0.35/h)
-                self.strawWetness = math.min(eqDew, self.strawWetness + (0.35 * stepHours))
+                -- Dew settles smoothly (~0.38/h)
+                self.strawWetness = math.min(eqDew, self.strawWetness + (0.38 * stepHours))
             end
 
             -- 2. Grain internal rain retention: dries steadily toward 0
@@ -669,6 +676,12 @@ function RHM_MoistureSystem:update(dt)
         self.lastIsRaining = isRaining
         self.lastTempC = tempC
         self.lastWindSpeed = windSpeed
+        self.lastWeatherType = weatherType
+
+        -- Wrap-around protection across midnight if a time mod resets dayTime cleanly without incrementing day
+        if dtMin < 0.0 and dtMin > -1440.0 then
+            dtMin = dtMin + 1440.0
+        end
 
         -- Guard against negative jumps or huge multi-day debug jumps (> 24h capped to 24h)
         if dtMin > 0.0 then
@@ -1031,11 +1044,24 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
     )
     local strawWetnessPct = localStrawRatio * 100.0
 
+    -- Diurnal ambient temperature/sun shift for grain/surface crops (not subterranean soil)
+    local ambientShiftPct = 0.0
+    if not self.lastIsRaining then
+        local sun = solarCurveAt(getCurrentHour()) * cloudSunFactor(self.lastWeatherType)
+        local tempC = self.lastTempC or 18.0
+        if sun > 0.55 and tempC > 22.0 then
+            ambientShiftPct = -clamp((tempC - 22.0) * 0.06, 0.0, 0.6) * sun * cloudSunFactor(self.lastWeatherType)
+        elseif WeatherType ~= nil and self.lastWeatherType == WeatherType.CLOUDY and tempC < 15.0 then
+            ambientShiftPct = 0.45
+        end
+    end
+
     -- Layer 2: Local Grain / Crop Internal Moisture (%)
     local grainMoisturePct = clamp(
         profile.base
             + (profile.rain * self.cropRainRetention)
             + (profile.dew * localStrawRatio)
+            + ambientShiftPct
             + cropFieldOffsetPct
             + cropSiteOffsetPct
             + cropNoisePct,
@@ -1074,6 +1100,7 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
             profile.base
                 + (profile.rain * math.max(self.cropRainRetention, localStrawRatio * 0.75))
                 + (profile.dew * localStrawRatio)
+                + ambientShiftPct
                 + cropFieldOffsetPct + cropSiteOffsetPct + cropNoisePct,
             5.0, 82.0
         )
@@ -1124,7 +1151,7 @@ local function getForecastWeatherTypeAt(hoursAhead)
         return nil
     end
 
-    local curDay = env.currentDay or 1
+    local curDay = env.currentMonotonicDay or env.currentDay or 1
     local curDayTime = env.dayTime or (12 * 3600000)
     local targetTotalMs = ((curDay - 1) * 86400000) + curDayTime + (hoursAhead * 3600000)
 
@@ -1157,14 +1184,18 @@ end
 ---EN: Forecasts harvest drying window over the next 18 in-game hours using native weather.forecastItems.
 ---    Intended for UI / handheld meter / Shift+K / Shift+J calls (not per-frame hot loops).
 ---UA: Прогнозує вікно висихання на найближчі 18 ігрових годин із урахуванням нативного прогнозу погоди FS25.
-function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType, isPickup)
+function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, overrideCurrentPct, overrideLimitPct)
     local nowSample = self:sampleInto({}, x, z, cropName, machineType, isPickup)
     local profile = self:resolveCropProfile(cropName, machineType, isPickup)
-    local limit = profile.limit
+    local effectiveCurrent = (type(overrideCurrentPct) == "number" and overrideCurrentPct > 0)
+        and overrideCurrentPct or nowSample.primaryMoisturePct
+    local limit = (type(overrideLimitPct) == "number" and overrideLimitPct > 0)
+        and overrideLimitPct or profile.limit
+    local extDeltaPct = effectiveCurrent - nowSample.primaryMoisturePct
 
     local result = {
         status = "OPTIMAL",
-        currentPct = nowSample.primaryMoisturePct,
+        currentPct = effectiveCurrent,
         limitPct = limit,
         mode = nowSample.moistureMode,
         trendPerHour = nowSample.trendPerHour,
@@ -1189,7 +1220,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         end
     end
 
-    if nowSample.primaryMoisturePct <= limit then
+    if effectiveCurrent <= limit then
         if self.lastIsRaining then
             result.status = "RAINING"
         elseif result.nextRainInHours ~= nil and result.nextRainInHours <= 2.5 then
@@ -1251,7 +1282,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
             simPct = profile.base + profile.rain * simGrain + profile.dew * simStraw + siteDeltaPct
         end
 
-        if simPct <= limit then
+        if (simPct + extDeltaPct) <= limit then
             result.hoursUntilDry = hAhead
             result.dryAtHour = simHour
             break

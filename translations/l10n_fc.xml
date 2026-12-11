@@ -746,5 +746,10 @@
         <text name="rhm_probe_unit_crop" text="HUMIDITÉ CULTURE"/>
         <text name="rhm_probe_unit_forage" text="HUMIDITÉ FOURRAGE"/>
         <text name="rhm_ui_terminal_default" text="TERMINAL OPÉRATEUR"/>
+        <text name="rhm_probe_empty_container" text="Le réservoir est vide"/>
+        <text name="rhm_probe_empty_hint" text="Aucun grain récolté à l&#x27;intérieur pour l&#x27;échantillon"/>
+        <text name="rhm_probe_no_stored_data" text="Aucune donnée d&#x27;humidité pour ce chargement"/>
+        <text name="rhm_tut_ext_moisture_title" text="MOD D&#x27;HUMIDITÉ EXTERNE DÉTECTÉ"/>
+        <text name="rhm_tut_ext_moisture_msg" text="Un mod d&#x27;humidité externe est actif dans cette partie. Realistic Harvesting utilise son propre système par défaut ; pour synchroniser l&#x27;humidité du grain, réglez Source d&#x27;humidité sur &#x27;Synchro externe&#x27; dans les paramètres du jeu."/>
     </texts>
 </l10n>

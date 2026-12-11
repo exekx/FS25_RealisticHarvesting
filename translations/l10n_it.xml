@@ -744,5 +744,10 @@
         <text name="rhm_probe_unit_crop" text="UMIDITÀ COLTURA"/>
         <text name="rhm_probe_unit_forage" text="UMIDITÀ FORAGGIO"/>
         <text name="rhm_ui_terminal_default" text="TERMINALE OPERATORE"/>
+        <text name="rhm_probe_empty_container" text="Il serbatoio è vuoto"/>
+        <text name="rhm_probe_empty_hint" text="Nessun raccolto all&#x27;interno da campionare"/>
+        <text name="rhm_probe_no_stored_data" text="Nessun dato di umidità per questo carico"/>
+        <text name="rhm_tut_ext_moisture_title" text="RILEVATA MOD UMIDITÀ ESTERNA"/>
+        <text name="rhm_tut_ext_moisture_msg" text="In questo salvataggio è attiva una mod esterna per l&#x27;umidità. Realistic Harvesting usa il proprio sistema predefinito; per sincronizzare l&#x27;umidità dei cereali con la mod esterna, imposta Sorgente umidità su &#x27;Sincronizzazione esterna&#x27; nelle impostazioni di gioco."/>
     </texts>
 </l10n>

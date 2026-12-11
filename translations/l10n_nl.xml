@@ -742,5 +742,10 @@
         <text name="rhm_probe_unit_crop" text="GEWASVOCHT"/>
         <text name="rhm_probe_unit_forage" text="HAAKSELVOCHT"/>
         <text name="rhm_ui_terminal_default" text="BEDIENINGSTERMINAL"/>
+        <text name="rhm_probe_empty_container" text="Container is leeg"/>
+        <text name="rhm_probe_empty_hint" text="Geen geoogst graan aanwezig om te testen"/>
+        <text name="rhm_probe_no_stored_data" text="Geen vochtgegevens voor deze lading"/>
+        <text name="rhm_tut_ext_moisture_title" text="EXTERNE VOCHT-MOD GEDETECTEERD"/>
+        <text name="rhm_tut_ext_moisture_msg" text="Er is een externe vocht-mod actief in dit spel. Realistic Harvesting gebruikt standaard zijn eigen vochtsysteem; schakel Vochtbron naar &#x27;Externe sync&#x27; in de spelinstellingen om graanvocht te synchroniseren."/>
     </texts>
 </l10n>
