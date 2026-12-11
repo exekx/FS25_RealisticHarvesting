@@ -5,7 +5,7 @@
 -- Supports two physical handheld instruments configured via XML:
 --   mode="grain" : RHM ProGrain M1   (standing crop, windrow, combine, trailer, bale)
 --   mode="soil"  : RHM TerraProbe S1 (topsoil moisture, state, root digging drag, forecast)
--- Styled natively with FS25 HUD.COLOR.BACKGROUND, rhm_atlas.dds 9-slice, and RHM_UIColors.
+-- Measurement feedback renders on the rigid 3D instrument LCD and via centered RHM popup.
 -- ============================================================================
 
 RHM_HandToolMoistureMeter = {}
@@ -35,21 +35,8 @@ local MICRO_TAG_L10N = {
     open        = "rhm_probe_micro_open",
 }
 
--- 9-slice coordinates in textures/rhm_atlas.dds (1024x1024), identical to RHMDraggableHUD
-local PANEL_9SLICE_PX = {
-    topLeft     = {  0, 384,  5,  5 },
-    top         = {  5, 384, 54,  5 },
-    topRight    = { 59, 384,  5,  5 },
-    left        = {  0, 389,  5, 54 },
-    center      = {  5, 389, 54, 54 },
-    right       = { 59, 389,  5, 54 },
-    bottomLeft  = {  0, 443,  5,  5 },
-    bottom      = {  5, 443, 54,  5 },
-    bottomRight = { 59, 443,  5,  5 },
-}
-
 -- ----------------------------------------------------------------------------
--- HELPERS (ZERO-ALLOCATION RENDERING & L10N UTILITIES)
+-- HELPERS
 -- ----------------------------------------------------------------------------
 
 local function getL10n(key, fallback)
@@ -57,66 +44,6 @@ local function getL10n(key, fallback)
         return g_i18n:getText(key)
     end
     return fallback or key
-end
-
-local function resetTextState()
-    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
-        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
-    end
-    if setTextAlignment ~= nil and RenderText ~= nil and RenderText.ALIGN_LEFT ~= nil then
-        setTextAlignment(RenderText.ALIGN_LEFT)
-    end
-    if setTextBold ~= nil then setTextBold(false) end
-    if setTextWrapWidth ~= nil then setTextWrapWidth(0) end
-    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
-        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
-    end
-    if setTextLineBounds ~= nil then setTextLineBounds(0, 0) end
-    if setTextFirstLineIndentation ~= nil then setTextFirstLineIndentation(0) end
-    if setTextClipArea ~= nil then setTextClipArea(0, 0, 1, 1) end
-    if setTextColor ~= nil then setTextColor(1, 1, 1, 1) end
-end
-
-local function renderSlice(overlay, sx, sy, sw, sh, uvs)
-    if sw <= 0 or sh <= 0 or uvs == nil then return end
-    overlay:setPosition(sx, sy)
-    overlay:setDimension(sw, sh)
-    overlay:setUVs(uvs)
-    overlay:render()
-end
-
-local function drawRoundedPanel(spec, x, y, w, h, r, g, b, a)
-    local ov = spec.roundedOverlay
-    local uvs = spec.roundedUVs
-    if ov == nil or uvs == nil then return end
-
-    local cornerH = 5 * (g_pixelSizeY or (1 / 1080))
-    local cornerW = 5 * (g_pixelSizeX or (1 / 1920))
-    local midW = math.max(0, w - 2 * cornerW)
-    local midH = math.max(0, h - 2 * cornerH)
-
-    ov:setColor(r, g, b, a)
-    -- Bottom row
-    renderSlice(ov, x,               y, cornerW, cornerH, uvs.bottomLeft)
-    renderSlice(ov, x + cornerW,     y, midW,    cornerH, uvs.bottom)
-    renderSlice(ov, x + w - cornerW, y, cornerW, cornerH, uvs.bottomRight)
-    -- Middle row
-    renderSlice(ov, x,               y + cornerH, cornerW, midH, uvs.left)
-    renderSlice(ov, x + cornerW,     y + cornerH, midW,    midH, uvs.center)
-    renderSlice(ov, x + w - cornerW, y + cornerH, cornerW, midH, uvs.right)
-    -- Top row
-    renderSlice(ov, x,               y + h - cornerH, cornerW, cornerH, uvs.topLeft)
-    renderSlice(ov, x + cornerW,     y + h - cornerH, midW,    cornerH, uvs.top)
-    renderSlice(ov, x + w - cornerW, y + h - cornerH, cornerW, cornerH, uvs.topRight)
-end
-
-local function drawRect(spec, x, y, w, h, r, g, b, a)
-    local ov = spec.rectOverlay
-    if ov == nil or w <= 0 or h <= 0 then return end
-    ov:setPosition(x, y)
-    ov:setDimension(w, h)
-    ov:setColor(r, g, b, a)
-    ov:render()
 end
 
 local function formatHourClock(hourFloat)
@@ -190,36 +117,6 @@ local function formatForecastString(forecast)
     return getL10n("rhm_probe_fc_slow_dry", "Drying > 18h")
 end
 
-local FALLBACK_BG    = { 0.0097, 0.0097, 0.0097, 0.82 }
-local FALLBACK_GREEN = { 0.24, 0.46, 0.00, 1.0 }
-local FALLBACK_AMBER = { 1.00, 0.43, 0.00, 1.0 }
-
--- Authentic FS25 linear-space palette (matching HUD.COLOR & RHM_CombineCalibrationGUI)
-local function getNativePalette()
-    local active = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.ACTIVE)
-    local avail  = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.AVAILABLE)
-    local bg     = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.BACKGROUND)
-    return bg or FALLBACK_BG,
-           active or FALLBACK_GREEN,
-           avail or FALLBACK_AMBER
-end
-
-local function getSeverityColor(severity)
-    local _, green, amber = getNativePalette()
-    if severity == 3 then
-        -- Authentic FS25 alert crimson (linear space)
-        return 0.78, 0.06, 0.06
-    elseif severity == 2 then
-        -- Clean rich FS25 warning orange (linear space)
-        return 0.95, 0.28, 0.02
-    elseif severity == 1 then
-        -- Authentic FS25 HUD.COLOR.AVAILABLE amber-gold
-        return amber[1], amber[2], amber[3]
-    end
-    -- Authentic FS25 HUD.COLOR.ACTIVE green
-    return green[1], green[2], green[3]
-end
-
 -- ----------------------------------------------------------------------------
 -- SPECIALIZATION REGISTRATION
 -- ----------------------------------------------------------------------------
@@ -237,27 +134,25 @@ function RHM_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
     xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lidNode", "Optional animated screw-down grinding lid node")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "scan")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "complete")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "invalid")
     xmlSchema:setXMLSpecializationType()
 end
 
 function RHM_HandToolMoistureMeter.registerFunctions(handToolType)
     SpecializationUtil.registerFunction(handToolType, "startProbeScan", RHM_HandToolMoistureMeter.startProbeScan)
     SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RHM_HandToolMoistureMeter.resolveSamplePoint)
-    SpecializationUtil.registerFunction(handToolType, "updateAimPreview", RHM_HandToolMoistureMeter.updateAimPreview)
     SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RHM_HandToolMoistureMeter.performProbeMeasurement)
     SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RHM_HandToolMoistureMeter.sampleGrainTarget)
     SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RHM_HandToolMoistureMeter.sampleSoilTarget)
     SpecializationUtil.registerFunction(handToolType, "playProbeSound", RHM_HandToolMoistureMeter.playProbeSound)
     SpecializationUtil.registerFunction(handToolType, "updateLidPose", RHM_HandToolMoistureMeter.updateLidPose)
-    SpecializationUtil.registerFunction(handToolType, "drawProbeLcd3D", RHM_HandToolMoistureMeter.drawProbeLcd3D)
-    SpecializationUtil.registerFunction(handToolType, "drawProbeHud", RHM_HandToolMoistureMeter.drawProbeHud)
+    SpecializationUtil.registerFunction(handToolType, "updateProbeLcd3D", RHM_HandToolMoistureMeter.updateProbeLcd3D)
 end
 
 function RHM_HandToolMoistureMeter.registerEventListeners(handToolType)
     SpecializationUtil.registerEventListener(handToolType, "onLoad", RHM_HandToolMoistureMeter)
     SpecializationUtil.registerEventListener(handToolType, "onDelete", RHM_HandToolMoistureMeter)
     SpecializationUtil.registerEventListener(handToolType, "onUpdate", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onDraw", RHM_HandToolMoistureMeter)
     SpecializationUtil.registerEventListener(handToolType, "onHeldStart", RHM_HandToolMoistureMeter)
     SpecializationUtil.registerEventListener(handToolType, "onHeldEnd", RHM_HandToolMoistureMeter)
     SpecializationUtil.registerEventListener(handToolType, "onRegisterActionEvents", RHM_HandToolMoistureMeter)
@@ -302,9 +197,44 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
     spec.scanElapsedMs = 0
     spec.hasReading = false
     spec.lastReadTimeMs = 0
-    spec.aimTimerMs = 0
-    spec.aimTargetText = ""
     spec.activateActionEventId = nil
+
+    -- Resolve rigid 3D liquid-crystal mesh display child nodes (zero-allocation scenegraph visibility control, 0ms lag!)
+    spec.lcd3d = {
+        digits = { {}, {}, {} },
+        dot = nil,
+        pct = nil,
+        bars = {},
+        status = {},
+        lastKey = "",
+    }
+    if spec.lcdNode ~= nil and entityExists(spec.lcdNode) and getNumOfChildren(spec.lcdNode) >= 7 then
+        local l3 = spec.lcd3d
+        for dIdx = 1, 3 do
+            local dGrp = getChildAt(spec.lcdNode, dIdx - 1)
+            if dGrp ~= nil and dGrp ~= 0 and getNumOfChildren(dGrp) >= 7 then
+                for sIdx = 1, 7 do
+                    l3.digits[dIdx][sIdx] = getChildAt(dGrp, sIdx - 1)
+                end
+            end
+        end
+        l3.dot = getChildAt(spec.lcdNode, 3)
+        l3.pct = getChildAt(spec.lcdNode, 4)
+        local bGrp = getChildAt(spec.lcdNode, 5)
+        if bGrp ~= nil and bGrp ~= 0 then
+            local nb = math.min(8, getNumOfChildren(bGrp))
+            for i = 1, nb do
+                l3.bars[i] = getChildAt(bGrp, i - 1)
+            end
+        end
+        local sGrp = getChildAt(spec.lcdNode, 6)
+        if sGrp ~= nil and sGrp ~= 0 then
+            local ns = math.min(4, getNumOfChildren(sGrp))
+            for i = 1, ns do
+                l3.status[i] = getChildAt(sGrp, i - 1)
+            end
+        end
+    end
 
     spec.origPosX, spec.origPosY, spec.origPosZ = 0, 0, 0
     spec.origRotX, spec.origRotY, spec.origRotZ = 0, 0, 0
@@ -354,31 +284,19 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         isRaining = false,
     }
 
-    -- Load RHM native 9-slice atlas, icon overlays & audible 2D probe cues
+    -- Load dedicated 2D probe audio samples
     spec.samples = {}
-    spec.completeBeepTimerMs = 0
 
     if self.isClient then
         local baseDir = self.baseDirectory or modDirectory
-        local atlasPath = baseDir .. "textures/rhm_atlas.dds"
-        spec.roundedOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
-        spec.roundedUVs = {}
-        for k, coords in pairs(PANEL_9SLICE_PX) do
-            spec.roundedUVs[k] = GuiUtils.getUVs(coords, { 1024, 1024 })
-        end
-
-        spec.rectOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
-        spec.rectOverlay:setUVs(GuiUtils.getUVs({ 516, 260, 56, 56 }, { 1024, 1024 }))
-
-        local iconRect = (spec.mode == "soil") and { 64, 320, 64, 64 } or { 192, 256, 64, 64 }
-        spec.headerIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
-        spec.headerIconOverlay:setUVs(GuiUtils.getUVs(iconRect, { 1024, 1024 }))
-
         if g_soundManager ~= nil and g_soundManager.loadSample2DFromXML ~= nil then
-            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "scan", baseDir, 0, AudioGroup.VEHICLE)
+            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "scan", baseDir, 1, AudioGroup.VEHICLE)
             spec.samples.complete = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "complete", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.invalid = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "invalid", baseDir, 1, AudioGroup.VEHICLE)
         end
     end
+
+    self:updateProbeLcd3D(spec)
 end
 
 function RHM_HandToolMoistureMeter:onDelete()
@@ -388,19 +306,6 @@ function RHM_HandToolMoistureMeter:onDelete()
     if g_soundManager ~= nil and spec.samples ~= nil then
         g_soundManager:deleteSamples(spec.samples)
         spec.samples = nil
-    end
-
-    if spec.roundedOverlay ~= nil then
-        spec.roundedOverlay:delete()
-        spec.roundedOverlay = nil
-    end
-    if spec.rectOverlay ~= nil then
-        spec.rectOverlay:delete()
-        spec.rectOverlay = nil
-    end
-    if spec.headerIconOverlay ~= nil then
-        spec.headerIconOverlay:delete()
-        spec.headerIconOverlay = nil
     end
 end
 
@@ -417,8 +322,8 @@ function RHM_HandToolMoistureMeter:onHeldStart()
     spec.scanElapsedMs = 0
     spec.lidReopenState = 0
     spec.lidReopenElapsedMs = 0
-    spec.aimTimerMs = 250 -- refresh live aim target immediately
     self:updateLidPose(spec, 0.0) -- start cleanly open showing steel grinding chamber
+    self:updateProbeLcd3D(spec)
 end
 
 function RHM_HandToolMoistureMeter:onHeldEnd()
@@ -430,7 +335,6 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
     spec.scanElapsedMs = 0
     spec.lidReopenState = 0
     spec.lidReopenElapsedMs = 0
-    spec.completeBeepTimerMs = 0
 
     if g_soundManager ~= nil and spec.samples ~= nil then
         if spec.samples.scan ~= nil then
@@ -438,6 +342,9 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
         end
         if spec.samples.complete ~= nil then
             g_soundManager:stopSample(spec.samples.complete)
+        end
+        if spec.samples.invalid ~= nil then
+            g_soundManager:stopSample(spec.samples.invalid)
         end
     end
 
@@ -482,31 +389,40 @@ end
 -- AUDIO & SCAN TRIGGER
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:playProbeSound(isComplete)
+function RHM_HandToolMoistureMeter:playProbeSound(soundType)
     if not self.isClient then return end
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
+    local kind = soundType
+    if kind == true then
+        kind = "complete"
+    elseif kind == false or kind == nil then
+        kind = "scan"
+    end
+
     if g_soundManager ~= nil and spec.samples ~= nil then
-        if isComplete then
-            if spec.samples.scan ~= nil then
-                g_soundManager:stopSample(spec.samples.scan, 0, 0.06)
+        if spec.samples.scan ~= nil then
+            if kind == "scan" then
+                g_soundManager:stopSample(spec.samples.scan)
+            else
+                g_soundManager:stopSample(spec.samples.scan, 0, 0.05)
             end
-            if spec.samples.complete ~= nil then
-                g_soundManager:stopSample(spec.samples.complete)
-                g_soundManager:playSample(spec.samples.complete)
-                -- Gate the beep into a crisp digital instrument chirp
-                spec.completeBeepTimerMs = (spec.mode == "soil") and 200 or 175
-                return
-            end
-        else
-            if spec.samples.complete ~= nil then
-                g_soundManager:stopSample(spec.samples.complete)
-                spec.completeBeepTimerMs = 0
-            end
-            if spec.samples.scan ~= nil then
-                g_soundManager:playSample(spec.samples.scan)
-            end
+        end
+        if spec.samples.complete ~= nil then
+            g_soundManager:stopSample(spec.samples.complete)
+        end
+        if spec.samples.invalid ~= nil then
+            g_soundManager:stopSample(spec.samples.invalid)
+        end
+
+        local sample = spec.samples[kind]
+        if sample == nil and kind == "invalid" then
+            sample = spec.samples.complete
+        end
+        if sample ~= nil then
+            g_soundManager:playSample(sample)
+            return
         end
     end
 
@@ -523,11 +439,15 @@ function RHM_HandToolMoistureMeter:startProbeScan()
     if spec == nil or spec.isScanning then
         return
     end
+    local notifMgr = RHM_NotificationManager and RHM_NotificationManager.INSTANCE
+    if notifMgr ~= nil and notifMgr.dismissProbeReport ~= nil then
+        notifMgr:dismissProbeReport()
+    end
     spec.isScanning = true
     spec.scanElapsedMs = 0
     spec.lidReopenState = 0
     spec.lidReopenElapsedMs = 0
-    self:playProbeSound(false)
+    self:playProbeSound("scan")
 end
 
 -- ----------------------------------------------------------------------------
@@ -574,24 +494,6 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
         return
     end
 
-    -- Auto-cutoff for short digital confirmation chirp
-    if spec.completeBeepTimerMs > 0 then
-        spec.completeBeepTimerMs = spec.completeBeepTimerMs - dt
-        if spec.completeBeepTimerMs <= 0 then
-            spec.completeBeepTimerMs = 0
-            if g_soundManager ~= nil and spec.samples ~= nil and spec.samples.complete ~= nil then
-                g_soundManager:stopSample(spec.samples.complete, 0, 0.04)
-            end
-        end
-    end
-
-    -- Throttled live aim target indicator (every 250ms) so user sees what LMB will sample
-    spec.aimTimerMs = spec.aimTimerMs + dt
-    if spec.aimTimerMs >= 250 then
-        spec.aimTimerMs = 0
-        self:updateAimPreview(spec)
-    end
-
     if spec.isScanning then
         spec.scanElapsedMs = spec.scanElapsedMs + dt
         local progress = math.min(1.0, spec.scanElapsedMs / spec.scanDurationMs)
@@ -610,6 +512,9 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
             end
         end
 
+        -- Drive 3D LCD scanning chase + progress bars cleanly via scenegraph
+        self:updateProbeLcd3D(spec)
+
         -- Drive screw-down lid closure smoothly across 0..90% of scan, clamped tight at 90..100%
         if spec.lidNode ~= nil then
             local lidT = math.min(1.0, progress / 0.90)
@@ -624,7 +529,11 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
                 setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
             end
             self:performProbeMeasurement()
-            self:playProbeSound(true)
+            self:playProbeSound(spec.reading.valid and "complete" or "invalid")
+            local notifMgr = RHM_NotificationManager and RHM_NotificationManager.INSTANCE
+            if notifMgr ~= nil and notifMgr.showProbeReport ~= nil then
+                notifMgr:showProbeReport(spec.reading, spec.reading.valid and 8000 or 4500)
+            end
             -- Hold lid closed briefly, then auto-unscrew back open to expose steel chamber
             if spec.lidNode ~= nil then
                 self:updateLidPose(spec, 1.0)
@@ -694,81 +603,6 @@ function RHM_HandToolMoistureMeter:resolveSamplePoint(player, spec)
     return tx, ty, tz, 0
 end
 
-function RHM_HandToolMoistureMeter:updateAimPreview(spec)
-    local player = self:getCarryingPlayer()
-    if player == nil then
-        spec.aimTargetText = "--"
-        return
-    end
-
-    local tx, ty, tz, hitObjId = self:resolveSamplePoint(player, spec)
-    local flId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
-        and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
-
-    if spec.mode == "soil" then
-        if flId > 0 then
-            spec.aimTargetText = string.format("%s #%d (%s)",
-                getL10n("rhm_probe_field_prefix", "Field"), flId, getL10n("rhm_probe_topsoil", "Topsoil"))
-        else
-            spec.aimTargetText = getL10n("rhm_probe_topsoil", "Topsoil")
-        end
-        return
-    end
-
-    -- Grain mode target preview: vehicle / bale -> standing crop -> windrow
-    if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil then
-        local obj = g_currentMission:getNodeObject(hitObjId)
-        if obj ~= nil then
-            if obj.spec_rhm_Combine ~= nil and obj.getFullName ~= nil then
-                spec.aimTargetText = obj:getFullName()
-                return
-            elseif obj.spec_fillUnit ~= nil and obj.getFullName ~= nil then
-                spec.aimTargetText = obj:getFullName()
-                return
-            elseif obj.getFillType ~= nil then
-                local _, ft = resolveCropFillInfo(obj:getFillType())
-                if ft ~= nil then
-                    spec.aimTargetText = string.format("%s (%s)", ft, getL10n("rhm_probe_src_bale", "Bale"))
-                    return
-                end
-            end
-        end
-    end
-
-    if FSDensityMapUtil ~= nil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos ~= nil then
-        local fruitIdx = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(tx, tz)
-        if fruitIdx ~= nil and fruitIdx ~= FruitType.UNKNOWN and g_fruitTypeManager ~= nil then
-            local fruitDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitIdx)
-            if fruitDesc ~= nil then
-                local cname = (fruitDesc.title ~= nil and fruitDesc.title ~= "" and fruitDesc.title)
-                    or (fruitDesc.fillType ~= nil and (fruitDesc.fillType.title or fruitDesc.fillType.name))
-                    or fruitDesc.name
-                if cname ~= nil and cname ~= "" then
-                    if flId > 0 then
-                        spec.aimTargetText = string.format("%s (%s #%d)", cname, getL10n("rhm_probe_field_prefix", "Field"), flId)
-                    else
-                        spec.aimTargetText = cname
-                    end
-                    return
-                end
-            end
-        end
-    end
-
-    if DensityMapHeightUtil ~= nil and DensityMapHeightUtil.getFillTypeAtLine ~= nil then
-        local ftIdx = DensityMapHeightUtil.getFillTypeAtLine(tx, ty + 0.6, tz, tx, ty - 0.6, tz, 0.35)
-        if ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
-            local _, ft = resolveCropFillInfo(ftIdx)
-            if ft ~= nil then
-                spec.aimTargetText = string.format("%s (%s)", ft, getL10n("rhm_probe_src_windrow", "Windrow"))
-                return
-            end
-        end
-    end
-
-    spec.aimTargetText = getL10n("rhm_probe_no_crop", "No crop in range")
-end
-
 function RHM_HandToolMoistureMeter:performProbeMeasurement()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
@@ -790,6 +624,7 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
 
     spec.hasReading = true
     spec.lastReadTimeMs = g_time or 0
+    self:updateProbeLcd3D(spec)
 end
 
 function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId)
@@ -1073,323 +908,164 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz)
 end
 
 -- ----------------------------------------------------------------------------
--- LIVE 3D BACKLIT LCD DISPLAY (RENDERS REAL-TIME READING DIRECTLY ON PROBE MESH)
+-- LIVE 3D BACKLIT LCD DISPLAY (RIGID SCENEGRAPH 7-SEGMENT MESHES, ZERO LAG)
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
-    if renderText3D == nil or spec.lcdNode == nil or not entityExists(spec.lcdNode) then
+-- Standard 7-segment truth tables: a(1), b(2), c(3), d(4), e(5), f(6), g(7)
+local SEG_PATTERNS = {
+    [0]  = { true,  true,  true,  true,  true,  true,  false },
+    [1]  = { false, true,  true,  false, false, false, false },
+    [2]  = { true,  true,  false, true,  true,  false, true  },
+    [3]  = { true,  true,  true,  true,  false, false, true  },
+    [4]  = { false, true,  true,  false, false, true,  true  },
+    [5]  = { true,  false, true,  true,  false, true,  true  },
+    [6]  = { true,  false, true,  true,  true,  true,  true  },
+    [7]  = { true,  true,  true,  false, false, false, false },
+    [8]  = { true,  true,  true,  true,  true,  true,  true  },
+    [9]  = { true,  true,  true,  true,  false, true,  true  },
+    [-1] = { false, false, false, false, false, false, true  }, -- '-'
+    [-2] = { false, false, false, false, false, false, false }, -- blank
+}
+
+-- 6-frame perimeter chase for active scan feedback
+local SCAN_CHASE = {
+    { true,  false, false, false, false, false, false },
+    { false, true,  false, false, false, false, false },
+    { false, false, true,  false, false, false, false },
+    { false, false, false, true,  false, false, false },
+    { false, false, false, false, true,  false, false },
+    { false, false, false, false, false, true,  false },
+}
+
+local function applyDigitPattern(segNodes, pattern)
+    if segNodes == nil then return end
+    for i = 1, 7 do
+        local node = segNodes[i]
+        if node ~= nil and entityExists(node) then
+            setVisibility(node, pattern[i] == true)
+        end
+    end
+end
+
+function RHM_HandToolMoistureMeter:updateProbeLcd3D(spec)
+    local l3 = spec and spec.lcd3d
+    if l3 == nil or l3.digits[1][1] == nil then
         return
     end
 
     local isSoil = (spec.mode == "soil")
-    local topStr = "--.-%"
-    local subStr = getL10n("rhm_probe_lcd_ready", "READY")
-    -- High-contrast jet-black liquid crystal ink against self-lit backlit green LCD
-    local cr, cg, cb = 0.02, 0.05, 0.02
-    local subR, subG, subB = 0.04, 0.10, 0.04
+    local d0, d1, d2 = -1, -1, -1
+    local showDot = true
+    local showPct = true
+    local barCount = 0
+    local statusIdx = 0
+    local scanFrame = 0
 
     if spec.isScanning then
-        local phase = math.floor((spec.scanElapsedMs or 0) / 280) % 3
-        topStr = (phase == 0 and "SCAN.") or ((phase == 1 and "SCAN..") or "SCAN...")
-        subStr = isSoil and getL10n("rhm_probe_badge_soil", "SOIL") or getL10n("rhm_probe_badge_grain", "GRAIN")
+        local elapsed = spec.scanElapsedMs or 0
+        local prog = math.max(0.0, math.min(1.0, elapsed / math.max(1, spec.scanDurationMs)))
+        scanFrame = (math.floor(elapsed / 120) % 6) + 1
+        barCount = math.max(1, math.min(8, math.floor(prog * 8.0 + 0.99)))
+        showDot = false
+        showPct = false
+        local key = string.format("S:%d:%d", scanFrame, barCount)
+        if l3.lastKey == key then
+            return
+        end
+        l3.lastKey = key
+
+        applyDigitPattern(l3.digits[1], SCAN_CHASE[scanFrame])
+        applyDigitPattern(l3.digits[2], SCAN_CHASE[((scanFrame + 1) % 6) + 1])
+        applyDigitPattern(l3.digits[3], SCAN_CHASE[((scanFrame + 3) % 6) + 1])
     elseif spec.hasReading then
         local r = spec.reading
         if r.valid then
-            topStr = string.format("%.1f%%", r.primaryPct)
-            local labelSrc = isSoil and r.statusBadge or (r.title or "")
-            if #labelSrc > 9 then
-                labelSrc = string.sub(labelSrc, 1, 9)
+            local tenthsTotal = math.floor(math.max(0.0, math.min(99.9, r.primaryPct)) * 10.0 + 0.5)
+            local tens = math.floor(tenthsTotal / 100)
+            local ones = math.floor((tenthsTotal % 100) / 10)
+            local tenths = tenthsTotal % 10
+            d0 = (tens > 0) and tens or -2
+            d1 = ones
+            d2 = tenths
+            showDot = true
+            showPct = true
+
+            local minScale, maxScale = 5.0, 32.0
+            if r.limitPct > 45.0 then
+                minScale, maxScale = 30.0, 88.0
+            elseif isSoil or r.limitPct > 25.0 then
+                minScale, maxScale = 10.0, 48.0
             end
-            subStr = string.upper(labelSrc)
-            if r.severity == 3 then
-                cr, cg, cb = 0.38, 0.01, 0.01
+            local frac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
+            barCount = math.max(1, math.min(8, math.floor(frac * 8.0 + 0.5)))
+
+            if isSoil then
+                if r.severity == 3 then
+                    statusIdx = 4 -- MUD
+                elseif r.severity == 2 then
+                    statusIdx = 3 -- STKY
+                elseif r.soilState == "dry" then
+                    statusIdx = 1 -- DRY
+                else
+                    statusIdx = 2 -- OPT
+                end
             else
-                cr, cg, cb = 0.02, 0.05, 0.02
+                if r.severity == 3 then
+                    statusIdx = 4 -- WET
+                elseif r.severity >= 1 then
+                    statusIdx = 3 -- DAMP
+                elseif r.primaryPct < (r.limitPct - 2.0) then
+                    statusIdx = 1 -- DRY
+                else
+                    statusIdx = 2 -- OPT
+                end
             end
         else
-            topStr = "----"
-            subStr = (r.statusBadge ~= "" and r.statusBadge) or "--"
-            if #subStr > 9 then
-                subStr = string.sub(subStr, 1, 9)
-            end
+            d0, d1, d2 = -1, -1, -1
+            showDot = false
+            showPct = false
         end
-    end
 
-    local rx, ry, rz = getWorldRotation(spec.lcdNode)
-    local topOffY = isSoil and 0.0032 or 0.0022
-    local subOffY = isSoil and -0.0046 or -0.0038
-    local topSize = isSoil and 0.0078 or 0.0076
-    local subSize = isSoil and 0.0038 or 0.0040
-
-    local tx, ty, tz = localToWorld(spec.lcdNode, 0, topOffY, 0)
-    local bx, by, bz = localToWorld(spec.lcdNode, 0, subOffY, 0)
-
-    if setTextDepthTestEnabled ~= nil then
-        setTextDepthTestEnabled(true)
-    end
-    setTextAlignment(RenderText.ALIGN_CENTER)
-    if setTextVerticalAlignment ~= nil and RenderText.VERTICAL_ALIGN_MIDDLE ~= nil then
-        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_MIDDLE)
-    end
-    setTextBold(true)
-    setTextColor(cr, cg, cb, 1.0)
-    renderText3D(tx, ty, tz, rx, ry, rz, topSize, topStr)
-
-    setTextBold(false)
-    setTextColor(subR, subG, subB, 0.95)
-    renderText3D(bx, by, bz, rx, ry, rz, subSize, subStr)
-
-    if setTextDepthTestEnabled ~= nil then
-        setTextDepthTestEnabled(false)
-    end
-    resetTextState()
-end
-
--- ----------------------------------------------------------------------------
--- AUTHENTIC FS25 / RHM HUD TELEMETRY CARD (STACKED ABOVE FIELD INFO)
--- ----------------------------------------------------------------------------
-
-function RHM_HandToolMoistureMeter:onDraw()
-    local spec = self[SPEC_NAME]
-    if spec == nil or not spec.isHeldLocal then
-        return
-    end
-    if g_gui ~= nil and g_gui:getIsGuiVisible() then
-        return
-    end
-    self:drawProbeLcd3D(spec)
-    self:drawProbeHud(spec)
-end
-
-local function drawShadowedText(x, y, fs, text, r, g, b, a, align, bold)
-    local pxX = g_pixelSizeX or (1 / 1920)
-    local pxY = g_pixelSizeY or (1 / 1080)
-    setTextAlignment(align or RenderText.ALIGN_LEFT)
-    setTextBold(bold == true)
-    setTextColor(0.0, 0.0, 0.0, 0.85)
-    renderText(x + pxX, y - pxY, fs, text)
-    setTextColor(r, g, b, a or 1.0)
-    renderText(x, y, fs, text)
-end
-
-local function drawRectOutline(spec, x, y, w, h, r, g, b, a)
-    local pxW = g_pixelSizeX or (1 / 1920)
-    local pxH = g_pixelSizeY or (1 / 1080)
-    drawRect(spec, x, y, w, pxH, r, g, b, a)
-    drawRect(spec, x, y + h - pxH, w, pxH, r, g, b, a)
-    drawRect(spec, x, y, pxW, h, r, g, b, a)
-    drawRect(spec, x + w - pxW, y, pxW, h, r, g, b, a)
-end
-
-local function drawKeyValueRow(spec, padX, rightX, y, fs, label, value, vr, vg, vb, drawSep, rowW)
-    if drawSep then
-        local pxH = g_pixelSizeY or (1 / 1080)
-        drawRect(spec, padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.07)
-    end
-
-    drawShadowedText(padX, y, fs, label, 0.80, 0.81, 0.82, 1.0, RenderText.ALIGN_LEFT, false)
-    drawShadowedText(rightX, y, fs, value, vr or 1.0, vg or 1.0, vb or 1.0, 1.0, RenderText.ALIGN_RIGHT, true)
-end
-
-function RHM_HandToolMoistureMeter:drawProbeHud(spec)
-    local uiScale = (g_gameSettings ~= nil and g_gameSettings:getValue("uiScale")) or 1.0
-    local isSoil = (spec.mode == "soil")
-    local hasData = spec.hasReading and not spec.isScanning
-
-    local cardW = 0.234 * uiScale
-    local cardH = (hasData and (spec.reading.valid and 0.274 or 0.146) or 0.118) * uiScale
-    local cardX = 0.988 - cardW
-    -- Elevated cleanly above FIELD INFO + PRECISION FARMING even when Weed/Lime rows expand it
-    local cardY = 0.278 * uiScale
-
-    local pxW = g_pixelSizeX or (1 / 1920)
-    local pxH = g_pixelSizeY or (1 / 1080)
-
-    -- Exact 1:1 native FS25 HUD.COLOR.BACKGROUND (identical transparency & tone to FIELD INFO & RHMDraggableHUD)
-    local nativeBg, nativeGreen, nativeAmber = getNativePalette()
-    local bgR = nativeBg[1] or 0.0097
-    local bgG = nativeBg[2] or 0.0097
-    local bgB = nativeBg[3] or 0.0097
-    local bgA = nativeBg[4] or 0.75
-    drawRoundedPanel(spec, cardX, cardY, cardW, cardH, bgR, bgG, bgB, bgA)
-
-    -- Subtle top instrument accent strip matching native FS25 green / amber
-    local accentR, accentG, accentB = nativeAmber[1], nativeAmber[2], nativeAmber[3]
-    if isSoil then
-        accentR, accentG, accentB = nativeGreen[1], nativeGreen[2], nativeGreen[3]
-    end
-    drawRect(spec, cardX + 4 * pxW, cardY + cardH - 2 * pxH, cardW - 8 * pxW, 2 * pxH, accentR, accentG, accentB, 0.92)
-
-    resetTextState()
-
-    local padX = cardX + 0.012 * uiScale
-    local rightX = cardX + cardW - 0.012 * uiScale
-    local innerW = cardW - 0.024 * uiScale
-    local topY = cardY + cardH - 0.027 * uiScale
-
-    -- Header icon (from rhm_atlas.dds) + Title
-    local iconH = 0.019 * uiScale
-    local iconW = iconH / (g_screenAspectRatio or (16 / 9))
-    if spec.headerIconOverlay ~= nil then
-        spec.headerIconOverlay:setPosition(padX, topY - 0.003 * uiScale)
-        spec.headerIconOverlay:setDimension(iconW, iconH)
-        spec.headerIconOverlay:setColor(accentR, accentG, accentB, 1.0)
-        spec.headerIconOverlay:render()
-    end
-
-    local titleStr = isSoil
-        and getL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
-        or getL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
-    drawShadowedText(padX + iconW + 0.006 * uiScale, topY, 0.0138 * uiScale, titleStr, 1.0, 1.0, 1.0, 1.0, RenderText.ALIGN_LEFT, true)
-
-    -- Top-right source/mode badge
-    local badgeTop = (hasData and spec.reading.sourceTag ~= "" and spec.reading.sourceTag)
-        or (isSoil and getL10n("rhm_probe_badge_soil", "SOIL") or getL10n("rhm_probe_badge_grain", "GRAIN"))
-    drawShadowedText(rightX, topY + 0.001 * uiScale, 0.0114 * uiScale, badgeTop, accentR, accentG, accentB, 1.0, RenderText.ALIGN_RIGHT, true)
-
-    -- Header 1px subtle divider
-    local divY = topY - 0.010 * uiScale
-    drawRect(spec, padX, divY, innerW, pxH, 1.0, 1.0, 1.0, 0.12)
-
-    local fsRow   = 0.0124 * uiScale
-    local fsSmall = 0.0114 * uiScale
-    local fsFoot  = 0.0106 * uiScale
-
-    -- STATE 1: ACTIVE SCANNING PROGRESS BAR
-    if spec.isScanning then
-        local pct = math.min(1.0, spec.scanElapsedMs / spec.scanDurationMs)
-        drawShadowedText(padX, divY - 0.024 * uiScale, fsRow, string.format("%s  (%s)",
-            getL10n("rhm_probe_scanning", "Sampling..."), spec.aimTargetText), 0.96, 0.96, 0.96, 1.0, RenderText.ALIGN_LEFT, true)
-
-        local barY = divY - 0.046 * uiScale
-        local barH = 0.009 * uiScale
-        drawRect(spec, padX, barY, innerW, barH, 1.0, 1.0, 1.0, 0.10)
-        drawRect(spec, padX, barY, innerW * pct, barH, accentR, accentG, accentB, 1.0)
-
-        resetTextState()
-        return
-    end
-
-    -- STATE 2: IDLE (BEFORE FIRST SAMPLE) — SHOW CLEAR LIVE AIM TARGET & ACTION
-    if not spec.hasReading then
-        drawKeyValueRow(spec, padX, rightX, divY - 0.024 * uiScale, fsRow,
-            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 1.0, 1.0, 1.0, false, innerW)
-
-        local hintKey = isSoil and "rhm_probe_hint_soil" or "rhm_probe_hint_grain"
-        local hintFb = isSoil and "Press LMB to insert soil probe" or "Press LMB to sample crop, swath, or trailer"
-        local hintY = cardY + 0.012 * uiScale
-        local hintH = 0.026 * uiScale
-        -- Clean neutral translucent strip with crisp left accent bar (matches FS25 glass tone)
-        drawRect(spec, padX, hintY, innerW, hintH, bgR, bgG, bgB, 0.42)
-        drawRect(spec, padX, hintY, 0.0025 * uiScale, hintH, accentR, accentG, accentB, 0.95)
-        drawShadowedText(padX + 0.008 * uiScale, hintY + 0.0075 * uiScale, fsSmall, getL10n(hintKey, hintFb), 0.98, 0.98, 0.98, 1.0, RenderText.ALIGN_LEFT, true)
-
-        resetTextState()
-        return
-    end
-
-    local r = spec.reading
-
-    -- STATE 3: INVALID / NO CROP DETECTED ON GRAIN METER
-    if not r.valid then
-        drawShadowedText(padX, divY - 0.025 * uiScale, fsRow, r.title, nativeAmber[1], nativeAmber[2], nativeAmber[3], 1.0, RenderText.ALIGN_LEFT, true)
-
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(false)
-        setTextColor(0.84, 0.85, 0.86, 1.0)
-        renderText(padX, divY - 0.048 * uiScale, fsSmall, r.forecastText)
-
-        drawKeyValueRow(spec, padX, rightX, cardY + 0.016 * uiScale, fsSmall,
-            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 1.0, 1.0, 1.0, true, innerW)
-
-        resetTextState()
-        return
-    end
-
-    -- STATE 4: FULL STRUCTURED TELEMETRY CARD
-    local sr, sg, sb = getSeverityColor(r.severity)
-
-    -- Hero Value + Label + Sleek Dark-Backed Status Pill (matches RHM Calibration Tablet)
-    local heroY = divY - 0.036 * uiScale
-    drawShadowedText(padX, heroY, 0.027 * uiScale, string.format("%.1f%%", r.primaryPct), sr, sg, sb, 1.0, RenderText.ALIGN_LEFT, true)
-
-    drawShadowedText(padX + 0.080 * uiScale, heroY + 0.005 * uiScale, 0.0110 * uiScale, r.primaryLabel, 0.84, 0.85, 0.86, 1.0, RenderText.ALIGN_LEFT, true)
-
-    -- Refined status badge pill: neutral FS25 glass backing + crisp 1px severity border + bright severity text
-    local badgeW = 0.066 * uiScale
-    local badgeH = 0.021 * uiScale
-    local badgeX = rightX - badgeW
-    local badgeY = heroY + 0.001 * uiScale
-    drawRect(spec, badgeX, badgeY, badgeW, badgeH, bgR, bgG, bgB, 0.48)
-    drawRectOutline(spec, badgeX, badgeY, badgeW, badgeH, sr, sg, sb, 0.88)
-    local badgeTextR, badgeTextG, badgeTextB = sr, sg, sb
-    if r.severity == 3 then
-        badgeTextR, badgeTextG, badgeTextB = 1.0, 0.36, 0.36
-    end
-    drawShadowedText(badgeX + badgeW * 0.5, heroY + 0.006 * uiScale, 0.0110 * uiScale, r.statusBadge, badgeTextR, badgeTextG, badgeTextB, 1.0, RenderText.ALIGN_CENTER, true)
-
-    -- Visual Moisture Gauge Bar with Safe Limit vertical tick mark
-    local gaugeH = 0.0065 * uiScale
-    local gaugeY = heroY - 0.015 * uiScale
-    local minScale = 5.0
-    local maxScale = 32.0
-    if r.limitPct > 45.0 then
-        minScale, maxScale = 30.0, 88.0
-    elseif isSoil or r.limitPct > 25.0 then
-        minScale, maxScale = 10.0, 48.0
-    end
-    local valFrac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
-    local limFrac = math.max(0.0, math.min(1.0, (r.limitPct - minScale) / (maxScale - minScale)))
-
-    drawRect(spec, padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.14)
-    drawRect(spec, padX, gaugeY, innerW * valFrac, gaugeH, sr, sg, sb, 0.95)
-    -- Crisp white Safe Limit marker tick
-    drawRect(spec, padX + innerW * limFrac - 0.0011 * uiScale, gaugeY - 0.0025 * uiScale, 0.0022 * uiScale, gaugeH + 0.005 * uiScale, 1.0, 1.0, 1.0, 0.95)
-
-    -- Structured key-value telemetry rows directly on the unified FS25 HUD glass (no dark inner box)
-    local rowStep = 0.0212 * uiScale
-    local rowStartY = gaugeY - 0.024 * uiScale
-
-    local rowY = rowStartY
-    local trSign = (r.trendPerHour >= 0) and "+" or ""
-    local limitAndTrend = string.format("<= %.1f%%  (%s%.1f%%/h)", r.limitPct, trSign, r.trendPerHour)
-
-    if isSoil then
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_location", "Location"), r.title, 1.0, 1.0, 1.0, false, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.94, 0.94, 0.94, true, innerW)
-        rowY = rowY - rowStep
-        local dragR, dragG, dragB = 1.0, 1.0, 1.0
-        if r.dragPct > 15 then
-            dragR, dragG, dragB = 0.95, 0.28, 0.02
+        local key = string.format("R:%d:%d:%d:%d:%d:%d", d0, d1, d2, showDot and 1 or 0, barCount, statusIdx)
+        if l3.lastKey == key then
+            return
         end
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_drag", "Root Share Drag"), string.format("+%.0f%%", r.dragPct), dragR, dragG, dragB, true, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.94, 0.94, 0.94, true, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.06, 0.56, 0.88, true, innerW)
+        l3.lastKey = key
+
+        applyDigitPattern(l3.digits[1], SEG_PATTERNS[d0] or SEG_PATTERNS[-1])
+        applyDigitPattern(l3.digits[2], SEG_PATTERNS[d1] or SEG_PATTERNS[-1])
+        applyDigitPattern(l3.digits[3], SEG_PATTERNS[d2] or SEG_PATTERNS[-1])
     else
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_crop", "Crop"), r.title, 1.0, 1.0, 1.0, false, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.94, 0.94, 0.94, true, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_dew", "Straw / Dew"), r.strawText, 1.0, 1.0, 1.0, true, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.94, 0.94, 0.94, true, innerW)
-        rowY = rowY - rowStep
-        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.06, 0.56, 0.88, true, innerW)
+        local key = "IDLE"
+        if l3.lastKey == key then
+            return
+        end
+        l3.lastKey = key
+        applyDigitPattern(l3.digits[1], SEG_PATTERNS[-1])
+        applyDigitPattern(l3.digits[2], SEG_PATTERNS[-1])
+        applyDigitPattern(l3.digits[3], SEG_PATTERNS[-1])
+        showDot = true
+        showPct = true
+        barCount = 0
+        statusIdx = 0
     end
 
-    -- Bottom Recommendation Strip: clean neutral FS25 glass tint + crisp left severity accent bar
-    local pillY = cardY + 0.028 * uiScale
-    local pillH = 0.025 * uiScale
-    drawRect(spec, padX, pillY, innerW, pillH, bgR, bgG, bgB, 0.42)
-    drawRect(spec, padX, pillY, 0.0025 * uiScale, pillH, sr, sg, sb, 0.98)
-    drawShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, r.adviceText, 0.98, 0.98, 0.98, 1.0, RenderText.ALIGN_LEFT, true)
-
-    -- Compact footer: live aim target for next sample
-    drawShadowedText(padX, cardY + 0.010 * uiScale, fsFoot, string.format("[LMB] %s: %s",
-        getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText), 0.78, 0.79, 0.80, 0.98, RenderText.ALIGN_LEFT, false)
-
-    resetTextState()
+    if l3.dot ~= nil and entityExists(l3.dot) then
+        setVisibility(l3.dot, showDot)
+    end
+    if l3.pct ~= nil and entityExists(l3.pct) then
+        setVisibility(l3.pct, showPct)
+    end
+    for i = 1, 8 do
+        local bn = l3.bars[i]
+        if bn ~= nil and entityExists(bn) then
+            setVisibility(bn, i <= barCount)
+        end
+    end
+    for i = 1, 4 do
+        local sn = l3.status[i]
+        if sn ~= nil and entityExists(sn) then
+            setVisibility(sn, i == statusIdx)
+        end
+    end
 end

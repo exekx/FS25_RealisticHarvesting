@@ -25,14 +25,24 @@
 
     <rhmMoistureProbe mode="soil" scanDurationMs="1350" maxDistance="3.2" lcdNode="lcdTextNode">
         <sounds>
-            <scan file="sounds/manual_clear.ogg" loops="0" fadeIn="0.04" fadeOut="0.10">
-                <volume indoor="0.62" outdoor="0.62" />
-                <pitch indoor="0.74" outdoor="0.74" />
+            <scan file="sounds/probe_soil_insert.ogg" loops="1" fadeIn="0.02" fadeOut="0.06" supportsReverb="false">
+                <volume indoor="0.74" outdoor="0.74" />
+                <pitch indoor="1.0" outdoor="1.0" />
+                <lowpassGain indoor="1.0" outdoor="1.0" />
+                <lowpassCutoffFrequency indoor="20000.0" outdoor="20000.0" />
             </scan>
-            <complete file="sounds/alarm.ogg" loops="1" fadeIn="0.01" fadeOut="0.05">
-                <volume indoor="0.72" outdoor="0.72" />
-                <pitch indoor="1.25" outdoor="1.25" />
+            <complete file="sounds/probe_complete.ogg" loops="1" fadeIn="0.005" fadeOut="0.03" supportsReverb="false">
+                <volume indoor="0.45" outdoor="0.45" />
+                <pitch indoor="1.0" outdoor="1.0" />
+                <lowpassGain indoor="1.0" outdoor="1.0" />
+                <lowpassCutoffFrequency indoor="20000.0" outdoor="20000.0" />
             </complete>
+            <invalid file="sounds/probe_invalid.ogg" loops="1" fadeIn="0.005" fadeOut="0.03" supportsReverb="false">
+                <volume indoor="0.42" outdoor="0.42" />
+                <pitch indoor="1.0" outdoor="1.0" />
+                <lowpassGain indoor="1.0" outdoor="1.0" />
+                <lowpassCutoffFrequency indoor="20000.0" outdoor="20000.0" />
+            </invalid>
         </sounds>
     </rhmMoistureProbe>
 
