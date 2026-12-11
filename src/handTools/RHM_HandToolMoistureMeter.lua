@@ -234,6 +234,7 @@ function RHM_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
     xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lcdNode", "3D LCD readout text anchor node")
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lidNode", "Optional animated screw-down grinding lid node")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "scan")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "complete")
     xmlSchema:setXMLSpecializationType()
@@ -247,6 +248,7 @@ function RHM_HandToolMoistureMeter.registerFunctions(handToolType)
     SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RHM_HandToolMoistureMeter.sampleGrainTarget)
     SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RHM_HandToolMoistureMeter.sampleSoilTarget)
     SpecializationUtil.registerFunction(handToolType, "playProbeSound", RHM_HandToolMoistureMeter.playProbeSound)
+    SpecializationUtil.registerFunction(handToolType, "updateLidPose", RHM_HandToolMoistureMeter.updateLidPose)
     SpecializationUtil.registerFunction(handToolType, "drawProbeLcd3D", RHM_HandToolMoistureMeter.drawProbeLcd3D)
     SpecializationUtil.registerFunction(handToolType, "drawProbeHud", RHM_HandToolMoistureMeter.drawProbeHud)
 end
@@ -277,6 +279,23 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
     spec.scanDurationMs = math.max(300, xmlFile:getValue("handTool.rhmMoistureProbe#scanDurationMs", 1200))
     spec.maxDistance = math.max(1.5, xmlFile:getValue("handTool.rhmMoistureProbe#maxDistance", 3.5))
     spec.lcdNode = xmlFile:getValue("handTool.rhmMoistureProbe#lcdNode", nil, self.components, self.i3dMappings)
+    spec.lidNode = xmlFile:getValue("handTool.rhmMoistureProbe#lidNode", nil, self.components, self.i3dMappings)
+
+    spec.lidClosedX, spec.lidClosedY, spec.lidClosedZ = 0, 0.056, 0.0375
+    if spec.lidNode ~= nil and entityExists(spec.lidNode) then
+        spec.lidClosedX, spec.lidClosedY, spec.lidClosedZ = getTranslation(spec.lidNode)
+    end
+    -- Open idle lid pose: lifted off the threaded spindle & swung gently to upper-left so steel grinding chamber is visible
+    spec.lidOpenX = spec.lidClosedX - 0.044
+    spec.lidOpenY = spec.lidClosedY + 0.044
+    spec.lidOpenZ = spec.lidClosedZ + 0.028
+    spec.lidOpenRx = math.rad(-26.0)
+    spec.lidOpenRy = math.rad(16.0)
+    spec.lidOpenRz = math.rad(26.0)
+    spec.lidReopenState = 0 -- 0=open/idle, 1=holding closed post-scan, 2=unscrewing back to open
+    spec.lidReopenElapsedMs = 0
+    spec.lidHoldDurationMs = 450
+    spec.lidUnscrewDurationMs = 780
 
     spec.isHeldLocal = false
     spec.isScanning = false
@@ -396,7 +415,10 @@ function RHM_HandToolMoistureMeter:onHeldStart()
     spec.isHeldLocal = true
     spec.isScanning = false
     spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
     spec.aimTimerMs = 250 -- refresh live aim target immediately
+    self:updateLidPose(spec, 0.0) -- start cleanly open showing steel grinding chamber
 end
 
 function RHM_HandToolMoistureMeter:onHeldEnd()
@@ -406,6 +428,8 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
     spec.isHeldLocal = false
     spec.isScanning = false
     spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
     spec.completeBeepTimerMs = 0
 
     if g_soundManager ~= nil and spec.samples ~= nil then
@@ -421,6 +445,7 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
         setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
         setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
     end
+    self:updateLidPose(spec, 1.0) -- seat lid neatly closed when stowed away
 end
 
 function RHM_HandToolMoistureMeter:onRegisterActionEvents()
@@ -500,11 +525,47 @@ function RHM_HandToolMoistureMeter:startProbeScan()
     end
     spec.isScanning = true
     spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
     self:playProbeSound(false)
 end
 
 -- ----------------------------------------------------------------------------
--- UPDATE (LIVE AIM PREVIEW + SCAN ANIMATION, ZERO ALLOCATIONS)
+-- SCREW-DOWN GRINDING LID KINEMATICS (t: 0.0 = open poised, 1.0 = screwed tight)
+-- ----------------------------------------------------------------------------
+
+function RHM_HandToolMoistureMeter:updateLidPose(spec, t)
+    if spec.lidNode == nil or not entityExists(spec.lidNode) then
+        return
+    end
+    local p = math.max(0.0, math.min(1.0, t or 0.0))
+    local engageZ = spec.lidClosedZ + 0.022 -- top of threaded chrome spindle
+
+    if p <= 0.25 then
+        -- Stage 1 (0..25%): Glide smoothly from open side pose onto top of center spindle
+        local s = p / 0.25
+        s = s * s * (3.0 - 2.0 * s) -- smoothstep
+        local lx = spec.lidOpenX + (spec.lidClosedX - spec.lidOpenX) * s
+        local ly = spec.lidOpenY + (spec.lidClosedY - spec.lidOpenY) * s
+        local lz = spec.lidOpenZ + (engageZ - spec.lidOpenZ) * s
+        local rx = spec.lidOpenRx * (1.0 - s)
+        local ry = spec.lidOpenRy * (1.0 - s)
+        local rz = spec.lidOpenRz * (1.0 - s)
+        setTranslation(spec.lidNode, lx, ly, lz)
+        setRotation(spec.lidNode, rx, ry, rz)
+    else
+        -- Stage 2 (25..100%): Spin 2 full clockwise rotations (720 deg) while threading down onto chamber!
+        local s = (p - 0.25) / 0.75
+        local smoothS = s * s * (3.0 - 2.0 * s)
+        local lz = engageZ + (spec.lidClosedZ - engageZ) * smoothS
+        local spinAngle = -math.pi * 4.0 * smoothS -- 2 full clockwise turns around +Z spindle
+        setTranslation(spec.lidNode, spec.lidClosedX, spec.lidClosedY, lz)
+        setRotation(spec.lidNode, 0.0, 0.0, spinAngle)
+    end
+end
+
+-- ----------------------------------------------------------------------------
+-- UPDATE (LIVE AIM PREVIEW + SCAN & LID ANIMATION, ZERO ALLOCATIONS)
 -- ----------------------------------------------------------------------------
 
 function RHM_HandToolMoistureMeter:onUpdate(dt)
@@ -541,10 +602,18 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
                 setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY - 0.085 * wave, spec.origPosZ - 0.025 * wave)
                 setRotation(self.graphicalNode, spec.origRotX + 0.12 * wave, spec.origRotY, spec.origRotZ)
             else
-                local shake = math.sin(progress * math.pi * 6.0) * 0.007 * wave
-                setTranslation(self.graphicalNode, spec.origPosX + shake, spec.origPosY + 0.022 * wave, spec.origPosZ)
-                setRotation(self.graphicalNode, spec.origRotX - 0.08 * wave, spec.origRotY, spec.origRotZ + shake * 3.5)
+                -- Subtle grinding torque vibration while screwing the lid down (22%..90%)
+                local grindEnv = (progress > 0.22 and progress < 0.90) and math.sin(((progress - 0.22) / 0.68) * math.pi) or 0.0
+                local vib = math.sin(progress * math.pi * 10.0) * 0.0032 * grindEnv
+                setTranslation(self.graphicalNode, spec.origPosX + vib, spec.origPosY + 0.008 * wave, spec.origPosZ)
+                setRotation(self.graphicalNode, spec.origRotX - 0.04 * wave, spec.origRotY, spec.origRotZ + vib * 4.0)
             end
+        end
+
+        -- Drive screw-down lid closure smoothly across 0..90% of scan, clamped tight at 90..100%
+        if spec.lidNode ~= nil then
+            local lidT = math.min(1.0, progress / 0.90)
+            self:updateLidPose(spec, lidT)
         end
 
         if spec.scanElapsedMs >= spec.scanDurationMs then
@@ -556,6 +625,27 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
             end
             self:performProbeMeasurement()
             self:playProbeSound(true)
+            -- Hold lid closed briefly, then auto-unscrew back open to expose steel chamber
+            if spec.lidNode ~= nil then
+                self:updateLidPose(spec, 1.0)
+                spec.lidReopenState = 1
+                spec.lidReopenElapsedMs = 0
+            end
+        end
+    elseif spec.lidNode ~= nil and spec.lidReopenState > 0 then
+        spec.lidReopenElapsedMs = spec.lidReopenElapsedMs + dt
+        if spec.lidReopenState == 1 then
+            if spec.lidReopenElapsedMs >= spec.lidHoldDurationMs then
+                spec.lidReopenState = 2
+                spec.lidReopenElapsedMs = 0
+            end
+        elseif spec.lidReopenState == 2 then
+            local p = math.min(1.0, spec.lidReopenElapsedMs / spec.lidUnscrewDurationMs)
+            self:updateLidPose(spec, 1.0 - p)
+            if p >= 1.0 then
+                spec.lidReopenState = 0
+                spec.lidReopenElapsedMs = 0
+            end
         end
     end
 end
@@ -994,13 +1084,14 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
     local isSoil = (spec.mode == "soil")
     local topStr = "--.-%"
     local subStr = getL10n("rhm_probe_lcd_ready", "READY")
-    local cr, cg, cb = 0.55, 0.96, 0.78
+    -- Both ProGrain M1 & TerraProbe S1 v2 use vivid green backlit LCDs -> crisp dark LCD ink!
+    local cr, cg, cb = 0.04, 0.09, 0.03
+    local subR, subG, subB = 0.06, 0.14, 0.05
 
     if spec.isScanning then
         local phase = math.floor((spec.scanElapsedMs or 0) / 280) % 3
         topStr = (phase == 0 and "SCAN.") or ((phase == 1 and "SCAN..") or "SCAN...")
         subStr = isSoil and getL10n("rhm_probe_badge_soil", "SOIL") or getL10n("rhm_probe_badge_grain", "GRAIN")
-        cr, cg, cb = 0.98, 0.82, 0.25
     elseif spec.hasReading then
         local r = spec.reading
         if r.valid then
@@ -1010,11 +1101,12 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
                 labelSrc = string.sub(labelSrc, 1, 9)
             end
             subStr = string.upper(labelSrc)
-            cr, cg, cb = getSeverityColor(r.severity)
             if r.severity == 3 then
-                cr, cg, cb = 1.0, 0.32, 0.28
-            elseif r.severity == 0 then
-                cr, cg, cb = 0.50, 0.98, 0.60
+                cr, cg, cb = 0.52, 0.02, 0.02
+            elseif r.severity == 2 then
+                cr, cg, cb = 0.36, 0.12, 0.01
+            else
+                cr, cg, cb = 0.03, 0.08, 0.02
             end
         else
             topStr = "----"
@@ -1022,15 +1114,14 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
             if #subStr > 9 then
                 subStr = string.sub(subStr, 1, 9)
             end
-            cr, cg, cb = 0.98, 0.72, 0.20
         end
     end
 
     local rx, ry, rz = getWorldRotation(spec.lcdNode)
-    local topOffY = isSoil and 0.0022 or 0.0032
-    local subOffY = isSoil and -0.0068 or -0.0105
-    local topSize = isSoil and 0.0105 or 0.0132
-    local subSize = isSoil and 0.0052 or 0.0062
+    local topOffY = isSoil and 0.0028 or 0.0024
+    local subOffY = isSoil and -0.0068 or -0.0046
+    local topSize = isSoil and 0.0082 or 0.0078
+    local subSize = isSoil and 0.0042 or 0.0044
 
     local tx, ty, tz = localToWorld(spec.lcdNode, 0, topOffY, 0)
     local bx, by, bz = localToWorld(spec.lcdNode, 0, subOffY, 0)
@@ -1047,7 +1138,7 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
     renderText3D(tx, ty, tz, rx, ry, rz, topSize, topStr)
 
     setTextBold(false)
-    setTextColor(0.75, 0.96, 0.85, 0.95)
+    setTextColor(subR, subG, subB, 0.95)
     renderText3D(bx, by, bz, rx, ry, rz, subSize, subStr)
 
     if setTextDepthTestEnabled ~= nil then

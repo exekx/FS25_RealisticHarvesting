@@ -40,6 +40,6 @@
         <i3dMapping id="graphics" node="0>0"/>
         <i3dMapping id="handNode" node="0>1"/>
         <i3dMapping id="firstPersonNode" node="0>2"/>
-        <i3dMapping id="lcdTextNode" node="0>0|5"/>
+        <i3dMapping id="lcdTextNode" node="0>0|6"/>
     </i3dMappings>
 </handTool>
