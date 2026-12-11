@@ -2256,7 +2256,7 @@
         <Shape name="probeShaft" shapeId="4" clipDistance="120" nodeId="6" castsShadows="true" receiveShadows="true" materialIds="1"/>
         <Shape name="sensorProngs" shapeId="5" clipDistance="120" nodeId="7" castsShadows="true" receiveShadows="true" materialIds="1"/>
       </TransformGroup>
-      <TransformGroup name="handNode" translation="0.0400 0.0000 0.0000" rotation="0.00 0.00 102.00" nodeId="8"/>
+      <TransformGroup name="handNode" translation="0.0400 0.0000 -0.0250" rotation="0.00 0.00 62.00" nodeId="8"/>
       <TransformGroup name="firstPersonNode" translation="-0.3240 0.1800 0.5806" rotation="0.00 172.00 0.00" nodeId="9"/>
     </TransformGroup>
   </Scene>
