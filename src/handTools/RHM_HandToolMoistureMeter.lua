@@ -599,8 +599,8 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
         if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
             local wave = math.sin(progress * math.pi)
             if spec.mode == "soil" then
-                setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY - 0.085 * wave, spec.origPosZ - 0.025 * wave)
-                setRotation(self.graphicalNode, spec.origRotX + 0.12 * wave, spec.origRotY, spec.origRotZ)
+                setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY - 0.058 * wave, spec.origPosZ - 0.020 * wave)
+                setRotation(self.graphicalNode, spec.origRotX + 0.10 * wave, spec.origRotY, spec.origRotZ)
             else
                 -- Subtle grinding torque vibration while screwing the lid down (22%..90%)
                 local grindEnv = (progress > 0.22 and progress < 0.90) and math.sin(((progress - 0.22) / 0.68) * math.pi) or 0.0
@@ -1084,9 +1084,9 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
     local isSoil = (spec.mode == "soil")
     local topStr = "--.-%"
     local subStr = getL10n("rhm_probe_lcd_ready", "READY")
-    -- Both ProGrain M1 & TerraProbe S1 v2 use vivid green backlit LCDs -> crisp dark LCD ink!
-    local cr, cg, cb = 0.04, 0.09, 0.03
-    local subR, subG, subB = 0.06, 0.14, 0.05
+    -- High-contrast jet-black liquid crystal ink against self-lit backlit green LCD
+    local cr, cg, cb = 0.02, 0.05, 0.02
+    local subR, subG, subB = 0.04, 0.10, 0.04
 
     if spec.isScanning then
         local phase = math.floor((spec.scanElapsedMs or 0) / 280) % 3
@@ -1102,11 +1102,9 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
             end
             subStr = string.upper(labelSrc)
             if r.severity == 3 then
-                cr, cg, cb = 0.52, 0.02, 0.02
-            elseif r.severity == 2 then
-                cr, cg, cb = 0.36, 0.12, 0.01
+                cr, cg, cb = 0.38, 0.01, 0.01
             else
-                cr, cg, cb = 0.03, 0.08, 0.02
+                cr, cg, cb = 0.02, 0.05, 0.02
             end
         else
             topStr = "----"
@@ -1118,10 +1116,10 @@ function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
     end
 
     local rx, ry, rz = getWorldRotation(spec.lcdNode)
-    local topOffY = isSoil and 0.0028 or 0.0024
-    local subOffY = isSoil and -0.0068 or -0.0046
-    local topSize = isSoil and 0.0082 or 0.0078
-    local subSize = isSoil and 0.0042 or 0.0044
+    local topOffY = isSoil and 0.0032 or 0.0022
+    local subOffY = isSoil and -0.0046 or -0.0038
+    local topSize = isSoil and 0.0078 or 0.0076
+    local subSize = isSoil and 0.0038 or 0.0040
 
     local tx, ty, tz = localToWorld(spec.lcdNode, 0, topOffY, 0)
     local bx, by, bz = localToWorld(spec.lcdNode, 0, subOffY, 0)
