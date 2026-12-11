@@ -82,6 +82,7 @@ RHM_MoistureSystem.CROP_PROFILES = {
     -- 2. Oilseeds (narrow dry window)
     CANOLA          = { mode = "grain",   base =  8.0, limit =  9.5, rain = 5.0, dew = 2.2 },
     SUNFLOWER       = { mode = "grain",   base =  8.6, limit = 10.5, rain = 5.2, dew = 2.0 },
+    SAFFLOWER       = { mode = "grain",   base =  8.5, limit = 10.0, rain = 5.0, dew = 2.0 },
     LINSEED         = { mode = "grain",   base =  8.2, limit =  9.5, rain = 4.8, dew = 2.2 },
     POPPY           = { mode = "grain",   base =  8.2, limit =  9.5, rain = 4.8, dew = 2.0 },
     MUSTARD         = { mode = "grain",   base =  8.0, limit =  9.5, rain = 4.8, dew = 2.2 },
@@ -109,13 +110,18 @@ RHM_MoistureSystem.CROP_PROFILES = {
     CARROT          = { mode = "soil",    base = 17.0, limit = 20.0, rain = 0.0, dew = 0.0 },
     PARSNIP         = { mode = "soil",    base = 17.0, limit = 20.0, rain = 0.0, dew = 0.0 },
     ONION           = { mode = "soil",    base = 16.0, limit = 18.5, rain = 0.0, dew = 0.0 },
+    PEANUT          = { mode = "soil",    base = 16.0, limit = 19.5, rain = 0.0, dew = 0.0 },
 
-    -- 6. Surface vegetables (driven by surface dew/rain, no underground digging)
+    -- 6. Surface vegetables & specialty foliage (driven by surface dew/rain, no underground digging)
     SPINACH         = { mode = "surface", base = 15.0, limit = 19.0, rain = 8.0, dew = 4.5 },
     GREENBEAN       = { mode = "surface", base = 15.0, limit = 18.5, rain = 7.5, dew = 4.0 },
+    CABBAGE         = { mode = "surface", base = 15.0, limit = 19.0, rain = 7.5, dew = 4.0 },
+    LAVENDER        = { mode = "surface", base = 13.5, limit = 16.5, rain = 7.0, dew = 4.0 },
+    TOBACCO         = { mode = "surface", base = 16.0, limit = 20.0, rain = 8.5, dew = 4.5 },
 
     -- 7. Forage (direct-cut standing biomass vs pre-wilted windrows)
     MAIZE_FORAGE    = { mode = "forage",  base = 63.0, limit = 70.0, rain = 10.0, dew = 4.0 },
+    GREENRYE        = { mode = "forage",  base = 66.0, limit = 74.0, rain = 10.5, dew = 5.0 },
     GRASS           = { mode = "forage",  base = 68.0, limit = 76.0, rain = 11.0, dew = 5.5 },
     CLOVER          = { mode = "forage",  base = 68.0, limit = 76.0, rain = 11.0, dew = 5.5 },
     ALFALFA         = { mode = "forage",  base = 66.0, limit = 74.0, rain = 10.5, dew = 5.0 },
@@ -131,39 +137,69 @@ RHM_MoistureSystem.CROP_PROFILES = {
     OLIVE           = { mode = "surface", base = 15.0, limit = 19.0, rain = 5.5, dew = 2.5 },
 }
 
--- Ordered multi-fruit family pattern matching (more specific patterns first)
+-- Ordered multi-fruit family pattern matching (more specific / forage / root patterns MUST come before generic grains)
 local CROP_FAMILY_PATTERNS = {
+    -- Forage / whole-crop silage (must precede RYE / MAIZE / WHEAT / BARLEY)
+    { "GREENRYE",       "GREENRYE" },
+    { "GREEN_RYE",      "GREENRYE" },
+    { "SILAGEMAIZE",    "MAIZE_FORAGE" },
+    { "MAIZE_FORAGE",   "MAIZE_FORAGE" },
+    { "SILAGE",         "MAIZE_FORAGE" },
+    { "FORAGE",         "MAIZE_FORAGE" },
+    { "CHAFF",          "MAIZE_FORAGE" },
+    { "DRYGRASS",       "DRYGRASS_WINDROW" },
+    { "HAY",            "DRYGRASS_WINDROW" },
+    { "STRAW",          "STRAW_WINDROW" },
+    { "WINDROW",        "GRASS_WINDROW" },
+    { "GRASS",          "GRASS" },
+    { "MEADOW",         "GRASS" },
+    { "ALFALFA",        "ALFALFA" },
+    { "LUCERNE",        "ALFALFA" },
+    { "CLOVER",         "CLOVER" },
+    { "VETCH",          "CLOVER" },
+    { "POPLAR",         "POPLAR" },
+    { "WOODCHIPS",      "POPLAR" },
+
+    -- Subterranean root crops
     { "SUGARBEET",      "SUGARBEET" },
     { "BEETROOT",       "BEETROOT" },
     { "REDBEET",        "BEETROOT" },
     { "RED_BEET",       "BEETROOT" },
+    { "TURNIP",         "BEETROOT" },
+    { "SWEETPOTATO",    "POTATO" },
+    { "SWEET_POTATO",   "POTATO" },
     { "POTATO",         "POTATO" },
     { "CARROT",         "CARROT" },
     { "PARSNIP",        "PARSNIP" },
+    { "RADISH",         "CARROT" },
+    { "CELERY",         "CARROT" },
+    { "CHICORY",        "CARROT" },
     { "ONION",          "ONION" },
     { "GARLIC",         "ONION" },
+    { "LEEK",           "ONION" },
+    { "PEANUT",         "PEANUT" },
+    { "SUGARCANE",      "SUGARCANE" },
+
+    -- Surface vegetables & specialty crops
     { "SPINACH",        "SPINACH" },
     { "GREENBEAN",      "GREENBEAN" },
     { "GREEN_BEAN",     "GREENBEAN" },
-    { "SUGARCANE",      "SUGARCANE" },
+    { "STRINGBEAN",     "GREENBEAN" },
+    { "CABBAGE",        "CABBAGE" },
+    { "LETTUCE",        "SPINACH" },
+    { "LAVENDER",       "LAVENDER" },
+    { "TOBACCO",        "TOBACCO" },
     { "COTTON",         "COTTON" },
     { "GRAPE",          "GRAPE" },
     { "OLIVE",          "OLIVE" },
-    { "POPLAR",         "POPLAR" },
-    { "SILAGEMAIZE",    "MAIZE_FORAGE" },
-    { "MAIZE_FORAGE",   "MAIZE_FORAGE" },
-    { "DRYGRASS",       "DRYGRASS_WINDROW" },
-    { "HAY",            "DRYGRASS_WINDROW" },
-    { "STRAW",          "STRAW_WINDROW" },
-    { "GRASS",          "GRASS" },
-    { "ALFALFA",        "ALFALFA" },
-    { "LUCERNE",        "ALFALFA" },
-    { "CLOVER",         "CLOVER" },
+
+    -- Cereals, oilseeds & pulses
     { "BUCKWHEAT",      "BUCKWHEAT" },
     { "SOY",            "SOYBEAN" },
     { "CHICKPEA",       "CHICKPEA" },
     { "MILLET",         "MILLET" },
     { "QUINOA",         "QUINOA" },
+    { "SAFFLOWER",      "SAFFLOWER" },
     { "LINSEED",        "LINSEED" },
     { "FLAX",           "LINSEED" },
     { "CAMELINA",       "CAMELINA" },
@@ -195,6 +231,7 @@ local CROP_FAMILY_PATTERNS = {
 
 local DEFAULT_GRAIN_PROFILE   = { mode = "grain",   base = 12.8, limit = 14.5, rain = 6.0, dew = 2.5 }
 local DEFAULT_SOIL_PROFILE    = { mode = "soil",    base = 17.5, limit = 21.0, rain = 0.0, dew = 0.0 }
+local DEFAULT_SURFACE_PROFILE = { mode = "surface", base = 15.0, limit = 19.0, rain = 7.5, dew = 4.0 }
 local DEFAULT_FORAGE_PROFILE  = { mode = "forage",  base = 65.0, limit = 73.0, rain = 10.0, dew = 4.5 }
 local DEFAULT_WINDROW_PROFILE = { mode = "windrow", base = 30.0, limit = 40.0, rain = 17.0, dew = 7.5 }
 
@@ -462,6 +499,9 @@ function RHM_MoistureSystem.new()
 
     -- Cached crop profile lookup by normalized uppercase key
     self.profileCache = {}
+    self._engineCategoryBuilt = false
+    self._engineGrainSet = {}
+    self._engineForageSet = {}
 
     -- Reusable output buffer for zero-allocation queries
     self._scratchSample = {}
@@ -473,6 +513,9 @@ function RHM_MoistureSystem:delete()
     self.siteCache = {}
     self.siteCacheCount = 0
     self.profileCache = {}
+    self._engineCategoryBuilt = false
+    self._engineGrainSet = {}
+    self._engineForageSet = {}
 end
 
 ---EN: Seeds initial moisture layers from native FS25 weather sensors on first run (no saved XML yet).
@@ -679,6 +722,89 @@ end
 -- CROP PROFILE RESOLUTION (MULTI-FRUIT READY)
 -- ============================================================================
 
+function RHM_MoistureSystem:ensureEngineCategorySets()
+    if self._engineCategoryBuilt then
+        return
+    end
+    if g_fruitTypeManager == nil or g_fruitTypeManager.getFruitTypeIndicesByCategoryNames == nil then
+        return
+    end
+    self._engineCategoryBuilt = true
+
+    local grainIndices = g_fruitTypeManager:getFruitTypeIndicesByCategoryNames("GRAINHEADER MAIZECUTTER", nil)
+    if grainIndices ~= nil then
+        for i = 1, #grainIndices do
+            self._engineGrainSet[grainIndices[i]] = true
+        end
+    end
+
+    local forageIndices = g_fruitTypeManager:getFruitTypeIndicesByCategoryNames("DIRECTCUTTER MOWER FORAGEHARVESTER", nil)
+    if forageIndices ~= nil then
+        for i = 1, #forageIndices do
+            self._engineForageSet[forageIndices[i]] = true
+        end
+    end
+end
+
+---EN: Classifies unknown modded map crops using FS25 FruitTypeManager categories, windrow flags,
+---    haulm-preparing root flags, and RHM_CombineSettingsDatabase map crop registry.
+function RHM_MoistureSystem:classifyUnknownMapCrop(keyName)
+    if keyName == nil or keyName == "" then
+        return nil
+    end
+
+    -- 1. Check native FS25 windrow fillType registry (handles any modded *_WINDROW fillType)
+    if g_fillTypeManager ~= nil and g_fruitTypeManager ~= nil
+        and g_fillTypeManager.getFillTypeByName ~= nil and g_fruitTypeManager.isFillTypeWindrow ~= nil then
+        local ft = g_fillTypeManager:getFillTypeByName(keyName)
+        if ft ~= nil and ft.index ~= nil and g_fruitTypeManager:isFillTypeWindrow(ft.index) then
+            return DEFAULT_WINDROW_PROFILE
+        end
+    end
+
+    -- 2. Check native FS25 FruitTypeDesc properties & engine harvester categories
+    if g_fruitTypeManager ~= nil and g_fruitTypeManager.getFruitTypeByName ~= nil then
+        local fruitDesc = g_fruitTypeManager:getFruitTypeByName(keyName)
+        if fruitDesc ~= nil then
+            -- Haulm-toppable underground root crops (potatoes, beets, carrots, parsnips, modded roots)
+            if fruitDesc.minPreparingGrowthState ~= nil and fruitDesc.minPreparingGrowthState >= 0 then
+                return DEFAULT_SOIL_PROFILE
+            end
+
+            self:ensureEngineCategorySets()
+            local idx = fruitDesc.index
+            if idx ~= nil then
+                if self._engineForageSet[idx] and not self._engineGrainSet[idx] then
+                    return DEFAULT_FORAGE_PROFILE
+                elseif self._engineGrainSet[idx] then
+                    return DEFAULT_GRAIN_PROFILE
+                end
+            end
+        end
+    end
+
+    -- 3. Check RHM_CombineSettingsDatabase dynamic map crop classification (initMapCrops)
+    if RHM_CombineSettingsDatabase ~= nil and RHM_CombineSettingsDatabase.crops ~= nil then
+        local dbCrop = RHM_CombineSettingsDatabase.crops[keyName]
+        if dbCrop ~= nil and dbCrop.machineType ~= nil then
+            local dm = string.lower(dbCrop.machineType)
+            if dm == "root" then
+                return DEFAULT_SOIL_PROFILE
+            elseif dm == "forage" then
+                return DEFAULT_FORAGE_PROFILE
+            elseif dm == "cotton" then
+                return RHM_MoistureSystem.CROP_PROFILES.COTTON
+            elseif dm == "grape" or dm == "olive" or dm == "specialty" then
+                return DEFAULT_SURFACE_PROFILE
+            elseif dm == "grain" then
+                return DEFAULT_GRAIN_PROFILE
+            end
+        end
+    end
+
+    return nil
+end
+
 function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
     local keyName = type(cropName) == "string" and string.upper(cropName) or ""
     local mType = type(machineType) == "string" and string.lower(machineType) or ""
@@ -718,6 +844,10 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
                 end
             end
         end
+        if profile == nil then
+            -- Dynamic engine classification for completely custom map fruits
+            profile = self:classifyUnknownMapCrop(keyName)
+        end
     end
 
     -- Machine-type fallback for unknown mod fruits
@@ -728,6 +858,8 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
             profile = isPickup and DEFAULT_WINDROW_PROFILE or DEFAULT_FORAGE_PROFILE
         elseif mType == "cotton" then
             profile = RHM_MoistureSystem.CROP_PROFILES.COTTON
+        elseif mType == "specialty" or mType == "grape" or mType == "olive" then
+            profile = DEFAULT_SURFACE_PROFILE
         else
             profile = DEFAULT_GRAIN_PROFILE
         end
@@ -738,6 +870,21 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
 
     self.profileCache[cacheKey] = profile
     return profile
+end
+
+---EN: Resolves the canonical machine type ("grain", "root", "forage", "specialty") for any vanilla or modded crop.
+function RHM_MoistureSystem:resolveMachineTypeForCrop(cropName, isPickup)
+    local profile = self:resolveCropProfile(cropName, nil, isPickup)
+    if profile ~= nil then
+        if profile.mode == RHM_MoistureSystem.MODE_SOIL then
+            return "root"
+        elseif profile.mode == RHM_MoistureSystem.MODE_FORAGE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+            return "forage"
+        elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE then
+            return "specialty"
+        end
+    end
+    return "grain"
 end
 
 -- ============================================================================

@@ -1478,7 +1478,7 @@
         <Shape name="lcdScreen" shapeId="3" clipDistance="120" nodeId="5" castsShadows="true" receiveShadows="true" materialIds="1"/>
         <Shape name="keypadButtons" shapeId="4" clipDistance="120" nodeId="6" castsShadows="true" receiveShadows="true" materialIds="1"/>
       </TransformGroup>
-      <TransformGroup name="handNode" translation="0.0000 -0.0450 -0.0200" rotation="0.00 0.00 150.00" nodeId="7"/>
+      <TransformGroup name="handNode" translation="-0.0764 -0.0494 0.0050" rotation="0.00 0.00 172.00" nodeId="7"/>
       <TransformGroup name="firstPersonNode" translation="-0.3108 0.2000 0.4042" rotation="0.00 168.00 0.00" nodeId="8"/>
     </TransformGroup>
   </Scene>

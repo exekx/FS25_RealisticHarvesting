@@ -18,7 +18,7 @@
     <base mass="0.85" canBeDropped="true" canBeSaved="true">
         <filename>handTools/soilMoistureProbe.i3d</filename>
         <typeDesc>$l10n_rhm_probe_soil_name</typeDesc>
-        <graphics node="graphics"/>
+        <graphics node="graphics" lockFirstPerson="true"/>
         <handNode node="handNode"/>
         <firstPersonNode node="firstPersonNode"/>
     </base>

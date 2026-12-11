@@ -141,16 +141,28 @@ local function resolveCropFillInfo(fillTypeIdx)
     return ft.name, (ft.title or ft.name)
 end
 
-local function resolveMachineTypeForCrop(cropName)
-    if RHM_MoistureSystem ~= nil and RHM_MoistureSystem.CROP_PROFILES ~= nil and cropName ~= nil then
-        local prof = RHM_MoistureSystem.CROP_PROFILES[string.upper(cropName)]
-        if prof ~= nil then
-            if prof.mode == RHM_MoistureSystem.MODE_SOIL then
-                return "root"
-            elseif prof.mode == RHM_MoistureSystem.MODE_FORAGE then
-                return "forage"
-            elseif prof.mode == RHM_MoistureSystem.MODE_SURFACE then
-                return "specialty"
+local function resolveMachineTypeForCrop(cropName, mSys, isPickup)
+    if mSys ~= nil and mSys.resolveMachineTypeForCrop ~= nil and cropName ~= nil then
+        return mSys:resolveMachineTypeForCrop(cropName, isPickup)
+    end
+    if cropName ~= nil then
+        local upper = string.upper(cropName)
+        if RHM_MoistureSystem ~= nil and RHM_MoistureSystem.CROP_PROFILES ~= nil then
+            local prof = RHM_MoistureSystem.CROP_PROFILES[upper]
+            if prof ~= nil then
+                if prof.mode == RHM_MoistureSystem.MODE_SOIL then
+                    return "root"
+                elseif prof.mode == RHM_MoistureSystem.MODE_FORAGE or prof.mode == RHM_MoistureSystem.MODE_WINDROW then
+                    return "forage"
+                elseif prof.mode == RHM_MoistureSystem.MODE_SURFACE then
+                    return "specialty"
+                end
+            end
+        end
+        if RHM_CombineSettingsDatabase ~= nil and RHM_CombineSettingsDatabase.crops ~= nil then
+            local dbCrop = RHM_CombineSettingsDatabase.crops[upper]
+            if dbCrop ~= nil and dbCrop.machineType ~= nil then
+                return dbCrop.machineType
             end
         end
     end
@@ -634,14 +646,18 @@ function RHM_HandToolMoistureMeter:updateAimPreview(spec)
         local fruitIdx = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(tx, tz)
         if fruitIdx ~= nil and fruitIdx ~= FruitType.UNKNOWN and g_fruitTypeManager ~= nil then
             local fruitDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitIdx)
-            if fruitDesc ~= nil and fruitDesc.fillType ~= nil then
-                local cname = fruitDesc.fillType.title or fruitDesc.fillType.name
-                if flId > 0 then
-                    spec.aimTargetText = string.format("%s (%s #%d)", cname, getL10n("rhm_probe_field_prefix", "Field"), flId)
-                else
-                    spec.aimTargetText = cname
+            if fruitDesc ~= nil then
+                local cname = (fruitDesc.title ~= nil and fruitDesc.title ~= "" and fruitDesc.title)
+                    or (fruitDesc.fillType ~= nil and (fruitDesc.fillType.title or fruitDesc.fillType.name))
+                    or fruitDesc.name
+                if cname ~= nil and cname ~= "" then
+                    if flId > 0 then
+                        spec.aimTargetText = string.format("%s (%s #%d)", cname, getL10n("rhm_probe_field_prefix", "Field"), flId)
+                    else
+                        spec.aimTargetText = cname
+                    end
+                    return
                 end
-                return
             end
         end
     end
@@ -747,15 +763,20 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         end
     end
 
-    -- 2) Standing crop at world pos
+    -- 2) Standing crop at world pos (prefer fruitDesc.name so modded forage/special crops like GREENRYE/POPLAR keep exact identity)
     if cropName == nil and FSDensityMapUtil ~= nil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos ~= nil then
         local fruitIdx = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(tx, tz)
         if fruitIdx ~= nil and fruitIdx ~= FruitType.UNKNOWN and g_fruitTypeManager ~= nil then
             local fruitDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitIdx)
-            if fruitDesc ~= nil and fruitDesc.fillType ~= nil then
-                cropName = fruitDesc.fillType.name
-                cropTitle = fruitDesc.fillType.title or fruitDesc.fillType.name
-                sourceTag = (r.fieldId > 0) and string.format("FIELD #%d", r.fieldId) or "FIELD"
+            if fruitDesc ~= nil then
+                cropName = (fruitDesc.name ~= nil and fruitDesc.name ~= "") and fruitDesc.name
+                    or (fruitDesc.fillType ~= nil and fruitDesc.fillType.name) or nil
+                cropTitle = (fruitDesc.title ~= nil and fruitDesc.title ~= "") and fruitDesc.title
+                    or (fruitDesc.fillType ~= nil and (fruitDesc.fillType.title or fruitDesc.fillType.name))
+                    or cropName
+                if cropName ~= nil then
+                    sourceTag = (r.fieldId > 0) and string.format("FIELD #%d", r.fieldId) or "FIELD"
+                end
             end
         end
     end
@@ -795,7 +816,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         cropTitle = (ft ~= nil and ft.title) or cropName
     end
 
-    local machineType = resolveMachineTypeForCrop(cropName)
+    local machineType = resolveMachineTypeForCrop(cropName, mSys, isPickup)
     local sample = nil
     local forecast = nil
 
@@ -808,14 +829,23 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local limitPct = (sample and sample.moistureLimitPct) or 14.5
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
-    local isSoilCrop = (sample ~= nil and sample.moistureMode == RHM_MoistureSystem.MODE_SOIL)
+    local mMode = sample and sample.moistureMode or RHM_MoistureSystem.MODE_GRAIN
+    local isSoilCrop = (mMode == RHM_MoistureSystem.MODE_SOIL)
 
     r.valid = true
     r.title = cropTitle or cropName
     r.sourceTag = sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
-    r.primaryLabel = isSoilCrop and getL10n("rhm_probe_unit_soil", "SOIL MOISTURE") or getL10n("rhm_probe_unit_grain", "GRAIN MOISTURE")
+    if isSoilCrop then
+        r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+    elseif mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
+        r.primaryLabel = "FORAGE MOISTURE"
+    elseif mMode == RHM_MoistureSystem.MODE_SURFACE then
+        r.primaryLabel = "CROP MOISTURE"
+    else
+        r.primaryLabel = getL10n("rhm_probe_unit_grain", "GRAIN MOISTURE")
+    end
     r.strawPct = strawPct
     if strawRatio > 0.60 then
         r.strawText = string.format("%.0f%% (%s)", strawPct, getL10n("rhm_probe_dew_heavy", "Heavy Dew"))
@@ -954,18 +984,11 @@ end
 local function drawKeyValueRow(spec, padX, rightX, y, fs, label, value, vr, vg, vb, drawSep, rowW)
     if drawSep then
         local pxH = g_pixelSizeY or (1 / 1080)
-        drawRect(spec, padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.045)
+        drawRect(spec, padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.07)
     end
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(0.72, 0.73, 0.74, 1.0)
-    renderText(padX, y, fs, label)
-
-    setTextAlignment(RenderText.ALIGN_RIGHT)
-    setTextBold(true)
-    setTextColor(vr or 1.0, vg or 1.0, vb or 1.0, 1.0)
-    renderText(rightX, y, fs, value)
+    drawShadowedText(padX, y, fs, label, 0.80, 0.81, 0.82, 1.0, RenderText.ALIGN_LEFT, false)
+    drawShadowedText(rightX, y, fs, value, vr or 1.0, vg or 1.0, vb or 1.0, 1.0, RenderText.ALIGN_RIGHT, true)
 end
 
 function RHM_HandToolMoistureMeter:drawProbeHud(spec)
@@ -982,18 +1005,20 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
     local pxW = g_pixelSizeX or (1 / 1920)
     local pxH = g_pixelSizeY or (1 / 1080)
 
-    -- Authentic FS25 neutral charcoal backdrop (matches FIELD INFO color tone, with solid 0.88 opacity)
+    -- Exact 1:1 native FS25 HUD.COLOR.BACKGROUND (identical transparency & tone to FIELD INFO & RHMDraggableHUD)
     local nativeBg, nativeGreen, nativeAmber = getNativePalette()
-    local bgR, bgG, bgB = nativeBg[1] or 0.0097, nativeBg[2] or 0.0097, nativeBg[3] or 0.0097
-    local bgA = math.max(nativeBg[4] or 0.82, 0.88)
+    local bgR = nativeBg[1] or 0.0097
+    local bgG = nativeBg[2] or 0.0097
+    local bgB = nativeBg[3] or 0.0097
+    local bgA = nativeBg[4] or 0.75
     drawRoundedPanel(spec, cardX, cardY, cardW, cardH, bgR, bgG, bgB, bgA)
 
-    -- Clean borderless FS25 card look with only a sleek top instrument accent strip
+    -- Subtle top instrument accent strip matching native FS25 green / amber
     local accentR, accentG, accentB = nativeAmber[1], nativeAmber[2], nativeAmber[3]
     if isSoil then
         accentR, accentG, accentB = nativeGreen[1], nativeGreen[2], nativeGreen[3]
     end
-    drawRect(spec, cardX + 4 * pxW, cardY + cardH - 2.5 * pxH, cardW - 8 * pxW, 2.5 * pxH, accentR, accentG, accentB, 0.95)
+    drawRect(spec, cardX + 4 * pxW, cardY + cardH - 2 * pxH, cardW - 8 * pxW, 2 * pxH, accentR, accentG, accentB, 0.92)
 
     resetTextState()
 
@@ -1054,10 +1079,10 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
         local hintFb = isSoil and "Press LMB to insert soil probe" or "Press LMB to sample crop, swath, or trailer"
         local hintY = cardY + 0.012 * uiScale
         local hintH = 0.026 * uiScale
-        -- Dark charcoal callout strip with crisp left accent bar (matches FS25 dark terminal aesthetic)
-        drawRect(spec, padX, hintY, innerW, hintH, accentR * 0.08, accentG * 0.08, accentB * 0.08, 0.72)
-        drawRect(spec, padX, hintY, 0.0028 * uiScale, hintH, accentR, accentG, accentB, 1.0)
-        drawShadowedText(padX + 0.008 * uiScale, hintY + 0.0075 * uiScale, fsSmall, getL10n(hintKey, hintFb), 0.95, 0.96, 0.96, 1.0, RenderText.ALIGN_LEFT, true)
+        -- Clean neutral translucent strip with crisp left accent bar (matches FS25 glass tone)
+        drawRect(spec, padX, hintY, innerW, hintH, bgR, bgG, bgB, 0.42)
+        drawRect(spec, padX, hintY, 0.0025 * uiScale, hintH, accentR, accentG, accentB, 0.95)
+        drawShadowedText(padX + 0.008 * uiScale, hintY + 0.0075 * uiScale, fsSmall, getL10n(hintKey, hintFb), 0.98, 0.98, 0.98, 1.0, RenderText.ALIGN_LEFT, true)
 
         resetTextState()
         return
@@ -1088,18 +1113,15 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
     local heroY = divY - 0.036 * uiScale
     drawShadowedText(padX, heroY, 0.027 * uiScale, string.format("%.1f%%", r.primaryPct), sr, sg, sb, 1.0, RenderText.ALIGN_LEFT, true)
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(true)
-    setTextColor(0.76, 0.77, 0.78, 1.0)
-    renderText(padX + 0.080 * uiScale, heroY + 0.005 * uiScale, 0.0110 * uiScale, r.primaryLabel)
+    drawShadowedText(padX + 0.080 * uiScale, heroY + 0.005 * uiScale, 0.0110 * uiScale, r.primaryLabel, 0.84, 0.85, 0.86, 1.0, RenderText.ALIGN_LEFT, true)
 
-    -- Refined status badge pill: dark linear tint + crisp 1px severity border + bright severity text
+    -- Refined status badge pill: neutral FS25 glass backing + crisp 1px severity border + bright severity text
     local badgeW = 0.066 * uiScale
     local badgeH = 0.021 * uiScale
     local badgeX = rightX - badgeW
     local badgeY = heroY + 0.001 * uiScale
-    drawRect(spec, badgeX, badgeY, badgeW, badgeH, sr * 0.14, sg * 0.14, sb * 0.14, 0.88)
-    drawRectOutline(spec, badgeX, badgeY, badgeW, badgeH, sr, sg, sb, 0.85)
+    drawRect(spec, badgeX, badgeY, badgeW, badgeH, bgR, bgG, bgB, 0.48)
+    drawRectOutline(spec, badgeX, badgeY, badgeW, badgeH, sr, sg, sb, 0.88)
     local badgeTextR, badgeTextG, badgeTextB = sr, sg, sb
     if r.severity == 3 then
         badgeTextR, badgeTextG, badgeTextB = 1.0, 0.36, 0.36
@@ -1109,22 +1131,24 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
     -- Visual Moisture Gauge Bar with Safe Limit vertical tick mark
     local gaugeH = 0.0065 * uiScale
     local gaugeY = heroY - 0.015 * uiScale
-    local minScale = isSoil and 10.0 or 5.0
-    local maxScale = isSoil and 42.0 or 35.0
+    local minScale = 5.0
+    local maxScale = 32.0
+    if r.limitPct > 45.0 then
+        minScale, maxScale = 30.0, 88.0
+    elseif isSoil or r.limitPct > 25.0 then
+        minScale, maxScale = 10.0, 48.0
+    end
     local valFrac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
     local limFrac = math.max(0.0, math.min(1.0, (r.limitPct - minScale) / (maxScale - minScale)))
 
-    drawRect(spec, padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.11)
+    drawRect(spec, padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.14)
     drawRect(spec, padX, gaugeY, innerW * valFrac, gaugeH, sr, sg, sb, 0.95)
     -- Crisp white Safe Limit marker tick
     drawRect(spec, padX + innerW * limFrac - 0.0011 * uiScale, gaugeY - 0.0025 * uiScale, 0.0022 * uiScale, gaugeH + 0.005 * uiScale, 1.0, 1.0, 1.0, 0.95)
 
-    -- Inner dark neutral charcoal well behind the 5 key-value rows (zero blue tint)
+    -- Structured key-value telemetry rows directly on the unified FS25 HUD glass (no dark inner box)
     local rowStep = 0.0212 * uiScale
     local rowStartY = gaugeY - 0.024 * uiScale
-    local wellBottomY = rowStartY - 4 * rowStep - 0.007 * uiScale
-    local wellTopY = gaugeY - 0.008 * uiScale
-    drawRect(spec, padX - 0.003 * uiScale, wellBottomY, innerW + 0.006 * uiScale, wellTopY - wellBottomY, 0.003, 0.003, 0.003, 0.45)
 
     local rowY = rowStartY
     local trSign = (r.trendPerHour >= 0) and "+" or ""
@@ -1156,19 +1180,16 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
         drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.06, 0.56, 0.88, true, innerW)
     end
 
-    -- Bottom Recommendation Strip: dark neutral tint + crisp left severity bar (no muddy brown fill)
+    -- Bottom Recommendation Strip: clean neutral FS25 glass tint + crisp left severity accent bar
     local pillY = cardY + 0.028 * uiScale
     local pillH = 0.025 * uiScale
-    drawRect(spec, padX, pillY, innerW, pillH, sr * 0.08, sg * 0.08, sb * 0.08, 0.72)
-    drawRect(spec, padX, pillY, 0.0028 * uiScale, pillH, sr, sg, sb, 1.0)
-    drawShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, r.adviceText, 0.96, 0.96, 0.96, 1.0, RenderText.ALIGN_LEFT, true)
+    drawRect(spec, padX, pillY, innerW, pillH, bgR, bgG, bgB, 0.42)
+    drawRect(spec, padX, pillY, 0.0025 * uiScale, pillH, sr, sg, sb, 0.98)
+    drawShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, r.adviceText, 0.98, 0.98, 0.98, 1.0, RenderText.ALIGN_LEFT, true)
 
     -- Compact footer: live aim target for next sample
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(0.66, 0.67, 0.68, 0.95)
-    renderText(padX, cardY + 0.010 * uiScale, fsFoot, string.format("[LMB] %s: %s",
-        getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText))
+    drawShadowedText(padX, cardY + 0.010 * uiScale, fsFoot, string.format("[LMB] %s: %s",
+        getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText), 0.78, 0.79, 0.80, 0.98, RenderText.ALIGN_LEFT, false)
 
     resetTextState()
 end

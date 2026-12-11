@@ -18,7 +18,7 @@
     <base mass="0.45" canBeDropped="true" canBeSaved="true">
         <filename>handTools/grainMoistureMeter.i3d</filename>
         <typeDesc>$l10n_rhm_probe_grain_name</typeDesc>
-        <graphics node="graphics"/>
+        <graphics node="graphics" lockFirstPerson="true"/>
         <handNode node="handNode"/>
         <firstPersonNode node="firstPersonNode"/>
     </base>
