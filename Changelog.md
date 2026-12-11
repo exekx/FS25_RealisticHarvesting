@@ -1,5 +1,22 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4-beta-3:
+- ADDED: Redesigned handheld moisture probes (`RHM ProGrain M1` & `RHM TerraProbe S1`) with 1024px PBR textures, an animated screw-down grinder lid on `ProGrain M1`, smooth contoured housing on `TerraProbe S1`, zero-lag 3D backlit LCD displays attached directly to the tool geometry, custom synthesized 2D scan/completion audio, and a centered measurement result popup.
+- ADDED: Full combine grain hopper and trailer moisture tracking (`RHM_ContainerMoistureEvent`), persisted in `realisticHarvestingData.xml` and synced across multiplayer (with root-crop `SOIL` mode cleanly excluded from grain tank accumulation).
+- ADDED: `Independent Header Start` (`enableIndependentLaunch`) toggle in ESC Game Settings with instant live cutter state updates and multiplayer sync.
+- ADDED: Full 27-language localization for probe HUDs, centered popups, disabled-moisture warnings, calibration diagnostics, and ESC settings (715 keys per file).
+- IMPROVED: Recalibrated diurnal moisture & dew simulation (realistic overnight dew peak, morning drying curve, solar/wind/rain balance) and improved drying window forecast accuracy for windrows (`hay`/`straw`) and surface crops (`cotton`, `peas`, `beans`, `spinach`, `grapes`, `olives`).
+- IMPROVED: Predictive look-ahead speed controller (`RHM_LoadCalculator`) now factors live grain moisture, straw dew, wet soil drag, and calibration efficiency for smoother first-pass entry into wet or muddy fields.
+- IMPROVED: Added `1.35x` `Realistic` difficulty scaling to moisture, slope, and calibration crop losses (keeping `Arcade` at `0%`, `Normal` at `1.0x`, overload/clog at `2.0x`, and wear at `1.0x`).
+- IMPROVED: Eliminated hot-loop table allocations across `RHM_LoadCalculator`, `RHM_CombineMemory`, and `RHM_Api`.
+- FIXED: Fixed midnight time rollover bug in the diurnal moisture cycle.
+- FIXED: Fixed `moistureSource` saving/loading as a boolean instead of an integer in `settings.xml`, which prevented `External Sync` from persisting across restarts or syncing reliably in multiplayer (with legacy-save sanitization and live combine telemetry refresh on change).
+- FIXED: Fixed multiplayer client parity for moisture trends (`strawDelta`, `grainDelta`, `soilDelta`) and native weather sensors (`isRaining`, `tempC`, `windSpeed`, `weatherType`) so probes and harvest forecasts match the host 1:1.
+- FIXED: Fixed `External Sync` consistency across handheld probes, combine physics, and crop limits: protected `SOIL` and `FORAGE` crop limits from grain-only external overrides and eliminated false `| EXT` badges when no external provider is active.
+- FIXED: Enforced `Enable Moisture Physics = OFF` everywhere: handheld probes block sampling and display a centered disabled popup with `---` LCD, `Shift+K` displays `OFF` without fallback sampling, HUD hides/marks moisture `OFF` (or switches to `WEED` in Compact mode), Green Zone moisture offsets are skipped, and `RHM_Api` returns `0.0`.
+- FIXED: Fixed cotton, grape, and olive calibration Green Zones falling through to legacy diurnal fallback instead of live `strawWetnessRatio`, and aligned `Shift+K` `SEPARATION`/`CLEANING` diagnostics with full 3-layer moisture-shifted Green Zones.
+- FIXED: Fixed Compact HUD `DEW` yellow threshold parity (`0.45`, matching Expanded mode), fixed `HIGH MOISTURE` tutorial alerts using crop-specific limits and soil thresholds, fixed missing `settings` loss attribution in `Shift+J` Farm Season Summary, fixed `RHM_Api.getMoistureLimit()` / `RHM_DashboardBridge` forwarding `machineType`/`isPickup`, and fixed console commands (`rhmShowSettings`, `rhmResetSettings`, `rhmMoisture`).
+
 Changelog 1.6.5.4:
 - FIXED: Calibration terminal (`Right Shift + K`) and 2D HUD overlays shifting text downward when another HUD script leaves global engine text rendering states modified (`setTextVerticalAlignment`, `setTextWrapWidth`, `setTextLineHeightScale`, `setTextLineBounds`, `setTextFirstLineIndentation`, `setTextClipArea`). All 2D RHM renderers (`RHM_CombineCalibrationGUI`, `RHM_DraggableHUD`, `RHM_NotificationManager`, `RHM_RealisticHarvestManager` clearing indicator, and `RHM_DiagnosticTool`) now explicitly reset text render state to GIANTS Engine defaults (`RenderText.VERTICAL_ALIGN_BASELINE`) before and after drawing.
 
