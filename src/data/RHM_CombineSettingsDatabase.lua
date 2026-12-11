@@ -347,7 +347,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 75, min = 55, max = 95, tolerance = 8},
                 rotor  = {optimal = 80, min = 60, max = 100, tolerance = 8},
                 feeder = {optimal = 70, min = 50, max = 90, tolerance = 8},
-                moistureLimit = 65,
+                moistureLimit = 70,
             }
         elseif isPickup then
             -- Windrow pickup (pre-wilted/dry grass, hay, or straw): moderate drum, swift feeder
@@ -363,7 +363,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 85, min = 65, max = 100, tolerance = 8},
                 rotor  = {optimal = 85, min = 65, max = 100, tolerance = 8},
                 feeder = {optimal = 50, min = 30, max = 70,  tolerance = 8},
-                moistureLimit = 50,
+                moistureLimit = 54,
             }
         else
             -- Direct-cut standing grass/lucerne/clover: juicy long stems, high cut resistance
@@ -382,14 +382,14 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 80, min = 60, max = 100, tolerance = 8},
                 rotor  = {optimal = 70, min = 50, max = 90,  tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85,  tolerance = 8},
-                moistureLimit = 75,
+                moistureLimit = 24,
             }
         elseif cropName:find("SPINACH") or cropName:find("LEAF") or cropName:find("HERB") then
             template = {
                 fan    = {optimal = 20, min = 5,  max = 40, tolerance = 5},
                 rotor  = {optimal = 25, min = 10, max = 45, tolerance = 5},
                 feeder = {optimal = 60, min = 40, max = 80, tolerance = 8},
-                moistureLimit = 25,
+                moistureLimit = 19,
             }
         elseif cropName:find("ONION") or cropName:find("GARLIC") then
             template = {
@@ -442,7 +442,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             fan    = {optimal = 60, min = 40, max = 80, tolerance = 8},
             rotor  = {optimal = 55, min = 35, max = 75, tolerance = 8},
             feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-            moistureLimit = 75,
+            moistureLimit = 19,
         }
 
     elseif machineType == "olive" then
@@ -450,7 +450,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
             rotor  = {optimal = 60, min = 40, max = 80, tolerance = 8},
             feeder = {optimal = 60, min = 40, max = 80, tolerance = 8},
-            moistureLimit = 60,
+            moistureLimit = 19,
         }
 
     else
@@ -763,9 +763,29 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "root" then
-        if moistureMode == "soil" or soilMoisturePct > 0 then
+        if moistureMode == "surface" then
+            -- Surface vegetables (spinach, green beans, cabbage): driven by surface dew & foliage wetness, NOT underground soil
+            if strawWetnessRatio ~= nil and strawWetnessRatio > 0.25 then
+                local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                rotorOffset = rotorOffset + (dewNorm * 3.5)
+                fanOffset = fanOffset + (dewNorm * 4.0)
+            end
+            if moisture > 0 then
+                local refSurf = context.moistureLimit or baseTemplate.moistureLimit or 19.0
+                local deltaSurf = math.max(0.0, math.min(12.0, moisture - refSurf))
+                if deltaSurf > 0 then
+                    rotorOffset = rotorOffset + (deltaSurf * 0.45)
+                    fanOffset = fanOffset + (deltaSurf * 0.55)
+                end
+            end
+            if isRaining then
+                rotorOffset = rotorOffset + 2.5
+                fanOffset = fanOffset + 2.0
+            end
+        elseif moistureMode == "soil" or soilMoisturePct > 0 then
             -- Subterranean root crops: sticky/muddy topsoil shifts cleaning turbines (rotor) & blower (fan) up
             -- and slightly eases intake elevator speed (feeder) to shake off clinging mud clods cleanly.
+            -- Driven strictly by subsurface soil moisture (no double-counted rain penalty when ground is still dry).
             local activeSoil = (moistureMode == "soil" and moisture > 0) and moisture or soilMoisturePct
             local refSoil = context.moistureLimit or baseTemplate.moistureLimit or 22.0
             local deltaS = math.max(-8.0, math.min(16.0, activeSoil - refSoil))
@@ -779,12 +799,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
                 rotorOffset = rotorOffset - math.min(4.0, dryS * 0.65)
             end
         elseif isRaining then
-            rotorOffset = rotorOffset + 3.0
+            rotorOffset = rotorOffset + 2.5
             fanOffset = fanOffset + 2.0
-        end
-        if isRaining then
-            rotorOffset = rotorOffset + 2.0
-            fanOffset = fanOffset + 1.5
         end
         if yield > 0 then
             local refYield = 40.0

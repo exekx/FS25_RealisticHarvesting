@@ -825,21 +825,38 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         forecast = mSys:getHarvestWindowForecast(tx, tz, cropName, machineType, isPickup)
     end
 
+    local mMode = sample and sample.moistureMode or RHM_MoistureSystem.MODE_GRAIN
+    local isSoilCrop = (mMode == RHM_MoistureSystem.MODE_SOIL)
+
+    -- Subterranean root crops (potato, sugarbeet, carrot, onion, etc.) cannot be measured in a grain cup:
+    -- direct the operator cleanly to RHM TerraProbe S1 (Soil Probe) without showing fake grain readings.
+    if isSoilCrop then
+        r.valid = false
+        r.title = cropTitle or cropName
+        r.sourceTag = sourceTag
+        r.statusBadge = "SOIL ONLY"
+        r.primaryPct = 0.0
+        r.limitPct = 0.0
+        r.strawPct = 0.0
+        r.trendPerHour = 0.0
+        r.microText = "--"
+        r.forecastText = getL10n("rhm_probe_use_soil_probe", "Root crop: check with Soil Probe")
+        r.adviceText = ""
+        r.severity = 1
+        return
+    end
+
     local primaryPct = overrideMoisture or (sample and sample.primaryMoisturePct) or 13.5
     local limitPct = (sample and sample.moistureLimitPct) or 14.5
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
-    local mMode = sample and sample.moistureMode or RHM_MoistureSystem.MODE_GRAIN
-    local isSoilCrop = (mMode == RHM_MoistureSystem.MODE_SOIL)
 
     r.valid = true
     r.title = cropTitle or cropName
     r.sourceTag = sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
-    if isSoilCrop then
-        r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
-    elseif mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
+    if mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
         r.primaryLabel = "FORAGE MOISTURE"
     elseif mMode == RHM_MoistureSystem.MODE_SURFACE then
         r.primaryLabel = "CROP MOISTURE"
@@ -863,11 +880,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     r.forecastText = formatForecastString(forecast)
 
     local excess = primaryPct - limitPct
-    if isSoilCrop then
-        r.adviceText = getL10n("rhm_probe_use_soil_probe", "Root crop: check with Soil Probe")
-        r.statusBadge = (excess > 4.0) and "MUDDY" or ((excess > 0.5) and "STICKY" or "OPTIMAL")
-        r.severity = (excess > 4.0) and 3 or ((excess > 0.5) and 1 or 0)
-    elseif excess > 3.5 then
+    if excess > 3.5 then
         r.adviceText = getL10n("rhm_probe_adv_wait", "Too wet - wait for drying window")
         r.statusBadge = "TOO WET"
         r.severity = 3
@@ -894,19 +907,37 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz)
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
 
+    -- Use the actual root crop standing at (tx, tz) if present (so Potato shows 20%, Sugarbeet 22%, Onion 18.5%)
+    local soilRefCrop = "SUGARBEET"
+    if FSDensityMapUtil ~= nil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos ~= nil and g_fruitTypeManager ~= nil then
+        local fruitIdx = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(tx, tz)
+        if fruitIdx ~= nil and fruitIdx ~= FruitType.UNKNOWN then
+            local fruitDesc = g_fruitTypeManager:getFruitTypeByIndex(fruitIdx)
+            local fName = fruitDesc and ((fruitDesc.name ~= nil and fruitDesc.name ~= "" and fruitDesc.name)
+                or (fruitDesc.fillType ~= nil and fruitDesc.fillType.name)) or nil
+            if fName ~= nil and mSys ~= nil and mSys.resolveCropProfile ~= nil then
+                local fProf = mSys:resolveCropProfile(fName, "root", false)
+                if fProf ~= nil and fProf.mode == RHM_MoistureSystem.MODE_SOIL then
+                    soilRefCrop = fName
+                end
+            end
+        end
+    end
+
     local sample = nil
     local forecast = nil
     if mSys ~= nil then
-        sample = mSys:sampleInto(spec._sample, tx, tz, "SUGARBEET", "root", false)
-        forecast = mSys:getHarvestWindowForecast(tx, tz, "SUGARBEET", "root", false)
+        sample = mSys:sampleInto(spec._sample, tx, tz, soilRefCrop, "root", false)
+        forecast = mSys:getHarvestWindowForecast(tx, tz, soilRefCrop, "root", false)
     end
 
     local soilPct = (sample and sample.soilMoisturePct) or 19.0
-    local limitPct = (sample and sample.moistureLimitPct) or 26.0
+    local limitPct = (sample and sample.moistureLimitPct) or 22.0
     local soilState = (sample and sample.soilState) or "optimal"
     local soilTypeIdx = (sample and sample.soilTypeIdx) or 3
     local excess = math.max(0.0, soilPct - limitPct)
-    local dragPct = math.min(35.0, excess * 3.2)
+    -- Matches RHM_LoadCalculator pSoil wetSoilFactor 1:1 (2.5% drag per +1% soil moisture above limit, capped at +35%)
+    local dragPct = math.min(35.0, excess * 2.5)
 
     r.soilTypeText = getL10n(SOIL_TYPE_LABELS[soilTypeIdx] or "rhm_probe_soiltype_loam", "Loam")
     r.title = (r.fieldId > 0)

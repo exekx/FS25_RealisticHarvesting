@@ -1485,7 +1485,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             end
         end
 
-        local isSurfaceCrop = (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
+        local isSurfaceCrop = (moistureMode == "surface")
+            or (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
         if machineType == "root" and not isSurfaceCrop then
             local width = 0
             if vehicle.getWorkingWidth then
@@ -1518,13 +1519,11 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             -- Wet soil adhesion drag: sticky & muddy topsoil clings to digging shares and cleaning turbines
             -- (+0..35% above ideal soil moisture), partially relieved (-45%) when cleaning turbines are tuned into the Green Zone.
             local wetSoilFactor = 1.0
-            if isMoistureEnabled then
+            if isMoistureEnabled and moistureMode == "soil" then
                 local refSoil = math.max(16.0, moistureLimit or 22.0)
                 local rawSoilWet = 0.0
                 if soilMoisturePct > refSoil then
                     rawSoilWet = math.min(0.35, (soilMoisturePct - refSoil) * 0.025)
-                elseif moistureFactor > 1.0 then
-                    rawSoilWet = math.min(0.25, (moistureFactor - 1.0) * 1.10)
                 end
                 if rawSoilWet > 0.0 then
                     local calibRelief = math.max(0.0, 1.0 - math.min(1.0, (self.settingsClogRisk or 0.0) * 1.25))
