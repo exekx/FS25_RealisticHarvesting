@@ -23,7 +23,18 @@
         <firstPersonNode node="firstPersonNode"/>
     </base>
 
-    <rhmMoistureProbe mode="soil" scanDurationMs="1350" maxDistance="3.2"/>
+    <rhmMoistureProbe mode="soil" scanDurationMs="1350" maxDistance="3.2">
+        <sounds>
+            <scan file="sounds/manual_clear.ogg" loops="0" fadeIn="0.04" fadeOut="0.10">
+                <volume indoor="0.62" outdoor="0.62" />
+                <pitch indoor="0.74" outdoor="0.74" />
+            </scan>
+            <complete file="sounds/alarm.ogg" loops="1" fadeIn="0.01" fadeOut="0.05">
+                <volume indoor="0.72" outdoor="0.72" />
+                <pitch indoor="1.25" outdoor="1.25" />
+            </complete>
+        </sounds>
+    </rhmMoistureProbe>
 
     <i3dMappings>
         <i3dMapping id="graphics" node="0>0"/>

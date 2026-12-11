@@ -206,6 +206,8 @@ function RHM_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
     xmlSchema:register(XMLValueType.STRING, "handTool.rhmMoistureProbe#mode", "Probe operating mode: grain or soil", "grain")
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "scan")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "complete")
     xmlSchema:setXMLSpecializationType()
 end
 
@@ -303,9 +305,13 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         isRaining = false,
     }
 
-    -- Load RHM native 9-slice atlas & icon overlays (identical to RHMDraggableHUD)
+    -- Load RHM native 9-slice atlas, icon overlays & audible 2D probe cues
+    spec.samples = {}
+    spec.completeBeepTimerMs = 0
+
     if self.isClient then
-        local atlasPath = (self.baseDirectory or modDirectory) .. "textures/rhm_atlas.dds"
+        local baseDir = self.baseDirectory or modDirectory
+        local atlasPath = baseDir .. "textures/rhm_atlas.dds"
         spec.roundedOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
         spec.roundedUVs = {}
         for k, coords in pairs(PANEL_9SLICE_PX) do
@@ -318,12 +324,22 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         local iconRect = (spec.mode == "soil") and { 64, 320, 64, 64 } or { 192, 256, 64, 64 }
         spec.headerIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
         spec.headerIconOverlay:setUVs(GuiUtils.getUVs(iconRect, { 1024, 1024 }))
+
+        if g_soundManager ~= nil and g_soundManager.loadSample2DFromXML ~= nil then
+            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "scan", baseDir, 0, AudioGroup.VEHICLE)
+            spec.samples.complete = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "complete", baseDir, 1, AudioGroup.VEHICLE)
+        end
     end
 end
 
 function RHM_HandToolMoistureMeter:onDelete()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        g_soundManager:deleteSamples(spec.samples)
+        spec.samples = nil
+    end
 
     if spec.roundedOverlay ~= nil then
         spec.roundedOverlay:delete()
@@ -360,6 +376,16 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
     spec.isHeldLocal = false
     spec.isScanning = false
     spec.scanElapsedMs = 0
+    spec.completeBeepTimerMs = 0
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        if spec.samples.scan ~= nil then
+            g_soundManager:stopSample(spec.samples.scan)
+        end
+        if spec.samples.complete ~= nil then
+            g_soundManager:stopSample(spec.samples.complete)
+        end
+    end
 
     if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
         setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
@@ -403,10 +429,34 @@ end
 
 function RHM_HandToolMoistureMeter:playProbeSound(isComplete)
     if not self.isClient then return end
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        if isComplete then
+            if spec.samples.scan ~= nil then
+                g_soundManager:stopSample(spec.samples.scan, 0, 0.06)
+            end
+            if spec.samples.complete ~= nil then
+                g_soundManager:stopSample(spec.samples.complete)
+                g_soundManager:playSample(spec.samples.complete)
+                -- Gate the beep into a crisp digital instrument chirp
+                spec.completeBeepTimerMs = (spec.mode == "soil") and 200 or 175
+                return
+            end
+        else
+            if spec.samples.complete ~= nil then
+                g_soundManager:stopSample(spec.samples.complete)
+                spec.completeBeepTimerMs = 0
+            end
+            if spec.samples.scan ~= nil then
+                g_soundManager:playSample(spec.samples.scan)
+            end
+        end
+    end
+
     if g_gui ~= nil and g_gui.soundPlayer ~= nil and GuiSoundPlayer ~= nil and GuiSoundPlayer.SOUND_SAMPLES ~= nil then
-        local sampleKey = isComplete
-            and (GuiSoundPlayer.SOUND_SAMPLES.SUCCESS or GuiSoundPlayer.SOUND_SAMPLES.NOTIFICATION or GuiSoundPlayer.SOUND_SAMPLES.CLICK)
-            or GuiSoundPlayer.SOUND_SAMPLES.CLICK
+        local sampleKey = GuiSoundPlayer.SOUND_SAMPLES.CLICK
         if sampleKey ~= nil then
             g_gui.soundPlayer:playSample(sampleKey)
         end
@@ -431,6 +481,17 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
     local spec = self[SPEC_NAME]
     if spec == nil or not spec.isHeldLocal then
         return
+    end
+
+    -- Auto-cutoff for short digital confirmation chirp
+    if spec.completeBeepTimerMs > 0 then
+        spec.completeBeepTimerMs = spec.completeBeepTimerMs - dt
+        if spec.completeBeepTimerMs <= 0 then
+            spec.completeBeepTimerMs = 0
+            if g_soundManager ~= nil and spec.samples ~= nil and spec.samples.complete ~= nil then
+                g_soundManager:stopSample(spec.samples.complete, 0, 0.04)
+            end
+        end
     end
 
     -- Throttled live aim target indicator (every 250ms) so user sees what LMB will sample
@@ -498,7 +559,7 @@ function RHM_HandToolMoistureMeter:resolveSamplePoint(player, spec)
     end
 
     if hasRay and raycastClosest ~= nil then
-        raycastClosest(px, py, pz, dx, dy, dz, "raycastCallback", spec.maxDistance, spec, RAYCAST_MASK)
+        raycastClosest(px, py, pz, dx, dy, dz, spec.maxDistance, "raycastCallback", spec, RAYCAST_MASK)
     end
 
     if spec._rayHit.hit then
@@ -855,15 +916,31 @@ function RHM_HandToolMoistureMeter:onDraw()
     self:drawProbeHud(spec)
 end
 
-local function drawKeyValueRow(padX, rightX, y, fs, label, value, vr, vg, vb)
+local function drawShadowedText(x, y, fs, text, r, g, b, a, align, bold)
+    local pxX = g_pixelSizeX or (1 / 1920)
+    local pxY = g_pixelSizeY or (1 / 1080)
+    setTextAlignment(align or RenderText.ALIGN_LEFT)
+    setTextBold(bold == true)
+    setTextColor(0.0, 0.0, 0.0, 0.85)
+    renderText(x + pxX, y - pxY, fs, text)
+    setTextColor(r, g, b, a or 1.0)
+    renderText(x, y, fs, text)
+end
+
+local function drawKeyValueRow(spec, padX, rightX, y, fs, label, value, vr, vg, vb, drawSep, rowW)
+    if drawSep then
+        local pxH = g_pixelSizeY or (1 / 1080)
+        drawRect(spec, padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.06)
+    end
+
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(false)
-    setTextColor(0.68, 0.72, 0.76, 0.95)
+    setTextColor(0.84, 0.88, 0.92, 1.0)
     renderText(padX, y, fs, label)
 
     setTextAlignment(RenderText.ALIGN_RIGHT)
     setTextBold(true)
-    setTextColor(vr or 0.95, vg or 0.96, vb or 0.97, 1.0)
+    setTextColor(vr or 1.0, vg or 1.0, vb or 1.0, 1.0)
     renderText(rightX, y, fs, value)
 end
 
@@ -872,32 +949,38 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
     local isSoil = (spec.mode == "soil")
     local hasData = spec.hasReading and not spec.isScanning
 
-    local cardW = 0.215 * uiScale
-    local cardH = (hasData and (spec.reading.valid and 0.242 or 0.132) or 0.108) * uiScale
+    local cardW = 0.234 * uiScale
+    local cardH = (hasData and (spec.reading.valid and 0.274 or 0.146) or 0.118) * uiScale
     local cardX = 0.988 - cardW
-    local cardY = 0.220 * uiScale
+    -- Elevated cleanly above FIELD INFO + PRECISION FARMING even when Weed/Lime rows expand it
+    local cardY = 0.278 * uiScale
 
-    -- Native FS25 HUD background color (identical to Field Info & RHMDraggableHUD)
-    local bg = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.BACKGROUND) or { 0.015, 0.015, 0.015, 0.85 }
-    drawRoundedPanel(spec, cardX, cardY, cardW, cardH, bg[1], bg[2], bg[3], bg[4])
+    local pxW = g_pixelSizeX or (1 / 1920)
+    local pxH = g_pixelSizeY or (1 / 1080)
 
-    -- Subtle inner top highlight line (FS25 green for Soil, RHM amber/cyan accent for Grain)
-    local accentR, accentG, accentB = 0.95, 0.72, 0.14
+    -- High-contrast obsidian glass backdrop (0.94 alpha so bright barley/sun never reduces text legibility)
+    drawRoundedPanel(spec, cardX, cardY, cardW, cardH, 0.022, 0.026, 0.032, 0.94)
+
+    -- Crisp 1px outer frame border (left/right/bottom) + bold top instrument accent bar
+    local accentR, accentG, accentB = 0.96, 0.74, 0.16
     if isSoil then
         local gCol = (RHM_UIColors and RHM_UIColors.GREEN) or { 0.61, 0.85, 0.15, 1.0 }
         accentR, accentG, accentB = gCol[1], gCol[2], gCol[3]
     end
-    local pxH = g_pixelSizeY or (1 / 1080)
-    drawRect(spec, cardX + 0.005 * uiScale, cardY + cardH - 3 * pxH, cardW - 0.010 * uiScale, 2.5 * pxH, accentR, accentG, accentB, 0.95)
+    drawRect(spec, cardX + 3 * pxW, cardY, cardW - 6 * pxW, pxH, 1.0, 1.0, 1.0, 0.16)
+    drawRect(spec, cardX, cardY + 3 * pxH, pxW, cardH - 6 * pxH, 1.0, 1.0, 1.0, 0.14)
+    drawRect(spec, cardX + cardW - pxW, cardY + 3 * pxH, pxW, cardH - 6 * pxH, 1.0, 1.0, 1.0, 0.14)
+    drawRect(spec, cardX + 4 * pxW, cardY + cardH - 3 * pxH, cardW - 8 * pxW, 3 * pxH, accentR, accentG, accentB, 1.0)
 
     resetTextState()
 
-    local padX = cardX + 0.011 * uiScale
-    local rightX = cardX + cardW - 0.011 * uiScale
-    local topY = cardY + cardH - 0.025 * uiScale
+    local padX = cardX + 0.012 * uiScale
+    local rightX = cardX + cardW - 0.012 * uiScale
+    local innerW = cardW - 0.024 * uiScale
+    local topY = cardY + cardH - 0.027 * uiScale
 
     -- Header icon (from rhm_atlas.dds) + Title
-    local iconH = 0.018 * uiScale
+    local iconH = 0.019 * uiScale
     local iconW = iconH / (g_screenAspectRatio or (16 / 9))
     if spec.headerIconOverlay ~= nil then
         spec.headerIconOverlay:setPosition(padX, topY - 0.003 * uiScale)
@@ -906,42 +989,34 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
         spec.headerIconOverlay:render()
     end
 
-    setTextBold(true)
-    setTextColor(1.0, 1.0, 1.0, 1.0)
     local titleStr = isSoil
         and getL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
         or getL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
-    renderText(padX + iconW + 0.005 * uiScale, topY, 0.0125 * uiScale, titleStr)
+    drawShadowedText(padX + iconW + 0.006 * uiScale, topY, 0.0138 * uiScale, titleStr, 1.0, 1.0, 1.0, 1.0, RenderText.ALIGN_LEFT, true)
 
     -- Top-right source/mode badge
-    setTextAlignment(RenderText.ALIGN_RIGHT)
-    setTextBold(true)
-    setTextColor(accentR, accentG, accentB, 0.95)
     local badgeTop = (hasData and spec.reading.sourceTag ~= "" and spec.reading.sourceTag)
         or (isSoil and "SOIL" or "GRAIN")
-    renderText(rightX, topY, 0.0105 * uiScale, badgeTop)
+    drawShadowedText(rightX, topY + 0.001 * uiScale, 0.0114 * uiScale, badgeTop, accentR, accentG, accentB, 1.0, RenderText.ALIGN_RIGHT, true)
 
     -- Header 1px divider
-    local divY = topY - 0.009 * uiScale
-    drawRect(spec, padX, divY, cardW - 0.022 * uiScale, pxH, 1.0, 1.0, 1.0, 0.14)
+    local divY = topY - 0.010 * uiScale
+    drawRect(spec, padX, divY, innerW, pxH, 1.0, 1.0, 1.0, 0.18)
 
-    local fsSmall = 0.0110 * uiScale
-    local fsTiny  = 0.0100 * uiScale
+    local fsRow   = 0.0124 * uiScale
+    local fsSmall = 0.0114 * uiScale
+    local fsFoot  = 0.0106 * uiScale
 
     -- STATE 1: ACTIVE SCANNING PROGRESS BAR
     if spec.isScanning then
         local pct = math.min(1.0, spec.scanElapsedMs / spec.scanDurationMs)
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(false)
-        setTextColor(0.88, 0.92, 0.95, 1.0)
-        renderText(padX, divY - 0.022 * uiScale, fsSmall, string.format("%s  (%s)",
-            getL10n("rhm_probe_scanning", "Sampling..."), spec.aimTargetText))
+        drawShadowedText(padX, divY - 0.024 * uiScale, fsRow, string.format("%s  (%s)",
+            getL10n("rhm_probe_scanning", "Sampling..."), spec.aimTargetText), 0.96, 0.98, 1.0, 1.0, RenderText.ALIGN_LEFT, true)
 
-        local barW = cardW - 0.022 * uiScale
-        local barY = divY - 0.042 * uiScale
-        local barH = 0.008 * uiScale
-        drawRect(spec, padX, barY, barW, barH, 1.0, 1.0, 1.0, 0.12)
-        drawRect(spec, padX, barY, barW * pct, barH, accentR, accentG, accentB, 0.95)
+        local barY = divY - 0.046 * uiScale
+        local barH = 0.010 * uiScale
+        drawRect(spec, padX, barY, innerW, barH, 1.0, 1.0, 1.0, 0.15)
+        drawRect(spec, padX, barY, innerW * pct, barH, accentR, accentG, accentB, 1.0)
 
         resetTextState()
         return
@@ -949,17 +1024,17 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
 
     -- STATE 2: IDLE (BEFORE FIRST SAMPLE) — SHOW CLEAR LIVE AIM TARGET & ACTION
     if not spec.hasReading then
-        drawKeyValueRow(padX, rightX, divY - 0.022 * uiScale, fsSmall,
-            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 0.96, 0.98, 1.0)
+        drawKeyValueRow(spec, padX, rightX, divY - 0.024 * uiScale, fsRow,
+            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 1.0, 1.0, 1.0, false, innerW)
 
         local hintKey = isSoil and "rhm_probe_hint_soil" or "rhm_probe_hint_grain"
         local hintFb = isSoil and "Press LMB to insert soil probe" or "Press LMB to sample crop, swath, or trailer"
-        drawRect(spec, padX, cardY + 0.010 * uiScale, cardW - 0.022 * uiScale, 0.024 * uiScale, accentR, accentG, accentB, 0.16)
-        drawRect(spec, padX, cardY + 0.010 * uiScale, 0.0025 * uiScale, 0.024 * uiScale, accentR, accentG, accentB, 0.95)
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(true)
-        setTextColor(0.95, 0.97, 0.98, 1.0)
-        renderText(padX + 0.007 * uiScale, cardY + 0.017 * uiScale, fsTiny, getL10n(hintKey, hintFb))
+        local hintY = cardY + 0.012 * uiScale
+        local hintH = 0.027 * uiScale
+        drawRect(spec, padX, hintY, innerW, hintH, 0.008, 0.010, 0.014, 0.72)
+        drawRect(spec, padX, hintY, innerW, hintH, accentR, accentG, accentB, 0.18)
+        drawRect(spec, padX, hintY, 0.003 * uiScale, hintH, accentR, accentG, accentB, 1.0)
+        drawShadowedText(padX + 0.008 * uiScale, hintY + 0.008 * uiScale, fsSmall, getL10n(hintKey, hintFb), 1.0, 1.0, 1.0, 1.0, RenderText.ALIGN_LEFT, true)
 
         resetTextState()
         return
@@ -969,17 +1044,15 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
 
     -- STATE 3: INVALID / NO CROP DETECTED ON GRAIN METER
     if not r.valid then
+        drawShadowedText(padX, divY - 0.025 * uiScale, fsRow, r.title, 1.0, 0.80, 0.25, 1.0, RenderText.ALIGN_LEFT, true)
+
         setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(true)
-        setTextColor(0.98, 0.78, 0.24, 1.0)
-        renderText(padX, divY - 0.022 * uiScale, fsSmall, r.title)
-
         setTextBold(false)
-        setTextColor(0.76, 0.80, 0.84, 0.95)
-        renderText(padX, divY - 0.042 * uiScale, fsTiny, r.forecastText)
+        setTextColor(0.88, 0.91, 0.94, 1.0)
+        renderText(padX, divY - 0.048 * uiScale, fsSmall, r.forecastText)
 
-        drawKeyValueRow(padX, rightX, cardY + 0.014 * uiScale, fsTiny,
-            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 0.88, 0.92, 0.95)
+        drawKeyValueRow(spec, padX, rightX, cardY + 0.016 * uiScale, fsSmall,
+            getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText, 1.0, 1.0, 1.0, true, innerW)
 
         resetTextState()
         return
@@ -988,85 +1061,88 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
     -- STATE 4: FULL STRUCTURED TELEMETRY CARD
     local sr, sg, sb = getSeverityColor(r.severity)
 
-    -- Hero Value + Status Badge
-    local heroY = divY - 0.032 * uiScale
+    -- Hero Value + Label + High-Contrast Solid Status Pill
+    local heroY = divY - 0.036 * uiScale
+    drawShadowedText(padX, heroY, 0.027 * uiScale, string.format("%.1f%%", r.primaryPct), sr, sg, sb, 1.0, RenderText.ALIGN_LEFT, true)
+
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
-    setTextColor(sr, sg, sb, 1.0)
-    renderText(padX, heroY, 0.023 * uiScale, string.format("%.1f%%", r.primaryPct))
+    setTextColor(0.84, 0.88, 0.92, 1.0)
+    renderText(padX + 0.080 * uiScale, heroY + 0.005 * uiScale, 0.0110 * uiScale, r.primaryLabel)
 
-    setTextBold(false)
-    setTextColor(0.72, 0.76, 0.80, 0.95)
-    renderText(padX + 0.068 * uiScale, heroY + 0.004 * uiScale, fsTiny, r.primaryLabel)
-
-    -- Right-aligned colored status badge pill
-    local badgeW = 0.062 * uiScale
-    local badgeH = 0.019 * uiScale
-    drawRect(spec, rightX - badgeW, heroY + 0.001 * uiScale, badgeW, badgeH, sr, sg, sb, 0.22)
+    -- Solid high-contrast status badge pill
+    local badgeW = 0.066 * uiScale
+    local badgeH = 0.021 * uiScale
+    drawRect(spec, rightX - badgeW, heroY + 0.001 * uiScale, badgeW, badgeH, sr, sg, sb, 0.94)
     setTextAlignment(RenderText.ALIGN_CENTER)
     setTextBold(true)
-    setTextColor(sr, sg, sb, 1.0)
-    renderText(rightX - badgeW * 0.5, heroY + 0.0055 * uiScale, fsTiny, r.statusBadge)
+    if r.severity == 3 then
+        setTextColor(1.0, 1.0, 1.0, 1.0)
+    else
+        setTextColor(0.05, 0.06, 0.07, 1.0)
+    end
+    renderText(rightX - badgeW * 0.5, heroY + 0.006 * uiScale, 0.0110 * uiScale, r.statusBadge)
 
     -- Visual Moisture Gauge Bar with Safe Limit vertical tick mark
-    local gaugeW = cardW - 0.022 * uiScale
-    local gaugeH = 0.006 * uiScale
-    local gaugeY = heroY - 0.014 * uiScale
+    local gaugeH = 0.007 * uiScale
+    local gaugeY = heroY - 0.015 * uiScale
     local minScale = isSoil and 10.0 or 5.0
     local maxScale = isSoil and 42.0 or 35.0
     local valFrac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
     local limFrac = math.max(0.0, math.min(1.0, (r.limitPct - minScale) / (maxScale - minScale)))
 
-    drawRect(spec, padX, gaugeY, gaugeW, gaugeH, 1.0, 1.0, 1.0, 0.12)
-    drawRect(spec, padX, gaugeY, gaugeW * valFrac, gaugeH, sr, sg, sb, 0.95)
+    drawRect(spec, padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.16)
+    drawRect(spec, padX, gaugeY, innerW * valFrac, gaugeH, sr, sg, sb, 1.0)
     -- Crisp white Safe Limit marker tick
-    drawRect(spec, padX + gaugeW * limFrac - 0.001 * uiScale, gaugeY - 0.002 * uiScale, 0.002 * uiScale, gaugeH + 0.004 * uiScale, 1.0, 1.0, 1.0, 0.95)
+    drawRect(spec, padX + innerW * limFrac - 0.0012 * uiScale, gaugeY - 0.0025 * uiScale, 0.0024 * uiScale, gaugeH + 0.005 * uiScale, 1.0, 1.0, 1.0, 1.0)
 
-    -- Structured Key-Value Rows
-    local rowY = gaugeY - 0.020 * uiScale
-    local rowStep = 0.0185 * uiScale
+    -- Inner dark telemetry well behind the 5 key-value rows
+    local rowStep = 0.0212 * uiScale
+    local rowStartY = gaugeY - 0.024 * uiScale
+    local wellBottomY = rowStartY - 4 * rowStep - 0.007 * uiScale
+    local wellTopY = gaugeY - 0.008 * uiScale
+    drawRect(spec, padX - 0.003 * uiScale, wellBottomY, innerW + 0.006 * uiScale, wellTopY - wellBottomY, 0.008, 0.010, 0.014, 0.65)
 
+    local rowY = rowStartY
     local trSign = (r.trendPerHour >= 0) and "+" or ""
     local limitAndTrend = string.format("<= %.1f%%  (%s%.1f%%/h)", r.limitPct, trSign, r.trendPerHour)
 
     if isSoil then
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_location", "Location"), r.title, 1.0, 1.0, 1.0)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_location", "Location"), r.title, 1.0, 1.0, 1.0, false, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.88, 0.92, 0.95)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.94, 0.97, 1.0, true, innerW)
         rowY = rowY - rowStep
-        local dragR, dragG, dragB = (r.dragPct > 15) and 0.98 or 0.95, (r.dragPct > 15) and 0.52 or 0.96, (r.dragPct > 15) and 0.10 or 0.97
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_drag", "Root Share Drag"), string.format("+%.0f%%", r.dragPct), dragR, dragG, dragB)
+        local dragR, dragG, dragB = (r.dragPct > 15) and 1.0 or 1.0, (r.dragPct > 15) and 0.58 or 1.0, (r.dragPct > 15) and 0.16 or 1.0
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_drag", "Root Share Drag"), string.format("+%.0f%%", r.dragPct), dragR, dragG, dragB, true, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.85, 0.90, 0.94)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.94, 0.97, 1.0, true, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.28, 0.82, 0.96)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.42, 0.90, 1.0, true, innerW)
     else
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_crop", "Crop"), r.title, 1.0, 1.0, 1.0)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_crop", "Crop"), r.title, 1.0, 1.0, 1.0, false, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.88, 0.92, 0.95)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"), limitAndTrend, 0.94, 0.97, 1.0, true, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_dew", "Straw / Dew"), r.strawText, 0.90, 0.94, 0.96)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_dew", "Straw / Dew"), r.strawText, 1.0, 1.0, 1.0, true, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.85, 0.90, 0.94)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_micro", "Microclimate"), r.microText, 0.94, 0.97, 1.0, true, innerW)
         rowY = rowY - rowStep
-        drawKeyValueRow(padX, rightX, rowY, fsSmall, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.28, 0.82, 0.96)
+        drawKeyValueRow(spec, padX, rightX, rowY, fsRow, getL10n("rhm_probe_lbl_window", "Drying Window"), r.forecastText, 0.42, 0.90, 1.0, true, innerW)
     end
 
-    -- Bottom Recommendation Strip (colored left bar + translucent tint)
-    local pillY = cardY + 0.024 * uiScale
-    local pillH = 0.022 * uiScale
-    drawRect(spec, padX, pillY, cardW - 0.022 * uiScale, pillH, sr, sg, sb, 0.14)
-    drawRect(spec, padX, pillY, 0.0025 * uiScale, pillH, sr, sg, sb, 0.95)
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(true)
-    setTextColor(sr, sg, sb, 1.0)
-    renderText(padX + 0.006 * uiScale, pillY + 0.006 * uiScale, fsTiny, r.adviceText)
+    -- Bottom Recommendation Strip (high-contrast tinted box + bright white bold text)
+    local pillY = cardY + 0.028 * uiScale
+    local pillH = 0.025 * uiScale
+    drawRect(spec, padX, pillY, innerW, pillH, 0.008, 0.010, 0.014, 0.78)
+    drawRect(spec, padX, pillY, innerW, pillH, sr, sg, sb, 0.22)
+    drawRect(spec, padX, pillY, 0.003 * uiScale, pillH, sr, sg, sb, 1.0)
+    drawShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, r.adviceText, 1.0, 1.0, 1.0, 1.0, RenderText.ALIGN_LEFT, true)
 
     -- Compact footer: live aim target for next sample
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(false)
-    setTextColor(0.58, 0.62, 0.66, 0.90)
-    renderText(padX, cardY + 0.008 * uiScale, 0.0092 * uiScale, string.format("[LMB] %s: %s",
+    setTextColor(0.76, 0.80, 0.85, 0.98)
+    renderText(padX, cardY + 0.010 * uiScale, fsFoot, string.format("[LMB] %s: %s",
         getL10n("rhm_probe_lbl_aim", "Target"), spec.aimTargetText))
 
     resetTextState()
