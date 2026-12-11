@@ -568,14 +568,14 @@
         <text name="rhm_ui_profiles_col_crop" text="CULTURE" />
         <text name="rhm_ui_profiles_empty_sub" text="Ajustez les réglages dans l&apos;onglet RÉGLAGES et cliquez sur [ENREGISTRER LE PROFIL]." />
         <text name="rhm_ui_btn_load_combine" text="CHARGER DANS LA MOISSONNEUSE" />
-        <text name="rhm_ui_card_speed_efficiency" text="EFFICACITÉ DE VITESSE" />
+        <text name="rhm_ui_card_speed_efficiency" text="EFFICACITÉ VIT." />
         <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Contre-batt.: %d%% | Ventil.: %d%% | Grilles: %d / %d%% | Charge: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Consigne régime rotor" />
+        <text name="rhm_ui_sub_rotor_rpm" text="Régime rotor tr/min" />
         <text name="rhm_ui_sub_threshing_clearance" text="Écartement contre-batteur mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Débit d&apos;air nettoyage tr/min" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Ouverture grille supérieure mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Ouverture grille inférieure mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Consigne charge régulateur %" />
+        <text name="rhm_ui_sub_fan_airflow" text="Ventilateur nettoyage tr/min" />
+        <text name="rhm_ui_sub_chaffer_opening" text="Ouverture grille sup. mm" />
+        <text name="rhm_ui_sub_shoe_opening" text="Ouverture grille inf. mm" />
+        <text name="rhm_ui_sub_governor_cruise" text="Consigne charge moteur %" />
         <text name="rhm_ui_sub_chop_length" text="Longueur de coupe théorique mm" />
         <text name="rhm_ui_sub_kernel_processor" text="Écartement rouleaux éclateur mm" />
         <text name="rhm_ui_sub_forage_drum" text="Régime tambour hacheur" />
@@ -664,60 +664,87 @@
         <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
         <text name="rhm_probe_action_grain" text="Mesurer l humidité du grain"/>
         <text name="rhm_probe_action_soil" text="Sonder l humidité du sol"/>
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, swath, or trailer"/>
-        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
+        <text name="rhm_probe_adv_dew" text="Forte rosée - éviter le broyeur"/>
+        <text name="rhm_probe_adv_optimal" text="Humidité optimale de récolte"/>
+        <text name="rhm_probe_adv_tune" text="Humide - ajuster Zone Verte / ralentir"/>
+        <text name="rhm_probe_adv_wait" text="Trop humide - attendre le séchage"/>
+        <text name="rhm_probe_aim_crop" text="Visez une culture, un andain ou une benne"/>
+        <text name="rhm_probe_fc_dry_at" text="Sec ~"/>
+        <text name="rhm_probe_fc_rain_soon" text="Pluie proche"/>
         <text name="rhm_probe_fc_raining" text="Pluie"/>
         <text name="rhm_probe_fc_ready" text="Prêt à récolter"/>
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
-        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
+        <text name="rhm_probe_fc_slow_dry" text="Séchage &gt; 18h"/>
+        <text name="rhm_probe_fc_wetting" text="Humidité en hausse"/>
         <text name="rhm_probe_field_prefix" text="Champ"/>
         <text name="rhm_probe_forecast_na" text="N/A"/>
         <text name="rhm_probe_grain_function" text="Humidimètre portable pour cultures sur pied, andains, moissonneuses, remorques et balles."/>
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Humidimètre à grains)"/>
-        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
-        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
+        <text name="rhm_probe_hint_grain" text="Clic gauche pour mesurer culture, andain ou benne"/>
+        <text name="rhm_probe_hint_soil" text="Clic gauche pour enfoncer la sonde dans le sol"/>
         <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
-        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOL)"/>
+        <text name="rhm_probe_lbl_dew" text="Paille / Rosée"/>
+        <text name="rhm_probe_lbl_drag" text="Résistance socs"/>
         <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
+        <text name="rhm_probe_lbl_micro" text="Microclimat"/>
         <text name="rhm_probe_lbl_soil" text="Soil"/>
         <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
-        <text name="rhm_probe_micro_edge" text="Field Edge"/>
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
-        <text name="rhm_probe_micro_north" text="North Slope"/>
-        <text name="rhm_probe_micro_open" text="Open Field"/>
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
-        <text name="rhm_probe_micro_south" text="South Slope"/>
-        <text name="rhm_probe_no_crop" text="No crop detected"/>
+        <text name="rhm_probe_lbl_window" text="Fenêtre"/>
+        <text name="rhm_probe_micro_edge" text="Bordure"/>
+        <text name="rhm_probe_micro_hollow" text="Cuvette (humide)"/>
+        <text name="rhm_probe_micro_north" text="Versant nord"/>
+        <text name="rhm_probe_micro_open" text="Plein champ"/>
+        <text name="rhm_probe_micro_ridge" text="Crête (sèche)"/>
+        <text name="rhm_probe_micro_south" text="Versant sud"/>
+        <text name="rhm_probe_no_crop" text="Aucune culture détectée"/>
         <text name="rhm_probe_scanning" text="Mesure en cours..."/>
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
+        <text name="rhm_probe_soil_dry" text="Sol sec et ferme - arrachage facile"/>
         <text name="rhm_probe_soil_function" text="Sonde manuelle d humidité du sol pour récolte de racines et résistance d arrachage."/>
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
+        <text name="rhm_probe_soil_muddy" text="Boueux ! Forte résistance et risque de bourrage"/>
         <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonde humidité du sol)"/>
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
-        <text name="rhm_probe_soiltype_loam" text="Loam"/>
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
-        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+        <text name="rhm_probe_soil_optimal" text="Humidité du sol optimale pour racines"/>
+        <text name="rhm_probe_soil_sticky" text="Sol collant - accélérer les turbines"/>
+        <text name="rhm_probe_soiltype_loam" text="Limon"/>
+        <text name="rhm_probe_soiltype_loamy_sand" text="Sable limoneux"/>
+        <text name="rhm_probe_soiltype_sandy_loam" text="Limon sableux"/>
+        <text name="rhm_probe_soiltype_silty_clay" text="Argile limoneuse"/>
+        <text name="rhm_probe_topsoil" text="Sol superficiel"/>
+        <text name="rhm_probe_use_soil_probe" text="Racine : utiliser la sonde TerraProbe S1"/>
             <text name="rhm_probe_dew_damp" text="Humide"/>
         <text name="rhm_probe_dew_dry" text="Sec"/>
         <text name="rhm_probe_dew_heavy" text="Forte rosée"/>
         <text name="rhm_probe_lbl_aim" text="Cible"/>
         <text name="rhm_probe_lbl_crop" text="Culture"/>
         <text name="rhm_probe_lbl_limit_trend" text="Seuil / Tend."/>
-        <text name="rhm_probe_lbl_location" text="Zone"/>
+        <text name="rhm_probe_lbl_location" text="Emplacement"/>
         <text name="rhm_probe_unit_grain" text="HUMIDITÉ GRAIN"/>
         <text name="rhm_probe_unit_soil" text="HUMIDITÉ SOL"/>
+        <text name="rhm_diag_cln_high_air" text="VENT FORT / PERTES SOUFFLAGE"/>
+        <text name="rhm_diag_cln_low_air" text="VENT FAIBLE / TAPIS DE MENUE PAILLE"/>
+        <text name="rhm_diag_cln_tight" text="GRILLES SERRÉES / RETOUR ÉLEVÉ"/>
+        <text name="rhm_diag_cln_wide" text="GRILLES LARGES / IMPURETÉS"/>
+        <text name="rhm_diag_optimal" text="OPTIMAL"/>
+        <text name="rhm_diag_sep_over" text="SURVITESSE / GRAINS CASSÉS"/>
+        <text name="rhm_diag_sep_tight" text="BATTEUR SERRÉ / FORTE CHARGE"/>
+        <text name="rhm_diag_sep_under" text="BATTAGE FAIBLE / BOURRAGE"/>
+        <text name="rhm_diag_sep_wide" text="ÉCARTEMENT LARGE / IMPARTIAL"/>
+        <text name="rhm_probe_badge_damp" text="HUMIDE"/>
+        <text name="rhm_probe_badge_dry" text="SEC"/>
+        <text name="rhm_probe_badge_grain" text="GRAIN"/>
+        <text name="rhm_probe_badge_heavy_dew" text="FORTE ROSÉE"/>
+        <text name="rhm_probe_badge_muddy" text="BOUEUX"/>
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL"/>
+        <text name="rhm_probe_badge_soil" text="SOL"/>
+        <text name="rhm_probe_badge_soil_only" text="SOL UNIQUEMENT"/>
+        <text name="rhm_probe_badge_sticky" text="COLLANT"/>
+        <text name="rhm_probe_badge_too_wet" text="TROP HUMIDE"/>
+        <text name="rhm_probe_lcd_ready" text="PRÊT"/>
+        <text name="rhm_probe_src_bale" text="Balle"/>
+        <text name="rhm_probe_src_combine" text="MOISSONNEUSE"/>
+        <text name="rhm_probe_src_trailer" text="REMORQUE"/>
+        <text name="rhm_probe_src_windrow" text="Andain"/>
+        <text name="rhm_probe_unit_crop" text="HUMIDITÉ CULTURE"/>
+        <text name="rhm_probe_unit_forage" text="HUMIDITÉ FOURRAGE"/>
+        <text name="rhm_ui_terminal_default" text="TERMINAL OPÉRATEUR"/>
     </texts>
 </l10n>

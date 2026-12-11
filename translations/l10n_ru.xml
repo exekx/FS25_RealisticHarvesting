@@ -566,14 +566,14 @@
         <text name="rhm_ui_profiles_col_crop" text="КУЛЬТУРА" />
         <text name="rhm_ui_profiles_empty_sub" text="Настройте комбайн во вкладке НАСТРОЙКИ и нажмите [СОХРАНИТЬ ПРОФИЛЬ]" />
         <text name="rhm_ui_btn_load_combine" text="ЗАГРУЗИТЬ В КОМБАЙН" />
-        <text name="rhm_ui_card_speed_efficiency" text="ЭФФЕКТИВНОСТЬ СКОРОСТИ" />
+        <text name="rhm_ui_card_speed_efficiency" text="ЭФФ. СКОРОСТИ" />
         <text name="rhm_ui_profile_summary_fmt" text="Ротор: %d%% | Подбарабанье: %d%% | Вентилятор: %d%% | Решета: %d / %d%% | Нагрузка: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Скорость ротора (об/мин)" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Зазор подбарабанья (мм)" />
-        <text name="rhm_ui_sub_fan_airflow" text="Воздушный поток очистки (об/мин)" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Открытие верхнего решета (мм)" />
-        <text name="rhm_ui_sub_shoe_opening" text="Открытие нижнего решета (мм)" />
-        <text name="rhm_ui_sub_governor_cruise" text="Целевая нагрузка регулятора %" />
+        <text name="rhm_ui_sub_rotor_rpm" text="Обороты ротора об/мин" />
+        <text name="rhm_ui_sub_threshing_clearance" text="Зазор подбарабанья мм" />
+        <text name="rhm_ui_sub_fan_airflow" text="Поток вентилятора об/мин" />
+        <text name="rhm_ui_sub_chaffer_opening" text="Верхнее решето мм" />
+        <text name="rhm_ui_sub_shoe_opening" text="Нижнее решето мм" />
+        <text name="rhm_ui_sub_governor_cruise" text="Целевая нагрузка %" />
         <text name="rhm_ui_sub_chop_length" text="Теоретическая длина резки (мм)" />
         <text name="rhm_ui_sub_kernel_processor" text="Зазор вальцов измельчителя (мм)" />
         <text name="rhm_ui_sub_forage_drum" text="Обороты измельчающего барабана" />
@@ -662,60 +662,87 @@
         <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
         <text name="rhm_probe_action_grain" text="Измерить влажность зерна"/>
         <text name="rhm_probe_action_soil" text="Измерить влажность почвы"/>
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, swath, or trailer"/>
-        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
+        <text name="rhm_probe_adv_dew" text="Сильная роса - отключите измельчитель"/>
+        <text name="rhm_probe_adv_optimal" text="Оптимальная влажность уборки"/>
+        <text name="rhm_probe_adv_tune" text="Сыро - настройте зелёную зону / сбавьте ход"/>
+        <text name="rhm_probe_adv_wait" text="Слишком сыро - дождитесь просыхания"/>
+        <text name="rhm_probe_aim_crop" text="Наведите на культуру, валок или прицеп"/>
+        <text name="rhm_probe_fc_dry_at" text="Сухо ~"/>
+        <text name="rhm_probe_fc_rain_soon" text="Скоро дождь"/>
         <text name="rhm_probe_fc_raining" text="Идёт дождь"/>
         <text name="rhm_probe_fc_ready" text="Готово к уборке"/>
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
-        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
+        <text name="rhm_probe_fc_slow_dry" text="Сушка &gt; 18ч"/>
+        <text name="rhm_probe_fc_wetting" text="Влажность растёт"/>
         <text name="rhm_probe_field_prefix" text="Поле"/>
         <text name="rhm_probe_forecast_na" text="N/A"/>
         <text name="rhm_probe_grain_function" text="Ручной цифровой влагомер зерна для посевов, валков, комбайнов, прицепов и тюков."/>
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Влагомер зерна)"/>
-        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
-        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
-        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
+        <text name="rhm_probe_hint_grain" text="Нажмите ЛКМ для замера культуры, валка или прицепа"/>
+        <text name="rhm_probe_hint_soil" text="Нажмите ЛКМ для погружения щупа в почву"/>
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ЗЕРНО)"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (ПОЧВА)"/>
+        <text name="rhm_probe_lbl_dew" text="Солома / Роса"/>
+        <text name="rhm_probe_lbl_drag" text="Сопрот. лемехов"/>
         <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
+        <text name="rhm_probe_lbl_micro" text="Микроклимат"/>
         <text name="rhm_probe_lbl_soil" text="Soil"/>
         <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
-        <text name="rhm_probe_micro_edge" text="Field Edge"/>
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
-        <text name="rhm_probe_micro_north" text="North Slope"/>
-        <text name="rhm_probe_micro_open" text="Open Field"/>
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
-        <text name="rhm_probe_micro_south" text="South Slope"/>
-        <text name="rhm_probe_no_crop" text="No crop detected"/>
+        <text name="rhm_probe_lbl_window" text="Окно уборки"/>
+        <text name="rhm_probe_micro_edge" text="Край поля"/>
+        <text name="rhm_probe_micro_hollow" text="Низина (сыро)"/>
+        <text name="rhm_probe_micro_north" text="Северный склон"/>
+        <text name="rhm_probe_micro_open" text="Открытое поле"/>
+        <text name="rhm_probe_micro_ridge" text="Возвышенность (сухо)"/>
+        <text name="rhm_probe_micro_south" text="Южный склон"/>
+        <text name="rhm_probe_no_crop" text="Культура не найдена"/>
         <text name="rhm_probe_scanning" text="Измерение..."/>
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
+        <text name="rhm_probe_soil_dry" text="Сухой грунт - лёгкая копка"/>
         <text name="rhm_probe_soil_function" text="Ручной Т-образный щуп влажности почвы для оценки состояния поля и сопротивления копания."/>
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
+        <text name="rhm_probe_soil_muddy" text="Грязь! Высокое сопротивление и риск забивания"/>
         <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Щуп влажности почвы)"/>
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
-        <text name="rhm_probe_soiltype_loam" text="Loam"/>
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
-        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+        <text name="rhm_probe_soil_optimal" text="Оптимальная влажность почвы"/>
+        <text name="rhm_probe_soil_sticky" text="Липкая почва - усильте очистные турбины"/>
+        <text name="rhm_probe_soiltype_loam" text="Суглинок"/>
+        <text name="rhm_probe_soiltype_loamy_sand" text="Супесь"/>
+        <text name="rhm_probe_soiltype_sandy_loam" text="Песчаный суглинок"/>
+        <text name="rhm_probe_soiltype_silty_clay" text="Глина"/>
+        <text name="rhm_probe_topsoil" text="Почва"/>
+        <text name="rhm_probe_use_soil_probe" text="Корнеплод: используйте почвенный щуп TerraProbe S1"/>
             <text name="rhm_probe_dew_damp" text="Влажно"/>
         <text name="rhm_probe_dew_dry" text="Сухо"/>
         <text name="rhm_probe_dew_heavy" text="Сильная роса"/>
         <text name="rhm_probe_lbl_aim" text="Цель"/>
         <text name="rhm_probe_lbl_crop" text="Культура"/>
         <text name="rhm_probe_lbl_limit_trend" text="Норма / Тренд"/>
-        <text name="rhm_probe_lbl_location" text="Локация"/>
+        <text name="rhm_probe_lbl_location" text="Место"/>
         <text name="rhm_probe_unit_grain" text="ВЛАЖНОСТЬ ЗЕРНА"/>
         <text name="rhm_probe_unit_soil" text="ВЛАЖНОСТЬ ПОЧВЫ"/>
+        <text name="rhm_diag_cln_high_air" text="СИЛЬНЫЙ ОБДУВ / ВЫДУВАНИЕ"/>
+        <text name="rhm_diag_cln_low_air" text="СЛАБЫЙ ОБДУВ / ЗАБИТИЕ ПОЛОВОЙ"/>
+        <text name="rhm_diag_cln_tight" text="ЗАКРЫТЫ РЕШЕТА / ПЕРЕГРУЗ"/>
+        <text name="rhm_diag_cln_wide" text="ОТКРЫТЫ РЕШЕТА / СОР В БУНКЕРЕ"/>
+        <text name="rhm_diag_optimal" text="ОПТИМАЛЬНО"/>
+        <text name="rhm_diag_sep_over" text="ПЕРЕКРУТ / ДРОБЛЕНИЕ ЗЕРНА"/>
+        <text name="rhm_diag_sep_tight" text="МАЛЫЙ ЗАЗОР / НАГРУЗКА"/>
+        <text name="rhm_diag_sep_under" text="НЕДОМОЛОТ / РИСК ЗАБИВАНИЯ"/>
+        <text name="rhm_diag_sep_wide" text="БОЛЬШОЙ ЗАЗОР / НЕДОМОЛОТ"/>
+        <text name="rhm_probe_badge_damp" text="ВЛАЖНО"/>
+        <text name="rhm_probe_badge_dry" text="СУХО"/>
+        <text name="rhm_probe_badge_grain" text="ЗЕРНО"/>
+        <text name="rhm_probe_badge_heavy_dew" text="СИЛЬНАЯ РОСА"/>
+        <text name="rhm_probe_badge_muddy" text="ГРЯЗЬ"/>
+        <text name="rhm_probe_badge_optimal" text="ОПТИМАЛЬНО"/>
+        <text name="rhm_probe_badge_soil" text="ПОЧВА"/>
+        <text name="rhm_probe_badge_soil_only" text="ТОЛЬКО ПОЧВА"/>
+        <text name="rhm_probe_badge_sticky" text="ЛИПКО"/>
+        <text name="rhm_probe_badge_too_wet" text="СЛИШКОМ СЫРО"/>
+        <text name="rhm_probe_lcd_ready" text="ГОТОВО"/>
+        <text name="rhm_probe_src_bale" text="Тюк"/>
+        <text name="rhm_probe_src_combine" text="КОМБАЙН"/>
+        <text name="rhm_probe_src_trailer" text="ПРИЦЕП"/>
+        <text name="rhm_probe_src_windrow" text="Валок"/>
+        <text name="rhm_probe_unit_crop" text="ВЛАЖНОСТЬ КУЛЬТУРЫ"/>
+        <text name="rhm_probe_unit_forage" text="ВЛАЖНОСТЬ СИЛОСА"/>
+        <text name="rhm_ui_terminal_default" text="ТЕРМИНАЛ ОПЕРАТОРА"/>
     </texts>
 </l10n>

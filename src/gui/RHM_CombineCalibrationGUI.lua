@@ -602,7 +602,8 @@ local function getEffectiveTheme(packageLevel, vehicle)
     for k, v in pairs(baseTheme) do theme[k] = v end
 
     theme.brandCfg = brandCfg
-    theme.terminalName = brandCfg.terminalName or "FIELD OPERATOR TERMINAL"
+    local defaultTerminal = (g_i18n and g_i18n:hasText("rhm_ui_terminal_default")) and g_i18n:getText("rhm_ui_terminal_default") or "FIELD OPERATOR TERMINAL"
+    theme.terminalName = (brandCfg == BRAND_CONFIGS.DEFAULT) and defaultTerminal or (brandCfg.terminalName or defaultTerminal)
 
     if not theme.badgeLabel or theme._lastLang ~= (g_i18n and g_i18n.currentLanguage) then
         theme.badgeLabel = (g_i18n and g_i18n:hasText(theme.badgeKey)) and g_i18n:getText(theme.badgeKey) or theme.defaultBadge

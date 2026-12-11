@@ -23,7 +23,7 @@
         <firstPersonNode node="firstPersonNode"/>
     </base>
 
-    <rhmMoistureProbe mode="grain" scanDurationMs="1200" maxDistance="3.5">
+    <rhmMoistureProbe mode="grain" scanDurationMs="1200" maxDistance="3.5" lcdNode="lcdTextNode">
         <sounds>
             <scan file="sounds/manual_clear.ogg" loops="0" fadeIn="0.04" fadeOut="0.08">
                 <volume indoor="0.45" outdoor="0.45" />
@@ -40,5 +40,6 @@
         <i3dMapping id="graphics" node="0>0"/>
         <i3dMapping id="handNode" node="0>1"/>
         <i3dMapping id="firstPersonNode" node="0>2"/>
+        <i3dMapping id="lcdTextNode" node="0>0|4"/>
     </i3dMappings>
 </handTool>

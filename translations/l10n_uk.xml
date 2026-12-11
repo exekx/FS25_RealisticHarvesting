@@ -565,23 +565,23 @@
         <text name="rhm_ui_profiles_col_crop" text="КУЛЬТУРА" />
         <text name="rhm_ui_profiles_empty_sub" text="Налаштуйте комбайн у вкладці НАЛАШТУВАННЯ та натисніть [ЗБЕРЕГТИ ПРОФІЛЬ]" />
         <text name="rhm_ui_btn_load_combine" text="ЗАВАНТАЖИТИ В КОМБАЙН" />
-        <text name="rhm_ui_card_speed_efficiency" text="ЕФЕКТИВНІСТЬ ШВИДКОСТІ" />
+        <text name="rhm_ui_card_speed_efficiency" text="ЕФЕКТИВНІСТЬ ШВИД." />
         <text name="rhm_ui_profile_summary_fmt" text="Ротор: %d%% | Підбарабання: %d%% | Вентилятор: %d%% | Решета: %d / %d%% | Навантаження: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Швидкість ротора (об/хв)" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Зазор підбарабання (мм)" />
-        <text name="rhm_ui_sub_fan_airflow" text="Повітряний потік очистки (об/хв)" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Відкриття верхнього решета (мм)" />
-        <text name="rhm_ui_sub_shoe_opening" text="Відкриття нижнього решета (мм)" />
-        <text name="rhm_ui_sub_governor_cruise" text="Цільове навантаження регулятора %" />
-        <text name="rhm_ui_sub_chop_length" text="Теоретична довжина різки (мм)" />
-        <text name="rhm_ui_sub_kernel_processor" text="Зазор вальців подрібнювача (мм)" />
-        <text name="rhm_ui_sub_forage_drum" text="Оберти подрібнювального барабана" />
+        <text name="rhm_ui_sub_rotor_rpm" text="Оберти ротора / барабана" />
+        <text name="rhm_ui_sub_threshing_clearance" text="Зазор підбарабання, мм" />
+        <text name="rhm_ui_sub_fan_airflow" text="Потік вентилятора, об/хв" />
+        <text name="rhm_ui_sub_chaffer_opening" text="Верхнє решето, мм" />
+        <text name="rhm_ui_sub_shoe_opening" text="Нижнє решето, мм" />
+        <text name="rhm_ui_sub_governor_cruise" text="Цільове навантаження, %" />
+        <text name="rhm_ui_sub_chop_length" text="Довжина різання, мм" />
+        <text name="rhm_ui_sub_kernel_processor" text="Зазор корнкрекера, мм" />
+        <text name="rhm_ui_sub_forage_drum" text="Оберти барабана, об/хв" />
         <text name="rhm_ui_sub_forage_feeder" text="Швидкість живильних вальців" />
-        <text name="rhm_ui_sub_forage_blower" text="Оберти прискорювача викиду" />
-        <text name="rhm_ui_sub_root_roller" text="Оберти очисних вальців" />
-        <text name="rhm_ui_sub_root_feeder" text="Швидкість приймального транспортера" />
-        <text name="rhm_ui_sub_root_blower" text="Швидкість очисного вентилятора" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Інтенсивність струшування елеватора %" />
+        <text name="rhm_ui_sub_forage_blower" text="Прискорювач викиду, об/хв" />
+        <text name="rhm_ui_sub_root_roller" text="Оберти очисних турбін" />
+        <text name="rhm_ui_sub_root_feeder" text="Швидкість підбирача" />
+        <text name="rhm_ui_sub_root_blower" text="Потік очисного обдуву" />
+        <text name="rhm_ui_sub_shaking_intensity" text="Частота струшування, %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Механічне калібрування" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Застосувати ШІ Автокалібрування" />
         <text name="input_RHM_ROTOR_INC" text="RHM: Оберти ротора (+)" />
@@ -716,5 +716,32 @@
         <text name="rhm_probe_lbl_location" text="Локація"/>
         <text name="rhm_probe_unit_grain" text="ВОЛОГІСТЬ ЗЕРНА"/>
         <text name="rhm_probe_unit_soil" text="ВОЛОГІСТЬ ҐРУНТУ"/>
+        <text name="rhm_diag_cln_high_air" text="СИЛЬНИЙ ВІТЕР / ВИДУВАННЯ"/>
+        <text name="rhm_diag_cln_low_air" text="СЛАБКИЙ ВІТЕР / ЗАБИТТЯ ПОЛОВОЮ"/>
+        <text name="rhm_diag_cln_tight" text="ЗАКРИТІ РЕШЕТА / ПЕРЕВАНТАЖЕННЯ"/>
+        <text name="rhm_diag_cln_wide" text="ВІДКРИТІ РЕШЕТА / СМІТТЯ В БУНКЕРІ"/>
+        <text name="rhm_diag_optimal" text="ОПТИМАЛЬНО"/>
+        <text name="rhm_diag_sep_over" text="ПЕРЕОБЕРТИ / БИТТЯ ЗЕРНА"/>
+        <text name="rhm_diag_sep_tight" text="МАЛИЙ ЗАЗОР / ВИСОКИЙ ОПІР"/>
+        <text name="rhm_diag_sep_under" text="НЕДОМОЛОТ / РИЗИК ЗАБИВАННЯ"/>
+        <text name="rhm_diag_sep_wide" text="ВЕЛИКИЙ ЗАЗОР / НЕДОМОЛОТ"/>
+        <text name="rhm_probe_badge_damp" text="ВОЛОГО"/>
+        <text name="rhm_probe_badge_dry" text="СУХО"/>
+        <text name="rhm_probe_badge_grain" text="ЗЕРНО"/>
+        <text name="rhm_probe_badge_heavy_dew" text="СИЛЬНА РОСА"/>
+        <text name="rhm_probe_badge_muddy" text="БАГНЮКА"/>
+        <text name="rhm_probe_badge_optimal" text="ОПТИМАЛЬНО"/>
+        <text name="rhm_probe_badge_soil" text="ҐРУНТ"/>
+        <text name="rhm_probe_badge_soil_only" text="ЛИШЕ ҐРУНТ"/>
+        <text name="rhm_probe_badge_sticky" text="ЛИПКИЙ"/>
+        <text name="rhm_probe_badge_too_wet" text="ЗАНАДТО ВОЛОГО"/>
+        <text name="rhm_probe_lcd_ready" text="ГОТОВО"/>
+        <text name="rhm_probe_src_bale" text="Тюк"/>
+        <text name="rhm_probe_src_combine" text="КОМБАЙН"/>
+        <text name="rhm_probe_src_trailer" text="ПРИЧІП"/>
+        <text name="rhm_probe_src_windrow" text="Валок"/>
+        <text name="rhm_probe_unit_crop" text="ВОЛОГІСТЬ КУЛЬТУРИ"/>
+        <text name="rhm_probe_unit_forage" text="ВОЛОГІСТЬ СИЛОСУ"/>
+        <text name="rhm_ui_terminal_default" text="ТЕРМІНАЛ ОПЕРАТОРА"/>
     </texts>
 </l10n>

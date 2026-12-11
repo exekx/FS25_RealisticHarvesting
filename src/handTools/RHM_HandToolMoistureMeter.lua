@@ -233,6 +233,7 @@ function RHM_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
     xmlSchema:register(XMLValueType.STRING, "handTool.rhmMoistureProbe#mode", "Probe operating mode: grain or soil", "grain")
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
     xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lcdNode", "3D LCD readout text anchor node")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "scan")
     SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "complete")
     xmlSchema:setXMLSpecializationType()
@@ -246,6 +247,7 @@ function RHM_HandToolMoistureMeter.registerFunctions(handToolType)
     SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RHM_HandToolMoistureMeter.sampleGrainTarget)
     SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RHM_HandToolMoistureMeter.sampleSoilTarget)
     SpecializationUtil.registerFunction(handToolType, "playProbeSound", RHM_HandToolMoistureMeter.playProbeSound)
+    SpecializationUtil.registerFunction(handToolType, "drawProbeLcd3D", RHM_HandToolMoistureMeter.drawProbeLcd3D)
     SpecializationUtil.registerFunction(handToolType, "drawProbeHud", RHM_HandToolMoistureMeter.drawProbeHud)
 end
 
@@ -274,6 +276,7 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
     spec.mode = (mode == "soil") and "soil" or "grain"
     spec.scanDurationMs = math.max(300, xmlFile:getValue("handTool.rhmMoistureProbe#scanDurationMs", 1200))
     spec.maxDistance = math.max(1.5, xmlFile:getValue("handTool.rhmMoistureProbe#maxDistance", 3.5))
+    spec.lcdNode = xmlFile:getValue("handTool.rhmMoistureProbe#lcdNode", nil, self.components, self.i3dMappings)
 
     spec.isHeldLocal = false
     spec.isScanning = false
@@ -635,7 +638,7 @@ function RHM_HandToolMoistureMeter:updateAimPreview(spec)
             elseif obj.getFillType ~= nil then
                 local _, ft = resolveCropFillInfo(obj:getFillType())
                 if ft ~= nil then
-                    spec.aimTargetText = string.format("%s (%s)", ft, "Bale")
+                    spec.aimTargetText = string.format("%s (%s)", ft, getL10n("rhm_probe_src_bale", "Bale"))
                     return
                 end
             end
@@ -667,7 +670,7 @@ function RHM_HandToolMoistureMeter:updateAimPreview(spec)
         if ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
             local _, ft = resolveCropFillInfo(ftIdx)
             if ft ~= nil then
-                spec.aimTargetText = string.format("%s (Windrow)", ft)
+                spec.aimTargetText = string.format("%s (%s)", ft, getL10n("rhm_probe_src_windrow", "Windrow"))
                 return
             end
         end
@@ -708,7 +711,8 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
 
     local cropName = nil
     local cropTitle = nil
-    local sourceTag = "FIELD"
+    local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
+    local sourceTag = fieldPrefixUpper
     local isPickup = false
     local overrideMoisture = nil
 
@@ -724,7 +728,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 if cData.moisture ~= nil and cData.moisture > 0 then
                     overrideMoisture = cData.moisture
                 end
-                sourceTag = "COMBINE"
+                sourceTag = string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
             end
 
             if obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
@@ -737,8 +741,8 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                             if fn ~= nil and fn ~= "DIESEL" and fn ~= "DEF" and fn ~= "AIR" and fn ~= "ELECTRICCHARGE" then
                                 cropName = fn
                                 cropTitle = ft
-                                if sourceTag ~= "COMBINE" then
-                                    sourceTag = "TRAILER"
+                                if sourceTag ~= string.upper(getL10n("rhm_probe_src_combine", "COMBINE")) then
+                                    sourceTag = string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
                                 end
                                 if overrideMoisture == nil and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
                                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
@@ -757,7 +761,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 if fn ~= nil then
                     cropName = fn
                     cropTitle = ft
-                    sourceTag = "BALE"
+                    sourceTag = string.upper(getL10n("rhm_probe_src_bale", "BALE"))
                 end
             end
         end
@@ -775,7 +779,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                     or (fruitDesc.fillType ~= nil and (fruitDesc.fillType.title or fruitDesc.fillType.name))
                     or cropName
                 if cropName ~= nil then
-                    sourceTag = (r.fieldId > 0) and string.format("FIELD #%d", r.fieldId) or "FIELD"
+                    sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or fieldPrefixUpper
                 end
             end
         end
@@ -789,7 +793,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
             if fn ~= nil then
                 cropName = fn
                 cropTitle = ft
-                sourceTag = "WINDROW"
+                sourceTag = string.upper(getL10n("rhm_probe_src_windrow", "WINDROW"))
                 isPickup = true
             end
         end
@@ -834,7 +838,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         r.valid = false
         r.title = cropTitle or cropName
         r.sourceTag = sourceTag
-        r.statusBadge = "SOIL ONLY"
+        r.statusBadge = getL10n("rhm_probe_badge_soil_only", "SOIL ONLY")
         r.primaryPct = 0.0
         r.limitPct = 0.0
         r.strawPct = 0.0
@@ -857,9 +861,9 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     r.primaryPct = primaryPct
     r.limitPct = limitPct
     if mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
-        r.primaryLabel = "FORAGE MOISTURE"
+        r.primaryLabel = getL10n("rhm_probe_unit_forage", "FORAGE MOISTURE")
     elseif mMode == RHM_MoistureSystem.MODE_SURFACE then
-        r.primaryLabel = "CROP MOISTURE"
+        r.primaryLabel = getL10n("rhm_probe_unit_crop", "CROP MOISTURE")
     else
         r.primaryLabel = getL10n("rhm_probe_unit_grain", "GRAIN MOISTURE")
     end
@@ -882,19 +886,19 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local excess = primaryPct - limitPct
     if excess > 3.5 then
         r.adviceText = getL10n("rhm_probe_adv_wait", "Too wet - wait for drying window")
-        r.statusBadge = "TOO WET"
+        r.statusBadge = getL10n("rhm_probe_badge_too_wet", "TOO WET")
         r.severity = 3
     elseif excess > 0.5 then
         r.adviceText = getL10n("rhm_probe_adv_tune", "Damp - tune Green Zone / slow down")
-        r.statusBadge = "DAMP"
+        r.statusBadge = getL10n("rhm_probe_badge_damp", "DAMP")
         r.severity = 2
     elseif strawRatio > 0.55 then
         r.adviceText = getL10n("rhm_probe_adv_dew", "Heavy dew on straw - avoid chopping")
-        r.statusBadge = "HEAVY DEW"
+        r.statusBadge = getL10n("rhm_probe_badge_heavy_dew", "HEAVY DEW")
         r.severity = 1
     else
         r.adviceText = getL10n("rhm_probe_adv_optimal", "Optimal harvest moisture")
-        r.statusBadge = "OPTIMAL"
+        r.statusBadge = getL10n("rhm_probe_badge_optimal", "OPTIMAL")
         r.severity = 0
     end
 end
@@ -939,11 +943,12 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz)
     -- Matches RHM_LoadCalculator pSoil wetSoilFactor 1:1 (2.5% drag per +1% soil moisture above limit, capped at +35%)
     local dragPct = math.min(35.0, excess * 2.5)
 
+    local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
     r.soilTypeText = getL10n(SOIL_TYPE_LABELS[soilTypeIdx] or "rhm_probe_soiltype_loam", "Loam")
     r.title = (r.fieldId > 0)
         and string.format("%s #%d (%s)", getL10n("rhm_probe_field_prefix", "Field"), r.fieldId, r.soilTypeText)
         or string.format("%s (%s)", getL10n("rhm_probe_topsoil", "Topsoil"), r.soilTypeText)
-    r.sourceTag = (r.fieldId > 0) and string.format("FIELD #%d", r.fieldId) or "TOPSOIL"
+    r.sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or string.upper(getL10n("rhm_probe_badge_soil", "SOIL"))
     r.primaryPct = soilPct
     r.limitPct = limitPct
     r.strawPct = (sample and sample.strawWetnessPct) or 0.0
@@ -960,21 +965,95 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz)
 
     if soilState == "muddy" or soilPct > 30.0 then
         r.adviceText = getL10n("rhm_probe_soil_muddy", "Muddy! High share drag & mud clog risk")
-        r.statusBadge = "MUDDY"
+        r.statusBadge = getL10n("rhm_probe_badge_muddy", "MUDDY")
         r.severity = 3
     elseif soilState == "sticky" or soilPct > limitPct then
         r.adviceText = getL10n("rhm_probe_soil_sticky", "Sticky soil - open root cleaner turbines")
-        r.statusBadge = "STICKY"
+        r.statusBadge = getL10n("rhm_probe_badge_sticky", "STICKY")
         r.severity = 2
     elseif soilState == "dry" then
         r.adviceText = getL10n("rhm_probe_soil_dry", "Dry firm ground - easy digging")
-        r.statusBadge = "DRY"
+        r.statusBadge = getL10n("rhm_probe_badge_dry", "DRY")
         r.severity = 0
     else
         r.adviceText = getL10n("rhm_probe_soil_optimal", "Optimal soil moisture for root harvest")
-        r.statusBadge = "OPTIMAL"
+        r.statusBadge = getL10n("rhm_probe_badge_optimal", "OPTIMAL")
         r.severity = 0
     end
+end
+
+-- ----------------------------------------------------------------------------
+-- LIVE 3D BACKLIT LCD DISPLAY (RENDERS REAL-TIME READING DIRECTLY ON PROBE MESH)
+-- ----------------------------------------------------------------------------
+
+function RHM_HandToolMoistureMeter:drawProbeLcd3D(spec)
+    if renderText3D == nil or spec.lcdNode == nil or not entityExists(spec.lcdNode) then
+        return
+    end
+
+    local isSoil = (spec.mode == "soil")
+    local topStr = "--.-%"
+    local subStr = getL10n("rhm_probe_lcd_ready", "READY")
+    local cr, cg, cb = 0.55, 0.96, 0.78
+
+    if spec.isScanning then
+        local phase = math.floor((spec.scanElapsedMs or 0) / 280) % 3
+        topStr = (phase == 0 and "SCAN.") or ((phase == 1 and "SCAN..") or "SCAN...")
+        subStr = isSoil and getL10n("rhm_probe_badge_soil", "SOIL") or getL10n("rhm_probe_badge_grain", "GRAIN")
+        cr, cg, cb = 0.98, 0.82, 0.25
+    elseif spec.hasReading then
+        local r = spec.reading
+        if r.valid then
+            topStr = string.format("%.1f%%", r.primaryPct)
+            local labelSrc = isSoil and r.statusBadge or (r.title or "")
+            if #labelSrc > 9 then
+                labelSrc = string.sub(labelSrc, 1, 9)
+            end
+            subStr = string.upper(labelSrc)
+            cr, cg, cb = getSeverityColor(r.severity)
+            if r.severity == 3 then
+                cr, cg, cb = 1.0, 0.32, 0.28
+            elseif r.severity == 0 then
+                cr, cg, cb = 0.50, 0.98, 0.60
+            end
+        else
+            topStr = "----"
+            subStr = (r.statusBadge ~= "" and r.statusBadge) or "--"
+            if #subStr > 9 then
+                subStr = string.sub(subStr, 1, 9)
+            end
+            cr, cg, cb = 0.98, 0.72, 0.20
+        end
+    end
+
+    local rx, ry, rz = getWorldRotation(spec.lcdNode)
+    local topOffY = isSoil and 0.0022 or 0.0032
+    local subOffY = isSoil and -0.0068 or -0.0105
+    local topSize = isSoil and 0.0105 or 0.0132
+    local subSize = isSoil and 0.0052 or 0.0062
+
+    local tx, ty, tz = localToWorld(spec.lcdNode, 0, topOffY, 0)
+    local bx, by, bz = localToWorld(spec.lcdNode, 0, subOffY, 0)
+
+    if setTextDepthTestEnabled ~= nil then
+        setTextDepthTestEnabled(true)
+    end
+    setTextAlignment(RenderText.ALIGN_CENTER)
+    if setTextVerticalAlignment ~= nil and RenderText.VERTICAL_ALIGN_MIDDLE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_MIDDLE)
+    end
+    setTextBold(true)
+    setTextColor(cr, cg, cb, 1.0)
+    renderText3D(tx, ty, tz, rx, ry, rz, topSize, topStr)
+
+    setTextBold(false)
+    setTextColor(0.75, 0.96, 0.85, 0.95)
+    renderText3D(bx, by, bz, rx, ry, rz, subSize, subStr)
+
+    if setTextDepthTestEnabled ~= nil then
+        setTextDepthTestEnabled(false)
+    end
+    resetTextState()
 end
 
 -- ----------------------------------------------------------------------------
@@ -989,6 +1068,7 @@ function RHM_HandToolMoistureMeter:onDraw()
     if g_gui ~= nil and g_gui:getIsGuiVisible() then
         return
     end
+    self:drawProbeLcd3D(spec)
     self:drawProbeHud(spec)
 end
 
@@ -1075,7 +1155,7 @@ function RHM_HandToolMoistureMeter:drawProbeHud(spec)
 
     -- Top-right source/mode badge
     local badgeTop = (hasData and spec.reading.sourceTag ~= "" and spec.reading.sourceTag)
-        or (isSoil and "SOIL" or "GRAIN")
+        or (isSoil and getL10n("rhm_probe_badge_soil", "SOIL") or getL10n("rhm_probe_badge_grain", "GRAIN"))
     drawShadowedText(rightX, topY + 0.001 * uiScale, 0.0114 * uiScale, badgeTop, accentR, accentG, accentB, 1.0, RenderText.ALIGN_RIGHT, true)
 
     -- Header 1px subtle divider

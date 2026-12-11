@@ -758,8 +758,15 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
 
     local cur = self.currentSettings or {}
 
+    local function diagText(key, fallback)
+        if g_i18n ~= nil and g_i18n.hasText ~= nil and g_i18n:hasText(key) then
+            return g_i18n:getText(key)
+        end
+        return fallback
+    end
+
     -- 1. SEPARATION Subsystem (Rotor + Concave/Feeder)
-    local sepStatus = "OPTIMAL"
+    local sepStatus = diagText("rhm_diag_optimal", "OPTIMAL")
     local sepSeverity = 0 -- 0=Optimal, 1=Mild, 2=Critical
     local rOpt = optimalSettings.rotor and optimalSettings.rotor.optimal
     local rTol = (optimalSettings.rotor and optimalSettings.rotor.tolerance) or 6
@@ -777,21 +784,21 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         sepSeverity = (maxExc > 10) and 2 or 1
         if rExcess >= cExcess and rOpt then
             if rVal < rOpt then
-                sepStatus = "UNDER-THRESH / SLUG RISK"
+                sepStatus = diagText("rhm_diag_sep_under", "UNDER-THRESH / SLUG RISK")
             else
-                sepStatus = "OVER-SPEED / GRAIN CRACK"
+                sepStatus = diagText("rhm_diag_sep_over", "OVER-SPEED / GRAIN CRACK")
             end
         elseif cOpt then
             if cVal < cOpt then
-                sepStatus = "TIGHT CONCAVE / HIGH DRAG"
+                sepStatus = diagText("rhm_diag_sep_tight", "TIGHT CONCAVE / HIGH DRAG")
             else
-                sepStatus = "WIDE CLEARANCE / UNTHRESHED"
+                sepStatus = diagText("rhm_diag_sep_wide", "WIDE CLEARANCE / UNTHRESHED")
             end
         end
     end
 
     -- 2. CLEANING Subsystem (Fan + Upper/Lower Sieves)
-    local clnStatus = "OPTIMAL"
+    local clnStatus = diagText("rhm_diag_optimal", "OPTIMAL")
     local clnSeverity = 0
     local fOpt = optimalSettings.fan and optimalSettings.fan.optimal
     local fTol = (optimalSettings.fan and optimalSettings.fan.tolerance) or 6
@@ -813,16 +820,16 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         clnSeverity = (maxExc > 10) and 2 or 1
         if fExcess >= uExcess and fExcess >= lExcess and fOpt then
             if fVal > fOpt then
-                clnStatus = "HIGH AIRFLOW / BLOWOUT LOSS"
+                clnStatus = diagText("rhm_diag_cln_high_air", "HIGH AIRFLOW / BLOWOUT LOSS")
             else
-                clnStatus = "LOW AIRFLOW / CHAFF MAT"
+                clnStatus = diagText("rhm_diag_cln_low_air", "LOW AIRFLOW / CHAFF MAT")
             end
         else
             local isSieveTight = (uExcess >= lExcess and uOpt and uVal < uOpt) or (lExcess > uExcess and lOpt and lVal < lOpt)
             if isSieveTight then
-                clnStatus = "SIEVES TIGHT / TAILINGS OVERFLOW"
+                clnStatus = diagText("rhm_diag_cln_tight", "SIEVES TIGHT / TAILINGS OVERFLOW")
             else
-                clnStatus = "SIEVES WIDE / TRASH IN TANK"
+                clnStatus = diagText("rhm_diag_cln_wide", "SIEVES WIDE / TRASH IN TANK")
             end
         end
     end

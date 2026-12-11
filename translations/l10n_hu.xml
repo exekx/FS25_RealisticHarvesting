@@ -717,5 +717,32 @@
         <text name="rhm_probe_lbl_location" text="Location"/>
         <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE"/>
         <text name="rhm_probe_unit_soil" text="SOIL MOISTURE"/>
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS"/>
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT"/>
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW"/>
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK"/>
+        <text name="rhm_diag_optimal" text="OPTIMAL"/>
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK"/>
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG"/>
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK"/>
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED"/>
+        <text name="rhm_probe_badge_damp" text="DAMP"/>
+        <text name="rhm_probe_badge_dry" text="DRY"/>
+        <text name="rhm_probe_badge_grain" text="GRAIN"/>
+        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW"/>
+        <text name="rhm_probe_badge_muddy" text="MUDDY"/>
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL"/>
+        <text name="rhm_probe_badge_soil" text="SOIL"/>
+        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY"/>
+        <text name="rhm_probe_badge_sticky" text="STICKY"/>
+        <text name="rhm_probe_badge_too_wet" text="TOO WET"/>
+        <text name="rhm_probe_lcd_ready" text="READY"/>
+        <text name="rhm_probe_src_bale" text="Bale"/>
+        <text name="rhm_probe_src_combine" text="COMBINE"/>
+        <text name="rhm_probe_src_trailer" text="TRAILER"/>
+        <text name="rhm_probe_src_windrow" text="Windrow"/>
+        <text name="rhm_probe_unit_crop" text="CROP MOISTURE"/>
+        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE"/>
+        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL"/>
     </texts>
 </l10n>

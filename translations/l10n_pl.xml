@@ -566,14 +566,14 @@
         <text name="rhm_ui_profiles_col_crop" text="UPRAWA" />
         <text name="rhm_ui_profiles_empty_sub" text="Skonfiguruj ustawienia w zakładce USTAWIENIA i kliknij [ZAPISZ PROFIL]." />
         <text name="rhm_ui_btn_load_combine" text="ZAŁADUJ DO KOMBAJNU" />
-        <text name="rhm_ui_card_speed_efficiency" text="EFEKTYWNOŚĆ PRĘDKOŚCI" />
+        <text name="rhm_ui_card_speed_efficiency" text="WYDAJNOŚĆ PRĘDK." />
         <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Klepisko: %d%% | Wentylator: %d%% | Sita: %d / %d%% | Obciążenie: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Zadana prędkość rotora" />
+        <text name="rhm_ui_sub_rotor_rpm" text="Obroty rotora obr/min" />
         <text name="rhm_ui_sub_threshing_clearance" text="Szczelina klepiska mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Przepływ powietrza czyszczenia" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Otwarcie sita górnego mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Otwarcie sita dolnego mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Zadane obciążenie regulatora %" />
+        <text name="rhm_ui_sub_fan_airflow" text="Nawiew wentylatora obr/min" />
+        <text name="rhm_ui_sub_chaffer_opening" text="Sito górne mm" />
+        <text name="rhm_ui_sub_shoe_opening" text="Sito dolne mm" />
+        <text name="rhm_ui_sub_governor_cruise" text="Docelowe obciążenie %" />
         <text name="rhm_ui_sub_chop_length" text="Teoretyczna długość cięcia mm" />
         <text name="rhm_ui_sub_kernel_processor" text="Szczelina walców gniotownika mm" />
         <text name="rhm_ui_sub_forage_drum" text="Obroty bębna siekającego" />
@@ -662,52 +662,52 @@
         <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
         <text name="rhm_probe_action_grain" text="Zmierz wilgotność ziarna"/>
         <text name="rhm_probe_action_soil" text="Zmierz wilgotność gleby"/>
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, swath, or trailer"/>
-        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
+        <text name="rhm_probe_adv_dew" text="Silna rosa - wyłącz sieczkarnię"/>
+        <text name="rhm_probe_adv_optimal" text="Optymalna wilgotność zbioru"/>
+        <text name="rhm_probe_adv_tune" text="Wilgotno - dostrój Zieloną Strefę / zwolnij"/>
+        <text name="rhm_probe_adv_wait" text="Zbyt mokro - poczekaj aż przeschnie"/>
+        <text name="rhm_probe_aim_crop" text="Wyceluj w uprawę, pokos lub przyczepę"/>
+        <text name="rhm_probe_fc_dry_at" text="Sucho ~"/>
+        <text name="rhm_probe_fc_rain_soon" text="Wkrótce deszcz"/>
         <text name="rhm_probe_fc_raining" text="Deszcz"/>
         <text name="rhm_probe_fc_ready" text="Gotowe do zbioru"/>
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
-        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
+        <text name="rhm_probe_fc_slow_dry" text="Schnięcie &gt; 18h"/>
+        <text name="rhm_probe_fc_wetting" text="Wilgoć rośnie"/>
         <text name="rhm_probe_field_prefix" text="Pole"/>
         <text name="rhm_probe_forecast_na" text="N/A"/>
         <text name="rhm_probe_grain_function" text="Przenośny cyfrowy wilgotnościomierz ziarna do łanu, pokosu, kombajnu, przyczepy i bel."/>
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Wilgotnościomierz ziarna)"/>
-        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
-        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
-        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
+        <text name="rhm_probe_hint_grain" text="Naciśnij LPM, aby zmierzyć plon, pokos lub przyczepę"/>
+        <text name="rhm_probe_hint_soil" text="Naciśnij LPM, aby wbić sondę w glebę"/>
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ZIARNO)"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (GLEBA)"/>
+        <text name="rhm_probe_lbl_dew" text="Słoma / Rosa"/>
+        <text name="rhm_probe_lbl_drag" text="Opór lemieszy"/>
         <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
+        <text name="rhm_probe_lbl_micro" text="Mikroklimat"/>
         <text name="rhm_probe_lbl_soil" text="Soil"/>
         <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
-        <text name="rhm_probe_micro_edge" text="Field Edge"/>
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
-        <text name="rhm_probe_micro_north" text="North Slope"/>
-        <text name="rhm_probe_micro_open" text="Open Field"/>
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
-        <text name="rhm_probe_micro_south" text="South Slope"/>
-        <text name="rhm_probe_no_crop" text="No crop detected"/>
+        <text name="rhm_probe_lbl_window" text="Okno zbioru"/>
+        <text name="rhm_probe_micro_edge" text="Skraj pola"/>
+        <text name="rhm_probe_micro_hollow" text="Zagłębienie (mokro)"/>
+        <text name="rhm_probe_micro_north" text="Stok północny"/>
+        <text name="rhm_probe_micro_open" text="Otwarte pole"/>
+        <text name="rhm_probe_micro_ridge" text="Wzniesienie (sucho)"/>
+        <text name="rhm_probe_micro_south" text="Stok południowy"/>
+        <text name="rhm_probe_no_crop" text="Nie wykryto uprawy"/>
         <text name="rhm_probe_scanning" text="Pomiar..."/>
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
+        <text name="rhm_probe_soil_dry" text="Sucha gleba - lekkie kopanie"/>
         <text name="rhm_probe_soil_function" text="Ręczna sonda glebowa do oceny stanu gleby i oporu kopania roślin okopowych."/>
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
+        <text name="rhm_probe_soil_muddy" text="Błoto! Duży opór i ryzyko zatkania"/>
         <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonda wilgotności gleby)"/>
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
-        <text name="rhm_probe_soiltype_loam" text="Loam"/>
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
-        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+        <text name="rhm_probe_soil_optimal" text="Optymalna wilgotność gleby pod okopowe"/>
+        <text name="rhm_probe_soil_sticky" text="Lepka gleba - przyspiesz turbiny czyszczące"/>
+        <text name="rhm_probe_soiltype_loam" text="Glina"/>
+        <text name="rhm_probe_soiltype_loamy_sand" text="Piasek gliniasty"/>
+        <text name="rhm_probe_soiltype_sandy_loam" text="Glina piaszczysta"/>
+        <text name="rhm_probe_soiltype_silty_clay" text="Ił pylasty"/>
+        <text name="rhm_probe_topsoil" text="Gleba"/>
+        <text name="rhm_probe_use_soil_probe" text="Okopowe: użyj sondy glebowej TerraProbe S1"/>
             <text name="rhm_probe_dew_damp" text="Wilgotno"/>
         <text name="rhm_probe_dew_dry" text="Sucho"/>
         <text name="rhm_probe_dew_heavy" text="Silna rosa"/>
@@ -717,5 +717,32 @@
         <text name="rhm_probe_lbl_location" text="Miejsce"/>
         <text name="rhm_probe_unit_grain" text="WILGOTNOŚĆ ZIARNA"/>
         <text name="rhm_probe_unit_soil" text="WILGOTNOŚĆ GLEBY"/>
+        <text name="rhm_diag_cln_high_air" text="SILNY NAWIEW / WYDMUCH ZIARNA"/>
+        <text name="rhm_diag_cln_low_air" text="SŁABY NAWIEW / ZAPYCHANIE PLEWAMI"/>
+        <text name="rhm_diag_cln_tight" text="CIASNE SITA / PRZEŁADOWANIE"/>
+        <text name="rhm_diag_cln_wide" text="SZEROKIE SITA / ZANIECZYSZCZENIA"/>
+        <text name="rhm_diag_optimal" text="OPTYMALNIE"/>
+        <text name="rhm_diag_sep_over" text="ZA DUŻE OBROTY / USZKODZENIA"/>
+        <text name="rhm_diag_sep_tight" text="CIASNE KLEPISKO / DUŻY OPÓR"/>
+        <text name="rhm_diag_sep_under" text="NIEDOMŁOT / RYZYKO ZATKANIA"/>
+        <text name="rhm_diag_sep_wide" text="DUŻA SZCZELINA / NIEDOMŁOT"/>
+        <text name="rhm_probe_badge_damp" text="WILGOTNO"/>
+        <text name="rhm_probe_badge_dry" text="SUCHO"/>
+        <text name="rhm_probe_badge_grain" text="ZIARNO"/>
+        <text name="rhm_probe_badge_heavy_dew" text="SILNA ROSA"/>
+        <text name="rhm_probe_badge_muddy" text="BŁOTO"/>
+        <text name="rhm_probe_badge_optimal" text="OPTYMALNIE"/>
+        <text name="rhm_probe_badge_soil" text="GLEBA"/>
+        <text name="rhm_probe_badge_soil_only" text="TYLKO GLEBA"/>
+        <text name="rhm_probe_badge_sticky" text="LEPKO"/>
+        <text name="rhm_probe_badge_too_wet" text="ZA MOKRO"/>
+        <text name="rhm_probe_lcd_ready" text="GOTOWY"/>
+        <text name="rhm_probe_src_bale" text="Bela"/>
+        <text name="rhm_probe_src_combine" text="KOMBAJN"/>
+        <text name="rhm_probe_src_trailer" text="PRZYCZEPA"/>
+        <text name="rhm_probe_src_windrow" text="Pokos"/>
+        <text name="rhm_probe_unit_crop" text="WILGOTNOŚĆ PLONU"/>
+        <text name="rhm_probe_unit_forage" text="WILGOTNOŚĆ PASZY"/>
+        <text name="rhm_ui_terminal_default" text="TERMINAL OPERATORA"/>
     </texts>
 </l10n>

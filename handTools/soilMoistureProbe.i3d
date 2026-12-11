@@ -2255,6 +2255,7 @@
         <Shape name="soilLcdScreen" shapeId="3" clipDistance="120" nodeId="5" castsShadows="true" receiveShadows="true" materialIds="1"/>
         <Shape name="probeShaft" shapeId="4" clipDistance="120" nodeId="6" castsShadows="true" receiveShadows="true" materialIds="1"/>
         <Shape name="sensorProngs" shapeId="5" clipDistance="120" nodeId="7" castsShadows="true" receiveShadows="true" materialIds="1"/>
+        <TransformGroup name="lcdTextNode" translation="0.0000 0.0642 0.0284" rotation="-30.00 0.00 0.00" nodeId="10"/>
       </TransformGroup>
       <TransformGroup name="handNode" translation="0.0336 0.0759 0.0050" rotation="0.00 0.00 82.00" nodeId="8"/>
       <TransformGroup name="firstPersonNode" translation="-0.3240 0.1800 0.5806" rotation="0.00 172.00 0.00" nodeId="9"/>

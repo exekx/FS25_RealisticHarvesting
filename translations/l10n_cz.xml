@@ -673,21 +673,21 @@
         <text name="rhm_probe_fc_ready" text="Ready to harvest"/>
         <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
         <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
-        <text name="rhm_probe_field_prefix" text="Field"/>
+        <text name="rhm_probe_field_prefix" text="Pole"/>
         <text name="rhm_probe_forecast_na" text="N/A"/>
         <text name="rhm_probe_grain_function" text="Handheld digital grain moisture meter for standing crops, windrows, combines, trailers, and bales."/>
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)"/>
         <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
         <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ZRNO)"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (PŮDA)"/>
+        <text name="rhm_probe_lbl_dew" text="Sláma / Rosa"/>
         <text name="rhm_probe_lbl_drag" text="Share Drag"/>
         <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
+        <text name="rhm_probe_lbl_micro" text="Mikroklima"/>
         <text name="rhm_probe_lbl_soil" text="Soil"/>
         <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
+        <text name="rhm_probe_lbl_window" text="Okno sklizně"/>
         <text name="rhm_probe_micro_edge" text="Field Edge"/>
         <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
         <text name="rhm_probe_micro_north" text="North Slope"/>
@@ -707,15 +707,42 @@
         <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
         <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
         <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
+        <text name="rhm_probe_use_soil_probe" text="Okopanina: použijte půdní sondu TerraProbe S1"/>
             <text name="rhm_probe_dew_damp" text="Damp"/>
         <text name="rhm_probe_dew_dry" text="Dry"/>
         <text name="rhm_probe_dew_heavy" text="Heavy Dew"/>
-        <text name="rhm_probe_lbl_aim" text="Target"/>
-        <text name="rhm_probe_lbl_crop" text="Crop"/>
+        <text name="rhm_probe_lbl_aim" text="Cíl"/>
+        <text name="rhm_probe_lbl_crop" text="Plodina"/>
         <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend"/>
-        <text name="rhm_probe_lbl_location" text="Location"/>
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE"/>
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE"/>
+        <text name="rhm_probe_lbl_location" text="Místo"/>
+        <text name="rhm_probe_unit_grain" text="VLHKOST ZRNA"/>
+        <text name="rhm_probe_unit_soil" text="VLHKOST PŮDY"/>
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS"/>
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT"/>
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW"/>
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK"/>
+        <text name="rhm_diag_optimal" text="OPTIMÁLNÍ"/>
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK"/>
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG"/>
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK"/>
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED"/>
+        <text name="rhm_probe_badge_damp" text="VLHKO"/>
+        <text name="rhm_probe_badge_dry" text="SUCHO"/>
+        <text name="rhm_probe_badge_grain" text="ZRNO"/>
+        <text name="rhm_probe_badge_heavy_dew" text="SILNÁ ROSA"/>
+        <text name="rhm_probe_badge_muddy" text="BLÁTO"/>
+        <text name="rhm_probe_badge_optimal" text="OPTIMÁLNÍ"/>
+        <text name="rhm_probe_badge_soil" text="PŮDA"/>
+        <text name="rhm_probe_badge_soil_only" text="JEN PŮDA"/>
+        <text name="rhm_probe_badge_sticky" text="LEPKAVÉ"/>
+        <text name="rhm_probe_badge_too_wet" text="MOC MOKRO"/>
+        <text name="rhm_probe_lcd_ready" text="PŘIPRAVENO"/>
+        <text name="rhm_probe_src_bale" text="Bale"/>
+        <text name="rhm_probe_src_combine" text="COMBINE"/>
+        <text name="rhm_probe_src_trailer" text="TRAILER"/>
+        <text name="rhm_probe_src_windrow" text="Windrow"/>
+        <text name="rhm_probe_unit_crop" text="VLHKOST PLODINY"/>
+        <text name="rhm_probe_unit_forage" text="VLHKOST SILÁŽE"/>
+        <text name="rhm_ui_terminal_default" text="TERMINÁL OPERÁTORA"/>
     </texts>
 </l10n>
