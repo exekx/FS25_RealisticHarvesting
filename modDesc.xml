@@ -334,4 +334,19 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
         </category>
     </helpLines>
 
+    <handToolSpecializations>
+        <specialization name="rhmMoistureProbe" className="RHM_HandToolMoistureMeter" filename="src/handTools/RHM_HandToolMoistureMeter.lua"/>
+    </handToolSpecializations>
+
+    <handToolTypes>
+        <type name="rhmMoistureProbe" parent="base" className="HandTool" filename="src/handTools/RHM_HandToolBase.lua">
+            <specialization name="rhmMoistureProbe"/>
+        </type>
+    </handToolTypes>
+
+    <storeItems>
+        <storeItem xmlFilename="handTools/grainMoistureMeter.xml"/>
+        <storeItem xmlFilename="handTools/soilMoistureProbe.xml"/>
+    </storeItems>
+
 </modDesc>

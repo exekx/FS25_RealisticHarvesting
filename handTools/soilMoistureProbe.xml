@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<handTool type="rhmMoistureProbe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/handTool.xsd">
+    <storeData>
+        <name>$l10n_rhm_probe_soil_name</name>
+        <functions>
+            <function>$l10n_rhm_probe_soil_function</function>
+        </functions>
+        <image>handTools/store_soilMoistureProbe.dds</image>
+        <price>320</price>
+        <lifetime>1000</lifetime>
+        <dailyUpkeep>0</dailyUpkeep>
+        <rotation>0</rotation>
+        <brand>LIZARD</brand>
+        <species>HANDTOOL</species>
+        <category>handtoolsMisc</category>
+    </storeData>
+
+    <base mass="0.85" canBeDropped="true" canBeSaved="true">
+        <filename>handTools/soilMoistureProbe.i3d</filename>
+        <typeDesc>$l10n_rhm_probe_soil_name</typeDesc>
+        <graphics node="graphics"/>
+        <handNode node="handNode"/>
+        <firstPersonNode node="firstPersonNode"/>
+    </base>
+
+    <rhmMoistureProbe mode="soil" scanDurationMs="1350" maxDistance="3.2"/>
+
+    <i3dMappings>
+        <i3dMapping id="graphics" node="0>0"/>
+        <i3dMapping id="handNode" node="0>1"/>
+        <i3dMapping id="firstPersonNode" node="0>2"/>
+    </i3dMappings>
+</handTool>

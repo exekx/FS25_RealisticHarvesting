@@ -233,7 +233,7 @@ function RHM_CloggingSystem:update(
     moisturePct, moistureLimitPct, weedRatio, settingsEff,
     machineType, threshingType, isThreshing, isCutterOn, isMovingForward, speedKmh,
     isAiWorker, cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
-    isCutterTurnedOn
+    isCutterTurnedOn, strawWetnessRatio, moistureMode
 )
     self.justHitSlipClutch = false
     self.justHitBlocked = false
@@ -395,23 +395,43 @@ function RHM_CloggingSystem:update(
             end
 
             -- Excess moisture beyond +1.5% margin under >=50% load:
-            -- Up to +10% excess moisture (e.g. high-moisture corn/grain for drying) can be overcome by tuning
+            -- Up to +10% excess moisture (e.g. high-moisture corn/grain or muddy root soil) can be overcome by tuning
             -- the combine sliders into the moisture-adapted Green Zone (calibRisk <= 0.03 -> wetCalibRelief = 1.0).
             local mPct = moisturePct or 0.0
             local mLim = moistureLimitPct or 14.0
+            local sWet = strawWetnessRatio or 0.0
+            local mMode = moistureMode or ((machineType == "root") and "soil" or "grain")
             local wetCalibRelief = math.max(0.0, 1.0 - math.min(1.0, calibRisk * 1.8))
-            local effectiveMoistureMargin = 1.5 + (8.5 * wetCalibRelief)
-            local isDamp = load >= 50.0 and mPct > (mLim + effectiveMoistureMargin)
-            if isDamp then
-                local mExcess = (mPct - (mLim + effectiveMoistureMargin)) / 4.8
-                rateMoisture = mExcess * 1.75 * loadWeight
+
+            if mMode == "soil" then
+                -- Subterranean root crops: sticky/muddy soil builds mud wads on cleaning turbines when uncalibrated or overloaded
+                local soilMargin = 2.0 + (7.5 * wetCalibRelief)
+                if load >= 50.0 and mPct > (mLim + soilMargin) then
+                    local soilExcess = (mPct - (mLim + soilMargin)) / 5.5
+                    rateMoisture = soilExcess * 1.65 * loadWeight
+                end
+            else
+                local effectiveMoistureMargin = 1.5 + (8.5 * wetCalibRelief)
+                local isDamp = load >= 50.0 and mPct > (mLim + effectiveMoistureMargin)
+                if isDamp then
+                    local mExcess = (mPct - (mLim + effectiveMoistureMargin)) / 4.8
+                    rateMoisture = mExcess * 1.75 * loadWeight
+                end
+
+                -- Heavy morning dew / rain-soaked stalks (>55% surface wetness) can wrap feeder & walker even if kernel is drier;
+                -- tuning into the dew-adapted Green Zone eliminates up to 80% of wet-stalk buildup.
+                if load >= 58.0 and sWet > 0.55 then
+                    local dewExcess = (sWet - 0.55) / 0.45
+                    local dewRate = dewExcess * 0.95 * loadWeight * (1.0 - wetCalibRelief * 0.80)
+                    rateMoisture = rateMoisture + dewRate
+                end
             end
 
             -- Green weeds wrapping onto auger/drum:
             -- Paced harvesting (<78% load in dry crop) keeps throughput below wrapping threshold so
-            -- solid weed fields remain passable slowly; pushing >=78% load or harvesting damp weeds builds clog.
+            -- solid weed fields remain passable slowly; pushing >=78% load or harvesting damp/dewy weeds builds clog.
             local wRatio = weedRatio or 0.0
-            local isDampWeeds = (mPct > (mLim + 1.5))
+            local isDampWeeds = (mMode ~= "soil") and ((mPct > (mLim + 1.5)) or (sWet > 0.50))
             local weedLoadThreshold = isDampWeeds and 65.0 or 78.0
             local hasWeeds = load >= weedLoadThreshold and wRatio > 0.05
             if hasWeeds then

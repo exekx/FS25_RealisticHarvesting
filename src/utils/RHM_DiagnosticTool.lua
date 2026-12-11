@@ -586,10 +586,16 @@ function RHM_DiagnosticTool:collectHarvesters()
                 end
             end
 
-            local mLimit = 14.0
-            if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-                mLimit = RHM_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx) or mLimit
+            local mLimit = (spec.data and spec.data.moistureLimit) or 14.0
+            if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+                mLimit = RHM_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx, machineType, spec.data and spec.data.isPickup) or 14.0
             end
+            local mMode = (spec.data and spec.data.moistureMode) or ((machineType == "root") and "soil" or "grain")
+            local strawWetPct = (spec.data and spec.data.strawWetnessPct) or 0
+            local soilMoistPct = (spec.data and spec.data.soilMoisturePct) or 18.0
+            local moistTrend = (spec.data and spec.data.moistureTrend) or 0
+            local microTag = (spec.data and spec.data.microTag) or "flat"
+            local moistSrc = (spec.data and spec.data.moistureSource) or "rhm"
             local mMult = 1.0
             local wetReliefPct = 0.0
             local tier = spec.packageLevel or 1
@@ -726,6 +732,14 @@ function RHM_DiagnosticTool:collectHarvesters()
                 haph = haph,
                 moisture = moisture,
                 mLimit = mLimit,
+                mMode = mMode,
+                strawWetPct = strawWetPct,
+                soilMoistPct = soilMoistPct,
+                moistTrend = moistTrend,
+                microTag = microTag,
+                moistSrc = moistSrc,
+                strawHdrBoostPct = ((calc and calc.lastStrawHeaderMult) and (calc.lastStrawHeaderMult - 1.0) * 100) or 0,
+                strawChopBoostPct = ((calc and calc.lastStrawChopperMult) and (calc.lastStrawChopperMult - 1.0) * 100) or 0,
                 mMult = (calc and calc.lastMoistureFactor) or mMult,
                 wetReliefPct = wetReliefPct,
                 isRaining = isRaining,
@@ -881,9 +895,11 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     end
 
     -- 5. Conditions, Weeds & Wear Breakdown
-    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Rain=%s) | WetSoilDrag=+%.1f%% | Slope=%.1f deg",
-        tonumber(c.moisture) or 0, tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, fmtBool(c.isRaining),
-        tonumber(c.wetSoilBoostPct) or 0, tonumber(c.slopeAngle) or 0))
+    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg",
+        tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
+        tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
+        fmtBool(c.isRaining), tonumber(c.strawWetPct) or 0, tonumber(c.strawHdrBoostPct) or 0, tonumber(c.strawChopBoostPct) or 0,
+        tonumber(c.soilMoistPct) or 18, tonumber(c.wetSoilBoostPct) or 0, tonumber(c.slopeAngle) or 0))
     table.insert(outLines, string.format("Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
         tonumber(c.weedPct) or 0, tonumber(c.rawWeedPct) or 0, fmtBool(c.enableWeedLoad),
         tonumber(c.weedHdrBoostPct) or 0, tonumber(c.weedDrumBoostPct) or 0,
@@ -1604,10 +1620,12 @@ function RHM_DiagnosticTool:draw()
 
     setTextBold(false)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    renderText(innerX + 8 * pxX, curTop + calH - 34 * pxY, txtS * 0.95,
-        string.format("Moist: %.1f%% (Lim %.1f%%, %.2fx, Relief %.0f%%, Rain:%s) | WetSoil:+%.1f%% | Slope:%.1f deg",
-            tonumber(cData.moisture) or 0, tonumber(cData.mLimit) or 14, cData.mMult, cData.wetReliefPct,
-            fmtBool(cData.isRaining), tonumber(cData.wetSoilBoostPct) or 0, tonumber(cData.slopeAngle) or 0))
+    renderText(innerX + 8 * pxX, curTop + calH - 34 * pxY, txtS * 0.92,
+        string.format("Moist: %.1f%% [%s] Lim %.1f%% (%.2fx, %+.1f/h, %s) | Dew:%.0f%% Soil:%.1f%%(+%.0f%%) | Slp:%.1f",
+            tonumber(cData.moisture) or 0, tostring(cData.mMode or "grain"), tonumber(cData.mLimit) or 14,
+            cData.mMult, tonumber(cData.moistTrend) or 0, tostring(cData.microTag or "flat"),
+            tonumber(cData.strawWetPct) or 0, tonumber(cData.soilMoistPct) or 18, tonumber(cData.wetSoilBoostPct) or 0,
+            tonumber(cData.slopeAngle) or 0))
     setTextColor((cData.weedPct > 2 and COL.yellow or COL.textWhite)[1], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[2], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[3], 1)
     renderText(innerX + 8 * pxX, curTop + calH - 51 * pxY, txtS * 0.95,
         string.format("Weeds: %.1f%% (Raw %.1f%%, En:%s) -> HdrDrag:+%.1f%% DrumDrag:+%.1f%% | Wear: Cut %.0f%% / Comb %.0f%%",

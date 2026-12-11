@@ -283,6 +283,20 @@ function RHMSettingsUI.inject(settings)
     if moistureEnableOpt and moistureEnableOpt.setDisabled then moistureEnableOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.moistureEnableOption = moistureEnableOpt
 
+    local moistureSourceOptions = {
+        g_i18n:hasText("rhm_moisture_source_native") and g_i18n:getText("rhm_moisture_source_native") or "Built-in (RHM)",
+        g_i18n:hasText("rhm_moisture_source_external") and g_i18n:getText("rhm_moisture_source_external") or "External Sync",
+    }
+    local moistureSourceOpt = addMultiRow(settingsPage, gameLayout, "moisture_source", "rhm_moisture_source_title", "rhm_moisture_source_desc",
+        moistureSourceOptions, settings.moistureSource or 1,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.moistureSource = val
+            settings:saveAndSync("moistureSource")
+        end)
+    if moistureSourceOpt and moistureSourceOpt.setDisabled then moistureSourceOpt:setDisabled(not isAdmin) end
+    RHMSettingsUI.moistureSourceOption = moistureSourceOpt
+
     local autoResetOptions = {
         g_i18n:hasText("rhm_setting_autoreset_smart") and g_i18n:getText("rhm_setting_autoreset_smart") or "Smart (Field/Crop)",
         g_i18n:hasText("rhm_setting_autoreset_crop") and g_i18n:getText("rhm_setting_autoreset_crop") or "Crop Change Only",
@@ -540,6 +554,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.aiTuningOption,        settings.aiHelperTuning or 1,        not isAdmin)
     setOpt(RHMSettingsUI.autoResetOption,       settings.autoResetTripMode or 1,     not isAdmin)
     setOpt(RHMSettingsUI.moistureEnableOption,  settings.enableMoisture   and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.moistureSourceOption,  settings.moistureSource or 1,         not isAdmin)
     setOpt(RHMSettingsUI.cloggingModeOption,    settings.cloggingMode or 2,          not isAdmin)
     setOpt(RHMSettingsUI.clogSensitivityOption, settings.clogSensitivity or 2,       not isAdmin)
     setOpt(RHMSettingsUI.clogFactorsOption,     settings.clogFactors or 2,           not isAdmin)

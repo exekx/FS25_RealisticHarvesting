@@ -13,6 +13,7 @@ local integerSettings = {
     aiHelperTuning = 3,
     autoResetTripMode = 3,
     speedGovernorMode = 3,
+    moistureSource = 2,
     cloggingMode = 3,
     clogSensitivity = 3,
     clogFactors = 2,

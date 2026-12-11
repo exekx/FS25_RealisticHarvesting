@@ -653,5 +653,59 @@
         <text name="rhm_clog_reversing_title" text="Реверс жатки..." />
         <text name="rhm_warn_detected_mod" text="Виявлений мод(и): %s" />
         <text name="rhm_warn_modified_functions" text="Змінені функції: %s" />
+        <text name="rhm_moisture_source_title" text="Джерело вологості" />
+        <text name="rhm_moisture_source_desc" text="Обирає систему вологості для фізики жнив. Вбудована (RHM) використовує 3-шарову модель зерна, стебла/роси та ґрунту з мікрокліматом поля. Зовнішня синхронізація читає вологість зерна із сумісного зовнішнього провайдера." />
+        <text name="rhm_moisture_source_native" text="Вбудована (RHM)" />
+        <text name="rhm_moisture_source_external" text="Зовнішній провайдер" />
+    
+        <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
+        <text name="rhm_probe_action_grain" text="Виміряти вологість зерна"/>
+        <text name="rhm_probe_action_soil" text="Виміряти вологість ґрунту"/>
+        <text name="rhm_probe_adv_dew" text="Сильна роса на соломі - краще у валок"/>
+        <text name="rhm_probe_adv_optimal" text="Оптимальна вологість для збору"/>
+        <text name="rhm_probe_adv_tune" text="Вологувато - підлаштуйте Green Zone"/>
+        <text name="rhm_probe_adv_wait" text="Надто волого - зачекайте просихання"/>
+        <text name="rhm_probe_aim_crop" text="Наведіть на посів, валок або причіп"/>
+        <text name="rhm_probe_fc_dry_at" text="Просохне бл."/>
+        <text name="rhm_probe_fc_rain_soon" text="Скоро дощ"/>
+        <text name="rhm_probe_fc_raining" text="Йде дощ"/>
+        <text name="rhm_probe_fc_ready" text="Готово до збору"/>
+        <text name="rhm_probe_fc_slow_dry" text="Сохне &gt; 18 год"/>
+        <text name="rhm_probe_fc_wetting" text="Вологість росте"/>
+        <text name="rhm_probe_field_prefix" text="Поле"/>
+        <text name="rhm_probe_forecast_na" text="Н/Д"/>
+        <text name="rhm_probe_grain_function" text="Ручний цифровий вологомір зерна для посівів, валків, комбайнів, причепів і тюків."/>
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Вологомір зерна)"/>
+        <text name="rhm_probe_hint_grain" text="Натисніть ЛКМ для проби культури або причепа"/>
+        <text name="rhm_probe_hint_soil" text="Натисніть ЛКМ щоб занурити щуп у ґрунт"/>
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ЗЕРНО)"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (ҐРУНТ)"/>
+        <text name="rhm_probe_lbl_dew" text="Солома/Роса"/>
+        <text name="rhm_probe_lbl_drag" text="Опір лемешів"/>
+        <text name="rhm_probe_lbl_limit" text="Норма &lt;="/>
+        <text name="rhm_probe_lbl_micro" text="Мікроклімат"/>
+        <text name="rhm_probe_lbl_soil" text="Ґрунт"/>
+        <text name="rhm_probe_lbl_soiltype" text="Ґрунт"/>
+        <text name="rhm_probe_lbl_window" text="Вікно"/>
+        <text name="rhm_probe_micro_edge" text="Край поля"/>
+        <text name="rhm_probe_micro_hollow" text="Низина (волого)"/>
+        <text name="rhm_probe_micro_north" text="Північний схил"/>
+        <text name="rhm_probe_micro_open" text="Відкрите поле"/>
+        <text name="rhm_probe_micro_ridge" text="Пагорб (сухо)"/>
+        <text name="rhm_probe_micro_south" text="Південний схил"/>
+        <text name="rhm_probe_no_crop" text="Культуру не знайдено"/>
+        <text name="rhm_probe_scanning" text="Вимірювання..."/>
+        <text name="rhm_probe_soil_dry" text="Сухий щільний ґрунт - легке копання"/>
+        <text name="rhm_probe_soil_function" text="Ручний Т-подібний щуп вологості ґрунту для оцінки стану поля та опору лемешів коренеплодів."/>
+        <text name="rhm_probe_soil_muddy" text="Бруд! Високий опір і ризик забивання"/>
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Щуп вологості ґрунту)"/>
+        <text name="rhm_probe_soil_optimal" text="Оптимальна вологість для коренеплодів"/>
+        <text name="rhm_probe_soil_sticky" text="Липкий ґрунт - підсильте турбіни очистки"/>
+        <text name="rhm_probe_soiltype_loam" text="Суглинок"/>
+        <text name="rhm_probe_soiltype_loamy_sand" text="Супісок"/>
+        <text name="rhm_probe_soiltype_sandy_loam" text="Легкий суглинок"/>
+        <text name="rhm_probe_soiltype_silty_clay" text="Глина/мул"/>
+        <text name="rhm_probe_topsoil" text="Проба ґрунту"/>
+        <text name="rhm_probe_use_soil_probe" text="Коренеплоди: перевірте щупом ґрунту"/>
     </texts>
 </l10n>

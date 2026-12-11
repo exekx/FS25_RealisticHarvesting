@@ -60,6 +60,12 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         self.harvestTracker = RHM_HarvestTracker.new()
     end
 
+    -- EN: Initialize native 3-layer harvesting moisture simulation engine
+    -- UA: Ініціалізуємо вбудовану 3-шарову систему симуляції вологості для жнив
+    if RHM_MoistureSystem then
+        self.moistureSystem = RHM_MoistureSystem.new()
+    end
+
     -- EN: Create the draggable HUD overlay (client only, handles display of live data).
     -- UA: Створюємо перетягуваний HUD (тільки клієнт, відображає живі дані).
     if mission:getIsClient() then
@@ -498,6 +504,10 @@ local function showWarningModal(l10nKey, fallbackText, extraDetails)
 end
 
 function RHM_RealisticHarvestManager:update(dt)
+    if self.moistureSystem and self.moistureSystem.update then
+        self.moistureSystem:update(dt)
+    end
+
     -- EN: Detect unofficial external runtime patches and mutually exclusive combine physics controllers
     -- UA: Виявляємо сторонні модифікації внутрішніх функцій у рантаймі та конфліктуючі контролери фізики комбайна
     if RHM_ModCompatibility and (not self._integrityWarned or not self._conflictWarned) then
@@ -1244,6 +1254,10 @@ end
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end
+    if self.moistureSystem then
+        self.moistureSystem:delete()
+        self.moistureSystem = nil
+    end
     if self.notificationManager then
         self.notificationManager:delete()
         self.notificationManager = nil

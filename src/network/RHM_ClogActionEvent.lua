@@ -47,12 +47,13 @@ end
 
 ---EN: Validates server authority, farm access, and proximity before applying clog state changes.
 function RHM_ClogActionEvent:run(connection)
-    if g_server == nil then
+    if g_server == nil or (connection ~= nil and connection:getIsServer()) then
         return
     end
 
     local vehicle = self.vehicle
-    if vehicle == nil or vehicle.spec_rhm_Combine == nil or vehicle.spec_rhm_Combine.cloggingSystem == nil then
+    if vehicle == nil or (vehicle.getIsSynchronized ~= nil and not vehicle:getIsSynchronized())
+        or vehicle.spec_rhm_Combine == nil or vehicle.spec_rhm_Combine.cloggingSystem == nil then
         return
     end
 

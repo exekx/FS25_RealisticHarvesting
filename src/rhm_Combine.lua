@@ -607,6 +607,81 @@ function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
     return false
 end
 
+---EN: Refreshes 3-layer moisture & microclimate telemetry into spec.data and spec.loadCalculator (zero allocations).
+---    When preservePrimary is true (MP clients), keeps server-replicated primary moisture while updating local microclimate layers.
+---UA: Оновлює 3-шарову телеметрію вологості та мікроклімату в spec.data і spec.loadCalculator (нуль алокацій).
+function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, preferFieldPosition, preservePrimary)
+    if vehicle == nil or spec == nil then
+        return
+    end
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+
+    if not isMoistureEnabled then
+        if spec.data and not preservePrimary then
+            spec.data.moisture = 0
+            spec.data.strawWetnessPct = 0
+            spec.data.strawWetnessRatio = 0
+        end
+        if spec.loadCalculator then
+            spec.loadCalculator.currentMoisture = 0
+            spec.loadCalculator.currentStrawWetnessRatio = 0
+        end
+        return
+    end
+
+    if not (RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto) then
+        return
+    end
+
+    local fillType = fillTypeOverride or spec.lastFillType
+    if not fillType or fillType == FillType.UNKNOWN then
+        if vehicle.getFillUnitFillType and vehicle.spec_combine and vehicle.spec_combine.fillUnitIndex then
+            fillType = vehicle:getFillUnitFillType(vehicle.spec_combine.fillUnitIndex)
+        end
+    end
+    if not fillType or fillType == FillType.UNKNOWN then
+        fillType = (spec.combineMemory and spec.combineMemory.currentCrop) or FillType.UNKNOWN
+    end
+
+    spec._moistureSample = spec._moistureSample or {}
+    local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(spec._moistureSample, vehicle, fillType, preferFieldPosition)
+    if sample == nil then
+        return
+    end
+
+    local d = spec.data
+    if d ~= nil then
+        if (not preservePrimary or (d.moisture or 0) <= 0.1) and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
+            d.moisture = sample.primaryMoisturePct
+        end
+        d.moistureLimit = sample.moistureLimitPct or d.moistureLimit or 14.5
+        d.moistureMode = sample.moistureMode or "grain"
+        d.strawWetnessPct = sample.strawWetnessPct or 0
+        d.strawWetnessRatio = sample.strawWetnessRatio or 0
+        d.soilMoisturePct = sample.soilMoisturePct or 18.0
+        d.soilWetnessRatio = sample.soilWetnessRatio or 0
+        d.soilState = sample.soilState or "optimal"
+        d.moistureTrend = sample.trendPerHour or 0
+        d.microTag = sample.microTag or "flat"
+        d.moistureSource = sample.source or "rhm"
+    end
+
+    local calc = spec.loadCalculator
+    if calc ~= nil then
+        if (not preservePrimary or (calc.currentMoisture or 0) <= 0.1) and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
+            calc.currentMoisture = sample.primaryMoisturePct
+        end
+        calc.currentMoistureLimit = sample.moistureLimitPct or calc.currentMoistureLimit or 14.5
+        calc.currentMoistureMode = sample.moistureMode or "grain"
+        calc.currentStrawWetnessRatio = sample.strawWetnessRatio or 0
+        calc.currentSoilMoisturePct = sample.soilMoisturePct or 18.0
+        calc.currentSoilWetnessRatio = sample.soilWetnessRatio or 0
+        calc.currentSoilState = sample.soilState or "optimal"
+        calc.currentMoistureSource = sample.source or "rhm"
+    end
+end
+
 ---EN: Updates clogging physics while the combine is turned off, reversing, or headlands-disengaged.
 ---UA: Оновлює фізику забивання коли комбайн вимкнений, рухається назад або підняв жатку на розвороті.
 function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
@@ -968,7 +1043,17 @@ function rhm_Combine:onLoad(savegame)
         yield = 0,
         recommendedSpeed = 0,  -- EN: Updated by server tick, synced to clients / UA: Оновлюється сервером, синхронізується на клієнти
         overloadLevel = 0,     -- EN: 0=normal, 1=HIGH (120%+), 2=CRITICAL (150%+) — synced for warning display / UA: 0=норма, 1=ВИСОКЕ (120%+), 2=КРИТИЧНЕ (150%+)
-        moisture = 0,          -- EN: Grain moisture (%) / UA: Вологість зерна (%)
+        moisture = 0,          -- EN: Primary crop or soil moisture (%) / UA: Основна вологість культури або ґрунту (%)
+        moistureLimit = 14.5,  -- EN: Active crop/soil safe moisture threshold (%) / UA: Поріг безпечної вологості культури/ґрунту (%)
+        moistureMode = "grain",-- EN: Active layer mode (grain, soil, surface, forage, windrow) / UA: Активний режим шару вологості
+        strawWetnessPct = 0,   -- EN: Surface dew / stalk wetness (0-100%) / UA: Поверхнева роса / вологість стебла (0-100%)
+        strawWetnessRatio = 0, -- EN: Surface dew / stalk wetness ratio (0.0-1.0) / UA: Коефіцієнт вологості стебла (0.0-1.0)
+        soilMoisturePct = 18.0,-- EN: Topsoil moisture (%) / UA: Вологість ґрунту (%)
+        soilWetnessRatio = 0,  -- EN: Topsoil wetness ratio (0.0-1.0) / UA: Коефіцієнт вологості ґрунту (0.0-1.0)
+        soilState = "optimal", -- EN: Topsoil condition (dry, optimal, sticky, muddy) / UA: Стан ґрунту
+        moistureTrend = 0,     -- EN: Moisture change trend (%/h) / UA: Тренд зміни вологості (%/год)
+        microTag = "flat",     -- EN: Microclimate terrain tag / UA: Мікрокліматична мітка рельєфу
+        moistureSource = "rhm",-- EN: Active moisture data source (rhm / external) / UA: Джерело даних вологості
         weedRatio = 0,         -- EN: Active live weed ratio at cutter (0.00-1.00) / UA: Рівень живих бур'янів (0.00-1.00)
         clogLevel = 0,         -- EN: Feeder/drum clogging buildup (0-100%) / UA: Рівень забивання молотарки (0-100%)
         clogState = 0,         -- EN: 0=normal, 1=warning, 2=slipClutch, 3=blocked / UA: 0=норма, 1=попередження, 2=муфта, 3=забито
@@ -976,6 +1061,9 @@ function rhm_Combine:onLoad(savegame)
         isClogReversing = false,
         clogAiRecover = false
     }
+    spec._moistureSample = {}
+    spec._idleMoistureTimer = 0
+    spec._clientMoistureTimer = 0
     spec.cloggingSystem = RHM_CloggingSystem and RHM_CloggingSystem.new() or nil
     spec.currentWeedRatio = 0
 
@@ -3516,6 +3604,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
+        if isOccupied then
+            spec._idleMoistureTimer = (spec._idleMoistureTimer or 0) + dt
+            if spec._idleMoistureTimer >= 1500 or (spec.data and (spec.data.moisture or 0) <= 0.1) then
+                spec._idleMoistureTimer = 0
+                rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, false)
+            end
+        end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec, spec._rhmDormantIdle == false)
         local isReverseOrRecover = sys ~= nil and (sys.isPlayerReversing == true or sys.aiRecoverActive == true)
@@ -3657,6 +3752,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
+        spec._idleMoistureTimer = (spec._idleMoistureTimer or 0) + dt
+        if spec._idleMoistureTimer >= 1500 or (spec.data and (spec.data.moisture or 0) <= 0.1) then
+            spec._idleMoistureTimer = 0
+            rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, false)
+        end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)
         local isReverseOrRecover = spec.cloggingSystem ~= nil and (spec.cloggingSystem.isPlayerReversing == true or spec.cloggingSystem.aiRecoverActive == true)
@@ -3717,31 +3817,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- UA: Використовуємо lastRawArea (реальну геометричну площу) для розрахунку врожайності.
     local areaForYield = spec.lastRawArea or spec.lastArea or 0 
 
-    -- MOISTURE: Retrieve from environmental moisture provider or internal diurnal simulation
-    local moisture = 0
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false then
-        local fillType = spec.lastFillType
-        if not fillType or fillType == FillType.UNKNOWN then
-            if self.getFillUnitFillType and self.spec_combine and self.spec_combine.fillUnitIndex then
-                fillType = self:getFillUnitFillType(self.spec_combine.fillUnitIndex)
-            end
-        end
-        if not fillType or fillType == FillType.UNKNOWN then
-            fillType = (spec.combineMemory and spec.combineMemory.currentCrop) or FillType.UNKNOWN
-        end
-
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
-            moisture = RHM_MoistureAdapter.getStandingCropMoisture(self, fillType, true)
-        end
-    end
-    if moisture and moisture > 0 then
-        if spec.data then
-            spec.data.moisture = moisture
-        end
-        if spec.loadCalculator then
-            spec.loadCalculator.currentMoisture = moisture
-        end
-    end
+    -- MOISTURE: Retrieve 3-layer moisture & microclimate state (grain/crop, surface dew/straw, soil)
+    rhm_Combine.refreshMoistureTelemetry(self, spec, nil, true, false)
 
     local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(self)) or self
     local currentSpeed = (self.getLastSpeed and self:getLastSpeed()) or 0
@@ -3998,13 +4075,15 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
         local tType = spec.threshingType or "grain"
         local cropName = (spec.combineMemory and spec.combineMemory.currentCrop) or ""
-        local mLimit = 14.0
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec.lastFillType) or 14.0
+        local mLimit = (spec.data and spec.data.moistureLimit) or 14.0
+        if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+            mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec.lastFillType, mType, spec.data and spec.data.isPickup) or 14.0
         end
         local loadPct = (spec.data and spec.data.load) or (spec.loadCalculator:getEngineLoad()) or 0
         local massKgS = (spec.loadCalculator and spec.loadCalculator.rawAvgMass) or 0
         local moistPct = (spec.data and spec.data.moisture) or 0
+        local strawRatio = (spec.data and spec.data.strawWetnessRatio) or 0.0
+        local moistMode = (spec.data and spec.data.moistureMode) or ((mType == "root") and "soil" or "grain")
         local weedR = spec.currentWeedRatio or 0
         local effVal = (spec.loadCalculator and spec.loadCalculator.settingsEfficiency) or 1.0
         local isAiWorker = rhm_Combine.isAiWorkerActive(self)
@@ -4013,7 +4092,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             self, dt, loadPct, massKgS, moistPct, mLimit, weedR, effVal,
             mType, tType, true, cutterIsTurnedOn, true, currentSpeed,
             isAiWorker, cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
-            true
+            true, strawRatio, moistMode
         )
         rhm_Combine.syncCloggingData(self, spec)
 
@@ -4644,6 +4723,10 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteFloat32(streamId, 0) -- tutorial wear losses
         streamWriteBool(streamId, false) -- straw chopper activity
         streamWriteFloat32(streamId, 0) -- last measured yield
+        streamWriteFloat32(streamId, 0) -- clogLevel
+        streamWriteUInt8(streamId, 0)   -- clogState
+        streamWriteUInt8(streamId, 0)   -- clogCause
+        streamWriteBool(streamId, false) -- isClogReversing
         -- RHM_CombineMemory: write defaults
         streamWriteUInt8(streamId, 50)  -- fan
         streamWriteUInt8(streamId, 50)  -- rotor
@@ -4889,6 +4972,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         end
     end
 
+    rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
     rhm_Combine.syncDashboardBridge(self, spec)
 end
 
@@ -5005,6 +5089,11 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
         end
 
         if hasDataUpdate or hasSettingsUpdate then
+            local nowMs = g_time or 0
+            if (nowMs - (spec._clientMoistureTimer or 0)) >= 1200 or spec.data == nil or spec.data.moistureMode == nil then
+                spec._clientMoistureTimer = nowMs
+                rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
+            end
             rhm_Combine.syncDashboardBridge(self, spec)
             if _perfT0 ~= nil then
                 _perfDiag.perfCount("netReadPkts", 1)

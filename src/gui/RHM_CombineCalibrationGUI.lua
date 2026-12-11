@@ -1875,13 +1875,23 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
 
     -- Moisture Pill at (368, 20, 90, 21)
     local liveMoisture = (spec and spec.data and spec.data.moisture) or 0
-    if liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+    local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
+    local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.5
+    if liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
         local fillType = spec and (spec.lastFillType or (memory and memory.currentCrop))
-        liveMoisture = RHM_MoistureAdapter.getStandingCropMoisture(self.activeVehicle, fillType) or 0
+        local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
+        if sample then
+            liveMoisture = sample.primaryMoisturePct or 0
+            mMode = sample.moistureMode or mMode
+            mLimit = sample.moistureLimitPct or mLimit
+        end
     end
-    local moistureStr = (liveMoisture > 0) and string.format("%.1f%% H2O", liveMoisture) or "14.0% H2O"
+    local mSuffix = (mMode == "soil") and "SOIL" or "H2O"
+    local moistureStr = (liveMoisture > 0) and string.format("%.1f%% %s", liveMoisture, mSuffix) or string.format("14.0%% %s", mSuffix)
     local mX, mY, mW, mH = self:figmaToScreen(UI_CONFIG.layout.moistureX, UI_CONFIG.layout.headerY, UI_CONFIG.layout.moistureW, UI_CONFIG.layout.headerH)
-    local mCol = (liveMoisture > 14.5) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent)
+    local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
+    local mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
+        or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
     if self.uiUVs and self.uiUVs["pill_moisture"] then
         self:drawUITexture("pill_moisture", mX, mY, mW, mH, {1.0, 1.0, 1.0, 1.0})
     else
@@ -2428,14 +2438,15 @@ function RHMCombineCalibrationGUI:openSaveProfileDialog(memory)
         local fillType = (spec and spec.lastFillType) or cropName
         moist = RHM_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
     end
-    local mLimit = 14.0
-    if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType) or 14.0
+    local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.0
+    local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
+    if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType, spec and spec.machineType, spec and spec.data and spec.data.isPickup) or 14.0
     end
 
     local condTag = ""
     if moist > (mLimit + 1.5) then
-        condTag = string.format("Wet %.0f%%", moist)
+        condTag = (mMode == "soil") and string.format("Mud %.0f%%", moist) or string.format("Wet %.0f%%", moist)
     elseif moist > 0 then
         condTag = string.format("Dry %.0f%%", moist)
     end
@@ -3871,31 +3882,56 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
         dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
     end
 
+    self._cachedHarvestContext = self._cachedHarvestContext or {}
+    local ctx = self._cachedHarvestContext
     if self.activeVehicle and self.activeVehicle.spec_rhm_Combine then
         local rhmSpec = self.activeVehicle.spec_rhm_Combine
         local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
-        if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+        local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
+        local mMode = rhmSpec.data and rhmSpec.data.moistureMode
+        local strawRatio = rhmSpec.data and rhmSpec.data.strawWetnessRatio
+        local soilPct = rhmSpec.data and rhmSpec.data.soilMoisturePct
+        if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
             local fillType = rhmSpec.lastFillType or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
-            m = RHM_MoistureAdapter.getStandingCropMoisture(self.activeVehicle, fillType) or 0
+            local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
+            if sample then
+                m = sample.primaryMoisturePct or 0
+                mLimit = sample.moistureLimitPct or mLimit
+                mMode = sample.moistureMode or mMode
+                strawRatio = sample.strawWetnessRatio or strawRatio
+                soilPct = sample.soilMoisturePct or soilPct
+            end
         end
 
-        return {
-            machineType = machineType or rhmSpec.machineType or "grain",
-            moisture = m,
-            weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
-            yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
-            isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
-            fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
-            fruitType = rhmSpec.lastFruitType,
-            dayTime = dayTimeHours,
-            isRaining = isRaining,
-        }
+        ctx.machineType = machineType or rhmSpec.machineType or "grain"
+        ctx.moisture = m
+        ctx.moistureLimit = mLimit
+        ctx.moistureMode = mMode
+        ctx.strawWetnessRatio = strawRatio
+        ctx.soilMoisturePct = soilPct
+        ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+        ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+        ctx.fruitType = rhmSpec.lastFruitType
+        ctx.dayTime = dayTimeHours
+        ctx.isRaining = isRaining
+        return ctx
     end
-    return {
-        machineType = machineType or "grain",
-        dayTime = dayTimeHours,
-        isRaining = isRaining,
-    }
+    ctx.machineType = machineType or "grain"
+    ctx.moisture = 0
+    ctx.moistureLimit = nil
+    ctx.moistureMode = nil
+    ctx.strawWetnessRatio = nil
+    ctx.soilMoisturePct = nil
+    ctx.weedRatio = 0
+    ctx.yield = 0
+    ctx.isPickup = false
+    ctx.fillType = nil
+    ctx.fruitType = nil
+    ctx.dayTime = dayTimeHours
+    ctx.isRaining = isRaining
+    return ctx
 end
 
 rhm_log("RHM [UI]: [OK] RHMCombineCalibrationGUI (Tactile Field Terminal) loaded")

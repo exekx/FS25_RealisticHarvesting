@@ -47,6 +47,11 @@ RHMSettings.AUTO_RESET_SMART = 1       -- EN: Smart (Field or Crop change, merge
 RHMSettings.AUTO_RESET_CROP_ONLY = 2  -- EN: Crop Change Only / UA: Лише зміна культури
 RHMSettings.AUTO_RESET_DISABLED = 3   -- EN: Disabled (Manual Only) / UA: Вимкнено (Вручну)
 
+-- EN: Moisture simulation data source constants.
+-- UA: Константи джерела даних симуляції вологості.
+RHMSettings.MOISTURE_SOURCE_NATIVE = 1   -- EN: Built-in RHM 3-layer engine / UA: Вбудована 3-шарова система RHM
+RHMSettings.MOISTURE_SOURCE_EXTERNAL = 2 -- EN: Sync grain from external provider when installed / UA: Синхронізація із зовнішнім провайдером
+
 -- EN: Speed governor algorithm modes.
 -- UA: Режими роботи регулятора швидкості.
 RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
@@ -88,6 +93,7 @@ function RHMSettings.new(manager)
     self.enableWeedLoad = true         -- EN: Weed resistance and motor load / UA: Опір та навантаження на двигун від бур'янів
     self.enableWeedSlowdown = true     -- EN: Preventive target-load relief in weeds & early AI slowdown / UA: Профілактичне зниження навантаження у бур'янах та раннє пригальмування ШІ
     self.enableMoisture = true
+    self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
     self.enableIndependentLaunch = true -- EN: Separate header start enabled by default / UA: Окремий запуск жатки увімкнено за замовчуванням
     self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
     self.clogSensitivity = 2            -- EN: 1=Low (0.6x), 2=Standard (1.0x), 3=High (1.5x) / UA: 1=Низька, 2=Стандартна, 3=Висока
@@ -287,6 +293,7 @@ function RHMSettings:resetToDefaults()
         self.enableWeedLoad = true
         self.enableWeedSlowdown = true
         self.enableMoisture = true
+        self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
         self.enableIndependentLaunch = true
         self.cloggingMode = 2
         self.clogSensitivity = 2
@@ -387,6 +394,23 @@ function RHMSettings:setEnableWeedSlowdown(enabled)
     if not self:canChangeServerSettings() then return end
     self.enableWeedSlowdown = enabled
     self:saveAndSync("enableWeedSlowdown")
+end
+
+---EN: Gets active moisture source mode (1=Built-in RHM, 2=External Sync)
+---UA: Повертає активне джерело вологості (1=Вбудована RHM, 2=Зовнішній провайдер)
+function RHMSettings:getMoistureSource()
+    return self.moistureSource or RHMSettings.MOISTURE_SOURCE_NATIVE
+end
+
+---EN: Sets active moisture source mode (1=Built-in RHM, 2=External Sync). Admin only.
+---UA: Встановлює активне джерело вологості (1=Вбудована RHM, 2=Зовнішній провайдер). Тільки адмін.
+function RHMSettings:setMoistureSource(mode)
+    if not self:canChangeServerSettings() then return end
+    local val = (mode == RHMSettings.MOISTURE_SOURCE_EXTERNAL)
+        and RHMSettings.MOISTURE_SOURCE_EXTERNAL
+        or RHMSettings.MOISTURE_SOURCE_NATIVE
+    self.moistureSource = val
+    self:saveAndSync("moistureSource")
 end
 
 ---EN: Gets HUD layout style (1=Compact, 2=Yield Monitor)

@@ -20,6 +20,10 @@ RHM_DashboardBridge.VALUE_SPECS = {
     { name = "cropLoss",           field = "forDBL_cropLoss",           default = 0 },
     { name = "moisture",           field = "forDBL_moisture",           default = 0 },
     { name = "moistureLimit",      field = "forDBL_moistureLimit",      default = 14 },
+    { name = "strawWetness",       field = "forDBL_strawWetness",       default = 0 },
+    { name = "soilMoisture",       field = "forDBL_soilMoisture",       default = 18 },
+    { name = "moistureTrend",      field = "forDBL_moistureTrend",      default = 0 },
+    { name = "isSoilMoisture",     field = "forDBL_isSoilMoisture",     default = false },
     { name = "tonPerHour",         field = "forDBL_tonPerHour",         default = 0 },
     { name = "flowRateKgS",        field = "forDBL_flowRateKgS",        default = 0 },
     { name = "litersPerHour",      field = "forDBL_litersPerHour",      default = 0 },
@@ -171,7 +175,11 @@ function RHM_DashboardBridge.sync(vehicle, spec)
         end
     end
 
-    local limitVal = sanitizeDashboardNumber(spec._rhmBridgeLimitVal, 14.0)
+    local limitVal = sanitizeDashboardNumber((data and data.moistureLimit) or spec._rhmBridgeLimitVal, 14.0)
+    local strawWetPct = sanitizeDashboardNumber(data and data.strawWetnessPct, 0)
+    local soilMoistPct = sanitizeDashboardNumber(data and data.soilMoisturePct, 18.0)
+    local moistTrend = sanitizeDashboardNumber(data and data.moistureTrend, 0)
+    local isSoilMoist = (data and data.moistureMode == "soil") == true
     local highMoisture = (moisturePct > 0 and limitVal > 0 and moisturePct > limitVal)
 
     local rotorPct = sanitizeDashboardNumber(settings and settings.rotor, 50)
@@ -202,6 +210,10 @@ function RHM_DashboardBridge.sync(vehicle, spec)
     spec.forDBL_cropLoss = cropLoss
     spec.forDBL_moisture = moisturePct
     spec.forDBL_moistureLimit = limitVal
+    spec.forDBL_strawWetness = strawWetPct
+    spec.forDBL_soilMoisture = soilMoistPct
+    spec.forDBL_moistureTrend = moistTrend
+    spec.forDBL_isSoilMoisture = isSoilMoist
     spec.forDBL_tonPerHour = tonPerHour
     spec.forDBL_flowRateKgS = tonPerHour / 3.6
     spec.forDBL_litersPerHour = litersPerHour

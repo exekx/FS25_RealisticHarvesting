@@ -33,6 +33,8 @@ source(modDirectory .. "src/network/RHM_SettingsSync.lua")
 source(modDirectory .. "src/utils/RHM_InputUtil.lua")
 source(modDirectory .. "src/utils/RHM_UnitConverter.lua")
 source(modDirectory .. "src/utils/RHM_UIColors.lua")
+source(modDirectory .. "src/network/RHM_MoistureSyncEvent.lua")
+source(modDirectory .. "src/logic/RHM_MoistureSystem.lua")
 source(modDirectory .. "src/integration/RHM_MoistureAdapter.lua")
 source(modDirectory .. "src/settings/RHM_SettingsUI.lua")
 source(modDirectory .. "src/hud/RHM_NotificationManager.lua")
@@ -166,10 +168,11 @@ local function loadedMission(mission)
 
     rhm:onMissionLoaded()
 
-    -- EN: Load persistent harvest trip and fleet statistics on the server
-    -- UA: Завантажуємо збережені дані одометра та парку техніки на сервері
+    -- EN: Load persistent harvest trip, fleet statistics, and 3-layer moisture state on the server
+    -- UA: Завантажуємо збережені дані одометра, парку техніки та 3-шарової вологості на сервері
     local isServer = (mission and mission.getIsServer and mission:getIsServer()) or (g_server ~= nil)
     local saveDir = resolveSavegameDirectory(mission)
+    local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
     if isServer and saveDir then
         local xmlPath = getSavegameFilePath(saveDir, "realisticHarvestingData.xml")
         local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
@@ -177,12 +180,18 @@ local function loadedMission(mission)
             local xmlFile = loadXMLFile("RHM_Data", xmlPath)
             if xmlFile ~= 0 then
                 tracker:loadFromXMLFile(xmlFile, "realisticHarvesting")
+                if moistureSys and moistureSys.loadFromXMLFile then
+                    moistureSys:loadFromXMLFile(xmlFile, "realisticHarvesting")
+                end
                 delete(xmlFile)
                 rhm_log(string.format("RHM: [LOAD] Successfully restored harvest tracker data from %s", xmlPath))
             end
         else
             rhm_log(string.format("RHM: [LOAD] No existing realisticHarvestingData.xml found at %s (fresh start or first run)", tostring(xmlPath)))
         end
+    end
+    if isServer and moistureSys and moistureSys.onMissionLoaded then
+        moistureSys:onMissionLoaded()
     end
 
     if RHM_ModCompatibility and RHM_ModCompatibility.init then
@@ -326,6 +335,10 @@ local function saveRealisticHarvestingData(savegameDirectory)
     local xmlFile = createXMLFile("RHM_Data", xmlPath, "realisticHarvesting")
     if xmlFile ~= 0 then
         tracker:saveToXMLFile(xmlFile, "realisticHarvesting")
+        local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
+        if moistureSys and moistureSys.saveToXMLFile then
+            moistureSys:saveToXMLFile(xmlFile, "realisticHarvesting")
+        end
         saveXMLFile(xmlFile)
         delete(xmlFile)
         lastSavedDir = savegameDirectory
@@ -379,6 +392,10 @@ local function onSendInitialClientState(mission, connection)
         -- Sync active global physics & farm settings
         if manager.settings and RHM_SettingsSyncEvent then
             connection:sendEvent(RHM_SettingsSyncEvent.new(manager.settings))
+        end
+        -- Sync authoritative 3-layer moisture state
+        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
+            manager.moistureSystem:sendInitialStateToClient(connection)
         end
         -- Sync all farm statistics, combine trips, and season history
         if tracker.farms then

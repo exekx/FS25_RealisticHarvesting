@@ -555,6 +555,10 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         local dayTimeHours, isRaining = getEnvironmentContext()
         ctx.machineType = self.machineType
         ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+        ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
         ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
         ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
         ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
@@ -1054,17 +1058,21 @@ function RHM_CombineMemory:updateAutoTrim(dt)
     self.autoTrimTimer = 0
 
     local dayTimeHours, isRaining = getEnvironmentContext()
-    local context = {
-        machineType = self.machineType,
-        moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
-        yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
-        weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
-        isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
-        fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
-        fruitType = rhmSpec.lastFruitType,
-        dayTime = dayTimeHours,
-        isRaining = isRaining,
-    }
+    self._cachedContext = self._cachedContext or {}
+    local context = self._cachedContext
+    context.machineType = self.machineType
+    context.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+    context.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+    context.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+    context.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+    context.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
+    context.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+    context.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+    context.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+    context.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+    context.fruitType = rhmSpec.lastFruitType
+    context.dayTime = dayTimeHours
+    context.isRaining = isRaining
 
     local optimalSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop, context)
     if not optimalSettings then return end

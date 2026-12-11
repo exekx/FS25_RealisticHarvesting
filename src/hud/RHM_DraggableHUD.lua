@@ -1719,27 +1719,49 @@ function RHMDraggableHUD:buildActiveCells()
                 indicatorColor = indColor
             })
         else
+            local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
+            local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMode = (vData and vData.moistureMode) or "grain"
+            local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
+            local mUnit = ""
             local mColor = {0.98, 0.98, 0.98, 1.0}
             local indColor = nil
             if mVal > 0.1 then
-                if mVal > 20 then
-                    mColor = {0.95, 0.28, 0.28, 1.0}
-                    indColor = {0.95, 0.28, 0.28, 1.0}
-                elseif mVal > 14 then
-                    mColor = {0.98, 0.75, 0.20, 1.0}
-                    indColor = {0.95, 0.80, 0.20, 0.95}
+                if mMode == "soil" then
+                    mUnit = "SOIL"
+                    if mVal > (mLimit + 6.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                    end
                 else
-                    mColor = {0.45, 0.80, 0.98, 1.0}
-                    indColor = {0.35, 0.75, 0.98, 0.95}
+                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
+                        mUnit = "DEW"
+                    end
+                    if mVal > (mLimit + 4.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                    elseif mVal > mLimit or strawRatio >= 0.55 then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                    end
                 end
             end
             table.insert(cells, {
                 iconName = "moisture",
                 headerStr = rhm_getText("rhm_hud_hdr_moisture", "MOISTURE"),
                 numStr = valStr,
-                unitStr = "",
+                unitStr = mUnit,
                 color = mColor,
                 indicatorColor = indColor
             })
@@ -1756,24 +1778,53 @@ function RHMDraggableHUD:buildActiveCells()
                 color = grayCol
             })
         else
+            local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
+            local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMode = (vData and vData.moistureMode) or "grain"
+            local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
+            local mUnit = ""
             local mColor = {0.98, 0.98, 0.98, 1.0}
             local indColor = nil
             local statusStr = ""
             if mVal > 0.1 then
-                if mVal > 20 then
-                    mColor = {0.95, 0.28, 0.28, 1.0}
-                    indColor = {0.95, 0.28, 0.28, 1.0}
-                    statusStr = "WET"
-                elseif mVal > 14 then
-                    mColor = {0.98, 0.75, 0.20, 1.0}
-                    indColor = {0.95, 0.80, 0.20, 0.95}
-                    statusStr = "DAMP"
+                if mMode == "soil" then
+                    mUnit = "SOIL"
+                    if mVal > (mLimit + 6.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                        statusStr = "MUD"
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "STICKY"
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                        statusStr = "OPT"
+                    end
                 else
-                    mColor = {0.45, 0.80, 0.98, 1.0}
-                    indColor = {0.35, 0.75, 0.98, 0.95}
-                    statusStr = "OPT"
+                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
+                        mUnit = "DEW"
+                    end
+                    if mVal > (mLimit + 4.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                        statusStr = "WET"
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "DAMP"
+                    elseif strawRatio >= 0.45 then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "DEW"
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                        statusStr = "OPT"
+                    end
                 end
             end
             local isStatusMode = (self.displayModes.cell3 == "moistureStatus" and mVal > 0.1)
@@ -1784,7 +1835,7 @@ function RHMDraggableHUD:buildActiveCells()
                 headerBadge = badgeStr,
                 headerBadgeColor = mColor,
                 numStr = valStr,
-                unitStr = "",
+                unitStr = mUnit,
                 subStr = badgeStr,
                 subColor = mColor,
                 color = mColor,

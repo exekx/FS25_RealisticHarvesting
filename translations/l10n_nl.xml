@@ -652,5 +652,59 @@
         <text name="rhm_clog_reversing_title" text="Invoer terugdraaien..." />
         <text name="rhm_warn_detected_mod" text="Gedetecteerde mod(s): %s" />
         <text name="rhm_warn_modified_functions" text="Gewijzigde functie(s): %s" />
+        <text name="rhm_moisture_source_title" text="Vochtigheidsbron" />
+        <text name="rhm_moisture_source_desc" text="Kiest welke vochtmotor de oogstfysica aanstuurt. Ingebouwd (RHM) gebruikt het 3-lagenmodel (graan, stengel/dauw, bodem) met veldmicroklimaat. Externe sync leest graanvocht van een compatibele externe bron." />
+        <text name="rhm_moisture_source_native" text="Ingebouwd (RHM)" />
+        <text name="rhm_moisture_source_external" text="Externe sync" />
+    
+        <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture"/>
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture"/>
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, swath, or trailer"/>
+        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
+        <text name="rhm_probe_fc_raining" text="Raining"/>
+        <text name="rhm_probe_fc_ready" text="Ready to harvest"/>
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
+        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
+        <text name="rhm_probe_field_prefix" text="Field"/>
+        <text name="rhm_probe_forecast_na" text="N/A"/>
+        <text name="rhm_probe_grain_function" text="Handheld digital grain moisture meter for standing crops, windrows, combines, trailers, and bales."/>
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)"/>
+        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
+        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
+        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
+        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
+        <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
+        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
+        <text name="rhm_probe_lbl_soil" text="Soil"/>
+        <text name="rhm_probe_lbl_soiltype" text="Soil"/>
+        <text name="rhm_probe_lbl_window" text="Window"/>
+        <text name="rhm_probe_micro_edge" text="Field Edge"/>
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
+        <text name="rhm_probe_micro_north" text="North Slope"/>
+        <text name="rhm_probe_micro_open" text="Open Field"/>
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
+        <text name="rhm_probe_micro_south" text="South Slope"/>
+        <text name="rhm_probe_no_crop" text="No crop detected"/>
+        <text name="rhm_probe_scanning" text="Sampling..."/>
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
+        <text name="rhm_probe_soil_function" text="Handheld T-handle topsoil moisture probe for root crop readiness, soil state, and digging drag estimates."/>
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Soil Moisture Probe)"/>
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
+        <text name="rhm_probe_soiltype_loam" text="Loam"/>
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
+        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
+        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
     </texts>
 </l10n>

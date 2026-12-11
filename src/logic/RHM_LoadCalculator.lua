@@ -89,6 +89,16 @@ function RHM_LoadCalculator.new(modDirectory)
     self.totalWearLoss = 0    -- EN: Total mechanical wear loss (%) / UA: Сумарні втрати від зносу (%)
     self.lastCutterDamage = 0 -- EN: Cached cutter damage (0..1) / UA: Кешований знос жатки
     self.lastCombineDamage = 0 -- EN: Cached combine damage (0..1) / UA: Кешований знос комбайна
+    self.currentMoisture = 0
+    self.currentMoistureLimit = 14.5
+    self.currentMoistureMode = "grain"
+    self.currentStrawWetnessRatio = 0
+    self.currentSoilMoisturePct = 18.0
+    self.currentSoilWetnessRatio = 0
+    self.currentSoilState = "optimal"
+    self.currentMoistureSource = "rhm"
+    self.lastStrawHeaderMult = 1.0
+    self.lastStrawChopperMult = 1.0
     self.tonPerHour = 0  -- EN: Yield in T/h / UA: Продуктивність в Т/год
     self.litersPerHour = 0  -- EN: Yield in L/h / UA: Продуктивність в Л/год
     self.hectaresPerHour = 0 -- EN: Area rate in ha/h / UA: Продуктивність в га/год
@@ -1115,18 +1125,29 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             mode, inputFruitType, outputFillType, eSpec, headerHp))
     end
 
-    -- 3. MOISTURE FACTOR
+    -- 3. MOISTURE FACTOR (3-layer: grain/crop, surface dew/stalk wetness, topsoil moisture)
     local moistureFactor = 1.0
     local isMoistureEnabled = true
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         isMoistureEnabled = (g_realisticHarvestManager.settings.enableMoisture ~= false)
     end
-    if isMoistureEnabled and rhmSpec and rhmSpec.data and rhmSpec.data.moisture and rhmSpec.data.moisture > 0 then
-        local currentMoisture = rhmSpec.data.moisture
-        local moistureLimit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-            and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType)) or nil
-        if not moistureLimit then
-            moistureLimit = 14 -- Default general limit
+    local strawWetRatio = 0.0
+    local soilMoisturePct = 18.0
+    local moistureMode = (machineType == "root") and "soil" or ((machineType == "forage") and (isPickup and "windrow" or "forage") or "grain")
+    local moistureLimit = 14.5
+
+    if isMoistureEnabled and rhmSpec and rhmSpec.data then
+        local d = rhmSpec.data
+        local currentMoisture = d.moisture or self.currentMoisture or 0
+        strawWetRatio = d.strawWetnessRatio or self.currentStrawWetnessRatio or 0.0
+        soilMoisturePct = d.soilMoisturePct or self.currentSoilMoisturePct or 18.0
+        moistureMode = d.moistureMode or self.currentMoistureMode or moistureMode
+        moistureLimit = d.moistureLimit or self.currentMoistureLimit
+            or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, machineType, isPickup))
+            or nil
+        if not moistureLimit or moistureLimit <= 0 then
+            moistureLimit = 14.5
             if RHM_CombineSettingsDatabase and self.currentCrop then
                 local cropSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
                 if cropSettings and cropSettings.moistureLimit then
@@ -1134,16 +1155,54 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 end
             end
         end
-        
-        if machineType ~= "forage" then
+
+        local tier4Relief = (rhmSpec.packageLevel and rhmSpec.packageLevel >= 4) and 0.50 or 1.0
+
+        if machineType == "forage" then
+            -- Forage harvesters: wet windrows and rain-soaked standing biomass increase shearing & blower power
+            -- (crop loss from moisture remains 0% for forage choppers)
+            local excessDrag = 0.0
+            if currentMoisture > moistureLimit then
+                local rate = (moistureMode == "windrow") and 0.011 or 0.008
+                excessDrag = (currentMoisture - moistureLimit) * rate
+            end
+            local dewDrag = 0.0
+            if strawWetRatio > 0.35 then
+                local dewNorm = math.min(1.0, (strawWetRatio - 0.35) / 0.65)
+                dewDrag = dewNorm * ((moistureMode == "windrow") and 0.10 or 0.07)
+            end
+            local maxForageDrag = (moistureMode == "windrow") and 0.18 or 0.12
+            moistureFactor = 1.0 + math.min(maxForageDrag, (excessDrag + dewDrag) * tier4Relief)
+
+        elseif machineType == "root" then
+            if moistureMode == "soil" then
+                -- Subterranean root crops: sticky/muddy soil increases cleaning-turbine & elevator processing load
+                -- (main digging share resistance is applied separately in pSoil below)
+                local refSoil = math.max(16.0, moistureLimit)
+                if soilMoisturePct > refSoil then
+                    local diff = soilMoisturePct - refSoil
+                    moistureFactor = 1.0 + math.min(0.22, diff * 0.012 * tier4Relief)
+                end
+            elseif currentMoisture > moistureLimit then
+                -- Surface vegetables (green beans, peas, spinach)
+                local diff = currentMoisture - moistureLimit
+                moistureFactor = 1.0 + math.min(0.25, diff * 0.015 * tier4Relief)
+            end
+
+        else
+            -- Grain, cotton & specialty crops: grain excess + morning-dew straw mat resistance
+            local grainDrag = 0.0
             if currentMoisture > moistureLimit then
                 local diff = currentMoisture - moistureLimit
-                local penaltyPerPercent = (machineType == "root") and 0.015 or 0.020
-                if rhmSpec.packageLevel and rhmSpec.packageLevel >= 4 then
-                    penaltyPerPercent = penaltyPerPercent * 0.50 -- Opti-Harvest reduces penalty by 50%
-                end
-                moistureFactor = 1.0 + (diff * penaltyPerPercent)
+                grainDrag = diff * 0.020 * tier4Relief
             end
+            local dewMatDrag = 0.0
+            if strawWetRatio > 0.35 then
+                local dewNorm = math.min(1.0, (strawWetRatio - 0.35) / 0.65)
+                local walkerBias = (self.threshingType == "walker") and 0.06 or 0.035
+                dewMatDrag = dewNorm * walkerBias * tier4Relief
+            end
+            moistureFactor = 1.0 + grainDrag + dewMatDrag
         end
     end
 
@@ -1228,6 +1287,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local isActivelyHarvesting = (avgTph > 0.05) or (rawTph > 0.05)
     self.isActivelyHarvesting = isActivelyHarvesting
     self.lastMoistureFactor = moistureFactor
+    self.lastStrawHeaderMult = 1.0
+    self.lastStrawChopperMult = 1.0
     self.lastWeedHeaderMult = 1.0
     self.lastWeedDrumMult = 1.0
     self.lastClogDragMult = 1.0
@@ -1256,6 +1317,14 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             local speedRatio = math.min(1.0, math.max(0.0, currentSpeed / refSpeed))
             local dullCutterFactor = 1.0 + 0.15 * math.max(0.0, math.min(1.0, self.lastCutterDamage or 0))
             pHeader = headerHp * (0.20 + 0.80 * speedRatio) * dullCutterFactor
+
+            -- Surface dew / wet stalk resistance at cutterbar: damp tough stems resist knife stroke (+0..14%)
+            if isMoistureEnabled and machineType ~= "root" and strawWetRatio > 0.25 then
+                local dewNorm = math.min(1.0, (strawWetRatio - 0.25) / 0.75)
+                local strawHdrMult = 1.0 + (dewNorm * 0.14)
+                self.lastStrawHeaderMult = strawHdrMult
+                pHeader = pHeader * strawHdrMult
+            end
 
             -- Weed resistance at cutterbar: heavy weeds resist knife stroke (+0..15%)
             local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
@@ -1297,8 +1366,16 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 elseif cropUpper:find("CORN") or cropUpper:find("MAIZE") then
                     chopperSpecHp = 0.0 -- Corn stalk residue handled by header shredder
                 end
-                pChopper = avgTph * chopperSpecHp * moistureFactor
-                pChopperRaw = rawTph * chopperSpecHp * moistureFactor
+                -- Wet / dew-soaked straw is tough and fibrous inside the straw chopper (+0..30% extra shredding load);
+                -- switching to swath mode bypasses the chopper completely during morning dew.
+                local chopperStrawMult = 1.0
+                if isMoistureEnabled and strawWetRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetRatio - 0.25) / 0.75)
+                    chopperStrawMult = 1.0 + (dewNorm * 0.30)
+                end
+                self.lastStrawChopperMult = chopperStrawMult
+                pChopper = avgTph * chopperSpecHp * moistureFactor * chopperStrawMult
+                pChopperRaw = rawTph * chopperSpecHp * moistureFactor * chopperStrawMult
             elseif isCutterActive then
                 -- Idle aerodynamic drag and drive friction of high-speed chopper rotor (~2500-3500 RPM)
                 pChopper = math.max(1.5, effectiveEngineHp * 0.015)
@@ -1438,13 +1515,21 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 end
             end
             if width == 0 then width = 3.0 end
-            -- Wet soil adhesion drag: heavy wet soil clings to digging shares and cleaning turbines (+0..25% in wet ground),
-            -- partially relieved when cleaning turbines (rotor) are tuned up into the wet-crop Green Zone.
+            -- Wet soil adhesion drag: sticky & muddy topsoil clings to digging shares and cleaning turbines
+            -- (+0..35% above ideal soil moisture), partially relieved (-45%) when cleaning turbines are tuned into the Green Zone.
             local wetSoilFactor = 1.0
-            if moistureFactor > 1.0 then
-                local rawSoilWet = math.min(0.25, (moistureFactor - 1.0) * 1.10)
-                local calibRelief = math.max(0.0, 1.0 - math.min(1.0, (self.settingsClogRisk or 0.0) * 1.25))
-                wetSoilFactor = 1.0 + rawSoilWet * (1.0 - calibRelief * 0.45)
+            if isMoistureEnabled then
+                local refSoil = math.max(16.0, moistureLimit or 22.0)
+                local rawSoilWet = 0.0
+                if soilMoisturePct > refSoil then
+                    rawSoilWet = math.min(0.35, (soilMoisturePct - refSoil) * 0.025)
+                elseif moistureFactor > 1.0 then
+                    rawSoilWet = math.min(0.25, (moistureFactor - 1.0) * 1.10)
+                end
+                if rawSoilWet > 0.0 then
+                    local calibRelief = math.max(0.0, 1.0 - math.min(1.0, (self.settingsClogRisk or 0.0) * 1.25))
+                    wetSoilFactor = 1.0 + rawSoilWet * (1.0 - calibRelief * 0.45)
+                end
             end
             self.lastWetSoilMult = wetSoilFactor
             pSoil = width * 7.0 * wetSoilFactor -- ~7 HP/m dry baseline, scaling up in heavy wet soil
@@ -2927,18 +3012,25 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         self.smoothedSlopeAngle = 0
     end
 
-    -- 5. Moisture & Dew Loss: High moisture causes straw matting and walker/rotor grain adhesion (not applied to silage choppers)
+    -- 5. Moisture & Dew Loss:
+    --    - Forage / cotton: 0% grain-sieve moisture loss.
+    --    - Subterranean root crops (moistureMode == "soil"): NO grain-style rain yield penalty; only deep muddy
+    --      soil (> limit + 4%) causes mild clod/bruising tare loss (up to 1.5%), 92% eliminated by calibrated turbines.
+    --    - Grain & surface crops: wet-threshing carry-over loss above moistureLimit + active rain penalty.
     local moistureLoss = 0
-    if not isForageMachine and g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false then
-        local currentMoisture = self.currentMoisture or 0
-        if currentMoisture == 0 and vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.data then
-            currentMoisture = vehicle.spec_rhm_Combine.data.moisture or 0
-        end
+    local activeMType = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType) or "grain"
+    local isCottonMachine = (activeMType == "cotton")
+    if not isForageMachine and not isCottonMachine and g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false then
+        local rhmData = vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.data
+        local currentMoisture = self.currentMoisture or (rhmData and rhmData.moisture) or 0
+        local mMode = (rhmData and rhmData.moistureMode) or self.currentMoistureMode or ((activeMType == "root") and "soil" or "grain")
 
         local outputFillType = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.lastFillType) or nil
-        local moistureLimit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-            and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType)) or nil
-        if not moistureLimit then
+        local moistureLimit = (rhmData and rhmData.moistureLimit) or self.currentMoistureLimit
+            or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, activeMType, rhmData and rhmData.isPickup))
+            or nil
+        if not moistureLimit or moistureLimit <= 0 then
             moistureLimit = 14.0
             if RHM_CombineSettingsDatabase and self.currentCrop then
                 local cropSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
@@ -2948,32 +3040,49 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
             end
         end
 
-        if currentMoisture > moistureLimit then
-            -- Excess moisture above ideal dry storage limit:
-            -- When the operator tunes the combine sliders into the moisture-adapted Green Zone
-            -- (wetCalibFactor -> 1.0), up to +10% excess moisture (e.g. 18-25% corn for grain drying)
-            -- is compensated by higher rotor RPM, fan airflow, and sieve opening, reducing moisture loss to ~0.0 - 0.5%!
-            -- Uncalibrated combines (wetCalibFactor -> 0.0) suffer full wet-threshing losses.
-            local excessMoisture = currentMoisture - moistureLimit
-            local miscalibNorm = math.min(1.0, ((self.settingsClogRisk or 0.0) * 1.15) + ((self.settingsLoss or 0.0) / 14.0))
-            local wetCalibFactor = math.max(0.0, 1.0 - miscalibNorm)
+        local miscalibNorm = math.min(1.0, ((self.settingsClogRisk or 0.0) * 1.15) + ((self.settingsLoss or 0.0) / 14.0))
+        local wetCalibFactor = math.max(0.0, 1.0 - miscalibNorm)
 
-            local compensatedZone = math.min(10.0, excessMoisture)
-            local extremeZone = math.max(0.0, excessMoisture - 10.0)
-
-            -- Inside the +10% high-moisture harvest envelope: well-tuned combine cancels 92% of moisture loss
-            local effectiveExcess = compensatedZone * (1.0 - wetCalibFactor * 0.92) + extremeZone * (1.0 - wetCalibFactor * 0.50)
-            local moistureLossRate = 0.35
-            moistureLoss = math.min(8.0, effectiveExcess * moistureLossRate)
-            if moistureLoss < 0.15 then
-                moistureLoss = 0.0
+        if mMode == "soil" then
+            -- Subterranean root crops (sugarbeet, potato, carrot, parsnip, beetroot, onion, sugarcane):
+            -- Can be harvested in light rain/damp earth cleanly; only heavy mud (> limit + 4% SOIL) adds mild tare/bruising loss.
+            local soilPct = (rhmData and rhmData.soilMoisturePct) or self.currentSoilMoisturePct or currentMoisture
+            local mudThreshold = moistureLimit + 4.0
+            if soilPct > mudThreshold then
+                local mudExcess = soilPct - mudThreshold
+                local cropUpper = (self.currentCrop and string.upper(self.currentCrop)) or ""
+                local mudRate = (cropUpper:find("POTATO") ~= nil) and 0.14 or 0.09
+                local effMudExcess = mudExcess * (1.0 - wetCalibFactor * 0.92)
+                moistureLoss = math.min(1.5, effMudExcess * mudRate)
+                if moistureLoss < 0.10 then
+                    moistureLoss = 0.0
+                end
             end
-        end
+        else
+            if currentMoisture > moistureLimit then
+                -- Excess moisture above ideal dry storage limit:
+                -- When the operator tunes the combine sliders into the moisture-adapted Green Zone
+                -- (wetCalibFactor -> 1.0), up to +10% excess moisture (e.g. 18-25% corn for grain drying)
+                -- is compensated by higher rotor RPM, fan airflow, and sieve opening, reducing moisture loss to ~0.0 - 0.5%!
+                -- Uncalibrated combines (wetCalibFactor -> 0.0) suffer full wet-threshing losses.
+                local excessMoisture = currentMoisture - moistureLimit
+                local compensatedZone = math.min(10.0, excessMoisture)
+                local extremeZone = math.max(0.0, excessMoisture - 10.0)
 
-        -- Extra wet weather penalty if actively raining
-        if g_currentMission and g_currentMission.environment and g_currentMission.environment.weather then
-            if g_currentMission.environment.weather:getIsRaining() then
-                moistureLoss = math.min(10.0, moistureLoss + 1.8)
+                -- Inside the +10% high-moisture harvest envelope: well-tuned combine cancels 92% of moisture loss
+                local effectiveExcess = compensatedZone * (1.0 - wetCalibFactor * 0.92) + extremeZone * (1.0 - wetCalibFactor * 0.50)
+                local moistureLossRate = 0.35
+                moistureLoss = math.min(8.0, effectiveExcess * moistureLossRate)
+                if moistureLoss < 0.15 then
+                    moistureLoss = 0.0
+                end
+            end
+
+            -- Extra wet weather penalty if actively raining on exposed grain / surface crops
+            if g_currentMission and g_currentMission.environment and g_currentMission.environment.weather then
+                if g_currentMission.environment.weather:getIsRaining() then
+                    moistureLoss = math.min(10.0, moistureLoss + 1.8)
+                end
             end
         end
     end
