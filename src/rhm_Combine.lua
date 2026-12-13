@@ -3697,6 +3697,23 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         spec.isSpeedLimitActive = false
         if isOccupied then
+            if spec.loadCalculator then
+                local isSlopeLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSlopeLoss ~= false)
+                local mTypeIdle = (spec.loadCalculator.combineMemory and spec.loadCalculator.combineMemory.machineType) or spec.machineType or "grain"
+                if isSlopeLossEnabled and mTypeIdle ~= "forage" and self.rootNode then
+                    spec.loadCalculator:updateSlopeTelemetry(self, (dt or 16) / 1000.0)
+                else
+                    spec.loadCalculator.smoothedSlopeAngle = 0
+                    spec.loadCalculator.smoothedBodyRollDeg = 0
+                    spec.loadCalculator.smoothedBodyPitchDeg = 0
+                    spec.loadCalculator.smoothedTerrainSlopeDeg = 0
+                    spec.loadCalculator.isSlopeLevelingActive = false
+                    spec.loadCalculator._slopeInitialized = false
+                end
+                if spec.data then
+                    spec.data.slopeAngle = spec.loadCalculator.smoothedSlopeAngle or 0
+                end
+            end
             spec._idleMoistureTimer = (spec._idleMoistureTimer or 0) + dt
             if spec._idleMoistureTimer >= 1500 or (spec.data and (spec.data.moisture or 0) <= 0.1) then
                 spec._idleMoistureTimer = 0
@@ -4117,6 +4134,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         spec.data.weedRatio = spec.currentWeedRatio or spec.data.weedRatio or 0
         spec.data.load = spec.loadCalculator:getEngineLoad()
         spec.data.effectiveHp = spec.loadCalculator.lastEffectiveHp or 0
+        spec.data.slopeAngle = spec.loadCalculator.smoothedSlopeAngle or 0
         spec.data.cropLoss = totalCropLossThisTick
         spec.data.cutterWearLoss = spec.loadCalculator.cutterWearLoss or 0
         spec.data.combineWearLoss = spec.loadCalculator.combineWearLoss or 0

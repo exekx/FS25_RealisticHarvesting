@@ -134,6 +134,20 @@ function RHM_LoadCalculator.new(modDirectory)
     self.engineLoadRate = 0
     self._lastLookLogTime = -99999
     self.isActivelyHarvesting = false
+    self.smoothedSlopeAngle = 0
+    self.smoothedBodyRollDeg = 0
+    self.smoothedBodyPitchDeg = 0
+    self.smoothedTerrainSlopeDeg = 0
+    self.isSlopeLevelingActive = false
+    self.hasSlopeCompensation = false
+    self.slopeBodySource = "root"
+    self._slopeBodyNode = nil
+    self._slopeBodyVehicle = nil
+    self._slopeBodyMachineType = nil
+    self._slopeUpX = 0
+    self._slopeUpY = 1
+    self._slopeUpZ = 0
+    self._slopeInitialized = false
     self.isStrawChopperActive = false -- EN: Whether straw chopper is actively engaging straw / UA: Чи активний подрібнювач соломи
     self.lastPowerChopper = 0     -- EN: Current straw chopper power consumption (HP) / UA: Споживання подрібнювача (к.с.)
     self.lastPowerForageFeed = 0   -- EN: Forage harvester feed rolls power (HP) / UA: Потужність живильних вальців (к.с.)
@@ -2970,6 +2984,274 @@ function RHM_LoadCalculator:calculateWearLoss(vehicle)
     return totalWear, cutterLoss, combineLoss
 end
 
+---EN: Verifies whether a candidate i3d node belongs to the vehicle hierarchy.
+---UA: Перевіряє, чи належить вузол i3d до ієрархії комбайна.
+local function isNodeUnderVehicle(node, vehicle)
+    if node == nil or node == 0 or not entityExists(node) or not vehicle then
+        return false
+    end
+    local rootNode = vehicle.rootNode
+    local comps = vehicle.components
+    local cur = node
+    for _ = 1, 24 do
+        if cur == nil or cur == 0 then
+            return false
+        end
+        if rootNode ~= nil and cur == rootNode then
+            return true
+        end
+        if comps ~= nil then
+            for i = 1, #comps do
+                if cur == comps[i].node then
+                    return true
+                end
+            end
+        end
+        cur = getParent(cur)
+    end
+    return false
+end
+
+---EN: Maps vehicle root +Y onto the candidate node's nearest cardinal axis, rejecting tilted/non-orthogonal meshes.
+---UA: Визначає кардинальну вісь вузла-кандидата, що відповідає +Y шасі, відкидаючи похилі меші.
+local function trySnapCardinalUp(rootNode, candidateNode)
+    if rootNode == nil or rootNode == 0 or candidateNode == nil or candidateNode == 0 then
+        return false, 0, 1, 0
+    end
+    if candidateNode == rootNode then
+        return true, 0, 1, 0
+    end
+    local ux, uy, uz = localDirectionToLocal(rootNode, candidateNode, 0, 1, 0)
+    local len = math.sqrt(ux * ux + uy * uy + uz * uz)
+    if len < 0.0001 then
+        return false, 0, 1, 0
+    end
+    ux, uy, uz = ux / len, uy / len, uz / len
+    local ax, ay, az = math.abs(ux), math.abs(uy), math.abs(uz)
+    local maxAbs = ax
+    if ay > maxAbs then maxAbs = ay end
+    if az > maxAbs then maxAbs = az end
+    if maxAbs < 0.78 then
+        return false, 0, 1, 0
+    end
+    if ay >= ax and ay >= az then
+        return true, 0, (uy >= 0) and 1 or -1, 0
+    elseif ax >= ay and ax >= az then
+        return true, (ux >= 0) and 1 or -1, 0, 0
+    else
+        return true, 0, 0, (uz >= 0) and 1 or -1
+    end
+end
+
+---EN: Returns the parent TransformGroup of the first interior camera (safely ignoring mouse look & smoothing nodes).
+---UA: Повертає батьківський вузол внутрішньої камери (не залежить від обертання мишею та згладжування).
+local function findIndoorCabParent(vehicle)
+    local cams = vehicle and vehicle.spec_enterable and vehicle.spec_enterable.cameras
+    if cams == nil then return nil end
+    for i = 1, #cams do
+        local cam = cams[i]
+        if cam and cam.isInside == true then
+            local ref = cam.cameraPositionNode or cam.cameraNode
+            if ref ~= nil and ref ~= 0 and entityExists(ref) then
+                local parent = getParent(ref)
+                if parent ~= nil and parent ~= 0 and entityExists(parent) then
+                    return parent
+                end
+            end
+        end
+    end
+    return nil
+end
+
+---EN: Resolves the world-space threshing-body sensor node independent of wheels or specific leveling implementations.
+---UA: Визначає вузол-сенсор нахилу корпусу молотарки незалежно від коліс і типу системи вирівнювання.
+function RHM_LoadCalculator:resolveSlopeBodySensor(vehicle)
+    if not vehicle or not vehicle.rootNode or not entityExists(vehicle.rootNode) then
+        return nil, 0, 1, 0
+    end
+
+    local mType = (self.combineMemory and self.combineMemory.machineType)
+        or (vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+        or "grain"
+
+    if self._slopeBodyVehicle == vehicle
+        and self._slopeBodyMachineType == mType
+        and self._slopeBodyNode ~= nil
+        and entityExists(self._slopeBodyNode) then
+        return self._slopeBodyNode, self._slopeUpX, self._slopeUpY, self._slopeUpZ
+    end
+
+    self.hasSlopeCompensation = (vehicle.spec_slopeCompensation ~= nil
+        and vehicle.spec_slopeCompensation.compensationNodes ~= nil
+        and #vehicle.spec_slopeCompensation.compensationNodes > 0)
+
+    local chosenNode, ux, uy, uz, source = nil, 0, 1, 0, "root"
+
+    if mType == "grain" then
+        local fillUnitIndex = (vehicle.spec_combine and vehicle.spec_combine.fillUnitIndex) or 1
+
+        -- 1a. Primary fillVolume matching combine tank
+        local fvSpec = vehicle.spec_fillVolume
+        if fvSpec and fvSpec.volumes then
+            for i = 1, #fvSpec.volumes do
+                local vol = fvSpec.volumes[i]
+                if vol and vol.fillUnitIndex == fillUnitIndex and isNodeUnderVehicle(vol.baseNode, vehicle) then
+                    local ok, sx, sy, sz = trySnapCardinalUp(vehicle.rootNode, vol.baseNode)
+                    if ok then
+                        chosenNode, ux, uy, uz, source = vol.baseNode, sx, sy, sz, "fillVolume"
+                        break
+                    end
+                end
+            end
+            if chosenNode == nil then
+                for i = 1, #fvSpec.volumes do
+                    local vol = fvSpec.volumes[i]
+                    if vol and isNodeUnderVehicle(vol.baseNode, vehicle) then
+                        local ok, sx, sy, sz = trySnapCardinalUp(vehicle.rootNode, vol.baseNode)
+                        if ok then
+                            chosenNode, ux, uy, uz, source = vol.baseNode, sx, sy, sz, "fillVolume"
+                            break
+                        end
+                    end
+                end
+            end
+        end
+
+        -- 1b. exactFillRootNode of primary combine fillUnit
+        if chosenNode == nil and vehicle.spec_fillUnit and vehicle.spec_fillUnit.fillUnits then
+            local fu = vehicle.spec_fillUnit.fillUnits[fillUnitIndex]
+            if fu and isNodeUnderVehicle(fu.exactFillRootNode, vehicle) then
+                local ok, sx, sy, sz = trySnapCardinalUp(vehicle.rootNode, fu.exactFillRootNode)
+                if ok then
+                    chosenNode, ux, uy, uz, source = fu.exactFillRootNode, sx, sy, sz, "exactFill"
+                end
+            end
+        end
+
+        -- 1c. Interior cab camera parent
+        if chosenNode == nil then
+            local cabParent = findIndoorCabParent(vehicle)
+            if isNodeUnderVehicle(cabParent, vehicle) then
+                local ok, sx, sy, sz = trySnapCardinalUp(vehicle.rootNode, cabParent)
+                if ok then
+                    chosenNode, ux, uy, uz, source = cabParent, sx, sy, sz, "cabParent"
+                end
+            end
+        end
+    else
+        -- Root / specialty harvesters often tip their hoppers during unloading; prefer cab parent
+        local cabParent = findIndoorCabParent(vehicle)
+        if isNodeUnderVehicle(cabParent, vehicle) then
+            local ok, sx, sy, sz = trySnapCardinalUp(vehicle.rootNode, cabParent)
+            if ok then
+                chosenNode, ux, uy, uz, source = cabParent, sx, sy, sz, "cabParent"
+            end
+        end
+    end
+
+    if chosenNode == nil then
+        chosenNode, ux, uy, uz, source = vehicle.rootNode, 0, 1, 0, "root"
+    end
+
+    self._slopeBodyNode = chosenNode
+    self._slopeUpX, self._slopeUpY, self._slopeUpZ = ux, uy, uz
+    self.slopeBodySource = source
+    self._slopeBodyVehicle = vehicle
+    self._slopeBodyMachineType = mType
+
+    return chosenNode, ux, uy, uz
+end
+
+---EN: Samples 3D threshing-body Roll/Pitch & ground slope (zero allocations) and updates smoothed slope state.
+---UA: Вимірює 3D-крен (Roll) і тангаж (Pitch) корпусу молотарки та ухил ґрунту без алокацій пам'яті.
+function RHM_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
+    if not vehicle or not vehicle.rootNode or not entityExists(vehicle.rootNode) then
+        self.smoothedSlopeAngle = 0
+        self.smoothedBodyRollDeg = 0
+        self.smoothedBodyPitchDeg = 0
+        self.smoothedTerrainSlopeDeg = 0
+        self.isSlopeLevelingActive = false
+        self._slopeInitialized = false
+        return 0, 0, 0
+    end
+
+    local bodyNode, upX, upY, upZ = self:resolveSlopeBodySensor(vehicle)
+    if bodyNode == nil or not entityExists(bodyNode) then
+        bodyNode, upX, upY, upZ = vehicle.rootNode, 0, 1, 0
+    end
+
+    -- World-space UP vector of the leveling threshing body
+    local ux, uy, uz = localDirectionToWorld(bodyNode, upX, upY, upZ)
+    local uLen = math.sqrt(ux * ux + uy * uy + uz * uz)
+    if uLen > 0.0001 then
+        ux, uy, uz = ux / uLen, uy / uLen, uz / uLen
+    else
+        ux, uy, uz = 0, 1, 0
+    end
+
+    -- Horizontal heading (forward XZ) and perpendicular lateral axis (left/right XZ)
+    local fx, _, fz = localDirectionToWorld(vehicle.rootNode, 0, 0, 1)
+    local fLen = math.sqrt(fx * fx + fz * fz)
+    local hfx, hfz = 0, 1
+    if fLen > 0.001 then
+        hfx, hfz = fx / fLen, fz / fLen
+    end
+    local hrx, hrz = hfz, -hfx
+
+    local latComp = ux * hrx + uz * hrz
+    local lonComp = ux * hfx + uz * hfz
+    local clampedUy = math.max(0.001, uy)
+
+    local rawRollDeg = math.deg(math.atan2(math.abs(latComp), clampedUy))
+    local rawPitchDeg = math.deg(math.atan2(math.abs(lonComp), clampedUy))
+    local rawBodyTotalDeg = math.deg(math.acos(math.min(1.0, math.max(-1.0, uy))))
+
+    -- True ground terrain slope independent of wheels/chassis leveling
+    local rawTerrainDeg = rawBodyTotalDeg
+    local terrainNode = g_terrainNode or (g_currentMission and g_currentMission.terrainRootNode)
+    if terrainNode ~= nil and terrainNode ~= 0 and getTerrainHeightAtWorldPos ~= nil then
+        local wx, _, wz = getWorldTranslation(vehicle.rootNode)
+        local span = 2.0
+        local hR = getTerrainHeightAtWorldPos(terrainNode, wx + hrx * span, 0, wz + hrz * span)
+        local hL = getTerrainHeightAtWorldPos(terrainNode, wx - hrx * span, 0, wz - hrz * span)
+        local hF = getTerrainHeightAtWorldPos(terrainNode, wx + hfx * span, 0, wz + hfz * span)
+        local hB = getTerrainHeightAtWorldPos(terrainNode, wx - hfx * span, 0, wz - hfz * span)
+        if type(hR) == "number" and type(hL) == "number" and type(hF) == "number" and type(hB) == "number" then
+            local dLat = (hR - hL) * 0.25
+            local dLon = (hF - hB) * 0.25
+            rawTerrainDeg = math.deg(math.atan(math.sqrt(dLat * dLat + dLon * dLon)))
+        end
+    end
+
+    if not self._slopeInitialized then
+        self.smoothedBodyRollDeg = rawRollDeg
+        self.smoothedBodyPitchDeg = rawPitchDeg
+        self.smoothedTerrainSlopeDeg = rawTerrainDeg
+        self._slopeInitialized = true
+    else
+        local dtClamped = math.min(0.25, math.max(0.016, dtSec or 0.1))
+        local blend = 1.0 - math.exp(-dtClamped / 1.8)
+        self.smoothedBodyRollDeg = self.smoothedBodyRollDeg + (rawRollDeg - self.smoothedBodyRollDeg) * blend
+        self.smoothedBodyPitchDeg = self.smoothedBodyPitchDeg + (rawPitchDeg - self.smoothedBodyPitchDeg) * blend
+        self.smoothedTerrainSlopeDeg = self.smoothedTerrainSlopeDeg + (rawTerrainDeg - self.smoothedTerrainSlopeDeg) * blend
+    end
+
+    local rollExcess = math.max(0.0, self.smoothedBodyRollDeg - 4.0)
+    local pitchExcess = math.max(0.0, self.smoothedBodyPitchDeg - 6.5) * 0.45
+    local effectiveExcess = math.sqrt(rollExcess * rollExcess + pitchExcess * pitchExcess)
+
+    if effectiveExcess > 0 then
+        self.smoothedSlopeAngle = 4.0 + effectiveExcess
+    else
+        self.smoothedSlopeAngle = math.max(self.smoothedBodyRollDeg, self.smoothedBodyPitchDeg * 0.6)
+    end
+
+    local smoothedBodyTotal = math.sqrt(self.smoothedBodyRollDeg * self.smoothedBodyRollDeg + self.smoothedBodyPitchDeg * self.smoothedBodyPitchDeg)
+    self.isSlopeLevelingActive = (self.smoothedTerrainSlopeDeg >= 4.0 and (self.smoothedTerrainSlopeDeg - smoothedBodyTotal) >= 2.0)
+
+    return effectiveExcess, self.smoothedBodyRollDeg, self.smoothedBodyPitchDeg
+end
+
 function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     -- EN: If crop loss simulation is disabled or Arcade loss mode, strictly 0% total loss
     -- UA: Якщо симуляцію втрат вимкнено або режим Аркада — строго 0% втрат
@@ -3043,27 +3325,25 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     local baseLoss = self:calculateCropLoss()
     local settingsAddedLoss = self.settingsLoss or 0
 
-    -- 4. Slope Loss: Lateral tilt causes grain pooling on one side of cleaning shoe sieves (grain combines only)
+    -- 4. Slope Loss: 3D gyroscope tracks real threshing-body Roll (lateral) & Pitch (longitudinal),
+    --    automatically rewarding hillside self-leveling and manual leveling systems.
     -- Damped with low-pass filter (tau = 1.8s) so terrain suspension bumps don't flicker the loss gauge
     local isForageMachine = (self.combineMemory and self.combineMemory.machineType == "forage")
     local slopeLoss = 0
     local isSlopeLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSlopeLoss ~= false)
     if not isForageMachine and isSlopeLossEnabled and vehicle and vehicle.rootNode then
-        local _, upY, _ = localDirectionToWorld(vehicle.rootNode, 0, 1, 0)
-        upY = math.min(1.0, math.max(-1.0, upY))
-        local angleDeg = math.deg(math.acos(upY))
-        if not self.smoothedSlopeAngle then
-            self.smoothedSlopeAngle = angleDeg
-        else
-            local dtSec = math.min(0.2, (self.lastUpdateInterval or 300) / 1000.0)
-            local blendSlope = 1.0 - math.exp(-dtSec / 1.8)
-            self.smoothedSlopeAngle = self.smoothedSlopeAngle + (angleDeg - self.smoothedSlopeAngle) * blendSlope
-        end
-        if self.smoothedSlopeAngle > 4.0 then
-            slopeLoss = math.min(5.0, (self.smoothedSlopeAngle - 4.0) * 0.35)
+        local dtSec = math.min(0.2, (self.lastUpdateInterval or 300) / 1000.0)
+        local effectiveExcess = self:updateSlopeTelemetry(vehicle, dtSec)
+        if effectiveExcess > 0 then
+            slopeLoss = math.min(5.0, effectiveExcess * 0.35)
         end
     else
         self.smoothedSlopeAngle = 0
+        self.smoothedBodyRollDeg = 0
+        self.smoothedBodyPitchDeg = 0
+        self.smoothedTerrainSlopeDeg = 0
+        self.isSlopeLevelingActive = false
+        self._slopeInitialized = false
     end
 
     -- 5. Moisture & Dew Loss:

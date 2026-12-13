@@ -1,7 +1,7 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
 [![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.3-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![In Development](https://img.shields.io/badge/in_development-v1.6.5.4--beta--3-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![In Development](https://img.shields.io/badge/in_development-v1.6.5.4--beta--4-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -20,7 +20,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
 | **Released (`main`)** | `v1.0.0.0` → `v1.6.5.3` (`2026-01-19` – `2026-12-07`) | Core load physics, calibration tablet, harvest analytics, clogging system, 3 governor modes, wear API & 27 languages | ✅ Released |
-| **Active Development** | `v1.6.5.4-beta-3` (`dev-moisture-system`) | Native 3-layer moisture engine, terrain microclimate, 3D handheld probes, hopper/trailer tracking & MP parity | 🚧 In Beta |
+| **Active Development** | `v1.6.5.4-beta-4` (`dev-moisture-system`) | Native 3-layer moisture engine, terrain microclimate, 3D handheld probes, hopper/trailer tracking & 3D body gyroscope hillside leveling | 🚧 In Beta |
 | **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |
 
@@ -28,7 +28,8 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 ## 🚧 Currently in Active Development (`v1.6.5.4` — Beta Cycle)
 
-### Implemented in Beta (`beta-1` – `beta-3`)
+### Implemented in Beta (`beta-1` – `beta-4`)
+- [x] **Universal 3D Body Gyroscope & Hillside Leveling Support:** World-space threshing-body `Roll`/`Pitch` sensor decoupled from wheels and specific specs — natively supporting auto-leveling, `movingPart` reference-frame leveling, axle-lifting leveling, manual leveling, and rigid combines, plus directional Roll/Pitch loss curves, `getTerrainHeightAtWorldPos` terrain slope comparison, `RHM_Api.getSlopeTelemetry`, and live `rhmDiag` `AL` readouts.
 - [x] **Native 3-Layer Moisture Engine (`Grain`, `Straw/Dew`, `Soil`):** Standalone diurnal and weather moisture physics with terrain microclimate adjustments (elevation, slope aspect, field edges, and 2D spatial noise), harvest window forecasts, and midnight rollover fix.
 - [x] **Two Custom 3D Handheld Field Probes:**
   - `RHM ProGrain M1` grain/swath analyzer with 1024px PBR textures, animated screw-down grinder lid, backlit zero-lag 3D LCD display, custom 2D scan/completion audio, and centered measurement popup.
@@ -72,7 +73,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 ### Milestone 3: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling
 *Differentiating combine chassis capabilities and brand flow characteristics across vanilla and modded harvesters.*
-- [ ] **3D / 4D Self-Leveling Cleaning Shoe Detection:** Automatically detect hillside self-leveling systems to mitigate slope cascade losses up to each machine's physical inclination limit, while fixed-shoe combines experience authentic hillside losses.
+- [ ] **Internal 3D / 4D Sieve Leveling Detection:** Automatically detect rigid-chassis combines equipped with internal self-leveling cleaning shoes (beyond full-body/axle leveling already covered in `v1.6.5.4-beta-4`) to mitigate internal sieve cascade up to each machine's physical inclination limit.
 - [ ] **Brand & Model Flow Curves:** Tailored moisture tolerance, drum inertia, and crop ingestion profiles mapped to individual combine architectures and modded machinery specs.
 
 ---

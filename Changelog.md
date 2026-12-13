@@ -1,5 +1,11 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4-beta-4:
+- ADDED: Universal 3D Body Gyroscope for hillside & slope loss physics (`RHM_LoadCalculator`), automatically tracking true threshing-body `Roll` (lateral) and `Pitch` (longitudinal) in world space with automatic cardinal-axis calibration and ground terrain-slope comparison. Natively supports auto-leveling, reference-frame moving-part leveling, axle-lifting leveling, manual leveling, and rigid combines without wheel or specialization lock-in.
+- ADDED: Zero-allocation public slope telemetry API accessors (`RHM_Api.getSlopeAngle`, `RHM_Api.getSlopeTelemetry`) and live hillside leveling indicators (`R`/`P` body tilt, ground slope `G`, active `AL` tag, and sensor source) in `rhmDiag` and session diagnostic logs.
+- IMPROVED: Split slope crop losses into directional lateral `Roll` (`4.0°` threshold, full sieve cascade weight) and longitudinal `Pitch` (`6.5°` threshold, `0.45x` weight) combined smoothly in 2D, eliminating unfair full-strength losses on pure uphill/downhill climbs and preventing false `SLOPE CROP LOSS` alerts when hillside leveling holds the body level.
+- IMPROVED: Live slope telemetry now updates while parked and occupied in the cab so hillside leveling behavior can be inspected in real time before cutting.
+
 Changelog 1.6.5.4-beta-3:
 - ADDED: Redesigned handheld moisture probes (`RHM ProGrain M1` & `RHM TerraProbe S1`) with 1024px PBR textures, an animated screw-down grinder lid on `ProGrain M1`, smooth contoured housing on `TerraProbe S1`, zero-lag 3D backlit LCD displays attached directly to the tool geometry, custom synthesized 2D scan/completion audio, and a centered measurement result popup.
 - ADDED: Full combine grain hopper and trailer moisture tracking (`RHM_ContainerMoistureEvent`), persisted in `realisticHarvestingData.xml` and synced across multiplayer (with root-crop `SOIL` mode cleanly excluded from grain tank accumulation).

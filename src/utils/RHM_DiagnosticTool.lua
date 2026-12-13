@@ -745,7 +745,12 @@ function RHM_DiagnosticTool:collectHarvesters()
                 isRaining = isRaining,
                 weedPct = ((spec.data and spec.data.weedRatio) or (spec.currentWeedRatio or 0)) * 100,
                 rawWeedPct = (spec.rawWeedRatio or 0) * 100,
-                slopeAngle = (calc and calc.smoothedSlopeAngle) or 0,
+                slopeAngle = (calc and calc.smoothedSlopeAngle) or (spec.data and spec.data.slopeAngle) or 0,
+                slopeRoll = (calc and calc.smoothedBodyRollDeg) or 0,
+                slopePitch = (calc and calc.smoothedBodyPitchDeg) or 0,
+                terrainSlope = (calc and calc.smoothedTerrainSlopeDeg) or 0,
+                slopeLeveling = (calc and calc.isSlopeLevelingActive == true) or false,
+                slopeSrc = (calc and calc.slopeBodySource) or "root",
                 cutterDmg = ((calc and calc.lastCutterDamage) or (spec.data and spec.data.cutterDamage) or 0) * 100,
                 combineDmg = ((calc and calc.lastCombineDamage) or (spec.data and spec.data.combineDamage) or 0) * 100,
                 cutterWearLoss = (calc and calc.cutterWearLoss) or (spec.data and spec.data.cutterWearLoss) or 0,
@@ -895,11 +900,13 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     end
 
     -- 5. Conditions, Weeds & Wear Breakdown
-    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg",
+    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
         tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
         tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
         fmtBool(c.isRaining), tonumber(c.strawWetPct) or 0, tonumber(c.strawHdrBoostPct) or 0, tonumber(c.strawChopBoostPct) or 0,
-        tonumber(c.soilMoistPct) or 18, tonumber(c.wetSoilBoostPct) or 0, tonumber(c.slopeAngle) or 0))
+        tonumber(c.soilMoistPct) or 18, tonumber(c.wetSoilBoostPct) or 0,
+        tonumber(c.slopeAngle) or 0, tonumber(c.slopeRoll) or 0, tonumber(c.slopePitch) or 0,
+        tonumber(c.terrainSlope) or 0, c.slopeLeveling and " AL" or "", tostring(c.slopeSrc or "root")))
     table.insert(outLines, string.format("Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
         tonumber(c.weedPct) or 0, tonumber(c.rawWeedPct) or 0, fmtBool(c.enableWeedLoad),
         tonumber(c.weedHdrBoostPct) or 0, tonumber(c.weedDrumBoostPct) or 0,
@@ -1621,11 +1628,12 @@ function RHM_DiagnosticTool:draw()
     setTextBold(false)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
     renderText(innerX + 8 * pxX, curTop + calH - 34 * pxY, txtS * 0.92,
-        string.format("Moist: %.1f%% [%s] Lim %.1f%% (%.2fx, %+.1f/h, %s) | Dew:%.0f%% Soil:%.1f%%(+%.0f%%) | Slp:%.1f",
+        string.format("Moist: %.1f%% [%s] Lim %.1f%% (%.2fx, %+.1f/h, %s) | Dew:%.0f%% Soil:%.1f%%(+%.0f%%) | Slp:%.1f(R%.1f/P%.1f G%.1f%s)",
             tonumber(cData.moisture) or 0, tostring(cData.mMode or "grain"), tonumber(cData.mLimit) or 14,
             cData.mMult, tonumber(cData.moistTrend) or 0, tostring(cData.microTag or "flat"),
             tonumber(cData.strawWetPct) or 0, tonumber(cData.soilMoistPct) or 18, tonumber(cData.wetSoilBoostPct) or 0,
-            tonumber(cData.slopeAngle) or 0))
+            tonumber(cData.slopeAngle) or 0, tonumber(cData.slopeRoll) or 0, tonumber(cData.slopePitch) or 0,
+            tonumber(cData.terrainSlope) or 0, cData.slopeLeveling and " AL" or ""))
     setTextColor((cData.weedPct > 2 and COL.yellow or COL.textWhite)[1], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[2], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[3], 1)
     renderText(innerX + 8 * pxX, curTop + calH - 51 * pxY, txtS * 0.95,
         string.format("Weeds: %.1f%% (Raw %.1f%%, En:%s) -> HdrDrag:+%.1f%% DrumDrag:+%.1f%% | Wear: Cut %.0f%% / Comb %.0f%%",

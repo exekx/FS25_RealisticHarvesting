@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.5.4-beta-3"
+RHM_Api.VERSION = "1.6.5.4-beta-4"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -995,6 +995,49 @@ function RHM_Api.getSlopeLoss(vehicle)
         return combine.spec_rhm_Combine.loadCalculator.slopeLoss or 0.0
     end
     return 0.0
+end
+
+---EN: Returns effective threshing-body slope angle (deg), accounting for hillside leveling.
+---UA: Повертає ефективний кут нахилу корпусу молотарки (град.) з урахуванням автовирівнювання.
+---@param vehicle table|nil
+---@return number slopeAngleDeg
+function RHM_Api.getSlopeAngle(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        local calc = spec.loadCalculator
+        if calc and calc.smoothedSlopeAngle ~= nil then
+            return calc.smoothedSlopeAngle
+        end
+        return (spec.data and spec.data.slopeAngle) or 0.0
+    end
+    return 0.0
+end
+
+---EN: Returns full 3D body gyroscope slope telemetry without allocating tables.
+---UA: Повертає повну телеметрію 3D-гіроскопа нахилу молотарки без виділення таблиць.
+---@param vehicle table|nil
+---@return number effectiveDeg
+---@return number rollDeg
+---@return number pitchDeg
+---@return number terrainDeg
+---@return boolean isLevelingActive
+function RHM_Api.getSlopeTelemetry(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        local calc = spec.loadCalculator
+        if calc and calc._slopeInitialized then
+            return calc.smoothedSlopeAngle or 0.0,
+                calc.smoothedBodyRollDeg or 0.0,
+                calc.smoothedBodyPitchDeg or 0.0,
+                calc.smoothedTerrainSlopeDeg or 0.0,
+                calc.isSlopeLevelingActive == true
+        end
+        local synced = (spec.data and spec.data.slopeAngle) or 0.0
+        return synced, synced, 0.0, synced, false
+    end
+    return 0.0, 0.0, 0.0, 0.0, false
 end
 
 ---EN: Returns attached cutter mechanical damage amount (0.0 to 1.0).
