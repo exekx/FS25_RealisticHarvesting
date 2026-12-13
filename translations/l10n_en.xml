@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Moisture system disabled"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="Enable Moisture Simulation in Game Settings"/>
-        <text name="ui_rhmMoistureMap" text="Moisture Map"/>
         <text name="rhm_tab_moisture_map" text="Moisture Heatmap"/>
-        <text name="rhm_tab_moisture_map_desc" text="Qualitative field overview of crop and soil moisture without exact values."/>
-        <text name="rhm_map_layer_crop" text="Crop Moisture"/>
+        <text name="rhm_tab_moisture_map_desc" text="Qualitative field overview of surface and soil moisture without exact values."/>
+        <text name="rhm_map_layer_crop" text="Surface Moisture"/>
         <text name="rhm_map_layer_soil" text="Soil Moisture"/>
         <text name="rhm_map_legend_title" text="Moisture Zones"/>
-        <text name="rhm_map_crop_tier_1" text="Dry / Optimal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Safe Window)"/>
-        <text name="rhm_map_crop_tier_3" text="Damp (Near Limit)"/>
-        <text name="rhm_map_crop_tier_4" text="Wet (High Risk)"/>
-        <text name="rhm_map_crop_tier_5" text="Too Wet / Critical"/>
+        <text name="rhm_map_crop_tier_1" text="Dry / Favorable"/>
+        <text name="rhm_map_crop_tier_2" text="Moderate"/>
+        <text name="rhm_map_crop_tier_3" text="Damp / Dew"/>
+        <text name="rhm_map_crop_tier_4" text="Wet"/>
+        <text name="rhm_map_crop_tier_5" text="Saturated"/>
         <text name="rhm_map_soil_tier_1" text="Dry Soil"/>
         <text name="rhm_map_soil_tier_2" text="Optimal Soil"/>
         <text name="rhm_map_soil_tier_3" text="Moist Soil"/>
         <text name="rhm_map_soil_tier_4" text="Sticky Soil"/>
         <text name="rhm_map_soil_tier_5" text="Muddy / Saturated"/>
-        <text name="rhm_map_crop_hint" text="Shows standing crop wetness relative to each crop&#x27;s safe harvest limit."/>
+        <text name="rhm_map_crop_hint" text="Shows field surface wetness from dew, rain retention, relief, and slopes."/>
         <text name="rhm_map_soil_hint" text="Shows arable soil wetness across hollows, slopes, and field soil zones."/>
         <text name="rhm_map_status_ready" text="Heatmap up to date"/>
         <text name="rhm_map_status_updating" text="Updating heatmap... %d%%"/>

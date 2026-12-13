@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Nedvességrendszer kikapcsolva"/>
         <text name="rhm_probe_disabled_badge" text="KI"/>
         <text name="rhm_probe_disabled_hint" text="Engedélyezze a nedvességszimulációt a Játékbeállításokban"/>
-        <text name="ui_rhmMoistureMap" text="Nedvességtérkép"/>
         <text name="rhm_tab_moisture_map" text="Nedvességi hőtérkép"/>
-        <text name="rhm_tab_moisture_map_desc" text="A termény- és talajnedvesség minőségi áttekintése pontos számok nélkül."/>
-        <text name="rhm_map_layer_crop" text="Terménynedvesség"/>
+        <text name="rhm_tab_moisture_map_desc" text="Minőségi áttekintés a felszíni és talajnedvességről pontos számok nélkül."/>
+        <text name="rhm_map_layer_crop" text="Felszíni nedvesség"/>
         <text name="rhm_map_layer_soil" text="Talajnedvesség"/>
         <text name="rhm_map_legend_title" text="Nedvességi zónák"/>
-        <text name="rhm_map_crop_tier_1" text="Száraz / Optimális"/>
-        <text name="rhm_map_crop_tier_2" text="Normál (Biztonságos)"/>
-        <text name="rhm_map_crop_tier_3" text="Nyirkos (Határon)"/>
-        <text name="rhm_map_crop_tier_4" text="Nedves (Magas kockázat)"/>
-        <text name="rhm_map_crop_tier_5" text="Túl vizes / Kritikus"/>
+        <text name="rhm_map_crop_tier_1" text="Száraz / Kedvező"/>
+        <text name="rhm_map_crop_tier_2" text="Mérsékelt"/>
+        <text name="rhm_map_crop_tier_3" text="Nyirkos / Harmat"/>
+        <text name="rhm_map_crop_tier_4" text="Nedves"/>
+        <text name="rhm_map_crop_tier_5" text="Telített"/>
         <text name="rhm_map_soil_tier_1" text="Száraz talaj"/>
         <text name="rhm_map_soil_tier_2" text="Optimális talaj"/>
         <text name="rhm_map_soil_tier_3" text="Nyirkos talaj"/>
         <text name="rhm_map_soil_tier_4" text="Ragadós talaj"/>
         <text name="rhm_map_soil_tier_5" text="Sáros / Telített"/>
-        <text name="rhm_map_crop_hint" text="A lábon álló termény nedvességét mutatja a betakarítási határértékhez képest."/>
+        <text name="rhm_map_crop_hint" text="Megjeleníti a táblák harmat, eső, domborzat és lejtők miatti felszíni nedvességét."/>
         <text name="rhm_map_soil_hint" text="A szántóföldek talajnedvességét mutatja a mélyedések és lejtők mentén."/>
         <text name="rhm_map_status_ready" text="Térkép naprakész"/>
         <text name="rhm_map_status_updating" text="Térkép frissítése... %d%%"/>

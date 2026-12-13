@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Sistema umidità disattivato"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="Attiva la simulazione dell&#x27;umidità nelle impostazioni di gioco"/>
-        <text name="ui_rhmMoistureMap" text="Mappa Umidità"/>
         <text name="rhm_tab_moisture_map" text="Mappa Termica Umidità"/>
-        <text name="rhm_tab_moisture_map_desc" text="Panoramica qualitativa dell&#x27;umidità di colture e suolo senza cifre esatte."/>
-        <text name="rhm_map_layer_crop" text="Umidità Colture"/>
+        <text name="rhm_tab_moisture_map_desc" text="Panoramica qualitativa dell&#x27;umidità superficiale e del suolo senza cifre esatte."/>
+        <text name="rhm_map_layer_crop" text="Umidità superficiale"/>
         <text name="rhm_map_layer_soil" text="Umidità Suolo"/>
         <text name="rhm_map_legend_title" text="Zone di Umidità"/>
-        <text name="rhm_map_crop_tier_1" text="Secco / Ottimale"/>
-        <text name="rhm_map_crop_tier_2" text="Normale (Sicuro)"/>
-        <text name="rhm_map_crop_tier_3" text="Umido (Al Limite)"/>
-        <text name="rhm_map_crop_tier_4" text="Bagnato (Rischio Alto)"/>
-        <text name="rhm_map_crop_tier_5" text="Troppo Bagnato / Critico"/>
+        <text name="rhm_map_crop_tier_1" text="Secco / Favorevole"/>
+        <text name="rhm_map_crop_tier_2" text="Moderato"/>
+        <text name="rhm_map_crop_tier_3" text="Umido / Rugiada"/>
+        <text name="rhm_map_crop_tier_4" text="Bagnato"/>
+        <text name="rhm_map_crop_tier_5" text="Saturo"/>
         <text name="rhm_map_soil_tier_1" text="Suolo Secco"/>
         <text name="rhm_map_soil_tier_2" text="Suolo Ottimale"/>
         <text name="rhm_map_soil_tier_3" text="Suolo Umido"/>
         <text name="rhm_map_soil_tier_4" text="Suolo Appiccicoso"/>
         <text name="rhm_map_soil_tier_5" text="Fangoso / Saturo"/>
-        <text name="rhm_map_crop_hint" text="Mostra l&#x27;umidità delle colture in campo rispetto al limite sicuro di raccolta."/>
+        <text name="rhm_map_crop_hint" text="Mostra l&#x27;umidità superficiale dei campi dovuta a rugiada, pioggia, rilievo e pendii."/>
         <text name="rhm_map_soil_hint" text="Mostra l&#x27;umidità del suolo lavorabile tra avvallamenti e pendii."/>
         <text name="rhm_map_status_ready" text="Mappa aggiornata"/>
         <text name="rhm_map_status_updating" text="Aggiornamento mappa... %d%%"/>

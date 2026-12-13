@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Sistema de humedad desactivado"/>
         <text name="rhm_probe_disabled_badge" text="DESACT."/>
         <text name="rhm_probe_disabled_hint" text="Activa la simulación de humedad en los ajustes del juego"/>
-        <text name="ui_rhmMoistureMap" text="Mapa de humedad"/>
         <text name="rhm_tab_moisture_map" text="Mapa térmico de humedad"/>
-        <text name="rhm_tab_moisture_map_desc" text="Vista cualitativa de la humedad del cultivo y del suelo sin cifras exactas."/>
-        <text name="rhm_map_layer_crop" text="Humedad de cultivo"/>
+        <text name="rhm_tab_moisture_map_desc" text="Vista cualitativa de la humedad superficial y del suelo sin cifras exactas."/>
+        <text name="rhm_map_layer_crop" text="Humedad superficial"/>
         <text name="rhm_map_layer_soil" text="Humedad del suelo"/>
         <text name="rhm_map_legend_title" text="Zonas de humedad"/>
-        <text name="rhm_map_crop_tier_1" text="Seco / Óptimo"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Seguro)"/>
-        <text name="rhm_map_crop_tier_3" text="Húmedo (Al límite)"/>
-        <text name="rhm_map_crop_tier_4" text="Mojado (Riesgo alto)"/>
-        <text name="rhm_map_crop_tier_5" text="Muy mojado / Crítico"/>
+        <text name="rhm_map_crop_tier_1" text="Seco / Favorable"/>
+        <text name="rhm_map_crop_tier_2" text="Moderado"/>
+        <text name="rhm_map_crop_tier_3" text="Húmedo / Rocío"/>
+        <text name="rhm_map_crop_tier_4" text="Mojado"/>
+        <text name="rhm_map_crop_tier_5" text="Saturado"/>
         <text name="rhm_map_soil_tier_1" text="Suelo seco"/>
         <text name="rhm_map_soil_tier_2" text="Suelo óptimo"/>
         <text name="rhm_map_soil_tier_3" text="Suelo húmedo"/>
         <text name="rhm_map_soil_tier_4" text="Suelo pegajoso"/>
         <text name="rhm_map_soil_tier_5" text="Barro / Saturado"/>
-        <text name="rhm_map_crop_hint" text="Muestra la humedad del cultivo en pie respecto al límite seguro de cosecha."/>
+        <text name="rhm_map_crop_hint" text="Muestra la humedad superficial del campo por rocío, lluvia, relieve y laderas."/>
         <text name="rhm_map_soil_hint" text="Muestra la humedad del suelo cultivable según hondonadas, laderas y suelo."/>
         <text name="rhm_map_status_ready" text="Mapa actualizado"/>
         <text name="rhm_map_status_updating" text="Actualizando mapa... %d%%"/>

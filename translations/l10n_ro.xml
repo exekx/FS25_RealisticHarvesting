@@ -749,23 +749,22 @@
         <text name="rhm_probe_disabled_title" text="Sistemul de umiditate dezactivat"/>
         <text name="rhm_probe_disabled_badge" text="OPRIT"/>
         <text name="rhm_probe_disabled_hint" text="Activați simularea umidității în Setările jocului"/>
-        <text name="ui_rhmMoistureMap" text="Hartă umiditate"/>
         <text name="rhm_tab_moisture_map" text="Hartă termică umiditate"/>
-        <text name="rhm_tab_moisture_map_desc" text="Prezentare calitativă a umidității culturilor și solului fără valori exacte."/>
-        <text name="rhm_map_layer_crop" text="Umiditate culturi"/>
+        <text name="rhm_tab_moisture_map_desc" text="Prezentare calitativă a umidității de suprafață și a solului fără valori exacte."/>
+        <text name="rhm_map_layer_crop" text="Umiditate suprafață"/>
         <text name="rhm_map_layer_soil" text="Umiditate sol"/>
         <text name="rhm_map_legend_title" text="Zone de umiditate"/>
-        <text name="rhm_map_crop_tier_1" text="Uscat / Optim"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Sigur)"/>
-        <text name="rhm_map_crop_tier_3" text="Umed (Aproape de limită)"/>
-        <text name="rhm_map_crop_tier_4" text="Ud (Risc ridicat)"/>
-        <text name="rhm_map_crop_tier_5" text="Prea ud / Critic"/>
+        <text name="rhm_map_crop_tier_1" text="Uscat / Favorabil"/>
+        <text name="rhm_map_crop_tier_2" text="Moderat"/>
+        <text name="rhm_map_crop_tier_3" text="Umed / Rouă"/>
+        <text name="rhm_map_crop_tier_4" text="Ud"/>
+        <text name="rhm_map_crop_tier_5" text="Saturat"/>
         <text name="rhm_map_soil_tier_1" text="Sol uscat"/>
         <text name="rhm_map_soil_tier_2" text="Sol optim"/>
         <text name="rhm_map_soil_tier_3" text="Sol umed"/>
         <text name="rhm_map_soil_tier_4" text="Sol lipicios"/>
         <text name="rhm_map_soil_tier_5" text="Noroi / Saturat"/>
-        <text name="rhm_map_crop_hint" text="Arată umiditatea culturii în picioare față de limita sigură de recoltare."/>
+        <text name="rhm_map_crop_hint" text="Afișează umiditatea de suprafață a câmpurilor din rouă, ploaie, relief și pante."/>
         <text name="rhm_map_soil_hint" text="Arată umiditatea stratului arabil pe văi, pante și tipuri de sol."/>
         <text name="rhm_map_status_ready" text="Hartă actualizată"/>
         <text name="rhm_map_status_updating" text="Actualizare hartă... %d%%"/>

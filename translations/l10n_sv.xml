@@ -747,23 +747,22 @@
         <text name="rhm_probe_disabled_title" text="Fuktsystem inaktiverat"/>
         <text name="rhm_probe_disabled_badge" text="AV"/>
         <text name="rhm_probe_disabled_hint" text="Aktivera fuktsimulering i spelinställningarna"/>
-        <text name="ui_rhmMoistureMap" text="Fuktkarta"/>
         <text name="rhm_tab_moisture_map" text="Värmekarta för fukt"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ översikt av grödans och jordens fukt utan exakta siffror."/>
-        <text name="rhm_map_layer_crop" text="Grödfukt"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ fältöversikt över yt- och markfuktighet utan exakta siffror."/>
+        <text name="rhm_map_layer_crop" text="Ytfuktighet"/>
         <text name="rhm_map_layer_soil" text="Jordfukt"/>
         <text name="rhm_map_legend_title" text="Fuktzoner"/>
-        <text name="rhm_map_crop_tier_1" text="Torr / Optimal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Säker)"/>
-        <text name="rhm_map_crop_tier_3" text="Fuktig (Nära gräns)"/>
-        <text name="rhm_map_crop_tier_4" text="Blöt (Hög risk)"/>
-        <text name="rhm_map_crop_tier_5" text="För blöt / Kritisk"/>
+        <text name="rhm_map_crop_tier_1" text="Torrt / Gynnsamt"/>
+        <text name="rhm_map_crop_tier_2" text="Måttlig"/>
+        <text name="rhm_map_crop_tier_3" text="Fuktig / Dagg"/>
+        <text name="rhm_map_crop_tier_4" text="Blött"/>
+        <text name="rhm_map_crop_tier_5" text="Mättad"/>
         <text name="rhm_map_soil_tier_1" text="Torr jord"/>
         <text name="rhm_map_soil_tier_2" text="Optimal jord"/>
         <text name="rhm_map_soil_tier_3" text="Fuktig jord"/>
         <text name="rhm_map_soil_tier_4" text="Klibbig jord"/>
         <text name="rhm_map_soil_tier_5" text="Lerig / Mättad"/>
-        <text name="rhm_map_crop_hint" text="Visar grödans fuktighet i förhållande till säker skördegräns."/>
+        <text name="rhm_map_crop_hint" text="Visar fältets ytfuktighet från dagg, regn, terräng och sluttningar."/>
         <text name="rhm_map_soil_hint" text="Visar matjordens fuktighet över sänkor, sluttningar och jordarter."/>
         <text name="rhm_map_status_ready" text="Kartan uppdaterad"/>
         <text name="rhm_map_status_updating" text="Uppdaterar karta... %d%%"/>

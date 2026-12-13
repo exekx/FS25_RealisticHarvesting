@@ -747,23 +747,22 @@
         <text name="rhm_probe_disabled_title" text="Kosteusjärjestelmä pois käytöstä"/>
         <text name="rhm_probe_disabled_badge" text="POIS"/>
         <text name="rhm_probe_disabled_hint" text="Ota kosteussimulointi käyttöön peliasetuksissa"/>
-        <text name="ui_rhmMoistureMap" text="Kosteuskartta"/>
         <text name="rhm_tab_moisture_map" text="Kosteuden lämpökartta"/>
-        <text name="rhm_tab_moisture_map_desc" text="Laadullinen yleiskatsaus sadon ja maan kosteudesta ilman tarkkoja lukuja."/>
-        <text name="rhm_map_layer_crop" text="Sadon kosteus"/>
+        <text name="rhm_tab_moisture_map_desc" text="Laadullinen yleiskatsaus peltojen pinta- ja maakosteudesta ilman tarkkoja lukuja."/>
+        <text name="rhm_map_layer_crop" text="Pintakosteus"/>
         <text name="rhm_map_layer_soil" text="Maan kosteus"/>
         <text name="rhm_map_legend_title" text="Kosteusvyöhykkeet"/>
-        <text name="rhm_map_crop_tier_1" text="Kuiva / Optimaalinen"/>
-        <text name="rhm_map_crop_tier_2" text="Normaali (Turvallinen)"/>
-        <text name="rhm_map_crop_tier_3" text="Kostea (Lähellä rajaa)"/>
-        <text name="rhm_map_crop_tier_4" text="Märkä (Suuri riski)"/>
-        <text name="rhm_map_crop_tier_5" text="Liian märkä / Kriittinen"/>
+        <text name="rhm_map_crop_tier_1" text="Kuiva / Suotuisa"/>
+        <text name="rhm_map_crop_tier_2" text="Kohtalainen"/>
+        <text name="rhm_map_crop_tier_3" text="Kostea / Kaste"/>
+        <text name="rhm_map_crop_tier_4" text="Märkä"/>
+        <text name="rhm_map_crop_tier_5" text="Kyllästynyt"/>
         <text name="rhm_map_soil_tier_1" text="Kuiva maa"/>
         <text name="rhm_map_soil_tier_2" text="Optimaalinen maa"/>
         <text name="rhm_map_soil_tier_3" text="Kostea maa"/>
         <text name="rhm_map_soil_tier_4" text="Tahmea maa"/>
         <text name="rhm_map_soil_tier_5" text="Mutainen / Kyllästynyt"/>
-        <text name="rhm_map_crop_hint" text="Näyttää kasvuston kosteuden suhteessa kunkin kasvin puintirajaan."/>
+        <text name="rhm_map_crop_hint" text="Näyttää peltojen pintakosteuden kasteen, sateen, pinnanmuotojen ja rinteiden mukaan."/>
         <text name="rhm_map_soil_hint" text="Näyttää muokkauskerroksen kosteuden painanteissa ja rinteissä."/>
         <text name="rhm_map_status_ready" text="Kartta ajan tasalla"/>
         <text name="rhm_map_status_updating" text="Päivitetään karttaa... %d%%"/>

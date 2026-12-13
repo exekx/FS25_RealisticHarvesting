@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Система влажности отключена"/>
         <text name="rhm_probe_disabled_badge" text="ВЫКЛ"/>
         <text name="rhm_probe_disabled_hint" text="Включите симуляцию влажности в настройках игры"/>
-        <text name="ui_rhmMoistureMap" text="Карта влажности"/>
         <text name="rhm_tab_moisture_map" text="Тепловая карта влажности"/>
-        <text name="rhm_tab_moisture_map_desc" text="Качественный обзор влажности культур и почвы на полях без точных цифр."/>
-        <text name="rhm_map_layer_crop" text="Влажность культур"/>
+        <text name="rhm_tab_moisture_map_desc" text="Качественный обзор поверхностной и почвенной влажности на полях без точных цифр."/>
+        <text name="rhm_map_layer_crop" text="Поверхностная влага"/>
         <text name="rhm_map_layer_soil" text="Влажность почвы"/>
         <text name="rhm_map_legend_title" text="Зоны влажности"/>
-        <text name="rhm_map_crop_tier_1" text="Сухо / Оптимально"/>
-        <text name="rhm_map_crop_tier_2" text="Норма (безопасно)"/>
-        <text name="rhm_map_crop_tier_3" text="Влажно (у предела)"/>
-        <text name="rhm_map_crop_tier_4" text="Сыро (высокий риск)"/>
-        <text name="rhm_map_crop_tier_5" text="Слишком сыро / Критично"/>
+        <text name="rhm_map_crop_tier_1" text="Сухо / Благоприятно"/>
+        <text name="rhm_map_crop_tier_2" text="Умеренно"/>
+        <text name="rhm_map_crop_tier_3" text="Влажно / Роса"/>
+        <text name="rhm_map_crop_tier_4" text="Мокро"/>
+        <text name="rhm_map_crop_tier_5" text="Переувлажнение"/>
         <text name="rhm_map_soil_tier_1" text="Сухая почва"/>
         <text name="rhm_map_soil_tier_2" text="Оптимальная почва"/>
         <text name="rhm_map_soil_tier_3" text="Влажная почва"/>
         <text name="rhm_map_soil_tier_4" text="Липкая почва"/>
         <text name="rhm_map_soil_tier_5" text="Грязь / Переувлажнение"/>
-        <text name="rhm_map_crop_hint" text="Показывает влажность культур на корню относительно безопасного порога уборки."/>
+        <text name="rhm_map_crop_hint" text="Показывает поверхностную влажность полей от росы, осадков, рельефа и склонов."/>
         <text name="rhm_map_soil_hint" text="Показывает влажность пахотного слоя почвы с учетом низин и склонов."/>
         <text name="rhm_map_status_ready" text="Карта актуальна"/>
         <text name="rhm_map_status_updating" text="Обновление карты... %d%%"/>

@@ -749,23 +749,22 @@
         <text name="rhm_probe_disabled_title" text="Nem sistemi devre dışı"/>
         <text name="rhm_probe_disabled_badge" text="KAPALI"/>
         <text name="rhm_probe_disabled_hint" text="Oyun Ayarlarından Nem Simülasyonunu etkinleştirin"/>
-        <text name="ui_rhmMoistureMap" text="Nem Haritası"/>
         <text name="rhm_tab_moisture_map" text="Nem Isı Haritası"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kesin değerler olmadan ekin ve toprak neminin nitel genel görünümü."/>
-        <text name="rhm_map_layer_crop" text="Ekin Nemi"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kesin değerler olmadan yüzey ve toprak neminin niteliksel tarla görünümü."/>
+        <text name="rhm_map_layer_crop" text="Yüzey Nemi"/>
         <text name="rhm_map_layer_soil" text="Toprak Nemi"/>
         <text name="rhm_map_legend_title" text="Nem Bölgeleri"/>
-        <text name="rhm_map_crop_tier_1" text="Kuru / İdeal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Güvenli)"/>
-        <text name="rhm_map_crop_tier_3" text="Nemli (Sınıra Yakın)"/>
-        <text name="rhm_map_crop_tier_4" text="Islak (Yüksek Risk)"/>
-        <text name="rhm_map_crop_tier_5" text="Çok Islak / Kritik"/>
+        <text name="rhm_map_crop_tier_1" text="Kuru / Uygun"/>
+        <text name="rhm_map_crop_tier_2" text="Orta"/>
+        <text name="rhm_map_crop_tier_3" text="Nemli / Çiy"/>
+        <text name="rhm_map_crop_tier_4" text="Islak"/>
+        <text name="rhm_map_crop_tier_5" text="Doymuş"/>
         <text name="rhm_map_soil_tier_1" text="Kuru Toprak"/>
         <text name="rhm_map_soil_tier_2" text="İdeal Toprak"/>
         <text name="rhm_map_soil_tier_3" text="Nemli Toprak"/>
         <text name="rhm_map_soil_tier_4" text="Yapışkan Toprak"/>
         <text name="rhm_map_soil_tier_5" text="Çamurlu / Doygun"/>
-        <text name="rhm_map_crop_hint" text="Tarladaki ekin nemini ürünün güvenli hasat sınırına göre gösterir."/>
+        <text name="rhm_map_crop_hint" text="Çiy, yağmur, arazi yapısı ve eğimlere göre tarla yüzey nemini gösterir."/>
         <text name="rhm_map_soil_hint" text="Çukur, yamaç ve toprak türlerine göre işlenen toprak nemini gösterir."/>
         <text name="rhm_map_status_ready" text="Harita güncel"/>
         <text name="rhm_map_status_updating" text="Harita güncelleniyor... %d%%"/>

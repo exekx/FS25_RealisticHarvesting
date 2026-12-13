@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="System wilgotności wyłączony"/>
         <text name="rhm_probe_disabled_badge" text="WYŁ."/>
         <text name="rhm_probe_disabled_hint" text="Włącz symulację wilgotności w ustawieniach gry"/>
-        <text name="ui_rhmMoistureMap" text="Mapa wilgotności"/>
         <text name="rhm_tab_moisture_map" text="Mapa cieplna wilgotności"/>
-        <text name="rhm_tab_moisture_map_desc" text="Jakościowy podgląd wilgotności upraw i gleby na polach bez dokładnych liczb."/>
-        <text name="rhm_map_layer_crop" text="Wilgotność upraw"/>
+        <text name="rhm_tab_moisture_map_desc" text="Jakościowy podgląd wilgotności powierzchniowej i glebowej na polach bez dokładnych liczb."/>
+        <text name="rhm_map_layer_crop" text="Wilgotność powierzchni"/>
         <text name="rhm_map_layer_soil" text="Wilgotność gleby"/>
         <text name="rhm_map_legend_title" text="Strefy wilgotności"/>
-        <text name="rhm_map_crop_tier_1" text="Sucho / Optymalnie"/>
-        <text name="rhm_map_crop_tier_2" text="Norma (Bezpiecznie)"/>
-        <text name="rhm_map_crop_tier_3" text="Wilgotno (Blisko limitu)"/>
-        <text name="rhm_map_crop_tier_4" text="Mokro (Wysokie ryzyko)"/>
-        <text name="rhm_map_crop_tier_5" text="Zbyt mokro / Krytycznie"/>
+        <text name="rhm_map_crop_tier_1" text="Sucho / Korzystnie"/>
+        <text name="rhm_map_crop_tier_2" text="Umiarkowanie"/>
+        <text name="rhm_map_crop_tier_3" text="Wilgotno / Rosa"/>
+        <text name="rhm_map_crop_tier_4" text="Mokro"/>
+        <text name="rhm_map_crop_tier_5" text="Przesycenie"/>
         <text name="rhm_map_soil_tier_1" text="Gleba sucha"/>
         <text name="rhm_map_soil_tier_2" text="Gleba optymalna"/>
         <text name="rhm_map_soil_tier_3" text="Gleba wilgotna"/>
         <text name="rhm_map_soil_tier_4" text="Gleba lepka"/>
         <text name="rhm_map_soil_tier_5" text="Błoto / Przesycenie"/>
-        <text name="rhm_map_crop_hint" text="Pokazuje wilgotność upraw na pniu względem bezpiecznego progu zbioru."/>
+        <text name="rhm_map_crop_hint" text="Pokazuje powierzchniową wilgotność pól z rosy, opadów, rzeźby terenu i stoków."/>
         <text name="rhm_map_soil_hint" text="Pokazuje wilgotność gleby z uwzględnieniem zagłębień i stoków."/>
         <text name="rhm_map_status_ready" text="Mapa aktualna"/>
         <text name="rhm_map_status_updating" text="Aktualizacja mapy... %d%%"/>

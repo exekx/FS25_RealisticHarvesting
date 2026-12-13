@@ -267,11 +267,11 @@ local function smoothNoise2D(x, z, cellSize, seed)
     return a + (b - a) * tz
 end
 
--- Multi-scale organic spatial microclimate contours (180m macro + 68m meso + 22m micro)
+-- Multi-scale organic spatial microclimate contours (190m macro + 78m meso + 26m micro)
 local function computeSpatialNoise(x, z)
-    return smoothNoise2D(x, z, 180.0, 7) * 0.85
-         + smoothNoise2D(x, z, 68.0, 17) * 0.55
-         + smoothNoise2D(x, z, 22.0, 31) * 0.18
+    return smoothNoise2D(x, z, 190.0, 7) * 0.90
+         + smoothNoise2D(x, z, 78.0, 17) * 0.55
+         + smoothNoise2D(x, z, 26.0, 31) * 0.08
 end
 
 local function farmlandSeedOffset(farmlandId)
@@ -1162,6 +1162,15 @@ function RHM_MoistureSystem:computeSiteMetrics(cx, cz)
     return relief, northSlope, fieldBias, soilTypeIdx, spotNoise
 end
 
+function RHM_MoistureSystem:computeTerrainReliefAndSoil(cx, cz)
+    local relief, northSlope, _, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
+    return relief, northSlope, soilTypeIdx
+end
+
+function RHM_MoistureSystem:sampleSpatialNoise(x, z)
+    return computeSpatialNoise(x, z)
+end
+
 function RHM_MoistureSystem:getSiteData(x, z)
     if type(x) ~= "number" or type(z) ~= "number" then
         return nil
@@ -1292,6 +1301,38 @@ function RHM_MoistureSystem:evaluateMapSample(relief, northSlope, fieldBias, soi
         self, profile, relief or 0.0, northSlope or 0.0, fieldBias or 0.0, soilTypeIdx or 0, 0.0, spotNoise or 0.0
     )
     return primaryPct, limitPct, soilMoisturePct
+end
+
+---EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
+---UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
+function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise)
+    local r = relief or 0.0
+    local ns = northSlope or 0.0
+    local st = soilTypeIdx or 0
+    local noise = spotNoise or 0.0
+
+    local dip = clamp(-r, -2.5, 2.5)
+    local reliefNorm = (dip > 0.0) and (dip * 0.055) or (dip * 0.032)
+    local slopeNorm = ns * 0.045
+    local soilTexPct = SOIL_TYPE_OFFSET_PCT[st] or 0.0
+
+    -- Continuous landscape surface wetness (0..1): driven by dew/straw, rain retention, relief, slope, and organic contours
+    local baseSurface = clamp((self.strawWetness * 0.65) + (self.cropRainRetention * 0.60), 0.0, 1.0)
+    local wetAmp = 0.65 + 0.55 * math.max(self.strawWetness, self.cropRainRetention)
+    local surfaceIndex = clamp(
+        baseSurface + (reliefNorm + slopeNorm + (soilTexPct * 0.012) + (noise * 0.125)) * wetAmp,
+        0.0, 1.0
+    )
+
+    -- Continuous subsurface arable soil moisture (10..42%) flowing naturally across field boundaries
+    local soilReliefPct = (dip > 0.0) and (dip * 1.65) or (dip * 0.85)
+    local soilSlopePct = ns * 0.90
+    local soilPct = clamp(
+        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexPct + (noise * 2.15),
+        10.0, 42.0
+    )
+
+    return surfaceIndex, soilPct
 end
 
 ---EN: Samples all 3 moisture layers & spatial microclimate at world (x, z) into `out` table.

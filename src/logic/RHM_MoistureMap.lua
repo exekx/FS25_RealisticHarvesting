@@ -2,47 +2,48 @@
 -- RHM_MoistureMap.lua
 -- Realistic Harvesting Mod - Informative 2-Layer Moisture Heatmap Engine (FS25)
 -- ============================================================================
--- EN: Builds a field-clipped 24-step smooth-contour RLE heatmap representing:
---       1. Crop Moisture (standing field crops colored relative to crop limits)
+-- EN: Builds a field-clipped 32-step smooth-contour RLE heatmap representing:
+--       1. Surface Moisture (crop-independent dew, rain retention & microclimate)
 --       2. Soil Moisture (subsurface arable-layer wetness across field terrain)
 --     Designed to remain strictly qualitative (no exact % numbers on the map)
---     so handheld meters stay essential for field-level verification.
---     Supports all map scales (1x / 2x / 4x / 8x / 16x) via adaptive grid
---     resolution, time-budgeted incremental baking, cached terrain metrics, and
---     zero-allocation 2D RLE span rendering.
--- UA: Будує теплову карту вологості з 24-ступеневим плавним градієнтом,
---     чітко обрізану по межах полів, із двома інформативними шарами:
---       1. Вологість культур (відносно безпечного порогу поточної культури)
+--     so handheld meters stay essential for field-level crop & soil readings.
+--     Supports all map scales (1x / 2x / 4x / 8x / 16x) via adaptive resolution,
+--     128x128 coarse terrain metric caching, time-budgeted baking, and opaque
+--     zero-allocation 2D RLE span rendering with zero grid seams.
+-- UA: Будує теплову карту вологості з 32-ступеневим плавним градієнтом,
+--     чітко обрізану по межах полів, із двома загальноландшафтними шарами:
+--       1. Поверхнева волога (роса, залишки дощу, мікроклімат без прив'язки до культури)
 --       2. Вологість ґрунту (підповерхнева вологість орного шару полів)
 --     Карта не показує точних відсотків, зберігаючи цінність ручних вологомірів.
 --     Адаптивно масштабується під будь-які карти (1x / 2x / 4x / 8x / 16x) з
---     лімітом часу на кадр, кешем рельєфу та без-алокаційним RLE-рендерингом.
+--     кешем рельєфу 128x128, лімітом часу на кадр і суцільним RLE-рендерингом.
 -- ============================================================================
 
 RHM_MoistureMap = {}
 local RHM_MoistureMap_mt = Class(RHM_MoistureMap)
 
 RHM_MoistureMap.LAYER_CROP = 1
+RHM_MoistureMap.LAYER_SURFACE = 1
 RHM_MoistureMap.LAYER_SOIL = 2
 
-RHM_MoistureMap.GRADIENT_STEPS = 24
+RHM_MoistureMap.GRADIENT_STEPS = 32
 
--- 5 intuitive harvest-readiness color anchors (used for sidebar legend & gradient stops)
+-- 5 crisp landscape surface wetness color anchors (used for sidebar legend & 32-step gradient)
 RHM_MoistureMap.CROP_COLORS = {
-    [1] = { 0.16, 0.72, 0.32 }, -- Optimal / Dry
-    [2] = { 0.56, 0.80, 0.18 }, -- Normal
-    [3] = { 0.94, 0.76, 0.14 }, -- Damp
-    [4] = { 0.90, 0.42, 0.14 }, -- Wet
-    [5] = { 0.82, 0.18, 0.18 }, -- Too Wet / Critical
+    [1] = { 0.24, 0.72, 0.30 }, -- Dry / Favorable
+    [2] = { 0.62, 0.82, 0.16 }, -- Moderate
+    [3] = { 0.96, 0.84, 0.12 }, -- Damp / Dew
+    [4] = { 0.94, 0.48, 0.10 }, -- Wet
+    [5] = { 0.82, 0.18, 0.16 }, -- Saturated
 }
 
 -- 5 soil hydrology color anchors (matching RHM_MoistureSystem soil states)
 RHM_MoistureMap.SOIL_COLORS = {
-    [1] = { 0.84, 0.72, 0.40 }, -- Dry Soil
-    [2] = { 0.26, 0.74, 0.36 }, -- Optimal Soil
-    [3] = { 0.18, 0.72, 0.78 }, -- Moist Soil
-    [4] = { 0.18, 0.46, 0.86 }, -- Sticky Soil
-    [5] = { 0.24, 0.22, 0.68 }, -- Muddy / Saturated
+    [1] = { 0.86, 0.74, 0.36 }, -- Dry Soil
+    [2] = { 0.34, 0.76, 0.36 }, -- Optimal Soil
+    [3] = { 0.16, 0.72, 0.76 }, -- Moist Soil
+    [4] = { 0.18, 0.48, 0.86 }, -- Sticky Soil
+    [5] = { 0.26, 0.22, 0.68 }, -- Muddy / Saturated
 }
 
 local function buildGradientPalette(anchors, steps)
@@ -68,9 +69,9 @@ end
 RHM_MoistureMap.CROP_GRADIENT = buildGradientPalette(RHM_MoistureMap.CROP_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 RHM_MoistureMap.SOIL_GRADIENT = buildGradientPalette(RHM_MoistureMap.SOIL_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 
-local BAKE_BUDGET_SEC = 0.006
+local BAKE_BUDGET_SEC = 0.007
 local AUTO_REFRESH_MS = 30000
-local OVERLAY_ALPHA = 0.85
+local OVERLAY_ALPHA = 1.0
 
 local function nowSec()
     if getTimeSec ~= nil then
@@ -99,24 +100,23 @@ function RHM_MoistureMap.new()
 
     self.terrainSize = 2048
     self.terrainNode = nil
-    self.gridSize = 320
-    self.cellSize = 6.4
+    self.gridSize = 512
+    self.cellSize = 4.0
+    self.coarseSize = 128
+    self.coarseCellSize = 16.0
 
-    -- Direct 2D pixel overlay for zero-allocation seamless RLE span rendering
+    -- Direct 2D pixel overlay for zero-allocation opaque seamless RLE span rendering
     self.spanOverlay = nil
     self.spanOverlayId = nil
 
-    -- Static per-cell site metric cache (indexed 1..gridSize*gridSize; populated lazily for field cells)
-    self.cellRelief = {}
-    self.cellNorthSlope = {}
-    self.cellFieldBias = {}
-    self.cellSoilType = {}
-    self.cellSpotNoise = {}
+    -- Static coarse (128x128) terrain relief, aspect & soil type cache (populated lazily on field cells)
+    self.coarseRelief = {}
+    self.coarseNorthSlope = {}
+    self.coarseSoilType = {}
 
     -- Reusable per-row scratch buffers for RLE span compression
     self._cropRow = {}
     self._soilRow = {}
-    self._fruitInfoCache = {}
 
     -- Reusable flat numeric RLE span buffers: { ix0, ix1, iz, level, ... }
     self._cropSpans = {}
@@ -169,18 +169,15 @@ function RHM_MoistureMap:delete()
         self.spanOverlayId = nil
     end
 
-    self.cellRelief = {}
-    self.cellNorthSlope = {}
-    self.cellFieldBias = {}
-    self.cellSoilType = {}
-    self.cellSpotNoise = {}
+    self.coarseRelief = {}
+    self.coarseNorthSlope = {}
+    self.coarseSoilType = {}
     self._cropRow = {}
     self._soilRow = {}
     self._cropSpans = {}
     self._soilSpans = {}
     self._cropSpanCount = 0
     self._soilSpanCount = 0
-    self._fruitInfoCache = {}
 
     self.isInitialized = false
     self.isBaking = false
@@ -225,9 +222,12 @@ function RHM_MoistureMap:ensureInitialized()
     self.terrainSize = terrainSize
     self.terrainNode = terrainNode
 
-    -- Crisp adaptive resolution (3.2m on 1x, 6.4m on 2x, 16m on 4x, 32m on 16x)
-    self.gridSize = (terrainSize <= 2048) and 320 or 256
+    -- High-res adaptive grid (2m on 1x, 4m on 2x, 10.6m on 4x, 21.3m on 16x)
+    self.gridSize = (terrainSize <= 2048) and 512 or 384
     self.cellSize = self.terrainSize / self.gridSize
+    self.coarseSize = 128
+    self.coarseCellSize = self.terrainSize / self.coarseSize
+
     self._bakeFieldCells = 0
     self._bakeCropCells = 0
     self._bakeSoilCells = 0
@@ -280,9 +280,8 @@ function RHM_MoistureMap:getQualitativeConditionKey()
     return "rhm_map_cond_dry"
 end
 
-local function classifyCropLevel(primaryPct, limitPct)
-    local delta = (primaryPct or 0.0) - (limitPct or 14.5)
-    local norm = (delta + 2.4) / 8.0
+local function classifySurfaceLevel(surfaceIndex)
+    local norm = surfaceIndex or 0.0
     if norm < 0.0 then
         norm = 0.0
     elseif norm > 1.0 then
@@ -300,48 +299,6 @@ local function classifySoilLevel(soilPct)
         norm = 1.0
     end
     return math.floor(norm * (RHM_MoistureMap.GRADIENT_STEPS - 1) + 0.5) + 1
-end
-
-function RHM_MoistureMap:resolveStandingCropName(fruitIdx, growthState)
-    if fruitIdx == nil or fruitIdx <= 0 or (FruitType ~= nil and fruitIdx == FruitType.UNKNOWN) then
-        return nil
-    end
-    if growthState == nil or growthState <= 0 then
-        return nil
-    end
-
-    local cached = self._fruitInfoCache[fruitIdx]
-    if cached == nil then
-        local desc = (g_fruitTypeManager and g_fruitTypeManager.getFruitTypeByIndex)
-            and g_fruitTypeManager:getFruitTypeByIndex(fruitIdx) or nil
-        if desc == nil then
-            cached = false
-        else
-            local harvestSet = {}
-            if desc.harvestTransitions ~= nil then
-                for _, st in pairs(desc.harvestTransitions) do
-                    harvestSet[st] = true
-                end
-            end
-            cached = {
-                name = desc.name,
-                witheredState = desc.witheredState,
-                harvestSet = harvestSet
-            }
-        end
-        self._fruitInfoCache[fruitIdx] = cached
-    end
-
-    if not cached then
-        return nil
-    end
-    if cached.witheredState ~= nil and growthState == cached.witheredState then
-        return nil
-    end
-    if cached.harvestSet[growthState] then
-        return nil
-    end
-    return cached.name
 end
 
 local function recordRowSpansRLE(iz, rowVals, gridSize, spanBuf, spanCount)
@@ -382,25 +339,29 @@ function RHM_MoistureMap:bakeRowStep(iz)
         return
     end
 
-    local terrainNode = self.terrainNode or g_terrainNode or (g_currentMission and g_currentMission.terrainRootNode)
     local gridSize = self.gridSize
     local cellSize = self.cellSize
+    local coarseSize = self.coarseSize
+    local coarseCellSize = self.coarseCellSize
     local halfSize = self.terrainSize * 0.5
     local wzCenter = -halfSize + (iz + 0.5) * cellSize
-    local baseRowIdx = iz * gridSize
+
+    local ciz = math.floor(iz * coarseSize / gridSize)
+    if ciz >= coarseSize then
+        ciz = coarseSize - 1
+    end
+    local coarseRowBase = ciz * coarseSize
+    local coarseCz = -halfSize + (ciz + 0.5) * coarseCellSize
 
     local getField = FSDensityMapUtil and FSDensityMapUtil.getFieldDataAtWorldPosition
     local getIsField = FSDensityMapUtil and FSDensityMapUtil.getIsFieldAtWorldPos
-    local getFruit = FSDensityMapUtil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos
-    local getHeight = (terrainNode ~= nil and getTerrainHeightAtWorldPos ~= nil) and getTerrainHeightAtWorldPos or nil
 
     local cropRow = self._cropRow
     local soilRow = self._soilRow
 
     for ix = 0, gridSize - 1 do
         local wxCenter = -halfSize + (ix + 0.5) * cellSize
-        local wy = (getHeight ~= nil) and (getHeight(terrainNode, wxCenter, 0, wzCenter) or 0) or 0
-        local onField = (getField ~= nil and getField(wxCenter, wy, wzCenter) == true)
+        local onField = (getField ~= nil and getField(wxCenter, 0, wzCenter) == true)
         if not onField and getIsField ~= nil then
             onField = (getIsField(wxCenter, wzCenter) == true)
         end
@@ -412,42 +373,31 @@ function RHM_MoistureMap:bakeRowStep(iz)
         else
             self._bakeFieldCells = self._bakeFieldCells + 1
 
-            local cropName = nil
-            if getFruit ~= nil then
-                local fruitIdx, growthState = getFruit(wxCenter, wzCenter)
-                cropName = self:resolveStandingCropName(fruitIdx, growthState)
+            local cix = math.floor(ix * coarseSize / gridSize)
+            if cix >= coarseSize then
+                cix = coarseSize - 1
             end
-
-            local cacheIdx = baseRowIdx + ix + 1
-            local relief = self.cellRelief[cacheIdx]
-            local northSlope, fieldBias, soilTypeIdx, spotNoise
+            local cIdx = coarseRowBase + cix + 1
+            local relief = self.coarseRelief[cIdx]
+            local northSlope, soilTypeIdx
             if relief == nil then
-                relief, northSlope, fieldBias, soilTypeIdx, spotNoise = moistureSys:computeSiteMetrics(wxCenter, wzCenter)
-                self.cellRelief[cacheIdx] = relief
-                self.cellNorthSlope[cacheIdx] = northSlope
-                self.cellFieldBias[cacheIdx] = fieldBias
-                self.cellSoilType[cacheIdx] = soilTypeIdx
-                self.cellSpotNoise[cacheIdx] = spotNoise
+                local coarseCx = -halfSize + (cix + 0.5) * coarseCellSize
+                relief, northSlope, soilTypeIdx = moistureSys:computeTerrainReliefAndSoil(coarseCx, coarseCz)
+                self.coarseRelief[cIdx] = relief
+                self.coarseNorthSlope[cIdx] = northSlope
+                self.coarseSoilType[cIdx] = soilTypeIdx
             else
-                northSlope = self.cellNorthSlope[cacheIdx]
-                fieldBias = self.cellFieldBias[cacheIdx]
-                soilTypeIdx = self.cellSoilType[cacheIdx]
-                spotNoise = self.cellSpotNoise[cacheIdx]
+                northSlope = self.coarseNorthSlope[cIdx]
+                soilTypeIdx = self.coarseSoilType[cIdx]
             end
 
-            local primaryPct, limitPct, soilPct = moistureSys:evaluateMapSample(
-                relief, northSlope, fieldBias, soilTypeIdx, spotNoise, cropName or "WHEAT"
-            )
+            local spotNoise = moistureSys:sampleSpatialNoise(wxCenter, wzCenter)
+            local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise)
 
+            cropRow[ix + 1] = classifySurfaceLevel(surfaceIndex)
             soilRow[ix + 1] = classifySoilLevel(soilPct)
+            self._bakeCropCells = self._bakeCropCells + 1
             self._bakeSoilCells = self._bakeSoilCells + 1
-
-            if cropName ~= nil then
-                cropRow[ix + 1] = classifyCropLevel(primaryPct, limitPct)
-                self._bakeCropCells = self._bakeCropCells + 1
-            else
-                cropRow[ix + 1] = 0
-            end
         end
     end
 
@@ -525,10 +475,9 @@ function RHM_MoistureMap:update(dt)
         self.lastBakedSoil = sys and sys.soilWetness or 0.0
 
         local msg = string.format(
-            "RHM [MoistureMap]: Baked %dx%d terrain=%.0f (fields=%d crops=%d soil=%d cropSpans=%d soilSpans=%d)",
-            self.gridSize, self.gridSize, self.terrainSize,
-            self._bakeFieldCells, self._bakeCropCells, self._bakeSoilCells,
-            self._cropSpanCount, self._soilSpanCount
+            "RHM [MoistureMap]: Baked %dx%d (coarse %dx%d) terrain=%.0f (fields=%d surfSpans=%d soilSpans=%d)",
+            self.gridSize, self.gridSize, self.coarseSize, self.coarseSize, self.terrainSize,
+            self._bakeFieldCells, self._cropSpanCount, self._soilSpanCount
         )
         if not self._loggedFirstBake and Logging and Logging.info then
             self._loggedFirstBake = true
@@ -618,15 +567,14 @@ function RHM_MoistureMap:consoleCommandMapMode(modeArg)
     end
 
     return string.format(
-        "RHM [MoistureMap] init=%s baking=%s terrain=%s(%.0fm) grid=%d fields=%d crops=%d soil=%d cropSpans=%d soilSpans=%d draws=%d rect=(%.3f,%.3f,%.3f,%.3f)",
+        "RHM [MoistureMap] init=%s baking=%s terrain=%s(%.0fm) grid=%d coarse=%d fields=%d surfSpans=%d soilSpans=%d draws=%d rect=(%.3f,%.3f,%.3f,%.3f)",
         tostring(self.isInitialized),
         tostring(self.isBaking),
         tostring(self.terrainNode),
         self.terrainSize or 0,
         self.gridSize or 0,
+        self.coarseSize or 0,
         self._bakeFieldCells or 0,
-        self._bakeCropCells or 0,
-        self._bakeSoilCells or 0,
         self._cropSpanCount or 0,
         self._soilSpanCount or 0,
         self._lastDrawCalls or 0,

@@ -213,9 +213,7 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
         elseif not mapMgr.hasBakedOnce then
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, 0))
-        elseif (not isSoil) and (mapMgr._bakeCropCells or 0) == 0 then
-            self.statusText:setText(safeL10n("rhm_map_status_no_crops", "No standing crops detected"))
-        elseif isSoil and (mapMgr._bakeSoilCells or 0) == 0 then
+        elseif (mapMgr._bakeFieldCells or 0) == 0 then
             self.statusText:setText(safeL10n("rhm_map_status_no_fields", "No field data detected"))
         else
             self.statusText:setText(safeL10n("rhm_map_status_ready", "Heatmap up to date"))

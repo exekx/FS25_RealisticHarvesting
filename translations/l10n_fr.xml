@@ -753,23 +753,22 @@
         <text name="rhm_probe_disabled_title" text="Système d&#x27;humidité désactivé"/>
         <text name="rhm_probe_disabled_badge" text="DÉSACT."/>
         <text name="rhm_probe_disabled_hint" text="Activez la simulation d&#x27;humidité dans les paramètres du jeu"/>
-        <text name="ui_rhmMoistureMap" text="Carte d&#x27;humidité"/>
         <text name="rhm_tab_moisture_map" text="Carte thermique d&#x27;humidité"/>
-        <text name="rhm_tab_moisture_map_desc" text="Aperçu qualitatif de l&#x27;humidité des cultures et du sol sans valeurs exactes."/>
-        <text name="rhm_map_layer_crop" text="Humidité des cultures"/>
+        <text name="rhm_tab_moisture_map_desc" text="Aperçu qualitatif de l&#x27;humidité de surface et du sol sans valeurs exactes."/>
+        <text name="rhm_map_layer_crop" text="Humidité de surface"/>
         <text name="rhm_map_layer_soil" text="Humidité du sol"/>
         <text name="rhm_map_legend_title" text="Zones d&#x27;humidité"/>
-        <text name="rhm_map_crop_tier_1" text="Sec / Optimal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Sûr)"/>
-        <text name="rhm_map_crop_tier_3" text="Humide (Proche limite)"/>
-        <text name="rhm_map_crop_tier_4" text="Mouillé (Risque élevé)"/>
-        <text name="rhm_map_crop_tier_5" text="Trop mouillé / Critique"/>
+        <text name="rhm_map_crop_tier_1" text="Sec / Favorable"/>
+        <text name="rhm_map_crop_tier_2" text="Modéré"/>
+        <text name="rhm_map_crop_tier_3" text="Humide / Rosée"/>
+        <text name="rhm_map_crop_tier_4" text="Mouillé"/>
+        <text name="rhm_map_crop_tier_5" text="Saturé"/>
         <text name="rhm_map_soil_tier_1" text="Sol sec"/>
         <text name="rhm_map_soil_tier_2" text="Sol optimal"/>
         <text name="rhm_map_soil_tier_3" text="Sol humide"/>
         <text name="rhm_map_soil_tier_4" text="Sol collant"/>
         <text name="rhm_map_soil_tier_5" text="Boueux / Saturé"/>
-        <text name="rhm_map_crop_hint" text="Affiche l&#x27;humidité des cultures sur pied par rapport au seuil de récolte."/>
+        <text name="rhm_map_crop_hint" text="Affiche l&#x27;humidité de surface des champs due à la rosée, à la pluie, au relief et aux pentes."/>
         <text name="rhm_map_soil_hint" text="Affiche l&#x27;humidité du sol selon le relief, les pentes et les types de sol."/>
         <text name="rhm_map_status_ready" text="Carte à jour"/>
         <text name="rhm_map_status_updating" text="Mise à jour de la carte... %d%%"/>

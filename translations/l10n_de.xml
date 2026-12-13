@@ -751,23 +751,22 @@
         <text name="rhm_probe_disabled_title" text="Feuchtigkeitssystem deaktiviert"/>
         <text name="rhm_probe_disabled_badge" text="AUS"/>
         <text name="rhm_probe_disabled_hint" text="Aktiviere die Feuchtigkeitssimulation in den Spieleinstellungen"/>
-        <text name="ui_rhmMoistureMap" text="Feuchtigkeitskarte"/>
         <text name="rhm_tab_moisture_map" text="Feuchtigkeits-Heatmap"/>
-        <text name="rhm_tab_moisture_map_desc" text="Qualitative Übersicht der Ernte- und Bodenfeuchte ohne genaue Prozentwerte."/>
-        <text name="rhm_map_layer_crop" text="Fruchtfeuchte"/>
+        <text name="rhm_tab_moisture_map_desc" text="Qualitative Feldübersicht über Oberflächen- und Bodenfeuchte ohne genaue Prozentwerte."/>
+        <text name="rhm_map_layer_crop" text="Oberflächenfeuchte"/>
         <text name="rhm_map_layer_soil" text="Bodenfeuchte"/>
         <text name="rhm_map_legend_title" text="Feuchtigkeitszonen"/>
-        <text name="rhm_map_crop_tier_1" text="Trocken / Optimal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Sicher)"/>
-        <text name="rhm_map_crop_tier_3" text="Leicht feucht (Grenznah)"/>
-        <text name="rhm_map_crop_tier_4" text="Nass (Hohes Risiko)"/>
-        <text name="rhm_map_crop_tier_5" text="Zu nass / Kritisch"/>
+        <text name="rhm_map_crop_tier_1" text="Trocken / Günstig"/>
+        <text name="rhm_map_crop_tier_2" text="Mäßig"/>
+        <text name="rhm_map_crop_tier_3" text="Feucht / Tau"/>
+        <text name="rhm_map_crop_tier_4" text="Nass"/>
+        <text name="rhm_map_crop_tier_5" text="Gesättigt"/>
         <text name="rhm_map_soil_tier_1" text="Trockener Boden"/>
         <text name="rhm_map_soil_tier_2" text="Optimaler Boden"/>
         <text name="rhm_map_soil_tier_3" text="Feuchter Boden"/>
         <text name="rhm_map_soil_tier_4" text="Klebriger Boden"/>
         <text name="rhm_map_soil_tier_5" text="Schlammig / Gesättigt"/>
-        <text name="rhm_map_crop_hint" text="Zeigt die Bestandsfeuchte im Verhältnis zum sicheren Grenzwert der Kultur."/>
+        <text name="rhm_map_crop_hint" text="Zeigt die Oberflächenfeuchte auf Feldern durch Tau, Regen, Relief und Hanglagen."/>
         <text name="rhm_map_soil_hint" text="Zeigt die Bodenfeuchte in Senken, Hanglagen und verschiedenen Bodenzonen."/>
         <text name="rhm_map_status_ready" text="Karte aktuell"/>
         <text name="rhm_map_status_updating" text="Karte wird aktualisiert... %d%%"/>

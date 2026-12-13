@@ -747,23 +747,22 @@
         <text name="rhm_probe_disabled_title" text="Fuktighetssystem deaktivert"/>
         <text name="rhm_probe_disabled_badge" text="AV"/>
         <text name="rhm_probe_disabled_hint" text="Aktiver fuktighetssimulering i spillinnstillingene"/>
-        <text name="ui_rhmMoistureMap" text="Fuktkart"/>
         <text name="rhm_tab_moisture_map" text="Fuktighets-varmekart"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ oversikt over avlings- og jordfuktighet uten eksakte tall."/>
-        <text name="rhm_map_layer_crop" text="Avlingsfukt"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ oversikt over overflate- og jordfuktighet uten nøyaktige tall."/>
+        <text name="rhm_map_layer_crop" text="Overflatefuktighet"/>
         <text name="rhm_map_layer_soil" text="Jordfuktighet"/>
         <text name="rhm_map_legend_title" text="Fuktsoner"/>
-        <text name="rhm_map_crop_tier_1" text="Tørr / Optimal"/>
-        <text name="rhm_map_crop_tier_2" text="Normal (Trygg)"/>
-        <text name="rhm_map_crop_tier_3" text="Fuktig (Nær grense)"/>
-        <text name="rhm_map_crop_tier_4" text="Våt (Høy risiko)"/>
-        <text name="rhm_map_crop_tier_5" text="For våt / Kritisk"/>
+        <text name="rhm_map_crop_tier_1" text="Tørt / Gunstig"/>
+        <text name="rhm_map_crop_tier_2" text="Moderat"/>
+        <text name="rhm_map_crop_tier_3" text="Fuktig / Dugg"/>
+        <text name="rhm_map_crop_tier_4" text="Vått"/>
+        <text name="rhm_map_crop_tier_5" text="Mettet"/>
         <text name="rhm_map_soil_tier_1" text="Tørr jord"/>
         <text name="rhm_map_soil_tier_2" text="Optimal jord"/>
         <text name="rhm_map_soil_tier_3" text="Fuktig jord"/>
         <text name="rhm_map_soil_tier_4" text="Klebrig jord"/>
         <text name="rhm_map_soil_tier_5" text="Gjørmete / Mettet"/>
-        <text name="rhm_map_crop_hint" text="Viser fuktigheten i stående avling i forhold til trygg treskegrense."/>
+        <text name="rhm_map_crop_hint" text="Viser overflatefuktighet på jorder fra dugg, regn, terreng og skråninger."/>
         <text name="rhm_map_soil_hint" text="Viser fuktigheten i matjorda i søkk, skråninger og ulike jordtyper."/>
         <text name="rhm_map_status_ready" text="Kart oppdatert"/>
         <text name="rhm_map_status_updating" text="Oppdaterer kart... %d%%"/>
