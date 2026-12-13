@@ -187,6 +187,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 if self.cropName ~= "" and self.cropName == mem.currentCrop then
                     mem.aiTunedCrop = nil
                     mem.isCalibrated = true
+                    mem.hasManualTuning = true
                     mem.calibratedCrops = mem.calibratedCrops or {}
                     mem.calibratedCrops[mem.currentCrop] = true
                 end
@@ -289,6 +290,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 local minVal = self.parameter == "targetEngineLoad" and 70 or 0
                 local maxVal = 100
                 mem.currentSettings[self.parameter] = math.max(minVal, math.min(maxVal, self.value))
+                mem.aiTunedCrop = nil
                 mem.isCalibrated = true
                 mem.hasManualTuning = true
                 if mem.currentCrop and mem.currentCrop ~= "" then

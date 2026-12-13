@@ -1,5 +1,10 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4-beta-5:
+- FIXED: AI Helper Tuning `Keep Player Settings` mode now strictly preserves manual slider adjustments and loaded crop profiles (especially on forage harvesters without a grain hopper) instead of overwriting them on crop detection or helper takeover; uncalibrated machines load matching saved user profiles first before falling back to tier calibration.
+- FIXED: Tier 4 automatic background trimming (`updateAutoTrim`) now respects `AI Helper Tuning` settings — completely disabled when set to `Disabled`, and paused for player-adjusted or loaded profiles under `Keep Player Settings`.
+- IMPROVED: Ground reference slope (`G`) in the 3D body gyroscope now combines terrain elevation with chassis tilt so active hillside leveling (`AL`) registers accurately on 3D ramps and bridges as well as natural slopes, and fixed `rhmDiag` title bar spacing so long beta version strings no longer overlap `[LIVE]` / `[REC]`.
+
 Changelog 1.6.5.4-beta-4:
 - ADDED: Universal 3D Body Gyroscope for hillside & slope loss physics (`RHM_LoadCalculator`), automatically tracking true threshing-body `Roll` (lateral) and `Pitch` (longitudinal) in world space with automatic cardinal-axis calibration and ground terrain-slope comparison. Natively supports auto-leveling, reference-frame moving-part leveling, axle-lifting leveling, manual leveling, and rigid combines without wheel or specialization lock-in.
 - ADDED: Zero-allocation public slope telemetry API accessors (`RHM_Api.getSlopeAngle`, `RHM_Api.getSlopeTelemetry`) and live hillside leveling indicators (`R`/`P` body tilt, ground slope `G`, active `AL` tag, and sensor source) in `rhmDiag` and session diagnostic logs.

@@ -66,6 +66,7 @@ function RHM_CombineMemory:saveCurrentProfile(cropName)
         pm:saveProfile(cropName, self.currentSettings)
         self.aiTunedCrop = nil
         self.isCalibrated = true
+        self.hasManualTuning = true
         if cropName and cropName ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
             self.calibratedCrops[cropName] = true
@@ -98,6 +99,7 @@ function RHM_CombineMemory:saveCurrentProfileNamed(name, cropName)
         pm:saveNamedProfile(name, cropName, self.currentSettings)
         self.aiTunedCrop = nil
         self.isCalibrated = true
+        self.hasManualTuning = true
         if cropName and cropName ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
             self.calibratedCrops[cropName] = true
@@ -275,6 +277,55 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
     if aiTuningMode == 3 then
         rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] AI Helper Tuning disabled in settings - skipping tuning for %s", tostring(cropName)))
         return true
+    end
+
+    if aiTuningMode == 1 then
+        local hasPlayerSettings = (self.hasManualTuning == true)
+            or (self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+            or (self.calibratedCrops ~= nil and self.calibratedCrops[cropName] == true and self.aiTunedCrop ~= cropName)
+            or (self.combine ~= nil and self.combine._rhmSettingsLoadedFromSavegame == true and self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+
+        if hasPlayerSettings then
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            if self.combine and self.combine.spec_rhm_Combine and self.combine.spec_rhm_Combine.loadCalculator then
+                self.combine.spec_rhm_Combine.loadCalculator.currentCrop = cropName
+            end
+            rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] Keep Player Settings retained manual/profile settings for %s", tostring(cropName)))
+            return true
+        end
+
+        -- Machine is uncalibrated: check if the player has a saved preset for this crop before falling back to AI tier tuning
+        local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+        local savedProfile = suppliedProfile or (pm and pm:getProfile(cropName))
+        if savedProfile then
+            local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+            for _, pName in ipairs(activeParams) do
+                if savedProfile[pName] ~= nil then
+                    self.currentSettings[pName] = math.max(0, math.min(100, savedProfile[pName]))
+                end
+            end
+            if savedProfile.targetEngineLoad ~= nil then
+                self.currentSettings.targetEngineLoad = math.max(70, math.min(100, savedProfile.targetEngineLoad))
+            end
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            self.isCalibrated = true
+            self.hasManualTuning = true
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+            if self.combine and self.combine.spec_rhm_Combine and self.combine.spec_rhm_Combine.loadCalculator then
+                self.combine.spec_rhm_Combine.loadCalculator.currentCrop = cropName
+            end
+            if self.combine and g_server then
+                local spec = self.combine.spec_rhm_Combine
+                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
+                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
+                end
+            end
+            rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] Keep Player Settings loaded saved user profile for %s", tostring(cropName)))
+            return true
+        end
     end
 
     -- EN: All AI workers calibrate combine on entry according to their electronics tier.
@@ -878,6 +929,7 @@ function RHM_CombineMemory:setParameter(paramName, value)
         if altParam and self.currentSettings[altParam] ~= nil then
             self.currentSettings[altParam] = clamped
         end
+        self.aiTunedCrop = nil
         self.hasManualTuning = true
         self.manualTunedCrop = self.currentCrop
         self.isCalibrated = true
@@ -1053,6 +1105,19 @@ function RHM_CombineMemory:updateAutoTrim(dt)
         return
     end
     if not (self.combine and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(self.combine)) then
+        return
+    end
+
+    local aiTuningMode = 1
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+        aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
+    end
+    -- Never auto-trim when AI helper tuning is Disabled (3)
+    if aiTuningMode == 3 then
+        return
+    end
+    -- Under Keep Player Settings (1), never overwrite player-adjusted or loaded profile settings
+    if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
         return
     end
 
