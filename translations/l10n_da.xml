@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="Fugtsystem deaktiveret"/>
         <text name="rhm_probe_disabled_badge" text="FRA"/>
         <text name="rhm_probe_disabled_hint" text="Aktiver fugtsimulering i spilindstillinger"/>
+        <text name="ui_rhmMoistureMap" text="Fugtkort"/>
+        <text name="rhm_tab_moisture_map" text="Fugt-varmekort"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ oversigt over afgrøde- og jordfugt uden præcise tal."/>
+        <text name="rhm_map_layer_crop" text="Afgrødefugt"/>
+        <text name="rhm_map_layer_soil" text="Jordfugt"/>
+        <text name="rhm_map_legend_title" text="Fugtzoner"/>
+        <text name="rhm_map_crop_tier_1" text="Tør / Optimal"/>
+        <text name="rhm_map_crop_tier_2" text="Normal (Sikker)"/>
+        <text name="rhm_map_crop_tier_3" text="Fugtig (Nær grænse)"/>
+        <text name="rhm_map_crop_tier_4" text="Våd (Høj risiko)"/>
+        <text name="rhm_map_crop_tier_5" text="For våd / Kritisk"/>
+        <text name="rhm_map_soil_tier_1" text="Tør jord"/>
+        <text name="rhm_map_soil_tier_2" text="Optimal jord"/>
+        <text name="rhm_map_soil_tier_3" text="Fugtig jord"/>
+        <text name="rhm_map_soil_tier_4" text="Klæbrig jord"/>
+        <text name="rhm_map_soil_tier_5" text="Mudret / Mættet"/>
+        <text name="rhm_map_crop_hint" text="Viser afgrødens fugtighed i forhold til den sikre høstgrænse."/>
+        <text name="rhm_map_soil_hint" text="Viser jordens fugtighed på tværs af lavninger, skråninger og jordtyper."/>
+        <text name="rhm_map_status_ready" text="Kort opdateret"/>
+        <text name="rhm_map_status_updating" text="Opdaterer kort... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Fugtsimulering er slået fra i spilindstillingerne."/>
+        <text name="rhm_map_status_external" text="Ekstern fugtkilde aktiv; afgrødekort viser indbygget vejrprognose."/>
+        <text name="rhm_map_btn_refresh" text="Opdater kort"/>
+        <text name="rhm_map_probe_tip" text="Brug håndholdte målere i marken for at se præcise procenter."/>
+        <text name="rhm_map_cond_dry" text="Forhold: Tørt &amp; Gunstigt"/>
+        <text name="rhm_map_cond_drying" text="Forhold: Tørrer aktivt"/>
+        <text name="rhm_map_cond_dew" text="Forhold: Overfladedug"/>
+        <text name="rhm_map_cond_rain" text="Forhold: Regn / Befugtning"/>
     </texts>
 </l10n>

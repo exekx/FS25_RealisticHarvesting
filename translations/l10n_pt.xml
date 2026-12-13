@@ -749,5 +749,33 @@
         <text name="rhm_probe_disabled_title" text="Sistema de humidade desativado"/>
         <text name="rhm_probe_disabled_badge" text="DESLIG."/>
         <text name="rhm_probe_disabled_hint" text="Ative a simulação de humidade nas definições do jogo"/>
+        <text name="ui_rhmMoistureMap" text="Mapa de Humidade"/>
+        <text name="rhm_tab_moisture_map" text="Mapa Térmico de Humidade"/>
+        <text name="rhm_tab_moisture_map_desc" text="Vista qualitativa da humidade das culturas e do solo sem números exatos."/>
+        <text name="rhm_map_layer_crop" text="Humidade da Cultura"/>
+        <text name="rhm_map_layer_soil" text="Humidade do Solo"/>
+        <text name="rhm_map_legend_title" text="Zonas de Humidade"/>
+        <text name="rhm_map_crop_tier_1" text="Seco / Ideal"/>
+        <text name="rhm_map_crop_tier_2" text="Normal (Seguro)"/>
+        <text name="rhm_map_crop_tier_3" text="Húmido (No Limite)"/>
+        <text name="rhm_map_crop_tier_4" text="Molhado (Risco Alto)"/>
+        <text name="rhm_map_crop_tier_5" text="Encharcado / Crítico"/>
+        <text name="rhm_map_soil_tier_1" text="Solo Seco"/>
+        <text name="rhm_map_soil_tier_2" text="Solo Ideal"/>
+        <text name="rhm_map_soil_tier_3" text="Solo Húmido"/>
+        <text name="rhm_map_soil_tier_4" text="Solo Pegajoso"/>
+        <text name="rhm_map_soil_tier_5" text="Lama / Saturado"/>
+        <text name="rhm_map_crop_hint" text="Mostra a humidade da cultura em pé face ao limite seguro de colheita."/>
+        <text name="rhm_map_soil_hint" text="Mostra a humidade do solo arável em vales, encostas e parcelas."/>
+        <text name="rhm_map_status_ready" text="Mapa atualizado"/>
+        <text name="rhm_map_status_updating" text="A atualizar mapa... %d%%"/>
+        <text name="rhm_map_status_disabled" text="A simulação de humidade está desativada nas definições."/>
+        <text name="rhm_map_status_external" text="Fonte externa ativa para grãos; o mapa mostra a previsão nativa."/>
+        <text name="rhm_map_btn_refresh" text="Atualizar Mapa"/>
+        <text name="rhm_map_probe_tip" text="Use os medidores portáteis no campo para obter percentagens exatas."/>
+        <text name="rhm_map_cond_dry" text="Condições: Seco e Favorável"/>
+        <text name="rhm_map_cond_drying" text="Condições: A Secar Ativamente"/>
+        <text name="rhm_map_cond_dew" text="Condições: Orvalho Superficial"/>
+        <text name="rhm_map_cond_rain" text="Condições: Chuva / Humedecimento"/>
     </texts>
 </l10n>

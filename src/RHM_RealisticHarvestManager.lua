@@ -69,6 +69,10 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
     -- EN: Create the draggable HUD overlay (client only, handles display of live data).
     -- UA: Створюємо перетягуваний HUD (тільки клієнт, відображає живі дані).
     if mission:getIsClient() then
+        if RHM_MoistureMap then
+            self.moistureMap = RHM_MoistureMap.new()
+        end
+
         if RHM_NotificationManager then
             self.notificationManager = RHM_NotificationManager.new(modDirectory, self.settings)
             RHM_NotificationManager.INSTANCE = self.notificationManager
@@ -336,8 +340,119 @@ function RHM_RealisticHarvestManager:loadHarvestHistoryGUI()
     local analyticsFrame = RHM_HarvestHistoryAnalytics.new(g_i18n)
     g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryAnalytics.xml", "RHM_HarvestHistoryAnalytics", analyticsFrame, true)
 
+    local moistureMapFrame = RHM_HarvestHistoryMoistureMap.new(g_i18n)
+    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryMoistureMap.xml", "RHM_HarvestHistoryMoistureMap", moistureMapFrame, true)
+
     self.harvestHistoryGUI = RHM_HarvestHistoryGUI.new(g_messageCenter, g_i18n, g_inputBinding)
     g_gui:loadGui(self.modDirectory .. "src/gui/RHM_HarvestHistoryGUI.xml", "RHM_HarvestHistoryGUI", self.harvestHistoryGUI)
+
+    self:injectEscMoistureMapPage()
+end
+
+-- EN: Injects a standalone Moisture Heatmap page into the standard ESC InGameMenu (right after Map Overview).
+-- UA: Додає самостійну вкладку теплової карти вологості до стандартного ESC-меню гри (одразу після Карти).
+function RHM_RealisticHarvestManager:injectEscMoistureMapPage()
+    if not (g_gui and g_inGameMenu and self.mission and self.mission:getIsClient()) then
+        return
+    end
+    if g_inGameMenu.rhmMoistureMapPage ~= nil then
+        return
+    end
+
+    local frameRoot = g_gui.frames and g_gui.frames["RHM_HarvestHistoryMoistureMap"]
+    local paging = g_inGameMenu.pagingElement
+    if frameRoot == nil or frameRoot.parent == nil or paging == nil then
+        return
+    end
+
+    local templateController = frameRoot.parent
+    local escPage = templateController:clone(paging, true, true, true)
+    escPage.name = "rhmEscMoistureMap"
+    escPage.id = "pageRhmMoistureMap"
+    FocusManager:setGui(escPage.name)
+
+    escPage.positionOrigin = paging.positionOrigin
+    escPage.screenAlign = paging.screenAlign
+    escPage:setSize(unpack(paging.size))
+    local cloneRoot = escPage:getRootElement()
+    if cloneRoot ~= nil then
+        cloneRoot.positionOrigin = paging.positionOrigin
+        cloneRoot.screenAlign = paging.screenAlign
+        cloneRoot:setSize(unpack(paging.size))
+    end
+    escPage:setTarget(escPage, templateController, true)
+    FocusManager:loadElementFromCustomValues(escPage, nil, nil, false, false)
+
+    if escPage.initialize then
+        escPage:initialize()
+    end
+
+    local title = (g_i18n and g_i18n:hasText("ui_rhmMoistureMap")) and g_i18n:getText("ui_rhmMoistureMap") or "Moisture Map"
+    if paging.pages ~= nil then
+        local foundIdx = nil
+        for i, p in ipairs(paging.pages) do
+            if p.element == escPage then
+                foundIdx = i
+                break
+            end
+        end
+        if foundIdx ~= nil then
+            local entry = table.remove(paging.pages, foundIdx)
+            local oldId = entry.id
+            entry.id = "RHM_MOISTURE_MAP"
+            entry.title = title
+            if oldId ~= nil and paging.idPageHash ~= nil then
+                paging.idPageHash[oldId] = nil
+            end
+            if paging.idPageHash ~= nil then
+                paging.idPageHash[entry.id] = entry
+            end
+            local insertPos = math.max(1, math.min(#paging.pages + 1, 2))
+            table.insert(paging.pages, insertPos, entry)
+            if paging.updatePageMapping then
+                paging:updatePageMapping()
+            end
+        end
+    end
+
+    local regPos = math.min(2, #g_inGameMenu.pageFrames + 1)
+    g_inGameMenu:registerPage(escPage, regPos, function() return true end)
+    g_inGameMenu:addPageTab(escPage, nil, nil, "rhmUi.icon_cause_moisture")
+    g_inGameMenu:rebuildTabList()
+    if g_inGameMenu.setPageSelectorTitles then
+        g_inGameMenu:setPageSelectorTitles()
+    end
+
+    g_inGameMenu.rhmMoistureMapPage = escPage
+    self.escMoistureMapPage = escPage
+end
+
+function RHM_RealisticHarvestManager:removeEscMoistureMapPage()
+    if g_inGameMenu == nil then
+        return
+    end
+    local escPage = self.escMoistureMapPage or g_inGameMenu.rhmMoistureMapPage
+    if escPage == nil then
+        return
+    end
+
+    if g_inGameMenu.unregisterPage then
+        g_inGameMenu:unregisterPage(RHM_HarvestHistoryMoistureMap)
+    end
+    if g_inGameMenu.pagingElement and g_inGameMenu.pagingElement.removeElement then
+        g_inGameMenu.pagingElement:removeElement(escPage)
+    end
+    if escPage.delete then
+        escPage:delete()
+    end
+    if g_inGameMenu.rebuildTabList then
+        g_inGameMenu:rebuildTabList()
+    end
+    if g_inGameMenu.setPageSelectorTitles then
+        g_inGameMenu:setPageSelectorTitles()
+    end
+    g_inGameMenu.rhmMoistureMapPage = nil
+    self.escMoistureMapPage = nil
 end
 
 -- EN: Toggles the small telemetry HUD overlay visibility and saves setting.
@@ -402,6 +517,9 @@ function RHM_RealisticHarvestManager:setupSettingsHooks()
                 RHMSettingsUI.inject(settings)
                 RHMSettingsUI.refreshUI(settings)
                 ensureAdditionalGameSettings()
+                if g_realisticHarvestManager and g_realisticHarvestManager.injectEscMoistureMapPage then
+                    g_realisticHarvestManager:injectEscMoistureMapPage()
+                end
             end
         )
         self._inGameMenuOpenedHooked = true
@@ -1252,7 +1370,12 @@ end
 -- EN: Cleans up all HUD and GUI resources on mission end.
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
+    self:removeEscMoistureMapPage()
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end
+    if self.moistureMap then
+        self.moistureMap:delete()
+        self.moistureMap = nil
+    end
     if self.moistureSystem then
         self.moistureSystem:delete()
         self.moistureSystem = nil

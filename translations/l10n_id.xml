@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="Sistem kelembapan nonaktif"/>
         <text name="rhm_probe_disabled_badge" text="MATI"/>
         <text name="rhm_probe_disabled_hint" text="Aktifkan Simulasi Kelembapan di Pengaturan Game"/>
+        <text name="ui_rhmMoistureMap" text="Peta Kelembapan"/>
+        <text name="rhm_tab_moisture_map" text="Peta Panas Kelembapan"/>
+        <text name="rhm_tab_moisture_map_desc" text="Gambaran kualitatif kelembapan tanaman dan tanah tanpa angka pasti."/>
+        <text name="rhm_map_layer_crop" text="Kelembapan Tanaman"/>
+        <text name="rhm_map_layer_soil" text="Kelembapan Tanah"/>
+        <text name="rhm_map_legend_title" text="Zona Kelembapan"/>
+        <text name="rhm_map_crop_tier_1" text="Kering / Optimal"/>
+        <text name="rhm_map_crop_tier_2" text="Normal (Aman)"/>
+        <text name="rhm_map_crop_tier_3" text="Lembap (Mendekati Batas)"/>
+        <text name="rhm_map_crop_tier_4" text="Basah (Risiko Tinggi)"/>
+        <text name="rhm_map_crop_tier_5" text="Terlalu Basah / Kritis"/>
+        <text name="rhm_map_soil_tier_1" text="Tanah Kering"/>
+        <text name="rhm_map_soil_tier_2" text="Tanah Optimal"/>
+        <text name="rhm_map_soil_tier_3" text="Tanah Lembap"/>
+        <text name="rhm_map_soil_tier_4" text="Tanah Lengket"/>
+        <text name="rhm_map_soil_tier_5" text="Berlumpur / Jenuh"/>
+        <text name="rhm_map_crop_hint" text="Menampilkan kelembapan tanaman berdiri relatif terhadap batas aman panen."/>
+        <text name="rhm_map_soil_hint" text="Menampilkan kelembapan tanah olahan di cekungan, lereng, dan jenis tanah."/>
+        <text name="rhm_map_status_ready" text="Peta terbaru"/>
+        <text name="rhm_map_status_updating" text="Memperbarui peta... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Simulasi kelembapan dinonaktifkan di pengaturan."/>
+        <text name="rhm_map_status_external" text="Sumber kelembapan eksternal aktif; peta tanaman menampilkan model bawaan."/>
+        <text name="rhm_map_btn_refresh" text="Segarkan Peta"/>
+        <text name="rhm_map_probe_tip" text="Gunakan alat ukur genggam di lahan untuk persentase yang akurat."/>
+        <text name="rhm_map_cond_dry" text="Kondisi: Kering &amp; Mendukung"/>
+        <text name="rhm_map_cond_drying" text="Kondisi: Aktif Mengering"/>
+        <text name="rhm_map_cond_dew" text="Kondisi: Embun Permukaan"/>
+        <text name="rhm_map_cond_rain" text="Kondisi: Hujan / Pembasahan"/>
     </texts>
 </l10n>

@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="水分システム無効"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="ゲーム設定で水分シミュレーションを有効にしてください"/>
+        <text name="ui_rhmMoistureMap" text="水分マップ"/>
+        <text name="rhm_tab_moisture_map" text="水分ヒートマップ"/>
+        <text name="rhm_tab_moisture_map_desc" text="正確な数値を出さずに作物と土壌の水分状態を色分けで概観します。"/>
+        <text name="rhm_map_layer_crop" text="作物水分"/>
+        <text name="rhm_map_layer_soil" text="土壌水分"/>
+        <text name="rhm_map_legend_title" text="水分ゾーン"/>
+        <text name="rhm_map_crop_tier_1" text="乾燥 / 最適"/>
+        <text name="rhm_map_crop_tier_2" text="標準（安全範囲）"/>
+        <text name="rhm_map_crop_tier_3" text="やや湿潤（上限付近）"/>
+        <text name="rhm_map_crop_tier_4" text="湿潤（高リスク）"/>
+        <text name="rhm_map_crop_tier_5" text="過湿 / 危険"/>
+        <text name="rhm_map_soil_tier_1" text="乾燥土壌"/>
+        <text name="rhm_map_soil_tier_2" text="最適土壌"/>
+        <text name="rhm_map_soil_tier_3" text="湿潤土壌"/>
+        <text name="rhm_map_soil_tier_4" text="粘着土壌"/>
+        <text name="rhm_map_soil_tier_5" text="泥濘 / 飽和"/>
+        <text name="rhm_map_crop_hint" text="各作物の安全な収穫上限に対する立毛作物の水分を示します。"/>
+        <text name="rhm_map_soil_hint" text="地形の窪地・斜面・土壌種別の耕作土水分を示します。"/>
+        <text name="rhm_map_status_ready" text="マップは最新です"/>
+        <text name="rhm_map_status_updating" text="マップ更新中... %d%%"/>
+        <text name="rhm_map_status_disabled" text="ゲーム設定で水分シミュレーションが無効です。"/>
+        <text name="rhm_map_status_external" text="外部水分ソースが有効です。作物マップは標準天候モデルを表示します。"/>
+        <text name="rhm_map_btn_refresh" text="マップ更新"/>
+        <text name="rhm_map_probe_tip" text="正確な数値は圃場で携帯型穀物・土壌水分計を使用して計測してください。"/>
+        <text name="rhm_map_cond_dry" text="状態：乾燥・良好"/>
+        <text name="rhm_map_cond_drying" text="状態：乾燥進行中"/>
+        <text name="rhm_map_cond_dew" text="状態：朝露・夜露あり"/>
+        <text name="rhm_map_cond_rain" text="状態：降雨・湿潤中"/>
     </texts>
 </l10n>

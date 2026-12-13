@@ -342,4 +342,34 @@
     <Profile name="rhmSliderBox" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_colorTransparent" />
     </Profile>
+
+    <!-- Moisture Map Frame Profiles -->
+    <Profile name="rhmMoistureIngameMap" extends="baseReference" with="anchorTopLeft">
+        <size value="100% 100%" />
+        <position value="0px 0px" />
+        <mapAlpha value="1" />
+        <limitMapWidth value="false" />
+        <limitCursorMovement value="false" />
+    </Profile>
+
+    <Profile name="rhmMapSidePanel" extends="emptyPanel" with="anchorTopRight" />
+
+    <Profile name="rhmMapPanelBg" extends="baseReference" with="anchorTopLeft">
+        <color value="0.06 0.07 0.08 0.90" />
+        <cornerSize value="0.04" />
+    </Profile>
+
+    <Profile name="rhmMapLegendSwatch" extends="baseReference" with="anchorTopLeft">
+        <imageSliceId value="gui.colorPreset" />
+        <imageColor value="1 1 1 1" />
+        <size value="26px 16px" />
+    </Profile>
+
+    <Profile name="rhmMapLayerBtn" extends="rhmSubTabFilter">
+        <size value="166px 34px" />
+    </Profile>
+
+    <Profile name="rhmMapLayerBtnActive" extends="rhmSubTabFilterActive">
+        <size value="166px 34px" />
+    </Profile>
 </GUIProfiles>

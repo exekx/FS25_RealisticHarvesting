@@ -29,6 +29,7 @@ function RHM_HarvestHistoryGUI:onGuiSetupFinished()
     if self.pageFields then self.pageFields:initialize() end
     if self.pageFleet then self.pageFleet:initialize() end
     if self.pageAnalytics then self.pageAnalytics:initialize() end
+    if self.pageMoistureMap then self.pageMoistureMap:initialize() end
 
     self:setupPages()
     self:setupMenuButtonInfo()
@@ -43,7 +44,8 @@ function RHM_HarvestHistoryGUI:setupPages()
         { self.pageTrip, 'rhmUi.icon_tab_trip', isCombinePredicate },
         { self.pageFields, 'rhmUi.icon_field' },
         { self.pageFleet, 'rhmUi.icon_tab_fleet' },
-        { self.pageAnalytics, 'rhmUi.icon_tab_analytics' }
+        { self.pageAnalytics, 'rhmUi.icon_tab_analytics' },
+        { self.pageMoistureMap, 'rhmUi.icon_cause_moisture' }
     }
 
     for idx, thisPage in ipairs(pages) do
@@ -291,6 +293,8 @@ function RHM_HarvestHistoryGUI:getCurrentPage()
         return self.pageFleet
     elseif self.pageAnalytics and self.pageAnalytics.getIsVisible and self.pageAnalytics:getIsVisible() then
         return self.pageAnalytics
+    elseif self.pageMoistureMap and self.pageMoistureMap.getIsVisible and self.pageMoistureMap:getIsVisible() then
+        return self.pageMoistureMap
     end
     return nil
 end

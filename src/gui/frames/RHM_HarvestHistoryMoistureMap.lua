@@ -1,0 +1,225 @@
+-- ============================================================================
+-- RHM_HarvestHistoryMoistureMap.lua
+-- Realistic Harvesting Mod - Shared Interactive Moisture Heatmap Frame
+-- ============================================================================
+-- EN: TabbedMenuFrameElement hosting the native IngameMap + floating sidebar
+--     legend for both the mod's Shift+J menu and the ESC In-Game Menu.
+--     Displays two qualitative heatmap layers (Crop Moisture & Soil Moisture)
+--     without revealing exact % numbers on the map overview.
+-- UA: Фрейм TabbedMenuFrameElement із нативною картою IngameMap та бічною
+--     панеллю легенди, що працює як у меню Shift+J, так і у вкладці ESC-меню.
+--     Показує два якісні шари (вологість культур та ґрунту) без точних цифр.
+-- ============================================================================
+
+RHM_HarvestHistoryMoistureMap = {}
+local HarvestHistoryMoistureMap_mt = Class(RHM_HarvestHistoryMoistureMap, TabbedMenuFrameElement)
+
+local function safeL10n(key, fallback)
+    if g_i18n and g_i18n.hasText and g_i18n:hasText(key) then
+        return g_i18n:getText(key)
+    end
+    return fallback or key
+end
+
+function RHM_HarvestHistoryMoistureMap.new(l18n)
+    local self = TabbedMenuFrameElement.new(nil, HarvestHistoryMoistureMap_mt)
+    self.l18n = l18n
+    self.activeLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1
+    self.statusRefreshTimer = 0
+    return self
+end
+
+function RHM_HarvestHistoryMoistureMap:initialize()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    self.activeLayer = (mapMgr and mapMgr.activeLayer) or (RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP) or 1
+    self.statusRefreshTimer = 0
+end
+
+function RHM_HarvestHistoryMoistureMap:onGuiSetupFinished()
+    RHM_HarvestHistoryMoistureMap:superClass().onGuiSetupFinished(self)
+end
+
+function RHM_HarvestHistoryMoistureMap:onFrameOpen()
+    RHM_HarvestHistoryMoistureMap:superClass().onFrameOpen(self)
+
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr and mapMgr.activeLayer then
+        self.activeLayer = mapMgr.activeLayer
+    end
+
+    -- Bind native HUD IngameMap component for fullscreen panning, zooming, and hotspots
+    if self.ingameMap ~= nil and g_currentMission ~= nil then
+        local hudMap = (g_currentMission.hud and g_currentMission.hud.getIngameMap and g_currentMission.hud:getIngameMap())
+            or (g_currentMission.hud and g_currentMission.hud.ingameMap)
+        if hudMap ~= nil then
+            self.ingameMap:setIngameMap(hudMap)
+        end
+        if g_currentMission.terrainSize ~= nil then
+            self.ingameMap:setTerrainSize(g_currentMission.terrainSize)
+        end
+        self.ingameMap:onOpen()
+        if self.ingameMap.registerActionEvents then
+            self.ingameMap:registerActionEvents()
+        end
+        self:updateCursorDeadzones()
+    end
+
+    self:refreshSidebarVisuals()
+    if mapMgr ~= nil then
+        mapMgr:ensureUpToDate(self.activeLayer, false)
+    end
+    self:refreshStatusText()
+    self.statusRefreshTimer = 0
+end
+
+function RHM_HarvestHistoryMoistureMap:onFrameClose()
+    if self.ingameMap ~= nil and self.ingameMap.onClose ~= nil then
+        self.ingameMap:onClose()
+    end
+    RHM_HarvestHistoryMoistureMap:superClass().onFrameClose(self)
+end
+
+function RHM_HarvestHistoryMoistureMap:updateCursorDeadzones()
+    if self.ingameMap == nil or self.ingameMap.clearCursorDeadzones == nil then
+        return
+    end
+    self.ingameMap:clearCursorDeadzones()
+
+    -- Keep clicks on the right legend sidebar from dragging the map
+    if self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
+        self.ingameMap:addCursorDeadzone(
+            self.sidePanel.absPosition[1],
+            self.sidePanel.absPosition[2],
+            self.sidePanel.absSize[1],
+            self.sidePanel.absSize[2]
+        )
+    end
+    -- Protect left TabbedMenu tab rail and bottom action button bar
+    self.ingameMap:addCursorDeadzone(0.0, 0.0, 0.09, 1.0)
+    self.ingameMap:addCursorDeadzone(0.0, 0.0, 1.0, 0.085)
+end
+
+function RHM_HarvestHistoryMoistureMap:update(dt)
+    RHM_HarvestHistoryMoistureMap:superClass().update(self, dt)
+
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr ~= nil then
+        mapMgr:update(dt)
+    end
+
+    self.statusRefreshTimer = (self.statusRefreshTimer or 0) + (dt or 0)
+    if self.statusRefreshTimer >= 200 then
+        self.statusRefreshTimer = 0
+        self:refreshStatusText()
+    end
+end
+
+function RHM_HarvestHistoryMoistureMap:onDrawPostIngameMap(element, ingameMap)
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr ~= nil then
+        mapMgr:drawOverlay(ingameMap)
+    end
+end
+
+function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
+    local isSoil = (self.activeLayer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
+
+    if self.btnLayerCrop and self.btnLayerCrop.applyProfile then
+        self.btnLayerCrop:applyProfile(isSoil and "rhmMapLayerBtn" or "rhmMapLayerBtnActive")
+    end
+    if self.btnLayerSoil and self.btnLayerSoil.applyProfile then
+        self.btnLayerSoil:applyProfile(isSoil and "rhmMapLayerBtnActive" or "rhmMapLayerBtn")
+    end
+
+    if self.layerHintText then
+        local hintKey = isSoil and "rhm_map_soil_hint" or "rhm_map_crop_hint"
+        self.layerHintText:setText(safeL10n(hintKey, ""))
+    end
+
+    local prefix = isSoil and "rhm_map_soil_tier_" or "rhm_map_crop_tier_"
+    for tier = 1, 5 do
+        local swatch = self["legendSwatch" .. tier]
+        local label = self["legendLabel" .. tier]
+        local col = RHM_MoistureMap and RHM_MoistureMap.getTierColor(self.activeLayer, tier) or { 0.5, 0.5, 0.5 }
+        if swatch and swatch.setImageColor then
+            swatch:setImageColor(nil, col[1], col[2], col[3], 1.0)
+        end
+        if label then
+            label:setText(safeL10n(prefix .. tier, ""))
+        end
+    end
+end
+
+function RHM_HarvestHistoryMoistureMap:refreshStatusText()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    local isSoil = (self.activeLayer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
+
+    if self.conditionText then
+        local condKey = (mapMgr and mapMgr.getQualitativeConditionKey and mapMgr:getQualitativeConditionKey()) or "rhm_map_cond_dry"
+        self.conditionText:setText(safeL10n(condKey, ""))
+    end
+
+    if mapMgr == nil or not mapMgr:isMoistureEnabled() then
+        if self.statusText then
+            self.statusText:setText(safeL10n("rhm_map_status_disabled", "Moisture disabled"))
+        end
+        if self.noticeBox and self.noticeText then
+            self.noticeText:setText(safeL10n("rhm_map_status_disabled", "Moisture disabled"))
+            self.noticeBox:setVisible(true)
+        end
+        return
+    end
+
+    if mapMgr:isUsingExternalSource() and not isSoil then
+        if self.noticeBox and self.noticeText then
+            self.noticeText:setText(safeL10n("rhm_map_status_external", "External moisture source active"))
+            self.noticeBox:setVisible(true)
+        end
+    elseif self.noticeBox then
+        self.noticeBox:setVisible(false)
+    end
+
+    if self.statusText then
+        if mapMgr.isBaking then
+            local pct = math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
+            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+            self.statusText:setText(string.format(fmt, pct))
+        elseif mapMgr.isOverlayGenerating then
+            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+            self.statusText:setText(string.format(fmt, 99))
+        else
+            self.statusText:setText(safeL10n("rhm_map_status_ready", "Heatmap up to date"))
+        end
+    end
+end
+
+function RHM_HarvestHistoryMoistureMap:updateData()
+    self:refreshSidebarVisuals()
+    self:refreshStatusText()
+end
+
+function RHM_HarvestHistoryMoistureMap:onClickLayerCrop()
+    self:selectLayer(RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1)
+end
+
+function RHM_HarvestHistoryMoistureMap:onClickLayerSoil()
+    self:selectLayer(RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2)
+end
+
+function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
+    self.activeLayer = layer
+    self:refreshSidebarVisuals()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr ~= nil then
+        mapMgr:ensureUpToDate(layer, false)
+    end
+    self:refreshStatusText()
+end
+
+function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr ~= nil then
+        mapMgr:ensureUpToDate(self.activeLayer, true)
+    end
+    self:refreshStatusText()
+end

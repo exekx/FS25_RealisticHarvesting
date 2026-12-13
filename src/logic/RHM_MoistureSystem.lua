@@ -1079,7 +1079,7 @@ local function queryPrecisionFarmingSoilType(x, z)
     return 0
 end
 
-function RHM_MoistureSystem:computeSiteCell(cx, cz)
+local function computeSiteReliefAndAspect(cx, cz)
     local relief = 0.0
     local northSlope = 0.0
     local terrainNode = getTerrainRootNode()
@@ -1120,6 +1120,11 @@ function RHM_MoistureSystem:computeSiteCell(cx, cz)
     end
 
     local soilTypeIdx = queryPrecisionFarmingSoilType(cx, cz)
+    return relief, northSlope, farmlandSeedOffset(farmlandId), soilTypeIdx
+end
+
+function RHM_MoistureSystem:computeSiteCell(cx, cz)
+    local relief, northSlope, fieldBias, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
 
     local microTag = "flat"
     if relief < -0.65 then
@@ -1135,11 +1140,19 @@ function RHM_MoistureSystem:computeSiteCell(cx, cz)
     return {
         relief = relief,
         northSlope = northSlope,
-        fieldBias = farmlandSeedOffset(farmlandId),
+        fieldBias = fieldBias,
         soilTypeIdx = soilTypeIdx,
         shadeFactor = 0.0, -- Reserved extension hook for future tree/hedgerow shade
         microTag = microTag,
     }
+end
+
+---EN: Zero-allocation terrain/soil site metric sampler for map heatmap baking.
+---UA: Без-алокаційний метод збору метрик рельєфу й ґрунту для теплової карти вологості.
+function RHM_MoistureSystem:computeSiteMetrics(cx, cz)
+    local relief, northSlope, fieldBias, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
+    local spotNoise = smoothNoise2D(cx, cz, 24.0, 11) * 0.32 + smoothNoise2D(cx, cz, 6.0, 29) * 0.14
+    return relief, northSlope, fieldBias, soilTypeIdx, spotNoise
 end
 
 function RHM_MoistureSystem:getSiteData(x, z)
@@ -1168,27 +1181,8 @@ end
 -- UNIFIED SAMPLING API (ZERO-ALLOCATION HOT-LOOP SUPPORT)
 -- ============================================================================
 
----EN: Samples all 3 moisture layers & spatial microclimate at world (x, z) into `out` table.
----    Safe for per-tick combine loops and handheld grain/soil meters (zero allocations when `out` is reused).
----UA: Визначає всі 3 шари вологості та мікрокліматику в точці (x, z) у таблицю `out` без алокацій.
-function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPickup)
-    local target = out or self._scratchSample
-    local profile = self:resolveCropProfile(cropName, machineType, isPickup)
-
-    local site = (x ~= nil and z ~= nil) and self:getSiteData(x, z) or nil
-    local relief = site and site.relief or 0.0
-    local northSlope = site and site.northSlope or 0.0
-    local fieldBias = site and site.fieldBias or 0.0
-    local soilTypeIdx = site and site.soilTypeIdx or 0
-    local shadeFactor = site and site.shadeFactor or 0.0
-    local microTag = site and site.microTag or "flat"
-
-    -- Smooth spatial noise (24m coarse patches + 6m fine variation), zero table allocation
-    local spotNoise = 0.0
-    if type(x) == "number" and type(z) == "number" then
-        spotNoise = smoothNoise2D(x, z, 24.0, 11) * 0.32 + smoothNoise2D(x, z, 6.0, 29) * 0.14
-    end
-
+-- Single shared moisture evaluation core (zero table allocations).
+local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise)
     -- Relief contribution: hollows (-relief > 0) hold dew & runoff water; hilltops dry out faster
     local dip = clamp(-relief, -2.5, 2.5)
     local reliefTerm = (dip > 0.0) and (dip * 0.52) or (dip * 0.30)
@@ -1280,9 +1274,46 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
         trendPerHour = (profile.rain * self.lastGrainDeltaPerHour) + (profile.dew * self.lastStrawDeltaPerHour)
     end
 
+    return primaryPct, profile.limit, grainMoisturePct, strawWetnessPct, localStrawRatio, soilMoisturePct, soilState, trendPerHour, mode
+end
+
+---EN: Zero-allocation moisture evaluator for cached terrain/soil metrics in map heatmap baking.
+---UA: Без-алокаційна оцінка вологості по кешованих метриках клітинки для теплової карти.
+function RHM_MoistureSystem:evaluateMapSample(relief, northSlope, fieldBias, soilTypeIdx, spotNoise, cropName)
+    local profile = self:resolveCropProfile(cropName, nil, false)
+    local primaryPct, limitPct, _, _, _, soilMoisturePct = evaluateMoistureAtSite(
+        self, profile, relief or 0.0, northSlope or 0.0, fieldBias or 0.0, soilTypeIdx or 0, 0.0, spotNoise or 0.0
+    )
+    return primaryPct, limitPct, soilMoisturePct
+end
+
+---EN: Samples all 3 moisture layers & spatial microclimate at world (x, z) into `out` table.
+---    Safe for per-tick combine loops and handheld grain/soil meters (zero allocations when `out` is reused).
+---UA: Визначає всі 3 шари вологості та мікрокліматику в точці (x, z) у таблицю `out` без алокацій.
+function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPickup)
+    local target = out or self._scratchSample
+    local profile = self:resolveCropProfile(cropName, machineType, isPickup)
+
+    local site = (x ~= nil and z ~= nil) and self:getSiteData(x, z) or nil
+    local relief = site and site.relief or 0.0
+    local northSlope = site and site.northSlope or 0.0
+    local fieldBias = site and site.fieldBias or 0.0
+    local soilTypeIdx = site and site.soilTypeIdx or 0
+    local shadeFactor = site and site.shadeFactor or 0.0
+    local microTag = site and site.microTag or "flat"
+
+    -- Smooth spatial noise (24m coarse patches + 6m fine variation), zero table allocation
+    local spotNoise = 0.0
+    if type(x) == "number" and type(z) == "number" then
+        spotNoise = smoothNoise2D(x, z, 24.0, 11) * 0.32 + smoothNoise2D(x, z, 6.0, 29) * 0.14
+    end
+
+    local primaryPct, limitPct, grainMoisturePct, strawWetnessPct, localStrawRatio, soilMoisturePct, soilState, trendPerHour, mode =
+        evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise)
+
     target.primaryMoisturePct = primaryPct
     target.moistureMode = mode
-    target.moistureLimitPct = profile.limit
+    target.moistureLimitPct = limitPct
     target.grainMoisturePct = grainMoisturePct
     target.strawWetnessPct = strawWetnessPct
     target.strawWetnessRatio = localStrawRatio

@@ -750,5 +750,33 @@
         <text name="rhm_probe_disabled_title" text="Систему вологості вимкнено"/>
         <text name="rhm_probe_disabled_badge" text="ВИМК"/>
         <text name="rhm_probe_disabled_hint" text="Увімкніть симуляцію вологості в налаштуваннях гри"/>
+        <text name="ui_rhmMoistureMap" text="Карта вологості"/>
+        <text name="rhm_tab_moisture_map" text="Теплова карта вологості"/>
+        <text name="rhm_tab_moisture_map_desc" text="Якісний огляд вологості культур та ґрунту на полях без точних цифр."/>
+        <text name="rhm_map_layer_crop" text="Вологість культур"/>
+        <text name="rhm_map_layer_soil" text="Вологість ґрунту"/>
+        <text name="rhm_map_legend_title" text="Зони вологості"/>
+        <text name="rhm_map_crop_tier_1" text="Сухо / Оптимально"/>
+        <text name="rhm_map_crop_tier_2" text="Норма (безпечно)"/>
+        <text name="rhm_map_crop_tier_3" text="Волого (біля межі)"/>
+        <text name="rhm_map_crop_tier_4" text="Сиро (підвищений ризик)"/>
+        <text name="rhm_map_crop_tier_5" text="Надто волого / Критично"/>
+        <text name="rhm_map_soil_tier_1" text="Сухий ґрунт"/>
+        <text name="rhm_map_soil_tier_2" text="Оптимальний ґрунт"/>
+        <text name="rhm_map_soil_tier_3" text="Вологий ґрунт"/>
+        <text name="rhm_map_soil_tier_4" text="Липкий ґрунт"/>
+        <text name="rhm_map_soil_tier_5" text="Болото / Перезволоження"/>
+        <text name="rhm_map_crop_hint" text="Показує вологість культур на корінні відносно безпечного порогу культури."/>
+        <text name="rhm_map_soil_hint" text="Показує вологість орного шару ґрунту з урахуванням низин і схилів."/>
+        <text name="rhm_map_status_ready" text="Карта актуальна"/>
+        <text name="rhm_map_status_updating" text="Оновлення карти... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Симуляцію вологості вимкнено в налаштуваннях гри."/>
+        <text name="rhm_map_status_external" text="Увімкнено зовнішнє джерело вологи; для культур показано прогноз погодної моделі."/>
+        <text name="rhm_map_btn_refresh" text="Оновити карту"/>
+        <text name="rhm_map_probe_tip" text="Для точних відсотків на місці скористайтеся ручним вологоміром зерна чи ґрунту."/>
+        <text name="rhm_map_cond_dry" text="Умови: Сухо та сприятливо"/>
+        <text name="rhm_map_cond_drying" text="Умови: Активне підсихання"/>
+        <text name="rhm_map_cond_dew" text="Умови: Поверхнева роса"/>
+        <text name="rhm_map_cond_rain" text="Умови: Опади / Зволоження"/>
     </texts>
 </l10n>

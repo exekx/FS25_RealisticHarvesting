@@ -751,5 +751,33 @@
         <text name="rhm_probe_disabled_title" text="Systém vlhkosti vypnut"/>
         <text name="rhm_probe_disabled_badge" text="VYP"/>
         <text name="rhm_probe_disabled_hint" text="Zapněte simulaci vlhkosti v nastavení hry"/>
+        <text name="ui_rhmMoistureMap" text="Mapa vlhkosti"/>
+        <text name="rhm_tab_moisture_map" text="Teplotní mapa vlhkosti"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kvalitativní přehled vlhkosti plodin a půdy na polích bez přesných čísel."/>
+        <text name="rhm_map_layer_crop" text="Vlhkost plodin"/>
+        <text name="rhm_map_layer_soil" text="Vlhkost půdy"/>
+        <text name="rhm_map_legend_title" text="Zóny vlhkosti"/>
+        <text name="rhm_map_crop_tier_1" text="Sucho / Optimální"/>
+        <text name="rhm_map_crop_tier_2" text="Norma (Bezpečné)"/>
+        <text name="rhm_map_crop_tier_3" text="Vlhko (U limitu)"/>
+        <text name="rhm_map_crop_tier_4" text="Mokro (Vysoké riziko)"/>
+        <text name="rhm_map_crop_tier_5" text="Příliš mokro / Kritické"/>
+        <text name="rhm_map_soil_tier_1" text="Suchá půda"/>
+        <text name="rhm_map_soil_tier_2" text="Optimální půda"/>
+        <text name="rhm_map_soil_tier_3" text="Vlhká půda"/>
+        <text name="rhm_map_soil_tier_4" text="Lepkavá půda"/>
+        <text name="rhm_map_soil_tier_5" text="Bláto / Nasycená"/>
+        <text name="rhm_map_crop_hint" text="Zobrazuje vlhkost stojících plodin vůči bezpečnému limitu sklizně."/>
+        <text name="rhm_map_soil_hint" text="Zobrazuje vlhkost ornice s ohledem na prohlubně a svahy."/>
+        <text name="rhm_map_status_ready" text="Mapa je aktuální"/>
+        <text name="rhm_map_status_updating" text="Aktualizace mapy... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Simulace vlhkosti je vypnuta v nastavení hry."/>
+        <text name="rhm_map_status_external" text="Aktivní externí zdroj vlhkosti; mapa plodin zobrazuje nativní model."/>
+        <text name="rhm_map_btn_refresh" text="Obnovit mapu"/>
+        <text name="rhm_map_probe_tip" text="Pro přesná procenta v terénu použijte ruční vlhkoměr zrna nebo půdy."/>
+        <text name="rhm_map_cond_dry" text="Podmínky: Sucho a příznivo"/>
+        <text name="rhm_map_cond_drying" text="Podmínky: Aktivní prosychání"/>
+        <text name="rhm_map_cond_dew" text="Podmínky: Povrchová rosa"/>
+        <text name="rhm_map_cond_rain" text="Podmínky: Déšť / Zavlhčení"/>
     </texts>
 </l10n>

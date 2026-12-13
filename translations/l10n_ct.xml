@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="水分系統已停用"/>
         <text name="rhm_probe_disabled_badge" text="關閉"/>
         <text name="rhm_probe_disabled_hint" text="請在遊戲設定中啟用水分模擬"/>
+        <text name="ui_rhmMoistureMap" text="水分圖"/>
+        <text name="rhm_tab_moisture_map" text="水分熱力圖"/>
+        <text name="rhm_tab_moisture_map_desc" text="定性概覽田間作物與土壤水分狀況，不顯示精確百分比數值。"/>
+        <text name="rhm_map_layer_crop" text="作物水分"/>
+        <text name="rhm_map_layer_soil" text="土壤水分"/>
+        <text name="rhm_map_legend_title" text="水分分區"/>
+        <text name="rhm_map_crop_tier_1" text="乾燥 / 最佳"/>
+        <text name="rhm_map_crop_tier_2" text="正常（安全視窗）"/>
+        <text name="rhm_map_crop_tier_3" text="微濕（接近上限）"/>
+        <text name="rhm_map_crop_tier_4" text="潮濕（高風險）"/>
+        <text name="rhm_map_crop_tier_5" text="過濕 / 嚴重"/>
+        <text name="rhm_map_soil_tier_1" text="乾燥土壤"/>
+        <text name="rhm_map_soil_tier_2" text="最佳土壤"/>
+        <text name="rhm_map_soil_tier_3" text="濕潤土壤"/>
+        <text name="rhm_map_soil_tier_4" text="黏濕土壤"/>
+        <text name="rhm_map_soil_tier_5" text="泥濘 / 飽和"/>
+        <text name="rhm_map_crop_hint" text="顯示田間作物相對於其安全收穫水分上限的潮濕程度。"/>
+        <text name="rhm_map_soil_hint" text="結合低窪地、坡向與土壤類型顯示耕作層土壤水分。"/>
+        <text name="rhm_map_status_ready" text="熱力圖已是最新"/>
+        <text name="rhm_map_status_updating" text="正在更新熱力圖... %d%%"/>
+        <text name="rhm_map_status_disabled" text="遊戲設定中已停用水分模擬。"/>
+        <text name="rhm_map_status_external" text="已啟用外部穀物水分來源；作物圖層顯示內建天氣模型預覽。"/>
+        <text name="rhm_map_btn_refresh" text="重新整理地圖"/>
+        <text name="rhm_map_probe_tip" text="請在田間使用手持穀物或土壤水分計讀取精確百分比。"/>
+        <text name="rhm_map_cond_dry" text="天氣狀況：乾燥適宜"/>
+        <text name="rhm_map_cond_drying" text="天氣狀況：正在風乾"/>
+        <text name="rhm_map_cond_dew" text="天氣狀況：表面有露水"/>
+        <text name="rhm_map_cond_rain" text="天氣狀況：降雨 / 增濕"/>
     </texts>
 </l10n>

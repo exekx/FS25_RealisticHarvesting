@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="Hệ thống độ ẩm đã tắt"/>
         <text name="rhm_probe_disabled_badge" text="TẮT"/>
         <text name="rhm_probe_disabled_hint" text="Hãy bật Mô phỏng Độ ẩm trong Cài đặt Trò chơi"/>
+        <text name="ui_rhmMoistureMap" text="Bản đồ độ ẩm"/>
+        <text name="rhm_tab_moisture_map" text="Bản đồ nhiệt độ ẩm"/>
+        <text name="rhm_tab_moisture_map_desc" text="Tổng quan định tính về độ ẩm cây trồng và đất mà không hiện số chính xác."/>
+        <text name="rhm_map_layer_crop" text="Độ ẩm cây trồng"/>
+        <text name="rhm_map_layer_soil" text="Độ ẩm đất"/>
+        <text name="rhm_map_legend_title" text="Vùng độ ẩm"/>
+        <text name="rhm_map_crop_tier_1" text="Khô / Tối ưu"/>
+        <text name="rhm_map_crop_tier_2" text="Bình thường (An toàn)"/>
+        <text name="rhm_map_crop_tier_3" text="Hơi ẩm (Gần giới hạn)"/>
+        <text name="rhm_map_crop_tier_4" text="Ướt (Rủi ro cao)"/>
+        <text name="rhm_map_crop_tier_5" text="Quá ướt / Nguy cấp"/>
+        <text name="rhm_map_soil_tier_1" text="Đất khô"/>
+        <text name="rhm_map_soil_tier_2" text="Đất tối ưu"/>
+        <text name="rhm_map_soil_tier_3" text="Đất ẩm"/>
+        <text name="rhm_map_soil_tier_4" text="Đất dính"/>
+        <text name="rhm_map_soil_tier_5" text="Bùn lầy / Bão hòa"/>
+        <text name="rhm_map_crop_hint" text="Hiển thị độ ẩm cây đang đứng so với ngưỡng thu hoạch an toàn của từng loại."/>
+        <text name="rhm_map_soil_hint" text="Hiển thị độ ẩm tầng đất canh tác theo vùng trũng, sườn dốc và loại đất."/>
+        <text name="rhm_map_status_ready" text="Bản đồ đã cập nhật"/>
+        <text name="rhm_map_status_updating" text="Đang cập nhật bản đồ... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Mô phỏng độ ẩm đang tắt trong cài đặt trò chơi."/>
+        <text name="rhm_map_status_external" text="Đang dùng nguồn độ ẩm ngoài; bản đồ cây hiển thị mô hình thời tiết gốc."/>
+        <text name="rhm_map_btn_refresh" text="Làm mới bản đồ"/>
+        <text name="rhm_map_probe_tip" text="Dùng máy đo cầm tay tại ruộng để xem phần trăm chính xác."/>
+        <text name="rhm_map_cond_dry" text="Điều kiện: Khô &amp; Thuận lợi"/>
+        <text name="rhm_map_cond_drying" text="Điều kiện: Đang khô dần"/>
+        <text name="rhm_map_cond_dew" text="Điều kiện: Có sương bề mặt"/>
+        <text name="rhm_map_cond_rain" text="Điều kiện: Mưa / Đang ẩm lên"/>
     </texts>
 </l10n>

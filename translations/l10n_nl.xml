@@ -749,5 +749,33 @@
         <text name="rhm_probe_disabled_title" text="Vochtsysteem uitgeschakeld"/>
         <text name="rhm_probe_disabled_badge" text="UIT"/>
         <text name="rhm_probe_disabled_hint" text="Schakel vochtsimulatie in bij de spelinstellingen"/>
+        <text name="ui_rhmMoistureMap" text="Vochtkaart"/>
+        <text name="rhm_tab_moisture_map" text="Vocht-heatmap"/>
+        <text name="rhm_tab_moisture_map_desc" text="Kwalitatief overzicht van gewas- en bodemvocht zonder exacte cijfers."/>
+        <text name="rhm_map_layer_crop" text="Gewasvocht"/>
+        <text name="rhm_map_layer_soil" text="Bodemvocht"/>
+        <text name="rhm_map_legend_title" text="Vochtzones"/>
+        <text name="rhm_map_crop_tier_1" text="Droog / Optimaal"/>
+        <text name="rhm_map_crop_tier_2" text="Normaal (Veilig)"/>
+        <text name="rhm_map_crop_tier_3" text="Vochtig (Bij limiet)"/>
+        <text name="rhm_map_crop_tier_4" text="Nat (Hoog risico)"/>
+        <text name="rhm_map_crop_tier_5" text="Te nat / Kritiek"/>
+        <text name="rhm_map_soil_tier_1" text="Droge bodem"/>
+        <text name="rhm_map_soil_tier_2" text="Optimale bodem"/>
+        <text name="rhm_map_soil_tier_3" text="Vochtige bodem"/>
+        <text name="rhm_map_soil_tier_4" text="Kleffe bodem"/>
+        <text name="rhm_map_soil_tier_5" text="Modderig / Verzadigd"/>
+        <text name="rhm_map_crop_hint" text="Toont de vochtigheid van het gewas ten opzichte van de oogstlimiet."/>
+        <text name="rhm_map_soil_hint" text="Toont de bodemvochtigheid in laagtes, hellingen en grondzones."/>
+        <text name="rhm_map_status_ready" text="Kaart bijgewerkt"/>
+        <text name="rhm_map_status_updating" text="Kaart bijwerken... %d%%"/>
+        <text name="rhm_map_status_disabled" text="Vochtsimulatie is uitgeschakeld in de spelinstellingen."/>
+        <text name="rhm_map_status_external" text="Externe vochtbron actief; gewaskaart toont de ingebouwde weermodel-preview."/>
+        <text name="rhm_map_btn_refresh" text="Kaart vernieuwen"/>
+        <text name="rhm_map_probe_tip" text="Gebruik handmeters in het veld voor exacte vochtpercentages."/>
+        <text name="rhm_map_cond_dry" text="Omstandigheden: Droog &amp; Gunstig"/>
+        <text name="rhm_map_cond_drying" text="Omstandigheden: Actief opdrogend"/>
+        <text name="rhm_map_cond_dew" text="Omstandigheden: Dauw op gewas"/>
+        <text name="rhm_map_cond_rain" text="Omstandigheden: Regen / Vernatting"/>
     </texts>
 </l10n>

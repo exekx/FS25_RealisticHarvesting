@@ -747,5 +747,33 @@
         <text name="rhm_probe_disabled_title" text="수분 시스템 비활성화됨"/>
         <text name="rhm_probe_disabled_badge" text="꺼짐"/>
         <text name="rhm_probe_disabled_hint" text="게임 설정에서 수분 시뮬레이션을 활성화하세요"/>
+        <text name="ui_rhmMoistureMap" text="수분 지도"/>
+        <text name="rhm_tab_moisture_map" text="수분 히트맵"/>
+        <text name="rhm_tab_moisture_map_desc" text="정확한 수치 없이 작물과 토양의 수분 상태를 색상으로 확인합니다."/>
+        <text name="rhm_map_layer_crop" text="작물 수분"/>
+        <text name="rhm_map_layer_soil" text="토양 수분"/>
+        <text name="rhm_map_legend_title" text="수분 구간"/>
+        <text name="rhm_map_crop_tier_1" text="건조 / 최적"/>
+        <text name="rhm_map_crop_tier_2" text="보통 (안전)"/>
+        <text name="rhm_map_crop_tier_3" text="다소 습함 (한계 근접)"/>
+        <text name="rhm_map_crop_tier_4" text="젖음 (고위험)"/>
+        <text name="rhm_map_crop_tier_5" text="과습 / 위험"/>
+        <text name="rhm_map_soil_tier_1" text="건조 토양"/>
+        <text name="rhm_map_soil_tier_2" text="최적 토양"/>
+        <text name="rhm_map_soil_tier_3" text="습윤 토양"/>
+        <text name="rhm_map_soil_tier_4" text="점착성 토양"/>
+        <text name="rhm_map_soil_tier_5" text="진흙 / 포화"/>
+        <text name="rhm_map_crop_hint" text="작물별 안전 수확 한계 대비 생육 중인 작물의 수분 상태를 표시합니다."/>
+        <text name="rhm_map_soil_hint" text="저지대, 경사면 및 토양 유형에 따른 경작지 토양 수분을 표시합니다."/>
+        <text name="rhm_map_status_ready" text="지도 최신 상태"/>
+        <text name="rhm_map_status_updating" text="지도 업데이트 중... %d%%"/>
+        <text name="rhm_map_status_disabled" text="게임 설정에서 수분 시뮬레이션이 비활성화되어 있습니다."/>
+        <text name="rhm_map_status_external" text="외부 수분 소스 활성 중; 작물 지도는 기본 기상 모델을 표시합니다."/>
+        <text name="rhm_map_btn_refresh" text="지도 새로고침"/>
+        <text name="rhm_map_probe_tip" text="정확한 수치는 현장에서 휴대용 곡물·토양 수분 측정기로 확인하세요."/>
+        <text name="rhm_map_cond_dry" text="상태: 건조 및 양호"/>
+        <text name="rhm_map_cond_drying" text="상태: 건조 진행 중"/>
+        <text name="rhm_map_cond_dew" text="상태: 표면 이슬"/>
+        <text name="rhm_map_cond_rain" text="상태: 강우 / 습윤 진행"/>
     </texts>
 </l10n>
