@@ -1245,15 +1245,17 @@ function RHM_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    renderText(x + padX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize,
-        string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2")))
+    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"))
+    local titleX = x + padX
+    local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
+    renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)
 
     local recStr = self.isPeriodicLoggingEnabled
         and string.format("[REC %.0fs]", self.logIntervalMs * 0.001)
         or "[LIVE]"
     local recCol = self.isPeriodicLoggingEnabled and COL.green or COL.textCyan
     setTextColor(recCol[1], recCol[2], recCol[3], 1)
-    renderText(x + 215 * pxX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize * 0.9, recStr)
+    renderText(titleX + titleW + 10 * pxX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize * 0.9, recStr)
 
     -- Header Buttons (Right-aligned)
     local list = self.cachedHarvesters or {}

@@ -3206,8 +3206,12 @@ function RHM_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
     local rawPitchDeg = math.deg(math.atan2(math.abs(lonComp), clampedUy))
     local rawBodyTotalDeg = math.deg(math.acos(math.min(1.0, math.max(-1.0, uy))))
 
-    -- True ground terrain slope independent of wheels/chassis leveling
-    local rawTerrainDeg = rawBodyTotalDeg
+    -- Chassis tilt (detects 3D ramps/bridges in addition to terrain heightmap)
+    local _, rootUpY, _ = localDirectionToWorld(vehicle.rootNode, 0, 1, 0)
+    local rawRootDeg = math.deg(math.acos(math.min(1.0, math.max(-1.0, rootUpY))))
+
+    -- True ground terrain slope independent of wheels/chassis leveling, combined with chassis ramp tilt
+    local rawTerrainDeg = math.max(rawBodyTotalDeg, rawRootDeg)
     local terrainNode = g_terrainNode or (g_currentMission and g_currentMission.terrainRootNode)
     if terrainNode ~= nil and terrainNode ~= 0 and getTerrainHeightAtWorldPos ~= nil then
         local wx, _, wz = getWorldTranslation(vehicle.rootNode)
@@ -3219,7 +3223,8 @@ function RHM_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
         if type(hR) == "number" and type(hL) == "number" and type(hF) == "number" and type(hB) == "number" then
             local dLat = (hR - hL) * 0.25
             local dLon = (hF - hB) * 0.25
-            rawTerrainDeg = math.deg(math.atan(math.sqrt(dLat * dLat + dLon * dLon)))
+            local terrainHeightDeg = math.deg(math.atan(math.sqrt(dLat * dLat + dLon * dLon)))
+            rawTerrainDeg = math.max(terrainHeightDeg, rawRootDeg)
         end
     end
 
