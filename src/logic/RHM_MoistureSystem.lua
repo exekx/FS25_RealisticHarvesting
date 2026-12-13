@@ -1089,11 +1089,13 @@ end
 local function computeSiteReliefAndAspect(cx, cz)
     local relief = 0.0
     local northSlope = 0.0
+    local centerHeight = 0.0
     local terrainNode = getTerrainRootNode()
 
     if terrainNode ~= nil and getTerrainHeightAtWorldPos ~= nil then
         local h0 = getTerrainHeightAtWorldPos(terrainNode, cx, 0, cz)
         if type(h0) == "number" then
+            centerHeight = h0
             local relSum = 0.0
             local weightSum = 0.0
             for rIdx = 1, #RELIEF_RINGS do
@@ -1127,22 +1129,27 @@ local function computeSiteReliefAndAspect(cx, cz)
     end
 
     local soilTypeIdx = queryPrecisionFarmingSoilType(cx, cz)
-    return relief, northSlope, farmlandSeedOffset(farmlandId), soilTypeIdx
+    return relief, northSlope, farmlandSeedOffset(farmlandId), soilTypeIdx, centerHeight
+end
+
+function RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
+    local r = relief or 0.0
+    local ns = northSlope or 0.0
+    if r < -0.55 then
+        return "lowland"
+    elseif r > 0.55 then
+        return "hilltop"
+    elseif ns > 0.40 then
+        return "north_slope"
+    elseif ns < -0.40 then
+        return "south_slope"
+    end
+    return "flat"
 end
 
 function RHM_MoistureSystem:computeSiteCell(cx, cz)
     local relief, northSlope, fieldBias, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
-
-    local microTag = "flat"
-    if relief < -0.65 then
-        microTag = "lowland"
-    elseif relief > 0.65 then
-        microTag = "hilltop"
-    elseif northSlope > 0.45 then
-        microTag = "north_slope"
-    elseif northSlope < -0.45 then
-        microTag = "south_slope"
-    end
+    local microTag = RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
 
     return {
         relief = relief,
@@ -1163,8 +1170,8 @@ function RHM_MoistureSystem:computeSiteMetrics(cx, cz)
 end
 
 function RHM_MoistureSystem:computeTerrainReliefAndSoil(cx, cz)
-    local relief, northSlope, _, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
-    return relief, northSlope, soilTypeIdx
+    local relief, northSlope, _, soilTypeIdx, h0 = computeSiteReliefAndAspect(cx, cz)
+    return relief, northSlope, soilTypeIdx, h0
 end
 
 function RHM_MoistureSystem:sampleSpatialNoise(x, z)
@@ -1201,15 +1208,15 @@ end
 local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise)
     -- Relief contribution: hollows (-relief > 0) hold dew & runoff water; hilltops dry out faster
     local dip = clamp(-relief, -2.5, 2.5)
-    local reliefTerm = (dip > 0.0) and (dip * 0.52) or (dip * 0.30)
-    local slopeTerm = northSlope * 0.45
+    local reliefTerm = (dip > 0.0) and (dip * 0.78) or (dip * 0.45)
+    local slopeTerm = northSlope * 0.62
     local shadeTerm = shadeFactor * 1.10
 
     -- Active wetness amplification (microclimate differences are strongest when damp/drying)
     local wetAmp = 0.55 + 0.90 * math.max(self.strawWetness, self.cropRainRetention)
-    local cropSiteOffsetPct = clamp((reliefTerm + slopeTerm + shadeTerm) * wetAmp, -1.2, 2.6)
+    local cropSiteOffsetPct = clamp((reliefTerm + slopeTerm + shadeTerm) * wetAmp, -1.8, 3.6)
     local cropFieldOffsetPct = fieldBias * (0.60 + 0.75 * math.max(self.strawWetness, self.cropRainRetention))
-    local cropNoisePct = spotNoise * (0.70 + 0.75 * self.strawWetness)
+    local cropNoisePct = spotNoise * (0.95 + 0.85 * self.strawWetness)
 
     -- Layer 1: Local Straw / Stalk Surface Wetness (0..100%)
     local localStrawRatio = clamp(
@@ -1243,11 +1250,11 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
     )
 
     -- Layer 3: Local Subsurface Soil Moisture (12..38% SOIL scale)
-    local soilReliefPct = (dip > 0.0) and (dip * 1.65) or (dip * 0.85)
-    local soilSlopePct = northSlope * 0.90
+    local soilReliefPct = (dip > 0.0) and (dip * 2.15) or (dip * 1.15)
+    local soilSlopePct = northSlope * 1.15
     local soilTexturePct = SOIL_TYPE_OFFSET_PCT[soilTypeIdx] or 0.0
     local soilMoisturePct = clamp(
-        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexturePct + (fieldBias * 1.1) + (spotNoise * 1.95),
+        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexturePct + (fieldBias * 1.1) + (spotNoise * 2.45),
         10.0, 42.0
     )
 
@@ -1305,30 +1312,33 @@ end
 
 ---EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
 ---UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
-function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise)
+function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta)
     local r = relief or 0.0
     local ns = northSlope or 0.0
     local st = soilTypeIdx or 0
     local noise = spotNoise or 0.0
+    local elev = clamp(elevDelta or 0.0, -1.0, 1.0)
 
     local dip = clamp(-r, -2.5, 2.5)
-    local reliefNorm = (dip > 0.0) and (dip * 0.055) or (dip * 0.032)
-    local slopeNorm = ns * 0.045
+    local reliefNorm = (dip > 0.0) and (dip * 0.11) or (dip * 0.08)
+    local slopeNorm = ns * 0.09
+    local elevNorm = elev * 0.10
     local soilTexPct = SOIL_TYPE_OFFSET_PCT[st] or 0.0
 
-    -- Continuous landscape surface wetness (0..1): driven by dew/straw, rain retention, relief, slope, and organic contours
+    -- Continuous landscape surface wetness (0..1): driven by dew/straw, rain retention, relief, slope, valley elevation & organic contours
     local baseSurface = clamp((self.strawWetness * 0.65) + (self.cropRainRetention * 0.60), 0.0, 1.0)
-    local wetAmp = 0.65 + 0.55 * math.max(self.strawWetness, self.cropRainRetention)
+    local wetAmp = 0.72 + 0.48 * math.max(self.strawWetness, self.cropRainRetention)
     local surfaceIndex = clamp(
-        baseSurface + (reliefNorm + slopeNorm + (soilTexPct * 0.012) + (noise * 0.125)) * wetAmp,
+        baseSurface + (reliefNorm + slopeNorm + elevNorm + (soilTexPct * 0.015) + (noise * 0.19)) * wetAmp,
         0.0, 1.0
     )
 
     -- Continuous subsurface arable soil moisture (10..42%) flowing naturally across field boundaries
-    local soilReliefPct = (dip > 0.0) and (dip * 1.65) or (dip * 0.85)
-    local soilSlopePct = ns * 0.90
+    local soilReliefPct = (dip > 0.0) and (dip * 2.15) or (dip * 1.15)
+    local soilSlopePct = ns * 1.15
+    local soilElevPct = elev * 1.80
     local soilPct = clamp(
-        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexPct + (noise * 2.15),
+        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilElevPct + soilTexPct + (noise * 2.45),
         10.0, 42.0
     )
 

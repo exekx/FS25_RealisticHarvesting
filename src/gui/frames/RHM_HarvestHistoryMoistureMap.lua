@@ -21,11 +21,20 @@ local function safeL10n(key, fallback)
     return fallback or key
 end
 
+local MICRO_TAG_KEYS = {
+    lowland = "rhm_probe_micro_hollow",
+    hilltop = "rhm_probe_micro_ridge",
+    north_slope = "rhm_probe_micro_north",
+    south_slope = "rhm_probe_micro_south",
+    flat = "rhm_probe_micro_open",
+}
+
 function RHM_HarvestHistoryMoistureMap.new(l18n)
     local self = TabbedMenuFrameElement.new(nil, HarvestHistoryMoistureMap_mt)
     self.l18n = l18n
     self.activeLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1
     self.statusRefreshTimer = 0
+    self.cursorRefreshTimer = 0
     return self
 end
 
@@ -88,6 +97,8 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     end
     self:refreshStatusText()
     self.statusRefreshTimer = 0
+    self.cursorRefreshTimer = 0
+    self:refreshCursorReadout()
 end
 
 function RHM_HarvestHistoryMoistureMap:onFrameClose()
@@ -129,6 +140,12 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
     if self.statusRefreshTimer >= 200 then
         self.statusRefreshTimer = 0
         self:refreshStatusText()
+    end
+
+    self.cursorRefreshTimer = (self.cursorRefreshTimer or 0) + (dt or 0)
+    if self.cursorRefreshTimer >= 100 then
+        self.cursorRefreshTimer = 0
+        self:refreshCursorReadout()
     end
 end
 
@@ -221,9 +238,78 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
     end
 end
 
+function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
+    local microLbl = safeL10n("rhm_probe_lbl_micro", "Microclimate")
+
+    local function setNeutral()
+        if self.cursorMicroText then
+            self.cursorMicroText:setText(microLbl .. ": --")
+        end
+        if self.cursorSwatch then
+            self.cursorSwatch:setVisible(false)
+        end
+        if self.cursorZoneText then
+            self.cursorZoneText:setText("")
+        end
+    end
+
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr == nil or not mapMgr:isMoistureEnabled() or self.ingameMap == nil or self.ingameMap.ingameMap == nil then
+        setNeutral()
+        return
+    end
+
+    if self.ingameMap.useMouse and self.ingameMap.lastInputPosX ~= nil and self.ingameMap.lastInputPosY ~= nil then
+        local idx = self.ingameMap.lastInputIndex or 0
+        local mx = self.ingameMap.lastInputPosX[idx]
+        local my = self.ingameMap.lastInputPosY[idx]
+        if mx == nil or my == nil or self.ingameMap:isInputInDeadzones(mx, my) then
+            setNeutral()
+            return
+        end
+    elseif (not self.ingameMap.useMouse) and self.ingameMap.cursorElement == nil then
+        setNeutral()
+        return
+    end
+
+    local lx, ly = self.ingameMap:getLocalPointerTarget()
+    if lx == nil or ly == nil then
+        setNeutral()
+        return
+    end
+
+    local wx, wz = self.ingameMap:localToWorldPos(lx, ly)
+    local onField, microTag, tier, level = mapMgr:inspectWorldPos(wx, wz, self.activeLayer)
+    if not onField then
+        setNeutral()
+        return
+    end
+
+    local tagKey = MICRO_TAG_KEYS[microTag] or "rhm_probe_micro_open"
+    local microText = safeL10n(tagKey, microTag or "Open Field")
+    if self.cursorMicroText then
+        self.cursorMicroText:setText(microLbl .. ": " .. microText)
+    end
+
+    local col = RHM_MoistureMap.getGradientColor(self.activeLayer, level)
+    if self.cursorSwatch then
+        if self.cursorSwatch.setImageColor then
+            self.cursorSwatch:setImageColor(nil, col[1], col[2], col[3], 1.0)
+        end
+        self.cursorSwatch:setVisible(true)
+    end
+
+    local isSoil = (self.activeLayer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
+    local zoneKey = (isSoil and "rhm_map_soil_tier_" or "rhm_map_crop_tier_") .. tostring(tier or 1)
+    if self.cursorZoneText then
+        self.cursorZoneText:setText(safeL10n(zoneKey, ""))
+    end
+end
+
 function RHM_HarvestHistoryMoistureMap:updateData()
     self:refreshSidebarVisuals()
     self:refreshStatusText()
+    self:refreshCursorReadout()
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickLayerCrop()
@@ -242,6 +328,7 @@ function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
         mapMgr:ensureUpToDate(layer, false)
     end
     self:refreshStatusText()
+    self:refreshCursorReadout()
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()

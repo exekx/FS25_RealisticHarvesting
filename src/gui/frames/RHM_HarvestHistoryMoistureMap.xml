@@ -5,7 +5,7 @@
         <IngameMap id="ingameMap" profile="rhmMoistureIngameMap" position="0px 0px" size="100% 100%" onDrawPreIngameMap="onDrawPreIngameMap" onDrawPostIngameMap="onDrawPostIngameMap" />
 
         <!-- Floating Right Legend & Controls Sidebar -->
-        <GuiElement id="sidePanel" profile="rhmMapSidePanel" position="-24px -48px" size="380px 620px">
+        <GuiElement id="sidePanel" profile="rhmMapSidePanel" position="-24px -48px" size="380px 678px">
             <RoundCorner profile="rhmMapPanelBg" />
 
             <!-- Header -->
@@ -49,17 +49,25 @@
             <Text id="conditionText" profile="rhmStatusText" position="18px -398px" size="344px 22px" text="$l10n_rhm_map_cond_dry" textSize="13px" />
             <Text id="statusText" profile="rhmMapBodyText" position="18px -424px" size="344px 20px" text="$l10n_rhm_map_status_ready" textSize="13px" />
 
+            <!-- Live Qualitative Cursor Microclimate & Zone Inspector -->
+            <GuiElement id="cursorBox" profile="rhmCardContainer" position="18px -452px" size="344px 52px">
+                <RoundCorner profile="rhmSurfaceBand" />
+                <Text id="cursorMicroText" profile="rhmMapBodyText" position="10px -6px" size="324px 18px" text="" textSize="12px" textMaxNumLines="1" />
+                <Bitmap id="cursorSwatch" profile="rhmMapLegendSwatch" position="10px -29px" size="20px 14px" visible="false" />
+                <Text id="cursorZoneText" profile="rhmMapLegendText" position="38px -27px" size="296px 18px" text="" textSize="13px" />
+            </GuiElement>
+
             <!-- Optional Notice Banner (disabled / external source) -->
-            <GuiElement id="noticeBox" profile="rhmCardContainer" position="18px -454px" size="344px 52px" visible="false">
+            <GuiElement id="noticeBox" profile="rhmCardContainer" position="18px -512px" size="344px 52px" visible="false">
                 <RoundCorner profile="rhmSurfaceBand" />
                 <Text id="noticeText" profile="rhmMapBodyText" position="10px -8px" size="324px 36px" text="" textSize="12px" textMaxNumLines="2" />
             </GuiElement>
 
             <!-- Refresh Button -->
-            <Button id="btnRefresh" profile="rhmActionButton" position="18px -516px" size="344px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
+            <Button id="btnRefresh" profile="rhmActionButton" position="18px -574px" size="344px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
 
             <!-- Probe Reminder -->
-            <Text id="probeTipText" profile="rhmMapBodyText" position="18px -560px" size="344px 44px" text="$l10n_rhm_map_probe_tip" textSize="12px" textMaxNumLines="2" />
+            <Text id="probeTipText" profile="rhmMapBodyText" position="18px -618px" size="344px 44px" text="$l10n_rhm_map_probe_tip" textSize="12px" textMaxNumLines="2" />
         </GuiElement>
     </GuiElement>
 </GUI>
