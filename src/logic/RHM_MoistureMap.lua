@@ -73,8 +73,9 @@ function RHM_MoistureMap.new()
     self.isInitialized = false
 
     self.terrainSize = 2048
-    self.gridSize = 128
-    self.cellSize = 16.0
+    self.terrainNode = nil
+    self.gridSize = 256
+    self.cellSize = 8.0
     self.overlayRes = 1024
 
     self.bitVectorMap = nil
@@ -108,6 +109,10 @@ function RHM_MoistureMap.new()
     self.isOverlayReady = false
     self.pendingOverlayLayer = nil
     self.builtOverlayLayer = nil
+
+    self._bakeFieldCells = 0
+    self._bakeCropCells = 0
+    self._bakeSoilCells = 0
 
     return self
 end
@@ -182,10 +187,14 @@ function RHM_MoistureMap:ensureInitialized()
         terrainSize = 2048
     end
     self.terrainSize = terrainSize
+    self.terrainNode = terrainNode
 
-    -- Adaptive BitVectorMap resolution: 128 for 1x/2x (<=2km), 256 for 4x/8x/16x (>2km)
-    self.gridSize = (terrainSize > 2048) and 256 or 128
+    -- Unified 256x256 BitVectorMap grid (4m on 1x, 8m on 2x, 16m on 4x, 32m on 16x) for crisp field borders
+    self.gridSize = 256
     self.cellSize = self.terrainSize / self.gridSize
+    self._bakeFieldCells = 0
+    self._bakeCropCells = 0
+    self._bakeSoilCells = 0
 
     -- Adaptive GPU visualization texture resolution scaled to hardware profile & map size
     local perfClass = (Utils and Utils.getPerformanceClassId) and Utils.getPerformanceClassId() or 2
@@ -345,15 +354,16 @@ function RHM_MoistureMap:bakeRowStep(iz)
         return
     end
 
+    local terrainNode = self.terrainNode or (g_currentMission and g_currentMission.terrainRootNode) or g_terrainNode
     local gridSize = self.gridSize
     local cellSize = self.cellSize
     local halfSize = self.terrainSize * 0.5
-    local diagOffset = cellSize * 0.35
     local wzCenter = -halfSize + (iz + 0.5) * cellSize
     local baseRowIdx = iz * gridSize
 
     local getField = FSDensityMapUtil and FSDensityMapUtil.getFieldDataAtWorldPosition
     local getFruit = FSDensityMapUtil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos
+    local getHeight = (terrainNode ~= nil and getTerrainHeightAtWorldPos ~= nil) and getTerrainHeightAtWorldPos or nil
     local coordType = DensityCoordType and DensityCoordType.POINT_POINT_POINT or 0
 
     local cropRow = self._cropRow
@@ -361,36 +371,29 @@ function RHM_MoistureMap:bakeRowStep(iz)
 
     for ix = 0, gridSize - 1 do
         local wxCenter = -halfSize + (ix + 0.5) * cellSize
-        local sampleX, sampleZ = wxCenter, wzCenter
-        local onField = false
+        local wy = (getHeight ~= nil) and (getHeight(terrainNode, wxCenter, 0, wzCenter) or 0) or 0
+        local onField = (getField ~= nil and getField(wxCenter, wy, wzCenter) == true)
 
-        if getField ~= nil then
-            if getField(sampleX, 0, sampleZ) == true then
-                onField = true
-            else
-                local px1, pz1 = wxCenter - diagOffset, wzCenter - diagOffset
-                if getField(px1, 0, pz1) == true then
-                    sampleX, sampleZ = px1, pz1
-                    onField = true
-                else
-                    local px2, pz2 = wxCenter + diagOffset, wzCenter + diagOffset
-                    if getField(px2, 0, pz2) == true then
-                        sampleX, sampleZ = px2, pz2
-                        onField = true
-                    end
-                end
-            end
+        local cropName = nil
+        if getFruit ~= nil then
+            local fruitIdx, growthState = getFruit(wxCenter, wzCenter)
+            cropName = self:resolveStandingCropName(fruitIdx, growthState)
+        end
+
+        if not onField and cropName ~= nil then
+            onField = true
         end
 
         if not onField then
             cropRow[ix + 1] = 0
             soilRow[ix + 1] = 0
         else
+            self._bakeFieldCells = self._bakeFieldCells + 1
             local cacheIdx = baseRowIdx + ix + 1
             local relief = self.cellRelief[cacheIdx]
             local northSlope, fieldBias, soilTypeIdx, spotNoise
             if relief == nil then
-                relief, northSlope, fieldBias, soilTypeIdx, spotNoise = moistureSys:computeSiteMetrics(sampleX, sampleZ)
+                relief, northSlope, fieldBias, soilTypeIdx, spotNoise = moistureSys:computeSiteMetrics(wxCenter, wzCenter)
                 self.cellRelief[cacheIdx] = relief
                 self.cellNorthSlope[cacheIdx] = northSlope
                 self.cellFieldBias[cacheIdx] = fieldBias
@@ -403,19 +406,15 @@ function RHM_MoistureMap:bakeRowStep(iz)
                 spotNoise = self.cellSpotNoise[cacheIdx]
             end
 
-            local cropName = nil
-            if getFruit ~= nil then
-                local fruitIdx, growthState = getFruit(sampleX, sampleZ)
-                cropName = self:resolveStandingCropName(fruitIdx, growthState)
-            end
-
             local primaryPct, limitPct, soilPct = moistureSys:evaluateMapSample(
                 relief, northSlope, fieldBias, soilTypeIdx, spotNoise, cropName or "WHEAT"
             )
 
             soilRow[ix + 1] = classifySoilTier(soilPct)
+            self._bakeSoilCells = self._bakeSoilCells + 1
             if cropName ~= nil then
                 cropRow[ix + 1] = classifyCropTier(primaryPct, limitPct)
+                self._bakeCropCells = self._bakeCropCells + 1
             else
                 cropRow[ix + 1] = 0
             end
@@ -435,22 +434,11 @@ function RHM_MoistureMap:triggerOverlayBuild(layer)
     local firstChannel = (targetLayer == RHM_MoistureMap.LAYER_SOIL) and 3 or 0
     local palette = RHM_MoistureMap.getPalette(targetLayer)
 
-    local maskMapId = 0
-    local fieldMask = 0
-    local fieldGroundSystem = g_currentMission and g_currentMission.fieldGroundSystem
-    if fieldGroundSystem ~= nil and FieldDensityMap ~= nil and FieldDensityMap.GROUND_TYPE ~= nil then
-        local gMapId, gFirst, gNum = fieldGroundSystem:getDensityMapData(FieldDensityMap.GROUND_TYPE)
-        if gMapId ~= nil and gMapId ~= 0 and gFirst ~= nil and gNum ~= nil and bit32 ~= nil then
-            maskMapId = gMapId
-            fieldMask = bit32.lshift(bit32.lshift(1, gNum) - 1, gFirst)
-        end
-    end
-
     resetDensityMapVisualizationOverlay(self.overlayHandle)
     for tier = 1, 5 do
         local col = palette[tier]
         setDensityMapVisualizationOverlayStateColor(
-            self.overlayHandle, self.bitVectorMap, maskMapId, fieldMask, firstChannel, 3, tier, col[1], col[2], col[3]
+            self.overlayHandle, self.bitVectorMap, 0, 0, firstChannel, 3, tier, col[1], col[2], col[3]
         )
     end
     generateDensityMapVisualizationOverlay(self.overlayHandle)
@@ -473,6 +461,9 @@ function RHM_MoistureMap:startBake()
     self.isBaking = true
     self.bakeRow = 0
     self.isOverlayGenerating = false
+    self._bakeFieldCells = 0
+    self._bakeCropCells = 0
+    self._bakeSoilCells = 0
 end
 
 function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
@@ -520,7 +511,7 @@ function RHM_MoistureMap:update(dt)
             self:bakeRowStep(self.bakeRow)
             self.bakeRow = self.bakeRow + 1
             rowsThisFrame = rowsThisFrame + 1
-            if rowsThisFrame >= 2 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
+            if rowsThisFrame >= 4 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
                 break
             end
         end
@@ -533,6 +524,12 @@ function RHM_MoistureMap:update(dt)
             self.lastBakedStraw = sys and sys.strawWetness or 0.0
             self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
             self.lastBakedSoil = sys and sys.soilWetness or 0.0
+            if rhm_log then
+                rhm_log(string.format(
+                    "RHM [MoistureMap]: Baked %dx%d (fields=%d, crops=%d, soil=%d)",
+                    self.gridSize, self.gridSize, self._bakeFieldCells, self._bakeCropCells, self._bakeSoilCells
+                ))
+            end
             self:triggerOverlayBuild(self.activeLayer)
         end
     elseif self.isOverlayGenerating and self.overlayHandle ~= nil then
@@ -560,7 +557,7 @@ function RHM_MoistureMap:drawOverlay(ingameMap)
     local extOffZ = ingameMap.mapExtensionOffsetZ or 0.25
     local extScale = ingameMap.mapExtensionScaleFactor or 0.5
 
-    setOverlayColor(self.overlayHandle, 1, 1, 1, 0.72)
+    setOverlayColor(self.overlayHandle, 1, 1, 1, 0.78)
     renderOverlay(
         self.overlayHandle,
         mapX + mapW * extOffX,
