@@ -210,9 +210,6 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
             local pct = math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, pct))
-        elseif mapMgr.isOverlayGenerating and mapMgr.renderMode ~= "spans" then
-            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
-            self.statusText:setText(string.format(fmt, 99))
         elseif not mapMgr.hasBakedOnce then
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, 0))

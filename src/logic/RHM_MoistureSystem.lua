@@ -267,14 +267,21 @@ local function smoothNoise2D(x, z, cellSize, seed)
     return a + (b - a) * tz
 end
 
+-- Multi-scale organic spatial microclimate contours (180m macro + 68m meso + 22m micro)
+local function computeSpatialNoise(x, z)
+    return smoothNoise2D(x, z, 180.0, 7) * 0.85
+         + smoothNoise2D(x, z, 68.0, 17) * 0.55
+         + smoothNoise2D(x, z, 22.0, 31) * 0.18
+end
+
 local function farmlandSeedOffset(farmlandId)
     if type(farmlandId) ~= "number" or farmlandId <= 0 then
         return 0.0
     end
     local h = (farmlandId * 7919 + 104729) % 1000
     h = (h * 613 + farmlandId * 31) % 1000
-    -- Deterministic field microclimate bias in [-0.55, +0.65]
-    return -0.55 + (1.20 * (h / 999.0))
+    -- Deterministic field microclimate bias in [-0.35, +0.40]
+    return -0.35 + (0.75 * (h / 999.0))
 end
 
 local function getTerrainRootNode()
@@ -1151,7 +1158,7 @@ end
 ---UA: Без-алокаційний метод збору метрик рельєфу й ґрунту для теплової карти вологості.
 function RHM_MoistureSystem:computeSiteMetrics(cx, cz)
     local relief, northSlope, fieldBias, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
-    local spotNoise = smoothNoise2D(cx, cz, 24.0, 11) * 0.32 + smoothNoise2D(cx, cz, 6.0, 29) * 0.14
+    local spotNoise = computeSpatialNoise(cx, cz)
     return relief, northSlope, fieldBias, soilTypeIdx, spotNoise
 end
 
@@ -1231,7 +1238,7 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
     local soilSlopePct = northSlope * 0.90
     local soilTexturePct = SOIL_TYPE_OFFSET_PCT[soilTypeIdx] or 0.0
     local soilMoisturePct = clamp(
-        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexturePct + (fieldBias * 1.1) + (spotNoise * 0.85),
+        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilTexturePct + (fieldBias * 1.1) + (spotNoise * 1.95),
         10.0, 42.0
     )
 
@@ -1302,10 +1309,10 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
     local shadeFactor = site and site.shadeFactor or 0.0
     local microTag = site and site.microTag or "flat"
 
-    -- Smooth spatial noise (24m coarse patches + 6m fine variation), zero table allocation
+    -- Smooth spatial contours shared with map heatmap, zero table allocation
     local spotNoise = 0.0
     if type(x) == "number" and type(z) == "number" then
-        spotNoise = smoothNoise2D(x, z, 24.0, 11) * 0.32 + smoothNoise2D(x, z, 6.0, 29) * 0.14
+        spotNoise = computeSpatialNoise(x, z)
     end
 
     local primaryPct, limitPct, grainMoisturePct, strawWetnessPct, localStrawRatio, soilMoisturePct, soilState, trendPerHour, mode =
