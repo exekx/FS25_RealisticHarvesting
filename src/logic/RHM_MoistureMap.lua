@@ -3,7 +3,8 @@
 -- Realistic Harvesting Mod - Informative 2-Layer Moisture Heatmap Engine (FS25)
 -- ============================================================================
 -- EN: Builds a native BitVectorMap + DensityMapVisualizationOverlay heatmap
---     representing:
+--     (with automatic BitVectorMap verification and zero-allocation 2D span
+--     rendering fallback) representing:
 --       1. Crop Moisture (standing field crops colored relative to crop limits)
 --       2. Soil Moisture (subsurface arable-layer wetness across field terrain)
 --     Designed to remain strictly qualitative (no exact % numbers on the map)
@@ -12,7 +13,8 @@
 --     resolution, time-budgeted incremental baking, cached terrain metrics, and
 --     horizontal RLE span writes.
 -- UA: Будує нативну теплову карту BitVectorMap + DensityMapVisualizationOverlay
---     із двома інформативними шарами:
+--     (з автоматичною перевіркою BitVectorMap та без-алокаційним резервним 2D
+--     рендерингом RLE-смуг) із двома інформативними шарами:
 --       1. Вологість культур (відносно безпечного порогу поточної культури)
 --       2. Вологість ґрунту (підповерхнева вологість орного шару полів)
 --     Карта не показує точних відсотків, зберігаючи цінність ручних вологомірів.
@@ -46,6 +48,8 @@ RHM_MoistureMap.SOIL_COLORS = {
 
 local BAKE_BUDGET_SEC = 0.0045
 local AUTO_REFRESH_MS = 30000
+local OVERLAY_ALPHA = 0.72
+local SPANS_ALPHA = 0.68
 
 local function nowSec()
     if getTimeSec ~= nil then
@@ -78,10 +82,16 @@ function RHM_MoistureMap.new()
     self.cellSize = 8.0
     self.overlayRes = 1024
 
-    self.bitVectorMap = nil
+    -- Dedicated 3-channel BitVectorMap per layer so overlay state indices (1..5) map directly from channel 0
+    self.cropBitVectorMap = nil
+    self.soilBitVectorMap = nil
     self.cropModifier = nil
     self.soilModifier = nil
     self.overlayHandle = nil
+
+    -- Direct 2D pixel overlay for zero-allocation RLE span fallback
+    self.spanOverlay = nil
+    self.spanOverlayId = nil
 
     -- Static per-cell site metric cache (indexed 1..gridSize*gridSize; populated lazily for field cells)
     self.cellRelief = {}
@@ -94,6 +104,12 @@ function RHM_MoistureMap.new()
     self._cropRow = {}
     self._soilRow = {}
     self._fruitInfoCache = {}
+
+    -- Reusable flat numeric RLE span buffers: { ix0, ix1, iz, tier, ... }
+    self._cropSpans = {}
+    self._cropSpanCount = 0
+    self._soilSpans = {}
+    self._soilSpanCount = 0
 
     -- Bake & GPU generation pipeline state
     self.isBaking = false
@@ -110,14 +126,43 @@ function RHM_MoistureMap.new()
     self.pendingOverlayLayer = nil
     self.builtOverlayLayer = nil
 
+    -- Verification & diagnostics
+    self.renderMode = "auto" -- "auto", "overlay", or "spans"
+    self.bitVectorCropVerified = false
+    self.bitVectorSoilVerified = false
+    self._sampleCropIx = nil
+    self._sampleCropIz = nil
+    self._sampleCropTier = 0
+    self._sampleSoilIx = nil
+    self._sampleSoilIz = nil
+    self._sampleSoilTier = 0
+
     self._bakeFieldCells = 0
     self._bakeCropCells = 0
     self._bakeSoilCells = 0
+    self._loggedFirstBake = false
+
+    self._lastDrawCalls = 0
+    self._lastMapX = 0
+    self._lastMapY = 0
+    self._lastMapW = 0
+    self._lastMapH = 0
+
+    self._consoleCmdRegistered = false
+    if addConsoleCommand ~= nil then
+        addConsoleCommand("rhmMapMode", "Inspect or switch Moisture Heatmap renderer [auto|overlay|spans]", "consoleCommandMapMode", self)
+        self._consoleCmdRegistered = true
+    end
 
     return self
 end
 
 function RHM_MoistureMap:delete()
+    if self._consoleCmdRegistered and removeConsoleCommand ~= nil then
+        removeConsoleCommand("rhmMapMode")
+        self._consoleCmdRegistered = false
+    end
+
     if self.overlayHandle ~= nil then
         if resetDensityMapVisualizationOverlay ~= nil then
             resetDensityMapVisualizationOverlay(self.overlayHandle)
@@ -125,10 +170,24 @@ function RHM_MoistureMap:delete()
         delete(self.overlayHandle)
         self.overlayHandle = nil
     end
-    if self.bitVectorMap ~= nil then
-        delete(self.bitVectorMap)
-        self.bitVectorMap = nil
+
+    if self.spanOverlay ~= nil then
+        if self.spanOverlay.delete ~= nil then
+            self.spanOverlay:delete()
+        end
+        self.spanOverlay = nil
+        self.spanOverlayId = nil
     end
+
+    if self.cropBitVectorMap ~= nil then
+        delete(self.cropBitVectorMap)
+        self.cropBitVectorMap = nil
+    end
+    if self.soilBitVectorMap ~= nil then
+        delete(self.soilBitVectorMap)
+        self.soilBitVectorMap = nil
+    end
+
     self.cropModifier = nil
     self.soilModifier = nil
 
@@ -139,6 +198,10 @@ function RHM_MoistureMap:delete()
     self.cellSpotNoise = {}
     self._cropRow = {}
     self._soilRow = {}
+    self._cropSpans = {}
+    self._soilSpans = {}
+    self._cropSpanCount = 0
+    self._soilSpanCount = 0
     self._fruitInfoCache = {}
 
     self.isInitialized = false
@@ -148,6 +211,8 @@ function RHM_MoistureMap:delete()
     self.isOverlayReady = false
     self.pendingOverlayLayer = nil
     self.builtOverlayLayer = nil
+    self.bitVectorCropVerified = false
+    self.bitVectorSoilVerified = false
 end
 
 function RHM_MoistureMap:isMoistureEnabled()
@@ -174,7 +239,7 @@ function RHM_MoistureMap:ensureInitialized()
         return true
     end
 
-    local terrainNode = (g_currentMission and g_currentMission.terrainRootNode) or g_terrainNode
+    local terrainNode = g_terrainNode or (g_currentMission and g_currentMission.terrainRootNode)
     if terrainNode == nil or createBitVectorMap == nil or loadBitVectorMapNew == nil
         or DensityMapModifier == nil or createDensityMapVisualizationOverlay == nil then
         return false
@@ -206,12 +271,22 @@ function RHM_MoistureMap:ensureInitialized()
         self.overlayRes = 1024
     end
 
-    self.bitVectorMap = createBitVectorMap("rhmMoistureMap")
-    loadBitVectorMapNew(self.bitVectorMap, self.gridSize, self.gridSize, 6, false)
+    self.cropBitVectorMap = createBitVectorMap("rhmMoistureCropMap")
+    loadBitVectorMapNew(self.cropBitVectorMap, self.gridSize, self.gridSize, 3, false)
 
-    self.cropModifier = DensityMapModifier.new(self.bitVectorMap, 0, 3, terrainNode)
-    self.soilModifier = DensityMapModifier.new(self.bitVectorMap, 3, 3, terrainNode)
+    self.soilBitVectorMap = createBitVectorMap("rhmMoistureSoilMap")
+    loadBitVectorMapNew(self.soilBitVectorMap, self.gridSize, self.gridSize, 3, false)
+
+    self.cropModifier = DensityMapModifier.new(self.cropBitVectorMap, 0, 3, terrainNode)
+    self.soilModifier = DensityMapModifier.new(self.soilBitVectorMap, 0, 3, terrainNode)
     self.overlayHandle = createDensityMapVisualizationOverlay("rhmMoistureOverlay", self.overlayRes, self.overlayRes)
+
+    if Overlay ~= nil and self.spanOverlay == nil then
+        self.spanOverlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
+        if self.spanOverlay ~= nil and self.spanOverlay.overlayId ~= nil and self.spanOverlay.overlayId ~= 0 then
+            self.spanOverlayId = self.spanOverlay.overlayId
+        end
+    end
 
     for i = 1, self.gridSize do
         self._cropRow[i] = 0
@@ -324,7 +399,7 @@ function RHM_MoistureMap:resolveStandingCropName(fruitIdx, growthState)
     return cached.name
 end
 
-local function writeRowRLE(modifier, iz, rowVals, gridSize, halfSize, cellSize, coordType)
+local function writeRowRLE(modifier, iz, rowVals, gridSize, halfSize, cellSize, coordType, spanBuf, spanCount)
     local z0 = -halfSize + (iz + 0.05) * cellSize
     local z1 = -halfSize + (iz + 0.95) * cellSize
     local spanStart = 0
@@ -333,19 +408,41 @@ local function writeRowRLE(modifier, iz, rowVals, gridSize, halfSize, cellSize, 
     for ix = 1, gridSize - 1 do
         local v = rowVals[ix + 1]
         if v ~= spanVal then
-            local x0 = -halfSize + (spanStart + 0.05) * cellSize
-            local x1 = -halfSize + (ix - 0.05) * cellSize
-            modifier:setParallelogramWorldCoords(x0, z0, x1, z0, x0, z1, coordType)
-            modifier:executeSet(spanVal)
+            if spanVal > 0 then
+                local x0 = -halfSize + (spanStart + 0.05) * cellSize
+                local x1 = -halfSize + (ix - 0.05) * cellSize
+                if modifier ~= nil then
+                    modifier:setParallelogramWorldCoords(x0, z0, x1, z0, x0, z1, coordType)
+                    modifier:executeSet(spanVal)
+                end
+                local base = spanCount * 4
+                spanBuf[base + 1] = spanStart
+                spanBuf[base + 2] = ix
+                spanBuf[base + 3] = iz
+                spanBuf[base + 4] = spanVal
+                spanCount = spanCount + 1
+            end
             spanStart = ix
             spanVal = v
         end
     end
 
-    local x0 = -halfSize + (spanStart + 0.05) * cellSize
-    local x1 = -halfSize + (gridSize - 0.05) * cellSize
-    modifier:setParallelogramWorldCoords(x0, z0, x1, z0, x0, z1, coordType)
-    modifier:executeSet(spanVal)
+    if spanVal > 0 then
+        local x0 = -halfSize + (spanStart + 0.05) * cellSize
+        local x1 = -halfSize + (gridSize - 0.05) * cellSize
+        if modifier ~= nil then
+            modifier:setParallelogramWorldCoords(x0, z0, x1, z0, x0, z1, coordType)
+            modifier:executeSet(spanVal)
+        end
+        local base = spanCount * 4
+        spanBuf[base + 1] = spanStart
+        spanBuf[base + 2] = gridSize
+        spanBuf[base + 3] = iz
+        spanBuf[base + 4] = spanVal
+        spanCount = spanCount + 1
+    end
+
+    return spanCount
 end
 
 function RHM_MoistureMap:bakeRowStep(iz)
@@ -354,7 +451,7 @@ function RHM_MoistureMap:bakeRowStep(iz)
         return
     end
 
-    local terrainNode = self.terrainNode or (g_currentMission and g_currentMission.terrainRootNode) or g_terrainNode
+    local terrainNode = self.terrainNode or g_terrainNode or (g_currentMission and g_currentMission.terrainRootNode)
     local gridSize = self.gridSize
     local cellSize = self.cellSize
     local halfSize = self.terrainSize * 0.5
@@ -362,6 +459,7 @@ function RHM_MoistureMap:bakeRowStep(iz)
     local baseRowIdx = iz * gridSize
 
     local getField = FSDensityMapUtil and FSDensityMapUtil.getFieldDataAtWorldPosition
+    local getIsField = FSDensityMapUtil and FSDensityMapUtil.getIsFieldAtWorldPos
     local getFruit = FSDensityMapUtil and FSDensityMapUtil.getFruitTypeIndexAtWorldPos
     local getHeight = (terrainNode ~= nil and getTerrainHeightAtWorldPos ~= nil) and getTerrainHeightAtWorldPos or nil
     local coordType = DensityCoordType and DensityCoordType.POINT_POINT_POINT or 0
@@ -373,6 +471,9 @@ function RHM_MoistureMap:bakeRowStep(iz)
         local wxCenter = -halfSize + (ix + 0.5) * cellSize
         local wy = (getHeight ~= nil) and (getHeight(terrainNode, wxCenter, 0, wzCenter) or 0) or 0
         local onField = (getField ~= nil and getField(wxCenter, wy, wzCenter) == true)
+        if not onField and getIsField ~= nil then
+            onField = (getIsField(wxCenter, wzCenter) == true)
+        end
 
         local cropName = nil
         if getFruit ~= nil then
@@ -410,35 +511,75 @@ function RHM_MoistureMap:bakeRowStep(iz)
                 relief, northSlope, fieldBias, soilTypeIdx, spotNoise, cropName or "WHEAT"
             )
 
-            soilRow[ix + 1] = classifySoilTier(soilPct)
+            local soilTier = classifySoilTier(soilPct)
+            soilRow[ix + 1] = soilTier
             self._bakeSoilCells = self._bakeSoilCells + 1
+            if self._sampleSoilIx == nil then
+                self._sampleSoilIx = ix
+                self._sampleSoilIz = iz
+                self._sampleSoilTier = soilTier
+            end
+
             if cropName ~= nil then
-                cropRow[ix + 1] = classifyCropTier(primaryPct, limitPct)
+                local cropTier = classifyCropTier(primaryPct, limitPct)
+                cropRow[ix + 1] = cropTier
                 self._bakeCropCells = self._bakeCropCells + 1
+                if self._sampleCropIx == nil then
+                    self._sampleCropIx = ix
+                    self._sampleCropIz = iz
+                    self._sampleCropTier = cropTier
+                end
             else
                 cropRow[ix + 1] = 0
             end
         end
     end
 
-    writeRowRLE(self.cropModifier, iz, cropRow, gridSize, halfSize, cellSize, coordType)
-    writeRowRLE(self.soilModifier, iz, soilRow, gridSize, halfSize, cellSize, coordType)
+    self._cropSpanCount = writeRowRLE(self.cropModifier, iz, cropRow, gridSize, halfSize, cellSize, coordType, self._cropSpans, self._cropSpanCount)
+    self._soilSpanCount = writeRowRLE(self.soilModifier, iz, soilRow, gridSize, halfSize, cellSize, coordType, self._soilSpans, self._soilSpanCount)
+end
+
+function RHM_MoistureMap:verifyBitVectorWrites()
+    self.bitVectorCropVerified = false
+    self.bitVectorSoilVerified = false
+
+    if getBitVectorMapPoint == nil then
+        return
+    end
+
+    if self.cropBitVectorMap ~= nil and self._sampleCropIx ~= nil then
+        local v1 = getBitVectorMapPoint(self.cropBitVectorMap, self._sampleCropIx, self._sampleCropIz, 0, 3) or 0
+        local v2 = getBitVectorMapPoint(self.cropBitVectorMap, self._sampleCropIx, self.gridSize - 1 - self._sampleCropIz, 0, 3) or 0
+        self.bitVectorCropVerified = (v1 > 0 or v2 > 0)
+    end
+
+    if self.soilBitVectorMap ~= nil and self._sampleSoilIx ~= nil then
+        local v1 = getBitVectorMapPoint(self.soilBitVectorMap, self._sampleSoilIx, self._sampleSoilIz, 0, 3) or 0
+        local v2 = getBitVectorMapPoint(self.soilBitVectorMap, self._sampleSoilIx, self.gridSize - 1 - self._sampleSoilIz, 0, 3) or 0
+        self.bitVectorSoilVerified = (v1 > 0 or v2 > 0)
+    end
 end
 
 function RHM_MoistureMap:triggerOverlayBuild(layer)
-    if not self:ensureInitialized() or self.overlayHandle == nil or self.bitVectorMap == nil then
+    if not self:ensureInitialized() or self.overlayHandle == nil then
         return
     end
 
     local targetLayer = (layer == RHM_MoistureMap.LAYER_SOIL) and RHM_MoistureMap.LAYER_SOIL or RHM_MoistureMap.LAYER_CROP
-    local firstChannel = (targetLayer == RHM_MoistureMap.LAYER_SOIL) and 3 or 0
+    local targetMap = (targetLayer == RHM_MoistureMap.LAYER_SOIL) and self.soilBitVectorMap or self.cropBitVectorMap
+    if targetMap == nil then
+        return
+    end
+
     local palette = RHM_MoistureMap.getPalette(targetLayer)
+    local numCh = (getBitVectorMapNumChannels ~= nil) and getBitVectorMapNumChannels(targetMap) or 3
 
     resetDensityMapVisualizationOverlay(self.overlayHandle)
+    setOverlayColor(self.overlayHandle, 1, 1, 1, OVERLAY_ALPHA)
     for tier = 1, 5 do
         local col = palette[tier]
         setDensityMapVisualizationOverlayStateColor(
-            self.overlayHandle, self.bitVectorMap, 0, 0, firstChannel, 3, tier, col[1], col[2], col[3]
+            self.overlayHandle, targetMap, 0, 0, 0, numCh, tier, col[1], col[2], col[3]
         )
     end
     generateDensityMapVisualizationOverlay(self.overlayHandle)
@@ -464,6 +605,27 @@ function RHM_MoistureMap:startBake()
     self._bakeFieldCells = 0
     self._bakeCropCells = 0
     self._bakeSoilCells = 0
+    self._cropSpanCount = 0
+    self._soilSpanCount = 0
+    self._sampleCropIx = nil
+    self._sampleCropIz = nil
+    self._sampleCropTier = 0
+    self._sampleSoilIx = nil
+    self._sampleSoilIz = nil
+    self._sampleSoilTier = 0
+    self.bitVectorCropVerified = false
+    self.bitVectorSoilVerified = false
+
+    local half = self.terrainSize * 0.5
+    local coordType = DensityCoordType and DensityCoordType.POINT_POINT_POINT or 0
+    if self.cropModifier ~= nil then
+        self.cropModifier:setParallelogramWorldCoords(-half, -half, half, -half, -half, half, coordType)
+        self.cropModifier:executeSet(0)
+    end
+    if self.soilModifier ~= nil then
+        self.soilModifier:setParallelogramWorldCoords(-half, -half, half, -half, -half, half, coordType)
+        self.soilModifier:executeSet(0)
+    end
 end
 
 function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
@@ -524,13 +686,24 @@ function RHM_MoistureMap:update(dt)
             self.lastBakedStraw = sys and sys.strawWetness or 0.0
             self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
             self.lastBakedSoil = sys and sys.soilWetness or 0.0
-            if rhm_log then
-                rhm_log(string.format(
-                    "RHM [MoistureMap]: Baked %dx%d (fields=%d, crops=%d, soil=%d)",
-                    self.gridSize, self.gridSize, self._bakeFieldCells, self._bakeCropCells, self._bakeSoilCells
-                ))
-            end
+
+            self:verifyBitVectorWrites()
             self:triggerOverlayBuild(self.activeLayer)
+
+            local msg = string.format(
+                "RHM [MoistureMap]: Baked %dx%d terrain=%.0f (fields=%d crops=%d soil=%d cropSpans=%d soilSpans=%d bvCrop=%s bvSoil=%s mode=%s)",
+                self.gridSize, self.gridSize, self.terrainSize,
+                self._bakeFieldCells, self._bakeCropCells, self._bakeSoilCells,
+                self._cropSpanCount, self._soilSpanCount,
+                tostring(self.bitVectorCropVerified), tostring(self.bitVectorSoilVerified),
+                tostring(self.renderMode)
+            )
+            if not self._loggedFirstBake and Logging and Logging.info then
+                self._loggedFirstBake = true
+                Logging.info(msg)
+            elseif rhm_log then
+                rhm_log(msg)
+            end
         end
     elseif self.isOverlayGenerating and self.overlayHandle ~= nil then
         if getIsDensityMapVisualizationOverlayReady(self.overlayHandle) then
@@ -542,8 +715,57 @@ function RHM_MoistureMap:update(dt)
     end
 end
 
+function RHM_MoistureMap:drawSpansOverlay(playX, playY, playW, playH, isSoil)
+    local overlayId = self.spanOverlayId
+    if overlayId == nil or overlayId == 0 or renderOverlay == nil or setOverlayColor == nil then
+        return
+    end
+
+    local spanCount = isSoil and self._soilSpanCount or self._cropSpanCount
+    if spanCount <= 0 then
+        return
+    end
+
+    local spanBuf = isSoil and self._soilSpans or self._cropSpans
+    local palette = isSoil and RHM_MoistureMap.SOIL_COLORS or RHM_MoistureMap.CROP_COLORS
+    local invGrid = 1.0 / self.gridSize
+    local padX = (g_pixelSizeX or 0.0005) * 0.5
+    local padY = (g_pixelSizeY or 0.0005) * 0.5
+
+    local lastTier = -1
+    local count4 = spanCount * 4
+    for base = 0, count4 - 1, 4 do
+        local ix0 = spanBuf[base + 1]
+        local ix1 = spanBuf[base + 2]
+        local iz = spanBuf[base + 3]
+        local tier = spanBuf[base + 4]
+
+        local sx = playX + (ix0 * invGrid) * playW
+        local sw = ((ix1 - ix0) * invGrid) * playW + padX
+        local sy = playY + (1.0 - (iz + 1) * invGrid) * playH
+        local sh = (invGrid * playH) + padY
+
+        local sx2 = sx + sw
+        local sy2 = sy + sh
+        if sx2 > 0.0 and sx < 1.0 and sy2 > 0.0 and sy < 1.0 then
+            local rx = (sx < 0.0) and 0.0 or sx
+            local ry = (sy < 0.0) and 0.0 or sy
+            local rx2 = (sx2 > 1.0) and 1.0 or sx2
+            local ry2 = (sy2 > 1.0) and 1.0 or sy2
+            if rx2 > rx and ry2 > ry then
+                if tier ~= lastTier then
+                    local col = palette[tier] or palette[1]
+                    setOverlayColor(overlayId, col[1], col[2], col[3], SPANS_ALPHA)
+                    lastTier = tier
+                end
+                renderOverlay(overlayId, rx, ry, rx2 - rx, ry2 - ry)
+            end
+        end
+    end
+end
+
 function RHM_MoistureMap:drawOverlay(ingameMap)
-    if not self:isMoistureEnabled() or not self.isOverlayReady or self.overlayHandle == nil then
+    if not self:isMoistureEnabled() then
         return
     end
     if ingameMap == nil or ingameMap.fullScreenLayout == nil then
@@ -557,12 +779,79 @@ function RHM_MoistureMap:drawOverlay(ingameMap)
     local extOffZ = ingameMap.mapExtensionOffsetZ or 0.25
     local extScale = ingameMap.mapExtensionScaleFactor or 0.5
 
-    setOverlayColor(self.overlayHandle, 1, 1, 1, 0.78)
-    renderOverlay(
-        self.overlayHandle,
-        mapX + mapW * extOffX,
-        mapY + mapH * extOffZ,
-        mapW * extScale,
-        mapH * extScale
+    local playX = mapX + mapW * extOffX
+    local playY = mapY + mapH * extOffZ
+    local playW = mapW * extScale
+    local playH = mapH * extScale
+
+    self._lastDrawCalls = self._lastDrawCalls + 1
+    self._lastMapX = playX
+    self._lastMapY = playY
+    self._lastMapW = playW
+    self._lastMapH = playH
+
+    local isSoil = (self.activeLayer == RHM_MoistureMap.LAYER_SOIL)
+    local hasData
+    if isSoil then
+        hasData = (self._soilSpanCount > 0)
+    else
+        hasData = (self._cropSpanCount > 0)
+    end
+    if not hasData then
+        return
+    end
+
+    local bvVerified
+    if isSoil then
+        bvVerified = self.bitVectorSoilVerified
+    else
+        bvVerified = self.bitVectorCropVerified
+    end
+    local canUseNative = (self.overlayHandle ~= nil) and self.isOverlayReady and (self.builtOverlayLayer == self.activeLayer) and bvVerified
+
+    if self.renderMode == "overlay" then
+        if self.overlayHandle ~= nil and self.isOverlayReady then
+            setOverlayColor(self.overlayHandle, 1, 1, 1, OVERLAY_ALPHA)
+            renderOverlay(self.overlayHandle, playX, playY, playW, playH)
+        end
+    elseif self.renderMode == "spans" or not canUseNative then
+        self:drawSpansOverlay(playX, playY, playW, playH, isSoil)
+    else
+        setOverlayColor(self.overlayHandle, 1, 1, 1, OVERLAY_ALPHA)
+        renderOverlay(self.overlayHandle, playX, playY, playW, playH)
+    end
+end
+
+function RHM_MoistureMap:consoleCommandMapMode(modeArg)
+    if modeArg ~= nil and modeArg ~= "" then
+        local m = string.lower(tostring(modeArg))
+        if m == "auto" or m == "overlay" or m == "spans" then
+            self.renderMode = m
+        else
+            return "Usage: rhmMapMode [auto|overlay|spans]"
+        end
+    end
+
+    return string.format(
+        "RHM [MoistureMap] mode=%s init=%s terrain=%s(%.0fm) grid=%d fields=%d crops=%d soil=%d cropSpans=%d soilSpans=%d bvCrop=%s bvSoil=%s ovReady=%s built=%s draws=%d rect=(%.3f,%.3f,%.3f,%.3f)",
+        tostring(self.renderMode),
+        tostring(self.isInitialized),
+        tostring(self.terrainNode),
+        self.terrainSize or 0,
+        self.gridSize or 0,
+        self._bakeFieldCells or 0,
+        self._bakeCropCells or 0,
+        self._bakeSoilCells or 0,
+        self._cropSpanCount or 0,
+        self._soilSpanCount or 0,
+        tostring(self.bitVectorCropVerified),
+        tostring(self.bitVectorSoilVerified),
+        tostring(self.isOverlayReady),
+        tostring(self.builtOverlayLayer),
+        self._lastDrawCalls or 0,
+        self._lastMapX or 0,
+        self._lastMapY or 0,
+        self._lastMapW or 0,
+        self._lastMapH or 0
     )
 end

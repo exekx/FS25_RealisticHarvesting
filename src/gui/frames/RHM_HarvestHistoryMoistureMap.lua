@@ -40,6 +40,9 @@ function RHM_HarvestHistoryMoistureMap:bindIngameMap()
 
     if hudMap ~= nil then
         self.ingameMap:setIngameMap(hudMap)
+        self.ingameMap.target = self
+        self.ingameMap.onDrawPreIngameMapCallback = self.onDrawPreIngameMap
+        self.ingameMap.onDrawPostIngameMapCallback = self.onDrawPostIngameMap
         if g_currentMission.terrainSize ~= nil then
             self.ingameMap:setTerrainSize(g_currentMission.terrainSize)
         end
@@ -201,13 +204,22 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
     end
 
     if self.statusText then
-        if mapMgr.isBaking then
+        if not mapMgr.isInitialized then
+            self.statusText:setText(safeL10n("rhm_map_status_initializing", "Initializing map..."))
+        elseif mapMgr.isBaking then
             local pct = math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, pct))
-        elseif mapMgr.isOverlayGenerating then
+        elseif mapMgr.isOverlayGenerating and mapMgr.renderMode ~= "spans" then
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, 99))
+        elseif not mapMgr.hasBakedOnce then
+            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+            self.statusText:setText(string.format(fmt, 0))
+        elseif (not isSoil) and (mapMgr._bakeCropCells or 0) == 0 then
+            self.statusText:setText(safeL10n("rhm_map_status_no_crops", "No standing crops detected"))
+        elseif isSoil and (mapMgr._bakeSoilCells or 0) == 0 then
+            self.statusText:setText(safeL10n("rhm_map_status_no_fields", "No field data detected"))
         else
             self.statusText:setText(safeL10n("rhm_map_status_ready", "Heatmap up to date"))
         end
