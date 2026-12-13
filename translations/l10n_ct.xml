@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - 物理模擬" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD 與儀表" />
         <text name="input_RHM_OPEN_MENU" text="聯合收割機設置選單" />
         <text name="input_RHM_TOGGLE_HUD" text="切換收割 HUD 顯示" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="超載警報音效" />
         <text name="rhm_overload_sounds_long" text="當收割機嚴重超載或損失超標時播放駕駛艙警報及機械受力音效" />
         <text name="rhm_section_audio" text="Realistic Harvesting - 駕駛艙音效" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - 物理與速度" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - 環境與農田" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - 堵塞" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - 控制、AI與計程" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - 單位與提示" />
         <text name="rhm_alarm_sounds_short" text="超載警報蜂鳴器" />
         <text name="rhm_alarm_sounds_long" text="當引擎負載達到嚴重超載（105%+）或作物損失超過 5% 時的駕駛室蜂鳴器警報。" />
         <text name="rhm_alarm_mode_smart" text="智能（3次鳴叫）" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="選擇僅由嚴重超載觸發，或同時計入水分、雜草和不良校準。" />
         <text name="rhm_clog_factors_overload" text="僅超載" />
         <text name="rhm_clog_factors_all" text="全部 (負荷 + 水分與雜草)" />
-        <text name="rhm_setting_clog_ai_title" text="AI助手堵塞處理" />
-        <text name="rhm_setting_clog_ai_desc" text="自動恢復會提前減速並自動反轉清堵；手動輔助會停止AI並呼叫玩家；關閉則AI免疫。" />
-        <text name="rhm_clog_ai_auto" text="自動恢復" />
-        <text name="rhm_clog_ai_manual" text="手動協助" />
-        <text name="rhm_clog_ai_off" text="關閉 (AI免疫)" />
-        <text name="rhm_setting_clog_pile_title" text="清堵掉落秸稈堆" />
-        <text name="rhm_setting_clog_pile_desc" text="清理堵塞時在割台前方掉落一小堆秸稈或青貯料。" />
         <text name="rhm_clog_warn_slip" text="安全離合器打滑！請完全停車並按住 RShift+B 反轉清堵！" />
         <text name="rhm_clog_warn_blocked_reverse" text="餵入器卡死！請停車並按住 RShift+B 反轉！" />
         <text name="rhm_clog_warn_blocked_foot" text="滾筒徹底卡死！請下車靠近割台按住 RShift+C 清理！" />

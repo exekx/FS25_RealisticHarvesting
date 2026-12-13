@@ -262,12 +262,6 @@ local CLOG_FACTORS_NAMES = {
     [2] = "AllFactors"
 }
 
-local AI_CLOG_NAMES = {
-    [1] = "AutoRecover",
-    [2] = "ManualAssist",
-    [3] = "Immune"
-}
-
 local AI_TUNING_NAMES = {
     [1] = "KeepPlayer",
     [2] = "AlwaysAuto",
@@ -553,7 +547,6 @@ function RHM_DiagnosticTool:collectHarvesters()
             local cState = (spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState) or 0
             local cCause = (spec.cloggingSystem and spec.cloggingSystem.clogCause) or (spec.data and spec.data.clogCause) or 0
             local isClogRev = (spec.data and spec.data.isClogReversing == true) or (spec.cloggingSystem and spec.cloggingSystem.isPlayerReversing == true)
-            local isAiRec = (spec.data and spec.data.clogAiRecover == true) or (spec.cloggingSystem and spec.cloggingSystem.aiRecoverActive == true)
 
             local engineLoad = (spec.data and spec.data.load) or (calc and calc:getEngineLoad()) or 0
             local tph = (spec.data and spec.data.tonPerHour) or (calc and calc:getTonPerHour()) or 0.0
@@ -620,10 +613,8 @@ function RHM_DiagnosticTool:collectHarvesters()
             local lossMult = (settings and settings.getLossMultiplier and settings:getLossMultiplier()) or 1.0
             local clogSensIdx = (settings and settings.clogSensitivity) or 2
             local clogFactorsIdx = (settings and settings.clogFactors) or 2
-            local aiClogIdx = (settings and settings.aiCloggingMode) or 1
             local clogAutoSlow = (settings and settings.clogAutoSlowdown == true)
-            local clogDropPile = (settings and settings.clogDropPile == true)
-            local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, aiClogIdx, clogAutoSlow)) or 1.0
+            local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, clogAutoSlow)) or 1.0
 
             local motorLim = nil
             if carrier and carrier.spec_motorized and carrier.spec_motorized.motor and carrier.spec_motorized.motor.getSpeedLimit then
@@ -767,17 +758,12 @@ function RHM_DiagnosticTool:collectHarvesters()
                 clogState = cState,
                 clogCause = cCause,
                 isClogRev = isClogRev,
-                isAiRec = isAiRec,
                 clogModeName = CLOG_MODE_NAMES[(settings and settings.cloggingMode) or 2] or "REVERSE",
                 clogSensName = CLOG_SENS_NAMES[clogSensIdx] or "Std(1.0x)",
                 clogFactorsName = CLOG_FACTORS_NAMES[clogFactorsIdx] or "AllFactors",
-                clogAiName = AI_CLOG_NAMES[aiClogIdx] or "AutoRecover",
                 clogAutoSlow = clogAutoSlow,
-                clogDropPile = clogDropPile,
                 clogSpeedMult = clogSpeedMult,
-                clogSlipPushT = (sys and sys.slipPushTimer) or 0,
                 clogReingestCD = (sys and sys.reingestCooldownTimer) or 0,
-                clogAccumL = (sys and sys.clearedMassAccumLiters) or 0,
                 clogRevProg = ((sys and sys.reverseProgress) or 0) * 100,
                 clogManProg = ((sys and sys.manualClearProgress) or 0) * 100,
                 totalLossPct = (spec.data and spec.data.cropLoss) or 0,
@@ -928,15 +914,15 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         strawMode, c.effPct, c.setLossVal, c.clogRisk, tostring(c.sepStatus), tostring(c.clnStatus)))
 
     -- 7. Clogging (Full State, Config & Timers)
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%% | AIRec=%s",
+    table.insert(outLines, string.format("Info: RHM_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%%",
         tonumber(c.clogLevel) or 0, CLOG_STATE_NAMES[c.clogState] or "UNK", c.clogState,
         CLOG_CAUSE_NAMES[c.clogCause] or "UNK", c.clogCause, tonumber(c.clogDragPct) or 0, tonumber(c.clogLossPct) or 0,
         tonumber(c.clogSpeedMult) or 1, fmtBool(c.isClogRev), tonumber(c.clogRevProg) or 0,
-        tonumber(c.clogManProg) or 0, fmtBool(c.isAiRec)))
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=%s | AutoSlow=%s | DropPile=%s | SlipPush=%.1fs | ReingestCD=%.1fs | Accum=%.1fL",
-        c.clogModeName, c.clogSensName, c.clogFactorsName, c.clogAiName,
-        fmtBool(c.clogAutoSlow), fmtBool(c.clogDropPile),
-        tonumber(c.clogSlipPushT) or 0, tonumber(c.clogReingestCD) or 0, tonumber(c.clogAccumL) or 0))
+        tonumber(c.clogManProg) or 0))
+    table.insert(outLines, string.format("Info: RHM_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=Immune | AutoSlow=%s | ReingestCD=%.1fs",
+        c.clogModeName, c.clogSensName, c.clogFactorsName,
+        fmtBool(c.clogAutoSlow),
+        tonumber(c.clogReingestCD) or 0))
 
     -- 8. Loss Breakdown & Server Settings Summary
     if c.lossBreakdown then
@@ -1706,12 +1692,13 @@ function RHM_DiagnosticTool:draw()
     setTextBold(false)
     setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
     renderText(leftX + 8 * pxX, curTop + 37 * pxY, txtS * 0.88,
-        string.format("Cfg: %s | %s | AI:%s | Slow:%s | Pile:%s",
-            cData.clogModeName, cData.clogSensName, cData.clogAiName, fmtBool(cData.clogAutoSlow), fmtBool(cData.clogDropPile)))
+        string.format("Cfg: %s | %s | AI:Immune | Slow:%s",
+            cData.clogModeName, cData.clogSensName, fmtBool(cData.clogAutoSlow)))
     renderText(leftX + 8 * pxX, curTop + 22 * pxY, txtS * 0.88,
-        string.format("Tmr: Slip %.1fs | CD %.1fs | Acc %.0fL | Rev:%s(%.0f%%) AIRec:%s",
-            tonumber(cData.clogSlipPushT) or 0, tonumber(cData.clogReingestCD) or 0, tonumber(cData.clogAccumL) or 0,
-            fmtBool(cData.isClogRev), tonumber(cData.clogRevProg) or 0, fmtBool(cData.isAiRec)))
+        string.format("Tmr: CD %.1fs | Rev:%s(%.0f%%) | ManClr:%.0f%%",
+            tonumber(cData.clogReingestCD) or 0,
+            fmtBool(cData.isClogRev), tonumber(cData.clogRevProg) or 0,
+            tonumber(cData.clogManProg) or 0))
     self:drawProgressBar(leftX + 8 * pxX, curTop + 7 * pxY, halfW - 16 * pxX, 10 * pxY, (cData.clogLevel or 0) / 100.0, clogCol, pxX, pxY)
 
     -- Right: Trip Odometer & Active Physics Config

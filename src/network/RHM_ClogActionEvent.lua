@@ -77,7 +77,6 @@ function RHM_ClogActionEvent:run(connection)
     end
 
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-    local dropPile = (settings ~= nil and settings.clogDropPile == true) or false
     if self.actionType == RHM_ClogActionEvent.ACTION_SET_REVERSING then
         clogSys:setPlayerReversing(vehicle, self.flagValue == true)
     elseif self.actionType == RHM_ClogActionEvent.ACTION_REVERSE_COMPLETE then
@@ -86,9 +85,9 @@ function RHM_ClogActionEvent:run(connection)
         if clogSys.clogState == RHM_CloggingSystem.STATE_BLOCKED and cloggingMode == 3 then
             return
         end
-        clogSys:clearBlockage(vehicle, dropPile)
+        clogSys:clearBlockage(vehicle)
     elseif self.actionType == RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE then
-        clogSys:clearBlockage(vehicle, dropPile)
+        clogSys:clearBlockage(vehicle)
     end
 
     rhm_Combine.syncCloggingData(vehicle, spec)

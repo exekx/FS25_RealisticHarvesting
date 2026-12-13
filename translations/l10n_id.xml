@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulasi" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Tampilan" />
         <text name="input_RHM_OPEN_MENU" text="Menu Pengaturan Combine" />
         <text name="input_RHM_TOGGLE_HUD" text="Alihkan HUD Pemanenan" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="Suara Beban Berlebih" />
         <text name="rhm_overload_sounds_long" text="Putar alarm kabin dan suara getaran mekanis saat combine kelebihan beban atau susut berlebih" />
         <text name="rhm_section_audio" text="Realistic Harvesting - Audio Kabin" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fisika &amp; Kecepatan" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Lingkungan &amp; Lahan" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Penyumbatan" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Kontrol, AI &amp; Trip" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Satuan &amp; Petunjuk" />
         <text name="rhm_alarm_sounds_short" text="Buzzer Alarm Beban Berlebih" />
         <text name="rhm_alarm_sounds_long" text="Mode buzzer kabin saat beban mesin mencapai kelebihan parah (105%+) atau susut melebihi 5%." />
         <text name="rhm_alarm_mode_smart" text="Pintar (3 Beep)" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Pilih hanya beban berlebih ekstrem atau termasuk kelembapan, gulma, dan kalibrasi buruk." />
         <text name="rhm_clog_factors_overload" text="Hanya Beban Berlebih" />
         <text name="rhm_clog_factors_all" text="Semua (Beban + Lembap &amp; Gulma)" />
-        <text name="rhm_setting_clog_ai_title" text="Penyumbatan Pekerja AI" />
-        <text name="rhm_setting_clog_ai_desc" text="Pemulihan Otomatis memperlambat dan memutar balik AI; Manual menghentikan AI; Mati membuat AI kebal." />
-        <text name="rhm_clog_ai_auto" text="Pulih Otomatis" />
-        <text name="rhm_clog_ai_manual" text="Bantuan Manual" />
-        <text name="rhm_clog_ai_off" text="Mati (AI Kebal)" />
-        <text name="rhm_setting_clog_pile_title" text="Jatuhkan Tumpukan Saat Bersih" />
-        <text name="rhm_setting_clog_pile_desc" text="Menjatuhkan sedikit tumpukan jerami di depan header saat membersihkan sumbatan." />
         <text name="rhm_clog_warn_slip" text="Kopling selip aktif! Berhenti dan tahan RShift+B!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Pengumpan tersumbat! Berhenti total dan tahan RShift+B!" />
         <text name="rhm_clog_warn_blocked_foot" text="Pengumpan tersumbat! Turun dan bersihkan di header (RShift+C)!" />

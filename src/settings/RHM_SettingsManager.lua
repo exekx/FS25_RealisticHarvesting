@@ -34,8 +34,6 @@ RHMSettingsManager.SERVER_SETTINGS = {
     "cloggingMode",
     "clogSensitivity",
     "clogFactors",
-    "aiCloggingMode",
-    "clogDropPile",
     "clogAutoSlowdown"
 }
 
@@ -83,8 +81,6 @@ RHMSettingsManager.defaultConfig = {
     cloggingMode = 2,
     clogSensitivity = 2,
     clogFactors = 2,
-    aiCloggingMode = 1,
-    clogDropPile = false,
     clogAutoSlowdown = false,
     showMoisture = true,
     enableAlarmSound = true,
@@ -163,7 +159,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
                 if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
-                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
                     or key == "speedGovernorMode" or key == "moistureSource" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 else
@@ -288,7 +284,7 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
             if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
-                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors" or key == "aiCloggingMode"
+                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
                 or key == "speedGovernorMode" or key == "moistureSource" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else

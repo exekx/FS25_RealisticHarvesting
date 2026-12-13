@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulation" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Visuals" />
         <text name="input_RHM_OPEN_MENU" text="Combine Settings Menu" />
         <text name="input_RHM_TOGGLE_HUD" text="Toggle Harvesting HUD" />
@@ -79,6 +78,11 @@
         <text name="rhm_overload_sounds_short" text="Overload &amp; Strain Audio" />
         <text name="rhm_overload_sounds_long"><![CDATA[Play realistic cabin alarm and thresher strain sounds when the combine is overloaded or exceeding crop loss limits.]]></text>
         <text name="rhm_section_audio" text="Realistic Harvesting - Audio" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Physics &amp; Speed" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Environment &amp; Field" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Clogging" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Controls, AI &amp; Trip" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Units &amp; Hints" />
         <text name="rhm_alarm_sounds_short" text="Overload Alarm Buzzer" />
         <text name="rhm_alarm_sounds_long" text="Cabin buzzer mode when engine load reaches severe overload (105%+) or crop loss exceeds 5%." />
         <text name="rhm_alarm_mode_smart" text="Smart (3 Beeps)" />
@@ -615,13 +619,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Choose whether clogging is triggered strictly by extreme engine overload or also by wet crops, heavy weeds, and poor calibration." />
         <text name="rhm_clog_factors_overload" text="Overload Only" />
         <text name="rhm_clog_factors_all" text="All (Load + Moisture &amp; Weeds)" />
-        <text name="rhm_setting_clog_ai_title" text="AI Worker Clogging" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Recover slows AI workers early and automatically reverses brief clogs; Manual Assist stops AI and calls the player; Off makes AI immune." />
-        <text name="rhm_clog_ai_auto" text="Auto-Recover" />
-        <text name="rhm_clog_ai_manual" text="Manual Assist" />
-        <text name="rhm_clog_ai_off" text="Off (AI Immune)" />
-        <text name="rhm_setting_clog_pile_title" text="Drop Cleared Crop Pile" />
-        <text name="rhm_setting_clog_pile_desc" text="Deposits a small straw/chaff pile ahead of the header when clearing a feeder blockage." />
         <text name="rhm_clog_warn_slip" text="Slip clutch active! Stop completely and hold RShift+B to reverse feeder!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Feeder jammed! Stop completely and hold RShift+B to clear!" />
         <text name="rhm_clog_warn_blocked_foot" text="Feeder jammed! Exit cab and clear near the header (RShift+C)!" />

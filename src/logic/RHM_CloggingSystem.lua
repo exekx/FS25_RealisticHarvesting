@@ -25,11 +25,6 @@ RHM_CloggingSystem.MODE_REALISTIC = 3
 RHM_CloggingSystem.FACTOR_OVERLOAD_ONLY = 1
 RHM_CloggingSystem.FACTOR_ALL           = 2
 
--- AI worker handling presets
-RHM_CloggingSystem.AI_AUTO_RECOVER = 1
-RHM_CloggingSystem.AI_MANUAL       = 2
-RHM_CloggingSystem.AI_OFF          = 3
-
 -- Primary cause codes for UI / Tablet telemetry
 RHM_CloggingSystem.CAUSE_NONE     = 0
 RHM_CloggingSystem.CAUSE_OVERLOAD = 1
@@ -79,16 +74,12 @@ function RHM_CloggingSystem:reset()
     self.clogLevel = 0.0                -- 0.0 to 100.0
     self.clogState = RHM_CloggingSystem.STATE_NORMAL
     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
-    self.clearedMassAccumLiters = 0.0   -- Estimated choked crop volume for optional ground drop
 
     self.isPlayerReversing = false
     self.reverseProgress = 0.0          -- 0.0 to 1.0
     self.manualClearProgress = 0.0      -- 0.0 to 1.0
 
-    self.aiRecoverActive = false
-    self.aiRecoverTimer = 0.0
-    self.slipPushTimer = 0.0            -- Escalates SLIP_CLUTCH -> BLOCKED if operator keeps pushing forward
-    self.reingestCooldownTimer = 0.0    -- Brief protection after clearing/dropping pile
+    self.reingestCooldownTimer = 0.0    -- Brief protection after clearing
     self.smoothedMassKgS = 0.0
     self.justHitSlipClutch = false
     self.justHitBlocked = false
@@ -125,73 +116,13 @@ function RHM_CloggingSystem:setPlayerReversing(vehicle, isReversing)
     end
 end
 
----EN: Deposits a small swath/windrow heap ahead of the cutter when clogDropPile is enabled (server only).
-function RHM_CloggingSystem:dropClearedPile(vehicle)
-    if g_server == nil or vehicle == nil then
-        return
-    end
-    if DensityMapHeightUtil == nil or DensityMapHeightUtil.tipToGroundAroundLine == nil then
-        return
-    end
-
-    local spec = vehicle.spec_rhm_Combine
-    local liters = math.max(80.0, math.min(600.0, self.clearedMassAccumLiters or 180.0))
-    local fillTypeIdx = FillType.STRAW
-    if spec and spec.machineType == "forage" then
-        fillTypeIdx = FillType.CHAFF
-    elseif spec and spec.lastFillType and spec.lastFillType ~= FillType.UNKNOWN then
-        local desc = g_fillTypeManager and g_fillTypeManager:getFillTypeByIndex(spec.lastFillType)
-        if desc and DensityMapHeightUtil.getFillTypeToHeightTypeIndex and DensityMapHeightUtil.getFillTypeToHeightTypeIndex(spec.lastFillType) ~= nil then
-            fillTypeIdx = spec.lastFillType
-        end
-    end
-
-    if DensityMapHeightUtil.getFillTypeToHeightTypeIndex and DensityMapHeightUtil.getFillTypeToHeightTypeIndex(fillTypeIdx) == nil then
-        fillTypeIdx = FillType.STRAW
-    end
-
-    local refNode = vehicle.rootNode or (vehicle.components and vehicle.components[1] and vehicle.components[1].node)
-    if spec and spec.currentCutter and spec.currentCutter.rootNode then
-        refNode = spec.currentCutter.rootNode
-    end
-    if refNode == nil or not entityExists(refNode) then
-        return
-    end
-
-    local lx, ly, lz = localToWorld(refNode, -1.2, 0, 2.2)
-    local rx, ry, rz = localToWorld(refNode, 1.2, 0, 2.2)
-    if g_currentMission and g_currentMission.terrainRootNode then
-        ly = getTerrainHeightAtWorldPos(g_currentMission.terrainRootNode, lx, 0, lz)
-        ry = getTerrainHeightAtWorldPos(g_currentMission.terrainRootNode, rx, 0, rz)
-    end
-
-    local maxRadius = 2.0
-    local minRadius = 0.5
-    local dropped = DensityMapHeightUtil.tipToGroundAroundLine(vehicle, liters, fillTypeIdx, lx, ly, lz, rx, ry, rz, maxRadius, minRadius, nil, true, nil)
-    if dropped and dropped > 0 then
-        self.reingestCooldownTimer = 2.5
-    end
-end
-
-function RHM_CloggingSystem:clearBlockage(vehicle, allowPileDrop)
-    local hadClog = self.clogLevel > 5.0 or self.clogState >= RHM_CloggingSystem.STATE_SLIP_CLUTCH
-    if allowPileDrop and hadClog then
-        local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        if settings and settings.clogDropPile == true then
-            self:dropClearedPile(vehicle)
-        end
-    end
-
+function RHM_CloggingSystem:clearBlockage(vehicle)
     self.clogLevel = 0.0
     self.clogState = RHM_CloggingSystem.STATE_NORMAL
     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
-    self.clearedMassAccumLiters = 0.0
     self.isPlayerReversing = false
     self.reverseProgress = 0.0
     self.manualClearProgress = 0.0
-    self.aiRecoverActive = false
-    self.aiRecoverTimer = 0.0
-    self.slipPushTimer = 0.0
     self.reingestCooldownTimer = math.max(self.reingestCooldownTimer or 0.0, 1.5)
 end
 
@@ -200,25 +131,18 @@ function RHM_CloggingSystem:isIntakeHalted()
     return (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) or ((self.clogLevel or 0.0) >= 100.0)
 end
 
----EN: Returns progressive speed multiplier for player (when clogAutoSlowdown is enabled) and AI workers
----    (including gentle early SLUG easing at 35..65% when enableWeedSlowdown is active).
-function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, aiCloggingMode, clogAutoSlowdown, enableWeedSlowdown)
-    if self.clogState == RHM_CloggingSystem.STATE_BLOCKED or (self.clogLevel or 0.0) >= 100.0 or self.aiRecoverActive then
+---EN: Returns progressive speed multiplier for player harvesters (AI workers are immune to clogging).
+function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, clogAutoSlowdown)
+    if isAiWorker then
+        return 1.0
+    end
+    if self.clogState == RHM_CloggingSystem.STATE_BLOCKED or (self.clogLevel or 0.0) >= 100.0 then
         return 0.0
     end
     local lvl = self.clogLevel or 0.0
-    local isAiAutoRecover = isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER
-    if isAiAutoRecover and lvl >= 78.0 then
-        return 0.0
-    end
-    local autoSlow = (clogAutoSlowdown == true) or isAiAutoRecover
-    if autoSlow and lvl >= 65.0 then
+    if clogAutoSlowdown == true and lvl >= 65.0 then
         local t = math.min(1.0, (lvl - 65.0) / 35.0)
         return 0.85 - (t * 0.35)
-    end
-    if isAiAutoRecover and (enableWeedSlowdown ~= false) and lvl >= 35.0 then
-        local tEarly = math.min(1.0, (lvl - 35.0) / 30.0)
-        return 1.0 - (tEarly * 0.15)
     end
     return 1.0
 end
@@ -228,7 +152,7 @@ function RHM_CloggingSystem:update(
     vehicle, dt, engineLoadPct, massKgS,
     moisturePct, moistureLimitPct, weedRatio, settingsEff,
     machineType, threshingType, isThreshing, isCutterOn, isMovingForward, speedKmh,
-    isAiWorker, cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+    isAiWorker, cloggingMode, clogSensitivity, clogFactors,
     isCutterTurnedOn, strawWetnessRatio, moistureMode
 )
     self.justHitSlipClutch = false
@@ -248,11 +172,11 @@ function RHM_CloggingSystem:update(
     local isDisabled = (cloggingMode == RHM_CloggingSystem.MODE_OFF)
         or (not RHM_CloggingSystem.isMachineSupported(machineType))
         or extConflict
-        or (isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_OFF)
+        or (isAiWorker == true)
 
     if isDisabled then
-        if self.clogLevel > 0.0 or self.clogState ~= RHM_CloggingSystem.STATE_NORMAL or self.aiRecoverActive then
-            self:clearBlockage(vehicle, false)
+        if self.clogLevel > 0.0 or self.clogState ~= RHM_CloggingSystem.STATE_NORMAL then
+            self:clearBlockage(vehicle)
         end
         return
     end
@@ -267,7 +191,7 @@ function RHM_CloggingSystem:update(
             local drainRate = (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) and 10.5 or 9.5
             self.clogLevel = math.max(0.0, self.clogLevel - drainRate * dtSec)
             if self.clogLevel <= 4.0 then
-                self:clearBlockage(vehicle, clogDropPile)
+                self:clearBlockage(vehicle)
             elseif self.clogState == RHM_CloggingSystem.STATE_BLOCKED then
                 -- In Reverse-Only mode, step down severity cleanly as clog drains just like slip-clutch
                 if self.clogLevel < 35.0 then
@@ -290,46 +214,12 @@ function RHM_CloggingSystem:update(
         return
     end
 
-    -- AI Worker Auto-Recover execution (slows/halts briefly while reversing feeder automatically)
-    if self.aiRecoverActive then
-        if not isAiWorker or aiCloggingMode ~= RHM_CloggingSystem.AI_AUTO_RECOVER then
-            self.aiRecoverActive = false
-            self.aiRecoverTimer = 0.0
-        else
-            self.aiRecoverTimer = self.aiRecoverTimer + dtSec
-            self.clogLevel = math.max(0.0, self.clogLevel - 10.0 * dtSec)
-            if self.clogLevel <= 2.0 and self.aiRecoverTimer >= 3.5 then
-                self:clearBlockage(vehicle, false)
-                -- Restore combine threshing if it was turned off on hard blockage
-                if vehicle and vehicle.setIsTurnedOn and vehicle.getIsTurnedOn and not vehicle:getIsTurnedOn() then
-                    vehicle:setIsTurnedOn(true, true)
-                end
-            end
-            return
-        end
-    end
-
     -- HARD_BLOCKAGE stays locked until cleared
     if self.clogState == RHM_CloggingSystem.STATE_BLOCKED then
-        if isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER then
-            self.aiRecoverActive = true
-            self.aiRecoverTimer = 0.0
-        elseif isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_MANUAL then
-            if vehicle and vehicle.stopCurrentAIJob then
-                vehicle:stopCurrentAIJob(AIMessageErrorBlockedByObject and AIMessageErrorBlockedByObject.new() or nil)
-            end
-        end
         return
     end
 
     local headerTurnedOn = (isCutterTurnedOn ~= nil) and (isCutterTurnedOn == true) or (isCutterOn == true)
-
-    -- AI Auto-Recover proactive trigger before reaching hard blockage
-    if isAiWorker and aiCloggingMode == RHM_CloggingSystem.AI_AUTO_RECOVER and self.clogLevel >= 78.0 then
-        self.aiRecoverActive = true
-        self.aiRecoverTimer = 0.0
-        return
-    end
 
     -- Smooth mass flow for surge detection
     local safeMass = math.max(0.0, massKgS or 0.0)
@@ -467,9 +357,6 @@ function RHM_CloggingSystem:update(
 
     if totalPosRate > 0.05 then
         self.clogLevel = math.min(100.0, self.clogLevel + totalPosRate * dtSec)
-        if self.clogLevel >= 25.0 then
-            self.clearedMassAccumLiters = math.min(600.0, self.clearedMassAccumLiters + math.max(0.5, safeMass * 0.6) * dtSec * 3.0)
-        end
 
         -- Determine dominant physical cause for HUD/Tablet diagnostics
         local maxRate = rateOverload
@@ -524,7 +411,6 @@ function RHM_CloggingSystem:update(
                 if self.clogLevel <= 1.0 then
                     self.clogLevel = 0.0
                     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
-                    self.clearedMassAccumLiters = 0.0
                 end
             end
         end
@@ -543,14 +429,12 @@ function RHM_CloggingSystem:update(
             self.justHitSlipClutch = true
         end
         self.clogState = RHM_CloggingSystem.STATE_SLIP_CLUTCH
-        self.slipPushTimer = 0.0
     elseif self.clogLevel >= 35.0 or (self.clogState == RHM_CloggingSystem.STATE_WARNING and self.clogLevel >= 25.0) then
         self.clogState = RHM_CloggingSystem.STATE_WARNING
     else
         self.clogState = RHM_CloggingSystem.STATE_NORMAL
         if self.clogLevel < 5.0 then
             self.clogCause = RHM_CloggingSystem.CAUSE_NONE
-            self.clearedMassAccumLiters = 0.0
         end
     end
 end

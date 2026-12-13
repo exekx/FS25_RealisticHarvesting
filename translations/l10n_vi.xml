@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Mô phỏng" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Hiển thị" />
         <text name="input_RHM_OPEN_MENU" text="Menu cài đặt máy gặt" />
         <text name="input_RHM_TOGGLE_HUD" text="Bật/Tắt HUD thu hoạch" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="Âm thanh quá tải" />
         <text name="rhm_overload_sounds_long" text="Phát chuông cảnh báo cabin và âm thanh rung cơ học khi máy gặt quá tải hoặc hao hụt vượt mức" />
         <text name="rhm_section_audio" text="Realistic Harvesting - Âm thanh cabin" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Vật Lý &amp; Tốc Độ" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Môi Trường &amp; Đồng Ruộng" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Tắc Nghẽn" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Điều Khiển, AI &amp; Bộ Đếm" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Đơn Vị &amp; Gợi Ý" />
         <text name="rhm_alarm_sounds_short" text="Còi báo quá tải" />
         <text name="rhm_alarm_sounds_long" text="Chế độ còi báo cabin khi tải động cơ quá mức nghiêm trọng (105%+) hoặc hao hụt vượt 5%." />
         <text name="rhm_alarm_mode_smart" text="Thông minh (3 tiếng bíp)" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Chọn chỉ do quá tải nặng hay tính thêm độ ẩm cao, cỏ dại và chỉnh sai thông số." />
         <text name="rhm_clog_factors_overload" text="Chỉ quá tải" />
         <text name="rhm_clog_factors_all" text="Tất cả (Tải + Độ ẩm &amp; Cỏ dại)" />
-        <text name="rhm_setting_clog_ai_title" text="Nghẽn cho công nhân AI" />
-        <text name="rhm_setting_clog_ai_desc" text="Tự phục hồi làm chậm và đảo chiều AI; Thủ công dừng AI; Tắt giúp AI miễn nhiễm." />
-        <text name="rhm_clog_ai_auto" text="Tự phục hồi" />
-        <text name="rhm_clog_ai_manual" text="Hỗ trợ thủ công" />
-        <text name="rhm_clog_ai_off" text="Tắt (AI miễn nhiễm)" />
-        <text name="rhm_setting_clog_pile_title" text="Thả đống rơm khi thông" />
-        <text name="rhm_setting_clog_pile_desc" text="Đổ một đống nhỏ trước hàm cắt sau khi thông nghẽn." />
         <text name="rhm_clog_warn_slip" text="Ly hợp trượt đang hoạt động! Dừng hẳn và giữ RShift+B!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Hàm nạp bị kẹt! Dừng hẳn và giữ RShift+B để thông!" />
         <text name="rhm_clog_warn_blocked_foot" text="Hàm nạp bị kẹt! Xuống xe và thông tại hàm cắt (RShift+C)!" />

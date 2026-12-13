@@ -696,13 +696,11 @@ function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
         return
     end
     local sys = spec.cloggingSystem
-    if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or sys.aiRecoverActive or (sys.reingestCooldownTimer or 0) > 0 then
+    if sys.clogLevel > 0 or sys.clogState > 0 or sys.isPlayerReversing or (sys.reingestCooldownTimer or 0) > 0 then
         local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
         local cloggingMode = (settings and settings.cloggingMode) or 2
         local clogSensitivity = (settings and settings.clogSensitivity) or 2
         local clogFactors = (settings and settings.clogFactors) or 2
-        local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
-        local clogDropPile = settings and settings.clogDropPile == true
         local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
         local tType = spec.threshingType or "grain"
         local isAi = rhm_Combine.isAiWorkerActive(vehicle)
@@ -711,7 +709,7 @@ function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
         sys:update(
             vehicle, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
             isTurnedOn == true, false, false, spd, isAi,
-            cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+            cloggingMode, clogSensitivity, clogFactors,
             isHeaderTurnedOn
         )
     end
@@ -1067,8 +1065,7 @@ function rhm_Combine:onLoad(savegame)
         clogLevel = 0,         -- EN: Feeder/drum clogging buildup (0-100%) / UA: Рівень забивання молотарки (0-100%)
         clogState = 0,         -- EN: 0=normal, 1=warning, 2=slipClutch, 3=blocked / UA: 0=норма, 1=попередження, 2=муфта, 3=забито
         clogCause = 0,         -- EN: Primary clogging cause code / UA: Код причини забивання
-        isClogReversing = false,
-        clogAiRecover = false
+        isClogReversing = false
     }
     spec._moistureSample = {}
     spec._idleMoistureTimer = 0
@@ -3010,8 +3007,7 @@ function rhm_Combine.syncCloggingData(vehicle, spec)
     spec.data.clogLevel = sys.clogLevel or 0
     spec.data.clogState = sys.clogState or 0
     spec.data.clogCause = sys.clogCause or 0
-    spec.data.isClogReversing = (sys.isPlayerReversing == true or sys.aiRecoverActive == true)
-    spec.data.clogAiRecover = (sys.aiRecoverActive == true)
+    spec.data.isClogReversing = (sys.isPlayerReversing == true)
 end
 
 function rhm_Combine:updateWarnings(dt)
@@ -3648,7 +3644,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         local isMoving = ((self.getLastSpeed and self:getLastSpeed()) or 0) > 0.35
         local clogNeedsTick = sys ~= nil and (
             sys.isPlayerReversing == true
-            or sys.aiRecoverActive == true
             or (sys.reingestCooldownTimer or 0) > 0
             or (isTurnedOn and ((sys.clogLevel or 0) > 0 or (sys.clogState or 0) > 0))
         )
@@ -3722,8 +3717,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec, spec._rhmDormantIdle == false)
-        local isReverseOrRecover = sys ~= nil and (sys.isPlayerReversing == true or sys.aiRecoverActive == true)
-        rhm_Combine.raiseThrottledDataDirty(self, spec, isReverseOrRecover, isOccupied or isMoving or isReversing, _perfDiag, _perfT0)
+        local isClogRev = sys ~= nil and sys.isPlayerReversing == true
+        rhm_Combine.raiseThrottledDataDirty(self, spec, isClogRev, isOccupied or isMoving or isReversing, _perfDiag, _perfT0)
 
         if not isOccupied and not isMoving and not isReversing and not clogNeedsTick and spec.lastSyncedData and spec.lastSyncedData.load ~= nil then
             spec._rhmDormantIdle = true
@@ -3868,8 +3863,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)
-        local isReverseOrRecover = spec.cloggingSystem ~= nil and (spec.cloggingSystem.isPlayerReversing == true or spec.cloggingSystem.aiRecoverActive == true)
-        rhm_Combine.raiseThrottledDataDirty(self, spec, isReverseOrRecover, true, _perfDiag, _perfT0)
+        local isClogRev = spec.cloggingSystem ~= nil and spec.cloggingSystem.isPlayerReversing == true
+        rhm_Combine.raiseThrottledDataDirty(self, spec, isClogRev, true, _perfDiag, _perfT0)
         if _perfT0 ~= nil then
             _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
         end
@@ -4178,8 +4173,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         local cloggingMode = (settings and settings.cloggingMode) or 2
         local clogSensitivity = (settings and settings.clogSensitivity) or 2
         local clogFactors = (settings and settings.clogFactors) or 2
-        local aiCloggingMode = (settings and settings.aiCloggingMode) or 1
-        local clogDropPile = settings and settings.clogDropPile == true
 
         local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
         local tType = spec.threshingType or "grain"
@@ -4200,7 +4193,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         sys:update(
             self, dt, loadPct, massKgS, moistPct, mLimit, weedR, effVal,
             mType, tType, true, cutterIsTurnedOn, true, currentSpeed,
-            isAiWorker, cloggingMode, clogSensitivity, clogFactors, aiCloggingMode, clogDropPile,
+            isAiWorker, cloggingMode, clogSensitivity, clogFactors,
             true, strawRatio, moistMode
         )
         rhm_Combine.syncCloggingData(self, spec)
@@ -4326,10 +4319,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
-                local aiEarlySlow = isAI and (not settings or (settings.aiCloggingMode or 1) == 1)
-                    and (not settings or settings.enableWeedSlowdown ~= false) and clogLvlNow >= 35.0
-                local isClogSlowdownServer = (clogLvlNow >= 100.0) or aiEarlySlow
-                    or ((isAI or (settings and settings.clogAutoSlowdown == true)) and clogLvlNow >= 65.0)
+                local isClogSlowdownServer = (not isAI) and ((clogLvlNow >= 100.0)
+                    or ((settings and settings.clogAutoSlowdown == true) and clogLvlNow >= 65.0))
                 local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
                 local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
 

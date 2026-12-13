@@ -96,8 +96,6 @@ function RHMSettings.new(manager)
     self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
     self.clogSensitivity = 2            -- EN: 1=Low (0.6x), 2=Standard (1.0x), 3=High (1.5x) / UA: 1=Низька, 2=Стандартна, 3=Висока
     self.clogFactors = 2                -- EN: 1=Overload Only, 2=All (Overload + Moisture & Weeds) / UA: 1=Тільки перевантаження, 2=Всі фактори
-    self.aiCloggingMode = 1             -- EN: 1=Auto-Recover, 2=Manual Assist, 3=Off (AI Immune) / UA: 1=Авто-очистка, 2=Ручна, 3=Вимкнено для ШІ
-    self.clogDropPile = false           -- EN: Drop cleared straw/chaff pile ahead of cutter on reverse / UA: Скидати купу соломи при реверсі жатки
     self.clogAutoSlowdown = false       -- EN: Automatic speed reduction when clogging >= 65% to prevent hard jam / UA: Авто-зменшення швидкості при забиванні >= 65%
     self.alarmMode = RHMSettings.ALARM_MODE_SMART -- EN: Alarm mode (1=Smart, 2=Continuous, 3=Off) / UA: Режим зумера
     self.enableAlarmSound = true        -- EN: Cabin overload buzzer alarm / UA: Кабінний зумер перевантаження
@@ -343,8 +341,6 @@ function RHMSettings:resetToDefaults()
         self.cloggingMode = 2
         self.clogSensitivity = 2
         self.clogFactors = 2
-        self.aiCloggingMode = 1
-        self.clogDropPile = false
         self.clogAutoSlowdown = false
     end
     self.showHUD = true

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - シミュレーション" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; ディスプレイ" />
         <text name="input_RHM_OPEN_MENU" text="コンバイン設定メニュー" />
         <text name="input_RHM_TOGGLE_HUD" text="収穫HUDの表示切替" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="過負荷アラーム音" />
         <text name="rhm_overload_sounds_long" text="過負荷時やロス超過時にキャビンアラーム音と機械負荷音を再生" />
         <text name="rhm_section_audio" text="Realistic Harvesting - キャビン音響" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - 物理・速度" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - 環境・圃場" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - 詰まり" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - 操作・AI・トリップ" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - 単位・ヒント" />
         <text name="rhm_alarm_sounds_short" text="過負荷アラームブザー" />
         <text name="rhm_alarm_sounds_long" text="エンジン負荷が危険域（105%以上）に達するか、穀物ロスが5%を超えた際のキャビンブザー音。" />
         <text name="rhm_alarm_mode_smart" text="スマート（3回ビープ）" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="極端な過負荷のみか、水分・雑草・設定ミスも含めるか選択します。" />
         <text name="rhm_clog_factors_overload" text="過負荷のみ" />
         <text name="rhm_clog_factors_all" text="すべて (負荷 + 水分・雑草)" />
-        <text name="rhm_setting_clog_ai_title" text="AI作業員の詰まり" />
-        <text name="rhm_setting_clog_ai_desc" text="自動回復は事前に減速・逆転します；手動補助は停止して通知；オフはAI無効。" />
-        <text name="rhm_clog_ai_auto" text="自動回復" />
-        <text name="rhm_clog_ai_manual" text="手動補助" />
-        <text name="rhm_clog_ai_off" text="オフ (AI無効)" />
-        <text name="rhm_setting_clog_pile_title" text="解除時に山を排出" />
-        <text name="rhm_setting_clog_pile_desc" text="詰まり解除時にヘッダー前へ少量の藁/飼料を排出します。" />
         <text name="rhm_clog_warn_slip" text="スリップクラッチ作動！停止して RShift+B を長押ししてください！" />
         <text name="rhm_clog_warn_blocked_reverse" text="フィーダー詰まり！停止して RShift+B を長押し！" />
         <text name="rhm_clog_warn_blocked_foot" text="脱穀部詰まり！降車してヘッダー付近で RShift+C を長押し！" />

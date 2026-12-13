@@ -16,8 +16,7 @@ local integerSettings = {
     moistureSource = 2,
     cloggingMode = 3,
     clogSensitivity = 3,
-    clogFactors = 2,
-    aiCloggingMode = 3
+    clogFactors = 2
 }
 
 local function isServerSetting(name)

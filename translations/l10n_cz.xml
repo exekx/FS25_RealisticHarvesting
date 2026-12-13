@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulace" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD a Zobrazení" />
         <text name="input_RHM_OPEN_MENU" text="Menu Kombajnu" />
         <text name="input_RHM_TOGGLE_HUD" text="Přepnout HUD sklizně" />
@@ -79,6 +78,11 @@
         <text name="rhm_overload_sounds_short" text="Zvuky přetížení a namáhání" />
         <text name="rhm_overload_sounds_long"><![CDATA[Přehrávat realistický alarm v kabině a zvuky namáhání mlátičky při přetížení kombajnu nebo ztrátách zrna.]]></text>
         <text name="rhm_section_audio" text="Realistic Harvesting - Zvuk v kabině" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fyzika a Rychlost" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Prostředí a Pole" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Ucpávání" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Ovládání, AI a Počítadlo" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Jednotky a Tipy" />
         <text name="rhm_alarm_sounds_short" text="Bzučák přetížení" />
         <text name="rhm_alarm_sounds_long" text="Režim zvukového bzučáku v kabině při silném přetížení (105%+) nebo vysokých ztrátách (&gt;5%)." />
         <text name="rhm_alarm_mode_smart" text="Chytrý (3 pípnutí)" />
@@ -615,13 +619,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Zvolte, zda ucpání způsobí jen extrémní přetížení, nebo i vlhkost, plevel a seřízení." />
         <text name="rhm_clog_factors_overload" text="Pouze přetížení" />
         <text name="rhm_clog_factors_all" text="Vše (Zatížení + Vlhkost a Plevel)" />
-        <text name="rhm_setting_clog_ai_title" text="Ucpávání AI pracovníků" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Obnova zpomalí a krátce vrátí chod AI; Ruční zastaví AI; Vypnuto dává AI imunitu." />
-        <text name="rhm_clog_ai_auto" text="Auto-Obnova" />
-        <text name="rhm_clog_ai_manual" text="Ruční pomoc" />
-        <text name="rhm_clog_ai_off" text="Vypnuto (AI imunní)" />
-        <text name="rhm_setting_clog_pile_title" text="Vysypat hromadu při čištění" />
-        <text name="rhm_setting_clog_pile_desc" text="Vysype malou hromádku slámy před lištu po uvolnění ucpání." />
         <text name="rhm_clog_warn_slip" text="Prokluzová spojka aktivní! Zastavte a podržte RShift+B pro zpětný chod!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Kombajn je ucpaný! Zastavte a podržte RShift+B!" />
         <text name="rhm_clog_warn_blocked_foot" text="Kombajn je ucpaný! Vystupte a vyčistěte u lišty (RShift+C)!" />

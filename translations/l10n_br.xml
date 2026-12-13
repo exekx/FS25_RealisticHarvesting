@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulação" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD e Visualização" />
         <text name="input_RHM_OPEN_MENU" text="Menu Colheitadeira" />
         <text name="input_RHM_TOGGLE_HUD" text="Alternar HUD de colheita" />
@@ -77,6 +76,11 @@
         <text name="rhm_overload_sounds_short" text="Áudio de Sobrecarga e Esforço" />
         <text name="rhm_overload_sounds_long" text="Toca alarme na cabine quando a máquina estiver sobrecarregada ou exceder os limites de perda." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Áudio da Cabine" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Física e Velocidade" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Ambiente e Campo" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Entupimento" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Controles, IA e Viagem" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Unidades e Dicas" />
         <text name="rhm_alarm_sounds_short" text="Alarme Sonoro de Sobrecarga" />
         <text name="rhm_alarm_sounds_long" text="Modo do alarme sonoro na cabine com sobrecarga severa (105%+) ou perdas elevadas (&gt;5%)." />
         <text name="rhm_alarm_mode_smart" text="Inteligente (3 bips)" />
@@ -613,13 +617,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Define se embucha apenas por sobrecarga extrema ou também por umidade, mato e regulagem ruim." />
         <text name="rhm_clog_factors_overload" text="Somente sobrecarga" />
         <text name="rhm_clog_factors_all" text="Todos (Carga + Umidade e Mato)" />
-        <text name="rhm_setting_clog_ai_title" text="Embuchamento de trabalhadores IA" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Recuperação desacelera e reverte a IA; Manual para a IA; Desativado deixa a IA imune." />
-        <text name="rhm_clog_ai_auto" text="Auto-Recuperação" />
-        <text name="rhm_clog_ai_manual" text="Assistência manual" />
-        <text name="rhm_clog_ai_off" text="Desativado (IA imune)" />
-        <text name="rhm_setting_clog_pile_title" text="Despejar monte ao limpar" />
-        <text name="rhm_setting_clog_pile_desc" text="Solta um pequeno monte na frente da plataforma após limpar o alimentador." />
         <text name="rhm_clog_warn_slip" text="Embreagem de segurança ativa! Pare e segure RShift+B para reverter!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Alimentador travado! Pare totalmente e segure RShift+B!" />
         <text name="rhm_clog_warn_blocked_foot" text="Alimentador travado! Desça da cabine e limpe na plataforma (RShift+C)!" />

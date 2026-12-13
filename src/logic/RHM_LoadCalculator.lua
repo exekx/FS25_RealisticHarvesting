@@ -1705,15 +1705,16 @@ end
 ---    Returns true when a hard stop (<= 0.01) or active slowdown (< 0.99) was applied.
 ---UA: Застосовує обмеження швидкості або зупинку від системи забивання до self.speedLimit.
 function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
+    if isAiWorker then
+        return false
+    end
     local rhmSpec = vehicle and vehicle.spec_rhm_Combine
     if not (rhmSpec and rhmSpec.cloggingSystem) then
         return false
     end
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-    local aiClogMode = (settings and settings.aiCloggingMode) or 1
     local clogAutoSlow = settings and settings.clogAutoSlowdown == true
-    local weedSlowdown = (not settings) or (settings.enableWeedSlowdown ~= false)
-    local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(isAiWorker, aiClogMode, clogAutoSlow, weedSlowdown)
+    local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
     if clogMult <= 0.01 then
         self.speedLimit = 0.001
         return true

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Симуляція" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD та Відображення" />
         <text name="input_RHM_OPEN_MENU" text="Меню Налаштувань Жнив" />
         <text name="input_RHM_TOGGLE_HUD" text="Перемкнути HUD жнив" />
@@ -81,6 +80,11 @@
         <text name="rhm_overload_sounds_short" text="Звуки перевантаження та стресу" />
         <text name="rhm_overload_sounds_long"><![CDATA[Відтворювати реалістичний сигнал тривоги в кабіні та гул молотарки при перевантаженні або надмірних втратах урожаю.]]></text>
         <text name="rhm_section_audio" text="Realistic Harvesting - Звук" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Фізика та Швидкість" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Середовище та Поле" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Забивання" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Керування, ШІ та Лічильник" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Одиниці та Підказки" />
         <text name="rhm_alarm_sounds_short" text="Режим зумера перевантаження" />
         <text name="rhm_alarm_sounds_long" text="Режим роботи звукового кабінного зумера при перевантаженні двигуна (понад 105%) або критичних втратах (понад 5%)." />
         <text name="rhm_alarm_mode_smart" text="Розумний (3 сигнали)" />
@@ -614,13 +618,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Визначає, чи забивання виникає лише від сильного перевантаження, чи також від вологості, бур'янів та налаштувань." />
         <text name="rhm_clog_factors_overload" text="Тільки перевантаження" />
         <text name="rhm_clog_factors_all" text="Всі фактори (Навант. + Волога і Бур'яни)" />
-        <text name="rhm_setting_clog_ai_title" text="Забивання для ШІ-наймитів" />
-        <text name="rhm_setting_clog_ai_desc" text="Авто-очистка заздалегідь сповільнює наймита і реверсує легкі забивання; Ручна зупиняє наймита; Вимкнено робить ШІ імунним." />
-        <text name="rhm_clog_ai_auto" text="Авто-очистка" />
-        <text name="rhm_clog_ai_manual" text="Ручна допомога" />
-        <text name="rhm_clog_ai_off" text="Вимкнено (ШІ не забивається)" />
-        <text name="rhm_setting_clog_pile_title" text="Скидання купи при реверсі" />
-        <text name="rhm_setting_clog_pile_desc" text="Висипає невелику купу соломи/маси перед жаткою після прочищення забивання." />
         <text name="rhm_clog_warn_slip" text="Спрацювала запобіжна муфта! Повністю зупиніться і затисніть RShift+B для реверсу!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Молотарка забита! Повністю зупиніться і утримуйте RShift+B для прочистки!" />
         <text name="rhm_clog_warn_blocked_foot" text="Молотарка забита! Вийдіть з кабіни та прочистіть біля жатки (RShift+C)!" />

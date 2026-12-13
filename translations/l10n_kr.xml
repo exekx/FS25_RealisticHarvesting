@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - 시뮬레이션" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD 및 디스플레이" />
         <text name="input_RHM_OPEN_MENU" text="콤바인 설정 메뉴" />
         <text name="input_RHM_TOGGLE_HUD" text="수확 HUD 켜기/끄기" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="과부하 사운드" />
         <text name="rhm_overload_sounds_long" text="콤바인 과부하 또는 손실 초과 시 운전실 경보음 및 기계 진동음 재생" />
         <text name="rhm_section_audio" text="Realistic Harvesting - 캐빈 오디오" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - 물리 및 속도" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - 환경 및 필드" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - 막힘" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - 제어, AI 및 트립" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - 단위 및 힌트" />
         <text name="rhm_alarm_sounds_short" text="과부하 경보 버저" />
         <text name="rhm_alarm_sounds_long" text="엔진 부하가 심각한 과부하(105%+)에 도달하거나 손실이 5%를 초과할 때의 캐빈 버저 모드." />
         <text name="rhm_alarm_mode_smart" text="스마트 (3회 비프음)" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="심각한 과부하만 적용할지 수분, 잡초, 설정 오차를 포함할지 선택합니다." />
         <text name="rhm_clog_factors_overload" text="과부하만" />
         <text name="rhm_clog_factors_all" text="전체 (부하 + 수분 및 잡초)" />
-        <text name="rhm_setting_clog_ai_title" text="AI 작업자 막힘" />
-        <text name="rhm_setting_clog_ai_desc" text="자동 복구는 감속 후 역회전 해결; 수동 지원은 AI 정지; 끄기는 AI 면제." />
-        <text name="rhm_clog_ai_auto" text="자동 복구" />
-        <text name="rhm_clog_ai_manual" text="수동 지원" />
-        <text name="rhm_clog_ai_off" text="끄기 (AI 면제)" />
-        <text name="rhm_setting_clog_pile_title" text="제거 시 더미 배출" />
-        <text name="rhm_setting_clog_pile_desc" text="막힘을 뚫을 때 헤더 앞에 작은 짚/작물 더미를 배출합니다." />
         <text name="rhm_clog_warn_slip" text="슬립 클러치 작동! 정차 후 RShift+B를 길게 눌러 역회전하세요!" />
         <text name="rhm_clog_warn_blocked_reverse" text="피더가 막혔습니다! 완전히 정차 후 RShift+B를 누르세요!" />
         <text name="rhm_clog_warn_blocked_foot" text="피더가 막혔습니다! 하차 후 헤더 근처에서 RShift+C를 누르세요!" />

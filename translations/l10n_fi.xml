@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulaatio" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD ja näkymä" />
         <text name="input_RHM_OPEN_MENU" text="Puimurin asetukset" />
         <text name="input_RHM_TOGGLE_HUD" text="Kytke puinti-HUD päälle/pois" />
@@ -75,6 +74,11 @@
         <text name="rhm_overload_sounds_short" text="Ylikuormitusäänet" />
         <text name="rhm_overload_sounds_long" text="Toista ohjaamohälytys ja koneiston rasitusäänet ylikuormituksen tai suuren hävikin aikana" />
         <text name="rhm_section_audio" text="Realistic Harvesting - Ohjaamon äänet" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fysiikka ja Nopeus" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Ympäristö ja Pelto" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Tukkeutuminen" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Ohjaus, Tekoäly ja Laskuri" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Yksiköt ja Vihjeet" />
         <text name="rhm_alarm_sounds_short" text="Ylikuormitussummeri" />
         <text name="rhm_alarm_sounds_long" text="Ohjaamosummeri vakavassa moottorin ylikuormituksessa (105%+) tai hävikin ylittäessä 5%." />
         <text name="rhm_alarm_mode_smart" text="Älykäs (3 piippausta)" />
@@ -611,13 +615,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Valitse aiheutuuko tukos vain äärimmäisestä ylikuormasta vai myös kosteudesta, rikkaruohoista ja säädöistä." />
         <text name="rhm_clog_factors_overload" text="Vain ylikuorma" />
         <text name="rhm_clog_factors_all" text="Kaikki (Kuorma + Kosteus &amp; Rikkaruohot)" />
-        <text name="rhm_setting_clog_ai_title" text="Tekoälytyöntekijän tukokset" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Palautus hidastaa ja peruuttaa syöttöä automaattisesti; Manuaalinen pysäyttää; Pois suojaa tekoälyä." />
-        <text name="rhm_clog_ai_auto" text="Auto-Palautus" />
-        <text name="rhm_clog_ai_manual" text="Manuaalinen apu" />
-        <text name="rhm_clog_ai_off" text="Pois (AI immuuni)" />
-        <text name="rhm_setting_clog_pile_title" text="Pudota kasa puhdistaessa" />
-        <text name="rhm_setting_clog_pile_desc" text="Jättää pienen kasan leikkuupöydän eteen tukoksen poistamisen jälkeen." />
         <text name="rhm_clog_warn_slip" text="Luistokytkin luistaa! Pysähdy ja pidä RShift+B pohjassa!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Syöttö tukossa! Pysähdy täysin ja pidä RShift+B!" />
         <text name="rhm_clog_warn_blocked_foot" text="Syöttö tukossa! Poistu ohjaamosta ja puhdista pöydältä (RShift+C)!" />
