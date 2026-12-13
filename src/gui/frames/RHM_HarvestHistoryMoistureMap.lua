@@ -21,6 +21,20 @@ local function safeL10n(key, fallback)
     return fallback or key
 end
 
+local function setRoundColor(elem, r, g, b, a)
+    if elem == nil then
+        return
+    end
+    if elem.color ~= nil then
+        elem.color[1] = r
+        elem.color[2] = g
+        elem.color[3] = b
+        elem.color[4] = a or 1.0
+    elseif elem.setImageColor ~= nil then
+        elem:setImageColor(nil, r, g, b, a or 1.0)
+    end
+end
+
 local MICRO_TAG_KEYS = {
     lowland = "rhm_probe_micro_hollow",
     hilltop = "rhm_probe_micro_ridge",
@@ -35,6 +49,10 @@ function RHM_HarvestHistoryMoistureMap.new(l18n)
     self.activeLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1
     self.statusRefreshTimer = 0
     self.cursorRefreshTimer = 0
+    self.isPanelCollapsed = false
+    self._hoveredTier = 0
+    self._collapseOpenX = nil
+    self._collapseOpenY = nil
     return self
 end
 
@@ -121,13 +139,22 @@ function RHM_HarvestHistoryMoistureMap:updateCursorDeadzones()
     end
     self.ingameMap:clearCursorDeadzones()
 
-    -- Keep clicks on the right legend sidebar from dragging the map
-    if self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
+    -- Keep clicks on the left filter drawer (when expanded) from dragging the map
+    if (not self.isPanelCollapsed) and self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
         self.ingameMap:addCursorDeadzone(
             self.sidePanel.absPosition[1],
             self.sidePanel.absPosition[2],
             self.sidePanel.absSize[1],
             self.sidePanel.absSize[2]
+        )
+    end
+    -- Always protect the collapse handle tab
+    if self.collapseHandle ~= nil and self.collapseHandle.absPosition ~= nil and self.collapseHandle.absSize ~= nil then
+        self.ingameMap:addCursorDeadzone(
+            self.collapseHandle.absPosition[1],
+            self.collapseHandle.absPosition[2],
+            self.collapseHandle.absSize[1],
+            self.collapseHandle.absSize[2]
         )
     end
     -- Protect left TabbedMenu tab rail and bottom action button bar
@@ -169,14 +196,51 @@ function RHM_HarvestHistoryMoistureMap:onDrawPostIngameMap(element, ingameMap)
     end
 end
 
+function RHM_HarvestHistoryMoistureMap:applyHoveredTier(tier)
+    local target = tier or 0
+    if self._hoveredTier == target then
+        return
+    end
+    self._hoveredTier = target
+
+    for i = 1, 5 do
+        local bg = self["legendRowBg" .. i]
+        local lbl = self["legendLabel" .. i]
+        if i == target then
+            setRoundColor(bg, 0.52, 0.72, 0.04, 1.0)
+            if lbl and lbl.setTextColor then
+                lbl:setTextColor(0.06, 0.07, 0.05, 1.0)
+            end
+        else
+            setRoundColor(bg, 0.185, 0.192, 0.178, 1.0)
+            if lbl and lbl.setTextColor then
+                lbl:setTextColor(0.95, 0.96, 0.94, 1.0)
+            end
+        end
+    end
+end
+
 function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
     local isSoil = (self.activeLayer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
 
-    if self.btnLayerCrop and self.btnLayerCrop.applyProfile then
-        self.btnLayerCrop:applyProfile(isSoil and "rhmMapLayerBtn" or "rhmMapLayerBtnActive")
+    if self.layerTitleText then
+        local titleKey = isSoil and "rhm_map_layer_soil" or "rhm_map_layer_crop"
+        self.layerTitleText:setText(safeL10n(titleKey, isSoil and "Soil Moisture" or "Surface Moisture"))
     end
-    if self.btnLayerSoil and self.btnLayerSoil.applyProfile then
-        self.btnLayerSoil:applyProfile(isSoil and "rhmMapLayerBtnActive" or "rhmMapLayerBtn")
+
+    if self.layerDot1 then
+        if isSoil then
+            setRoundColor(self.layerDot1, 0.42, 0.44, 0.42, 1.0)
+        else
+            setRoundColor(self.layerDot1, 0.52, 0.72, 0.04, 1.0)
+        end
+    end
+    if self.layerDot2 then
+        if isSoil then
+            setRoundColor(self.layerDot2, 0.52, 0.72, 0.04, 1.0)
+        else
+            setRoundColor(self.layerDot2, 0.42, 0.44, 0.42, 1.0)
+        end
     end
 
     if self.layerHintText then
@@ -189,13 +253,14 @@ function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
         local swatch = self["legendSwatch" .. tier]
         local label = self["legendLabel" .. tier]
         local col = RHM_MoistureMap and RHM_MoistureMap.getTierColor(self.activeLayer, tier) or { 0.5, 0.5, 0.5 }
-        if swatch and swatch.setImageColor then
-            swatch:setImageColor(nil, col[1], col[2], col[3], 1.0)
-        end
+        setRoundColor(swatch, col[1], col[2], col[3], 1.0)
         if label then
             label:setText(safeL10n(prefix .. tier, ""))
         end
     end
+
+    self._hoveredTier = -1
+    self:applyHoveredTier(0)
 end
 
 function RHM_HarvestHistoryMoistureMap:refreshStatusText()
@@ -262,6 +327,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         if self.cursorZoneText then
             self.cursorZoneText:setText("")
         end
+        self:applyHoveredTier(0)
     end
 
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
@@ -299,10 +365,18 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         return
     end
 
-    if self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
+    if (not self.isPanelCollapsed) and self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
         local spX, spY = self.sidePanel.absPosition[1], self.sidePanel.absPosition[2]
         local spW, spH = self.sidePanel.absSize[1], self.sidePanel.absSize[2]
         if mx >= spX and mx <= spX + spW and my >= spY and my <= spY + spH then
+            setNeutral()
+            return
+        end
+    end
+    if self.collapseHandle ~= nil and self.collapseHandle.absPosition ~= nil and self.collapseHandle.absSize ~= nil then
+        local chX, chY = self.collapseHandle.absPosition[1], self.collapseHandle.absPosition[2]
+        local chW, chH = self.collapseHandle.absSize[1], self.collapseHandle.absSize[2]
+        if mx >= chX and mx <= chX + chW and my >= chY and my <= chY + chH then
             setNeutral()
             return
         end
@@ -349,9 +423,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
 
     local col = RHM_MoistureMap.getGradientColor(self.activeLayer, level)
     if self.cursorSwatch then
-        if self.cursorSwatch.setImageColor then
-            self.cursorSwatch:setImageColor(nil, col[1], col[2], col[3], 1.0)
-        end
+        setRoundColor(self.cursorSwatch, col[1], col[2], col[3], 1.0)
         self.cursorSwatch:setVisible(true)
     end
 
@@ -360,12 +432,44 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     if self.cursorZoneText then
         self.cursorZoneText:setText(safeL10n(zoneKey, ""))
     end
+    self:applyHoveredTier(tier)
 end
 
 function RHM_HarvestHistoryMoistureMap:updateData()
     self:refreshSidebarVisuals()
     self:refreshStatusText()
     self:refreshCursorReadout()
+end
+
+function RHM_HarvestHistoryMoistureMap:onClickToggleLayer()
+    local cropLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1
+    local soilLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2
+    local nextLayer = (self.activeLayer == cropLayer) and soilLayer or cropLayer
+    self:selectLayer(nextLayer)
+end
+
+function RHM_HarvestHistoryMoistureMap:onClickToggleSidebar()
+    if self.collapseHandle ~= nil and self._collapseOpenX == nil and self.collapseHandle.position ~= nil then
+        self._collapseOpenX = self.collapseHandle.position[1]
+        self._collapseOpenY = self.collapseHandle.position[2]
+    end
+
+    self.isPanelCollapsed = not self.isPanelCollapsed
+    if self.sidePanel ~= nil then
+        self.sidePanel:setVisible(not self.isPanelCollapsed)
+    end
+
+    if self.collapseHandle ~= nil and self.collapseHandle.setPosition ~= nil then
+        local targetX = self.isPanelCollapsed and 0 or (self._collapseOpenX or 0)
+        local targetY = self._collapseOpenY or (self.collapseHandle.position and self.collapseHandle.position[2]) or 0
+        self.collapseHandle:setPosition(targetX, targetY)
+    end
+
+    if self.collapseArrow ~= nil and self.collapseArrow.setImageSlice ~= nil then
+        self.collapseArrow:setImageSlice(nil, self.isPanelCollapsed and "rhmUi.glyph_arrow_right" or "rhmUi.glyph_arrow_left")
+    end
+
+    self:updateCursorDeadzones()
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickLayerCrop()

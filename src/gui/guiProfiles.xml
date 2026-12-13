@@ -343,7 +343,7 @@
         <imageColor value="$preset_colorTransparent" />
     </Profile>
 
-    <!-- Moisture Map Frame Profiles -->
+    <!-- Moisture Map Frame Profiles (Native FS25 Left Map Drawer Style) -->
     <Profile name="rhmMapFullFrame" extends="emptyPanel" with="anchorTopLeft">
         <size value="100% 100%" />
         <position value="0px 0px" />
@@ -357,15 +357,82 @@
         <limitCursorMovement value="false" />
     </Profile>
 
-    <Profile name="rhmMapSidePanel" extends="emptyPanel" with="anchorTopRight" />
+    <Profile name="rhmMapSidePanel" extends="emptyPanel" with="anchorTopLeft" />
 
     <Profile name="rhmMapSidebarBg" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
-        <imageColor value="0.02 0.022 0.025 0.94" />
+        <imageColor value="0.118 0.122 0.112 0.97" />
+    </Profile>
+
+    <Profile name="rhmMapSidebarBorder" extends="baseReference" with="anchorTopLeft">
+        <imageSliceId value="gui.colorPreset" />
+        <imageColor value="0.24 0.25 0.23 0.65" />
+    </Profile>
+
+    <Profile name="rhmMapCircleBtnBg" extends="baseReference" with="anchorTopLeft">
+        <color value="$preset_fs25_colorMainHighlight" />
+        <cornerSize value="0.90" />
+    </Profile>
+
+    <Profile name="rhmMapArrowGlyph" extends="baseReference" with="anchorTopLeft">
+        <imageColor value="$preset_fs25_colorMainDark" />
+    </Profile>
+
+    <Profile name="rhmMapInvisibleHitBtn" extends="baseReference" with="anchorTopLeft">
+        <imageSliceId value="gui.colorPreset" />
+        <imageColor value="0 0 0 0" />
+        <imageFocusedColor value="0 0 0 0" />
+        <imageSelectedColor value="0 0 0 0" />
+        <imageHighlightedColor value="1 1 1 0.14" />
+    </Profile>
+
+    <Profile name="rhmMapCategoryTitle" extends="baseReference" with="anchorTopLeft">
+        <textSize value="20px" />
+        <textBold value="true" />
+        <textUpperCase value="true" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textLayoutMode value="resize" />
+    </Profile>
+
+    <Profile name="rhmMapDotActive" extends="baseReference" with="anchorTopLeft">
+        <color value="$preset_fs25_colorMainHighlight" />
+        <cornerSize value="0.25" />
+    </Profile>
+
+    <Profile name="rhmMapDotInactive" extends="baseReference" with="anchorTopLeft">
+        <color value="0.42 0.44 0.42 1.0" />
+        <cornerSize value="0.25" />
+    </Profile>
+
+    <Profile name="rhmMapLegendPill" extends="baseReference" with="anchorTopLeft">
+        <color value="0.185 0.192 0.178 1.0" />
+        <cornerSize value="0.30" />
+    </Profile>
+
+    <Profile name="rhmMapLegendCap" extends="baseReference" with="anchorTopLeft">
+        <color value="1 1 1 1" />
+        <cornerSize value="0.30" />
+    </Profile>
+
+    <Profile name="rhmMapLegendRowText" extends="baseReference" with="anchorTopLeft">
+        <textSize value="14px" />
+        <textBold value="true" />
+        <textUpperCase value="true" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textLayoutMode value="resize" />
+    </Profile>
+
+    <Profile name="rhmMapInfoPill" extends="baseReference" with="anchorTopLeft">
+        <color value="0.150 0.156 0.145 1.0" />
+        <cornerSize value="0.30" />
     </Profile>
 
     <Profile name="rhmMapLegendText" extends="baseReference" with="anchorTopLeft">
-        <textSize value="14px" />
+        <textSize value="13px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorMainLight" />
         <textAlignment value="left" />
@@ -373,7 +440,7 @@
     </Profile>
 
     <Profile name="rhmMapBodyText" extends="baseReference" with="anchorTopLeft">
-        <textSize value="13px" />
+        <textSize value="12px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorGreyLight" />
         <textAlignment value="left" />
@@ -381,17 +448,20 @@
         <textMaxNumLines value="3" />
     </Profile>
 
-    <Profile name="rhmMapLegendSwatch" extends="baseReference" with="anchorTopLeft">
-        <imageSliceId value="gui.colorPreset" />
-        <imageColor value="1 1 1 1" />
-        <size value="26px 16px" />
+    <Profile name="rhmMapBottomBtn" extends="rhmActionButton">
+        <imageColor value="0.185 0.192 0.178 1.0" />
+        <imageFocusedColor value="0.185 0.192 0.178 1.0" />
+        <imageSelectedColor value="0.185 0.192 0.178 1.0" />
+        <imageHighlightedColor value="$preset_fs25_colorMainHighlight" />
+        <textSize value="13px" />
     </Profile>
 
-    <Profile name="rhmMapLayerBtn" extends="rhmSubTabFilter">
-        <size value="160px 34px" />
+    <Profile name="rhmMapCollapseBg" extends="baseReference" with="anchorTopLeft">
+        <color value="0.118 0.122 0.112 0.97" />
+        <cornerSize value="0.40" />
     </Profile>
 
-    <Profile name="rhmMapLayerBtnActive" extends="rhmSubTabFilterActive">
-        <size value="160px 34px" />
+    <Profile name="rhmMapCollapseArrow" extends="baseReference" with="anchorTopLeft">
+        <imageColor value="$preset_fs25_colorMainLight" />
     </Profile>
 </GUIProfiles>
