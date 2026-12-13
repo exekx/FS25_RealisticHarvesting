@@ -2,7 +2,7 @@
 <GUI>
     <GuiElement profile="uiInGameMenuFrame">
         <!-- Background Interactive Map -->
-        <IngameMap id="ingameMap" profile="rhmMoistureIngameMap" position="0px 0px" size="100% 100%" onDrawPostIngameMap="onDrawPostIngameMap" />
+        <IngameMap id="ingameMap" profile="rhmMoistureIngameMap" position="0px 0px" size="100% 100%" onDrawPreIngameMap="onDrawPreIngameMap" onDrawPostIngameMap="onDrawPostIngameMap" />
 
         <!-- Floating Right Legend & Controls Sidebar -->
         <GuiElement id="sidePanel" profile="rhmMapSidePanel" position="-24px -48px" size="380px 620px">

@@ -29,10 +29,30 @@ function RHM_HarvestHistoryMoistureMap.new(l18n)
     return self
 end
 
+function RHM_HarvestHistoryMoistureMap:bindIngameMap()
+    if self.ingameMap == nil or g_currentMission == nil then
+        return false
+    end
+
+    local hudMap = (g_currentMission.hud and g_currentMission.hud.getIngameMap and g_currentMission.hud:getIngameMap())
+        or (g_currentMission.hud and g_currentMission.hud.ingameMap)
+        or (g_inGameMenu and g_inGameMenu.pageMapOverview and g_inGameMenu.pageMapOverview.ingameMap and g_inGameMenu.pageMapOverview.ingameMap.ingameMap)
+
+    if hudMap ~= nil then
+        self.ingameMap:setIngameMap(hudMap)
+        if g_currentMission.terrainSize ~= nil then
+            self.ingameMap:setTerrainSize(g_currentMission.terrainSize)
+        end
+        return true
+    end
+    return false
+end
+
 function RHM_HarvestHistoryMoistureMap:initialize()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     self.activeLayer = (mapMgr and mapMgr.activeLayer) or (RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP) or 1
     self.statusRefreshTimer = 0
+    self:bindIngameMap()
 end
 
 function RHM_HarvestHistoryMoistureMap:onGuiSetupFinished()
@@ -48,18 +68,13 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     end
 
     -- Bind native HUD IngameMap component for fullscreen panning, zooming, and hotspots
-    if self.ingameMap ~= nil and g_currentMission ~= nil then
-        local hudMap = (g_currentMission.hud and g_currentMission.hud.getIngameMap and g_currentMission.hud:getIngameMap())
-            or (g_currentMission.hud and g_currentMission.hud.ingameMap)
-        if hudMap ~= nil then
-            self.ingameMap:setIngameMap(hudMap)
-        end
-        if g_currentMission.terrainSize ~= nil then
-            self.ingameMap:setTerrainSize(g_currentMission.terrainSize)
-        end
-        self.ingameMap:onOpen()
-        if self.ingameMap.registerActionEvents then
-            self.ingameMap:registerActionEvents()
+    if self.ingameMap ~= nil then
+        self:bindIngameMap()
+        if self.ingameMap.ingameMap ~= nil then
+            self.ingameMap:onOpen()
+            if self.ingameMap.registerActionEvents then
+                self.ingameMap:registerActionEvents()
+            end
         end
         self:updateCursorDeadzones()
     end
@@ -73,7 +88,7 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
 end
 
 function RHM_HarvestHistoryMoistureMap:onFrameClose()
-    if self.ingameMap ~= nil and self.ingameMap.onClose ~= nil then
+    if self.ingameMap ~= nil and self.ingameMap.ingameMap ~= nil and self.ingameMap.onClose ~= nil then
         self.ingameMap:onClose()
     end
     RHM_HarvestHistoryMoistureMap:superClass().onFrameClose(self)
@@ -111,6 +126,12 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
     if self.statusRefreshTimer >= 200 then
         self.statusRefreshTimer = 0
         self:refreshStatusText()
+    end
+end
+
+function RHM_HarvestHistoryMoistureMap:onDrawPreIngameMap(element, ingameMap)
+    if ingameMap == nil then
+        self:bindIngameMap()
     end
 end
 

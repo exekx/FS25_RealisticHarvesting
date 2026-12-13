@@ -349,8 +349,8 @@ function RHM_RealisticHarvestManager:loadHarvestHistoryGUI()
     self:injectEscMoistureMapPage()
 end
 
--- EN: Injects a standalone Moisture Heatmap page into the standard ESC InGameMenu (right after Map Overview).
--- UA: Додає самостійну вкладку теплової карти вологості до стандартного ESC-меню гри (одразу після Карти).
+-- EN: Injects a standalone Moisture Heatmap page into the standard ESC InGameMenu.
+-- UA: Додає самостійну вкладку теплової карти вологості до стандартного ESC-меню гри.
 function RHM_RealisticHarvestManager:injectEscMoistureMapPage()
     if not (g_gui and g_inGameMenu and self.mission and self.mission:getIsClient()) then
         return
@@ -366,10 +366,10 @@ function RHM_RealisticHarvestManager:injectEscMoistureMapPage()
     end
 
     local templateController = frameRoot.parent
-    local escPage = templateController:clone(paging, true, true, true)
-    escPage.name = "rhmEscMoistureMap"
+    local escPage = templateController:clone(nil, true, true, true)
+    escPage.name = "rhmMoistureMap"
     escPage.id = "pageRhmMoistureMap"
-    FocusManager:setGui(escPage.name)
+    escPage:setVisible(false)
 
     escPage.positionOrigin = paging.positionOrigin
     escPage.screenAlign = paging.screenAlign
@@ -381,47 +381,24 @@ function RHM_RealisticHarvestManager:injectEscMoistureMapPage()
         cloneRoot:setSize(unpack(paging.size))
     end
     escPage:setTarget(escPage, templateController, true)
-    FocusManager:loadElementFromCustomValues(escPage, nil, nil, false, false)
 
     if escPage.initialize then
         escPage:initialize()
     end
 
-    local title = (g_i18n and g_i18n:hasText("ui_rhmMoistureMap")) and g_i18n:getText("ui_rhmMoistureMap") or "Moisture Map"
-    if paging.pages ~= nil then
-        local foundIdx = nil
-        for i, p in ipairs(paging.pages) do
-            if p.element == escPage then
-                foundIdx = i
-                break
-            end
-        end
-        if foundIdx ~= nil then
-            local entry = table.remove(paging.pages, foundIdx)
-            local oldId = entry.id
-            entry.id = "RHM_MOISTURE_MAP"
-            entry.title = title
-            if oldId ~= nil and paging.idPageHash ~= nil then
-                paging.idPageHash[oldId] = nil
-            end
-            if paging.idPageHash ~= nil then
-                paging.idPageHash[entry.id] = entry
-            end
-            local insertPos = math.max(1, math.min(#paging.pages + 1, 2))
-            table.insert(paging.pages, insertPos, entry)
-            if paging.updatePageMapping then
-                paging:updatePageMapping()
-            end
-        end
-    end
+    -- PagingElement:addElement natively registers page id/title (via ui_rhmMoistureMap) without breaking internal hashes
+    paging:addElement(escPage)
 
-    local regPos = math.min(2, #g_inGameMenu.pageFrames + 1)
-    g_inGameMenu:registerPage(escPage, regPos, function() return true end)
+    FocusManager:setGui(escPage.name)
+    FocusManager:loadElementFromCustomValues(escPage, nil, nil, false, false)
+
+    g_inGameMenu:registerPage(escPage, nil, function() return true end)
     g_inGameMenu:addPageTab(escPage, nil, nil, "rhmUi.icon_cause_moisture")
     g_inGameMenu:rebuildTabList()
     if g_inGameMenu.setPageSelectorTitles then
         g_inGameMenu:setPageSelectorTitles()
     end
+    escPage:setVisible(false)
 
     g_inGameMenu.rhmMoistureMapPage = escPage
     self.escMoistureMapPage = escPage
