@@ -65,7 +65,7 @@ end
 RHM_MoistureMap.CROP_GRADIENT = buildGradientPalette(RHM_MoistureMap.CROP_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 RHM_MoistureMap.SOIL_GRADIENT = buildGradientPalette(RHM_MoistureMap.SOIL_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 
-local BAKE_BUDGET_SEC = 0.007
+local BAKE_BUDGET_SEC = 0.008
 local AUTO_REFRESH_MS = 30000
 local OVERLAY_ALPHA = 1.0
 
@@ -123,10 +123,10 @@ function RHM_MoistureMap.new()
     self.spanOverlay = nil
     self.spanOverlayId = nil
 
-    -- Static coarse (128x128) terrain relief, aspect, soil type & height cache (populated lazily on field cells)
+    -- Static coarse (128x128) terrain relief, aspect, soil texture offset & height cache (populated lazily on field cells)
     self.coarseRelief = {}
     self.coarseNorthSlope = {}
-    self.coarseSoilType = {}
+    self.coarseSoilTex = {}
     self.coarseHeight = {}
 
     self._elevSum = 0.0
@@ -196,7 +196,7 @@ function RHM_MoistureMap:delete()
 
     self.coarseRelief = {}
     self.coarseNorthSlope = {}
-    self.coarseSoilType = {}
+    self.coarseSoilTex = {}
     self.coarseHeight = {}
     self._elevSum = 0.0
     self._elevCount = 0
@@ -255,8 +255,8 @@ function RHM_MoistureMap:ensureInitialized()
     self.terrainSize = terrainSize
     self.terrainNode = terrainNode
 
-    -- High-res adaptive grid (1.6m on 1x, 3.2m on 2x, 9.1m on 4x, 18.3m on 16x)
-    self.gridSize = (terrainSize <= 2048) and 640 or 448
+    -- High-res power-of-two grid (1.0m on 1x, 2.0m on 2x, 8.0m on 4x, 16.0m on 16x)
+    self.gridSize = (terrainSize <= 2048) and 1024 or 512
     self.cellSize = self.terrainSize / self.gridSize
     self.coarseSize = 128
     self.coarseCellSize = self.terrainSize / self.coarseSize
@@ -357,19 +357,21 @@ function RHM_MoistureMap:getOrPopulateCoarseCell(moistureSys, cix, ciz)
     local coarseSize = self.coarseSize
     local cIdx = ciz * coarseSize + cix + 1
     local relief = self.coarseRelief[cIdx]
-    local northSlope, soilTypeIdx, h0
+    local northSlope, soilTex, h0
 
     if relief == nil then
         local halfSize = self.terrainSize * 0.5
         local coarseCellSize = self.coarseCellSize
         local coarseCx = -halfSize + (cix + 0.5) * coarseCellSize
         local coarseCz = -halfSize + (ciz + 0.5) * coarseCellSize
+        local soilTypeIdx
         relief, northSlope, soilTypeIdx, h0 = moistureSys:computeTerrainReliefAndSoil(coarseCx, coarseCz)
         h0 = h0 or 0.0
+        soilTex = RHM_MoistureSystem.getSoilTypeOffsetPct(soilTypeIdx)
 
         self.coarseRelief[cIdx] = relief
         self.coarseNorthSlope[cIdx] = northSlope
-        self.coarseSoilType[cIdx] = soilTypeIdx
+        self.coarseSoilTex[cIdx] = soilTex
         self.coarseHeight[cIdx] = h0
 
         self._elevSum = self._elevSum + h0
@@ -382,11 +384,43 @@ function RHM_MoistureMap:getOrPopulateCoarseCell(moistureSys, cix, ciz)
         end
     else
         northSlope = self.coarseNorthSlope[cIdx]
-        soilTypeIdx = self.coarseSoilType[cIdx]
+        soilTex = self.coarseSoilTex[cIdx] or 0.0
         h0 = self.coarseHeight[cIdx] or 0.0
     end
 
-    return relief, northSlope, soilTypeIdx, h0
+    return relief, northSlope, soilTex, h0
+end
+
+function RHM_MoistureMap:sampleCoarseBilinear(moistureSys, wx, wz)
+    local coarseSize = self.coarseSize
+    local halfSize = self.terrainSize * 0.5
+    local fx = ((wx + halfSize) / self.terrainSize) * coarseSize - 0.5
+    local fz = ((wz + halfSize) / self.terrainSize) * coarseSize - 0.5
+    local x0 = clamp(math.floor(fx), 0, coarseSize - 1)
+    local z0 = clamp(math.floor(fz), 0, coarseSize - 1)
+    local x1 = math.min(coarseSize - 1, x0 + 1)
+    local z1 = math.min(coarseSize - 1, z0 + 1)
+    local tx = clamp(fx - x0, 0.0, 1.0)
+    local tz = clamp(fz - z0, 0.0, 1.0)
+
+    local r00, ns00, st00, h00 = self:getOrPopulateCoarseCell(moistureSys, x0, z0)
+    local r10, ns10, st10, h10 = self:getOrPopulateCoarseCell(moistureSys, x1, z0)
+    local r01, ns01, st01, h01 = self:getOrPopulateCoarseCell(moistureSys, x0, z1)
+    local r11, ns11, st11, h11 = self:getOrPopulateCoarseCell(moistureSys, x1, z1)
+
+    local itx = 1.0 - tx
+    local itz = 1.0 - tz
+    local w00 = itx * itz
+    local w10 = tx * itz
+    local w01 = itx * tz
+    local w11 = tx * tz
+
+    local relief = r00 * w00 + r10 * w10 + r01 * w01 + r11 * w11
+    local northSlope = ns00 * w00 + ns10 * w10 + ns01 * w01 + ns11 * w11
+    local soilTex = st00 * w00 + st10 * w10 + st01 * w01 + st11 * w11
+    local h0 = h00 * w00 + h10 * w10 + h01 * w01 + h11 * w11
+
+    return relief, northSlope, soilTex, h0
 end
 
 function RHM_MoistureMap:inspectWorldPos(wx, wz, layer)
@@ -410,22 +444,16 @@ function RHM_MoistureMap:inspectWorldPos(wx, wz, layer)
         return false, nil, nil, nil
     end
 
-    local coarseSize = self.coarseSize
-    local cix = math.floor(((wx + halfSize) / self.terrainSize) * coarseSize)
-    local ciz = math.floor(((wz + halfSize) / self.terrainSize) * coarseSize)
-    cix = clamp(cix, 0, coarseSize - 1)
-    ciz = clamp(ciz, 0, coarseSize - 1)
-
-    local relief, northSlope, soilTypeIdx, h0 = self:getOrPopulateCoarseCell(moistureSys, cix, ciz)
+    local relief, northSlope, soilTex, h0 = self:sampleCoarseBilinear(moistureSys, wx, wz)
     local elevDelta = (self._elevCount >= 16) and clamp((self.meanFieldY - h0) / 12.0, -1.0, 1.0) or 0.0
     local spotNoise = moistureSys:sampleSpatialNoise(wx, wz)
-    local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta)
+    local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, 0, spotNoise, elevDelta, soilTex)
 
     local microTag = RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
-    if microTag == "flat" then
-        if elevDelta >= 0.35 then
+    if microTag == "flat" and ((self._maxFieldY or 0.0) - (self._minFieldY or 0.0)) >= 2.5 then
+        if elevDelta >= 0.25 then
             microTag = "lowland"
-        elseif elevDelta <= -0.35 then
+        elseif elevDelta <= -0.25 then
             microTag = "hilltop"
         end
     end
@@ -477,16 +505,10 @@ function RHM_MoistureMap:bakeRowStep(iz)
 
     local gridSize = self.gridSize
     local cellSize = self.cellSize
-    local coarseSize = self.coarseSize
     local halfSize = self.terrainSize * 0.5
     local wzCenter = -halfSize + (iz + 0.5) * cellSize
     local hasMeanElev = (self._elevCount >= 16)
     local meanY = self.meanFieldY
-
-    local ciz = math.floor(iz * coarseSize / gridSize)
-    if ciz >= coarseSize then
-        ciz = coarseSize - 1
-    end
 
     local cropRow = self._cropRow
     local soilRow = self._soilRow
@@ -500,15 +522,10 @@ function RHM_MoistureMap:bakeRowStep(iz)
         else
             self._bakeFieldCells = self._bakeFieldCells + 1
 
-            local cix = math.floor(ix * coarseSize / gridSize)
-            if cix >= coarseSize then
-                cix = coarseSize - 1
-            end
-
-            local relief, northSlope, soilTypeIdx, h0 = self:getOrPopulateCoarseCell(moistureSys, cix, ciz)
+            local relief, northSlope, soilTex, h0 = self:sampleCoarseBilinear(moistureSys, wxCenter, wzCenter)
             local elevDelta = hasMeanElev and clamp((meanY - h0) / 12.0, -1.0, 1.0) or 0.0
             local spotNoise = moistureSys:sampleSpatialNoise(wxCenter, wzCenter)
-            local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta)
+            local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, 0, spotNoise, elevDelta, soilTex)
 
             cropRow[ix + 1] = classifySurfaceLevel(surfaceIndex)
             soilRow[ix + 1] = classifySoilLevel(soilPct)
@@ -576,7 +593,7 @@ function RHM_MoistureMap:update(dt)
         self:bakeRowStep(self.bakeRow)
         self.bakeRow = self.bakeRow + 1
         rowsThisFrame = rowsThisFrame + 1
-        if rowsThisFrame >= 6 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
+        if rowsThisFrame >= 8 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
             break
         end
     end
@@ -655,8 +672,8 @@ function RHM_MoistureMap:drawOverlay(ingameMap)
     local spanBuf = isSoil and self._soilSpans or self._cropSpans
     local palette = isSoil and RHM_MoistureMap.SOIL_GRADIENT or RHM_MoistureMap.CROP_GRADIENT
     local invGrid = 1.0 / self.gridSize
-    local halfPadX = (g_pixelSizeX or 0.00052) * 0.60
-    local halfPadY = (g_pixelSizeY or 0.00093) * 0.60
+    local halfPadX = (g_pixelSizeX or 0.00052) * 0.70
+    local halfPadY = (g_pixelSizeY or 0.00093) * 0.70
 
     local lastLevel = -1
     local count4 = spanCount * 4

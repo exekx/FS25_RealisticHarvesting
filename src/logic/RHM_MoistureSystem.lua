@@ -1310,9 +1310,14 @@ function RHM_MoistureSystem:evaluateMapSample(relief, northSlope, fieldBias, soi
     return primaryPct, limitPct, soilMoisturePct
 end
 
+---EN: Zero-allocation helper returning soil texture moisture offset (%) for a given soil index.
+function RHM_MoistureSystem.getSoilTypeOffsetPct(soilTypeIdx)
+    return SOIL_TYPE_OFFSET_PCT[soilTypeIdx or 0] or 0.0
+end
+
 ---EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
 ---UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
-function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta)
+function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
     local r = relief or 0.0
     local ns = northSlope or 0.0
     local st = soilTypeIdx or 0
@@ -1323,7 +1328,7 @@ function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTy
     local reliefNorm = (dip > 0.0) and (dip * 0.11) or (dip * 0.08)
     local slopeNorm = ns * 0.09
     local elevNorm = elev * 0.10
-    local soilTexPct = SOIL_TYPE_OFFSET_PCT[st] or 0.0
+    local soilTexPct = (soilTexOverride ~= nil) and soilTexOverride or (SOIL_TYPE_OFFSET_PCT[st] or 0.0)
 
     -- Continuous landscape surface wetness (0..1): driven by dew/straw, rain retention, relief, slope, valley elevation & organic contours
     local baseSurface = clamp((self.strawWetness * 0.65) + (self.cropRainRetention * 0.60), 0.0, 1.0)

@@ -344,6 +344,11 @@
     </Profile>
 
     <!-- Moisture Map Frame Profiles -->
+    <Profile name="rhmMapFullFrame" extends="emptyPanel" with="anchorTopLeft">
+        <size value="100% 100%" />
+        <position value="0px 0px" />
+    </Profile>
+
     <Profile name="rhmMoistureIngameMap" extends="baseReference" with="anchorTopLeft">
         <size value="100% 100%" />
         <position value="0px 0px" />
@@ -354,22 +359,23 @@
 
     <Profile name="rhmMapSidePanel" extends="emptyPanel" with="anchorTopRight" />
 
-    <Profile name="rhmMapPanelBg" extends="baseReference" with="anchorTopLeft">
-        <color value="0.05 0.06 0.07 0.93" />
-        <cornerSize value="0.04" />
+    <Profile name="rhmMapSidebarBg" extends="baseReference" with="anchorTopLeft">
+        <imageSliceId value="gui.colorPreset" />
+        <imageColor value="0.02 0.022 0.025 0.94" />
     </Profile>
 
     <Profile name="rhmMapLegendText" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px" />
         <textBold value="false" />
-        <textColor value="0.95 0.96 0.98 1" />
+        <textColor value="$preset_fs25_colorMainLight" />
         <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
     </Profile>
 
     <Profile name="rhmMapBodyText" extends="baseReference" with="anchorTopLeft">
         <textSize value="13px" />
         <textBold value="false" />
-        <textColor value="0.82 0.85 0.88 1" />
+        <textColor value="$preset_fs25_colorGreyLight" />
         <textAlignment value="left" />
         <textVerticalAlignment value="top" />
         <textMaxNumLines value="3" />
@@ -382,10 +388,10 @@
     </Profile>
 
     <Profile name="rhmMapLayerBtn" extends="rhmSubTabFilter">
-        <size value="166px 34px" />
+        <size value="160px 34px" />
     </Profile>
 
     <Profile name="rhmMapLayerBtnActive" extends="rhmSubTabFilterActive">
-        <size value="166px 34px" />
+        <size value="160px 34px" />
     </Profile>
 </GUIProfiles>

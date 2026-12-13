@@ -1,73 +1,77 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUI>
-    <GuiElement profile="uiInGameMenuFrame">
+    <GuiElement profile="rhmMapFullFrame">
         <!-- Background Interactive Map -->
         <IngameMap id="ingameMap" profile="rhmMoistureIngameMap" position="0px 0px" size="100% 100%" onDrawPreIngameMap="onDrawPreIngameMap" onDrawPostIngameMap="onDrawPostIngameMap" />
 
-        <!-- Floating Right Legend & Controls Sidebar -->
-        <GuiElement id="sidePanel" profile="rhmMapSidePanel" position="-24px -48px" size="380px 678px">
-            <RoundCorner profile="rhmMapPanelBg" />
+        <!-- Right Sidebar (Docked flush to right edge in native FS25 & Shift+J card styling) -->
+        <GuiElement id="sidePanel" profile="rhmMapSidePanel" position="0px 0px" size="390px 100%">
+            <Bitmap profile="rhmMapSidebarBg" position="0px 0px" size="100% 100%" />
+            <Bitmap profile="rhmDividerLine" position="0px 0px" size="1px 100%" />
 
             <!-- Header -->
-            <GuiElement profile="rhmCardContainer" position="18px -18px" size="344px 36px">
-                <Bitmap profile="fs25_menuHeaderIconBg" position="0px 0px" size="32px 32px">
-                    <Bitmap profile="fs25_menuHeaderIcon" imageSliceId="rhmUi.icon_cause_moisture" position="4px -4px" size="24px 24px" />
+            <GuiElement profile="rhmCardContainer" position="20px -20px" size="350px 76px">
+                <Bitmap profile="fs25_menuHeaderIconBg" position="0px 0px" size="36px 36px">
+                    <Bitmap profile="fs25_menuHeaderIcon" imageSliceId="rhmUi.icon_cause_moisture" position="6px -6px" size="24px 24px" />
                 </Bitmap>
-                <Text profile="rhmSectionTitle" position="42px -4px" size="300px 24px" text="$l10n_rhm_tab_moisture_map" textSize="18px" />
+                <Text profile="rhmSectionTitle" position="46px -4px" size="304px 28px" text="$l10n_rhm_tab_moisture_map" textSize="18px" />
+                <Text profile="rhmCardDetailText" position="0px -42px" size="350px 32px" text="$l10n_rhm_tab_moisture_map_desc" textSize="12px" textMaxNumLines="2" />
             </GuiElement>
 
-            <Text profile="rhmMapBodyText" position="18px -58px" size="344px 40px" text="$l10n_rhm_tab_moisture_map_desc" textSize="13px" textMaxNumLines="2" />
-
-            <!-- 2-Layer Switcher (Crop / Soil) -->
-            <Button id="btnLayerCrop" profile="rhmMapLayerBtnActive" position="18px -104px" size="166px 34px" text="$l10n_rhm_map_layer_crop" onClick="onClickLayerCrop" />
-            <Button id="btnLayerSoil" profile="rhmMapLayerBtn" position="196px -104px" size="166px 34px" text="$l10n_rhm_map_layer_soil" onClick="onClickLayerSoil" />
-
-            <Text id="layerHintText" profile="rhmMapBodyText" position="18px -146px" size="344px 44px" text="$l10n_rhm_map_crop_hint" textSize="13px" textMaxNumLines="3" />
-
-            <!-- Legend Section -->
-            <Text profile="rhmCardTitle" position="18px -198px" size="344px 20px" text="$l10n_rhm_map_legend_title" />
-
-            <Bitmap id="legendSwatch1" profile="rhmMapLegendSwatch" position="18px -226px" size="26px 16px" />
-            <Text id="legendLabel1" profile="rhmMapLegendText" position="54px -224px" size="308px 20px" text="$l10n_rhm_map_crop_tier_1" textSize="14px" />
-
-            <Bitmap id="legendSwatch2" profile="rhmMapLegendSwatch" position="18px -258px" size="26px 16px" />
-            <Text id="legendLabel2" profile="rhmMapLegendText" position="54px -256px" size="308px 20px" text="$l10n_rhm_map_crop_tier_2" textSize="14px" />
-
-            <Bitmap id="legendSwatch3" profile="rhmMapLegendSwatch" position="18px -290px" size="26px 16px" />
-            <Text id="legendLabel3" profile="rhmMapLegendText" position="54px -288px" size="308px 20px" text="$l10n_rhm_map_crop_tier_3" textSize="14px" />
-
-            <Bitmap id="legendSwatch4" profile="rhmMapLegendSwatch" position="18px -322px" size="26px 16px" />
-            <Text id="legendLabel4" profile="rhmMapLegendText" position="54px -320px" size="308px 20px" text="$l10n_rhm_map_crop_tier_4" textSize="14px" />
-
-            <Bitmap id="legendSwatch5" profile="rhmMapLegendSwatch" position="18px -354px" size="26px 16px" />
-            <Text id="legendLabel5" profile="rhmMapLegendText" position="54px -352px" size="308px 20px" text="$l10n_rhm_map_crop_tier_5" textSize="14px" />
-
-            <!-- Divider -->
-            <Bitmap profile="rhmDividerLine" position="18px -386px" size="344px 1px" />
-
-            <!-- Qualitative Status & Condition -->
-            <Text id="conditionText" profile="rhmStatusText" position="18px -398px" size="344px 22px" text="$l10n_rhm_map_cond_dry" textSize="13px" />
-            <Text id="statusText" profile="rhmMapBodyText" position="18px -424px" size="344px 20px" text="$l10n_rhm_map_status_ready" textSize="13px" />
-
-            <!-- Live Qualitative Cursor Microclimate & Zone Inspector -->
-            <GuiElement id="cursorBox" profile="rhmCardContainer" position="18px -452px" size="344px 52px">
-                <RoundCorner profile="rhmSurfaceBand" />
-                <Text id="cursorMicroText" profile="rhmMapBodyText" position="10px -6px" size="324px 18px" text="" textSize="12px" textMaxNumLines="1" />
-                <Bitmap id="cursorSwatch" profile="rhmMapLegendSwatch" position="10px -29px" size="20px 14px" visible="false" />
-                <Text id="cursorZoneText" profile="rhmMapLegendText" position="38px -27px" size="296px 18px" text="" textSize="13px" />
+            <!-- CARD 1: Layer Switcher (Surface / Soil) -->
+            <GuiElement profile="rhmCardContainer" position="20px -104px" size="350px 106px">
+                <RoundCorner profile="rhmCardSurface" />
+                <Button id="btnLayerCrop" profile="rhmMapLayerBtnActive" position="12px -12px" size="160px 34px" text="$l10n_rhm_map_layer_crop" onClick="onClickLayerCrop" />
+                <Button id="btnLayerSoil" profile="rhmMapLayerBtn" position="178px -12px" size="160px 34px" text="$l10n_rhm_map_layer_soil" onClick="onClickLayerSoil" />
+                <Text id="layerHintText" profile="rhmCardDetailText" position="12px -54px" size="326px 42px" text="$l10n_rhm_map_crop_hint" textSize="12px" textMaxNumLines="3" />
             </GuiElement>
 
-            <!-- Optional Notice Banner (disabled / external source) -->
-            <GuiElement id="noticeBox" profile="rhmCardContainer" position="18px -512px" size="344px 52px" visible="false">
-                <RoundCorner profile="rhmSurfaceBand" />
-                <Text id="noticeText" profile="rhmMapBodyText" position="10px -8px" size="324px 36px" text="" textSize="12px" textMaxNumLines="2" />
+            <!-- CARD 2: Moisture Zones Legend -->
+            <GuiElement profile="rhmCardContainer" position="20px -220px" size="350px 196px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmSectionAccent" position="12px -14px" size="4px 18px" />
+                <Text profile="rhmCardTitle" position="24px -13px" size="314px 20px" text="$l10n_rhm_map_legend_title" />
+
+                <Bitmap id="legendSwatch1" profile="rhmMapLegendSwatch" position="14px -44px" size="26px 16px" />
+                <Text id="legendLabel1" profile="rhmMapLegendText" position="50px -42px" size="288px 20px" text="$l10n_rhm_map_crop_tier_1" textSize="13px" />
+
+                <Bitmap id="legendSwatch2" profile="rhmMapLegendSwatch" position="14px -74px" size="26px 16px" />
+                <Text id="legendLabel2" profile="rhmMapLegendText" position="50px -72px" size="288px 20px" text="$l10n_rhm_map_crop_tier_2" textSize="13px" />
+
+                <Bitmap id="legendSwatch3" profile="rhmMapLegendSwatch" position="14px -104px" size="26px 16px" />
+                <Text id="legendLabel3" profile="rhmMapLegendText" position="50px -102px" size="288px 20px" text="$l10n_rhm_map_crop_tier_3" textSize="13px" />
+
+                <Bitmap id="legendSwatch4" profile="rhmMapLegendSwatch" position="14px -134px" size="26px 16px" />
+                <Text id="legendLabel4" profile="rhmMapLegendText" position="50px -132px" size="288px 20px" text="$l10n_rhm_map_crop_tier_4" textSize="13px" />
+
+                <Bitmap id="legendSwatch5" profile="rhmMapLegendSwatch" position="14px -164px" size="26px 16px" />
+                <Text id="legendLabel5" profile="rhmMapLegendText" position="50px -162px" size="288px 20px" text="$l10n_rhm_map_crop_tier_5" textSize="13px" />
             </GuiElement>
 
-            <!-- Refresh Button -->
-            <Button id="btnRefresh" profile="rhmActionButton" position="18px -574px" size="344px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
+            <!-- CARD 3: Conditions, Status & Live Cursor Microclimate Inspector -->
+            <GuiElement profile="rhmCardContainer" position="20px -426px" size="350px 218px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmSectionAccent" position="12px -14px" size="4px 18px" />
+                <Text id="conditionText" profile="rhmStatusText" position="24px -12px" size="314px 22px" text="$l10n_rhm_map_cond_dry" textSize="13px" />
+                <Text id="statusText" profile="rhmCardDetailText" position="14px -38px" size="322px 18px" text="$l10n_rhm_map_status_ready" textSize="12px" />
 
-            <!-- Probe Reminder -->
-            <Text id="probeTipText" profile="rhmMapBodyText" position="18px -618px" size="344px 44px" text="$l10n_rhm_map_probe_tip" textSize="12px" textMaxNumLines="2" />
+                <GuiElement id="cursorBox" profile="rhmCardContainer" position="12px -64px" size="326px 78px">
+                    <RoundCorner profile="rhmSurfaceBand" />
+                    <Text id="cursorMicroLabel" profile="rhmCardSubValue" position="12px -8px" size="302px 14px" text="$l10n_rhm_probe_lbl_micro" textSize="11px" />
+                    <Text id="cursorMicroText" profile="rhmStatusText" position="12px -24px" size="302px 22px" text="--" textSize="15px" />
+                    <Bitmap id="cursorSwatch" profile="rhmMapLegendSwatch" position="12px -52px" size="22px 14px" visible="false" />
+                    <Text id="cursorZoneText" profile="rhmMapLegendText" position="42px -50px" size="272px 18px" text="" textSize="13px" />
+                </GuiElement>
+
+                <GuiElement id="noticeBox" profile="rhmCardContainer" position="12px -150px" size="326px 56px" visible="false">
+                    <RoundCorner profile="rhmSurfaceBand" />
+                    <Text id="noticeText" profile="rhmMapBodyText" position="10px -8px" size="306px 40px" text="" textSize="12px" textMaxNumLines="2" />
+                </GuiElement>
+            </GuiElement>
+
+            <!-- Refresh Button & Probe Tip -->
+            <Button id="btnRefresh" profile="rhmActionButton" position="20px -656px" size="350px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
+            <Text id="probeTipText" profile="rhmFooterText" position="20px -700px" size="350px 36px" text="$l10n_rhm_map_probe_tip" textSize="12px" textMaxNumLines="2" textVerticalAlignment="top" />
         </GuiElement>
     </GuiElement>
 </GUI>

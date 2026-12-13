@@ -22,6 +22,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Released (`main`)** | `v1.0.0.0` → `v1.6.5.3` (`2026-01-19` – `2026-12-07`) | Core load physics, calibration tablet, harvest analytics, clogging system, 3 governor modes, wear API & 27 languages | ✅ Released |
 | **Active Development** | `v1.6.5.4-beta-5` (`dev-moisture-system`) | Native 3-layer moisture engine, terrain microclimate, 3D handheld probes, hopper/trailer tracking & 3D body gyroscope hillside leveling | 🚧 In Beta |
 | **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
+| **Planned — Mid-Term** | `v1.6.6+` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |
 
 ---
@@ -51,8 +52,9 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | Priority | Milestone | Core Additions |
 | :---: | :--- | :--- |
 | **1** | **Moisture Engine Phase 2** | Tree/forest-belt shade scanner, over-dry brittle shatter loss, moisture analytics in `Shift+J` |
-| **2** | **Asymmetric Threshing & Tier 4 AI (`v1.7.0`)** | Directional sieve/tailings recirculation trade-offs, rotor vs. straw/grain damage, 3 Tier 4 automation strategies |
-| **3** | **Model-Specific Profiles & Slope Leveling** | 3D/4D hillside self-leveling shoe detection, brand/model flow curves & drum inertia |
+| **2** | **Visual Harvest Audit Maps (`Shift+J`)** | Recorded pass heatmaps for grain loss, engine overload, working speed drops & clogging incident pins |
+| **3** | **Asymmetric Threshing & Tier 4 AI (`v1.7.0`)** | Directional sieve/tailings recirculation trade-offs, rotor vs. straw/grain damage, 3 Tier 4 automation strategies |
+| **4** | **Model-Specific Profiles & Slope Leveling** | 3D/4D hillside self-leveling shoe detection, brand/model flow curves & drum inertia |
 
 ### Milestone 1: Moisture Engine Phase 2 (Microclimate & Over-Dry Physics)
 *Expanding the native moisture foundation into full field-edge microclimate shading, heat-shatter penalties, and historical moisture analytics.*
@@ -60,7 +62,17 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 - [ ] **Over-Dry Shatter Loss:** When fragile crops (such as canola and cereals) drop well below equilibrium moisture (`< limit - 3%`) in afternoon heat, high rotor/reel speed triggers brittle header & threshing shatter losses.
 - [ ] **Moisture Analytics & Cost Breakdown:** Extended moisture history, wet-harvest loss tracking, and crop drying-window insights integrated into the `Shift+J` Harvest Records terminal.
 
-### Milestone 2: Asymmetric Threshing Physics & Tier 4 Automation Strategies (`v1.7.0`)
+### Milestone 2: Visual Harvest Audit & Field Telemetry Maps
+*Extending the `Shift+J` RLE gradient map engine from estimated landscape moisture into real spatial post-harvest and live telemetry auditing.*
+- [ ] **Live & Post-Harvest Pass Recording (`BitVectorMap` / `.grle`):** Compact per-savegame spatial bit-layer recording real cutter-width passes during active harvesting (`>= 2–3 m` step, zero hot-loop allocations, automatic overwrite on subsequent harvest or manual field/season clear).
+- [ ] **Multi-Layer Audit Overlays in `Shift+J`:** Switchable smooth-gradient heatmap layers on top of the interactive field map:
+  1. *Grain Loss Map (%):* Highlights clean zones vs. excessive loss bands caused by moisture, slope, or miscalibration.
+  2. *Engine Load & Overload Map (%):* Visualizes sustained high-load corridors (`>= 95%`), slip-clutch zones, and power bottlenecks.
+  3. *Effective Working Speed Map:* Reveals where the governor throttled speed down due to weeds, wet biomass, slopes, or surges.
+- [ ] **Incident Pins & Cursor Diagnostics Inspector:** Interactive map markers at clogging/blockage and peak-loss coordinates, paired with hover readouts identifying the dominant cause at each point (moisture, slope, weeds, calibration, or overload).
+- [ ] **Multiplayer Delta Sync:** Lightweight active-pass synchronization so clients see live harvest audit overlays without full-map network transfers.
+
+### Milestone 3: Asymmetric Threshing Physics & Tier 4 Automation Strategies (`v1.7.0`)
 *Moving from symmetric deviation bands to realistic directional agricultural trade-offs: balancing grain loss against cleaning shoe load, sample cleanliness, and horsepower.*
 - [ ] **Directional Asymmetric Sieve & Cleaning Physics:**
   - *Over-Opening Upper Chaffer / Sieves:* Keeps rear sieve grain loss near `0%`, but pushes excess MOG, chaff, and unthreshed ears into the **tailings / returns elevator** (`0–100%`), increasing processing power ($P_{process}$) and risking cleaning shoe choke in dense crops.
@@ -71,7 +83,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
   2. **Maximum Grain Cleanliness:** Tightens sieves and optimizes fan airflow for peak tank sample purity.
   3. **Balanced / Fuel Economy:** Targets the efficiency center of the physical crop band for steady throughput and fuel economy.
 
-### Milestone 3: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling
+### Milestone 4: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling
 *Differentiating combine chassis capabilities and brand flow characteristics across vanilla and modded harvesters.*
 - [ ] **Internal 3D / 4D Sieve Leveling Detection:** Automatically detect rigid-chassis combines equipped with internal self-leveling cleaning shoes (beyond full-body/axle leveling already covered in `v1.6.5.4-beta-4`) to mitigate internal sieve cascade up to each machine's physical inclination limit.
 - [ ] **Brand & Model Flow Curves:** Tailored moisture tolerance, drum inertia, and crop ingestion profiles mapped to individual combine architectures and modded machinery specs.

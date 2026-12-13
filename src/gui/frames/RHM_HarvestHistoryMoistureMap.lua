@@ -52,9 +52,16 @@ function RHM_HarvestHistoryMoistureMap:bindIngameMap()
         self.ingameMap.target = self
         self.ingameMap.onDrawPreIngameMapCallback = self.onDrawPreIngameMap
         self.ingameMap.onDrawPostIngameMapCallback = self.onDrawPostIngameMap
-        if g_currentMission.terrainSize ~= nil then
-            self.ingameMap:setTerrainSize(g_currentMission.terrainSize)
+
+        local terrainNode = g_currentMission.terrainRootNode or g_terrainNode
+        local terrainSize = (hudMap.worldSizeX ~= nil and hudMap.worldSizeX > 0 and hudMap.worldSizeX)
+            or (g_currentMission.terrainSize ~= nil and g_currentMission.terrainSize > 0 and g_currentMission.terrainSize)
+            or (terrainNode ~= nil and getTerrainSize ~= nil and getTerrainSize(terrainNode))
+            or 2048
+        if type(terrainSize) ~= "number" or terrainSize <= 0 then
+            terrainSize = 2048
         end
+        self.ingameMap:setTerrainSize(terrainSize)
         return true
     end
     return false
@@ -143,7 +150,7 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
     end
 
     self.cursorRefreshTimer = (self.cursorRefreshTimer or 0) + (dt or 0)
-    if self.cursorRefreshTimer >= 100 then
+    if self.cursorRefreshTimer >= 50 then
         self.cursorRefreshTimer = 0
         self:refreshCursorReadout()
     end
@@ -241,9 +248,13 @@ end
 function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     local microLbl = safeL10n("rhm_probe_lbl_micro", "Microclimate")
 
+    if self.cursorMicroLabel then
+        self.cursorMicroLabel:setText(microLbl)
+    end
+
     local function setNeutral()
         if self.cursorMicroText then
-            self.cursorMicroText:setText(microLbl .. ": --")
+            self.cursorMicroText:setText(self.cursorMicroLabel and "--" or (microLbl .. ": --"))
         end
         if self.cursorSwatch then
             self.cursorSwatch:setVisible(false)
@@ -259,26 +270,71 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         return
     end
 
-    if self.ingameMap.useMouse and self.ingameMap.lastInputPosX ~= nil and self.ingameMap.lastInputPosY ~= nil then
+    local layout = self.ingameMap.ingameMap.fullScreenLayout
+    if layout == nil or layout.getMapSize == nil or layout.getMapPosition == nil then
+        setNeutral()
+        return
+    end
+
+    local mx, my
+    if self.ingameMap.isCursorActive and self.ingameMap.cursorElement ~= nil
+        and self.ingameMap.cursorElement.absPosition ~= nil and self.ingameMap.cursorElement.absSize ~= nil then
+        local cPos = self.ingameMap.cursorElement.absPosition
+        local cSize = self.ingameMap.cursorElement.absSize
+        mx = cPos[1] + cSize[1] * 0.5
+        my = cPos[2] + cSize[2] * 0.5
+    else
         local idx = self.ingameMap.lastInputIndex or 0
-        local mx = self.ingameMap.lastInputPosX[idx]
-        local my = self.ingameMap.lastInputPosY[idx]
-        if mx == nil or my == nil or self.ingameMap:isInputInDeadzones(mx, my) then
+        mx = (g_lastMousePosX ~= nil and g_lastMousePosX) or (self.ingameMap.lastInputPosX and self.ingameMap.lastInputPosX[idx])
+        my = (g_lastMousePosY ~= nil and g_lastMousePosY) or (self.ingameMap.lastInputPosY and self.ingameMap.lastInputPosY[idx])
+    end
+
+    if mx == nil or my == nil then
+        setNeutral()
+        return
+    end
+
+    if self.ingameMap.isInputInDeadzones ~= nil and self.ingameMap:isInputInDeadzones(mx, my) then
+        setNeutral()
+        return
+    end
+
+    if self.sidePanel ~= nil and self.sidePanel.absPosition ~= nil and self.sidePanel.absSize ~= nil then
+        local spX, spY = self.sidePanel.absPosition[1], self.sidePanel.absPosition[2]
+        local spW, spH = self.sidePanel.absSize[1], self.sidePanel.absSize[2]
+        if mx >= spX and mx <= spX + spW and my >= spY and my <= spY + spH then
             setNeutral()
             return
         end
-    elseif (not self.ingameMap.useMouse) and self.ingameMap.cursorElement == nil then
+    end
+
+    local mapW, mapH = layout:getMapSize()
+    local mapX, mapY = layout:getMapPosition()
+    local extOffX = self.ingameMap.ingameMap.mapExtensionOffsetX or 0.25
+    local extOffZ = self.ingameMap.ingameMap.mapExtensionOffsetZ or 0.25
+    local extScale = self.ingameMap.ingameMap.mapExtensionScaleFactor or 0.5
+
+    local playX = mapX + mapW * extOffX
+    local playY = mapY + mapH * extOffZ
+    local playW = mapW * extScale
+    local playH = mapH * extScale
+    if playW <= 0 or playH <= 0 then
         setNeutral()
         return
     end
 
-    local lx, ly = self.ingameMap:getLocalPointerTarget()
-    if lx == nil or ly == nil then
+    local u = (mx - playX) / playW
+    local v = 1.0 - (my - playY) / playH
+    if u < 0.0 or u > 1.0 or v < 0.0 or v > 1.0 then
         setNeutral()
         return
     end
 
-    local wx, wz = self.ingameMap:localToWorldPos(lx, ly)
+    local terrainSize = mapMgr.terrainSize or 2048
+    local halfSize = terrainSize * 0.5
+    local wx = -halfSize + u * terrainSize
+    local wz = -halfSize + v * terrainSize
+
     local onField, microTag, tier, level = mapMgr:inspectWorldPos(wx, wz, self.activeLayer)
     if not onField then
         setNeutral()
@@ -288,7 +344,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     local tagKey = MICRO_TAG_KEYS[microTag] or "rhm_probe_micro_open"
     local microText = safeL10n(tagKey, microTag or "Open Field")
     if self.cursorMicroText then
-        self.cursorMicroText:setText(microLbl .. ": " .. microText)
+        self.cursorMicroText:setText(self.cursorMicroLabel and microText or (microLbl .. ": " .. microText))
     end
 
     local col = RHM_MoistureMap.getGradientColor(self.activeLayer, level)
