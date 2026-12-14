@@ -523,6 +523,9 @@ function RHM_RealisticHarvestManager:update(dt)
     if self.fieldScanner and self.fieldScanner.update then
         self.fieldScanner:update(dt)
     end
+    if self.moistureMap and self.moistureMap.update then
+        self.moistureMap:update(dt)
+    end
 
     -- EN: Detect unofficial external runtime patches and mutually exclusive combine physics controllers
     -- UA: Виявляємо сторонні модифікації внутрішніх функцій у рантаймі та конфліктуючі контролери фізики комбайна

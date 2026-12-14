@@ -80,6 +80,12 @@ RHM_MoistureMap.CROP_GRADIENT = buildGradientPalette(RHM_MoistureMap.CROP_COLORS
 RHM_MoistureMap.SOIL_GRADIENT = buildGradientPalette(RHM_MoistureMap.SOIL_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 
 local BAKE_BUDGET_SEC = 0.008
+local BG_BAKE_BUDGET_SEC = 0.0016
+local PREWARM_DELAY_MS = 4500
+local BG_MOISTURE_POLL_MS = 5000
+local BG_MOISTURE_MIN_INTERVAL_MS = 150000
+local BG_HOUR_MIN_INTERVAL_MS = 60000
+local BG_FIELD_MIN_INTERVAL_MS = 30000
 local AUTO_REFRESH_MS = 30000
 local OVERLAY_ALPHA = 0.92
 
@@ -97,6 +103,14 @@ local function clamp(val, lo, hi)
         return hi
     end
     return val
+end
+
+local function resolveActiveFarmId()
+    local farmId = (g_currentMission ~= nil and g_currentMission.getFarmId ~= nil and g_currentMission:getFarmId()) or 1
+    if FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID then
+        farmId = 1
+    end
+    return farmId
 end
 
 function RHM_MoistureMap.getPalette(layer)
@@ -211,6 +225,19 @@ function RHM_MoistureMap.new()
     self._lastMapW = 0
     self._lastMapH = 0
 
+    self.isMenuOpen = false
+    self._prewarmDone = false
+    self._prewarmStage = 0
+    self._prewarmTimerMs = 0
+    self._bgPollTimerMs = 0
+    self._bgMoistureDirty = false
+    self._lastBgFieldRefreshMs = 0
+    self._lastUpdateTimeMs = -1
+
+    if g_messageCenter ~= nil and MessageType ~= nil and MessageType.HOUR_CHANGED ~= nil then
+        g_messageCenter:subscribe(MessageType.HOUR_CHANGED, self.onHourChanged, self)
+    end
+
     self._consoleCmdRegistered = false
     if addConsoleCommand ~= nil then
         addConsoleCommand("rhmMapMode", "Inspect Moisture Heatmap diagnostics or force rebake [rebuild]", "consoleCommandMapMode", self)
@@ -220,7 +247,18 @@ function RHM_MoistureMap.new()
     return self
 end
 
+function RHM_MoistureMap:setMenuOpen(isOpen)
+    self.isMenuOpen = (isOpen == true)
+end
+
+function RHM_MoistureMap:onHourChanged()
+    self._bgMoistureDirty = true
+end
+
 function RHM_MoistureMap:delete()
+    if g_messageCenter ~= nil then
+        g_messageCenter:unsubscribeAll(self)
+    end
     if self._consoleCmdRegistered and removeConsoleCommand ~= nil then
         removeConsoleCommand("rhmMapMode")
         self._consoleCmdRegistered = false
@@ -808,7 +846,7 @@ end
 
 function RHM_MoistureMap:onFieldScanCompleted(scanner)
     self._fieldsBakedVersion = -1
-    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
+    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS or self.isInitialized then
         self:bakeFieldsFromScanner(scanner)
     end
 end
@@ -961,7 +999,9 @@ function RHM_MoistureMap:stepFieldsBorderBake()
         end
 
         processed = processed + 1
-        if (processed % 32) == 0 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
+        local budget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
+        local checkMod = self.isMenuOpen and 32 or 8
+        if (processed % checkMod) == 0 and (nowSec() - tStart) >= budget then
             break
         end
     end
@@ -986,7 +1026,9 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
     local halfSize = self.terrainSize * 0.5
 
     self._fieldsSpanCount = 0
-    self._fieldsVisReady = false
+    if #comps == 0 then
+        self._fieldsVisReady = false
+    end
     self._fieldsVisGenerating = false
     self._fieldsBorderJob = nil
 
@@ -1198,7 +1240,9 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
                 borderRadiusM = borderRadiusM,
                 scanVersion = scanner.clientScanVersion or 0
             }
-            self:stepFieldsBorderBake()
+            if self.isMenuOpen then
+                self:stepFieldsBorderBake()
+            end
         else
             self._fieldsBakedVersion = scanner.clientScanVersion or 0
             self:finalizeFieldsVisOverlays()
@@ -1263,6 +1307,90 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
 end
 
 function RHM_MoistureMap:update(dt)
+    if g_currentMission == nil or not g_currentMission:getIsClient() then
+        return
+    end
+
+    local nowMs = g_time or 0
+    if self._lastUpdateTimeMs == nowMs then
+        return
+    end
+    self._lastUpdateTimeMs = nowMs
+
+    if not self.isMenuOpen then
+        local stepDt = math.min(dt or 16, 100)
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+
+        if not self._prewarmDone then
+            if self._prewarmStage == 0 then
+                self._prewarmTimerMs = (self._prewarmTimerMs or 0) + stepDt
+                if self._prewarmTimerMs >= PREWARM_DELAY_MS then
+                    if self:ensureInitialized() then
+                        if scanner ~= nil and scanner.ensureClientFarmOverview then
+                            scanner:ensureClientFarmOverview(resolveActiveFarmId(), false)
+                        end
+                        self._prewarmStage = 1
+                    end
+                end
+            elseif self._prewarmStage == 1 then
+                local scannerBusy = (scanner ~= nil and scanner.isClientScanning and scanner:isClientScanning()) or false
+                if not scannerBusy then
+                    if scanner ~= nil and scanner.hasClientScan and scanner:hasClientScan()
+                        and self._fieldsBakedVersion ~= (scanner.clientScanVersion or 0) then
+                        self:bakeFieldsFromScanner(scanner)
+                    elseif self._fieldsBorderJob == nil and not self._fieldsVisGenerating then
+                        self._prewarmStage = 2
+                    end
+                end
+            elseif self._prewarmStage == 2 then
+                if self:isMoistureEnabled() and not self.hasBakedOnce and not self.isBaking then
+                    self:startBake()
+                end
+                self._prewarmDone = true
+            end
+        elseif self.isInitialized and not self.isBaking and self._fieldsBorderJob == nil and not self._fieldsVisGenerating and not self._visGenerating then
+            -- Event-driven background field rescan (after day/period change, farmland purchase/sale, or farm switch)
+            if scanner ~= nil and scanner._bgRefreshPending then
+                local delay = (scanner._bgRefreshDelayMs or 0) - stepDt
+                scanner._bgRefreshDelayMs = delay
+                if delay <= 0 and (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS then
+                    scanner._bgRefreshPending = false
+                    self._lastBgFieldRefreshMs = nowMs
+                    if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
+                        scanner:ensureClientFarmOverview(resolveActiveFarmId(), true)
+                    end
+                end
+            else
+                -- Low-frequency moisture change check (rebake only on hour tick or significant moisture shift)
+                self._bgPollTimerMs = (self._bgPollTimerMs or 0) + stepDt
+                if self._bgPollTimerMs >= BG_MOISTURE_POLL_MS then
+                    self._bgPollTimerMs = 0
+                    if self:isMoistureEnabled() and self.hasBakedOnce then
+                        local sinceLastBake = nowMs - (self.lastBakeTimeMs or 0)
+                        local sys = self:getMoistureSystem()
+                        local straw = sys and sys.strawWetness or 0.0
+                        local grain = sys and sys.cropRainRetention or 0.0
+                        local soil = sys and sys.soilWetness or 0.0
+                        local hourRefresh = self._bgMoistureDirty and (sinceLastBake >= BG_HOUR_MIN_INTERVAL_MS)
+                        local shiftedRefresh = (sinceLastBake >= BG_MOISTURE_MIN_INTERVAL_MS) and (
+                            math.abs(straw - self.lastBakedStraw) >= 0.04
+                            or math.abs(grain - self.lastBakedGrain) >= 0.03
+                            or math.abs(soil - self.lastBakedSoil) >= 0.025
+                        )
+                        if hourRefresh or shiftedRefresh then
+                            self._bgMoistureDirty = false
+                            self:startBake()
+                        elseif self._bgMoistureDirty then
+                            self._bgMoistureDirty = false
+                        end
+                    else
+                        self._bgMoistureDirty = false
+                    end
+                end
+            end
+        end
+    end
+
     if not self.isInitialized then
         return
     end
@@ -1282,14 +1410,12 @@ function RHM_MoistureMap:update(dt)
         end
     end
 
-    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
-        if self._fieldsBorderJob ~= nil then
-            self:stepFieldsBorderBake()
-        else
-            local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-            if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
-                self:bakeFieldsFromScanner(scanner)
-            end
+    if self._fieldsBorderJob ~= nil then
+        self:stepFieldsBorderBake()
+    elseif self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+        if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
+            self:bakeFieldsFromScanner(scanner)
         end
     end
 
@@ -1299,11 +1425,13 @@ function RHM_MoistureMap:update(dt)
 
     local tStart = nowSec()
     local rowsThisFrame = 0
+    local bakeBudget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
+    local minRows = self.isMenuOpen and 8 or 2
     while self.bakeRow < self.gridSize do
         self:bakeRowStep(self.bakeRow)
         self.bakeRow = self.bakeRow + 1
         rowsThisFrame = rowsThisFrame + 1
-        if rowsThisFrame >= 8 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
+        if rowsThisFrame >= minRows and (nowSec() - tStart) >= bakeBudget then
             break
         end
     end
@@ -1328,63 +1456,9 @@ function RHM_MoistureMap:update(dt)
         self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
         self.lastBakedSoil = sys and sys.soilWetness or 0.0
 
-        if isFieldsLayer then
         if self.useNativeOverlay then
-            if self._fieldsVisReady and renderOverlay ~= nil and setOverlayColor ~= nil then
-                if self.fieldsFillVisOverlay ~= nil then
-                    setOverlayColor(self.fieldsFillVisOverlay, 1, 1, 1, 0.22)
-                    renderOverlay(self.fieldsFillVisOverlay, playX, playY, playW, playH)
-                end
-                if self.fieldsBorderVisOverlay ~= nil then
-                    setOverlayColor(self.fieldsBorderVisOverlay, 1, 1, 1, 0.96)
-                    renderOverlay(self.fieldsBorderVisOverlay, playX, playY, playW, playH)
-                end
-            end
-            return
-        end
-
-        local overlayId = self.spanOverlayId
-        if overlayId == nil or overlayId == 0 or renderOverlay == nil or setOverlayColor == nil or (self._fieldsSpanCount or 0) <= 0 then
-            return
-        end
-        local spanBuf = self._fieldsSpans
-        local invGrid = 1.0 / (self._fieldsScanGridDim or self.gridSize)
-        local halfPadX = (g_pixelSizeX or 0.00052) * 0.70
-        local halfPadY = (g_pixelSizeY or 0.00093) * 0.70
-        local lastVal = -1
-        local count4 = self._fieldsSpanCount * 4
-        for base = 0, count4 - 1, 4 do
-            local ix0 = spanBuf[base + 1]
-            local ix1 = spanBuf[base + 2]
-            local iz = spanBuf[base + 3]
-            local stateVal = spanBuf[base + 4]
-            local sx = playX + (ix0 * invGrid) * playW - halfPadX
-            local sx2 = playX + (ix1 * invGrid) * playW + halfPadX
-            local sy = playY + (1.0 - (iz + 1) * invGrid) * playH - halfPadY
-            local sy2 = playY + (1.0 - iz * invGrid) * playH + halfPadY
-            if sx2 > 0.0 and sx < 1.0 and sy2 > 0.0 and sy < 1.0 then
-                local rx = (sx < 0.0) and 0.0 or sx
-                local ry = (sy < 0.0) and 0.0 or sy
-                local rx2 = (sx2 > 1.0) and 1.0 or sx2
-                local ry2 = (sy2 > 1.0) and 1.0 or sy2
-                if rx2 > rx and ry2 > ry then
-                    if stateVal ~= lastVal then
-                        local isBorder = stateVal > 4
-                        local cat = isBorder and (stateVal - 4) or stateVal
-                        local col = isBorder and (RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or RHM_MoistureMap.FIELD_COLORS[cat]) or RHM_MoistureMap.FIELD_COLORS[cat]
-                        col = col or RHM_MoistureMap.FIELD_COLORS[1]
-                        setOverlayColor(overlayId, col[1], col[2], col[3], isBorder and 0.96 or 0.22)
-                        lastVal = stateVal
-                    end
-                    renderOverlay(overlayId, rx, ry, rx2 - rx, ry2 - ry)
-                end
-            end
-        end
-        return
-    end
-
-    if self.useNativeOverlay then
-            self:rebuildVisOverlay(self.activeLayer)
+            local targetVisLayer = (self.activeLayer == RHM_MoistureMap.LAYER_SOIL) and RHM_MoistureMap.LAYER_SOIL or RHM_MoistureMap.LAYER_CROP
+            self:rebuildVisOverlay(targetVisLayer)
         end
 
         local msg = string.format(

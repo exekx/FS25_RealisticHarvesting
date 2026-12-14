@@ -23,6 +23,9 @@ local SERVER_BFS_MAX_CELLS = 1400
 local CLIENT_COARSE_BUDGET_SEC = 0.006
 local CLIENT_BFS_BUDGET_SEC = 0.007
 local CLIENT_BFS_MAX_CELLS = 3500
+local CLIENT_BG_COARSE_BUDGET_SEC = 0.0015
+local CLIENT_BG_BFS_BUDGET_SEC = 0.0016
+local CLIENT_BG_BFS_MAX_CELLS = 600
 
 local SERVER_RESCAN_TTL_MS = 120000
 local STANDING_CROP_REFRESH_MS = 3500
@@ -72,6 +75,10 @@ function RHM_FieldScanner.new()
     self.clientFarmId = 1
     self.clientScanVersion = 0
     self.clientPhase = "idle"       -- "idle" | "coarse" | "scan"
+    self.isForeground = false
+    self._bgRefreshPending = false
+    self._bgRefreshDelayMs = 0
+    self._lastClientUpdateTimeMs = -1
     self.clientFarmComponents = {}  -- array of comp
     self.clientCompById = {}        -- [compId] = comp
     self.clientCellToComp = {}      -- [cellIdx] = compId
@@ -88,9 +95,19 @@ function RHM_FieldScanner.new()
         if MessageType.PERIOD_CHANGED ~= nil then
             g_messageCenter:subscribe(MessageType.PERIOD_CHANGED, self.onWorldTimeChanged, self)
         end
+        if MessageType.FARMLAND_OWNER_CHANGED ~= nil then
+            g_messageCenter:subscribe(MessageType.FARMLAND_OWNER_CHANGED, self.onFarmlandOwnerChanged, self)
+        end
+        if MessageType.PLAYER_FARM_CHANGED ~= nil then
+            g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, self.onPlayerFarmChanged, self)
+        end
     end
 
     return self
+end
+
+function RHM_FieldScanner:setForeground(isFg)
+    self.isForeground = (isFg == true)
 end
 
 function RHM_FieldScanner:onWorldTimeChanged()
@@ -100,11 +117,28 @@ function RHM_FieldScanner:onWorldTimeChanged()
         end
     end
     self._clientLastCompletedMs = 0
+    self._bgRefreshPending = true
+    self._bgRefreshDelayMs = 3000
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if tracker ~= nil and tracker.onWorldTimeChanged ~= nil then
         tracker:onWorldTimeChanged()
     end
+end
+
+function RHM_FieldScanner:onFarmlandOwnerChanged(farmlandId, farmId, loadFromSavegame)
+    if loadFromSavegame then
+        return
+    end
+    self._clientLastCompletedMs = 0
+    self._bgRefreshPending = true
+    self._bgRefreshDelayMs = 2500
+end
+
+function RHM_FieldScanner:onPlayerFarmChanged()
+    self._clientLastCompletedMs = 0
+    self._bgRefreshPending = true
+    self._bgRefreshDelayMs = 2000
 end
 
 function RHM_FieldScanner:delete()
@@ -1120,11 +1154,14 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     end
     self._nextClientCompId = 1
     self._nextCustomIndex = 1
+    self._bgRefreshPending = false
+    self._bgRefreshDelayMs = 0
     self.clientPhase = "coarse"
 end
 
 function RHM_FieldScanner:stepClientCoarse(job)
     local tStart = nowSec()
+    local budgetSec = self.isForeground and CLIENT_COARSE_BUDGET_SEC or CLIENT_BG_COARSE_BUDGET_SEC
     local coarseStep = job.coarseStep
     local coarseDim = job.coarseDim
     local halfSize = self.halfSize
@@ -1148,7 +1185,7 @@ function RHM_FieldScanner:stepClientCoarse(job)
             end
         end
         job.coarseGz = job.coarseGz + 1
-        if (nowSec() - tStart) >= CLIENT_COARSE_BUDGET_SEC then
+        if (nowSec() - tStart) >= budgetSec then
             break
         end
     end
@@ -1257,11 +1294,13 @@ end
 
 function RHM_FieldScanner:stepClientScan(job)
     local tStart = nowSec()
+    local budgetSec = self.isForeground and CLIENT_BFS_BUDGET_SEC or CLIENT_BG_BFS_BUDGET_SEC
+    local maxCells = self.isForeground and CLIENT_BFS_MAX_CELLS or CLIENT_BG_BFS_MAX_CELLS
     local gridDim = self.gridDim
 
-    while (nowSec() - tStart) < CLIENT_BFS_BUDGET_SEC do
+    while (nowSec() - tStart) < budgetSec do
         if job.activeBfs ~= nil then
-            local finished = self:stepComponentBfsJob(job.activeBfs, CLIENT_BFS_MAX_CELLS, CLIENT_BFS_BUDGET_SEC)
+            local finished = self:stepComponentBfsJob(job.activeBfs, maxCells, budgetSec)
             if finished then
                 job.components[#job.components + 1] = job.activeBfs.comp
                 job.compById[job.activeBfs.comp.id] = job.activeBfs.comp
@@ -1300,7 +1339,7 @@ function RHM_FieldScanner:stepClientScan(job)
                 end
                 job.scanGx = job.scanMinGx
                 job.scanGz = gz + 1
-                if (nowSec() - tStart) >= CLIENT_BFS_BUDGET_SEC then
+                if (nowSec() - tStart) >= budgetSec then
                     break
                 end
             end
@@ -1335,10 +1374,16 @@ function RHM_FieldScanner:update(dt)
         end
     end
 
-    -- Step client overview scan job
-    if self.clientPhase == "coarse" and self._clientJob ~= nil then
-        self:stepClientCoarse(self._clientJob)
-    elseif self.clientPhase == "scan" and self._clientJob ~= nil then
-        self:stepClientScan(self._clientJob)
+    -- Step client overview scan job (deduplicated per frame so manager + GUI never double-step)
+    if self.clientPhase == "coarse" or self.clientPhase == "scan" then
+        local nowMs = g_time or 0
+        if self._lastClientUpdateTimeMs ~= nowMs then
+            self._lastClientUpdateTimeMs = nowMs
+            if self.clientPhase == "coarse" and self._clientJob ~= nil then
+                self:stepClientCoarse(self._clientJob)
+            elseif self.clientPhase == "scan" and self._clientJob ~= nil then
+                self:stepClientScan(self._clientJob)
+            end
+        end
     end
 end

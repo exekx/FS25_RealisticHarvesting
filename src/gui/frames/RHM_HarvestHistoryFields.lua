@@ -153,6 +153,9 @@ function RHM_HarvestHistoryFields:onFrameOpen()
     self:updateFilterUI()
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
+        if scanner.setForeground ~= nil then
+            scanner:setForeground(true)
+        end
         if scanner.ensureClientFarmOverview then
             scanner:ensureClientFarmOverview(farmId, false)
         end
@@ -176,6 +179,10 @@ function RHM_HarvestHistoryFields:update(dt)
 end
 
 function RHM_HarvestHistoryFields:onFrameClose()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil and scanner.setForeground ~= nil then
+        scanner:setForeground(false)
+    end
     RHM_HarvestHistoryFields:superClass().onFrameClose(self)
 end
 
@@ -538,11 +545,11 @@ function RHM_HarvestHistoryFields:updateData()
         local headerCountStr = ""
 
         if self.fieldsFilterMode == "owned" then
-            overviewTitle = "[*] " .. safeL10n("rhm_filter_owned", "Owned Fields") .. " " .. safeL10n("rhm_fields_all_overview", "Overview")
+            overviewTitle = "[*] " .. safeL10n("rhm_filter_owned", "Owned Fields")
             overviewStatus = string.format("%d %s", #filteredItems, safeL10n("rhm_fields_owned", "Owned"))
             headerCountStr = string.format("%d %s  |  %s", #filteredItems, safeL10n("rhm_filter_owned", "Owned"), RHM_UnitConverter.formatArea(effectiveArea, sys))
         elseif self.fieldsFilterMode == "contract" then
-            overviewTitle = "[*] " .. safeL10n("rhm_filter_contracts", "Contracts") .. " " .. safeL10n("rhm_fields_all_overview", "Overview")
+            overviewTitle = "[*] " .. safeL10n("rhm_filter_contracts", "Contracts")
             overviewStatus = string.format("%d %s", #filteredItems, safeL10n("rhm_fields_contract", "Contract"))
             headerCountStr = string.format("%d %s  |  %s", #filteredItems, safeL10n("rhm_filter_contracts", "Contracts"), RHM_UnitConverter.formatArea(effectiveArea, sys))
         else
@@ -905,7 +912,7 @@ function RHM_HarvestHistoryFields:updateData()
                                 break
                             end
                         end
-                        if not anyGroupMatch and f.isOwned then
+                        if not anyGroupMatch and (f.isOwned or f.isContract) then
                             local area = f.harvestedAreaHa or 0
                             local harvL = f.harvestedLiters or 0
                             local lostL = isLossEnabled and (f.lostLiters or 0) or 0

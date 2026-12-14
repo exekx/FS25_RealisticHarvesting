@@ -3220,15 +3220,23 @@ function RHM_HarvestTracker:getFarmFields(farmId)
     end
 
     -- 5. Add active running contract fields from missionManager if any
-    if g_missionManager and g_missionManager.missions then
-        for _, mission in pairs(g_missionManager.missions) do
-            if mission and mission.status == MissionStatus.RUNNING and mission.farmId == farmId then
-                local fid = 0
-                if mission.field and (mission.field.fieldId or mission.field.id) then
-                    fid = mission.field.fieldId or mission.field.id
-                elseif mission.fieldId then
-                    fid = mission.fieldId
-                end
+    local mm = g_missionManager or (g_currentMission and g_currentMission.missionManager)
+    local missions = nil
+    if mm then
+        if mm.getActiveMissions then
+            missions = mm:getActiveMissions()
+        elseif mm.getMissions then
+            missions = mm:getMissions()
+        elseif mm.missions then
+            missions = mm.missions
+        end
+    end
+    if missions then
+        for _, mission in pairs(missions) do
+            local status = mission and mission.status
+            local isRunning = (MissionStatus ~= nil and status == MissionStatus.RUNNING) or (status == 2)
+            if mission and isRunning and mission.farmId == farmId then
+                local fid = (mission.field and ((mission.field.getId and mission.field:getId()) or mission.field.fieldId or mission.field.id)) or mission.fieldId or 0
                 if fid > 0 and not seen[fid] then
                     seen[fid] = true
                     local liveHarvL = (farm.currentTrip and farm.currentTrip.fieldId == fid and farm.currentTrip.harvestedLiters) or 0
@@ -3241,6 +3249,11 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                     local cropName = "--"
                     if mission.fillType and g_fillTypeManager then
                         local ft = g_fillTypeManager:getFillTypeByIndex(mission.fillType)
+                        if ft and ft.name then cropName = ft.name end
+                    end
+                    if cropName == "--" and mission.fruitType and g_fruitTypeManager and g_fruitTypeManager.getFillTypeIndexByFruitTypeIndex and g_fillTypeManager then
+                        local ftIdx = g_fruitTypeManager:getFillTypeIndexByFruitTypeIndex(mission.fruitType)
+                        local ft = ftIdx and g_fillTypeManager:getFillTypeByIndex(ftIdx)
                         if ft and ft.name then cropName = ft.name end
                     end
                     if cropName == "--" and farm.currentTrip and farm.currentTrip.fieldId == fid and farm.currentTrip.cropName and farm.currentTrip.cropName ~= "--" and
@@ -3442,6 +3455,43 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                     master.scannedComp = comp
                     table.sort(master.clusterMembers)
                     table.insert(consolidated, master)
+                else
+                    -- Synthesize active scanned field (e.g., running contract field) directly from ground-truth scanner
+                    local topCrop, topCells = "--", -1
+                    for _, cInfo in pairs(comp.crops or {}) do
+                        if (cInfo.totalCells or 0) > topCells then
+                            topCells = cInfo.totalCells or 0
+                            topCrop = cInfo.cropName or cInfo.cropKey or "--"
+                        end
+                    end
+                    local membersCopy = {}
+                    for _, memId in ipairs(comp.memberFieldIds) do
+                        table.insert(membersCopy, memId)
+                        consumed[memId] = true
+                    end
+                    table.sort(membersCopy)
+                    consumed[mId] = true
+                    table.insert(consolidated, {
+                        fieldId = mId,
+                        isOwned = not comp.isContract,
+                        isContract = (comp.isContract == true),
+                        nominalAreaHa = comp.realAreaHa or 0,
+                        realAreaHa = comp.realAreaHa or 0,
+                        harvestedAreaHa = 0,
+                        harvestedLiters = 0,
+                        harvestedMassKg = 0,
+                        lostLiters = 0,
+                        lossMoney = 0,
+                        fuelUsedL = 0,
+                        sessionDuration = 0,
+                        lastCrop = topCrop,
+                        cropVolumes = {},
+                        operationsCount = 0,
+                        lastYear = 1,
+                        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                        clusterMembers = membersCopy,
+                        scannedComp = comp
+                    })
                 end
             end
         end

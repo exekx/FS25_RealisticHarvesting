@@ -117,7 +117,14 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     end
 
     self:refreshSidebarVisuals()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil and scanner.setForeground ~= nil then
+        scanner:setForeground(true)
+    end
     if mapMgr ~= nil then
+        if mapMgr.setMenuOpen ~= nil then
+            mapMgr:setMenuOpen(true)
+        end
         mapMgr:ensureUpToDate(self.activeLayer, false)
     end
     self:refreshStatusText()
@@ -127,6 +134,14 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
 end
 
 function RHM_HarvestHistoryMoistureMap:onFrameClose()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mapMgr ~= nil and mapMgr.setMenuOpen ~= nil then
+        mapMgr:setMenuOpen(false)
+    end
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil and scanner.setForeground ~= nil then
+        scanner:setForeground(false)
+    end
     if self.ingameMap ~= nil and self.ingameMap.ingameMap ~= nil and self.ingameMap.onClose ~= nil then
         self.ingameMap:onClose()
     end
