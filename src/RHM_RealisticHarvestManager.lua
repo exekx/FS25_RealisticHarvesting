@@ -739,6 +739,7 @@ function RHM_RealisticHarvestManager:update(dt)
         self:updateOnFootClogClearing(dt)
     else
         self.nearbyBlockedCombine = nil
+        self._clogProximityTimer = 250
         self.isHoldingClearClog = false
         self:setClearClogPromptVisible(false)
         self:stopManualClearSample()
@@ -813,8 +814,8 @@ function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
 end
 
 function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
-    self._clogProximityTimer = (self._clogProximityTimer or 0) + (dt or 0)
-    if self._clogProximityTimer >= 180 or self.nearbyBlockedCombine == nil then
+    self._clogProximityTimer = (self._clogProximityTimer or 250) + (dt or 0)
+    if self._clogProximityTimer >= 250 then
         self._clogProximityTimer = 0
         if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
             RHM_DiagnosticTool.perfCount("nearbyScan", 1)

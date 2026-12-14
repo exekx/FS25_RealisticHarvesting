@@ -79,14 +79,14 @@ end
 RHM_MoistureMap.CROP_GRADIENT = buildGradientPalette(RHM_MoistureMap.CROP_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 RHM_MoistureMap.SOIL_GRADIENT = buildGradientPalette(RHM_MoistureMap.SOIL_COLORS, RHM_MoistureMap.GRADIENT_STEPS)
 
-local BAKE_BUDGET_SEC = 0.008
-local BG_BAKE_BUDGET_SEC = 0.0016
+local BAKE_BUDGET_SEC = 0.0045
+local BG_BAKE_BUDGET_SEC = 0.0014
 local PREWARM_DELAY_MS = 4500
 local BG_MOISTURE_POLL_MS = 5000
 local BG_MOISTURE_MIN_INTERVAL_MS = 150000
 local BG_HOUR_MIN_INTERVAL_MS = 60000
 local BG_FIELD_MIN_INTERVAL_MS = 30000
-local AUTO_REFRESH_MS = 30000
+local AUTO_REFRESH_MS = 300000
 local OVERLAY_ALPHA = 0.92
 
 local function nowSec()
@@ -182,6 +182,7 @@ function RHM_MoistureMap.new()
     self._fieldsVisGenerating = false
     self._fieldsVisReady = false
     self._fieldsBakedVersion = -1
+    self._fieldsPass1Job = nil
     self._fieldsBorderJob = nil
     self._subRowStates = {}
     self._fieldRow = {}
@@ -222,6 +223,7 @@ function RHM_MoistureMap.new()
     -- Incremental bake state
     self.isBaking = false
     self.bakeRow = 0
+    self.bakeCol = 0
     self.hasBakedOnce = false
     self.lastBakeTimeMs = -1
 
@@ -305,8 +307,8 @@ function RHM_MoistureMap:delete()
     self._fieldsVisGenerating = false
     self._fieldsVisReady = false
     self._fieldsBakedVersion = -1
+    self._fieldsPass1Job = nil
     self._fieldsBorderJob = nil
-    self._fieldsBakedVersion = -1
     self.visOverlay = nil
     self.surfaceBitMap = nil
     self.soilBitMap = nil
@@ -352,6 +354,8 @@ function RHM_MoistureMap:delete()
 
     self.isInitialized = false
     self.isBaking = false
+    self.bakeRow = 0
+    self.bakeCol = 0
     self.hasBakedOnce = false
 end
 
@@ -483,7 +487,8 @@ function RHM_MoistureMap:getBakeProgress()
     if self.gridSize <= 0 then
         return 0.0
     end
-    return math.max(0.0, math.min(1.0, self.bakeRow / self.gridSize))
+    local progress = ((self.bakeRow or 0) + (self.bakeCol or 0) / self.gridSize) / self.gridSize
+    return math.max(0.0, math.min(1.0, progress))
 end
 
 function RHM_MoistureMap:getQualitativeConditionKey()
@@ -724,7 +729,7 @@ local function recordRowSpansRLE(iz, rowVals, gridSize, spanBuf, spanCount)
     return spanCount
 end
 
-function RHM_MoistureMap:bakeRowStep(iz)
+function RHM_MoistureMap:bakeRowChunk(iz, ixStart, ixEnd)
     local moistureSys = self:getMoistureSystem()
     if moistureSys == nil then
         return
@@ -737,10 +742,12 @@ function RHM_MoistureMap:bakeRowStep(iz)
 
     local cropRow = self._cropRow
     local soilRow = self._soilRow
+    local cStart = ixStart or 0
+    local cEnd = ixEnd or gridSize
 
     if self.useNativeOverlay then
-        -- Native GPU C++ masking: evaluate full row with field height sampling so diagonal field edges stay razor sharp
-        for ix = 0, gridSize - 1 do
+        -- Native GPU C++ masking: evaluate chunk with field height sampling so diagonal field edges stay razor sharp
+        for ix = cStart, cEnd - 1 do
             local wxCenter = -halfSize + (ix + 0.5) * cellSize
             local onField = isFieldGroundAt(self, wxCenter, wzCenter)
             if onField then
@@ -760,12 +767,14 @@ function RHM_MoistureMap:bakeRowStep(iz)
             end
         end
 
-        local wz0 = -halfSize + iz * cellSize
-        local wz1 = (iz + 1 < gridSize) and (-halfSize + (iz + 1) * cellSize) or halfSize
-        writeRowSpansToBitMap(self.surfaceModifier, self.groundTypeFilter, cropRow, gridSize, halfSize, cellSize, wz0, wz1)
-        writeRowSpansToBitMap(self.soilModifier, self.groundTypeFilter, soilRow, gridSize, halfSize, cellSize, wz0, wz1)
+        if cEnd >= gridSize then
+            local wz0 = -halfSize + iz * cellSize
+            local wz1 = (iz + 1 < gridSize) and (-halfSize + (iz + 1) * cellSize) or halfSize
+            writeRowSpansToBitMap(self.surfaceModifier, self.groundTypeFilter, cropRow, gridSize, halfSize, cellSize, wz0, wz1)
+            writeRowSpansToBitMap(self.soilModifier, self.groundTypeFilter, soilRow, gridSize, halfSize, cellSize, wz0, wz1)
+        end
     else
-        for ix = 0, gridSize - 1 do
+        for ix = cStart, cEnd - 1 do
             local wxCenter = -halfSize + (ix + 0.5) * cellSize
             if not isFieldGroundAt(self, wxCenter, wzCenter) then
                 cropRow[ix + 1] = 0
@@ -785,9 +794,15 @@ function RHM_MoistureMap:bakeRowStep(iz)
             end
         end
 
-        self._cropSpanCount = recordRowSpansRLE(iz, cropRow, gridSize, self._cropSpans, self._cropSpanCount)
-        self._soilSpanCount = recordRowSpansRLE(iz, soilRow, gridSize, self._soilSpans, self._soilSpanCount)
+        if cEnd >= gridSize then
+            self._cropSpanCount = recordRowSpansRLE(iz, cropRow, gridSize, self._cropSpans, self._cropSpanCount)
+            self._soilSpanCount = recordRowSpansRLE(iz, soilRow, gridSize, self._soilSpans, self._soilSpanCount)
+        end
     end
+end
+
+function RHM_MoistureMap:bakeRowStep(iz)
+    self:bakeRowChunk(iz, 0, self.gridSize)
 end
 
 function RHM_MoistureMap:rebuildVisOverlay(layer)
@@ -823,6 +838,8 @@ function RHM_MoistureMap:startBake()
     end
     self.isBaking = true
     self.bakeRow = 0
+    self.bakeCol = 0
+    self._bgMoistureDirty = false
     self._bakeFieldCells = 0
     self._bakeCropCells = 0
     self._bakeSoilCells = 0
@@ -1016,7 +1033,7 @@ function RHM_MoistureMap:stepFieldsBorderBake()
 
         processed = processed + 1
         local budget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
-        local checkMod = self.isMenuOpen and 32 or 8
+        local checkMod = self.isMenuOpen and 8 or 4
         if (processed % checkMod) == 0 and (nowSec() - tStart) >= budget then
             break
         end
@@ -1029,72 +1046,33 @@ function RHM_MoistureMap:stepFieldsBorderBake()
     end
 end
 
-function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
-    if scanner == nil or not self:ensureInitialized() then
+function RHM_MoistureMap:stepFieldsPass1Bake()
+    local job = self._fieldsPass1Job
+    if job == nil then
         return
     end
 
-    local comps = scanner.clientFarmComponents or {}
-    local compById = scanner.clientCompById or {}
-    local cellToComp = scanner.clientCellToComp or {}
-    local gridDim = scanner.gridDim or self.gridSize
-    local step = scanner.step or self.cellSize
-    local halfSize = self.terrainSize * 0.5
-
-    self._fieldsSpanCount = 0
-    if #comps == 0 then
-        self._fieldsVisReady = false
-    end
-    self._fieldsVisGenerating = false
-    self._fieldsBorderJob = nil
-
-    if self.useNativeOverlay and self.fieldsModifier ~= nil then
-        self.fieldsModifier:setParallelogramWorldCoords(-halfSize, -halfSize, halfSize, -halfSize, -halfSize, halfSize, DensityCoordType.POINT_POINT_POINT)
-        self.fieldsModifier:executeSet(0)
-    end
-
-    if #comps == 0 then
-        self._fieldsBakedVersion = scanner.clientScanVersion or 0
-        if self.useNativeOverlay and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
-            resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
-            resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
-            generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
-            generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
-            self._fieldsVisGenerating = true
-        end
-        return
-    end
-
-    -- Precompute union bounding box expanded by 1 coarse cell for smooth sub-pixel outer contour dilation
-    local minGx, maxGx = gridDim - 1, 0
-    local minGz, maxGz = gridDim - 1, 0
-    local catByCompId = {}
-    for _, comp in ipairs(comps) do
-        catByCompId[comp.id] = RHM_MoistureMap.getFieldCategory(comp)
-        if comp.minGx < minGx then minGx = comp.minGx end
-        if comp.maxGx > maxGx then maxGx = comp.maxGx end
-        if comp.minGz < minGz then minGz = comp.minGz end
-        if comp.maxGz > maxGz then maxGz = comp.maxGz end
-    end
-    minGx = math.max(0, minGx - 1)
-    maxGx = math.min(gridDim - 1, maxGx + 1)
-    minGz = math.max(0, minGz - 1)
-    maxGz = math.min(gridDim - 1, maxGz + 1)
-
+    local tStart = nowSec()
+    local budget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
+    local gridDim = job.gridDim
+    local step = job.step
+    local halfSize = job.halfSize
+    local minGx, maxGx = job.minGx, job.maxGx
+    local maxGz = job.maxGz
+    local compById = job.compById
+    local cellToComp = job.cellToComp
+    local catByCompId = job.catByCompId
     local rowBuf = self._fieldRow
-    for ix = 1, gridDim do
-        rowBuf[ix] = 0
-    end
+    local useNative = job.useNative
+    local checkRing = job.checkRing
+    local ring = job.ring
+    local jobGx, jobGz, jobCid, jobIsMargin = job.jobGx, job.jobGz, job.jobCid, job.jobIsMargin
+    local jobCount = job.jobCount
 
-    local useNative = (self.useNativeOverlay and self.fieldsModifier ~= nil and self.groundTypeFilter ~= nil)
-    local borderRadiusM = (self.terrainSize <= 2048) and 2.8 or 4.5
-    local checkRing = math.max(1, math.ceil(borderRadiusM / step))
-    local ring = (step <= 2.0) and 2 or 1
+    while job.gz <= maxGz do
+        local gz = job.gz
+        job.gz = gz + 1
 
-    local jobGx, jobGz, jobCid, jobIsMargin = {}, {}, {}, {}
-    local jobCount = 0
-
-    for gz = minGz, maxGz do
         local rowOff = gz * gridDim
         local anyInRow = false
         for gx = minGx, maxGx do
@@ -1232,40 +1210,134 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
                 end
             end
         end
+
+        if (nowSec() - tStart) >= budget then
+            break
+        end
     end
 
-    self._fieldsScanGridDim = gridDim
+    job.jobCount = jobCount
 
-    if useNative then
-        if jobCount > 0 then
-            local pixStep = self.terrainSize / self.visResolution
-            local subN = math.max(2, math.min(4, math.floor(step / pixStep + 0.5)))
-            self._fieldsBorderJob = {
-                compById = compById,
-                catByCompId = catByCompId,
-                gx = jobGx,
-                gz = jobGz,
-                cid = jobCid,
-                isMargin = jobIsMargin,
-                cursor = 1,
-                total = jobCount,
-                halfSize = halfSize,
-                step = step,
-                subN = subN,
-                subStep = step / subN,
-                borderRadiusM = borderRadiusM,
-                scanVersion = scanner.clientScanVersion or 0
-            }
-            if self.isMenuOpen then
-                self:stepFieldsBorderBake()
+    if job.gz > maxGz then
+        self._fieldsPass1Job = nil
+        self._fieldsScanGridDim = gridDim
+
+        if useNative then
+            if jobCount > 0 then
+                local pixStep = self.terrainSize / self.visResolution
+                local subN = math.max(2, math.min(4, math.floor(step / pixStep + 0.5)))
+                self._fieldsBorderJob = {
+                    compById = compById,
+                    catByCompId = catByCompId,
+                    gx = jobGx,
+                    gz = jobGz,
+                    cid = jobCid,
+                    isMargin = jobIsMargin,
+                    cursor = 1,
+                    total = jobCount,
+                    halfSize = halfSize,
+                    step = step,
+                    subN = subN,
+                    subStep = step / subN,
+                    borderRadiusM = job.borderRadiusM,
+                    scanVersion = job.scanVersion
+                }
+            else
+                self._fieldsBakedVersion = job.scanVersion
+                self:finalizeFieldsVisOverlays()
             end
         else
-            self._fieldsBakedVersion = scanner.clientScanVersion or 0
-            self:finalizeFieldsVisOverlays()
+            self._fieldsBakedVersion = job.scanVersion
         end
-    else
-        self._fieldsBakedVersion = scanner.clientScanVersion or 0
     end
+end
+
+function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
+    if scanner == nil or not self:ensureInitialized() then
+        return
+    end
+
+    local comps = scanner.clientFarmComponents or {}
+    local compById = scanner.clientCompById or {}
+    local cellToComp = scanner.clientCellToComp or {}
+    local gridDim = scanner.gridDim or self.gridSize
+    local step = scanner.step or self.cellSize
+    local halfSize = self.terrainSize * 0.5
+
+    self._fieldsSpanCount = 0
+    if #comps == 0 then
+        self._fieldsVisReady = false
+    end
+    self._fieldsVisGenerating = false
+    self._fieldsPass1Job = nil
+    self._fieldsBorderJob = nil
+
+    if self.useNativeOverlay and self.fieldsModifier ~= nil then
+        self.fieldsModifier:setParallelogramWorldCoords(-halfSize, -halfSize, halfSize, -halfSize, -halfSize, halfSize, DensityCoordType.POINT_POINT_POINT)
+        self.fieldsModifier:executeSet(0)
+    end
+
+    if #comps == 0 then
+        self._fieldsBakedVersion = scanner.clientScanVersion or 0
+        if self.useNativeOverlay and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
+            resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+            resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+            generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+            generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+            self._fieldsVisGenerating = true
+        end
+        return
+    end
+
+    -- Precompute union bounding box expanded by 1 coarse cell for smooth sub-pixel outer contour dilation
+    local minGx, maxGx = gridDim - 1, 0
+    local minGz, maxGz = gridDim - 1, 0
+    local catByCompId = {}
+    for _, comp in ipairs(comps) do
+        catByCompId[comp.id] = RHM_MoistureMap.getFieldCategory(comp)
+        if comp.minGx < minGx then minGx = comp.minGx end
+        if comp.maxGx > maxGx then maxGx = comp.maxGx end
+        if comp.minGz < minGz then minGz = comp.minGz end
+        if comp.maxGz > maxGz then maxGz = comp.maxGz end
+    end
+    minGx = math.max(0, minGx - 1)
+    maxGx = math.min(gridDim - 1, maxGx + 1)
+    minGz = math.max(0, minGz - 1)
+    maxGz = math.min(gridDim - 1, maxGz + 1)
+
+    local rowBuf = self._fieldRow
+    for ix = 1, gridDim do
+        rowBuf[ix] = 0
+    end
+
+    local useNative = (self.useNativeOverlay and self.fieldsModifier ~= nil and self.groundTypeFilter ~= nil)
+    local borderRadiusM = (self.terrainSize <= 2048) and 2.8 or 4.5
+    local checkRing = math.max(1, math.ceil(borderRadiusM / step))
+    local ring = (step <= 2.0) and 2 or 1
+
+    self._fieldsPass1Job = {
+        gz = minGz,
+        minGx = minGx,
+        maxGx = maxGx,
+        minGz = minGz,
+        maxGz = maxGz,
+        gridDim = gridDim,
+        step = step,
+        halfSize = halfSize,
+        compById = compById,
+        cellToComp = cellToComp,
+        catByCompId = catByCompId,
+        useNative = useNative,
+        borderRadiusM = borderRadiusM,
+        checkRing = checkRing,
+        ring = ring,
+        jobGx = {},
+        jobGz = {},
+        jobCid = {},
+        jobIsMargin = {},
+        jobCount = 0,
+        scanVersion = scanner.clientScanVersion or 0
+    }
 end
 
 function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
@@ -1283,7 +1355,7 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
         if scanner ~= nil then
             scanner:ensureClientFarmOverview(resolveActiveFarmId(), forceRebuild == true)
             if scanner:hasClientScan() and not (scanner.isClientScanning and scanner:isClientScanning())
-                and self._fieldsBorderJob == nil and not self._fieldsVisGenerating
+                and self._fieldsPass1Job == nil and self._fieldsBorderJob == nil and not self._fieldsVisGenerating
                 and (forceRebuild == true or self._fieldsBakedVersion ~= scanner.clientScanVersion) then
                 self:bakeFieldsFromScanner(scanner)
             end
@@ -1306,6 +1378,7 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
 
     local stale = (not self.hasBakedOnce)
         or (forceRebuild == true)
+        or (self._bgMoistureDirty == true)
         or (math.abs(straw - self.lastBakedStraw) >= 0.03)
         or (math.abs(grain - self.lastBakedGrain) >= 0.025)
         or (math.abs(soil - self.lastBakedSoil) >= 0.02)
@@ -1358,7 +1431,7 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                 end
             elseif self._prewarmStage == 1 then
                 local scannerBusy = (scanner ~= nil and scanner.isClientScanning and scanner:isClientScanning()) or false
-                if not scannerBusy and self._fieldsBorderJob == nil and not self._fieldsVisGenerating then
+                if not scannerBusy and self._fieldsPass1Job == nil and self._fieldsBorderJob == nil and not self._fieldsVisGenerating then
                     if scanner ~= nil and scanner.hasClientScan and scanner:hasClientScan()
                         and self._fieldsBakedVersion ~= (scanner.clientScanVersion or 0) then
                         self:bakeFieldsFromScanner(scanner)
@@ -1372,7 +1445,7 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                 end
                 self._prewarmDone = true
             end
-        elseif self.isInitialized and not self.isBaking and self._fieldsBorderJob == nil and not self._fieldsVisGenerating and not self._visGenerating then
+        elseif self.isInitialized and not self.isBaking and self._fieldsPass1Job == nil and self._fieldsBorderJob == nil and not self._fieldsVisGenerating and not self._visGenerating then
             -- Event-driven background field rescan (after day/period change, farmland purchase/sale, or farm switch)
             if scanner ~= nil and scanner._bgRefreshPending then
                 local delay = (scanner._bgRefreshDelayMs or 0) - stepDt
@@ -1436,7 +1509,9 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
         end
     end
 
-    if self._fieldsBorderJob ~= nil then
+    if self._fieldsPass1Job ~= nil then
+        self:stepFieldsPass1Bake()
+    elseif self._fieldsBorderJob ~= nil then
         self:stepFieldsBorderBake()
     elseif self.activeLayer == RHM_MoistureMap.LAYER_FIELDS and not self._fieldsVisGenerating then
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
@@ -1451,14 +1526,19 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
     end
 
     local tStart = nowSec()
-    local rowsThisFrame = 0
     local bakeBudget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
-    local minRows = self.isMenuOpen and 8 or 2
+    local chunkCols = self.isMenuOpen and 192 or 96
     while self.bakeRow < self.gridSize do
-        self:bakeRowStep(self.bakeRow)
-        self.bakeRow = self.bakeRow + 1
-        rowsThisFrame = rowsThisFrame + 1
-        if rowsThisFrame >= minRows and (nowSec() - tStart) >= bakeBudget then
+        local ixStart = self.bakeCol or 0
+        local ixEnd = math.min(self.gridSize, ixStart + chunkCols)
+        self:bakeRowChunk(self.bakeRow, ixStart, ixEnd)
+        if ixEnd >= self.gridSize then
+            self.bakeCol = 0
+            self.bakeRow = self.bakeRow + 1
+        else
+            self.bakeCol = ixEnd
+        end
+        if (nowSec() - tStart) >= bakeBudget then
             break
         end
     end

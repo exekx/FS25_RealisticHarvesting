@@ -1277,6 +1277,9 @@ function RHM_HarvestTracker:clusterFields(farmId, masterId, memberId)
             tStat.harvestedMassKg = (tStat.harvestedMassKg or 0) + (mStat.harvestedMassKg or 0)
             tStat.harvestedAreaHa = (tStat.harvestedAreaHa or 0) + (mStat.harvestedAreaHa or 0)
             tStat.sessionDuration = (tStat.sessionDuration or 0) + (mStat.sessionDuration or 0)
+            if mStat._lastDurationTimeMs ~= nil then
+                tStat._lastDurationTimeMs = math.max(tStat._lastDurationTimeMs or 0, mStat._lastDurationTimeMs)
+            end
             tStat.lostLiters = (tStat.lostLiters or 0) + (mStat.lostLiters or 0)
             tStat.lossMoney = (tStat.lossMoney or 0) + (mStat.lossMoney or 0)
             tStat.fuelUsedL = (tStat.fuelUsedL or 0) + (mStat.fuelUsedL or 0)
@@ -2306,6 +2309,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 fStat.lossMoney = 0
                 fStat.fuelUsedL = 0
                 fStat.sessionDuration = 0
+                fStat._lastDurationTimeMs = nil
                 fStat.avgSpeedSum = 0
                 fStat.avgSpeedCount = 0
                 fStat.avgLoadSum = 0
@@ -2324,7 +2328,20 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         fStat.harvestedMassKg = (fStat.harvestedMassKg or 0) + massKg
         fStat.harvestedAreaHa = (fStat.harvestedAreaHa or 0) + areaHa
         fStat.fuelUsedL = (fStat.fuelUsedL or 0) + fuelThisTick
-        fStat.sessionDuration = (fStat.sessionDuration or 0) + (dt * 0.001)
+        -- Deduplicate concurrent combine dt buffers so field Session Duration tracks elapsed field time, not combine-hours
+        local dtMs = math.max(0, dt or 0)
+        local nowMs = g_time or 0
+        local fieldDtMs = dtMs
+        if nowMs > 0 then
+            local lastMs = fStat._lastDurationTimeMs
+            if lastMs ~= nil and nowMs >= lastMs then
+                fieldDtMs = math.min(dtMs, nowMs - lastMs)
+            end
+            if lastMs == nil or nowMs > lastMs then
+                fStat._lastDurationTimeMs = nowMs
+            end
+        end
+        fStat.sessionDuration = (fStat.sessionDuration or 0) + (fieldDtMs * 0.001)
         fStat.lostLiters = (fStat.lostLiters or 0) + lostLiters
         fStat.lossMoney = (fStat.lossMoney or 0) + lossMoneyThisTick
         fStat.isContract = (fStat.isContract == true) or isContract
