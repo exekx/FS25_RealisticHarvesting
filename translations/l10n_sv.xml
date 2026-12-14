@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="Vissnad"/>
         <text name="rhm_map_crop_state_bare" text="Bearbetad / Bar"/>
         <text name="rhm_map_status_initializing" text="Initierar karta..."/>
+        <text name="rhm_fields_contract_past" text="Tidigare uppdrag"/>
+        <text name="rhm_status_ended" text="Avslutat"/>
     </texts>
 </l10n>

@@ -797,5 +797,7 @@
         <text name="rhm_map_crop_state_withered" text="Зів&#x27;яло"/>
         <text name="rhm_map_crop_state_bare" text="Рілля / Стерня"/>
         <text name="rhm_map_status_initializing" text="Ініціалізація карти..."/>
+        <text name="rhm_fields_contract_past" text="Заверш. контракт"/>
+        <text name="rhm_status_ended" text="Завершено"/>
     </texts>
 </l10n>

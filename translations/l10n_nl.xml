@@ -796,5 +796,7 @@
         <text name="rhm_map_crop_state_withered" text="Verdord"/>
         <text name="rhm_map_crop_state_bare" text="Bewerkt / Kaal"/>
         <text name="rhm_map_status_initializing" text="Kaart initialiseren..."/>
+        <text name="rhm_fields_contract_past" text="Oud contract"/>
+        <text name="rhm_status_ended" text="Beëindigd"/>
     </texts>
 </l10n>

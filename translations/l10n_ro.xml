@@ -796,5 +796,7 @@
         <text name="rhm_map_crop_state_withered" text="Ofilit"/>
         <text name="rhm_map_crop_state_bare" text="Lucrat / Gol"/>
         <text name="rhm_map_status_initializing" text="Se inițializează harta..."/>
+        <text name="rhm_fields_contract_past" text="Contract încheiat"/>
+        <text name="rhm_status_ended" text="Încheiat"/>
     </texts>
 </l10n>

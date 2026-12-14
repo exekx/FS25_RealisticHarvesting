@@ -3012,6 +3012,20 @@ function rhm_Combine:verifyCombine(superFunc, fruitType, outputFillType)
     return superFunc(self, fruitType, outputFillType)
 end
 
+function rhm_Combine.notifyBlockedState(vehicle, spec)
+    if spec == nil or spec.data == nil then
+        return
+    end
+    local isBlocked = (spec.data.clogState == 3)
+    if spec._lastReportedBlocked ~= isBlocked then
+        spec._lastReportedBlocked = isBlocked
+        local mgr = g_realisticHarvestManager
+        if mgr ~= nil and mgr.setCombineBlocked ~= nil then
+            mgr:setCombineBlocked(vehicle, isBlocked)
+        end
+    end
+end
+
 ---Check for safety warnings (Client Side)
 function rhm_Combine.syncCloggingData(vehicle, spec)
     if spec == nil or spec.data == nil or spec.cloggingSystem == nil then
@@ -3022,6 +3036,7 @@ function rhm_Combine.syncCloggingData(vehicle, spec)
     spec.data.clogState = sys.clogState or 0
     spec.data.clogCause = sys.clogCause or 0
     spec.data.isClogReversing = (sys.isPlayerReversing == true)
+    rhm_Combine.notifyBlockedState(vehicle, spec)
 end
 
 function rhm_Combine:updateWarnings(dt)
@@ -5029,6 +5044,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.cloggingSystem.clogState = spec.data.clogState
         spec.cloggingSystem.clogCause = spec.data.clogCause
     end
+    rhm_Combine.notifyBlockedState(self, spec)
     
     -- RHM_CombineMemory settings
     local fan = streamReadUInt8(streamId)
@@ -5161,6 +5177,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.cloggingSystem.clogCause = spec.data.clogCause
                 spec.cloggingSystem.isPlayerReversing = (spec.data.isClogReversing == true)
             end
+            rhm_Combine.notifyBlockedState(self, spec)
 
             -- Active machine trip odometer
             local hasTrip = streamReadBool(streamId)
@@ -5597,6 +5614,12 @@ end
 -- UA: Очищення звукових семплів та ресурсів при видаленні комбайна.
 function rhm_Combine:onDelete()
     local spec = self.spec_rhm_Combine
+    if spec then
+        spec._lastReportedBlocked = false
+    end
+    if g_realisticHarvestManager ~= nil and g_realisticHarvestManager.setCombineBlocked ~= nil then
+        g_realisticHarvestManager:setCombineBlocked(self, false)
+    end
     if spec and spec.samples and g_soundManager then
         for _, s in pairs(spec.samples) do
             if s then g_soundManager:stopSample(s) end

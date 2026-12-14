@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Uschnięte"/>
         <text name="rhm_map_crop_state_bare" text="Uprawione / Puste"/>
         <text name="rhm_map_status_initializing" text="Inicjalizowanie mapy..."/>
+        <text name="rhm_fields_contract_past" text="Dawny kontrakt"/>
+        <text name="rhm_status_ended" text="Zakończono"/>
     </texts>
 </l10n>

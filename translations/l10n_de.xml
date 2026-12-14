@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Verdorrt"/>
         <text name="rhm_map_crop_state_bare" text="Bearbeitet / Brach"/>
         <text name="rhm_map_status_initializing" text="Karte wird initialisiert..."/>
+        <text name="rhm_fields_contract_past" text="Früherer Auftrag"/>
+        <text name="rhm_status_ended" text="Beendet"/>
     </texts>
 </l10n>

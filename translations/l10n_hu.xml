@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Elszáradt"/>
         <text name="rhm_map_crop_state_bare" text="Művelt / Üres"/>
         <text name="rhm_map_status_initializing" text="Térkép inicializálása..."/>
+        <text name="rhm_fields_contract_past" text="Lezárt szerződés"/>
+        <text name="rhm_status_ended" text="Lezárva"/>
     </texts>
 </l10n>

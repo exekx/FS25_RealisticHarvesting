@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Appassito"/>
         <text name="rhm_map_crop_state_bare" text="Lavorato / Vuoto"/>
         <text name="rhm_map_status_initializing" text="Inizializzazione mappa..."/>
+        <text name="rhm_fields_contract_past" text="Contratto passato"/>
+        <text name="rhm_status_ended" text="Concluso"/>
     </texts>
 </l10n>

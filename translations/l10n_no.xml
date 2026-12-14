@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="Visnet"/>
         <text name="rhm_map_crop_state_bare" text="Bearbeidet / Bar"/>
         <text name="rhm_map_status_initializing" text="Initialiserer kart..."/>
+        <text name="rhm_fields_contract_past" text="Tidligere oppdrag"/>
+        <text name="rhm_status_ended" text="Avsluttet"/>
     </texts>
 </l10n>

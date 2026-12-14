@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="Héo úa"/>
         <text name="rhm_map_crop_state_bare" text="Đã làm đất / Trống"/>
         <text name="rhm_map_status_initializing" text="Đang khởi tạo bản đồ..."/>
+        <text name="rhm_fields_contract_past" text="Hợp đồng cũ"/>
+        <text name="rhm_status_ended" text="Đã kết thúc"/>
     </texts>
 </l10n>

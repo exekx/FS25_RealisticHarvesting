@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Uschlé"/>
         <text name="rhm_map_crop_state_bare" text="Zoráno / Prázdné"/>
         <text name="rhm_map_status_initializing" text="Inicializace mapy..."/>
+        <text name="rhm_fields_contract_past" text="Ukončená zakázka"/>
+        <text name="rhm_status_ended" text="Ukončeno"/>
     </texts>
 </l10n>

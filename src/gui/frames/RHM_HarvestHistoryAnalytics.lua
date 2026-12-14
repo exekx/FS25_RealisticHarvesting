@@ -22,6 +22,7 @@ end
 function RHM_HarvestHistoryAnalytics:onFrameOpen()
     RHM_HarvestHistoryAnalytics:superClass().onFrameOpen(self)
     self.refreshTimer = 0
+    self._lastDataVersion = -1
     self:updateData()
 end
 
@@ -32,6 +33,11 @@ end
 
 function RHM_HarvestHistoryAnalytics:update(dt)
     RHM_HarvestHistoryAnalytics:superClass().update(self, dt)
+    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    local ver = (tracker and tracker.dataVersion) or 0
+    if ver == (self._lastDataVersion or -1) then
+        return
+    end
     self.refreshTimer = (self.refreshTimer or 0) + dt
     if self.refreshTimer >= 500 then
         self.refreshTimer = 0
@@ -79,6 +85,8 @@ function RHM_HarvestHistoryAnalytics:getActiveTrip()
 end
 
 function RHM_HarvestHistoryAnalytics:updateData()
+    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    self._lastDataVersion = (tracker and tracker.dataVersion) or 0
     local trip = self:getActiveTrip()
     if not trip then return end
 

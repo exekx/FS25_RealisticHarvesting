@@ -145,10 +145,14 @@ function RHM_UIColors.getStatusColor(statusCode)
         return RHM_UIColors.GREEN
     elseif code == "IN_PROGRESS" or code == "TRANSIT" or code == "IDLE" or code == "OCCUPIED" then
         return RHM_UIColors.YELLOW
-    elseif code == "SOLD" or code == "PARKED" or code == "DECOMMISSIONED" then
-        return RHM_UIColors.GRAY
-    elseif code == "CONTRACT" then
+    elseif code == "READY" then
+        return RHM_UIColors.ORANGE
+    elseif code == "GROWING" or code == "CONTRACT" then
         return RHM_UIColors.CYAN
+    elseif code == "WITHERED" then
+        return RHM_UIColors.RED
+    elseif code == "BARE" or code == "ENDED" or code == "SOLD" or code == "PARKED" or code == "DECOMMISSIONED" then
+        return RHM_UIColors.GRAY
     else
         return RHM_UIColors.WHITE
     end

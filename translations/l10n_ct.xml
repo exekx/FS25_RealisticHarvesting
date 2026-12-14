@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="枯萎"/>
         <text name="rhm_map_crop_state_bare" text="已耕作 / 空地"/>
         <text name="rhm_map_status_initializing" text="正在初始化地圖..."/>
+        <text name="rhm_fields_contract_past" text="已結束合約"/>
+        <text name="rhm_status_ended" text="已結束"/>
     </texts>
 </l10n>

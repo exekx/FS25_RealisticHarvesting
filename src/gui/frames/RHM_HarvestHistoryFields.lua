@@ -40,6 +40,107 @@ local function safeL10n(key, fallback)
     return fallback or ""
 end
 
+local function resolveCropLiveState(comp, cropName)
+    if comp == nil then
+        return nil
+    end
+    local target = (cropName ~= nil and cropName ~= "" and cropName ~= "--" and cropName ~= "UNKNOWN")
+        and string.upper(tostring(cropName)) or nil
+    if comp.crops ~= nil then
+        if target ~= nil then
+            for _, cInfo in pairs(comp.crops) do
+                local ck = cInfo.cropKey and string.upper(tostring(cInfo.cropKey)) or ""
+                local cn = cInfo.cropName and string.upper(tostring(cInfo.cropName)) or ""
+                if ck == target or cn == target then
+                    return cInfo.stateKey
+                end
+            end
+        else
+            local bestArea = 0
+            local bestState = nil
+            for _, cInfo in pairs(comp.crops) do
+                if (cInfo.totalAreaHa or 0) > bestArea then
+                    bestArea = cInfo.totalAreaHa or 0
+                    bestState = cInfo.stateKey
+                end
+            end
+            if bestState ~= nil then
+                return bestState
+            end
+        end
+    end
+    if target == nil and (comp.bareAreaHa or 0) > 0.05 then
+        return "bare"
+    end
+    return nil
+end
+
+local function classifyFieldRowStatus(hasNominal, displayCov, isScanned, remHa, isSignificantHarvest, area, isContract, isActiveContract, liveState, isCurrentPeriod)
+    if not isCurrentPeriod then
+        if (not isContract) and hasNominal and displayCov >= 95.0 then
+            return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rhm_status_completed", "Harvested")), "COMPLETED"
+        end
+        return displayCov, safeL10n("rhm_status_completed", "Harvested"), "COMPLETED"
+    end
+
+    if hasNominal and (displayCov >= 95.0 or (isScanned and remHa ~= nil and remHa <= 0.02 and isSignificantHarvest)) then
+        return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rhm_status_completed", "Harvested")), "COMPLETED"
+    elseif isSignificantHarvest and ((hasNominal and displayCov > 0.5) or area > 0.001) then
+        local fmt = (hasNominal and displayCov > 0.5) and "%.0f%% [%s]" or "%.1f%% [%s]"
+        if isContract and not isActiveContract then
+            return displayCov, string.format(fmt, displayCov, safeL10n("rhm_status_ended", "Ended")), "ENDED"
+        end
+        return displayCov, string.format(fmt, displayCov, safeL10n("rhm_status_in_progress", "In Progress")), "IN_PROGRESS"
+    end
+
+    if liveState == "ready" then
+        return 0, safeL10n("rhm_map_crop_state_ready", "Ready"), "READY"
+    elseif liveState == "growing" then
+        return 0, safeL10n("rhm_map_crop_state_growing", "Growing"), "GROWING"
+    elseif liveState == "withered" then
+        return 0, safeL10n("rhm_map_crop_state_withered", "Withered"), "WITHERED"
+    elseif liveState == "bare" or liveState == "cut" then
+        return 0, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare"), "BARE"
+    elseif isContract then
+        if isActiveContract then
+            return 0, safeL10n("rhm_map_crop_state_ready", "Ready"), "READY"
+        end
+        return 0, safeL10n("rhm_status_ended", "Ended"), "ENDED"
+    end
+    return 0, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare"), "BARE"
+end
+
+local STATUS_SORT_PRIORITY = {
+    IN_PROGRESS = 1,
+    READY       = 2,
+    CONTRACT    = 2,
+    GROWING     = 3,
+    BARE        = 4,
+    WITHERED    = 4,
+    OWNED       = 4,
+    COMPLETED   = 5,
+    ENDED       = 5,
+}
+
+local function sortFieldItems(items)
+    table.sort(items, function(a, b)
+        local pa = STATUS_SORT_PRIORITY[a.statusCode] or 4
+        local pb = STATUS_SORT_PRIORITY[b.statusCode] or 4
+        if pa ~= pb then
+            return pa < pb
+        end
+        local ca = (a.isActiveContract == true) and 0 or 1
+        local cb = (b.isActiveContract == true) and 0 or 1
+        if ca ~= cb then
+            return ca < cb
+        end
+        if (a.fieldId or 0) ~= (b.fieldId or 0) then
+            return (a.fieldId or 0) < (b.fieldId or 0)
+        end
+        return tostring(a.crop) < tostring(b.crop)
+    end)
+end
+
 function RHM_HarvestHistoryFields.new(l18n)
     local self = TabbedMenuFrameElement.new(nil, HarvestHistoryFields_mt)
     self.l18n = l18n
@@ -256,6 +357,7 @@ function RHM_HarvestHistoryFields:updateData()
         local totalGrossRev = 0
         local totalFuelExp = 0
         local fieldItems = {}
+        local allScanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
 
         for _, f in ipairs(fieldList) do
             if f.isOwned then
@@ -306,6 +408,7 @@ function RHM_HarvestHistoryFields:updateData()
             local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
             local rank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
 
+            local isActiveContract = (f.isContract == true) and (RHM_HarvestTracker.isContractField(f.fieldId, farmId) == true)
             local fieldName
             if f.isCustom then
                 fieldName = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), f.customIndex or math.abs(f.fieldId or 1))
@@ -317,10 +420,13 @@ function RHM_HarvestHistoryFields:updateData()
                 end
             end
             if f.isContract then
-                fieldName = fieldName .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
+                local cTag = isActiveContract
+                    and safeL10n("rhm_map_field_cat_contract", "Active Contract")
+                    or safeL10n("rhm_fields_contract_past", "Past Contract")
+                fieldName = fieldName .. " [" .. cTag .. "]"
             end
 
-            local cov, cropAreaHa, remHa, realFieldAreaHa = tracker:getFieldHarvestProgress(farmId, f.fieldId, f.lastCrop, hArea)
+            local cov, cropAreaHa, remHa, realFieldAreaHa, isScanned = tracker:getFieldHarvestProgress(farmId, f.fieldId, f.lastCrop, hArea)
             if (not cropAreaHa or cropAreaHa <= 0.001) and f.nominalAreaHa and f.nominalAreaHa > 0.001 then
                 cropAreaHa = f.nominalAreaHa
             end
@@ -329,29 +435,11 @@ function RHM_HarvestHistoryFields:updateData()
             end
             local hasNominal = (cropAreaHa and cropAreaHa > 0.001)
             local displayCov = math.min(100.0, cov or 0)
-            local statusStr = ""
-            local statusCode = "OWNED"
             local isSignificantHarvest = ((hArea or 0) >= 0.04) or ((harvL or 0) >= 250)
-            if hasNominal and (displayCov >= 95.0 or (isSignificantHarvest and remHa ~= nil and remHa <= 0.02)) then
-                displayCov = 100.0
-                statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_completed", "Completed"))
-                statusCode = "COMPLETED"
-            elseif hasNominal and displayCov > 0.5 and isSignificantHarvest then
-                statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_in_progress", "In Progress"))
-                statusCode = "IN_PROGRESS"
-            elseif isSignificantHarvest and (hArea or 0) > 0.001 then
-                statusStr = string.format("%.1f%% [%s]", displayCov, safeL10n("rhm_status_in_progress", "In Progress"))
-                statusCode = "IN_PROGRESS"
-            elseif f.isContract then
-                statusStr = safeL10n("rhm_fields_contract", "Contract")
-                statusCode = "CONTRACT"
-            elseif f.isOwned then
-                statusStr = safeL10n("rhm_fields_owned", "Owned")
-                statusCode = "OWNED"
-            else
-                statusStr = safeL10n("rhm_fields_external", "External")
-                statusCode = "EXTERNAL"
-            end
+            local allComp = f.scannedComp or (allScanner and allScanner.getClientComponentByFieldId and allScanner:getClientComponentByFieldId(farmId, f.fieldId))
+            local liveState = resolveCropLiveState(allComp, f.lastCrop)
+            local statusStr, statusCode
+            displayCov, statusStr, statusCode = classifyFieldRowStatus(hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, hArea, f.isContract == true, isActiveContract, liveState, true)
 
             local cropDisplay = f.lastCrop or "--"
             if g_fillTypeManager and cropDisplay ~= "--" and cropDisplay ~= "UNKNOWN" then
@@ -359,6 +447,9 @@ function RHM_HarvestHistoryFields:updateData()
                 if ft and ft.title and ft.title ~= "" then
                     cropDisplay = ft.title
                 end
+            end
+            if RHM_FieldScanner and RHM_FieldScanner.sanitizeCropTitle then
+                cropDisplay = RHM_FieldScanner.sanitizeCropTitle(cropDisplay, f.lastCrop)
             end
 
             local netMarg = f.netMargin or ((f.grossRevenue or 0) - (f.fuelExpense or 0) - money)
@@ -392,6 +483,8 @@ function RHM_HarvestHistoryFields:updateData()
                 statusCode = statusCode,
                 isOwned = f.isOwned,
                 isContract = f.isContract,
+                isActiveContract = isActiveContract,
+                liveState = liveState,
                 nominalAreaHa = cropAreaHa or f.nominalAreaHa or 0,
                 realFieldAreaHa = realFieldAreaHa or f.nominalAreaHa or 0,
                 progressPct = displayCov,
@@ -421,6 +514,8 @@ function RHM_HarvestHistoryFields:updateData()
                 reasons = f.reasons or {}
             })
         end
+
+        sortFieldItems(fieldItems)
 
         local filteredItems = {}
         local fNominalArea = 0
@@ -868,6 +963,7 @@ function RHM_HarvestHistoryFields:updateData()
                                     aggregatedMap[gk].nominalAreaHa = cInfo.totalAreaHa or aggregatedMap[gk].nominalAreaHa
                                     aggregatedMap[gk].realFieldAreaHa = comp.realAreaHa or aggregatedMap[gk].realFieldAreaHa
                                     aggregatedMap[gk].clusterMembers = liveMems or f.clusterMembers or aggregatedMap[gk].clusterMembers
+                                    aggregatedMap[gk].liveState = cInfo.stateKey
                                 else
                                     aggregatedMap[gk] = {
                                         _fromFieldStats = true,
@@ -877,6 +973,7 @@ function RHM_HarvestHistoryFields:updateData()
                                         customIndex = f.customIndex or (comp.customIndex or 0),
                                         cropName = cName,
                                         isContract = isContract,
+                                        liveState = cInfo.stateKey,
                                         harvestedLiters = 0,
                                         harvestedMassKg = 0,
                                         harvestedTons = 0,
@@ -961,12 +1058,14 @@ function RHM_HarvestHistoryFields:updateData()
 
         -- 3. Construct formatted list items for each aggregated field & crop
         local seenUniqueFields = {}
+        local sScanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         for _, groupKey in ipairs(groupOrder) do
             local agg = aggregatedMap[groupKey]
             if agg then
                 local fId = agg.fieldId
                 local cName = agg.cropName or "--"
                 local isContract = agg.isContract
+                local isActiveContract = (numYear == currentYear) and isContract and (RHM_HarvestTracker.isContractField(fId, farmId) == true)
                 local area = agg.harvestedAreaHa
                 local harvL = agg.harvestedLiters
                 local lostL = agg.lostLiters
@@ -979,6 +1078,9 @@ function RHM_HarvestHistoryFields:updateData()
                 local rk = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
 
                 local masterId, members = resolveLiveMasterAndMembers(fId)
+                if isActiveContract == false and (numYear == currentYear) and isContract and (masterId ~= fId) then
+                    isActiveContract = (RHM_HarvestTracker.isContractField(masterId, farmId) == true)
+                end
                 if (not members or #members <= 1) and agg.clusterMembers and #agg.clusterMembers > 1 then
                     members = agg.clusterMembers
                 end
@@ -994,7 +1096,10 @@ function RHM_HarvestHistoryFields:updateData()
                     end
                 end
                 if isContract then
-                    fieldLabel = fieldLabel .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
+                    local cTag = isActiveContract
+                        and safeL10n("rhm_map_field_cat_contract", "Active Contract")
+                        or safeL10n("rhm_fields_contract_past", "Past Contract")
+                    fieldLabel = fieldLabel .. " [" .. cTag .. "]"
                 end
 
                 local cropDisplay = cName
@@ -1052,36 +1157,13 @@ function RHM_HarvestHistoryFields:updateData()
                     cov = (area / nominalArea) * 100.0
                 end
                 local displayCov = math.min(100.0, cov or 0)
-                local statusStr = ""
-                local statusCode = "COMPLETED"
                 local isSignificantHarvest = (area >= 0.04) or (harvL >= 250)
-                if numYear == currentYear then
-                    if hasNominal and (displayCov >= 95.0 or (isScanned and remHa ~= nil and remHa <= 0.02 and isSignificantHarvest)) then
-                        displayCov = 100.0
-                        statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_completed", "Completed"))
-                        statusCode = "COMPLETED"
-                    elseif hasNominal and displayCov > 0.5 and isSignificantHarvest then
-                        statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_in_progress", "In Progress"))
-                        statusCode = "IN_PROGRESS"
-                    elseif isSignificantHarvest and area > 0.001 then
-                        statusStr = string.format("%.1f%% [%s]", displayCov, safeL10n("rhm_status_in_progress", "In Progress"))
-                        statusCode = "IN_PROGRESS"
-                    else
-                        statusStr = isContract and safeL10n("rhm_fields_contract", "Contract") or safeL10n("rhm_fields_owned", "Owned")
-                        statusCode = isContract and "CONTRACT" or "OWNED"
-                    end
-                else
-                    if isContract then
-                        statusStr = safeL10n("rhm_status_completed", "Completed")
-                        statusCode = "COMPLETED"
-                    elseif hasNominal and displayCov >= 95.0 then
-                        statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_completed", "Completed"))
-                        statusCode = "COMPLETED"
-                    else
-                        statusStr = safeL10n("rhm_status_completed", "Completed")
-                        statusCode = "COMPLETED"
-                    end
+                local liveState = agg.liveState
+                if liveState == nil and numYear == currentYear and sScanner and sScanner.getClientComponentByFieldId then
+                    liveState = resolveCropLiveState(sScanner:getClientComponentByFieldId(farmId, masterId), cName)
                 end
+                local statusStr, statusCode
+                displayCov, statusStr, statusCode = classifyFieldRowStatus(hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, area, isContract == true, isActiveContract, liveState, (numYear == currentYear))
 
                 if not seenUniqueFields[masterId] then
                     seenUniqueFields[masterId] = true
@@ -1103,6 +1185,8 @@ function RHM_HarvestHistoryFields:updateData()
                     statusCode = statusCode,
                     isOwned = not isContract,
                     isContract = isContract,
+                    isActiveContract = isActiveContract,
+                    liveState = liveState,
                     nominalAreaHa = nominalArea,
                     realFieldAreaHa = realFieldAreaHa,
                     progressPct = displayCov,
@@ -1136,12 +1220,7 @@ function RHM_HarvestHistoryFields:updateData()
             end
         end
 
-        table.sort(sFieldItems, function(a, b)
-            if (a.fieldId or 0) ~= (b.fieldId or 0) then
-                return (a.fieldId or 0) < (b.fieldId or 0)
-            end
-            return tostring(a.crop) < tostring(b.crop)
-        end)
+        sortFieldItems(sFieldItems)
 
         local farmAllFields = (tracker.getFarmFields and tracker:getFarmFields(farmId)) or {}
         local farmTotalOwnedCount = 0
@@ -1388,7 +1467,10 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         if self.fieldSummaryLabel1_3 then self.fieldSummaryLabel1_3:setText(safeL10n("rhm_hist_total_area", "Harvested Area")) end
         if self.fieldSummaryHarvestedArea then self.fieldSummaryHarvestedArea:setText(RHM_UnitConverter.formatArea(entry.totalHarvestedArea or 0, sys)) end
         if self.fieldSummaryLabel1_4 then self.fieldSummaryLabel1_4:setText(safeL10n("rhm_contract_tag", "Contract")) end
-        if self.fieldSummaryContractCount then self.fieldSummaryContractCount:setText(tostring(entry.totalContractCount or 0)) end
+        if self.fieldSummaryContractCount then
+            self.fieldSummaryContractCount:setText(tostring(entry.totalContractCount or 0))
+            RHM_UIColors.applyTextColor(self.fieldSummaryContractCount, COLOR_NEUTRAL)
+        end
         if self.fieldSummaryLabel1_5 then self.fieldSummaryLabel1_5:setText(safeL10n("rhm_field_progress", "Harvest Progress")) end
         if self.fieldSummaryProgressText then
             local displayCov = math.min(100.0, entry.covPct or 0)
@@ -1471,8 +1553,18 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         if self.fieldSummaryHarvestedArea then self.fieldSummaryHarvestedArea:setText(RHM_UnitConverter.formatArea(entry.harvestedAreaHa or 0, sys)) end
         if self.fieldSummaryLabel1_4 then self.fieldSummaryLabel1_4:setText(safeL10n("rhm_fields_total_owned", "Ownership")) end
         if self.fieldSummaryContractCount then
-            local ownershipStr = entry.isContract and safeL10n("rhm_fields_contract", "Contract") or safeL10n("rhm_fields_owned", "Owned")
-            self.fieldSummaryContractCount:setText(ownershipStr)
+            if entry.isContract then
+                if entry.isActiveContract then
+                    self.fieldSummaryContractCount:setText(safeL10n("rhm_map_field_cat_contract", "Active Contract"))
+                    RHM_UIColors.applyTextColor(self.fieldSummaryContractCount, RHM_UIColors.CYAN)
+                else
+                    self.fieldSummaryContractCount:setText(safeL10n("rhm_fields_contract_past", "Past Contract"))
+                    RHM_UIColors.applyTextColor(self.fieldSummaryContractCount, COLOR_DIM)
+                end
+            else
+                self.fieldSummaryContractCount:setText(safeL10n("rhm_fields_owned", "Owned"))
+                RHM_UIColors.applyTextColor(self.fieldSummaryContractCount, COLOR_NEUTRAL)
+            end
         end
         if self.fieldSummaryLabel1_5 then self.fieldSummaryLabel1_5:setText(safeL10n("rhm_field_progress", "Harvest Progress")) end
         if self.fieldSummaryProgressText then
@@ -1481,18 +1573,35 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
                 local cov = (entry.nominalAreaHa and entry.nominalAreaHa > 0.001) and (((entry.harvestedAreaHa or 0) / entry.nominalAreaHa) * 100.0) or 0
                 displayPct = math.min(100.0, cov)
             end
-            local isCompleted = (entry.statusCode == "COMPLETED")
-            local statusTxt = isCompleted and safeL10n("rhm_status_completed", "Completed") or safeL10n("rhm_status_in_progress", "In Progress")
-            self.fieldSummaryProgressText:setText(string.format("%.1f%% [%s]", displayPct, statusTxt))
-            if self.fieldSummaryProgressText.setTextColor then
-                if isCompleted then
-                    self.fieldSummaryProgressText:setTextColor(COLOR_PROFIT[1], COLOR_PROFIT[2], COLOR_PROFIT[3], 1.0)
-                elseif displayPct < 0.5 then
-                    self.fieldSummaryProgressText:setTextColor(COLOR_NEUTRAL[1], COLOR_NEUTRAL[2], COLOR_NEUTRAL[3], 1.0)
-                else
-                    self.fieldSummaryProgressText:setTextColor(COLOR_YELLOW[1], COLOR_YELLOW[2], COLOR_YELLOW[3], 1.0)
-                end
+            local sc = entry.statusCode or "OWNED"
+            local txt, col
+            if sc == "COMPLETED" then
+                txt = string.format("%.1f%% [%s]", displayPct, safeL10n("rhm_status_completed", "Harvested"))
+                col = COLOR_PROFIT
+            elseif sc == "IN_PROGRESS" then
+                txt = string.format("%.1f%% [%s]", displayPct, safeL10n("rhm_status_in_progress", "In Progress"))
+                col = COLOR_YELLOW
+            elseif sc == "ENDED" then
+                txt = string.format("%.1f%% [%s]", displayPct, safeL10n("rhm_status_ended", "Ended"))
+                col = COLOR_DIM
+            elseif sc == "READY" then
+                txt = string.format("0.0%% [%s]", safeL10n("rhm_map_crop_state_ready", "Ready"))
+                col = RHM_UIColors.ORANGE
+            elseif sc == "GROWING" then
+                txt = safeL10n("rhm_map_crop_state_growing", "Growing")
+                col = RHM_UIColors.CYAN
+            elseif sc == "WITHERED" then
+                txt = safeL10n("rhm_map_crop_state_withered", "Withered")
+                col = RHM_UIColors.RED
+            elseif sc == "BARE" then
+                txt = safeL10n("rhm_map_crop_state_bare", "Tilled / Bare")
+                col = COLOR_DIM
+            else
+                txt = entry.status or "--"
+                col = RHM_UIColors.getStatusColor(sc)
             end
+            self.fieldSummaryProgressText:setText(txt)
+            RHM_UIColors.applyTextColor(self.fieldSummaryProgressText, col)
         end
 
         -- CARD 2: Field Production & Yield

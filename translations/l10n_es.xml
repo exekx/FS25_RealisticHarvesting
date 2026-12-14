@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Marchito"/>
         <text name="rhm_map_crop_state_bare" text="Labrado / Sin cultivo"/>
         <text name="rhm_map_status_initializing" text="Inicializando mapa..."/>
+        <text name="rhm_fields_contract_past" text="Contrato anterior"/>
+        <text name="rhm_status_ended" text="Finalizado"/>
     </texts>
 </l10n>

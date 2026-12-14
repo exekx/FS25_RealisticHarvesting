@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="枯死"/>
         <text name="rhm_map_crop_state_bare" text="耕起済み / 空"/>
         <text name="rhm_map_status_initializing" text="マップを初期化中..."/>
+        <text name="rhm_fields_contract_past" text="過去の契約"/>
+        <text name="rhm_status_ended" text="終了"/>
     </texts>
 </l10n>

@@ -566,9 +566,13 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
 end
 
 function RHM_HarvestSyncInitialEvent:run(connection)
+    local mgr = g_realisticHarvestManager
+    if mgr and mgr.harvestTracker and mgr.harvestTracker.markDataDirty then
+        mgr.harvestTracker:markDataDirty()
+    end
     -- Notify GUI of fresh initial state if open
-    if g_realisticHarvestManager and g_realisticHarvestManager.harvestHistoryGUI and g_realisticHarvestManager.harvestHistoryGUI.isOpen then
-        g_realisticHarvestManager.harvestHistoryGUI:refreshCurrentPage()
+    if mgr and mgr.harvestHistoryGUI and mgr.harvestHistoryGUI.isOpen then
+        mgr.harvestHistoryGUI:refreshCurrentPage()
     end
 end
 

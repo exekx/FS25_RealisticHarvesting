@@ -796,5 +796,7 @@
         <text name="rhm_map_crop_state_withered" text="Murcho"/>
         <text name="rhm_map_crop_state_bare" text="Lavrado / Vazio"/>
         <text name="rhm_map_status_initializing" text="A inicializar mapa..."/>
+        <text name="rhm_fields_contract_past" text="Contrato Anterior"/>
+        <text name="rhm_status_ended" text="Terminado"/>
     </texts>
 </l10n>

@@ -800,5 +800,7 @@
         <text name="rhm_map_crop_state_withered" text="Fané"/>
         <text name="rhm_map_crop_state_bare" text="Travaillé / Nu"/>
         <text name="rhm_map_status_initializing" text="Initialisation de la carte..."/>
+        <text name="rhm_fields_contract_past" text="Contrat passé"/>
+        <text name="rhm_status_ended" text="Terminé"/>
     </texts>
 </l10n>

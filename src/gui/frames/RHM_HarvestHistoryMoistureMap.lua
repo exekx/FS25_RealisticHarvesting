@@ -129,6 +129,7 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     end
     self:refreshStatusText()
     self.statusRefreshTimer = 0
+    self._wasStatusBusy = nil
     self.cursorRefreshTimer = 0
     self._lastInspectKey = nil
     self._lastInspectTimeMs = 0
@@ -196,10 +197,19 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
         mapMgr:update(dt)
     end
 
-    self.statusRefreshTimer = (self.statusRefreshTimer or 0) + (dt or 0)
-    if self.statusRefreshTimer >= 200 then
+    local isStatusBusy = (mapMgr ~= nil and (mapMgr.isBaking == true or mapMgr._visGenerating == true
+        or mapMgr._fieldsPass1Job ~= nil or mapMgr._fieldsBorderJob ~= nil or mapMgr._fieldsVisGenerating == true))
+        or (scanner ~= nil and scanner.isClientScanning ~= nil and scanner:isClientScanning() == true)
+    if isStatusBusy ~= self._wasStatusBusy then
+        self._wasStatusBusy = isStatusBusy
         self.statusRefreshTimer = 0
         self:refreshStatusText()
+    elseif isStatusBusy then
+        self.statusRefreshTimer = (self.statusRefreshTimer or 0) + (dt or 0)
+        if self.statusRefreshTimer >= 200 then
+            self.statusRefreshTimer = 0
+            self:refreshStatusText()
+        end
     end
 
     self.cursorRefreshTimer = (self.cursorRefreshTimer or 0) + (dt or 0)

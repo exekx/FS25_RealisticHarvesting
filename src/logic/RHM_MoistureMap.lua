@@ -82,7 +82,6 @@ RHM_MoistureMap.SOIL_GRADIENT = buildGradientPalette(RHM_MoistureMap.SOIL_COLORS
 local BAKE_BUDGET_SEC = 0.0045
 local BG_BAKE_BUDGET_SEC = 0.0014
 local PREWARM_DELAY_MS = 4500
-local BG_MOISTURE_POLL_MS = 5000
 local BG_MOISTURE_MIN_INTERVAL_MS = 150000
 local BG_HOUR_MIN_INTERVAL_MS = 60000
 local BG_FIELD_MIN_INTERVAL_MS = 30000
@@ -247,7 +246,6 @@ function RHM_MoistureMap.new()
     self._prewarmDone = false
     self._prewarmStage = 0
     self._prewarmTimerMs = 0
-    self._bgPollTimerMs = 0
     self._bgMoistureDirty = false
     self._lastBgFieldRefreshMs = 0
     self._lastUpdateTimeMs = -1
@@ -269,8 +267,48 @@ function RHM_MoistureMap:setMenuOpen(isOpen)
     self.isMenuOpen = (isOpen == true)
 end
 
+function RHM_MoistureMap:tryStartBackgroundMoistureBake(isHourEvent)
+    if not self.isInitialized or self.isMenuOpen or not self._prewarmDone then
+        return
+    end
+    if not self:isMoistureEnabled() or not self.hasBakedOnce then
+        self._bgMoistureDirty = false
+        return
+    end
+    if self.isBaking or self._fieldsPass1Job ~= nil or self._fieldsBorderJob ~= nil or self._fieldsVisGenerating or self._visGenerating then
+        if isHourEvent then
+            self._bgMoistureDirty = true
+        end
+        return
+    end
+
+    local nowMs = g_time or 0
+    local sinceLastBake = nowMs - (self.lastBakeTimeMs or 0)
+    local sys = self:getMoistureSystem()
+    local straw = sys and sys.strawWetness or 0.0
+    local grain = sys and sys.cropRainRetention or 0.0
+    local soil = sys and sys.soilWetness or 0.0
+    local hourRefresh = (isHourEvent or self._bgMoistureDirty == true) and (sinceLastBake >= BG_HOUR_MIN_INTERVAL_MS)
+    local shiftedRefresh = (sinceLastBake >= BG_MOISTURE_MIN_INTERVAL_MS) and (
+        math.abs(straw - self.lastBakedStraw) >= 0.04
+        or math.abs(grain - self.lastBakedGrain) >= 0.03
+        or math.abs(soil - self.lastBakedSoil) >= 0.025
+    )
+    if hourRefresh or shiftedRefresh then
+        self._bgMoistureDirty = false
+        self:startBake()
+    elseif isHourEvent then
+        self._bgMoistureDirty = true
+    end
+end
+
+function RHM_MoistureMap:onMoistureStateChanged()
+    self:tryStartBackgroundMoistureBake(false)
+end
+
 function RHM_MoistureMap:onHourChanged()
     self._bgMoistureDirty = true
+    self:tryStartBackgroundMoistureBake(true)
 end
 
 function RHM_MoistureMap:delete()
@@ -1452,38 +1490,13 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                 scanner._bgRefreshDelayMs = delay
                 local activeFarm = resolveActiveFarmId()
                 local farmChanged = (activeFarm ~= (scanner.clientFarmId or -1))
-                if delay <= 0 and (farmChanged or (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS) then
+                local immediate = (scanner._bgRefreshImmediate == true)
+                if delay <= 0 and (farmChanged or immediate or (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS) then
                     scanner._bgRefreshPending = false
+                    scanner._bgRefreshImmediate = false
                     self._lastBgFieldRefreshMs = nowMs
                     if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
                         scanner:ensureClientFarmOverview(activeFarm, true)
-                    end
-                end
-            else
-                -- Low-frequency moisture change check (rebake only on hour tick or significant moisture shift)
-                self._bgPollTimerMs = (self._bgPollTimerMs or 0) + stepDt
-                if self._bgPollTimerMs >= BG_MOISTURE_POLL_MS then
-                    self._bgPollTimerMs = 0
-                    if self:isMoistureEnabled() and self.hasBakedOnce then
-                        local sinceLastBake = nowMs - (self.lastBakeTimeMs or 0)
-                        local sys = self:getMoistureSystem()
-                        local straw = sys and sys.strawWetness or 0.0
-                        local grain = sys and sys.cropRainRetention or 0.0
-                        local soil = sys and sys.soilWetness or 0.0
-                        local hourRefresh = self._bgMoistureDirty and (sinceLastBake >= BG_HOUR_MIN_INTERVAL_MS)
-                        local shiftedRefresh = (sinceLastBake >= BG_MOISTURE_MIN_INTERVAL_MS) and (
-                            math.abs(straw - self.lastBakedStraw) >= 0.04
-                            or math.abs(grain - self.lastBakedGrain) >= 0.03
-                            or math.abs(soil - self.lastBakedSoil) >= 0.025
-                        )
-                        if hourRefresh or shiftedRefresh then
-                            self._bgMoistureDirty = false
-                            self:startBake()
-                        elseif self._bgMoistureDirty then
-                            self._bgMoistureDirty = false
-                        end
-                    else
-                        self._bgMoistureDirty = false
                     end
                 end
             end

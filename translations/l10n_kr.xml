@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="시듦"/>
         <text name="rhm_map_crop_state_bare" text="경작 / 비어 있음"/>
         <text name="rhm_map_status_initializing" text="지도 초기화 중..."/>
+        <text name="rhm_fields_contract_past" text="이전 계약"/>
+        <text name="rhm_status_ended" text="종료됨"/>
     </texts>
 </l10n>

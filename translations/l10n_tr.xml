@@ -796,5 +796,7 @@
         <text name="rhm_map_crop_state_withered" text="Solmuş"/>
         <text name="rhm_map_crop_state_bare" text="İşlenmiş / Boş"/>
         <text name="rhm_map_status_initializing" text="Harita başlatılıyor..."/>
+        <text name="rhm_fields_contract_past" text="Geçmiş Sözleşme"/>
+        <text name="rhm_status_ended" text="Sonlandı"/>
     </texts>
 </l10n>

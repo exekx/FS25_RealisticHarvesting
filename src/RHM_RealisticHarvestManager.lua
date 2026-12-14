@@ -40,6 +40,7 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
     self.api = RHM_Api
 
     self.savedCameraRotatableInfo = {} -- EN: Stores camera rotatability before cursor mode / UA: Зберігає стан камери до режиму курсора
+    self.blockedCombines = {} -- Event-driven registry of combines currently in clogState == 3
 
     -- EN: Multi-layer settings hooking to guarantee reliable injection into the game settings menu.
     -- UA: Багаторівневе підключення до налаштувань для надійної ін'єкції в меню гри.
@@ -773,7 +774,30 @@ function RHM_RealisticHarvestManager:onGlobalActionClearClog(actionName, inputVa
     self.isHoldingClearClog = isDown
 end
 
+function RHM_RealisticHarvestManager:setCombineBlocked(vehicle, isBlocked)
+    if vehicle == nil then
+        return
+    end
+    self.blockedCombines = self.blockedCombines or {}
+    if isBlocked == true then
+        self.blockedCombines[vehicle] = true
+        if self.nearbyBlockedCombine == nil then
+            self._clogProximityTimer = 250
+        end
+    else
+        self.blockedCombines[vehicle] = nil
+        if self.nearbyBlockedCombine == vehicle then
+            self.nearbyBlockedCombine = nil
+            self:setClearClogPromptVisible(false)
+        end
+    end
+end
+
 function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
+    if self.blockedCombines == nil or next(self.blockedCombines) == nil then
+        return nil
+    end
+
     local player = g_localPlayer or (g_currentMission and g_currentMission.player)
     local px, _, pz = nil, nil, nil
     if player and player.getPosition then
@@ -783,15 +807,13 @@ function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
     end
     if px == nil then return nil end
 
-    local vehicleList = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
-        or (g_currentMission and g_currentMission.vehicles)
-    if vehicleList == nil then return nil end
-
     local bestVehicle = nil
     local bestDistSq = 18.0 -- ~4.25m proximity around header/feederhouse
-    for _, v in ipairs(vehicleList) do
+    for v, _ in pairs(self.blockedCombines) do
         local spec = v and v.spec_rhm_Combine
-        if spec and spec.isRhmCombine == true and spec.data and spec.data.clogState == 3 then
+        if v == nil or v.isDeleted or not spec or spec.isRhmCombine ~= true or not spec.data or spec.data.clogState ~= 3 then
+            self.blockedCombines[v] = nil
+        else
             local refNode = v.rootNode or (v.components and v.components[1] and v.components[1].node)
             local offZ = 2.4
             if spec.currentCutter and spec.currentCutter.rootNode and entityExists(spec.currentCutter.rootNode) then
@@ -814,6 +836,14 @@ function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
 end
 
 function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
+    if self.blockedCombines == nil or next(self.blockedCombines) == nil then
+        self.nearbyBlockedCombine = nil
+        self.isHoldingClearClog = false
+        self:setClearClogPromptVisible(false)
+        self:stopManualClearSample()
+        return
+    end
+
     self._clogProximityTimer = (self._clogProximityTimer or 250) + (dt or 0)
     if self._clogProximityTimer >= 250 then
         self._clogProximityTimer = 0
@@ -1279,6 +1309,8 @@ end
 -- EN: Cleans up all HUD and GUI resources on mission end.
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
+    self.blockedCombines = {}
+    self.nearbyBlockedCombine = nil
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end
     if self.fieldScanner then
         self.fieldScanner:delete()

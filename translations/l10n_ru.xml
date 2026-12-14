@@ -798,5 +798,7 @@
         <text name="rhm_map_crop_state_withered" text="Увяло"/>
         <text name="rhm_map_crop_state_bare" text="Пашня / Стерня"/>
         <text name="rhm_map_status_initializing" text="Инициализация карты..."/>
+        <text name="rhm_fields_contract_past" text="Прошлый контракт"/>
+        <text name="rhm_status_ended" text="Завершён"/>
     </texts>
 </l10n>

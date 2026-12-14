@@ -27,7 +27,12 @@ function RHM_HarvestTracker.new()
     self.timeSinceLastSync = 0
     self.syncInterval = 1000 -- 1 second interval for delta broadcast
     self.isDirty = false
+    self.dataVersion = 1
     return self
+end
+
+function RHM_HarvestTracker:markDataDirty()
+    self.dataVersion = (self.dataVersion or 0) + 1
 end
 
 -- Only changed menu records enter the periodic network payload.
@@ -39,6 +44,7 @@ function RHM_HarvestTracker:getPendingFarmSync(farmId)
         self.pendingFarmSync[farmId] = pending
     end
     self.isDirty = true
+    self.dataVersion = (self.dataVersion or 0) + 1
     return pending
 end
 
@@ -2592,6 +2598,8 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
         rhm_log(string.format("RHM [Tracker]: Auto-archived field session for %s: field=%d, contract=%s, crop=%s, harvest=%.0f L, area=%.2f ha",
             tostring(record.machineName), record.fieldId, tostring(record.isContract), tostring(record.cropName), record.harvested, record.areaHa))
     end
+
+    self:markDataDirty()
 
     -- Reset per-machine trip record
     mTrip.harvestedLiters = 0

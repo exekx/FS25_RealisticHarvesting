@@ -111,6 +111,7 @@ function RHM_FieldScanner.new()
     self.clientPhase = "idle"       -- "idle" | "coarse" | "scan"
     self.isForeground = false
     self._bgRefreshPending = false
+    self._bgRefreshImmediate = false
     self._bgRefreshDelayMs = 0
     self._lastClientUpdateTimeMs = -1
     self._lastClientContractSig = ""
@@ -123,18 +124,29 @@ function RHM_FieldScanner.new()
     self._nextClientCompId = 1
     self._nextCustomIndex = 1
 
-    if g_messageCenter ~= nil and MessageType ~= nil then
-        if MessageType.DAY_CHANGED ~= nil then
-            g_messageCenter:subscribe(MessageType.DAY_CHANGED, self.onWorldTimeChanged, self)
+    if g_messageCenter ~= nil then
+        if MessageType ~= nil then
+            if MessageType.DAY_CHANGED ~= nil then
+                g_messageCenter:subscribe(MessageType.DAY_CHANGED, self.onWorldTimeChanged, self)
+            end
+            if MessageType.PERIOD_CHANGED ~= nil then
+                g_messageCenter:subscribe(MessageType.PERIOD_CHANGED, self.onWorldTimeChanged, self)
+            end
+            if MessageType.FARMLAND_OWNER_CHANGED ~= nil then
+                g_messageCenter:subscribe(MessageType.FARMLAND_OWNER_CHANGED, self.onFarmlandOwnerChanged, self)
+            end
+            if MessageType.PLAYER_FARM_CHANGED ~= nil then
+                g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, self.onPlayerFarmChanged, self)
+            end
+            if MessageType.MISSION_DELETED ~= nil then
+                g_messageCenter:subscribe(MessageType.MISSION_DELETED, self.onContractChanged, self)
+            end
         end
-        if MessageType.PERIOD_CHANGED ~= nil then
-            g_messageCenter:subscribe(MessageType.PERIOD_CHANGED, self.onWorldTimeChanged, self)
+        if MissionStartedEvent ~= nil then
+            g_messageCenter:subscribe(MissionStartedEvent, self.onContractChanged, self)
         end
-        if MessageType.FARMLAND_OWNER_CHANGED ~= nil then
-            g_messageCenter:subscribe(MessageType.FARMLAND_OWNER_CHANGED, self.onFarmlandOwnerChanged, self)
-        end
-        if MessageType.PLAYER_FARM_CHANGED ~= nil then
-            g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, self.onPlayerFarmChanged, self)
+        if MissionFinishedEvent ~= nil then
+            g_messageCenter:subscribe(MissionFinishedEvent, self.onContractChanged, self)
         end
     end
 
@@ -174,6 +186,23 @@ function RHM_FieldScanner:onPlayerFarmChanged()
     self._clientLastCompletedMs = 0
     self._bgRefreshPending = true
     self._bgRefreshDelayMs = 2000
+end
+
+function RHM_FieldScanner:onContractChanged(mission)
+    local activeFarmId = self.clientFarmId or 1
+    if mission ~= nil then
+        local mFarm = mission.farmId
+        local mField = mission.field
+        local mFieldId = mission.fieldId or (mField and ((mField.getId and mField:getId()) or mField.fieldId or mField.id))
+        local matchesTracked = (mFieldId ~= nil and self.clientCompByFieldId ~= nil and self.clientCompByFieldId[mFieldId] ~= nil)
+        if mFarm ~= nil and mFarm ~= 0 and mFarm ~= activeFarmId and not matchesTracked then
+            return
+        end
+    end
+    self._clientLastCompletedMs = 0
+    self._bgRefreshPending = true
+    self._bgRefreshImmediate = true
+    self._bgRefreshDelayMs = 400
 end
 
 function RHM_FieldScanner:delete()
@@ -1286,6 +1315,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     self._nextClientCompId = 1
     self._nextCustomIndex = 1
     self._bgRefreshPending = false
+    self._bgRefreshImmediate = false
     self._bgRefreshDelayMs = 0
     self.clientPhase = "coarse"
 end

@@ -664,6 +664,11 @@ function RHM_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, t
         startHour = startHour + stepHours
         remaining = remaining - stepMin
     end
+
+    local mm = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mm ~= nil and mm.onMoistureStateChanged ~= nil then
+        mm:onMoistureStateChanged()
+    end
 end
 
 function RHM_MoistureSystem:update(dt)
@@ -794,6 +799,10 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
         self.lastWeatherType = weatherType
     end
     self.isInitialized = true
+    local mm = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    if mm ~= nil and mm.onMoistureStateChanged ~= nil then
+        mm:onMoistureStateChanged()
+    end
 end
 
 local function findVehicleByUniqueId(uid)

@@ -794,5 +794,7 @@
         <text name="rhm_map_crop_state_withered" text="Lakastunut"/>
         <text name="rhm_map_crop_state_bare" text="Muokattu / Paljas"/>
         <text name="rhm_map_status_initializing" text="Alustetaan karttaa..."/>
+        <text name="rhm_fields_contract_past" text="Päättynyt urakka"/>
+        <text name="rhm_status_ended" text="Päättynyt"/>
     </texts>
 </l10n>

@@ -30,6 +30,7 @@ end
 function RHM_HarvestHistoryTrip:onFrameOpen()
     RHM_HarvestHistoryTrip:superClass().onFrameOpen(self)
     self.refreshTimer = 0
+    self._lastDataVersion = -1
     self:updateData()
 end
 
@@ -40,6 +41,11 @@ end
 
 function RHM_HarvestHistoryTrip:update(dt)
     RHM_HarvestHistoryTrip:superClass().update(self, dt)
+    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    local ver = (tracker and tracker.dataVersion) or 0
+    if ver == (self._lastDataVersion or -1) then
+        return
+    end
     self.refreshTimer = (self.refreshTimer or 0) + dt
     if self.refreshTimer >= 500 then
         self.refreshTimer = 0
@@ -146,6 +152,8 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
 end
 
 function RHM_HarvestHistoryTrip:updateData()
+    local trackerRef = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    self._lastDataVersion = (trackerRef and trackerRef.dataVersion) or 0
     local trip, activeCombine, farmId = self:getActiveTrip()
     if not trip then return end
 
@@ -575,5 +583,6 @@ function RHM_HarvestHistoryTrip:onClickResetTrip()
     end
 
     -- 4. Force immediate redraw of frame
+    self._lastDataVersion = -1
     self:updateData()
 end
