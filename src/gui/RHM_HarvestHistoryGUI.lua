@@ -215,6 +215,8 @@ function RHM_HarvestHistoryGUI:onOpen()
             self.pageTrip.targetCombine = enteredCombine
             if self.goToPage then
                 self:goToPage(self.pageTrip, true)
+            else
+                self:refreshCurrentPage()
             end
         end
         self:updateMenuButtonsForPage(self.pageTrip)
@@ -224,11 +226,11 @@ function RHM_HarvestHistoryGUI:onOpen()
         end
         if self.pageFields and self.goToPage then
             self:goToPage(self.pageFields, true)
+        else
+            self:refreshCurrentPage()
         end
         self:updateMenuButtonsForPage(self.pageFields)
     end
-
-    self:refreshCurrentPage()
 end
 
 function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
@@ -247,7 +249,6 @@ function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element
     end
 
     self:updateMenuButtonsForPage(curPage)
-    self:refreshCurrentPage()
 end
 
 function RHM_HarvestHistoryGUI:onClose()

@@ -518,7 +518,14 @@ end
 
 function RHM_RealisticHarvestManager:update(dt)
     if self.moistureSystem and self.moistureSystem.update then
-        self.moistureSystem:update(dt)
+        local diag = RHM_DiagnosticTool
+        if diag and diag.isPerfEnabled == true and getTimeSec ~= nil then
+            local t0 = getTimeSec()
+            self.moistureSystem:update(dt)
+            diag.perfSample("moistureSys", (getTimeSec() - t0) * 1000.0)
+        else
+            self.moistureSystem:update(dt)
+        end
     end
     if self.fieldScanner and self.fieldScanner.update then
         self.fieldScanner:update(dt)

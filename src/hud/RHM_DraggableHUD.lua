@@ -796,6 +796,20 @@ function RHMDraggableHUD:setVehicle(vehicle)
     end
 end
 
+local function smoothField(curr, target, dtSec, isStationary, tauHarvest, tauStop)
+    curr = curr or 0
+    target = target or 0
+    if isStationary and target <= 0.01 then
+        local tau = tauStop or 0.15
+        local b = 1.0 - math.exp(-dtSec / tau)
+        local res = curr + (0 - curr) * b
+        return (res < 0.02) and 0 or res
+    end
+    local tau = tauHarvest or 0.60
+    local b = 1.0 - math.exp(-dtSec / tau)
+    return curr + (target - curr) * b
+end
+
 function RHMDraggableHUD:update(dt)
     local vehicle = self.vehicle
     if not vehicle then return end
@@ -841,27 +855,13 @@ function RHMDraggableHUD:update(dt)
         self.data.hectaresPerHour = 0
     end
 
-    local function smoothField(curr, target, tauHarvest, tauStop)
-        curr = curr or 0
-        target = target or 0
-        if isStationary and target <= 0.01 then
-            local tau = tauStop or 0.15
-            local b = 1.0 - math.exp(-dtSec / tau)
-            local res = curr + (0 - curr) * b
-            return (res < 0.02) and 0 or res
-        end
-        local tau = tauHarvest or 0.60
-        local b = 1.0 - math.exp(-dtSec / tau)
-        return curr + (target - curr) * b
-    end
-
-    self.displayData.load            = smoothField(self.displayData.load, self.data.load, 0.45, 0.20)
-    self.displayData.cropLoss        = smoothField(self.displayData.cropLoss, self.data.cropLoss, 0.60, 0.15)
-    self.displayData.tonPerHour      = smoothField(self.displayData.tonPerHour, self.data.tonPerHour, 0.70, 0.15)
-    self.displayData.litersPerHour   = smoothField(self.displayData.litersPerHour, self.data.litersPerHour, 0.70, 0.15)
-    self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, 0.70, 0.15)
-    self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, 0.70, 0.25)
-    self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, 0.60, 0.20)
+    self.displayData.load            = smoothField(self.displayData.load, self.data.load, dtSec, isStationary, 0.45, 0.20)
+    self.displayData.cropLoss        = smoothField(self.displayData.cropLoss, self.data.cropLoss, dtSec, isStationary, 0.60, 0.15)
+    self.displayData.tonPerHour      = smoothField(self.displayData.tonPerHour, self.data.tonPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.litersPerHour   = smoothField(self.displayData.litersPerHour, self.data.litersPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, dtSec, isStationary, 0.70, 0.25)
+    self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, dtSec, isStationary, 0.60, 0.20)
     self.displayData.clogLevel       = self.data.clogLevel
     self.displayData.clogState       = self.data.clogState
     self.displayData.clogCause       = self.data.clogCause

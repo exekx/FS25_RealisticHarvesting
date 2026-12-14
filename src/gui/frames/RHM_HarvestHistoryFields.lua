@@ -93,13 +93,6 @@ function RHM_HarvestHistoryFields:onClickFilterAll()
     self.fieldsFilterMode = "all"
     self.selectedIndex = 1
     self:updateFilterUI()
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(self:getFarmId(), false)
-        end
-        self._lastClientScanVersion = scanner.clientScanVersion or 0
-    end
     self:updateData()
 end
 
@@ -108,13 +101,6 @@ function RHM_HarvestHistoryFields:onClickFilterOwned()
     self.fieldsFilterMode = "owned"
     self.selectedIndex = 1
     self:updateFilterUI()
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(self:getFarmId(), false)
-        end
-        self._lastClientScanVersion = scanner.clientScanVersion or 0
-    end
     self:updateData()
 end
 
@@ -123,13 +109,6 @@ function RHM_HarvestHistoryFields:onClickFilterContract()
     self.fieldsFilterMode = "contract"
     self.selectedIndex = 1
     self:updateFilterUI()
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(self:getFarmId(), false)
-        end
-        self._lastClientScanVersion = scanner.clientScanVersion or 0
-    end
     self:updateData()
 end
 
@@ -218,6 +197,9 @@ function RHM_HarvestHistoryFields:updateData()
     local farmId = self:getFarmId()
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if not tracker then return end
+
+    local diag = RHM_DiagnosticTool
+    local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
     local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
     local isLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
@@ -868,10 +850,20 @@ function RHM_HarvestHistoryFields:updateData()
                     local addedCropRows = 0
 
                     if comp and comp.crops and (f.isOwned or f.isContract) then
+                        local maxCropArea = 0
                         for _, cInfo in pairs(comp.crops) do
-                            if (cInfo.totalAreaHa or 0) >= 0.05 and (cInfo.stateKey == "ready" or cInfo.stateKey == "growing") then
-                                local cName = cInfo.cropName or cInfo.cropKey or "--"
-                                local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
+                            if (cInfo.stateKey == "ready" or cInfo.stateKey == "growing") and (cInfo.totalAreaHa or 0) > maxCropArea then
+                                maxCropArea = cInfo.totalAreaHa or 0
+                            end
+                        end
+                        for _, cInfo in pairs(comp.crops) do
+                            local cName = cInfo.cropName or cInfo.cropKey or "--"
+                            local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
+                            local isLargest = (maxCropArea > 0 and math.abs((cInfo.totalAreaHa or 0) - maxCropArea) < 0.001)
+                            local isPatchSignificant = (RHM_FieldScanner and RHM_FieldScanner.isSignificantCropPatch)
+                                and RHM_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, isLargest)
+                                or ((cInfo.totalAreaHa or 0) >= 0.05)
+                            if (cInfo.stateKey == "ready" or cInfo.stateKey == "growing") and (aggregatedMap[gk] ~= nil or isPatchSignificant) then
                                 if aggregatedMap[gk] then
                                     aggregatedMap[gk].nominalAreaHa = cInfo.totalAreaHa or aggregatedMap[gk].nominalAreaHa
                                     aggregatedMap[gk].realFieldAreaHa = comp.realAreaHa or aggregatedMap[gk].realFieldAreaHa
@@ -1014,6 +1006,9 @@ function RHM_HarvestHistoryFields:updateData()
                 end
                 if cropDisplay == cName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName then
                     cropDisplay = RHM_CombineSettingsDatabase:getCropDisplayName(cName)
+                end
+                if RHM_FieldScanner and RHM_FieldScanner.sanitizeCropTitle then
+                    cropDisplay = RHM_FieldScanner.sanitizeCropTitle(cropDisplay, cName)
                 end
 
                 local netMarg = agg.grossRevenue - agg.fuelExpense - money
@@ -1357,6 +1352,10 @@ function RHM_HarvestHistoryFields:updateData()
         if self.fieldsTable.setSelectedIndex then
             self.fieldsTable:setSelectedIndex(self.selectedIndex)
         end
+    end
+
+    if t0 ~= nil then
+        diag.perfSample("fieldsGui", (getTimeSec() - t0) * 1000.0)
     end
 end
 

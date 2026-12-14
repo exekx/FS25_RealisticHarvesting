@@ -18,17 +18,20 @@
 RHM_FieldScanner = {}
 local RHM_FieldScanner_mt = Class(RHM_FieldScanner)
 
-local SERVER_BFS_BUDGET_SEC = 0.0025
-local SERVER_BFS_MAX_CELLS = 1400
-local CLIENT_COARSE_BUDGET_SEC = 0.006
-local CLIENT_BFS_BUDGET_SEC = 0.007
-local CLIENT_BFS_MAX_CELLS = 3500
-local CLIENT_BG_COARSE_BUDGET_SEC = 0.0015
-local CLIENT_BG_BFS_BUDGET_SEC = 0.0016
-local CLIENT_BG_BFS_MAX_CELLS = 600
+local SERVER_BFS_BUDGET_SEC = 0.0020
+local SERVER_BFS_MAX_CELLS = 1100
+local CLIENT_COARSE_BUDGET_SEC = 0.0030
+local CLIENT_BFS_BUDGET_SEC = 0.0035
+local CLIENT_BFS_MAX_CELLS = 1800
+local CLIENT_BG_COARSE_BUDGET_SEC = 0.0012
+local CLIENT_BG_BFS_BUDGET_SEC = 0.0012
+local CLIENT_BG_BFS_MAX_CELLS = 450
 
 local SERVER_RESCAN_TTL_MS = 120000
-local STANDING_CROP_REFRESH_MS = 3500
+local STANDING_CROP_REFRESH_MS = 8000
+local STANDING_REFRESH_BUDGET_SEC = 0.0012
+local STANDING_REFRESH_MAX_CELLS = 900
+local CLIENT_OVERVIEW_TTL_MS = 60000
 
 local DX = { 1, -1, 0, 0 }
 local DZ = { 0, 0, 1, -1 }
@@ -45,6 +48,35 @@ local function upperCropKey(name)
         return nil
     end
     return string.upper(tostring(name))
+end
+
+---Sanitizes crop titles when a map/mod lacks localized fillType entries (e.g. "Missing 'fillType_buckwheat'...").
+function RHM_FieldScanner.sanitizeCropTitle(title, rawName)
+    if title ~= nil and title ~= "" and not string.find(title, "^Missing '") then
+        return title
+    end
+    local src = rawName or title or ""
+    local extracted = string.match(src, "fillType_([%w_]+)")
+    if extracted and extracted ~= "" then
+        src = extracted
+    elseif string.find(src, "^Missing '") then
+        src = "Unknown Crop"
+    end
+    src = string.gsub(tostring(src), "_", " ")
+    src = string.gsub(src, "(%a)([%w']*)", function(first, rest)
+        return string.upper(first) .. string.lower(rest)
+    end)
+    return (src ~= "" and src) or "--"
+end
+
+---Filters out negligible crop remnants ("1-bush" seeding/harvest leftovers) based on field size.
+function RHM_FieldScanner.isSignificantCropPatch(cropAreaHa, fieldRealAreaHa, isLargestCrop)
+    local area = cropAreaHa or 0
+    if isLargestCrop and area >= 0.04 then
+        return true
+    end
+    local minHa = math.max(0.15, (fieldRealAreaHa or 0) * 0.015)
+    return area >= minHa
 end
 
 function RHM_FieldScanner.new()
@@ -69,6 +101,8 @@ function RHM_FieldScanner.new()
     self.serverCellToComp = {}      -- [farmId][cellIdx] = compId
     self.serverCompByField = {}     -- [farmId][fieldId] = compId
     self.serverJobs = {}            -- [farmId] = active bfs job
+    self.serverStandingJobs = {}    -- [farmId] = time-sliced standing crop refresh job
+    self._lastServerUpdateTimeMs = -1
     self._nextServerCompId = 1
 
     -- Client-side overview scan state (local active farm)
@@ -79,6 +113,7 @@ function RHM_FieldScanner.new()
     self._bgRefreshPending = false
     self._bgRefreshDelayMs = 0
     self._lastClientUpdateTimeMs = -1
+    self._lastClientContractSig = ""
     self.clientFarmComponents = {}  -- array of comp
     self.clientCompById = {}        -- [compId] = comp
     self.clientCellToComp = {}      -- [cellIdx] = compId
@@ -149,6 +184,7 @@ function RHM_FieldScanner:delete()
     self.serverCellToComp = {}
     self.serverCompByField = {}
     self.serverJobs = {}
+    self.serverStandingJobs = {}
     self.clientFarmComponents = {}
     self.clientCompById = {}
     self.clientCellToComp = {}
@@ -363,9 +399,10 @@ function RHM_FieldScanner:getFruitDescriptor(fruitIdx)
     local fillType = (fillTypeIdx ~= nil and g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeByIndex ~= nil) and g_fillTypeManager:getFillTypeByIndex(fillTypeIdx) or nil
     local rawName = (fillType and fillType.name) or ftDesc.name or "UNKNOWN"
     local cropKey = upperCropKey(rawName) or string.upper(tostring(rawName))
-    local title = (fillType and fillType.title and fillType.title ~= "" and fillType.title)
+    local rawTitle = (fillType and fillType.title and fillType.title ~= "" and fillType.title)
         or (ftDesc.fillType and ftDesc.fillType.title)
         or rawName
+    local title = RHM_FieldScanner.sanitizeCropTitle(rawTitle, rawName)
 
     local info = {
         fruitTypeIndex = fruitIdx,
@@ -848,11 +885,91 @@ function RHM_FieldScanner:refreshComponentStandingCrop(comp, cropKey)
 
     cEntry.harvestableCells = keepCount
     cEntry.harvestableAreaHa = keepCount * self.cellAreaHa
+    local inferredCut = math.max(cEntry.cutCells or 0, (cEntry.totalCells or 0) - keepCount - (cEntry.growingCells or 0) - (cEntry.witheredCells or 0))
+    cEntry.cutCells = inferredCut
+    cEntry.cutAreaHa = inferredCut * self.cellAreaHa
     if keepCount > 0 then
         cEntry.stateKey = "ready"
     elseif cEntry.totalCells > 0 then
         cEntry.stateKey = "cut"
     end
+end
+
+function RHM_FieldScanner:startStandingRefreshJob(farmId, comp, cropKey)
+    if comp == nil or cropKey == nil or self.serverStandingJobs[farmId] ~= nil then
+        return
+    end
+    local scList = comp.standingCellsByCrop and comp.standingCellsByCrop[cropKey]
+    local cEntry = comp.crops and comp.crops[cropKey]
+    if scList == nil or cEntry == nil then
+        return
+    end
+    self.serverStandingJobs[farmId] = {
+        comp = comp,
+        cropKey = cropKey,
+        scList = scList,
+        cEntry = cEntry,
+        scanIdx = 1,
+        keepCount = 0,
+        total = #scList
+    }
+end
+
+function RHM_FieldScanner:stepStandingRefreshJob(farmId, job)
+    if job == nil then
+        return true
+    end
+    local tStart = nowSec()
+    local gridDim = self.gridDim
+    local scList = job.scList
+    local cropKey = job.cropKey
+    local total = job.total
+    local keepCount = job.keepCount
+    local processed = 0
+
+    while job.scanIdx <= total do
+        local idx = scList[job.scanIdx]
+        job.scanIdx = job.scanIdx + 1
+        local z0 = math.floor((idx - 1) / gridDim)
+        local x0 = (idx - 1) - z0 * gridDim
+        local wx, wz = self:gridToWorld(x0, z0)
+        local cKey, state = self:classifyFruitAt(wx, wz)
+        if state == "harvestable" and cKey == cropKey then
+            keepCount = keepCount + 1
+            scList[keepCount] = idx
+        end
+        processed = processed + 1
+        if processed >= STANDING_REFRESH_MAX_CELLS or ((processed % 64) == 0 and (nowSec() - tStart) >= STANDING_REFRESH_BUDGET_SEC) then
+            break
+        end
+    end
+    job.keepCount = keepCount
+
+    if job.scanIdx > total then
+        for i = total, keepCount + 1, -1 do
+            scList[i] = nil
+        end
+        local cEntry = job.cEntry
+        cEntry.harvestableCells = keepCount
+        cEntry.harvestableAreaHa = keepCount * self.cellAreaHa
+        local inferredCut = math.max(cEntry.cutCells or 0, (cEntry.totalCells or 0) - keepCount - (cEntry.growingCells or 0) - (cEntry.witheredCells or 0))
+        cEntry.cutCells = inferredCut
+        cEntry.cutAreaHa = inferredCut * self.cellAreaHa
+        if keepCount > 0 then
+            cEntry.stateKey = "ready"
+        elseif cEntry.totalCells > 0 then
+            cEntry.stateKey = "cut"
+        else
+            cEntry.stateKey = "bare"
+        end
+        local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+        if tracker ~= nil and tracker.applyScannedFieldComponent ~= nil then
+            tracker:applyScannedFieldComponent(farmId, job.comp)
+        end
+        self.serverStandingJobs[farmId] = nil
+        return true
+    end
+    return false
 end
 
 function RHM_FieldScanner:registerFinishedServerComponent(farmId, comp, jobVisited)
@@ -954,11 +1071,7 @@ function RHM_FieldScanner:onCombineActiveAt(farmId, wx, wz, fillTypeIndex, isCon
             local lastRefresh = comp._lastStandingRefreshMs or 0
             if (curTime - lastRefresh) >= STANDING_CROP_REFRESH_MS then
                 comp._lastStandingRefreshMs = curTime
-                self:refreshComponentStandingCrop(comp, cropKey)
-                local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
-                if tracker ~= nil and tracker.applyScannedFieldComponent ~= nil then
-                    tracker:applyScannedFieldComponent(farmId, comp)
-                end
+                self:startStandingRefreshJob(farmId, comp, cropKey)
             end
         end
 
@@ -1084,9 +1197,17 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
         farmId = 1
     end
 
+    local contractFmls = RHM_FieldScanner.getActiveContractFarmlands(farmId)
+    local contractIds = {}
+    for fmlId, _ in pairs(contractFmls) do
+        table.insert(contractIds, fmlId)
+    end
+    table.sort(contractIds)
+    local contractSig = table.concat(contractIds, ",")
+
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
         local curTime = g_time or 0
-        if (curTime - (self._clientLastCompletedMs or 0)) < 8000 then
+        if contractSig == (self._lastClientContractSig or "") and (curTime - (self._clientLastCompletedMs or 0)) < CLIENT_OVERVIEW_TTL_MS then
             return
         end
     end
@@ -1095,8 +1216,8 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     end
 
     self.clientFarmId = farmId
+    self._lastClientContractSig = contractSig
     local ownedFmls = RHM_FieldScanner.getOwnedFarmlandSet(farmId)
-    local contractFmls = RHM_FieldScanner.getActiveContractFarmlands(farmId)
 
     local allowedSet = {}
     local anyAllowed = false
@@ -1374,19 +1495,27 @@ function RHM_FieldScanner:update(dt)
         return
     end
 
-    -- Step server per-farm active combine BFS jobs
-    if g_currentMission ~= nil and g_currentMission:getIsServer() then
+    local diag = RHM_DiagnosticTool
+    local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
+
+    local nowMs = g_time or 0
+
+    -- Step server per-farm active combine BFS and incremental standing-crop refresh jobs (deduplicated per frame)
+    if g_currentMission ~= nil and g_currentMission:getIsServer() and self._lastServerUpdateTimeMs ~= nowMs then
+        self._lastServerUpdateTimeMs = nowMs
         for farmId, job in pairs(self.serverJobs) do
             if self:stepComponentBfsJob(job, SERVER_BFS_MAX_CELLS, SERVER_BFS_BUDGET_SEC) then
                 self.serverJobs[farmId] = nil
                 self:registerFinishedServerComponent(farmId, job.comp, job.visitedRef)
             end
         end
+        for farmId, sJob in pairs(self.serverStandingJobs) do
+            self:stepStandingRefreshJob(farmId, sJob)
+        end
     end
 
     -- Step client overview scan job (deduplicated per frame so manager + GUI never double-step)
     if self.clientPhase == "coarse" or self.clientPhase == "scan" then
-        local nowMs = g_time or 0
         if self._lastClientUpdateTimeMs ~= nowMs then
             self._lastClientUpdateTimeMs = nowMs
             if self.clientPhase == "coarse" and self._clientJob ~= nil then
@@ -1395,5 +1524,9 @@ function RHM_FieldScanner:update(dt)
                 self:stepClientScan(self._clientJob)
             end
         end
+    end
+
+    if t0 ~= nil then
+        diag.perfSample("fieldScanner", (getTimeSec() - t0) * 1000.0)
     end
 end

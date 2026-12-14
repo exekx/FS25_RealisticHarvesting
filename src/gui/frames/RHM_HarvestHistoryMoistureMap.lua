@@ -130,6 +130,9 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     self:refreshStatusText()
     self.statusRefreshTimer = 0
     self.cursorRefreshTimer = 0
+    self._lastInspectKey = nil
+    self._lastInspectTimeMs = 0
+    self._lastMoistReadoutKey = nil
     self:refreshCursorReadout()
 end
 
@@ -178,6 +181,9 @@ function RHM_HarvestHistoryMoistureMap:updateCursorDeadzones()
 end
 
 function RHM_HarvestHistoryMoistureMap:update(dt)
+    local diag = RHM_DiagnosticTool
+    local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
+
     RHM_HarvestHistoryMoistureMap:superClass().update(self, dt)
 
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
@@ -197,9 +203,13 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
     end
 
     self.cursorRefreshTimer = (self.cursorRefreshTimer or 0) + (dt or 0)
-    if self.cursorRefreshTimer >= 50 then
+    if self.cursorRefreshTimer >= 120 then
         self.cursorRefreshTimer = 0
         self:refreshCursorReadout()
+    end
+
+    if t0 ~= nil then
+        diag.perfSample("mapGui", (getTimeSec() - t0) * 1000.0)
     end
 end
 
@@ -375,6 +385,11 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     end
 
     local function setNeutral()
+        local nKey = "neutral:" .. tostring(self.activeLayer or 1)
+        if self._lastMoistReadoutKey == nKey then
+            return
+        end
+        self._lastMoistReadoutKey = nKey
         if self.cursorMicroText then
             self.cursorMicroText:setText(self.cursorMicroLabel and "--" or (microLbl .. ": --"))
         end
@@ -394,8 +409,17 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+        local nowMs = g_time or 0
 
         local function showFarmFieldSummary()
+            local scanVer = (scanner and scanner.clientScanVersion) or 0
+            local scanPct = (scanner and scanner:isClientScanning()) and math.floor((scanner:getClientScanProgress() or 0) * 100 + 0.5) or -1
+            local sKey = string.format("summary:%d:%d", scanVer, scanPct)
+            if self._lastInspectKey == sKey and (nowMs - (self._lastInspectTimeMs or 0)) < 1000 then
+                return
+            end
+            self._lastInspectKey = sKey
+            self._lastInspectTimeMs = nowMs
             self:applyHoveredTier(0)
             if self.fieldInspectorTitle then
                 self.fieldInspectorTitle:setText(safeL10n("rhm_map_inspector_title", "FIELD INSPECTOR"))
@@ -507,6 +531,13 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
             return
         end
 
+        local cKey = string.format("comp:%d:%d", comp.id or 0, scanner.clientScanVersion or 0)
+        if self._lastInspectKey == cKey and (nowMs - (self._lastInspectTimeMs or 0)) < 1000 then
+            return
+        end
+        self._lastInspectKey = cKey
+        self._lastInspectTimeMs = nowMs
+
         local cat = RHM_MoistureMap and RHM_MoistureMap.getFieldCategory(comp) or 1
         self:applyHoveredTier(cat)
 
@@ -537,42 +568,61 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         end
 
         if self.fieldInspectorCrops then
-            local cropList = {}
+            local allCrops = {}
             for _, cInfo in pairs(comp.crops or {}) do
-                if (cInfo.totalAreaHa or 0) >= 0.02 then
+                table.insert(allCrops, cInfo)
+            end
+            table.sort(allCrops, function(a, b) return (a.totalAreaHa or 0) > (b.totalAreaHa or 0) end)
+
+            local cropList = {}
+            for idx, cInfo in ipairs(allCrops) do
+                local sig = (RHM_FieldScanner and RHM_FieldScanner.isSignificantCropPatch)
+                    and RHM_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, idx == 1)
+                    or ((cInfo.totalAreaHa or 0) >= 0.02)
+                if sig then
                     table.insert(cropList, cInfo)
                 end
             end
-            table.sort(cropList, function(a, b) return (a.totalAreaHa or 0) > (b.totalAreaHa or 0) end)
 
             local lines = {}
             local maxLines = math.min(#cropList, 4)
             local farmId = scanner.clientFarmId or 1
             local farmData = (tracker ~= nil and tracker.getFarmData ~= nil) and tracker:getFarmData(farmId) or nil
-            local curTrip = farmData and farmData.currentTrip or nil
-            local fStat = (farmData and farmData.fieldStats ~= nil and comp.masterFieldId > 0) and farmData.fieldStats[comp.masterFieldId] or nil
-            local cropUpper = nil
+            local fieldStats = farmData and farmData.fieldStats or nil
             for i = 1, maxLines do
                 local c = cropList[i]
                 local cAreaStr = RHM_UnitConverter.formatArea(c.totalAreaHa or 0, sys)
+                local cropTitle = (RHM_FieldScanner and RHM_FieldScanner.sanitizeCropTitle)
+                    and RHM_FieldScanner.sanitizeCropTitle(c.title, c.cropName)
+                    or (c.title or c.cropName)
                 local stText = safeL10n("rhm_map_crop_state_" .. tostring(c.stateKey or "growing"), tostring(c.stateKey or ""))
                 if c.stateKey == "ready" and tracker ~= nil then
-                    cropUpper = string.upper(tostring(c.cropName or c.cropKey or ""))
+                    local cropUpper = string.upper(tostring(c.cropName or c.cropKey or ""))
                     local harvHa = 0
-                    if curTrip ~= nil and (curTrip.fieldId == comp.masterFieldId) and string.upper(tostring(curTrip.cropName or "")) == cropUpper then
-                        harvHa = curTrip.harvestedAreaHa or 0
-                    elseif fStat ~= nil and string.upper(tostring(fStat.lastCropName or fStat.lastCrop or "")) == cropUpper then
-                        harvHa = fStat.harvestedAreaHa or 0
+                    if fieldStats ~= nil then
+                        if comp.memberFieldIds ~= nil and #comp.memberFieldIds > 0 then
+                            for _, mFid in ipairs(comp.memberFieldIds) do
+                                local fs = fieldStats[mFid]
+                                if fs ~= nil and string.upper(tostring(fs.lastCropName or fs.lastCrop or "")) == cropUpper then
+                                    harvHa = harvHa + (fs.harvestedAreaHa or 0)
+                                end
+                            end
+                        elseif comp.masterFieldId ~= nil and comp.masterFieldId ~= 0 then
+                            local fs = fieldStats[comp.masterFieldId]
+                            if fs ~= nil and string.upper(tostring(fs.lastCropName or fs.lastCrop or "")) == cropUpper then
+                                harvHa = fs.harvestedAreaHa or 0
+                            end
+                        end
                     end
-                    local remStr = RHM_UnitConverter.formatArea(c.harvestableAreaHa or c.totalAreaHa or 0, sys)
-                    if harvHa >= 0.04 then
-                        local livePct = tracker:getFieldHarvestProgress(farmId, comp.masterFieldId, c.cropName, harvHa)
-                        table.insert(lines, string.format("%s - %s (%.0f%% | %s)", c.title or c.cropName, cAreaStr, livePct, remStr))
+                    if harvHa >= 0.04 or (c.cutAreaHa or 0) >= 0.04 then
+                        local livePct, _, liveRemHa = tracker:getFieldHarvestProgress(farmId, comp.masterFieldId, c.cropName, harvHa)
+                        local remStr = RHM_UnitConverter.formatArea(liveRemHa or c.harvestableAreaHa or c.totalAreaHa or 0, sys)
+                        table.insert(lines, string.format("%s - %s (%.0f%% | %s)", cropTitle, cAreaStr, livePct, remStr))
                     else
-                        table.insert(lines, string.format("%s - %s (%s)", c.title or c.cropName, cAreaStr, stText))
+                        table.insert(lines, string.format("%s - %s (%s)", cropTitle, cAreaStr, stText))
                     end
                 else
-                    table.insert(lines, string.format("%s - %s (%s)", c.title or c.cropName, cAreaStr, stText))
+                    table.insert(lines, string.format("%s - %s (%s)", cropTitle, cAreaStr, stText))
                 end
             end
             if (comp.bareAreaHa or 0) >= 0.05 and #lines < 5 then
@@ -670,6 +720,15 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         return
     end
 
+    local mStep = mapMgr.step or 4.0
+    local mGx = math.floor((wx + halfSize) / mStep)
+    local mGz = math.floor((wz + halfSize) / mStep)
+    local mKey = string.format("m:%d:%d:%d:%d", self.activeLayer or 1, mGx, mGz, mapMgr.lastBakeTimeMs or 0)
+    if self._lastMoistReadoutKey == mKey then
+        return
+    end
+    self._lastMoistReadoutKey = mKey
+
     local tagKey = MICRO_TAG_KEYS[microTag] or "rhm_probe_micro_open"
     local microText = safeL10n(tagKey, microTag or "Open Field")
     if self.cursorMicroText then
@@ -748,6 +807,9 @@ end
 
 function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
     self.activeLayer = layer
+    self._lastInspectKey = nil
+    self._lastInspectTimeMs = 0
+    self._lastMoistReadoutKey = nil
     self:refreshSidebarVisuals()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil then
@@ -758,6 +820,9 @@ function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()
+    self._lastInspectKey = nil
+    self._lastInspectTimeMs = 0
+    self._lastMoistReadoutKey = nil
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil then
         mapMgr:ensureUpToDate(self.activeLayer, true)

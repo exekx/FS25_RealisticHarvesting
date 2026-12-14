@@ -1067,6 +1067,23 @@ function RHM_HarvestTracker:getFieldHarvestProgress(farmId, fieldId, cropName, h
         local cutHa = cropInfo.cutAreaHa or 0
         local totHa = cropInfo.totalAreaHa or 0
 
+        -- When live terrain clearly exhibits harvested stubble alongside remaining standing crop,
+        -- ground-truth physical area (cut / (cut + remaining)) matches the in-game map directly.
+        if isLiveScan and cutHa >= 0.02 and (cutHa + remHa) > 0.05 and cropInfo.stateKey ~= "growing" then
+            if remHa <= 0.02 then
+                local effCropHa = math.max(totHa, cutHa, harvHa)
+                if realFieldAreaHa > 0.01 and effCropHa > realFieldAreaHa then
+                    effCropHa = realFieldAreaHa
+                end
+                return 100.0, effCropHa, 0.0, realFieldAreaHa, true
+            else
+                local physTotal = cutHa + remHa
+                local pct = math.min(100.0, (cutHa / physTotal) * 100.0)
+                local effCropHa = math.max(totHa, physTotal)
+                return pct, effCropHa, remHa, realFieldAreaHa, true
+            end
+        end
+
         -- Physical terrain sanity cap: protect against stale stats after crash/rollback or replanting
         local effectiveHarv = harvHa
         if isLiveScan and realFieldAreaHa > 0.1 and harvHa >= 0.04 then

@@ -1331,6 +1331,16 @@ function RHM_MoistureMap:update(dt)
     end
     self._lastUpdateTimeMs = nowMs
 
+    local diag = RHM_DiagnosticTool
+    local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
+    self:_updateStep(dt, nowMs)
+    if t0 ~= nil then
+        diag.perfSample("moistureMap", (getTimeSec() - t0) * 1000.0)
+    end
+end
+
+function RHM_MoistureMap:_updateStep(dt, nowMs)
+
     if not self.isMenuOpen then
         local stepDt = math.min(dt or 16, 100)
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner

@@ -33,7 +33,7 @@ end
 function RHM_HarvestHistoryAnalytics:update(dt)
     RHM_HarvestHistoryAnalytics:superClass().update(self, dt)
     self.refreshTimer = (self.refreshTimer or 0) + dt
-    if self.refreshTimer >= 250 then
+    if self.refreshTimer >= 500 then
         self.refreshTimer = 0
         self:updateData()
     end

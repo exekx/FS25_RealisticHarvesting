@@ -51,6 +51,7 @@ local PERF_BUCKET_NAMES = {
     "mgrUpdate", "mgrDraw", "hudDraw", "diagDraw",
     "combineClient", "combineServer", "cutterTick",
     "loadCalc", "lookAhead", "trackerUpdate",
+    "fieldScanner", "moistureMap", "moistureSys", "fieldsGui", "mapGui",
     "netRead", "netWrite"
 }
 local PERF_BUCKETS = {}
@@ -140,10 +141,15 @@ function RHM_DiagnosticTool:flushPerfReport()
     local bLoad = PERF_BUCKETS.loadCalc
     local bLook = PERF_BUCKETS.lookAhead
     local bTrk = PERF_BUCKETS.trackerUpdate
+    local bFScan = PERF_BUCKETS.fieldScanner
+    local bMMap = PERF_BUCKETS.moistureMap
+    local bMSys = PERF_BUCKETS.moistureSys
+    local bFGui = PERF_BUCKETS.fieldsGui
+    local bMGui = PERF_BUCKETS.mapGui
     local bNetR = PERF_BUCKETS.netRead
     local bNetW = PERF_BUCKETS.netWrite
 
-    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs
+    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs + bFGui.totalMs + bMGui.totalMs
     local rhmFrameMs = rhmTotalMs / frames
     local rhmPct = (avgFrameMs > 0.01) and ((rhmFrameMs / avgFrameMs) * 100.0) or 0
 
@@ -180,11 +186,24 @@ function RHM_DiagnosticTool:flushPerfReport()
         PERF_COUNTERS.nearbyScan / elapsedSec
     )
 
+    local l5 = string.format(
+        "Info: RHM_Perf   [Scanner/Map/GUI ms/f] FieldScan:%.2f(pk %.2f) | MoistMap:%.2f(pk %.2f) | MoistSys:%.2f(pk %.2f) | FieldsGUI:%.2f(%.1f/s,pk %.2f) | MapGUI:%.2f(pk %.2f)",
+        bFScan.totalMs / frames, bFScan.maxMs,
+        bMMap.totalMs / frames, bMMap.maxMs,
+        bMSys.totalMs / frames, bMSys.maxMs,
+        bFGui.totalMs / frames, bFGui.calls / elapsedSec, bFGui.maxMs,
+        bMGui.totalMs / frames, bMGui.maxMs
+    )
+
     local diagHint = nil
     if (PERF_COUNTERS.actionVis / elapsedSec) > 5.0 then
         diagHint = string.format("Info: RHM_Perf   [DIAG] High InputBinding visibility churn (%.1f/s) -> check F1 prompt state caching.", PERF_COUNTERS.actionVis / elapsedSec)
     elseif (bHudDrw.totalMs / frames) > 1.5 or (bMgrDrw.totalMs / frames) > 1.5 then
         diagHint = "Info: RHM_Perf   [DIAG] Elevated UI/HUD draw time -> check RHM_DraggableHUD or diagnostic overlay rendering."
+    elseif (bFScan.totalMs / frames) > 2.0 or (bMMap.totalMs / frames) > 2.0 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated FieldScanner/MoistureMap time -> check active map scan or bake budget."
+    elseif (bFGui.totalMs / frames) > 1.5 or (bMGui.totalMs / frames) > 1.5 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated Shift+J menu time -> check Farm Fields or RH Map refresh rate."
     elseif (bCli.totalMs / frames) > 1.0 then
         diagHint = "Info: RHM_Perf   [DIAG] Elevated client combine tick -> check non-entered combine gating or dashboard sync."
     elseif (bLoad.totalMs / frames) > 1.5 or (bLook.totalMs / frames) > 1.0 then
@@ -197,11 +216,12 @@ function RHM_DiagnosticTool:flushPerfReport()
     print(l2)
     print(l3)
     print(l4)
+    print(l5)
     if diagHint then
         print(diagHint)
     end
 
-    local outLines = { l1, l2, l3, l4 }
+    local outLines = { l1, l2, l3, l4, l5 }
     if diagHint then
         table.insert(outLines, diagHint)
     end
