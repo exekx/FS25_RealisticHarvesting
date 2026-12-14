@@ -343,7 +343,7 @@
         <imageColor value="$preset_colorTransparent" />
     </Profile>
 
-    <!-- Moisture Map Frame Profiles (Native FS25 Left Map Drawer Style) -->
+    <!-- Moisture Map Frame Profiles (Native FS25 Left Map Drawer + Shift+J Dark Linear Colors) -->
     <Profile name="rhmMapFullFrame" extends="emptyPanel" with="anchorTopLeft">
         <size value="100% 100%" />
         <position value="0px 0px" />
@@ -361,12 +361,12 @@
 
     <Profile name="rhmMapSidebarBg" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
-        <imageColor value="0.118 0.122 0.112 0.97" />
+        <imageColor value="0.016 0.017 0.015 0.96" />
     </Profile>
 
     <Profile name="rhmMapSidebarBorder" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
-        <imageColor value="0.24 0.25 0.23 0.65" />
+        <imageColor value="$preset_fs25_colorGreyLight_50" />
     </Profile>
 
     <Profile name="rhmMapCircleBtnBg" extends="baseReference" with="anchorTopLeft">
@@ -383,7 +383,7 @@
         <imageColor value="0 0 0 0" />
         <imageFocusedColor value="0 0 0 0" />
         <imageSelectedColor value="0 0 0 0" />
-        <imageHighlightedColor value="1 1 1 0.14" />
+        <imageHighlightedColor value="0 0 0 0" />
     </Profile>
 
     <Profile name="rhmMapCategoryTitle" extends="baseReference" with="anchorTopLeft">
@@ -402,12 +402,12 @@
     </Profile>
 
     <Profile name="rhmMapDotInactive" extends="baseReference" with="anchorTopLeft">
-        <color value="0.42 0.44 0.42 1.0" />
+        <color value="0.16 0.17 0.16 1.0" />
         <cornerSize value="0.25" />
     </Profile>
 
     <Profile name="rhmMapLegendPill" extends="baseReference" with="anchorTopLeft">
-        <color value="0.185 0.192 0.178 1.0" />
+        <color value="0.032 0.034 0.031 1.0" />
         <cornerSize value="0.30" />
     </Profile>
 
@@ -427,8 +427,8 @@
     </Profile>
 
     <Profile name="rhmMapInfoPill" extends="baseReference" with="anchorTopLeft">
-        <color value="0.150 0.156 0.145 1.0" />
-        <cornerSize value="0.30" />
+        <color value="$preset_colorBlack50" />
+        <cornerSize value="0.25" />
     </Profile>
 
     <Profile name="rhmMapLegendText" extends="baseReference" with="anchorTopLeft">
@@ -448,16 +448,10 @@
         <textMaxNumLines value="3" />
     </Profile>
 
-    <Profile name="rhmMapBottomBtn" extends="rhmActionButton">
-        <imageColor value="0.185 0.192 0.178 1.0" />
-        <imageFocusedColor value="0.185 0.192 0.178 1.0" />
-        <imageSelectedColor value="0.185 0.192 0.178 1.0" />
-        <imageHighlightedColor value="$preset_fs25_colorMainHighlight" />
-        <textSize value="13px" />
-    </Profile>
+    <Profile name="rhmMapBottomBtn" extends="rhmActionButton" />
 
     <Profile name="rhmMapCollapseBg" extends="baseReference" with="anchorTopLeft">
-        <color value="0.118 0.122 0.112 0.97" />
+        <color value="0.016 0.017 0.015 0.96" />
         <cornerSize value="0.40" />
     </Profile>
 

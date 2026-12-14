@@ -1325,25 +1325,25 @@ function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTy
     local elev = clamp(elevDelta or 0.0, -1.0, 1.0)
 
     local dip = clamp(-r, -2.5, 2.5)
-    local reliefNorm = (dip > 0.0) and (dip * 0.11) or (dip * 0.08)
-    local slopeNorm = ns * 0.09
-    local elevNorm = elev * 0.10
+    local reliefNorm = (dip > 0.0) and (dip * 0.19) or (dip * 0.13)
+    local slopeNorm = ns * 0.14
+    local elevNorm = elev * 0.24
     local soilTexPct = (soilTexOverride ~= nil) and soilTexOverride or (SOIL_TYPE_OFFSET_PCT[st] or 0.0)
 
-    -- Continuous landscape surface wetness (0..1): driven by dew/straw, rain retention, relief, slope, valley elevation & organic contours
-    local baseSurface = clamp((self.strawWetness * 0.65) + (self.cropRainRetention * 0.60), 0.0, 1.0)
-    local wetAmp = 0.72 + 0.48 * math.max(self.strawWetness, self.cropRainRetention)
+    -- Continuous landscape surface wetness (0..1): keeps midday ridge/valley microclimate visible while tracking dew & rain
+    local baseSurface = 0.15 + clamp((self.strawWetness * 0.56) + (self.cropRainRetention * 0.54), 0.0, 0.85)
+    local wetAmp = 0.78 + 0.42 * math.max(self.strawWetness, self.cropRainRetention)
     local surfaceIndex = clamp(
-        baseSurface + (reliefNorm + slopeNorm + elevNorm + (soilTexPct * 0.015) + (noise * 0.19)) * wetAmp,
+        baseSurface + (reliefNorm + slopeNorm + elevNorm + (soilTexPct * 0.018) + (noise * 0.09)) * wetAmp,
         0.0, 1.0
     )
 
-    -- Continuous subsurface arable soil moisture (10..42%) flowing naturally across field boundaries
-    local soilReliefPct = (dip > 0.0) and (dip * 2.15) or (dip * 1.15)
-    local soilSlopePct = ns * 1.15
-    local soilElevPct = elev * 1.80
+    -- Continuous subsurface arable soil moisture (10..42%) with strong hollow/hilltop contrast
+    local soilReliefPct = (dip > 0.0) and (dip * 3.0) or (dip * 1.8)
+    local soilSlopePct = ns * 1.6
+    local soilElevPct = elev * 3.8
     local soilPct = clamp(
-        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilElevPct + soilTexPct + (noise * 2.45),
+        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilElevPct + soilTexPct + (noise * 1.5),
         10.0, 42.0
     )
 

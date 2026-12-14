@@ -207,12 +207,12 @@ function RHM_HarvestHistoryMoistureMap:applyHoveredTier(tier)
         local bg = self["legendRowBg" .. i]
         local lbl = self["legendLabel" .. i]
         if i == target then
-            setRoundColor(bg, 0.52, 0.72, 0.04, 1.0)
+            setRoundColor(bg, 0.38, 0.62, 0.02, 1.0)
             if lbl and lbl.setTextColor then
-                lbl:setTextColor(0.06, 0.07, 0.05, 1.0)
+                lbl:setTextColor(0.02, 0.025, 0.02, 1.0)
             end
         else
-            setRoundColor(bg, 0.185, 0.192, 0.178, 1.0)
+            setRoundColor(bg, 0.032, 0.034, 0.031, 1.0)
             if lbl and lbl.setTextColor then
                 lbl:setTextColor(0.95, 0.96, 0.94, 1.0)
             end
@@ -230,16 +230,16 @@ function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
 
     if self.layerDot1 then
         if isSoil then
-            setRoundColor(self.layerDot1, 0.42, 0.44, 0.42, 1.0)
+            setRoundColor(self.layerDot1, 0.16, 0.17, 0.16, 1.0)
         else
-            setRoundColor(self.layerDot1, 0.52, 0.72, 0.04, 1.0)
+            setRoundColor(self.layerDot1, 0.38, 0.62, 0.02, 1.0)
         end
     end
     if self.layerDot2 then
         if isSoil then
-            setRoundColor(self.layerDot2, 0.52, 0.72, 0.04, 1.0)
+            setRoundColor(self.layerDot2, 0.38, 0.62, 0.02, 1.0)
         else
-            setRoundColor(self.layerDot2, 0.42, 0.44, 0.42, 1.0)
+            setRoundColor(self.layerDot2, 0.16, 0.17, 0.16, 1.0)
         end
     end
 
@@ -295,8 +295,8 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
     if self.statusText then
         if not mapMgr.isInitialized then
             self.statusText:setText(safeL10n("rhm_map_status_initializing", "Initializing map..."))
-        elseif mapMgr.isBaking then
-            local pct = math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
+        elseif mapMgr.isBaking or mapMgr._visGenerating then
+            local pct = mapMgr._visGenerating and 99 or math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
             local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, pct))
         elseif not mapMgr.hasBakedOnce then

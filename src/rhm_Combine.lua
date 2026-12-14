@@ -1798,37 +1798,80 @@ function rhm_Combine.getAllAttachedCutters(vehicle, outTable)
     return result
 end
 
+local function isUnitExternalAiActive(unit)
+    if unit == nil then return false end
+    -- Prefer authoritative getter when available so stale table flags cannot override an inactive state.
+    if unit.getIsCpActive ~= nil then
+        return unit:getIsCpActive() == true
+    end
+    if unit.cp and (unit.cp.isDriving == true or unit.cp.isFieldWorkActive == true) then
+        return true
+    end
+    if unit.spec_courseplay and (unit.spec_courseplay.isDriving == true or unit.spec_courseplay.isFieldWorkActive == true) then
+        return true
+    end
+    return false
+end
+
+local function isUnitVanillaFieldWorkerActive(unit)
+    if unit == nil then return false end
+    local fieldWorkActive = (unit.getIsFieldWorkActive ~= nil and unit:getIsFieldWorkActive() == true)
+        or (unit.spec_aiFieldWorker ~= nil and unit.spec_aiFieldWorker.isActive == true)
+    if not fieldWorkActive then
+        return false
+    end
+    return unit.getIsAIActive == nil or unit:getIsAIActive() == true
+end
+
+local function isUnitHelperTurning(unit)
+    if unit == nil then return false end
+
+    -- GIANTS Engine 10 AI FieldWorker turning state is only valid while its field-work job is active
+    -- (AIFieldWorker clears spec.isActive on stop without always clearing spec.isTurning).
+    if isUnitVanillaFieldWorkerActive(unit) then
+        if unit.getAIFieldWorkerIsTurning and unit:getAIFieldWorkerIsTurning() then
+            return true
+        end
+        if unit.spec_aiFieldWorker and unit.spec_aiFieldWorker.isTurning then
+            return true
+        end
+    end
+
+    -- External automated guidance turning / transitional stages are only valid while that guidance is active.
+    if isUnitExternalAiActive(unit) then
+        if unit.cp and (unit.cp.isTurning or (unit.cp.turnStage and unit.cp.turnStage > 0) or unit.cp.hasTemporaryCourse or unit.cp.isTemporaryCourse
+            or (unit.cp.temporaryCourse ~= nil and unit.cp.temporaryCourse ~= false)) then
+            return true
+        end
+        if unit.spec_courseplay and (unit.spec_courseplay.isTurning or (unit.spec_courseplay.turnStage and unit.spec_courseplay.turnStage > 0)
+            or unit.spec_courseplay.hasTemporaryCourse or unit.spec_courseplay.isTemporaryCourse) then
+            return true
+        end
+    end
+
+    return false
+end
+
 ---EN: Checks if combine is currently driven by an automated worker or helper.
 ---UA: Перевіряє чи комбайном зараз керує наймит або автоматичний помічник.
 function rhm_Combine.isAiWorkerActive(vehicle)
     if not vehicle then return false end
-    if vehicle.getIsAIActive and vehicle:getIsAIActive() then
-        return true
-    end
-    if vehicle.getIsCpActive and vehicle:getIsCpActive() then
-        return true
-    end
-    if vehicle.cp and (vehicle.cp.isDriving or vehicle.cp.isFieldWorkActive) then
-        return true
-    end
-    if vehicle.spec_courseplay and (vehicle.spec_courseplay.isDriving or vehicle.spec_courseplay.isFieldWorkActive) then
+    if (vehicle.getIsAIActive and vehicle:getIsAIActive() == true) or isUnitExternalAiActive(vehicle) then
         return true
     end
 
     -- Check root or attacher carrier for modular/trailed combines
     local root = vehicle.rootVehicle or (vehicle.getRootVehicle and vehicle:getRootVehicle())
     if root and root ~= vehicle then
-        if root.getIsAIActive and root:getIsAIActive() then return true end
-        if root.getIsCpActive and root:getIsCpActive() then return true end
-        if root.cp and (root.cp.isDriving or root.cp.isFieldWorkActive) then return true end
-        if root.spec_courseplay and (root.spec_courseplay.isDriving or root.spec_courseplay.isFieldWorkActive) then return true end
+        if (root.getIsAIActive and root:getIsAIActive() == true) or isUnitExternalAiActive(root) then
+            return true
+        end
     end
     local attacher = vehicle.attacherVehicle or (vehicle.getAttacherVehicle and vehicle:getAttacherVehicle())
     if attacher and attacher ~= vehicle and attacher ~= root then
-        if attacher.getIsAIActive and attacher:getIsAIActive() then return true end
-        if attacher.getIsCpActive and attacher:getIsCpActive() then return true end
-        if attacher.cp and (attacher.cp.isDriving or attacher.cp.isFieldWorkActive) then return true end
-        if attacher.spec_courseplay and (attacher.spec_courseplay.isDriving or attacher.spec_courseplay.isFieldWorkActive) then return true end
+        if (attacher.getIsAIActive and attacher:getIsAIActive() == true) or isUnitExternalAiActive(attacher) then
+            return true
+        end
     end
     return false
 end
@@ -1836,52 +1879,23 @@ end
 ---EN: Checks if vehicle is currently performing a headland turn or transitional maneuver under automated guidance.
 ---UA: Перевіряє чи виконує техніка розворот на краю поля або перехідний маневр під автоматичним керуванням.
 function rhm_Combine.getIsHelperTurning(vehicle)
-    if not vehicle then return false end
+    if not vehicle or not rhm_Combine.isAiWorkerActive(vehicle) then
+        return false
+    end
 
-    -- 1. Check direct vehicle and root vehicle
-    local root = vehicle.rootVehicle or (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle
-
-    -- GIANTS Engine 10 AI FieldWorker turning state
-    if root.getAIFieldWorkerIsTurning and root:getAIFieldWorkerIsTurning() then
-        return true
-    end
-    if vehicle.getAIFieldWorkerIsTurning and vehicle:getAIFieldWorkerIsTurning() then
-        return true
-    end
-    if root.spec_aiFieldWorker and root.spec_aiFieldWorker.isTurning then
-        return true
-    end
-    if vehicle.spec_aiFieldWorker and vehicle.spec_aiFieldWorker.isTurning then
+    if isUnitHelperTurning(vehicle) then
         return true
     end
 
-    -- External automated guidance turning / transitional stages / temporary course
-    if vehicle.cp and (vehicle.cp.isTurning or (vehicle.cp.turnStage and vehicle.cp.turnStage > 0) or vehicle.cp.hasTemporaryCourse or vehicle.cp.isTemporaryCourse
-        or (vehicle.cp.temporaryCourse ~= nil and vehicle.cp.temporaryCourse ~= false)) then
-        return true
-    end
-    if root.cp and (root.cp.isTurning or (root.cp.turnStage and root.cp.turnStage > 0) or root.cp.hasTemporaryCourse or root.cp.isTemporaryCourse
-        or (root.cp.temporaryCourse ~= nil and root.cp.temporaryCourse ~= false)) then
-        return true
-    end
-    if vehicle.spec_courseplay and (vehicle.spec_courseplay.isTurning or (vehicle.spec_courseplay.turnStage and vehicle.spec_courseplay.turnStage > 0)
-        or vehicle.spec_courseplay.hasTemporaryCourse or vehicle.spec_courseplay.isTemporaryCourse) then
-        return true
-    end
-    if root.spec_courseplay and (root.spec_courseplay.isTurning or (root.spec_courseplay.turnStage and root.spec_courseplay.turnStage > 0)
-        or root.spec_courseplay.hasTemporaryCourse or root.spec_courseplay.isTemporaryCourse) then
+    local root = vehicle.rootVehicle or (vehicle.getRootVehicle and vehicle:getRootVehicle())
+    if root and root ~= vehicle and isUnitHelperTurning(root) then
         return true
     end
 
     -- Check attacher carrier for modular/trailed combines
     local attacher = vehicle.attacherVehicle or (vehicle.getAttacherVehicle and vehicle:getAttacherVehicle())
-    if attacher and attacher ~= vehicle and attacher ~= root then
-        if attacher.getAIFieldWorkerIsTurning and attacher:getAIFieldWorkerIsTurning() then return true end
-        if attacher.spec_aiFieldWorker and attacher.spec_aiFieldWorker.isTurning then return true end
-        if attacher.cp and (attacher.cp.isTurning or (attacher.cp.turnStage and attacher.cp.turnStage > 0) or attacher.cp.hasTemporaryCourse or attacher.cp.isTemporaryCourse
-            or (attacher.cp.temporaryCourse ~= nil and attacher.cp.temporaryCourse ~= false)) then return true end
-        if attacher.spec_courseplay and (attacher.spec_courseplay.isTurning or (attacher.spec_courseplay.turnStage and attacher.spec_courseplay.turnStage > 0)
-            or attacher.spec_courseplay.hasTemporaryCourse or attacher.spec_courseplay.isTemporaryCourse) then return true end
+    if attacher and attacher ~= vehicle and attacher ~= root and isUnitHelperTurning(attacher) then
+        return true
     end
 
     return false

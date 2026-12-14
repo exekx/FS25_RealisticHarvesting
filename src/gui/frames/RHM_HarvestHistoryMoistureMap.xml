@@ -66,28 +66,29 @@
             <!-- Divider -->
             <Bitmap profile="rhmDividerLine" position="20px -374px" size="316px 1px" />
 
-            <!-- Live Microclimate & Zone Cursor Inspector -->
-            <GuiElement id="cursorBox" profile="rhmCardContainer" position="20px -388px" size="316px 68px">
-                <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 68px" />
+            <!-- Live Microclimate Cursor Inspector (Shift+J card style, zero zone duplication) -->
+            <GuiElement id="cursorBox" profile="rhmCardContainer" position="20px -388px" size="316px 52px">
+                <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 52px" />
                 <Text id="cursorMicroLabel" profile="rhmCardSubValue" position="14px -8px" size="288px 14px" text="$l10n_rhm_probe_lbl_micro" textSize="11px" />
                 <Text id="cursorMicroText" profile="rhmStatusText" position="14px -24px" size="288px 20px" text="--" textSize="15px" />
-                <RoundCorner id="cursorSwatch" profile="rhmMapLegendCap" position="14px -48px" size="20px 12px" visible="false" cornerSize="0.15" />
-                <Text id="cursorZoneText" profile="rhmMapLegendText" position="42px -46px" size="260px 16px" text="" textSize="12px" />
             </GuiElement>
 
-            <!-- Conditions & Bake Status -->
-            <Text id="conditionText" profile="rhmStatusText" position="20px -468px" size="316px 20px" text="$l10n_rhm_map_cond_dry" textSize="12px" />
-            <Text id="statusText" profile="rhmMapBodyText" position="20px -490px" size="316px 18px" text="$l10n_rhm_map_status_ready" textSize="12px" />
+            <!-- Conditions & Bake Status Card -->
+            <GuiElement profile="rhmCardContainer" position="20px -448px" size="316px 54px">
+                <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 54px" />
+                <Text id="conditionText" profile="rhmStatusText" position="14px -8px" size="288px 20px" text="$l10n_rhm_map_cond_dry" textSize="12px" />
+                <Text id="statusText" profile="rhmMapBodyText" position="14px -30px" size="288px 18px" text="$l10n_rhm_map_status_ready" textSize="12px" />
+            </GuiElement>
 
             <!-- Optional Notice Pill (disabled / external moisture source) -->
-            <GuiElement id="noticeBox" profile="rhmCardContainer" position="20px -516px" size="316px 48px" visible="false">
+            <GuiElement id="noticeBox" profile="rhmCardContainer" position="20px -510px" size="316px 48px" visible="false">
                 <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 48px" />
                 <Text id="noticeText" profile="rhmMapBodyText" position="12px -6px" size="292px 36px" text="" textSize="12px" textMaxNumLines="2" />
             </GuiElement>
 
             <!-- Bottom Refresh Bar & Probe Tip -->
-            <Button id="btnRefresh" profile="rhmMapBottomBtn" position="20px -580px" size="316px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
-            <Text id="probeTipText" profile="rhmFooterText" position="20px -624px" size="316px 36px" text="$l10n_rhm_map_probe_tip" textSize="11px" textMaxNumLines="2" textVerticalAlignment="top" />
+            <Button id="btnRefresh" profile="rhmMapBottomBtn" position="20px -574px" size="316px 36px" text="$l10n_rhm_map_btn_refresh" onClick="onClickRefreshMap" />
+            <Text id="probeTipText" profile="rhmCardDetailText" position="20px -618px" size="316px 36px" text="$l10n_rhm_map_probe_tip" textSize="11px" textMaxNumLines="2" textVerticalAlignment="top" />
         </GuiElement>
 
         <!-- Collapsible Drawer Handle Tab -->
