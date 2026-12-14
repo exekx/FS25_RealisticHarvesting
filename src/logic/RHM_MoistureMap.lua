@@ -152,6 +152,8 @@ function RHM_MoistureMap.new()
     self._fieldsVisGenerating = false
     self._fieldsVisReady = false
     self._fieldsBakedVersion = -1
+    self._fieldsBorderJob = nil
+    self._subRowStates = {}
     self._fieldRow = {}
     self._fieldsSpans = {}
     self._fieldsSpanCount = 0
@@ -248,6 +250,8 @@ function RHM_MoistureMap:delete()
     self.fieldsModifier = nil
     self._fieldsVisGenerating = false
     self._fieldsVisReady = false
+    self._fieldsBakedVersion = -1
+    self._fieldsBorderJob = nil
     self._fieldsBakedVersion = -1
     self.visOverlay = nil
     self.surfaceBitMap = nil
@@ -809,6 +813,166 @@ function RHM_MoistureMap:onFieldScanCompleted(scanner)
     end
 end
 
+function RHM_MoistureMap:finalizeFieldsVisOverlays()
+    if not self.useNativeOverlay or self.fieldsFillVisOverlay == nil or self.fieldsBorderVisOverlay == nil then
+        return
+    end
+    resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+    resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+    for cat = 1, 4 do
+        local fillCol = RHM_MoistureMap.FIELD_COLORS[cat]
+        local borderCol = RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or fillCol
+        setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, cat, fillCol[1], fillCol[2], fillCol[3])
+        setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, fillCol[1], fillCol[2], fillCol[3])
+        setDensityMapVisualizationOverlayStateColor(self.fieldsBorderVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, borderCol[1], borderCol[2], borderCol[3])
+    end
+    generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+    generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+    self._fieldsVisGenerating = true
+    if getIsDensityMapVisualizationOverlayReady(self.fieldsFillVisOverlay)
+        and getIsDensityMapVisualizationOverlayReady(self.fieldsBorderVisOverlay) then
+        self._fieldsVisGenerating = false
+        self._fieldsVisReady = true
+    end
+end
+
+function RHM_MoistureMap:stepFieldsBorderBake()
+    local job = self._fieldsBorderJob
+    if job == nil then
+        return
+    end
+    if self.fieldsModifier == nil or self.groundTypeFilter == nil then
+        self._fieldsBorderJob = nil
+        return
+    end
+
+    local tStart = nowSec()
+    local halfSize = job.halfSize
+    local step = job.step
+    local subN = job.subN
+    local subStep = job.subStep
+    local rOuter = job.borderRadiusM
+    local rDiag = rOuter * 0.70710678
+    local rInner = rOuter * 0.55
+    local compById = job.compById
+    local catByCompId = job.catByCompId
+    local subStates = self._subRowStates
+    local fmlMgr = g_farmlandManager
+
+    local processed = 0
+    while job.cursor <= job.total do
+        local k = job.cursor
+        job.cursor = k + 1
+
+        local gx = job.gx[k]
+        local gz = job.gz[k]
+        local cid = job.cid[k]
+        local isMargin = job.isMargin[k]
+        local comp = compById[cid]
+        local cat = catByCompId[cid]
+
+        if comp ~= nil and cat ~= nil then
+            local cellX0 = -halfSize + gx * step
+            local cellZ0 = -halfSize + gz * step
+            local fmlIds = comp.farmlandIds
+            local hasFmlFilter = (fmlMgr ~= nil and fmlMgr.getFarmlandIdAtWorldPosition ~= nil and fmlIds ~= nil and next(fmlIds) ~= nil)
+
+            for sz = 0, subN - 1 do
+                local wz0 = cellZ0 + sz * subStep
+                local wz1 = wz0 + subStep
+                local wz = wz0 + subStep * 0.5
+                local anyInSubRow = false
+
+                for sx = 0, subN - 1 do
+                    local wx0 = cellX0 + sx * subStep
+                    local wx = wx0 + subStep * 0.5
+                    local state = 0
+
+                    if isFieldGroundAt(self, wx, wz) then
+                        local validOwner = true
+                        if isMargin and hasFmlFilter then
+                            local fml = fmlMgr:getFarmlandIdAtWorldPosition(wx, wz) or 0
+                            if fml > 0 and fmlIds[fml] ~= true then
+                                validOwner = false
+                            end
+                        end
+
+                        if validOwner then
+                            anyInSubRow = true
+                            local isBorder = false
+
+                            -- 8 Euclidean outer compass checks + 4 half-radius checks for smooth curved outlines
+                            if (not isFieldGroundAt(self, wx - rOuter, wz))
+                                or (not isFieldGroundAt(self, wx + rOuter, wz))
+                                or (not isFieldGroundAt(self, wx, wz - rOuter))
+                                or (not isFieldGroundAt(self, wx, wz + rOuter))
+                                or (not isFieldGroundAt(self, wx - rDiag, wz - rDiag))
+                                or (not isFieldGroundAt(self, wx + rDiag, wz - rDiag))
+                                or (not isFieldGroundAt(self, wx - rDiag, wz + rDiag))
+                                or (not isFieldGroundAt(self, wx + rDiag, wz + rDiag))
+                                or (not isFieldGroundAt(self, wx - rInner, wz))
+                                or (not isFieldGroundAt(self, wx + rInner, wz))
+                                or (not isFieldGroundAt(self, wx, wz - rInner))
+                                or (not isFieldGroundAt(self, wx, wz + rInner)) then
+                                isBorder = true
+                            elseif hasFmlFilter then
+                                local f0 = fmlMgr:getFarmlandIdAtWorldPosition(wx - rOuter, wz) or 0
+                                local f1 = fmlMgr:getFarmlandIdAtWorldPosition(wx + rOuter, wz) or 0
+                                local f2 = fmlMgr:getFarmlandIdAtWorldPosition(wx, wz - rOuter) or 0
+                                local f3 = fmlMgr:getFarmlandIdAtWorldPosition(wx, wz + rOuter) or 0
+                                if (f0 > 0 and fmlIds[f0] ~= true)
+                                    or (f1 > 0 and fmlIds[f1] ~= true)
+                                    or (f2 > 0 and fmlIds[f2] ~= true)
+                                    or (f3 > 0 and fmlIds[f3] ~= true) then
+                                    isBorder = true
+                                end
+                            end
+
+                            state = isBorder and (4 + cat) or cat
+                        end
+                    end
+                    subStates[sx + 1] = state
+                end
+
+                if anyInSubRow then
+                    local spanStart = 0
+                    local spanVal = subStates[1]
+                    for sx = 1, subN - 1 do
+                        local v = subStates[sx + 1]
+                        if v ~= spanVal then
+                            if spanVal > 0 then
+                                local wx0 = cellX0 + spanStart * subStep
+                                local wx1 = cellX0 + sx * subStep
+                                self.fieldsModifier:setParallelogramWorldCoords(wx0, wz0, wx1, wz0, wx0, wz1, DensityCoordType.POINT_POINT_POINT)
+                                self.fieldsModifier:executeSet(spanVal, self.groundTypeFilter)
+                            end
+                            spanStart = sx
+                            spanVal = v
+                        end
+                    end
+                    if spanVal > 0 then
+                        local wx0 = cellX0 + spanStart * subStep
+                        local wx1 = cellX0 + subN * subStep
+                        self.fieldsModifier:setParallelogramWorldCoords(wx0, wz0, wx1, wz0, wx0, wz1, DensityCoordType.POINT_POINT_POINT)
+                        self.fieldsModifier:executeSet(spanVal, self.groundTypeFilter)
+                    end
+                end
+            end
+        end
+
+        processed = processed + 1
+        if (processed % 32) == 0 and (nowSec() - tStart) >= BAKE_BUDGET_SEC then
+            break
+        end
+    end
+
+    if job.cursor > job.total then
+        self._fieldsBorderJob = nil
+        self._fieldsBakedVersion = job.scanVersion or 0
+        self:finalizeFieldsVisOverlays()
+    end
+end
+
 function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
     if scanner == nil or not self:ensureInitialized() then
         return
@@ -824,6 +988,7 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
     self._fieldsSpanCount = 0
     self._fieldsVisReady = false
     self._fieldsVisGenerating = false
+    self._fieldsBorderJob = nil
 
     if self.useNativeOverlay and self.fieldsModifier ~= nil then
         self.fieldsModifier:setParallelogramWorldCoords(-halfSize, -halfSize, halfSize, -halfSize, -halfSize, halfSize, DensityCoordType.POINT_POINT_POINT)
@@ -842,7 +1007,7 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
         return
     end
 
-    -- Precompute union bounding box across all scanned field components
+    -- Precompute union bounding box expanded by 1 coarse cell for smooth sub-pixel outer contour dilation
     local minGx, maxGx = gridDim - 1, 0
     local minGz, maxGz = gridDim - 1, 0
     local catByCompId = {}
@@ -853,14 +1018,23 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
         if comp.minGz < minGz then minGz = comp.minGz end
         if comp.maxGz > maxGz then maxGz = comp.maxGz end
     end
+    minGx = math.max(0, minGx - 1)
+    maxGx = math.min(gridDim - 1, maxGx + 1)
+    minGz = math.max(0, minGz - 1)
+    maxGz = math.min(gridDim - 1, maxGz + 1)
 
     local rowBuf = self._fieldRow
     for ix = 1, gridDim do
         rowBuf[ix] = 0
     end
 
-    local ring = (step <= 2.0) and 2 or 1
     local useNative = (self.useNativeOverlay and self.fieldsModifier ~= nil and self.groundTypeFilter ~= nil)
+    local borderRadiusM = (self.terrainSize <= 2048) and 2.8 or 4.5
+    local checkRing = math.max(1, math.ceil(borderRadiusM / step))
+    local ring = (step <= 2.0) and 2 or 1
+
+    local jobGx, jobGz, jobCid, jobIsMargin = {}, {}, {}, {}
+    local jobCount = 0
 
     for gz = minGz, maxGz do
         local rowOff = gz * gridDim
@@ -871,23 +1045,78 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
             local cat = (cid ~= nil and compById[cid] ~= nil) and catByCompId[cid] or nil
             if cat ~= nil then
                 anyInRow = true
-                local isBorder = false
-                if gx < ring or gx >= (gridDim - ring) or gz < ring or gz >= (gridDim - ring) then
-                    isBorder = true
-                else
-                    for d = 1, ring do
-                        if cellToComp[rowOff + (gx - d) + 1] ~= cid
-                            or cellToComp[rowOff + (gx + d) + 1] ~= cid
-                            or cellToComp[(gz - d) * gridDim + gx + 1] ~= cid
-                            or cellToComp[(gz + d) * gridDim + gx + 1] ~= cid then
-                            isBorder = true
-                            break
+                if useNative then
+                    -- Pass 1: Fast horizontal interior fill across entire component; Pass 2 refines curved boundaries
+                    rowBuf[gx + 1] = cat
+                    local isNearBoundary = (gx < checkRing or gx >= (gridDim - checkRing) or gz < checkRing or gz >= (gridDim - checkRing))
+                    if not isNearBoundary then
+                        for dz = -checkRing, checkRing do
+                            local rOff = (gz + dz) * gridDim
+                            for dx = -checkRing, checkRing do
+                                if cellToComp[rOff + (gx + dx) + 1] ~= cid then
+                                    isNearBoundary = true
+                                    break
+                                end
+                            end
+                            if isNearBoundary then break end
                         end
                     end
+                    if isNearBoundary then
+                        jobCount = jobCount + 1
+                        jobGx[jobCount] = gx
+                        jobGz[jobCount] = gz
+                        jobCid[jobCount] = cid
+                        jobIsMargin[jobCount] = false
+                    end
+                else
+                    local isBorder = false
+                    if gx < ring or gx >= (gridDim - ring) or gz < ring or gz >= (gridDim - ring) then
+                        isBorder = true
+                    else
+                        for d = 1, ring do
+                            if cellToComp[rowOff + (gx - d) + 1] ~= cid
+                                or cellToComp[rowOff + (gx + d) + 1] ~= cid
+                                or cellToComp[(gz - d) * gridDim + gx + 1] ~= cid
+                                or cellToComp[(gz + d) * gridDim + gx + 1] ~= cid then
+                                isBorder = true
+                                break
+                            end
+                        end
+                    end
+                    rowBuf[gx + 1] = isBorder and (4 + cat) or cat
                 end
-                rowBuf[gx + 1] = isBorder and (4 + cat) or cat
             else
                 rowBuf[gx + 1] = 0
+                if useNative then
+                    -- Collect empty outer 1-cell margin next to any component to smooth fractional diagonal borders
+                    local neighborCid = nil
+                    for dz = -1, 1 do
+                        local tz = gz + dz
+                        if tz >= 0 and tz < gridDim then
+                            local rOff = tz * gridDim
+                            for dx = -1, 1 do
+                                if dx ~= 0 or dz ~= 0 then
+                                    local tx = gx + dx
+                                    if tx >= 0 and tx < gridDim then
+                                        local nCid = cellToComp[rOff + tx + 1]
+                                        if nCid ~= nil and compById[nCid] ~= nil then
+                                            neighborCid = nCid
+                                            break
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        if neighborCid ~= nil then break end
+                    end
+                    if neighborCid ~= nil then
+                        jobCount = jobCount + 1
+                        jobGx[jobCount] = gx
+                        jobGz[jobCount] = gz
+                        jobCid[jobCount] = neighborCid
+                        jobIsMargin[jobCount] = true
+                    end
+                end
             end
         end
 
@@ -895,7 +1124,6 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
             if useNative then
                 local wz0 = -halfSize + gz * step
                 local wz1 = (gz + 1 < gridDim) and (-halfSize + (gz + 1) * step) or halfSize
-                -- Write only active bounding spans [minGx..maxGx]
                 local spanStart = minGx
                 local spanVal = rowBuf[minGx + 1]
                 for ix = minGx + 1, maxGx do
@@ -949,26 +1177,34 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
     end
 
     self._fieldsScanGridDim = gridDim
-    self._fieldsBakedVersion = scanner.clientScanVersion or 0
 
-    if useNative and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
-        resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
-        resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
-        for cat = 1, 4 do
-            local fillCol = RHM_MoistureMap.FIELD_COLORS[cat]
-            local borderCol = RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or fillCol
-            setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, cat, fillCol[1], fillCol[2], fillCol[3])
-            setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, fillCol[1], fillCol[2], fillCol[3])
-            setDensityMapVisualizationOverlayStateColor(self.fieldsBorderVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, borderCol[1], borderCol[2], borderCol[3])
+    if useNative then
+        if jobCount > 0 then
+            local pixStep = self.terrainSize / self.visResolution
+            local subN = math.max(2, math.min(4, math.floor(step / pixStep + 0.5)))
+            self._fieldsBorderJob = {
+                compById = compById,
+                catByCompId = catByCompId,
+                gx = jobGx,
+                gz = jobGz,
+                cid = jobCid,
+                isMargin = jobIsMargin,
+                cursor = 1,
+                total = jobCount,
+                halfSize = halfSize,
+                step = step,
+                subN = subN,
+                subStep = step / subN,
+                borderRadiusM = borderRadiusM,
+                scanVersion = scanner.clientScanVersion or 0
+            }
+            self:stepFieldsBorderBake()
+        else
+            self._fieldsBakedVersion = scanner.clientScanVersion or 0
+            self:finalizeFieldsVisOverlays()
         end
-        generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
-        generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
-        self._fieldsVisGenerating = true
-        if getIsDensityMapVisualizationOverlayReady(self.fieldsFillVisOverlay)
-            and getIsDensityMapVisualizationOverlayReady(self.fieldsBorderVisOverlay) then
-            self._fieldsVisGenerating = false
-            self._fieldsVisReady = true
-        end
+    else
+        self._fieldsBakedVersion = scanner.clientScanVersion or 0
     end
 end
 
@@ -1047,9 +1283,13 @@ function RHM_MoistureMap:update(dt)
     end
 
     if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
-        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-        if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
-            self:bakeFieldsFromScanner(scanner)
+        if self._fieldsBorderJob ~= nil then
+            self:stepFieldsBorderBake()
+        else
+            local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+            if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
+                self:bakeFieldsFromScanner(scanner)
+            end
         end
     end
 
