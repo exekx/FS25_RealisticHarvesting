@@ -410,7 +410,7 @@
         <text name="rhm_advice_wear" text="Perdas elevadas por desgaste das facas ou barras da trilhadora. Faça manutenção na oficina." />
         <text name="rhm_advice_slope" text="A inclinação lateral em terrenos inclinados desequilibra as peneiras. Reduza a velocidade nas encostas." />
         <text name="rhm_col_machine" text="Máquina" />
-        <text name="rhm_col_hours" text="Horas de trabalho" />
+        <text name="rhm_col_hours" text="Tempo ativo de colheita" />
         <text name="rhm_col_harvested" text="Colhido" />
         <text name="rhm_col_lost" text="Perdas" />
         <text name="rhm_col_rank" text="Grau" />

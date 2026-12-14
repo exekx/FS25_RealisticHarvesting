@@ -410,7 +410,7 @@
         <text name="rhm_advice_wear" text="Aşınmış bıçaklar veya batör çıtaları nedeniyle kayıp yüksek. Atölyede bakım yaptırın." />
         <text name="rhm_advice_slope" text="Eğimli arazide yan yatma elek yükünü dengesizleştiriyor. Eğimli yerlerde hızı düşürün." />
         <text name="rhm_col_machine" text="Makine" />
-        <text name="rhm_col_hours" text="Çalışma Saati" />
+        <text name="rhm_col_hours" text="Aktif Hasat Süresi" />
         <text name="rhm_col_harvested" text="Hasat Edilen" />
         <text name="rhm_col_lost" text="Kayıplar" />
         <text name="rhm_col_rank" text="Derece" />

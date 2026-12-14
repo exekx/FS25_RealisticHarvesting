@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Øget tab pga. slidte knive eller slagler. Foretag service på værkstedet." />
         <text name="rhm_advice_slope" text="Sidehældning i kuperet terræn belaster soldene ujævnt. Sænk farten på skråninger." />
         <text name="rhm_col_machine" text="Maskine" />
-        <text name="rhm_col_hours" text="Driftstimer" />
+        <text name="rhm_col_hours" text="Aktiv høsttid" />
         <text name="rhm_col_harvested" text="Høstet" />
         <text name="rhm_col_lost" text="Tabt" />
         <text name="rhm_col_rank" text="Klasse" />

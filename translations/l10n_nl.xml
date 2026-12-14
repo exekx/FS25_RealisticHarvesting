@@ -410,7 +410,7 @@
         <text name="rhm_advice_wear" text="Verhoogd verlies door versleten messen of slaglijsten. Voer onderhoud uit in de werkplaats." />
         <text name="rhm_advice_slope" text="Zijdelingse helling zorgt voor ongelijke zeefbelasting. Verlaag de snelheid op hellingen." />
         <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Werkuren" />
+        <text name="rhm_col_hours" text="Actieve oogsttijd" />
         <text name="rhm_col_harvested" text="Geoogst" />
         <text name="rhm_col_lost" text="Verliezen" />
         <text name="rhm_col_rank" text="Klasse" />

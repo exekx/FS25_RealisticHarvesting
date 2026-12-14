@@ -3790,8 +3790,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             local wx, _, wz = getWorldTranslation(self.rootNode)
             local fid = 0
             if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
-                local _, detectedFid, detectedFml = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, self)
-                fid = (detectedFid and detectedFid > 0 and detectedFid) or (detectedFml and detectedFml > 0 and detectedFml) or 0
+                local _, detectedFid = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, self)
+                fid = (detectedFid and detectedFid ~= 0 and detectedFid) or 0
             end
             if fid == 0 then
                 spec._rhmTimeOutsideField = (spec._rhmTimeOutsideField or 0) + 0.5
@@ -4090,9 +4090,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 spec._lastFieldCheckX = cutX
                 spec._lastFieldCheckZ = cutZ
                 if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
-                    local _, fid, fmlId = RHM_HarvestTracker.getFieldAtWorldPosition(cutX, cutZ, self)
-                    local detectedId = (fid and fid > 0 and fid) or (fmlId and fmlId > 0 and fmlId) or 0
-                    if detectedId > 0 then
+                    local _, fid = RHM_HarvestTracker.getFieldAtWorldPosition(cutX, cutZ, self)
+                    local detectedId = (fid and fid ~= 0 and fid) or 0
+                    if detectedId ~= 0 then
                         spec._lastDetectedFieldId = detectedId
                         spec._lastHarvestFieldId = detectedId
                     end
@@ -4100,9 +4100,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             end
         end
 
-        local fieldId = (isActivelyCutting and spec._lastDetectedFieldId)
-                     or spec._lastHarvestFieldId
-                     or spec._lastDetectedFieldId
+        local fieldId = (isActivelyCutting and spec._lastDetectedFieldId and spec._lastDetectedFieldId ~= 0 and spec._lastDetectedFieldId)
+                     or (spec._lastHarvestFieldId and spec._lastHarvestFieldId ~= 0 and spec._lastHarvestFieldId)
+                     or (spec._lastDetectedFieldId and spec._lastDetectedFieldId ~= 0 and spec._lastDetectedFieldId)
                      or 0
 
         local farmId = self:getOwnerFarmId() or 1

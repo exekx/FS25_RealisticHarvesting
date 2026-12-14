@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Megnövekedett veszteség kopott pengék vagy verőlécek miatt. Végezzen szervizelést a műhelyben." />
         <text name="rhm_advice_slope" text="Az oldalirányú lejtés egyenetlen rostaterhelést okoz. Csökkentse a sebességet lejtős terepen." />
         <text name="rhm_col_machine" text="Gép" />
-        <text name="rhm_col_hours" text="Üzemórák" />
+        <text name="rhm_col_hours" text="Aktív betakarítási idő" />
         <text name="rhm_col_harvested" text="Betakarítva" />
         <text name="rhm_col_lost" text="Veszteség" />
         <text name="rhm_col_rank" text="Fokozat" />

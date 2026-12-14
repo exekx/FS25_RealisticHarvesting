@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="刃や脱穀バーの摩耗による損失増加です。整備工場でメンテナンスを行ってください。" />
         <text name="rhm_advice_slope" text="斜面の傾きにより選別部に偏りが生じています。斜面では作業速度を落としてください。" />
         <text name="rhm_col_machine" text="機械" />
-        <text name="rhm_col_hours" text="稼働時間" />
+        <text name="rhm_col_hours" text="実稼働収穫時間" />
         <text name="rhm_col_harvested" text="収穫済" />
         <text name="rhm_col_lost" text="損失量" />
         <text name="rhm_col_rank" text="ランク" />

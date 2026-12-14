@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Perdite elevate per usura di lame o spranghe del battitore. Effettua la manutenzione in officina." />
         <text name="rhm_advice_slope" text="L'inclinazione laterale in pendenza sbilancia i crivelli. Riduci la velocità lungo le pendenze." />
         <text name="rhm_col_machine" text="Macchina" />
-        <text name="rhm_col_hours" text="Ore lavorative" />
+        <text name="rhm_col_hours" text="Tempo attivo di raccolta" />
         <text name="rhm_col_harvested" text="Raccolto" />
         <text name="rhm_col_lost" text="Perdite" />
         <text name="rhm_col_rank" text="Grado" />

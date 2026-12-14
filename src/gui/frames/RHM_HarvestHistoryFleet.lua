@@ -662,6 +662,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                     if fId and fId > 0 then
                         onField = true
                         fieldStr = string.format(safeL10n("rhm_field_format", "Field %d"), fId)
+                    elseif fId and fId < 0 then
+                        onField = true
+                        fieldStr = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), math.abs(fId))
                     else
                         onField = false
                         local isOwnedLand = false

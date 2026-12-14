@@ -158,7 +158,7 @@ function RHM_HarvestHistoryTrip:updateData()
         if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
             _, fId, fmlId = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, activeCombine)
         end
-        if fId and fId > 0 then
+        if fId and fId ~= 0 then
             fieldId = fId
         elseif fmlId and fmlId > 0 and g_farmlandManager and g_farmlandManager.getFarmlandOwner then
             if g_farmlandManager:getFarmlandOwner(fmlId) == farmId then
@@ -193,6 +193,9 @@ function RHM_HarvestHistoryTrip:updateData()
         else
             fieldStr = tostring(fieldId) .. contractTag
         end
+    elseif fieldId < 0 then
+        local customFmt = (g_i18n and g_i18n:hasText("rhm_map_field_custom_fmt") and g_i18n:getText("rhm_map_field_custom_fmt")) or "Custom Field #%d"
+        fieldStr = string.format(customFmt, math.abs(fieldId)) .. contractTag
     elseif isAtYard then
         fieldStr = (g_i18n and g_i18n:getText("rhm_field_yard")) or "Yard / Base"
     else

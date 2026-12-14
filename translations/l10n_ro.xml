@@ -410,7 +410,7 @@
         <text name="rhm_advice_wear" text="Pierderi ridicate din cauza uzurii cuțitelor sau bătătoarelor. Efectuați mentenanța în atelier." />
         <text name="rhm_advice_slope" text="Înclinația laterală pe pante provoacă încărcare inegală a sitelor. Încetiniți pe pante." />
         <text name="rhm_col_machine" text="Utilaj" />
-        <text name="rhm_col_hours" text="Ore de lucru" />
+        <text name="rhm_col_hours" text="Timp activ de recoltare" />
         <text name="rhm_col_harvested" text="Recoltat" />
         <text name="rhm_col_lost" text="Pierderi" />
         <text name="rhm_col_rank" text="Grad" />

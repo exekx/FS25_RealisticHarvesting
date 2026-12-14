@@ -416,7 +416,7 @@
     <text name="rhm_advice_wear" text="Повышенные потери из-за износа жатки или бичей барабана. Проведите ТО в мастерской." />
     <text name="rhm_advice_slope" text="Потери вызваны боковым креном комбайна на склоне. Снизьте скорость при движении вдоль склона." />
     <text name="rhm_col_machine" text="Техника" />
-    <text name="rhm_col_hours" text="Моточасы" />
+    <text name="rhm_col_hours" text="Время обмолота" />
     <text name="rhm_col_harvested" text="Намолочено" />
     <text name="rhm_col_lost" text="Потери" />
     <text name="rhm_col_rank" text="Ранг" />

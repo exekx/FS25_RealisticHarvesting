@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="刀片或脱粒纹杆磨损导致损失增加。请至维修站进行保养。" />
         <text name="rhm_advice_slope" text="坡地侧向倾斜导致筛网负载不均。于坡地作业时请减速。" />
         <text name="rhm_col_machine" text="机器" />
-        <text name="rhm_col_hours" text="作业时数" />
+        <text name="rhm_col_hours" text="有效收割时间" />
         <text name="rhm_col_harvested" text="已收成" />
         <text name="rhm_col_lost" text="损失量" />
         <text name="rhm_col_rank" text="等级" />

@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Kehilangan meningkat karena pisau atau pemukul aus. Lakukan servis di bengkel." />
         <text name="rhm_advice_slope" text="Kemiringan samping membuat beban ayakan tidak rata. Kurangi kecepatan di lereng." />
         <text name="rhm_col_machine" text="Mesin" />
-        <text name="rhm_col_hours" text="Jam Kerja" />
+        <text name="rhm_col_hours" text="Waktu Panen Aktif" />
         <text name="rhm_col_harvested" text="Dipanen" />
         <text name="rhm_col_lost" text="Kehilangan" />
         <text name="rhm_col_rank" text="Kelas" />

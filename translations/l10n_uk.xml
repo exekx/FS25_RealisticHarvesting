@@ -435,7 +435,7 @@
         <text name="rhm_advice_wear" text="Підвищені втрати через знос жатки або молотарки. Проведіть технічне обслуговування в майстерні." />
         <text name="rhm_advice_slope" text="Втрати зумовлені бічним нахилом комбайна на схилах. Зменшіть швидкість під час руху вздовж схилів." />
         <text name="rhm_col_machine" text="Техніка" />
-        <text name="rhm_col_hours" text="Мотогодини" />
+        <text name="rhm_col_hours" text="Час обмолоту" />
         <text name="rhm_col_harvested" text="Намолочено" />
         <text name="rhm_col_lost" text="Втрати" />
         <text name="rhm_col_rank" text="Ранг" />

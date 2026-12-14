@@ -436,7 +436,7 @@
         <text name="rhm_advice_wear" text="Elevated losses due to worn cutter knives or rasp bars. Service equipment at the workshop." />
         <text name="rhm_advice_slope" text="Lateral tilt on slopes causing uneven shoe loading. Reduce speed along side hills." />
         <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Work Hours" />
+        <text name="rhm_col_hours" text="Active Harvest Time" />
         <text name="rhm_col_harvested" text="Harvested" />
         <text name="rhm_col_lost" text="Losses" />
         <text name="rhm_col_rank" text="Grade" />

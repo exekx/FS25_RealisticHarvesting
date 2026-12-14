@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Økt tap pga. slitte kniver eller slagere. Utfør vedlikehold på verkstedet." />
         <text name="rhm_advice_slope" text="Sidehelling gir ujevn belastning på såldene. Senk farten i hellinger." />
         <text name="rhm_col_machine" text="Maskin" />
-        <text name="rhm_col_hours" text="Driftstimer" />
+        <text name="rhm_col_hours" text="Aktiv høstetid" />
         <text name="rhm_col_harvested" text="Høstet" />
         <text name="rhm_col_lost" text="Tapt" />
         <text name="rhm_col_rank" text="Klasse" />

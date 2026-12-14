@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Ökade förluster på grund av slitna knivar eller slagor. Utför service i verkstaden." />
         <text name="rhm_advice_slope" text="Sidolutning ger ojämn belastning på sållen. Minska hastigheten i sluttningar." />
         <text name="rhm_col_machine" text="Maskin" />
-        <text name="rhm_col_hours" text="Drifttimmar" />
+        <text name="rhm_col_hours" text="Aktiv skördetid" />
         <text name="rhm_col_harvested" text="Skördat" />
         <text name="rhm_col_lost" text="Förluster" />
         <text name="rhm_col_rank" text="Klass" />

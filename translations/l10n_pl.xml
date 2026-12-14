@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Podwyższone straty przez zużyte noże hedera lub cepy młocarni. Przeprowadź serwis w warsztacie." />
         <text name="rhm_advice_slope" text="Przechył boczny na zboczu powoduje nierównomierne obciążenie sit. Zmniejsz prędkość na pochyłościach." />
         <text name="rhm_col_machine" text="Maszyna" />
-        <text name="rhm_col_hours" text="Motogodziny" />
+        <text name="rhm_col_hours" text="Czas aktywnych żniw" />
         <text name="rhm_col_harvested" text="Zebrano" />
         <text name="rhm_col_lost" text="Straty" />
         <text name="rhm_col_rank" text="Ocena" />

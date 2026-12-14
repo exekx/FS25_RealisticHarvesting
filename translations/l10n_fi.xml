@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Kuluneet terät tai varstat lisäävät tappioita. Huolla kone pajalla." />
         <text name="rhm_advice_slope" text="Sivukaltevuus kuormittaa seuloja epätasaisesti. Pienennä nopeutta rinteissä." />
         <text name="rhm_col_machine" text="Kone" />
-        <text name="rhm_col_hours" text="Käyttötunnit" />
+        <text name="rhm_col_hours" text="Aktiivinen sadonkorjuuaika" />
         <text name="rhm_col_harvested" text="Puitu" />
         <text name="rhm_col_lost" text="Tappiot" />
         <text name="rhm_col_rank" text="Luokka" />

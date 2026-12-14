@@ -414,7 +414,7 @@
         <text name="rhm_advice_wear" text="Pertes accrues dues à l'usure des couteaux ou des batteurs. Effectuez un entretien en atelier." />
         <text name="rhm_advice_slope" text="Le dévers en pente entraîne une charge asymétrique du caisson. Ralentissez sur les pentes." />
         <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Heures de travail" />
+        <text name="rhm_col_hours" text="Temps de récolte actif" />
         <text name="rhm_col_harvested" text="Récolté" />
         <text name="rhm_col_lost" text="Pertes" />
         <text name="rhm_col_rank" text="Rang" />

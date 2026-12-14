@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Zvýšené ztráty vlivem opotřebení nožů nebo mlatek. Proveďte údržbu v dílně." />
         <text name="rhm_advice_slope" text="Boční náklon na svahu způsobuje nerovnoměrné zatížení sít. Snižte rychlost ve svazích." />
         <text name="rhm_col_machine" text="Stroj" />
-        <text name="rhm_col_hours" text="Motohodiny" />
+        <text name="rhm_col_hours" text="Čas aktivní sklizně" />
         <text name="rhm_col_harvested" text="Sklizeno" />
         <text name="rhm_col_lost" text="Ztráty" />
         <text name="rhm_col_rank" text="Třída" />

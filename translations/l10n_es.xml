@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Pérdidas elevadas por desgaste en cuchillas o barras del cilindro. Realice mantenimiento en taller." />
         <text name="rhm_advice_slope" text="La inclinación lateral en pendientes desequilibra la carga de las cribas. Reduzca la velocidad en laderas." />
         <text name="rhm_col_machine" text="Máquina" />
-        <text name="rhm_col_hours" text="Horas de trabajo" />
+        <text name="rhm_col_hours" text="Tiempo activo de cosecha" />
         <text name="rhm_col_harvested" text="Cosechado" />
         <text name="rhm_col_lost" text="Pérdidas" />
         <text name="rhm_col_rank" text="Grado" />

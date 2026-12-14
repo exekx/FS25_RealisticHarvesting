@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="Thất thoát tăng do dao cắt hoặc thanh đập bị mòn. Hãy bảo dưỡng tại xưởng." />
         <text name="rhm_advice_slope" text="Độ nghiêng sườn dốc làm tải sàng không đều. Hãy giảm tốc độ trên dốc." />
         <text name="rhm_col_machine" text="Máy" />
-        <text name="rhm_col_hours" text="Giờ làm việc" />
+        <text name="rhm_col_hours" text="Thời gian thu hoạch" />
         <text name="rhm_col_harvested" text="Đã thu hoạch" />
         <text name="rhm_col_lost" text="Hao hụt" />
         <text name="rhm_col_rank" text="Hạng" />

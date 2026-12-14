@@ -412,7 +412,7 @@
         <text name="rhm_advice_wear" text="Erhöhte Verluste durch verschlissene Messer oder Schlagleisten. Wartung in der Werkstatt durchführen." />
         <text name="rhm_advice_slope" text="Seitenneigung am Hang führt zu ungleichmäßiger Siebkastenbelastung. Geschwindigkeit an Hanglagen reduzieren." />
         <text name="rhm_col_machine" text="Maschine" />
-        <text name="rhm_col_hours" text="Betriebsstunden" />
+        <text name="rhm_col_hours" text="Aktive Erntezeit" />
         <text name="rhm_col_harvested" text="Geerntet" />
         <text name="rhm_col_lost" text="Verluste" />
         <text name="rhm_col_rank" text="Klasse" />

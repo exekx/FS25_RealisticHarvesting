@@ -649,11 +649,13 @@ function RHM_HarvestHistoryFields:updateData()
 
         -- 1. Aggregate archived trips from seasonHistory for this season
         for _, rec in ipairs(rawHistory) do
-            if rec.year == numYear and rec.fieldId and rec.fieldId > 0 then
+            if rec.year == numYear and rec.fieldId and rec.fieldId ~= 0 then
                 local fId = rec.fieldId
                 local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
                 local cName = rec.cropName or "--"
                 local isContract = (rec.isContract == true)
+                local isGhost = (not isContract) and RHM_HarvestTracker and RHM_HarvestTracker.isGhostNonFieldId and RHM_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
+                if not isGhost then
                 local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
 
                 local area = rec.areaHa or 0
@@ -720,6 +722,7 @@ function RHM_HarvestHistoryFields:updateData()
                         agg.reasons.speed = agg.reasons.speed + lostL
                     end
                 end
+                end
             end
         end
 
@@ -737,6 +740,8 @@ function RHM_HarvestHistoryFields:updateData()
                         local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
                         local cName = fStat.lastCropName or fStat.lastCrop or "--"
                         local isContract = (fStat.isContract == true) or RHM_HarvestTracker.isContractField(masterFid, farmId)
+                        local isGhost = (not isContract) and RHM_HarvestTracker and RHM_HarvestTracker.isGhostNonFieldId and RHM_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
+                        if not isGhost then
                         local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
                         local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
                         local money = isLossEnabled and (fStat.lossMoney or 0) or 0
@@ -816,6 +821,7 @@ function RHM_HarvestHistoryFields:updateData()
                             for rK, rV in pairs(fStat.reasons) do
                                 fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
                             end
+                        end
                         end
                     end
                 end

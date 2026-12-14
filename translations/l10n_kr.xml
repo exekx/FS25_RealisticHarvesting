@@ -408,7 +408,7 @@
         <text name="rhm_advice_wear" text="마모된 칼날 또는 탈곡판 바로 인한 손실입니다. 정비소에서 장비를 점검하십시오." />
         <text name="rhm_advice_slope" text="경사면 횡단으로 인한 불균등한 체 부하입니다. 경사로에서는 속도를 줄이십시오." />
         <text name="rhm_col_machine" text="기계" />
-        <text name="rhm_col_hours" text="작업 시간" />
+        <text name="rhm_col_hours" text="실제 수확 시간" />
         <text name="rhm_col_harvested" text="수확됨" />
         <text name="rhm_col_lost" text="손실량" />
         <text name="rhm_col_rank" text="등급" />

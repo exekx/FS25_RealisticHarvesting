@@ -1218,7 +1218,7 @@ function RHM_HarvestTracker:discoverAndClusterMergedFields(farmId, startFieldId,
         end
 
         local memberStr = table.concat(sortedMembers, ", ")
-        print(string.format("Info: RHM_Diag: Transitive Field Cluster active: Master Field %d (Members: [%s])", masterId, memberStr))
+        rhm_log(string.format("[RHM_HarvestTracker] Transitive Field Cluster active: Master Field %d (Members: [%s])", masterId, memberStr))
     end
 end
 
@@ -1400,18 +1400,77 @@ function RHM_HarvestTracker.isContractField(fieldId, farmId)
     return false
 end
 
+---EN: Returns true if fid refers to a non-field / unbuyable road or border parcel rather than an authentic farm field.
+---UA: Повертає true, якщо fid є не-польовою/дорожньою або некупівною ділянкою замість справжнього поля.
+function RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
+    if fid == nil or fid == 0 then
+        return true
+    end
+    -- Negative IDs represent authentic player-plowed custom fields detected by RHM_FieldScanner
+    if fid < 0 then
+        return false
+    end
+    if g_fieldManager and g_fieldManager.getFieldById and g_fieldManager:getFieldById(fid) ~= nil then
+        return false
+    end
+    local fId = farmId or 1
+    if RHM_HarvestTracker.isContractField(fid, fId) then
+        return false
+    end
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if (scanner.getServerComponentByFieldId and scanner:getServerComponentByFieldId(fId, fid) ~= nil)
+           or (scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(fId, fid) ~= nil) then
+            return false
+        end
+    end
+    if g_farmlandManager then
+        local fml = (g_farmlandManager.getFarmlandById and g_farmlandManager:getFarmlandById(fid))
+                 or (g_farmlandManager.farmlands and g_farmlandManager.farmlands[fid])
+        if fml == nil then
+            return true
+        end
+        if fml.showOnFarmlandsScreen == false then
+            return true
+        end
+        local owner = (g_farmlandManager.getFarmlandOwner and g_farmlandManager:getFarmlandOwner(fid)) or fml.ownerFarmId or 0
+        if owner ~= fId then
+            return true
+        end
+    end
+    return false
+end
+
 ---EN: Resolves the active field object, field ID, and farmland ID for any world position.
----    Maps farmlandId to authentic fields defined in g_fieldManager, distinguishing true fields
----    from non-field parcels (such as farmyards, base infrastructure, meadows, or forests).
+---    Prioritizes RHM_FieldScanner ground-truth components, then falls back to g_fieldManager
+---    only on arable buyable farmland (never fabricating fields from road/verge parcels).
 ---UA: Визначає об'єкт поля, ID поля та ID ділянки (farmland) для будь-якої світової координати.
 ---@param wx number World X coordinate
 ---@param wz number World Z coordinate
 ---@param vehicle table|nil Optional vehicle reference for helper/course/cutter inspection
 ---@return table|nil field Field object from g_fieldManager if located on a field, or nil
----@return number fieldId ID of the field (1..N), or 0 if on non-field terrain / yard
+---@return number fieldId ID of the field (1..N, or < 0 for custom plowed field), or 0 if on non-field terrain / yard
 ---@return number farmlandId ID of the underlying farmland parcel (0 if outside map/road)
 function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
     if not wx or not wz then return nil, 0, 0 end
+
+    -- 0. Authoritative RHM_FieldScanner ground-truth lookup (supports merged clusters, custom plowed fields, and contracts)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        local farmId = (vehicle and vehicle.getOwnerFarmId and vehicle:getOwnerFarmId())
+                    or (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId())
+                    or (g_currentMission and g_currentMission.getFarmId and g_currentMission:getFarmId())
+                    or 1
+        local comp = (scanner.getServerComponentAt and scanner:getServerComponentAt(farmId, wx, wz)) or nil
+        if comp == nil and scanner.hasClientScan and scanner:hasClientScan() and scanner.clientFarmId == farmId and scanner.getClientComponentAtWorldPos then
+            comp = scanner:getClientComponentAtWorldPos(wx, wz)
+        end
+        if comp ~= nil and comp.masterFieldId ~= nil and comp.masterFieldId ~= 0 then
+            local fmlId = (scanner.getFarmlandIdAt and scanner:getFarmlandIdAt(wx, wz)) or 0
+            local fObj = (comp.masterFieldId > 0 and g_fieldManager and g_fieldManager.getFieldById and g_fieldManager:getFieldById(comp.masterFieldId)) or nil
+            return fObj, comp.masterFieldId, fmlId
+        end
+    end
 
     if CpFieldUtil and CpFieldUtil.getFieldIdAtWorldPosition then
         local cpFid = CpFieldUtil.getFieldIdAtWorldPosition(wx, wz)
@@ -1455,8 +1514,16 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
         end
     end
 
-    -- 3. FS25 GIANTS Engine 10 native: check if farmland has an authentic Field object attached
-    if farmland then
+    local isNonBuyableParcel = (farmland ~= nil and farmland.showOnFarmlandsScreen == false)
+    local isArablePos = true
+    if scanner ~= nil and scanner.ensureInitialized and scanner:ensureInitialized() and scanner.isGroundArable then
+        isArablePos = scanner:isGroundArable(wx, wz)
+    elseif FSDensityMapUtil ~= nil and FSDensityMapUtil.getIsFieldAtWorldPos ~= nil then
+        isArablePos = (FSDensityMapUtil.getIsFieldAtWorldPos(wx, wz) == true)
+    end
+
+    -- 3. FS25 GIANTS Engine 10 native: check if farmland has an authentic Field object attached (only on buyable arable ground)
+    if farmland and not isNonBuyableParcel and isArablePos then
         local f = (farmland.getField and farmland:getField()) or farmland.field
         if f then
             local fid = (f.getId and f:getId()) or f.fieldId or f.id or f.fieldIndex or 0
@@ -1466,8 +1533,8 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
         end
     end
 
-    -- Check FieldManager farmland mapping if present
-    if g_fieldManager and fmlId > 0 and g_fieldManager.farmlandIdFieldMapping then
+    -- Check FieldManager farmland mapping if present (only on buyable arable ground)
+    if g_fieldManager and fmlId > 0 and not isNonBuyableParcel and isArablePos and g_fieldManager.farmlandIdFieldMapping then
         local f = g_fieldManager.farmlandIdFieldMapping[fmlId]
         if f then
             local fid = (f.getId and f:getId()) or f.fieldId or f.id or f.fieldIndex or 0
@@ -1503,7 +1570,7 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
             if c.rootNode then
                 local cx, _, cz = getWorldTranslation(c.rootNode)
                 local cf, cfid, cfml = RHM_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
-                if cfid and cfid > 0 then
+                if cfid and cfid ~= 0 then
                     return cf, cfid, cfml
                 end
             end
@@ -1511,8 +1578,8 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
         return nil, 0, 0
     end
 
-    -- 4. Match against authentic registered fields in g_fieldManager
-    if g_fieldManager and fmlId > 0 then
+    -- 4. Match against authentic registered fields in g_fieldManager (only on buyable arable ground)
+    if g_fieldManager and fmlId > 0 and not isNonBuyableParcel and isArablePos then
         local fieldList = nil
         if g_fieldManager.getFields then
             fieldList = g_fieldManager:getFields()
@@ -1608,7 +1675,7 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
                     local cx, _, cz = getWorldTranslation(c.rootNode)
                     if math.abs(cx - wx) > 0.5 or math.abs(cz - wz) > 0.5 then
                         local cf, cfid, cfml = RHM_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
-                        if cfid and cfid > 0 then
+                        if cfid and cfid ~= 0 then
                             return cf, cfid, cfml
                         end
                     end
@@ -1786,10 +1853,14 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
             local curFillType = (combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType) or FillType.UNKNOWN
             local preContract = (fieldId > 0) and RHM_HarvestTracker.isContractField(fieldId, farmId) or false
             activeComp = scanner:onCombineActiveAt(farmId, scanWx, scanWz, curFillType, preContract, combine)
-            if activeComp ~= nil and activeComp.masterFieldId ~= nil and activeComp.masterFieldId > 0 then
+            if activeComp ~= nil and activeComp.masterFieldId ~= nil and activeComp.masterFieldId ~= 0 then
                 fieldId = activeComp.masterFieldId
             end
         end
+    end
+
+    if activeComp == nil and fieldId > 0 and RHM_HarvestTracker.isGhostNonFieldId(fieldId, farmId) then
+        fieldId = 0
     end
 
     if mTrip then
@@ -1895,7 +1966,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     end
 
     local isContract = RHM_HarvestTracker.isContractField(fieldId, farmId)
-    if fieldId > 0 then
+    if fieldId ~= 0 then
         if updateFarmTrip then
             trip.fieldId = fieldId
             trip.isContract = isContract
@@ -2153,7 +2224,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     end
 
     -- Field-by-Field Farm Statistics Accumulation
-    if fieldId > 0 then
+    if fieldId ~= 0 then
         farm.fieldStats = farm.fieldStats or {}
         if not farm.fieldStats[fieldId] then
             farm.fieldStats[fieldId] = {
@@ -2327,7 +2398,8 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
     local trip = farm.currentTrip
     local record = nil
 
-    if trip.harvestedLiters > 10 then
+    local isGhostTrip = (trip.fieldId ~= nil and trip.fieldId > 0 and not trip.isContract and RHM_HarvestTracker.isGhostNonFieldId(trip.fieldId, farmId))
+    if trip.harvestedLiters > 10 and not isGhostTrip then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
             currentYear = g_currentMission.environment.currentYear
@@ -2423,8 +2495,9 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     local record
     if not mTrip then return false end
 
-    -- Archive only if there is meaningful harvest data (> 50 L or > 0.01 ha)
-    if (mTrip.harvestedLiters and mTrip.harvestedLiters > 50) or (mTrip.harvestedAreaHa and mTrip.harvestedAreaHa > 0.01) then
+    -- Archive only if there is meaningful harvest data (> 50 L or > 0.01 ha) on a real field/custom plot
+    local isGhostTrip = (mTrip.fieldId ~= nil and mTrip.fieldId > 0 and not mTrip.isContract and RHM_HarvestTracker.isGhostNonFieldId(mTrip.fieldId, farmId))
+    if not isGhostTrip and ((mTrip.harvestedLiters and mTrip.harvestedLiters > 50) or (mTrip.harvestedAreaHa and mTrip.harvestedAreaHa > 0.01)) then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
             currentYear = g_currentMission.environment.currentYear
@@ -3073,7 +3146,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
 
     -- 3. Any owned farmland that wasn't matched to an engine field object (e.g. bought parcels, custom plots)
     for fmlId, _ in pairs(ownedFarmlands) do
-        if not seen[fmlId] then
+        local fmlObj = g_farmlandManager and ((g_farmlandManager.getFarmlandById and g_farmlandManager:getFarmlandById(fmlId))
+                    or (g_farmlandManager.farmlands and g_farmlandManager.farmlands[fmlId]))
+        if not seen[fmlId] and not (fmlObj ~= nil and fmlObj.showOnFarmlandsScreen == false) then
             local fStat = farm.fieldStats and farm.fieldStats[fmlId]
             local totalHLiters = (fStat and fStat.harvestedLiters) or 0
             local totalHArea = (fStat and fStat.harvestedAreaHa) or 0
@@ -3158,9 +3233,10 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                 local totalDuration = (fStat.sessionDuration or 0)
                 local isNowContract = RHM_HarvestTracker.isContractField(fid, farmId)
                 local isContract = (fStat.isContract == true) or isNowContract
+                local isGhost = (not isContract) and RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
 
-                -- Filter out stray accidental cuts on unowned non-contract land (e.g. 2 liters cut on field 10)
-                if isContract or totalHLiters > 50 or totalHArea > 0.05 then
+                -- Filter out non-field road/verge ghosts and stray accidental cuts (< 0.04 ha AND < 250 L)
+                if not isGhost and (isContract or totalHArea >= 0.04 or totalHLiters >= 250) then
                     seen[fid] = true
 
                     local cropName = (fStat.lastCropName or fStat.lastCrop) or "--"
@@ -4094,7 +4170,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             local fKey = string.format("%s.field(%d)", fieldsKey, fIdx)
             if not hasXMLProperty(xmlFile, fKey) then break end
             local fId = getXMLInt(xmlFile, fKey .. "#fieldId") or 0
-            if fId > 0 then
+            if fId ~= 0 then
                 farm.fieldStats[fId] = {
                     fieldId = fId,
                     harvestedLiters = getXMLFloat(xmlFile, fKey .. "#harvested") or 0,
