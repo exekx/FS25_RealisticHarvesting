@@ -37,6 +37,7 @@ source(modDirectory .. "src/network/RHM_MoistureSyncEvent.lua")
 source(modDirectory .. "src/network/RHM_ContainerMoistureEvent.lua")
 source(modDirectory .. "src/logic/RHM_MoistureSystem.lua")
 source(modDirectory .. "src/integration/RHM_MoistureAdapter.lua")
+source(modDirectory .. "src/logic/RHM_FieldScanner.lua")
 source(modDirectory .. "src/logic/RHM_MoistureMap.lua")
 source(modDirectory .. "src/settings/RHM_SettingsUI.lua")
 source(modDirectory .. "src/hud/RHM_NotificationManager.lua")
@@ -325,11 +326,15 @@ local function saveRealisticHarvestingData(savegameDirectory)
     local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
     if not tracker then return end
 
-    local now = (g_currentMission and g_currentMission.time) or g_time or 0
-    -- EN: Prevent duplicate saves within the same save cycle (e.g. FSCareerMissionInfo and FSBaseMission hooks firing together)
-    -- UA: Запобігаємо подвійному запису протягом одного сейв-циклу
-    if lastSavedDir == savegameDirectory and math.abs(now - lastSavedTime) < 5000 then
+    local now = g_time or 0
+    -- EN: Prevent duplicate saves within the same save cycle (uses real unpaused g_time so paused ESC saves never collide)
+    -- UA: Запобігаємо подвійному запису протягом одного сейв-циклу (через g_time, бо mission.time стоїть на паузі в меню)
+    if lastSavedDir == savegameDirectory and math.abs(now - lastSavedTime) < 1500 then
         return
+    end
+
+    if tracker.flushActiveCombineBuffers then
+        tracker:flushActiveCombineBuffers()
     end
 
     local xmlPath = getSavegameFilePath(savegameDirectory, "realisticHarvestingData.xml")
@@ -337,6 +342,16 @@ local function saveRealisticHarvestingData(savegameDirectory)
 
     local xmlFile = createXMLFile("RHM_Data", xmlPath, "realisticHarvesting")
     if xmlFile ~= 0 then
+        local env = g_currentMission and g_currentMission.environment
+        local missionInfo = g_currentMission and g_currentMission.missionInfo
+        if env then
+            setXMLInt(xmlFile, "realisticHarvesting#savedYear", env.currentYear or 1)
+            setXMLInt(xmlFile, "realisticHarvesting#savedDay", env.currentDay or 1)
+            setXMLInt(xmlFile, "realisticHarvesting#savedPeriod", env.currentPeriod or 1)
+        end
+        if missionInfo and missionInfo.playTime ~= nil then
+            setXMLFloat(xmlFile, "realisticHarvesting#savedPlayTime", missionInfo.playTime or 0)
+        end
         tracker:saveToXMLFile(xmlFile, "realisticHarvesting")
         local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
         if moistureSys and moistureSys.saveToXMLFile then

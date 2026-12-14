@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="水分システム無効"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="ゲーム設定で水分シミュレーションを有効にしてください"/>
-        <text name="rhm_tab_moisture_map" text="水分ヒートマップ"/>
-        <text name="rhm_tab_moisture_map_desc" text="正確な数値を表示せず、圃場の表面水分と土壌水分を視覚的に把握するマップです。"/>
+        <text name="rhm_tab_moisture_map" text="RHマップ"/>
+        <text name="rhm_tab_moisture_map_desc" text="作物表面・土壌水分と実際の耕作境界を表示するインタラクティブマップ。"/>
         <text name="rhm_map_layer_crop" text="表面水分"/>
         <text name="rhm_map_layer_soil" text="土壌水分"/>
         <text name="rhm_map_legend_title" text="水分ゾーン"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="状態：乾燥進行中"/>
         <text name="rhm_map_cond_dew" text="状態：朝露・夜露あり"/>
         <text name="rhm_map_cond_rain" text="状態：降雨・湿潤中"/>
+        <text name="rhm_map_status_no_fields" text="圃場データが検出されません"/>
+        <text name="rhm_map_layer_fields" text="所有圃場"/>
+        <text name="rhm_map_fields_hint" text="実際の耕作境界、結合圃場、新規開拓地、契約中の圃場を表示します。"/>
+        <text name="rhm_map_fields_tip" text="強調表示された圃場にカーソルを合わせると、実面積・圃場番号・作物を確認できます。"/>
+        <text name="rhm_map_field_cat_single" text="所有圃場"/>
+        <text name="rhm_map_field_cat_merged" text="結合圃場"/>
+        <text name="rhm_map_field_cat_custom" text="開拓圃場"/>
+        <text name="rhm_map_field_cat_contract" text="契約中"/>
+        <text name="rhm_map_inspector_title" text="圃場インスペクター"/>
+        <text name="rhm_map_field_summary_title" text="農場概要"/>
+        <text name="rhm_map_fields_scanning" text="圃場をスキャン中... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d 圃場 (%d 結合) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="ハイライトされた圃場にカーソルを合わせると面積と作物を表示します。"/>
+        <text name="rhm_map_field_custom_fmt" text="開拓圃場 #%d"/>
+        <text name="rhm_map_crop_state_ready" text="収穫可能"/>
+        <text name="rhm_map_crop_state_growing" text="生育中"/>
+        <text name="rhm_map_crop_state_cut" text="収穫済み"/>
+        <text name="rhm_map_crop_state_withered" text="枯死"/>
+        <text name="rhm_map_crop_state_bare" text="耕起済み / 空"/>
+        <text name="rhm_map_status_initializing" text="マップを初期化中..."/>
     </texts>
 </l10n>

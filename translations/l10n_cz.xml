@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Systém vlhkosti vypnut"/>
         <text name="rhm_probe_disabled_badge" text="VYP"/>
         <text name="rhm_probe_disabled_hint" text="Zapněte simulaci vlhkosti v nastavení hry"/>
-        <text name="rhm_tab_moisture_map" text="Teplotní mapa vlhkosti"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativní přehled povrchové a půdní vlhkosti na polích bez přesných čísel."/>
+        <text name="rhm_tab_moisture_map" text="Mapa RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktivní mapa povrchové vlhkosti, vlhkosti půdy a skutečných hranic polí."/>
         <text name="rhm_map_layer_crop" text="Povrchová vlhkost"/>
         <text name="rhm_map_layer_soil" text="Vlhkost půdy"/>
         <text name="rhm_map_legend_title" text="Zóny vlhkosti"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Podmínky: Aktivní prosychání"/>
         <text name="rhm_map_cond_dew" text="Podmínky: Povrchová rosa"/>
         <text name="rhm_map_cond_rain" text="Podmínky: Déšť / Zavlhčení"/>
+        <text name="rhm_map_status_no_fields" text="Nebyla zjištěna žádná data polí"/>
+        <text name="rhm_map_layer_fields" text="Moje pole"/>
+        <text name="rhm_map_fields_hint" text="Zobrazuje skutečné zoráné hranice polí, sloučená pole, vlastní parcely a aktivní zakázky."/>
+        <text name="rhm_map_fields_tip" text="Najeďte na zvýrazněné pole pro zobrazení skutečné plochy, čísel a plodin."/>
+        <text name="rhm_map_field_cat_single" text="Vlastní pole"/>
+        <text name="rhm_map_field_cat_merged" text="Sloučená pole"/>
+        <text name="rhm_map_field_cat_custom" text="Vlastní zorané pole"/>
+        <text name="rhm_map_field_cat_contract" text="Aktivní zakázka"/>
+        <text name="rhm_map_inspector_title" text="INSPEKTOR POLE"/>
+        <text name="rhm_map_field_summary_title" text="Přehled farmy"/>
+        <text name="rhm_map_fields_scanning" text="Skenování polí... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d polí (%d slouč.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Najeďte na zvýrazněné pole pro zobrazení plochy a plodin."/>
+        <text name="rhm_map_field_custom_fmt" text="Vlastní pole #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Připraveno"/>
+        <text name="rhm_map_crop_state_growing" text="Roste"/>
+        <text name="rhm_map_crop_state_cut" text="Sklizeno"/>
+        <text name="rhm_map_crop_state_withered" text="Uschlé"/>
+        <text name="rhm_map_crop_state_bare" text="Zoráno / Prázdné"/>
+        <text name="rhm_map_status_initializing" text="Inicializace mapy..."/>
     </texts>
 </l10n>

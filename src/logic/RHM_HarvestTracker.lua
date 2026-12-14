@@ -283,9 +283,11 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
 
         -- Prune orphaned machine odometers for vehicles no longer present on map
         if farm.combineTrips then
-            for mKey, _ in pairs(farm.combineTrips) do
-                local baseKey = string.match(mKey, "^([^#]+)") or mKey
-                if not liveKeys[mKey] and not liveKeys[baseKey] then
+            for mKey, mTrip in pairs(farm.combineTrips) do
+                mTrip.isActive = false
+                local baseHash = string.match(mKey, "^([^#]+)") or mKey
+                local baseNet = string.match(mKey, "^(.+)_net%d+$") or mKey
+                if not liveKeys[mKey] and not liveKeys[baseHash] and not liveKeys[baseNet] then
                     farm.combineTrips[mKey] = nil
                     local pending = self:getPendingFarmSync(farmId or 1)
                     pending.fleetStats = farm.fleetStats
@@ -319,6 +321,62 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
                 local pending = self:getPendingFarmSync(farmId or 1)
                 pending.fleetStats = farm.fleetStats
                 pending.replaceFleetStats = true
+            end
+        end
+    end
+end
+
+---EN: Flushes any buffered harvest counters on active server combines before savegame serialization.
+---UA: Скидає накопичені буфери жнив з активних комбайнів безпосередньо перед збереженням гри.
+function RHM_HarvestTracker:flushActiveCombineBuffers()
+    if not g_currentMission or not g_currentMission:getIsServer() then return end
+    local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.getVehicles and g_currentMission.vehicleSystem:getVehicles())
+        or g_currentMission.vehicles
+    if not vehicles then return end
+
+    for _, veh in pairs(vehicles) do
+        if type(veh) == "table" and veh.spec_rhm_Combine then
+            local spec = veh.spec_rhm_Combine
+            local bufL = spec._trackerLitersBuffer or 0
+            if bufL > 0.01 then
+                local areaSqm = spec._trackerAreaBuffer or 0
+                local areaHa = areaSqm / 10000.0
+                local massKg = spec._trackerMassBuffer or 0
+                local dtMs = spec._trackerDtBuffer or 0
+                local fieldId = (areaSqm > 0.01 and spec._lastDetectedFieldId)
+                             or spec._lastHarvestFieldId
+                             or spec._lastDetectedFieldId
+                             or 0
+                local farmId = (veh.getOwnerFarmId and veh:getOwnerFarmId()) or 1
+                local loadCalc = spec.loadCalculator
+                local lossReasons = (loadCalc and loadCalc.getLossBreakdown) and loadCalc:getLossBreakdown() or nil
+                local totalLossPct = (spec.data and spec.data.cropLoss) or 0
+                local wearLossPct = (lossReasons and lossReasons.wearPct) or 0
+                local physicalLossPct = math.max(0, totalLossPct - wearLossPct)
+                local lostL = (spec._pendingLostLiters and spec._pendingLostLiters > 0) and spec._pendingLostLiters or (bufL * (physicalLossPct / 100.0))
+                local speedKmh = (veh.getLastSpeed and veh:getLastSpeed()) or 0
+                local loadRatio = (loadCalc and loadCalc.engineLoad) or 0
+
+                spec._trackerLitersBuffer = 0
+                spec._trackerMassBuffer = 0
+                spec._trackerAreaBuffer = 0
+                spec._trackerDtBuffer = 0
+                spec._pendingLostLiters = 0
+
+                self:onCombineHarvestTick(veh, farmId, bufL, massKg, areaHa, fieldId, totalLossPct, lossReasons, speedKmh, loadRatio, dtMs, lostL)
+            end
+        end
+    end
+end
+
+---EN: Marks scanned field crop caches stale when in-game day or growth period advances.
+---UA: Позначає кеш стану культур як застарілий при зміні ігрового дня або періоду росту.
+function RHM_HarvestTracker:onWorldTimeChanged()
+    for _, farm in pairs(self.farms or {}) do
+        if farm.scannedFields then
+            for _, sf in pairs(farm.scannedFields) do
+                sf.lastScannedMs = 0
             end
         end
     end
@@ -421,6 +479,7 @@ function RHM_HarvestTracker:createDefaultFarmData()
         fieldHeatmaps = {},
         fieldClusters = {},
         fieldClusterMembers = {},
+        scannedFields = {},
         farmSettings = {
             aiSpeedLimiter = true,
             aiMaxLossPct = 2.0,
@@ -804,6 +863,245 @@ function RHM_HarvestTracker.resolveFarmlandId(field)
     return 0
 end
 
+---EN: Applies completed RHM_FieldScanner component topology & crop areas to farm data.
+---UA: Застосовує результати сканування реальної геометрії та площ культур до даних ферми.
+function RHM_HarvestTracker:applyScannedFieldComponent(farmId, comp)
+    if not g_currentMission or not g_currentMission:getIsServer() then return end
+    if not comp or not comp.masterFieldId or comp.masterFieldId == 0 then return end
+
+    local farm = self:getFarmData(farmId or 1)
+    farm.scannedFields = farm.scannedFields or {}
+    farm.fieldClusters = farm.fieldClusters or {}
+    farm.fieldClusterMembers = farm.fieldClusterMembers or {}
+
+    local masterId = comp.masterFieldId
+    local membersCopy = {}
+    local memberSet = {}
+    for _, mId in ipairs(comp.memberFieldIds or {}) do
+        if mId > 0 then
+            table.insert(membersCopy, mId)
+            memberSet[mId] = true
+        end
+    end
+
+    -- Reconcile authoritative cluster membership for positive map field IDs
+    -- Prefer any existing cluster master, active trip field, or field with saved harvest progress
+    if #membersCopy > 1 and masterId > 0 then
+        local targetMaster = nil
+        for _, mId in ipairs(membersCopy) do
+            if farm.fieldClusters[mId] ~= nil then
+                targetMaster = mId
+                break
+            end
+        end
+        if targetMaster == nil and farm.currentTrip and (farm.currentTrip.fieldId or 0) > 0 and memberSet[farm.currentTrip.fieldId] then
+            targetMaster = farm.currentTrip.fieldId
+        end
+        if targetMaster == nil and farm.combineTrips then
+            for _, mTrip in pairs(farm.combineTrips) do
+                if (mTrip.fieldId or 0) > 0 and memberSet[mTrip.fieldId] and ((mTrip.harvestedLiters or 0) > 0 or (mTrip.harvestedAreaHa or 0) > 0) then
+                    targetMaster = mTrip.fieldId
+                    break
+                end
+            end
+        end
+        if targetMaster == nil and farm.fieldStats then
+            local bestLiters = 0
+            for _, mId in ipairs(membersCopy) do
+                local fs = farm.fieldStats[mId]
+                if fs and (fs.harvestedLiters or 0) > bestLiters then
+                    bestLiters = fs.harvestedLiters or 0
+                    targetMaster = mId
+                end
+            end
+        end
+        targetMaster = targetMaster or membersCopy[1]
+        masterId = targetMaster
+        for _, mId in ipairs(membersCopy) do
+            if mId ~= targetMaster then
+                self:clusterFields(farmId, targetMaster, mId)
+                if farm.currentTrip and farm.currentTrip.fieldId == mId then
+                    farm.currentTrip.fieldId = targetMaster
+                end
+                if farm.combineTrips then
+                    for _, mTrip in pairs(farm.combineTrips) do
+                        if mTrip.fieldId == mId then
+                            mTrip.fieldId = targetMaster
+                        end
+                    end
+                end
+            end
+        end
+        if farm.fieldClusters[targetMaster] then
+            farm.fieldClusters[targetMaster].realAreaHa = comp.realAreaHa or 0
+            -- Prune any previously false-merged members that BFS proved disconnected
+            local toRemove = {}
+            for oldMem, _ in pairs(farm.fieldClusters[targetMaster].members or {}) do
+                if oldMem ~= targetMaster and not memberSet[oldMem] then
+                    table.insert(toRemove, oldMem)
+                end
+            end
+            for _, remId in ipairs(toRemove) do
+                self:unclusterField(farmId, remId)
+            end
+        end
+    elseif #membersCopy == 1 and masterId > 0 then
+        local existingMaster = self:getMasterFieldId(farmId, masterId)
+        if existingMaster ~= masterId then
+            self:unclusterField(farmId, masterId)
+        elseif farm.fieldClusters[masterId] then
+            local toRemove = {}
+            for oldMem, _ in pairs(farm.fieldClusters[masterId].members or {}) do
+                if oldMem ~= masterId then
+                    table.insert(toRemove, oldMem)
+                end
+            end
+            for _, remId in ipairs(toRemove) do
+                self:unclusterField(farmId, remId)
+            end
+        end
+    end
+
+    -- Evict stale scanned entries that belonged to any member of this component under another master
+    for oldKey, oldEntry in pairs(farm.scannedFields) do
+        if oldKey ~= masterId and oldEntry.memberFieldIds then
+            for _, mId in ipairs(oldEntry.memberFieldIds) do
+                if memberSet[mId] then
+                    farm.scannedFields[oldKey] = nil
+                    break
+                end
+            end
+        end
+    end
+
+    local cropsCopy = {}
+    for cKey, cInfo in pairs(comp.crops or {}) do
+        cropsCopy[cKey] = {
+            cropName = cInfo.cropName or cKey,
+            title = cInfo.title or cInfo.cropName or cKey,
+            totalAreaHa = cInfo.totalAreaHa or 0,
+            remainingHa = cInfo.harvestableAreaHa or 0,
+            cutAreaHa = cInfo.cutAreaHa or 0,
+            stateKey = cInfo.stateKey or "growing"
+        }
+    end
+
+    local env = g_currentMission and g_currentMission.environment
+    farm.scannedFields[masterId] = {
+        masterFieldId = masterId,
+        memberFieldIds = membersCopy,
+        realAreaHa = comp.realAreaHa or 0,
+        baseXmlAreaHa = comp.baseXmlAreaHa or 0,
+        isContract = comp.isContract == true,
+        isCustom = comp.isCustom == true,
+        customIndex = comp.customIndex or 0,
+        lastScannedMs = comp.lastScannedMs or (g_time or 0),
+        scannedYear = comp.scannedYear or (env and env.currentYear) or 1,
+        scannedDay = comp.scannedDay or (env and env.currentDay) or 1,
+        scannedPeriod = comp.scannedPeriod or (env and env.currentPeriod) or 1,
+        crops = cropsCopy
+    }
+
+    local pending = self:getPendingFarmSync(farmId or 1)
+    pending.fieldClusters = farm.fieldClusters
+    pending.scannedFields = farm.scannedFields
+    if farm.combineTrips then pending.combineTrips = farm.combineTrips end
+    pending.currentTrip = farm.currentTrip
+end
+
+---EN: Resolves the effective area & live harvest progress (%) for a field and optional crop, reconciling against live terrain state.
+---UA: Визначає реальну площу поля, площу культури та точний % збору врожаю із звіркою за фактичним станом посівів на землі.
+function RHM_HarvestTracker:getFieldHarvestProgress(farmId, fieldId, cropName, harvestedAreaHa)
+    local fId = farmId or 1
+    local harvHa = harvestedAreaHa or 0
+    local masterId = (fieldId ~= nil and fieldId > 0) and self:getMasterFieldId(fId, fieldId) or (fieldId or 0)
+    local farm = self:getFarmData(fId)
+    local serverScanned = (masterId ~= 0 and farm and farm.scannedFields and farm.scannedFields[masterId]) or nil
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    local clientComp = (masterId ~= 0 and scanner and scanner.getClientComponentByFieldId) and scanner:getClientComponentByFieldId(fId, masterId) or nil
+
+    local env = g_currentMission and g_currentMission.environment
+    local curYear = (env and env.currentYear) or 1
+    local curDay = (env and env.currentDay) or 1
+    local curPeriod = (env and env.currentPeriod) or 1
+    local isServerFresh = serverScanned ~= nil
+        and ((serverScanned.lastScannedMs or 0) > 0)
+        and ((serverScanned.scannedYear or curYear) == curYear)
+        and ((serverScanned.scannedDay or curDay) == curDay)
+        and ((serverScanned.scannedPeriod or curPeriod) == curPeriod)
+
+    local realFieldAreaHa = 0
+    if isServerFresh and (serverScanned.realAreaHa or 0) > 0.01 then
+        realFieldAreaHa = serverScanned.realAreaHa
+    elseif clientComp and (clientComp.realAreaHa or 0) > 0.01 then
+        realFieldAreaHa = clientComp.realAreaHa
+    elseif serverScanned and (serverScanned.realAreaHa or 0) > 0.01 then
+        realFieldAreaHa = serverScanned.realAreaHa
+    elseif masterId > 0 then
+        realFieldAreaHa = RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, fId)
+    end
+
+    local cropKey = nil
+    if cropName and cropName ~= "" and cropName ~= "--" and cropName ~= "UNKNOWN" then
+        cropKey = string.upper(tostring(cropName))
+    end
+
+    local cropInfo = nil
+    local fromServer = false
+    if cropKey ~= nil then
+        if isServerFresh and serverScanned.crops and serverScanned.crops[cropKey] then
+            cropInfo = serverScanned.crops[cropKey]
+            fromServer = true
+        elseif clientComp and clientComp.crops and clientComp.crops[cropKey] then
+            cropInfo = clientComp.crops[cropKey]
+        elseif serverScanned and serverScanned.crops and serverScanned.crops[cropKey] then
+            cropInfo = serverScanned.crops[cropKey]
+            fromServer = true
+        end
+    end
+
+    local isLiveScan = isServerFresh or (clientComp ~= nil)
+
+    if cropInfo ~= nil then
+        local remHa = fromServer and (cropInfo.remainingHa or 0) or (cropInfo.harvestableAreaHa or cropInfo.remainingHa or 0)
+        local cutHa = cropInfo.cutAreaHa or 0
+        local totHa = cropInfo.totalAreaHa or 0
+
+        -- Physical terrain sanity cap: protect against stale stats after crash/rollback or replanting
+        local effectiveHarv = harvHa
+        if isLiveScan and realFieldAreaHa > 0.1 and harvHa >= 0.04 then
+            if remHa >= (realFieldAreaHa * 0.97) and cutHa < 0.05 and harvHa >= 0.25 then
+                effectiveHarv = 0.0
+            elseif remHa > 0.1 then
+                local maxPhysicallyCutHa = math.max(0.0, realFieldAreaHa - remHa)
+                if harvHa > (maxPhysicallyCutHa * 1.25 + 0.5) then
+                    effectiveHarv = maxPhysicallyCutHa
+                end
+            end
+        end
+
+        if effectiveHarv >= 0.04 and remHa <= 0.02 and cropInfo.stateKey ~= "growing" then
+            local effCropHa = math.max(totHa, effectiveHarv)
+            if realFieldAreaHa > 0.01 and effCropHa > realFieldAreaHa then
+                effCropHa = realFieldAreaHa
+            end
+            return 100.0, effCropHa, 0.0, realFieldAreaHa, true
+        end
+
+        local denom = effectiveHarv + remHa
+        local effCropHa = math.max(totHa, denom)
+        if realFieldAreaHa > 0.01 and effCropHa > realFieldAreaHa and remHa <= 0.05 then
+            effCropHa = realFieldAreaHa
+        end
+        local pct = (denom > 0.001) and math.min(100.0, (effectiveHarv / denom) * 100.0) or 0.0
+        return pct, effCropHa, remHa, realFieldAreaHa, true
+    end
+
+    local pct = (realFieldAreaHa > 0.001) and math.min(100.0, (harvHa / realFieldAreaHa) * 100.0) or 0.0
+    local remFallback = math.max(0.0, realFieldAreaHa - harvHa)
+    return pct, realFieldAreaHa, remFallback, realFieldAreaHa, (serverScanned ~= nil or clientComp ~= nil)
+end
+
 ---EN: Evaluates whether two fields are physically connected / plowed together on the terrain.
 ---UA: Перевіряє, чи два поля фізично з'єднані (розорані разом) на карті.
 function RHM_HarvestTracker:areFieldsPhysicallyConnected(farmId, fieldIdA, fieldIdB, ignoreCluster)
@@ -814,89 +1112,48 @@ function RHM_HarvestTracker:areFieldsPhysicallyConnected(farmId, fieldIdA, field
     local farm = self:getFarmData(farmId or 1)
     if not farm then return false end
 
-    -- Sanity distance check: fields whose centers are separated by > 450m can never be physically contiguous
-    local dist = self:getFieldDistance(fieldIdA, fieldIdB)
-    if dist and dist > 450 then
-        return false
-    end
-
-    -- Fast-path: Check if already clustered under the same master field (unless ignoreCluster is true)
+    -- Fast-path when cluster membership is trusted
     if not ignoreCluster and farm.fieldClusterMembers and farm.fieldClusterMembers[fieldIdA] and farm.fieldClusterMembers[fieldIdB] then
         if farm.fieldClusterMembers[fieldIdA] == farm.fieldClusterMembers[fieldIdB] then
             return true
         end
     end
 
-    -- 1. Verify farmland ownership for both fields
-    local fA = g_fieldManager and g_fieldManager.getFieldById and g_fieldManager:getFieldById(fieldIdA)
-    local fB = g_fieldManager and g_fieldManager.getFieldById and g_fieldManager:getFieldById(fieldIdB)
-
-    local fmlA = RHM_HarvestTracker.resolveFarmlandId(fA)
-    local fmlB = RHM_HarvestTracker.resolveFarmlandId(fB)
-
-    if g_farmlandManager and g_farmlandManager.getFarmlandOwner then
-        local ownerA = (fmlA > 0) and g_farmlandManager:getFarmlandOwner(fmlA) or farmId
-        local ownerB = (fmlB > 0) and g_farmlandManager:getFarmlandOwner(fmlB) or farmId
-        if (ownerA ~= nil and ownerA > 0 and ownerA ~= farmId) or (ownerB ~= nil and ownerB > 0 and ownerB ~= farmId) then
+    -- Authoritative ground-truth check via RHM_FieldScanner connected-component BFS
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        local compA = (scanner.getServerComponentByFieldId and scanner:getServerComponentByFieldId(farmId, fieldIdA))
+                   or (scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(farmId, fieldIdA))
+        local compB = (scanner.getServerComponentByFieldId and scanner:getServerComponentByFieldId(farmId, fieldIdB))
+                   or (scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(farmId, fieldIdB))
+        if compA ~= nil and compB ~= nil then
+            return compA.id == compB.id
+        end
+        if compA ~= nil and compB == nil then
+            -- Full BFS starting from fieldIdA reached all physically bridged farmlands and did not touch fieldIdB
+            return false
+        end
+        if compB ~= nil and compA == nil then
             return false
         end
     end
 
-    -- 2. Verify that FSDensityMapUtil is available
-    if not FSDensityMapUtil or not FSDensityMapUtil.getFieldDataAtWorldPosition then
-        return false
-    end
-
-    -- 3. Case A: Both fields reside on the exact SAME farmland parcel
-    if fmlA > 0 and fmlA == fmlB then
-        local ax, az = self:getFieldCenter(fieldIdA)
-        local bx, bz = self:getFieldCenter(fieldIdB)
-        if not ax or not bx then return false end
-
-        local terrainRoot = g_currentMission and g_currentMission.terrainRootNode
-        for i = 1, 8 do
-            local t = i / 9.0
-            local sx = ax + (bx - ax) * t
-            local sz = az + (bz - az) * t
-            local sy = 0
-            if terrainRoot and terrainRoot ~= 0 and getTerrainHeightAtWorldPos then
-                sy = getTerrainHeightAtWorldPos(terrainRoot, sx, 0, sz) or 0
-            end
-            if FSDensityMapUtil.getFieldDataAtWorldPosition(sx, sy, sz) ~= true then
-                return false -- Separated by grass, road, ditch, or obstacle
+    -- Check previously synced scannedFields clusters
+    if farm.scannedFields then
+        for _, sf in pairs(farm.scannedFields) do
+            if sf.memberFieldIds and #sf.memberFieldIds > 1 then
+                local hasA, hasB = false, false
+                for _, mId in ipairs(sf.memberFieldIds) do
+                    if mId == fieldIdA then hasA = true end
+                    if mId == fieldIdB then hasB = true end
+                end
+                if hasA and hasB then
+                    return true
+                elseif hasA or hasB then
+                    return false
+                end
             end
         end
-        return true -- Entire span between both fields is continuous plowed field ground
-    end
-
-    -- 4. Case B: Distinct farmland parcels. They must be immediate physical neighbors
-    local graph = self:getFarmlandGraph()
-    if not graph or not graph.neighbors or not graph.neighbors[fmlA] or not graph.neighbors[fmlA][fmlB] then
-        return false
-    end
-
-    local pts = (graph.borderPoints and graph.borderPoints[fmlA] and graph.borderPoints[fmlA][fmlB])
-             or (graph.borderPoints and graph.borderPoints[fmlB] and graph.borderPoints[fmlB][fmlA])
-    if not pts or #pts == 0 then
-        return false
-    end
-
-    local terrainRoot = g_currentMission and g_currentMission.terrainRootNode
-    local plowedCount = 0
-    for _, pt in ipairs(pts) do
-        local py = 0
-        if terrainRoot and terrainRoot ~= 0 and getTerrainHeightAtWorldPos then
-            py = getTerrainHeightAtWorldPos(terrainRoot, pt.x, 0, pt.z) or 0
-        end
-        if FSDensityMapUtil.getFieldDataAtWorldPosition(pt.x, py, pt.z) == true then
-            plowedCount = plowedCount + 1
-        end
-    end
-
-    -- Must have authentic plowed field ground bridging the boundary
-    local minRequired = (#pts >= 3) and 2 or 1
-    if plowedCount >= minRequired then
-        return true
     end
 
     return false
@@ -1504,22 +1761,51 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         autoResetMode = 3
     end
 
+    -- Targeted server BFS scan of the active field being harvested right now
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    local activeComp = nil
+    if scanner ~= nil and scanner.onCombineActiveAt ~= nil then
+        local scanWx, scanWz = nil, nil
+        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
+            local cutters = rhm_Combine.getAllAttachedCutters(combine, combine.spec_rhm_Combine and combine.spec_rhm_Combine._attachedCuttersBuffer)
+            if cutters then
+                for cutter, _ in pairs(cutters) do
+                    if cutter.rootNode and (not cutter.getIsTurnedOn or cutter:getIsTurnedOn()) then
+                        local cx, _, cz = getWorldTranslation(cutter.rootNode)
+                        scanWx, scanWz = cx, cz
+                        break
+                    end
+                end
+            end
+        end
+        if not scanWx and combine and combine.rootNode then
+            local cx, _, cz = getWorldTranslation(combine.rootNode)
+            scanWx, scanWz = cx, cz
+        end
+        if scanWx ~= nil and scanWz ~= nil then
+            local curFillType = (combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType) or FillType.UNKNOWN
+            local preContract = (fieldId > 0) and RHM_HarvestTracker.isContractField(fieldId, farmId) or false
+            activeComp = scanner:onCombineActiveAt(farmId, scanWx, scanWz, curFillType, preContract, combine)
+            if activeComp ~= nil and activeComp.masterFieldId ~= nil and activeComp.masterFieldId > 0 then
+                fieldId = activeComp.masterFieldId
+            end
+        end
+    end
+
     if mTrip then
         local currentMaster = self:getMasterFieldId(farmId, mTrip.fieldId)
         local newMaster = (fieldId > 0) and self:getMasterFieldId(farmId, fieldId) or 0
 
         -- If candidate fieldId already belongs to the same cluster master as the active trip,
-        -- harmonize fieldId immediately and do NOT trigger a proactive BFS rescan or false field change!
+        -- harmonize fieldId immediately without triggering a false field change
         if currentMaster > 0 and newMaster > 0 and currentMaster == newMaster then
             fieldId = currentMaster
             mTrip.fieldId = currentMaster
             if updateFarmTrip then
                 trip.fieldId = currentMaster
             end
-        elseif fieldId > 0 and mTrip._rhmLastProactiveCheckField ~= fieldId then
+        elseif fieldId > 0 and activeComp == nil and mTrip._rhmLastProactiveCheckField ~= fieldId then
             mTrip._rhmLastProactiveCheckField = fieldId
-            self:discoverAndClusterMergedFields(farmId, fieldId, combine)
-            -- Re-evaluate master after potential discovery
             newMaster = self:getMasterFieldId(farmId, fieldId)
         end
 
@@ -1556,10 +1842,15 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                     shouldReset = false
                     rhm_log(string.format("[RHM_HarvestTracker] Harvest crossed boundary: connected Field %d merged under Master Field %d", newMaster, unifiedMaster))
                 else
-                    -- Distinct, separate, unconnected field across the map!
-                    -- Archive previous session and start fresh trip for the new field
-                    shouldReset = true
-                    rhm_log(string.format("[RHM_HarvestTracker] Field change to separate unconnected Field %d (Previous: %d) -> archiving session", newMaster, currentMaster))
+                    -- Wait for active initial BFS scan of this field before concluding it is disconnected
+                    if scanner ~= nil and scanner.serverJobs ~= nil and scanner.serverJobs[farmId] ~= nil then
+                        shouldReset = false
+                    else
+                        -- Distinct, separate, unconnected field across the map!
+                        -- Archive previous session and start fresh trip for the new field
+                        shouldReset = true
+                        rhm_log(string.format("[RHM_HarvestTracker] Field change to separate unconnected Field %d (Previous: %d) -> archiving session", newMaster, currentMaster))
+                    end
                 end
             else
                 -- Same master or single field: harmonize field IDs to cluster master
@@ -2580,19 +2871,40 @@ end
 
 ---EN: Resolves authentic nominal field area in hectares (aggregated if part of a merged cluster)
 ---UA: Визначає номінальну площу поля в гектарах (об'єднану якщо це частина кластера)
-function RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId)
+function RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId, cropName)
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
-    if tracker and fieldId and fieldId > 0 then
-        local fId = farmId or 1
-        if g_currentMission and g_currentMission.getFarmId then
-            local activeFid = g_currentMission:getFarmId()
-            if activeFid and activeFid > 0 and activeFid ~= FarmManager.SPECTATOR_FARM_ID then
-                fId = activeFid
+    local fId = farmId or 1
+    if g_currentMission and g_currentMission.getFarmId then
+        local activeFid = g_currentMission:getFarmId()
+        if activeFid and activeFid > 0 and activeFid ~= FarmManager.SPECTATOR_FARM_ID then
+            fId = activeFid
+        end
+    end
+
+    if tracker and fieldId ~= nil and fieldId ~= 0 then
+        local masterId = (fieldId > 0) and tracker:getMasterFieldId(fId, fieldId) or fieldId
+        local farm = tracker:getFarmData(fId)
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+        local scanned = (farm and farm.scannedFields and farm.scannedFields[masterId])
+                     or (scanner and scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(fId, masterId))
+
+        if scanned ~= nil then
+            if cropName and cropName ~= "" and cropName ~= "--" and cropName ~= "UNKNOWN" and scanned.crops then
+                local cKey = string.upper(tostring(cropName))
+                if scanned.crops[cKey] and (scanned.crops[cKey].totalAreaHa or 0) > 0.01 then
+                    return scanned.crops[cKey].totalAreaHa
+                end
+            end
+            if (scanned.realAreaHa or 0) > 0.01 then
+                return scanned.realAreaHa
             end
         end
 
-        local masterId = tracker:getMasterFieldId(fId, fieldId)
-        local members = tracker:getClusterMembers(fId, masterId)
+        if masterId > 0 and farm and farm.fieldClusters and farm.fieldClusters[masterId] and (farm.fieldClusters[masterId].realAreaHa or 0) > 0.01 then
+            return farm.fieldClusters[masterId].realAreaHa
+        end
+
+        local members = (masterId > 0) and tracker:getClusterMembers(fId, masterId) or nil
         if members and #members > 1 then
             local totalClusterArea = 0
             for _, mId in ipairs(members) do
@@ -2615,15 +2927,6 @@ function RHM_HarvestTracker:getFarmFields(farmId)
     local farm = self:getFarmData(farmId)
     local result = {}
     local seen = {}
-
-    -- 0. Proactively discover and cluster contiguous owned farmlands
-    local ownedFieldIds = self:getOwnedFieldIds(farmId)
-    for ownedId, _ in pairs(ownedFieldIds) do
-        local mId = self:getMasterFieldId(farmId, ownedId)
-        if not mId or mId == ownedId then
-            self:discoverAndClusterMergedFields(farmId, ownedId, nil)
-        end
-    end
 
     -- 1. Query owned farmlands from FarmlandManager
     local ownedFarmlands = {}
@@ -3058,8 +3361,108 @@ function RHM_HarvestTracker:getFarmFields(farmId)
         result = nonClusterResult
     end
 
-    -- 7. Compute financial ledger and completion percentage for each field
+    -- 6b. Consolidate any client-scanned or server-scanned merged clusters (even before harvest starts)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    local clientComps = (scanner and scanner.hasClientScan and scanner:hasClientScan() and scanner.clientFarmId == farmId and scanner.clientFarmComponents) or nil
+    if clientComps ~= nil then
+        local byFid = {}
+        for _, entry in ipairs(result) do
+            byFid[entry.fieldId] = entry
+        end
+        local consolidated = {}
+        local consumed = {}
+        for _, comp in ipairs(clientComps) do
+            if comp.isCustom then
+                -- Custom player-created plowed plot with no map XML field ID
+                local topCrop, topCells = "--", -1
+                for _, cInfo in pairs(comp.crops or {}) do
+                    if (cInfo.totalCells or 0) > topCells then
+                        topCells = cInfo.totalCells or 0
+                        topCrop = cInfo.cropName or cInfo.cropKey or "--"
+                    end
+                end
+                local cIdx = comp.customIndex or 1
+                table.insert(consolidated, {
+                    fieldId = comp.masterFieldId,
+                    isCustom = true,
+                    customIndex = cIdx,
+                    isOwned = true,
+                    isContract = false,
+                    nominalAreaHa = comp.realAreaHa or 0,
+                    realAreaHa = comp.realAreaHa or 0,
+                    harvestedAreaHa = 0,
+                    harvestedLiters = 0,
+                    harvestedMassKg = 0,
+                    lostLiters = 0,
+                    lossMoney = 0,
+                    fuelUsedL = 0,
+                    sessionDuration = 0,
+                    lastCrop = topCrop,
+                    cropVolumes = {},
+                    operationsCount = 0,
+                    lastYear = 1,
+                    reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                    scannedComp = comp
+                })
+            elseif comp.memberFieldIds and #comp.memberFieldIds > 0 then
+                local mId = comp.masterFieldId
+                local master = byFid[mId]
+                if not master then
+                    for _, memId in ipairs(comp.memberFieldIds) do
+                        if byFid[memId] then
+                            master = byFid[memId]
+                            master.fieldId = mId
+                            break
+                        end
+                    end
+                end
+                if master then
+                    master.clusterMembers = {}
+                    for _, memId in ipairs(comp.memberFieldIds) do
+                        table.insert(master.clusterMembers, memId)
+                        if memId ~= master.fieldId and byFid[memId] and not consumed[memId] then
+                            local child = byFid[memId]
+                            consumed[memId] = true
+                            master.harvestedAreaHa = (master.harvestedAreaHa or 0) + (child.harvestedAreaHa or 0)
+                            master.harvestedLiters = (master.harvestedLiters or 0) + (child.harvestedLiters or 0)
+                            master.harvestedMassKg = (master.harvestedMassKg or 0) + (child.harvestedMassKg or 0)
+                            master.lostLiters = (master.lostLiters or 0) + (child.lostLiters or 0)
+                            master.lossMoney = (master.lossMoney or 0) + (child.lossMoney or 0)
+                            master.fuelUsedL = (master.fuelUsedL or 0) + (child.fuelUsedL or 0)
+                            master.sessionDuration = (master.sessionDuration or 0) + (child.sessionDuration or 0)
+                            master.operationsCount = math.max(master.operationsCount or 0, child.operationsCount or 0)
+                            if (not master.lastCrop or master.lastCrop == "--") and child.lastCrop and child.lastCrop ~= "--" then
+                                master.lastCrop = child.lastCrop
+                            end
+                        end
+                    end
+                    consumed[master.fieldId] = true
+                    master.nominalAreaHa = comp.realAreaHa or master.nominalAreaHa
+                    master.realAreaHa = comp.realAreaHa or master.nominalAreaHa
+                    master.scannedComp = comp
+                    table.sort(master.clusterMembers)
+                    table.insert(consolidated, master)
+                end
+            end
+        end
+        for _, entry in ipairs(result) do
+            if not consumed[entry.fieldId] then
+                table.insert(consolidated, entry)
+            end
+        end
+        result = consolidated
+    end
+
+    -- 7. Override nominalAreaHa with scanned realAreaHa when available, and compute financial ledger
     for _, f in ipairs(result) do
+        local sf = (farm.scannedFields and farm.scannedFields[f.fieldId])
+        if sf and (sf.realAreaHa or 0) > 0.01 then
+            f.nominalAreaHa = sf.realAreaHa
+            f.realAreaHa = sf.realAreaHa
+        elseif farm.fieldClusters and farm.fieldClusters[f.fieldId] and (farm.fieldClusters[f.fieldId].realAreaHa or 0) > 0.01 then
+            f.nominalAreaHa = farm.fieldClusters[f.fieldId].realAreaHa
+            f.realAreaHa = farm.fieldClusters[f.fieldId].realAreaHa
+        end
         local pricePerLiter = 0.35
         if g_currentMission and g_currentMission.economyManager and f.lastCrop and f.lastCrop ~= "--" then
             local ftIdx = g_fillTypeManager and g_fillTypeManager:getFillTypeIndexByName(f.lastCrop)
@@ -3368,6 +3771,9 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
             for masterId, cluster in pairs(farm.fieldClusters) do
                 local cEntryKey = string.format("%s.cluster(%d)", clusterKey, clIdx)
                 setXMLInt(xmlFile, cEntryKey .. "#masterId", masterId)
+                if cluster.realAreaHa and cluster.realAreaHa > 0.01 then
+                    setXMLFloat(xmlFile, cEntryKey .. "#realAreaHa", cluster.realAreaHa)
+                end
                 local mIdx = 0
                 if cluster.members then
                     for memberId, _ in pairs(cluster.members) do
@@ -3380,11 +3786,58 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
             end
         end
 
+        -- Scanned Fields (Ground-truth real area & per-crop standing area persistence)
+        local scannedKey = farmKey .. ".scannedFields"
+        local sfIdx = 0
+        if farm.scannedFields then
+            for masterId, sf in pairs(farm.scannedFields) do
+                local sEntryKey = string.format("%s.field(%d)", scannedKey, sfIdx)
+                setXMLInt(xmlFile, sEntryKey .. "#masterId", masterId)
+                setXMLFloat(xmlFile, sEntryKey .. "#realAreaHa", sf.realAreaHa or 0)
+                setXMLFloat(xmlFile, sEntryKey .. "#baseXmlAreaHa", sf.baseXmlAreaHa or 0)
+                setXMLBool(xmlFile, sEntryKey .. "#isContract", sf.isContract == true)
+                setXMLBool(xmlFile, sEntryKey .. "#isCustom", sf.isCustom == true)
+                setXMLInt(xmlFile, sEntryKey .. "#scannedYear", sf.scannedYear or 1)
+                setXMLInt(xmlFile, sEntryKey .. "#scannedDay", sf.scannedDay or 1)
+                setXMLInt(xmlFile, sEntryKey .. "#scannedPeriod", sf.scannedPeriod or 1)
+                local memStr = (sf.memberFieldIds and #sf.memberFieldIds > 0) and table.concat(sf.memberFieldIds, ",") or ""
+                setXMLString(xmlFile, sEntryKey .. "#members", memStr)
+                local cIdx = 0
+                if sf.crops then
+                    for cKey, cInfo in pairs(sf.crops) do
+                        local cEntryKey = string.format("%s.crop(%d)", sEntryKey, cIdx)
+                        setXMLString(xmlFile, cEntryKey .. "#key", cKey)
+                        setXMLString(xmlFile, cEntryKey .. "#cropName", cInfo.cropName or cKey)
+                        setXMLFloat(xmlFile, cEntryKey .. "#totalAreaHa", cInfo.totalAreaHa or 0)
+                        setXMLFloat(xmlFile, cEntryKey .. "#remainingHa", cInfo.remainingHa or 0)
+                        setXMLFloat(xmlFile, cEntryKey .. "#cutAreaHa", cInfo.cutAreaHa or 0)
+                        setXMLString(xmlFile, cEntryKey .. "#stateKey", cInfo.stateKey or "growing")
+                        cIdx = cIdx + 1
+                    end
+                end
+                sfIdx = sfIdx + 1
+            end
+        end
+
         farmIndex = farmIndex + 1
     end
 end
 
 function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
+    local env = g_currentMission and g_currentMission.environment
+    local missionInfo = g_currentMission and g_currentMission.missionInfo
+    local savedYear = getXMLInt(xmlFile, rootKey .. "#savedYear") or 0
+    local savedPlayTime = getXMLFloat(xmlFile, rootKey .. "#savedPlayTime") or 0
+    local curYear = (env and env.currentYear) or 0
+    local curPlayTime = (missionInfo and missionInfo.playTime) or 0
+    local isRollbackDetected = (savedPlayTime > 0 and curPlayTime > 0 and savedPlayTime > (curPlayTime + 2.0))
+        or (savedYear > 0 and curYear > 0 and savedYear > curYear)
+    self._lastLoadWasRollback = isRollbackDetected
+    if isRollbackDetected then
+        Logging.devWarning("RHM [LOAD]: Savegame epoch mismatch (savedPlayTime=%.1f > curPlayTime=%.1f or year %d > %d) -> marking field caches for terrain rescan.",
+            savedPlayTime, curPlayTime, savedYear, curYear)
+    end
+
     local farmIndex = 0
     while true do
         local farmKey = string.format("%s.farm(%d)", rootKey, farmIndex)
@@ -3414,7 +3867,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             farm.currentTrip.avgLoadCount = getXMLInt(xmlFile, tripKey .. "#avgLoadCount") or 0
             farm.currentTrip.efficiencyRank = getXMLString(xmlFile, tripKey .. "#efficiencyRank") or "A"
             local isAct = getXMLBool(xmlFile, tripKey .. "#isActive")
-            if isAct ~= nil then farm.currentTrip.isActive = isAct end
+            if isAct ~= nil then farm.currentTrip.isActive = false end
             farm.currentTrip.isContract = getXMLBool(xmlFile, tripKey .. "#isContract") or false
             farm.currentTrip.lastMachineKey = getXMLString(xmlFile, tripKey .. "#lastMachineKey")
 
@@ -3454,7 +3907,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     avgLoadSum = getXMLFloat(xmlFile, mKey .. "#avgLoadSum") or 0,
                     avgLoadCount = getXMLInt(xmlFile, mKey .. "#avgLoadCount") or 0,
                     efficiencyRank = getXMLString(xmlFile, mKey .. "#efficiencyRank") or "A",
-                    isActive = getXMLBool(xmlFile, mKey .. "#isActive") or false,
+                    isActive = false,
                     isContract = getXMLBool(xmlFile, mKey .. "#isContract") or false,
                     reasons = {
                         speed = getXMLFloat(xmlFile, mKey .. ".reasons#speed") or 0,
@@ -3698,6 +4151,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             if not hasXMLProperty(xmlFile, cEntryKey) then break end
             local masterId = getXMLInt(xmlFile, cEntryKey .. "#masterId")
             if masterId and masterId > 0 then
+                local realAreaHa = getXMLFloat(xmlFile, cEntryKey .. "#realAreaHa")
                 local validMembers = { [masterId] = true }
                 local mIdx = 0
                 while true do
@@ -3705,12 +4159,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     if not hasXMLProperty(xmlFile, mEntryKey) then break end
                     local memberId = getXMLInt(xmlFile, mEntryKey .. "#fieldId")
                     if memberId and memberId > 0 and memberId ~= masterId then
-                        -- Physical validation: only retain genuinely connected fields
-                        if self:areFieldsPhysicallyConnected(farmId, masterId, memberId, true) then
-                            validMembers[memberId] = true
-                        else
-                            rhm_log(string.format("RHM: [CLEANUP] Pruned separated Field %d from cluster Master %d on savegame load", memberId, masterId))
-                        end
+                        validMembers[memberId] = true
                     end
                     mIdx = mIdx + 1
                 end
@@ -3719,7 +4168,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     memberCount = memberCount + 1
                 end
                 if memberCount > 1 then
-                    farm.fieldClusters[masterId] = { members = validMembers }
+                    farm.fieldClusters[masterId] = { members = validMembers, realAreaHa = realAreaHa }
                     for memId, _ in pairs(validMembers) do
                         farm.fieldClusterMembers[memId] = masterId
                     end
@@ -3729,6 +4178,55 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 end
             end
             clIdx = clIdx + 1
+        end
+
+        -- Scanned Fields
+        local scannedKey = farmKey .. ".scannedFields"
+        local sfIdx = 0
+        farm.scannedFields = farm.scannedFields or {}
+        while true do
+            local sEntryKey = string.format("%s.field(%d)", scannedKey, sfIdx)
+            if not hasXMLProperty(xmlFile, sEntryKey) then break end
+            local masterId = getXMLInt(xmlFile, sEntryKey .. "#masterId")
+            if masterId and masterId ~= 0 then
+                local membersStr = getXMLString(xmlFile, sEntryKey .. "#members") or ""
+                local membersList = {}
+                for numStr in string.gmatch(membersStr, "%d+") do
+                    local n = tonumber(numStr)
+                    if n and n > 0 then table.insert(membersList, n) end
+                end
+                local crops = {}
+                local cIdx = 0
+                while true do
+                    local cEntryKey = string.format("%s.crop(%d)", sEntryKey, cIdx)
+                    if not hasXMLProperty(xmlFile, cEntryKey) then break end
+                    local cKey = getXMLString(xmlFile, cEntryKey .. "#key")
+                    if cKey and cKey ~= "" then
+                        crops[cKey] = {
+                            cropName = getXMLString(xmlFile, cEntryKey .. "#cropName") or cKey,
+                            totalAreaHa = getXMLFloat(xmlFile, cEntryKey .. "#totalAreaHa") or 0,
+                            remainingHa = getXMLFloat(xmlFile, cEntryKey .. "#remainingHa") or 0,
+                            cutAreaHa = getXMLFloat(xmlFile, cEntryKey .. "#cutAreaHa") or 0,
+                            stateKey = getXMLString(xmlFile, cEntryKey .. "#stateKey") or "growing"
+                        }
+                    end
+                    cIdx = cIdx + 1
+                end
+                farm.scannedFields[masterId] = {
+                    masterFieldId = masterId,
+                    memberFieldIds = membersList,
+                    realAreaHa = getXMLFloat(xmlFile, sEntryKey .. "#realAreaHa") or 0,
+                    baseXmlAreaHa = getXMLFloat(xmlFile, sEntryKey .. "#baseXmlAreaHa") or 0,
+                    isContract = getXMLBool(xmlFile, sEntryKey .. "#isContract") == true,
+                    isCustom = getXMLBool(xmlFile, sEntryKey .. "#isCustom") == true,
+                    scannedYear = getXMLInt(xmlFile, sEntryKey .. "#scannedYear") or 0,
+                    scannedDay = getXMLInt(xmlFile, sEntryKey .. "#scannedDay") or 0,
+                    scannedPeriod = getXMLInt(xmlFile, sEntryKey .. "#scannedPeriod") or 0,
+                    crops = crops,
+                    lastScannedMs = 0
+                }
+            end
+            sfIdx = sfIdx + 1
         end
 
         -- Auto-heal: Ensure unclustered fields have their metrics restored from seasonHistory
@@ -3758,28 +4256,39 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
         farmIndex = farmIndex + 1
     end
 
-    -- Re-link existing vehicles on the map to their loaded persistent trip odometers
+    -- Re-link existing vehicles on the map to their loaded persistent trip odometers (migrating legacy # / _net keys)
     if g_currentMission then
         local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles) or g_currentMission.vehicles
         if vehicles then
             for _, vehicle in pairs(vehicles) do
                 if vehicle and type(vehicle) == "table" and vehicle.spec_rhm_Combine then
                     local farmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or 1
-                    local farm = self.farms[farmId]
-                    if farm and farm.combineTrips then
+                    local farm = self:getFarmData(farmId)
+                    if farm then
+                        farm.combineTrips = farm.combineTrips or {}
                         local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(vehicle)) or vehicle.configFileName or
                             (vehicle.getFullName and vehicle:getFullName()) or "Harvester"
-                        if farm.combineTrips[machineKey] then
-                            vehicle.spec_rhm_Combine.trip = farm.combineTrips[machineKey]
+                        local existingSpecTrip = vehicle.spec_rhm_Combine.trip
+                        local specHasProgress = existingSpecTrip and ((existingSpecTrip.harvestedLiters or 0) > 10 or (existingSpecTrip.harvestedAreaHa or 0) > 0.01)
+
+                        local mTrip = farm.combineTrips[machineKey]
+                        if mTrip then
+                            mTrip.isActive = false
+                            if specHasProgress and (mTrip.harvestedLiters or 0) < (existingSpecTrip.harvestedLiters or 0) * 0.5 and (mTrip.harvestedAreaHa or 0) <= 0.01 then
+                                farm.combineTrips[machineKey] = existingSpecTrip
+                                mTrip = existingSpecTrip
+                            else
+                                vehicle.spec_rhm_Combine.trip = mTrip
+                            end
                         else
-                            -- Legacy migration check:
+                            -- Legacy migration check (handles plain baseKey, baseKey#nodeId, and baseKey_netN)
                             local foundLegacyKey = nil
                             if vehicle.configFileName and farm.combineTrips[vehicle.configFileName] then
                                 foundLegacyKey = vehicle.configFileName
                             else
                                 local baseKey = vehicle.configFileName or (vehicle.getFullName and vehicle:getFullName()) or ""
                                 for k, _ in pairs(farm.combineTrips) do
-                                    if k:sub(1, #baseKey + 1) == (baseKey .. "#") then
+                                    if k:sub(1, #baseKey + 1) == (baseKey .. "#") or k:sub(1, #baseKey + 4) == (baseKey .. "_net") then
                                         foundLegacyKey = k
                                         break
                                     end
@@ -3790,6 +4299,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                 rhm_log(string.format("[RHM_HarvestTracker] Migrated legacy trip key from '%s' to persistent key '%s'", tostring(foundLegacyKey), tostring(machineKey)))
                                 farm.combineTrips[machineKey] = farm.combineTrips[foundLegacyKey]
                                 farm.combineTrips[foundLegacyKey] = nil
+                                farm.combineTrips[machineKey].isActive = false
 
                                 if farm.fleetStats and farm.fleetStats[foundLegacyKey] then
                                     farm.fleetStats[machineKey] = farm.fleetStats[foundLegacyKey]
@@ -3800,9 +4310,14 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                     farm.currentTrip.lastMachineKey = machineKey
                                 end
 
-                                vehicle.spec_rhm_Combine.trip = farm.combineTrips[machineKey]
+                                mTrip = farm.combineTrips[machineKey]
+                                vehicle.spec_rhm_Combine.trip = mTrip
+                            elseif specHasProgress then
+                                existingSpecTrip.isActive = false
+                                farm.combineTrips[machineKey] = existingSpecTrip
+                                mTrip = existingSpecTrip
                             elseif farm.currentTrip and (farm.currentTrip.harvestedLiters or 0) > 0 and (farm.currentTrip.lastMachineKey == nil or farm.currentTrip.lastMachineKey
-                                == machineKey or (farm.currentTrip.lastMachineKey and farm.currentTrip.lastMachineKey:find("#%d+$"))) then
+                                == machineKey or (farm.currentTrip.lastMachineKey and (farm.currentTrip.lastMachineKey:find("#%d+$") or farm.currentTrip.lastMachineKey:find("_net%d+$")))) then
                                 farm.combineTrips[machineKey] = {
                                     fieldId = farm.currentTrip.fieldId or 0,
                                     cropName = farm.currentTrip.cropName or "--",
@@ -3826,10 +4341,70 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                         wear = farm.currentTrip.reasons and farm.currentTrip.reasons.wear or 0,
                                         slope = farm.currentTrip.reasons and farm.currentTrip.reasons.slope or 0
                                     },
-                                    isActive = farm.currentTrip.isActive or false
+                                    isActive = false
                                 }
                                 farm.currentTrip.lastMachineKey = machineKey
-                                vehicle.spec_rhm_Combine.trip = farm.combineTrips[machineKey]
+                                mTrip = farm.combineTrips[machineKey]
+                                vehicle.spec_rhm_Combine.trip = mTrip
+                            end
+                        end
+
+                        -- Guarantee farm.currentTrip and farm.fieldStats stay synchronized with restored machine trips
+                        if mTrip and ((mTrip.harvestedLiters or 0) > 10 or (mTrip.harvestedAreaHa or 0) > 0.01) then
+                            if farm.currentTrip and (farm.currentTrip.harvestedLiters or 0) <= 10 and (farm.currentTrip.harvestedAreaHa or 0) <= 0.01 then
+                                farm.currentTrip.fieldId = mTrip.fieldId or 0
+                                farm.currentTrip.cropName = mTrip.cropName or "--"
+                                farm.currentTrip.fillTypeIndex = mTrip.fillTypeIndex or FillType.UNKNOWN
+                                farm.currentTrip.harvestedAreaHa = mTrip.harvestedAreaHa or 0
+                                farm.currentTrip.harvestedLiters = mTrip.harvestedLiters or 0
+                                farm.currentTrip.harvestedMassKg = mTrip.harvestedMassKg or 0
+                                farm.currentTrip.lostLiters = mTrip.lostLiters or 0
+                                farm.currentTrip.lossMoney = mTrip.lossMoney or 0
+                                farm.currentTrip.fuelUsedL = mTrip.fuelUsedL or 0
+                                farm.currentTrip.sessionDuration = mTrip.sessionDuration or 0
+                                farm.currentTrip.efficiencyRank = mTrip.efficiencyRank or RHM_HarvestTracker.RANK_A
+                                farm.currentTrip.isContract = mTrip.isContract == true
+                                farm.currentTrip.isActive = false
+                                farm.currentTrip.lastMachineKey = machineKey
+                            end
+                            local mfId = ((mTrip.fieldId or 0) > 0) and self:getMasterFieldId(farmId, mTrip.fieldId) or 0
+                            if mfId > 0 then
+                                farm.fieldStats = farm.fieldStats or {}
+                                local fs = farm.fieldStats[mfId]
+                                if not fs then
+                                    farm.fieldStats[mfId] = {
+                                        fieldId = mfId,
+                                        harvestedLiters = mTrip.harvestedLiters or 0,
+                                        harvestedMassKg = mTrip.harvestedMassKg or 0,
+                                        harvestedAreaHa = mTrip.harvestedAreaHa or 0,
+                                        sessionDuration = mTrip.sessionDuration or 0,
+                                        lostLiters = mTrip.lostLiters or 0,
+                                        lossMoney = mTrip.lossMoney or 0,
+                                        fuelUsedL = mTrip.fuelUsedL or 0,
+                                        operationsCount = 1,
+                                        isContract = mTrip.isContract == true,
+                                        lastCropName = mTrip.cropName or "--",
+                                        lastCrop = mTrip.cropName or "--",
+                                        lastYear = (curYear > 0 and curYear) or 1,
+                                        reasons = mTrip.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                                        cropVolumes = {}
+                                    }
+                                    if mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" then
+                                        farm.fieldStats[mfId].cropVolumes[mTrip.cropName] = mTrip.harvestedLiters or 0
+                                    end
+                                elseif (fs.harvestedLiters or 0) <= 10 and (fs.harvestedAreaHa or 0) <= 0.01 then
+                                    fs.harvestedLiters = mTrip.harvestedLiters or 0
+                                    fs.harvestedMassKg = mTrip.harvestedMassKg or 0
+                                    fs.harvestedAreaHa = mTrip.harvestedAreaHa or 0
+                                    fs.sessionDuration = mTrip.sessionDuration or 0
+                                    fs.lostLiters = mTrip.lostLiters or 0
+                                    fs.lossMoney = mTrip.lossMoney or 0
+                                    fs.fuelUsedL = mTrip.fuelUsedL or 0
+                                    if mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" then
+                                        fs.lastCropName = mTrip.cropName
+                                        fs.lastCrop = mTrip.cropName
+                                    end
+                                end
                             end
                         end
                     end

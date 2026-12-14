@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Sistema umidità disattivato"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="Attiva la simulazione dell&#x27;umidità nelle impostazioni di gioco"/>
-        <text name="rhm_tab_moisture_map" text="Mappa Termica Umidità"/>
-        <text name="rhm_tab_moisture_map_desc" text="Panoramica qualitativa dell&#x27;umidità superficiale e del suolo senza cifre esatte."/>
+        <text name="rhm_tab_moisture_map" text="Mappa RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Mappa interattiva di umidità superficiale, del suolo e confini reali dei campi."/>
         <text name="rhm_map_layer_crop" text="Umidità superficiale"/>
         <text name="rhm_map_layer_soil" text="Umidità Suolo"/>
         <text name="rhm_map_legend_title" text="Zone di Umidità"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Condizioni: Asciugatura attiva"/>
         <text name="rhm_map_cond_dew" text="Condizioni: Rugiada superficiale"/>
         <text name="rhm_map_cond_rain" text="Condizioni: Pioggia / Bagnatura"/>
+        <text name="rhm_map_status_no_fields" text="Nessun dato campo rilevato"/>
+        <text name="rhm_map_layer_fields" text="I miei campi"/>
+        <text name="rhm_map_fields_hint" text="Mostra i confini reali arati, i campi uniti, i lotti creati e i contratti attivi."/>
+        <text name="rhm_map_fields_tip" text="Passa su un campo evidenziato per vedere superficie reale, numeri e colture."/>
+        <text name="rhm_map_field_cat_single" text="Campo proprio"/>
+        <text name="rhm_map_field_cat_merged" text="Campi uniti"/>
+        <text name="rhm_map_field_cat_custom" text="Campo arato"/>
+        <text name="rhm_map_field_cat_contract" text="Contratto attivo"/>
+        <text name="rhm_map_inspector_title" text="ISPETTORE CAMPO"/>
+        <text name="rhm_map_field_summary_title" text="Riepilogo azienda"/>
+        <text name="rhm_map_fields_scanning" text="Scansione campi... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d campi (%d uniti) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Passa su un campo evidenziato per area e colture."/>
+        <text name="rhm_map_field_custom_fmt" text="Campo proprio #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Pronto"/>
+        <text name="rhm_map_crop_state_growing" text="In crescita"/>
+        <text name="rhm_map_crop_state_cut" text="Raccolto"/>
+        <text name="rhm_map_crop_state_withered" text="Appassito"/>
+        <text name="rhm_map_crop_state_bare" text="Lavorato / Vuoto"/>
+        <text name="rhm_map_status_initializing" text="Inizializzazione mappa..."/>
     </texts>
 </l10n>

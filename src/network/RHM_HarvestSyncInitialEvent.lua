@@ -224,15 +224,60 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
                 for memberId, _ in pairs(cluster.members or {}) do
                     table.insert(members, memberId)
                 end
-                table.insert(clusterList, { masterId = masterId, members = members })
+                table.insert(clusterList, { masterId = masterId, members = members, realAreaHa = cluster.realAreaHa or 0 })
             end
         end
         streamWriteUInt16(streamId, #clusterList)
         for _, c in ipairs(clusterList) do
             streamWriteInt32(streamId, c.masterId)
+            streamWriteFloat32(streamId, c.realAreaHa or 0)
             streamWriteUInt16(streamId, #c.members)
             for _, mId in ipairs(c.members) do
                 streamWriteInt32(streamId, mId)
+            end
+        end
+    end
+
+    -- Scanned Fields (ground-truth area & per-crop standing area)
+    streamWriteBool(streamId, farm.scannedFields ~= nil)
+    if farm.scannedFields then
+        local sfList = {}
+        for masterId, sf in pairs(farm.scannedFields) do
+            if #sfList < 64 then
+                table.insert(sfList, { masterId = masterId, sf = sf })
+            end
+        end
+        streamWriteUInt16(streamId, #sfList)
+        for _, entry in ipairs(sfList) do
+            local sf = entry.sf
+            streamWriteInt32(streamId, entry.masterId or 0)
+            streamWriteFloat32(streamId, sf.realAreaHa or 0)
+            streamWriteFloat32(streamId, sf.baseXmlAreaHa or 0)
+            streamWriteBool(streamId, sf.isContract == true)
+            streamWriteBool(streamId, sf.isCustom == true)
+            streamWriteInt32(streamId, sf.scannedYear or 0)
+            streamWriteInt32(streamId, sf.scannedDay or 0)
+            streamWriteInt32(streamId, sf.scannedPeriod or 0)
+            local members = sf.memberFieldIds or {}
+            local mCount = math.min(#members, 32)
+            streamWriteUInt8(streamId, mCount)
+            for i = 1, mCount do
+                streamWriteInt32(streamId, members[i] or 0)
+            end
+            local cropsArr = {}
+            for cKey, cInfo in pairs(sf.crops or {}) do
+                if #cropsArr < 12 then
+                    table.insert(cropsArr, { key = cKey, info = cInfo })
+                end
+            end
+            streamWriteUInt8(streamId, #cropsArr)
+            for _, cItem in ipairs(cropsArr) do
+                streamWriteString(streamId, cItem.key or "UNKNOWN")
+                streamWriteString(streamId, cItem.info.cropName or cItem.key or "UNKNOWN")
+                streamWriteFloat32(streamId, cItem.info.totalAreaHa or 0)
+                streamWriteFloat32(streamId, cItem.info.remainingHa or 0)
+                streamWriteFloat32(streamId, cItem.info.cutAreaHa or 0)
+                streamWriteString(streamId, cItem.info.stateKey or "growing")
             end
         end
     end
@@ -428,8 +473,9 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         farm.fieldClusterMembers = {}
         for _ = 1, clusterCount do
             local masterId = streamReadInt32(streamId)
+            local realAreaHa = streamReadFloat32(streamId)
             local memberCount = streamReadUInt16(streamId)
-            farm.fieldClusters[masterId] = { members = { [masterId] = true } }
+            farm.fieldClusters[masterId] = { members = { [masterId] = true }, realAreaHa = realAreaHa }
             farm.fieldClusterMembers[masterId] = masterId
             for _ = 1, memberCount do
                 local mId = streamReadInt32(streamId)
@@ -437,7 +483,63 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                 farm.fieldClusterMembers[mId] = masterId
             end
         end
+    end
 
+    -- Scanned Fields
+    if streamReadBool(streamId) then
+        if not self.isDelta then
+            farm.scannedFields = {}
+        else
+            farm.scannedFields = farm.scannedFields or {}
+        end
+        local sfCount = streamReadUInt16(streamId)
+        for _ = 1, sfCount do
+            local masterId = streamReadInt32(streamId)
+            local realAreaHa = streamReadFloat32(streamId)
+            local baseXmlAreaHa = streamReadFloat32(streamId)
+            local isContract = streamReadBool(streamId)
+            local isCustom = streamReadBool(streamId)
+            local scannedYear = streamReadInt32(streamId)
+            local scannedDay = streamReadInt32(streamId)
+            local scannedPeriod = streamReadInt32(streamId)
+            local mCount = streamReadUInt8(streamId)
+            local members = {}
+            for i = 1, mCount do
+                members[i] = streamReadInt32(streamId)
+            end
+            local cCount = streamReadUInt8(streamId)
+            local crops = {}
+            for _ = 1, cCount do
+                local cKey = streamReadString(streamId)
+                local cName = streamReadString(streamId)
+                local totHa = streamReadFloat32(streamId)
+                local remHa = streamReadFloat32(streamId)
+                local cutHa = streamReadFloat32(streamId)
+                local stKey = streamReadString(streamId)
+                crops[cKey] = {
+                    cropName = cName,
+                    totalAreaHa = totHa,
+                    remainingHa = remHa,
+                    cutAreaHa = cutHa,
+                    stateKey = stKey
+                }
+            end
+            if masterId ~= 0 then
+                farm.scannedFields[masterId] = {
+                    masterFieldId = masterId,
+                    memberFieldIds = members,
+                    realAreaHa = realAreaHa,
+                    baseXmlAreaHa = baseXmlAreaHa,
+                    isContract = isContract,
+                    isCustom = isCustom,
+                    scannedYear = scannedYear,
+                    scannedDay = scannedDay,
+                    scannedPeriod = scannedPeriod,
+                    crops = crops,
+                    lastScannedMs = g_time or 0
+                }
+            end
+        end
     end
 
     -- Link client combine specs if vehicles already spawned

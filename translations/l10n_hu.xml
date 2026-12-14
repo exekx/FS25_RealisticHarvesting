@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Nedvességrendszer kikapcsolva"/>
         <text name="rhm_probe_disabled_badge" text="KI"/>
         <text name="rhm_probe_disabled_hint" text="Engedélyezze a nedvességszimulációt a Játékbeállításokban"/>
-        <text name="rhm_tab_moisture_map" text="Nedvességi hőtérkép"/>
-        <text name="rhm_tab_moisture_map_desc" text="Minőségi áttekintés a felszíni és talajnedvességről pontos számok nélkül."/>
+        <text name="rhm_tab_moisture_map" text="RH Térkép"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktív térkép a felszíni nedvességről, talajnedvességről és a valódi táblahatárokról."/>
         <text name="rhm_map_layer_crop" text="Felszíni nedvesség"/>
         <text name="rhm_map_layer_soil" text="Talajnedvesség"/>
         <text name="rhm_map_legend_title" text="Nedvességi zónák"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Viszonyok: Aktív száradás"/>
         <text name="rhm_map_cond_dew" text="Viszonyok: Harmat a felszínen"/>
         <text name="rhm_map_cond_rain" text="Viszonyok: Eső / Nedvesedés"/>
+        <text name="rhm_map_status_no_fields" text="Nem található táblaadat"/>
+        <text name="rhm_map_layer_fields" text="Saját táblák"/>
+        <text name="rhm_map_fields_hint" text="Valódi szántott határokat, összevont táblákat, saját parcellákat és aktív megbízásokat mutat."/>
+        <text name="rhm_map_fields_tip" text="Vigye az egeret egy kijelölt táblára a valódi terület, számok és növények megtekintéséhez."/>
+        <text name="rhm_map_field_cat_single" text="Saját tábla"/>
+        <text name="rhm_map_field_cat_merged" text="Összevont táblák"/>
+        <text name="rhm_map_field_cat_custom" text="Szántott parcella"/>
+        <text name="rhm_map_field_cat_contract" text="Aktív megbízás"/>
+        <text name="rhm_map_inspector_title" text="TÁBLAVIZSGÁLÓ"/>
+        <text name="rhm_map_field_summary_title" text="Farm áttekintés"/>
+        <text name="rhm_map_fields_scanning" text="Táblák beolvasása... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d tábla (%d összevont) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Vigye az egeret egy táblára a terület és a vetések megtekintéséhez."/>
+        <text name="rhm_map_field_custom_fmt" text="Saját tábla #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Betakarítható"/>
+        <text name="rhm_map_crop_state_growing" text="Növekvő"/>
+        <text name="rhm_map_crop_state_cut" text="Betakarítva"/>
+        <text name="rhm_map_crop_state_withered" text="Elszáradt"/>
+        <text name="rhm_map_crop_state_bare" text="Művelt / Üres"/>
+        <text name="rhm_map_status_initializing" text="Térkép inicializálása..."/>
     </texts>
 </l10n>

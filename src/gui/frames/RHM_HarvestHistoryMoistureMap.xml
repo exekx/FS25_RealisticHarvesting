@@ -9,12 +9,12 @@
             <Bitmap profile="rhmMapSidebarBg" position="0px 0px" size="100% 100%" />
             <Bitmap profile="rhmMapSidebarBorder" position="355px 0px" size="1px 100%" />
 
-            <!-- Category Switcher: (<) LAYER TITLE (>) + indicator dots -->
+            <!-- Category Switcher: (<) LAYER TITLE (>) + 3 indicator dots -->
             <GuiElement profile="rhmCardContainer" position="20px -24px" size="316px 64px">
                 <GuiElement profile="rhmCardContainer" position="0px 0px" size="36px 36px">
                     <RoundCorner profile="rhmMapCircleBtnBg" position="0px 0px" size="36px 36px" />
                     <Bitmap profile="rhmMapArrowGlyph" imageSliceId="rhmUi.glyph_arrow_left" position="13px -13px" size="10px 10px" />
-                    <Button id="btnLayerPrev" profile="rhmMapInvisibleHitBtn" position="0px 0px" size="36px 36px" onClick="onClickToggleLayer" />
+                    <Button id="btnLayerPrev" profile="rhmMapInvisibleHitBtn" position="0px 0px" size="36px 36px" onClick="onClickPrevLayer" />
                 </GuiElement>
 
                 <Text id="layerTitleText" profile="rhmMapCategoryTitle" position="44px 0px" size="228px 36px" text="$l10n_rhm_map_layer_crop" />
@@ -22,39 +22,40 @@
                 <GuiElement profile="rhmCardContainer" position="280px 0px" size="36px 36px">
                     <RoundCorner profile="rhmMapCircleBtnBg" position="0px 0px" size="36px 36px" />
                     <Bitmap profile="rhmMapArrowGlyph" imageSliceId="rhmUi.glyph_arrow_right" position="13px -13px" size="10px 10px" />
-                    <Button id="btnLayerNext" profile="rhmMapInvisibleHitBtn" position="0px 0px" size="36px 36px" onClick="onClickToggleLayer" />
+                    <Button id="btnLayerNext" profile="rhmMapInvisibleHitBtn" position="0px 0px" size="36px 36px" onClick="onClickNextLayer" />
                 </GuiElement>
 
-                <RoundCorner id="layerDot1" profile="rhmMapDotActive" position="144px -48px" size="10px 10px" />
-                <RoundCorner id="layerDot2" profile="rhmMapDotInactive" position="162px -48px" size="10px 10px" />
+                <RoundCorner id="layerDot1" profile="rhmMapDotActive" position="135px -48px" size="10px 10px" />
+                <RoundCorner id="layerDot2" profile="rhmMapDotInactive" position="153px -48px" size="10px 10px" />
+                <RoundCorner id="layerDot3" profile="rhmMapDotInactive" position="171px -48px" size="10px 10px" />
             </GuiElement>
 
-            <!-- 5 Two-Tone Rounded Filter Legend Rows -->
-            <GuiElement profile="rhmCardContainer" position="20px -100px" size="316px 38px">
+            <!-- 5 Two-Tone Rounded Filter Legend Rows (4 used on My Fields layer) -->
+            <GuiElement id="legendRow1" profile="rhmCardContainer" position="20px -100px" size="316px 38px">
                 <RoundCorner id="legendRowBg1" profile="rhmMapLegendPill" position="0px 0px" size="316px 38px" />
                 <RoundCorner id="legendSwatch1" profile="rhmMapLegendCap" position="0px 0px" size="48px 38px" />
                 <Text id="legendLabel1" profile="rhmMapLegendRowText" position="60px 0px" size="246px 38px" text="$l10n_rhm_map_crop_tier_1" />
             </GuiElement>
 
-            <GuiElement profile="rhmCardContainer" position="20px -144px" size="316px 38px">
+            <GuiElement id="legendRow2" profile="rhmCardContainer" position="20px -144px" size="316px 38px">
                 <RoundCorner id="legendRowBg2" profile="rhmMapLegendPill" position="0px 0px" size="316px 38px" />
                 <RoundCorner id="legendSwatch2" profile="rhmMapLegendCap" position="0px 0px" size="48px 38px" />
                 <Text id="legendLabel2" profile="rhmMapLegendRowText" position="60px 0px" size="246px 38px" text="$l10n_rhm_map_crop_tier_2" />
             </GuiElement>
 
-            <GuiElement profile="rhmCardContainer" position="20px -188px" size="316px 38px">
+            <GuiElement id="legendRow3" profile="rhmCardContainer" position="20px -188px" size="316px 38px">
                 <RoundCorner id="legendRowBg3" profile="rhmMapLegendPill" position="0px 0px" size="316px 38px" />
                 <RoundCorner id="legendSwatch3" profile="rhmMapLegendCap" position="0px 0px" size="48px 38px" />
                 <Text id="legendLabel3" profile="rhmMapLegendRowText" position="60px 0px" size="246px 38px" text="$l10n_rhm_map_crop_tier_3" />
             </GuiElement>
 
-            <GuiElement profile="rhmCardContainer" position="20px -232px" size="316px 38px">
+            <GuiElement id="legendRow4" profile="rhmCardContainer" position="20px -232px" size="316px 38px">
                 <RoundCorner id="legendRowBg4" profile="rhmMapLegendPill" position="0px 0px" size="316px 38px" />
                 <RoundCorner id="legendSwatch4" profile="rhmMapLegendCap" position="0px 0px" size="48px 38px" />
                 <Text id="legendLabel4" profile="rhmMapLegendRowText" position="60px 0px" size="246px 38px" text="$l10n_rhm_map_crop_tier_4" />
             </GuiElement>
 
-            <GuiElement profile="rhmCardContainer" position="20px -276px" size="316px 38px">
+            <GuiElement id="legendRow5" profile="rhmCardContainer" position="20px -276px" size="316px 38px">
                 <RoundCorner id="legendRowBg5" profile="rhmMapLegendPill" position="0px 0px" size="316px 38px" />
                 <RoundCorner id="legendSwatch5" profile="rhmMapLegendCap" position="0px 0px" size="48px 38px" />
                 <Text id="legendLabel5" profile="rhmMapLegendRowText" position="60px 0px" size="246px 38px" text="$l10n_rhm_map_crop_tier_5" />
@@ -74,10 +75,20 @@
             </GuiElement>
 
             <!-- Conditions & Bake Status Card -->
-            <GuiElement profile="rhmCardContainer" position="20px -448px" size="316px 54px">
+            <GuiElement id="conditionsBox" profile="rhmCardContainer" position="20px -448px" size="316px 54px">
                 <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 54px" />
                 <Text id="conditionText" profile="rhmStatusText" position="14px -8px" size="288px 20px" text="$l10n_rhm_map_cond_dry" textSize="12px" />
                 <Text id="statusText" profile="rhmMapBodyText" position="14px -30px" size="288px 18px" text="$l10n_rhm_map_status_ready" textSize="12px" />
+            </GuiElement>
+
+            <!-- Live Field & Crop Breakdown Inspector (shown on Layer 3: My Fields) -->
+            <GuiElement id="fieldInspectorBox" profile="rhmCardContainer" position="20px -388px" size="316px 176px" visible="false">
+                <RoundCorner profile="rhmMapInfoPill" position="0px 0px" size="316px 176px" />
+                <Text id="fieldInspectorTitle" profile="rhmCardSubValue" position="14px -8px" size="288px 14px" text="$l10n_rhm_map_inspector_title" textSize="11px" />
+                <Text id="fieldInspectorHeader" profile="rhmStatusText" position="14px -24px" size="288px 22px" text="--" textSize="14px" textLayoutMode="resize" />
+                <Text id="fieldInspectorArea" profile="rhmMapLegendText" position="14px -48px" size="288px 20px" text="" textSize="12px" textLayoutMode="resize" />
+                <Bitmap profile="rhmDividerLine" position="14px -72px" size="288px 1px" />
+                <Text id="fieldInspectorCrops" profile="rhmMapBodyText" position="14px -80px" size="288px 88px" text="" textSize="12px" textMaxNumLines="5" />
             </GuiElement>
 
             <!-- Optional Notice Pill (disabled / external moisture source) -->

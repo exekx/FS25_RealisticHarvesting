@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="System wilgotności wyłączony"/>
         <text name="rhm_probe_disabled_badge" text="WYŁ."/>
         <text name="rhm_probe_disabled_hint" text="Włącz symulację wilgotności w ustawieniach gry"/>
-        <text name="rhm_tab_moisture_map" text="Mapa cieplna wilgotności"/>
-        <text name="rhm_tab_moisture_map_desc" text="Jakościowy podgląd wilgotności powierzchniowej i glebowej na polach bez dokładnych liczb."/>
+        <text name="rhm_tab_moisture_map" text="Mapa RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktywna mapa wilgotności powierzchni, gleby oraz rzeczywistych granic pól."/>
         <text name="rhm_map_layer_crop" text="Wilgotność powierzchni"/>
         <text name="rhm_map_layer_soil" text="Wilgotność gleby"/>
         <text name="rhm_map_legend_title" text="Strefy wilgotności"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Warunki: Aktywne przesychanie"/>
         <text name="rhm_map_cond_dew" text="Warunki: Rosa na roślinach"/>
         <text name="rhm_map_cond_rain" text="Warunki: Opady / Nawilżenie"/>
+        <text name="rhm_map_status_no_fields" text="Nie wykryto danych pól"/>
+        <text name="rhm_map_layer_fields" text="Moje pola"/>
+        <text name="rhm_map_fields_hint" text="Pokazuje rzeczywiste granice orki, połączone pola, własne działki i aktywne kontrakty."/>
+        <text name="rhm_map_fields_tip" text="Najedź na podświetlone pole, aby zobaczyć rzeczywistą powierzchnię, numery i uprawy."/>
+        <text name="rhm_map_field_cat_single" text="Własne pole"/>
+        <text name="rhm_map_field_cat_merged" text="Połączone pola"/>
+        <text name="rhm_map_field_cat_custom" text="Nowo zaorane pole"/>
+        <text name="rhm_map_field_cat_contract" text="Aktywny kontrakt"/>
+        <text name="rhm_map_inspector_title" text="INSPEKTOR POLA"/>
+        <text name="rhm_map_field_summary_title" text="Przegląd farmy"/>
+        <text name="rhm_map_fields_scanning" text="Skanowanie pól... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d pól (%d połącz.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Najedź na dowolne podświetlone pole, aby sprawdzić powierzchnię i uprawy."/>
+        <text name="rhm_map_field_custom_fmt" text="Własne pole #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Gotowe"/>
+        <text name="rhm_map_crop_state_growing" text="Rośnie"/>
+        <text name="rhm_map_crop_state_cut" text="Zebrane"/>
+        <text name="rhm_map_crop_state_withered" text="Uschnięte"/>
+        <text name="rhm_map_crop_state_bare" text="Uprawione / Puste"/>
+        <text name="rhm_map_status_initializing" text="Inicjalizowanie mapy..."/>
     </texts>
 </l10n>

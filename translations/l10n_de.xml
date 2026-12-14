@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Feuchtigkeitssystem deaktiviert"/>
         <text name="rhm_probe_disabled_badge" text="AUS"/>
         <text name="rhm_probe_disabled_hint" text="Aktiviere die Feuchtigkeitssimulation in den Spieleinstellungen"/>
-        <text name="rhm_tab_moisture_map" text="Feuchtigkeits-Heatmap"/>
-        <text name="rhm_tab_moisture_map_desc" text="Qualitative Feldübersicht über Oberflächen- und Bodenfeuchte ohne genaue Prozentwerte."/>
+        <text name="rhm_tab_moisture_map" text="RH-Karte"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktive Kartenübersicht für Oberflächenfeuchte, Bodenfeuchte und reale Feldgrenzen."/>
         <text name="rhm_map_layer_crop" text="Oberflächenfeuchte"/>
         <text name="rhm_map_layer_soil" text="Bodenfeuchte"/>
         <text name="rhm_map_legend_title" text="Feuchtigkeitszonen"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Bedingungen: Abtrocknend"/>
         <text name="rhm_map_cond_dew" text="Bedingungen: Tau auf Bestand"/>
         <text name="rhm_map_cond_rain" text="Bedingungen: Regen / Befeuchtung"/>
+        <text name="rhm_map_status_no_fields" text="Keine Felddaten erkannt"/>
+        <text name="rhm_map_layer_fields" text="Meine Felder"/>
+        <text name="rhm_map_fields_hint" text="Zeigt reale gepflügte Grenzen Ihrer Felder, zusammengelegte Flächen, eigene Parzellen und Aufträge."/>
+        <text name="rhm_map_fields_tip" text="Fahren Sie über ein markiertes Feld, um reale Fläche, Feldnummern und Kulturen anzuzeigen."/>
+        <text name="rhm_map_field_cat_single" text="Eigenes Feld"/>
+        <text name="rhm_map_field_cat_merged" text="Zusammengelegte Felder"/>
+        <text name="rhm_map_field_cat_custom" text="Selbst gepflügtes Feld"/>
+        <text name="rhm_map_field_cat_contract" text="Aktiver Auftrag"/>
+        <text name="rhm_map_inspector_title" text="FELDINSPEKTOR"/>
+        <text name="rhm_map_field_summary_title" text="Hofübersicht"/>
+        <text name="rhm_map_fields_scanning" text="Felder werden gescannt... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d Felder (%d vereint) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Fahren Sie über ein markiertes Feld für Fläche und Kulturen."/>
+        <text name="rhm_map_field_custom_fmt" text="Eigenes Feld #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Erntereif"/>
+        <text name="rhm_map_crop_state_growing" text="Wachsend"/>
+        <text name="rhm_map_crop_state_cut" text="Geerntet"/>
+        <text name="rhm_map_crop_state_withered" text="Verdorrt"/>
+        <text name="rhm_map_crop_state_bare" text="Bearbeitet / Brach"/>
+        <text name="rhm_map_status_initializing" text="Karte wird initialisiert..."/>
     </texts>
 </l10n>

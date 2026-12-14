@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Система влажности отключена"/>
         <text name="rhm_probe_disabled_badge" text="ВЫКЛ"/>
         <text name="rhm_probe_disabled_hint" text="Включите симуляцию влажности в настройках игры"/>
-        <text name="rhm_tab_moisture_map" text="Тепловая карта влажности"/>
-        <text name="rhm_tab_moisture_map_desc" text="Качественный обзор поверхностной и почвенной влажности на полях без точных цифр."/>
+        <text name="rhm_tab_moisture_map" text="Карта RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Интерактивная карта влажности поверхности, почвы и реальных границ полей."/>
         <text name="rhm_map_layer_crop" text="Поверхностная влага"/>
         <text name="rhm_map_layer_soil" text="Влажность почвы"/>
         <text name="rhm_map_legend_title" text="Зоны влажности"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Условия: Активное подсыхание"/>
         <text name="rhm_map_cond_dew" text="Условия: Поверхностная роса"/>
         <text name="rhm_map_cond_rain" text="Условия: Осадки / Увлажнение"/>
+        <text name="rhm_map_status_no_fields" text="Данные полей не обнаружены"/>
+        <text name="rhm_map_layer_fields" text="Мои поля"/>
+        <text name="rhm_map_fields_hint" text="Показывает реальные границы пашни, объединённые массивы, распаханные участки и контракты."/>
+        <text name="rhm_map_fields_tip" text="Наведите на подсвеченное поле, чтобы увидеть реальную площадь, номера и культуры."/>
+        <text name="rhm_map_field_cat_single" text="Своё поле"/>
+        <text name="rhm_map_field_cat_merged" text="Объединённые поля"/>
+        <text name="rhm_map_field_cat_custom" text="Распаханное поле"/>
+        <text name="rhm_map_field_cat_contract" text="Активный контракт"/>
+        <text name="rhm_map_inspector_title" text="ИНСПЕКТОР ПОЛЯ"/>
+        <text name="rhm_map_field_summary_title" text="Обзор фермы"/>
+        <text name="rhm_map_fields_scanning" text="Сканирование полей... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d полей (%d объед.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Наведите на поле для просмотра площади и культур."/>
+        <text name="rhm_map_field_custom_fmt" text="Новое поле #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Готово"/>
+        <text name="rhm_map_crop_state_growing" text="Растёт"/>
+        <text name="rhm_map_crop_state_cut" text="Убрано"/>
+        <text name="rhm_map_crop_state_withered" text="Увяло"/>
+        <text name="rhm_map_crop_state_bare" text="Пашня / Стерня"/>
+        <text name="rhm_map_status_initializing" text="Инициализация карты..."/>
     </texts>
 </l10n>

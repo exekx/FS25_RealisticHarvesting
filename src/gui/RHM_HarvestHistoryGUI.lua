@@ -40,12 +40,17 @@ function RHM_HarvestHistoryGUI:setupPages()
         return self:getPlayerEnteredCombine() ~= nil
     end
 
+    local mapTabSlice = "rhmUi.icon_cause_moisture"
+    if g_overlayManager and g_overlayManager.getSliceInfoById and g_overlayManager:getSliceInfoById("gui.icon_ingameMenu_map") ~= nil then
+        mapTabSlice = "gui.icon_ingameMenu_map"
+    end
+
     local pages = {
         { self.pageTrip, 'rhmUi.icon_tab_trip', isCombinePredicate },
         { self.pageFields, 'rhmUi.icon_field' },
         { self.pageFleet, 'rhmUi.icon_tab_fleet' },
         { self.pageAnalytics, 'rhmUi.icon_tab_analytics' },
-        { self.pageMoistureMap, 'rhmUi.icon_cause_moisture' }
+        { self.pageMoistureMap, mapTabSlice }
     }
 
     for idx, thisPage in ipairs(pages) do

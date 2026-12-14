@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Fuktighetssystem deaktivert"/>
         <text name="rhm_probe_disabled_badge" text="AV"/>
         <text name="rhm_probe_disabled_hint" text="Aktiver fuktighetssimulering i spillinnstillingene"/>
-        <text name="rhm_tab_moisture_map" text="Fuktighets-varmekart"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ oversikt over overflate- og jordfuktighet uten nøyaktige tall."/>
+        <text name="rhm_tab_moisture_map" text="RH-kart"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktivt kart for overflatefuktighet, jordfuktighet og faktiske jordegrenser."/>
         <text name="rhm_map_layer_crop" text="Overflatefuktighet"/>
         <text name="rhm_map_layer_soil" text="Jordfuktighet"/>
         <text name="rhm_map_legend_title" text="Fuktsoner"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Forhold: Tørker aktivt"/>
         <text name="rhm_map_cond_dew" text="Forhold: Overflatedugg"/>
         <text name="rhm_map_cond_rain" text="Forhold: Regn / Fuktighet"/>
+        <text name="rhm_map_status_no_fields" text="Ingen jordedata funnet"/>
+        <text name="rhm_map_layer_fields" text="Mine jorder"/>
+        <text name="rhm_map_fields_hint" text="Viser faktiske pløyde grenser, sammenslåtte jorder, egne stykker og aktive kontrakter."/>
+        <text name="rhm_map_fields_tip" text="Hold over et markert jorde for å se reelt areal, numre og vekster."/>
+        <text name="rhm_map_field_cat_single" text="Eget jorde"/>
+        <text name="rhm_map_field_cat_merged" text="Sammenslåtte jorder"/>
+        <text name="rhm_map_field_cat_custom" text="Nypløyd jorde"/>
+        <text name="rhm_map_field_cat_contract" text="Aktiv kontrakt"/>
+        <text name="rhm_map_inspector_title" text="JORDEINSPEKTØR"/>
+        <text name="rhm_map_field_summary_title" text="Gårdsoversikt"/>
+        <text name="rhm_map_fields_scanning" text="Skanner jorder... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d jorder (%d sammensl.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Hold over et markert jorde for areal og vekster."/>
+        <text name="rhm_map_field_custom_fmt" text="Eget jorde #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Klar"/>
+        <text name="rhm_map_crop_state_growing" text="Vokser"/>
+        <text name="rhm_map_crop_state_cut" text="Høstet"/>
+        <text name="rhm_map_crop_state_withered" text="Visnet"/>
+        <text name="rhm_map_crop_state_bare" text="Bearbeidet / Bar"/>
+        <text name="rhm_map_status_initializing" text="Initialiserer kart..."/>
     </texts>
 </l10n>

@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Fuktsystem inaktiverat"/>
         <text name="rhm_probe_disabled_badge" text="AV"/>
         <text name="rhm_probe_disabled_hint" text="Aktivera fuktsimulering i spelinställningarna"/>
-        <text name="rhm_tab_moisture_map" text="Värmekarta för fukt"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ fältöversikt över yt- och markfuktighet utan exakta siffror."/>
+        <text name="rhm_tab_moisture_map" text="RH-karta"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktiv karta för ytfuktighet, markfuktighet och verkliga åkergränser."/>
         <text name="rhm_map_layer_crop" text="Ytfuktighet"/>
         <text name="rhm_map_layer_soil" text="Jordfukt"/>
         <text name="rhm_map_legend_title" text="Fuktzoner"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Förhållanden: Torkar aktivt"/>
         <text name="rhm_map_cond_dew" text="Förhållanden: Ytdagg"/>
         <text name="rhm_map_cond_rain" text="Förhållanden: Regn / Blötläggning"/>
+        <text name="rhm_map_status_no_fields" text="Inga åkerdata hittades"/>
+        <text name="rhm_map_layer_fields" text="Mina åkrar"/>
+        <text name="rhm_map_fields_hint" text="Visar verkliga plöjda gränser, sammanslagna åkrar, egna stycken och aktiva kontrakt."/>
+        <text name="rhm_map_fields_tip" text="Håll över en markerad åker för att se verklig areal, nummer och grödor."/>
+        <text name="rhm_map_field_cat_single" text="Egen åker"/>
+        <text name="rhm_map_field_cat_merged" text="Sammanslagna åkrar"/>
+        <text name="rhm_map_field_cat_custom" text="Nyplöjd åker"/>
+        <text name="rhm_map_field_cat_contract" text="Aktivt kontrakt"/>
+        <text name="rhm_map_inspector_title" text="ÅKERINSPEKTÖR"/>
+        <text name="rhm_map_field_summary_title" text="Gårdsöversikt"/>
+        <text name="rhm_map_fields_scanning" text="Skannar åkrar... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d åkrar (%d sammansl.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Håll över en markerad åker för areal och grödor."/>
+        <text name="rhm_map_field_custom_fmt" text="Egen åker #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Redo"/>
+        <text name="rhm_map_crop_state_growing" text="Växer"/>
+        <text name="rhm_map_crop_state_cut" text="Skördad"/>
+        <text name="rhm_map_crop_state_withered" text="Vissnad"/>
+        <text name="rhm_map_crop_state_bare" text="Bearbetad / Bar"/>
+        <text name="rhm_map_status_initializing" text="Initierar karta..."/>
     </texts>
 </l10n>

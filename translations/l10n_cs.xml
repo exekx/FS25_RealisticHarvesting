@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="水分系统已禁用"/>
         <text name="rhm_probe_disabled_badge" text="关闭"/>
         <text name="rhm_probe_disabled_hint" text="请在游戏设置中启用水分模拟"/>
-        <text name="rhm_tab_moisture_map" text="水分热力图"/>
-        <text name="rhm_tab_moisture_map_desc" text="不含精确数值的地表与土壤湿度定性农田热力概览。"/>
+        <text name="rhm_tab_moisture_map" text="RH 地图"/>
+        <text name="rhm_tab_moisture_map_desc" text="交互式查看作物表面湿度、土壤水分及真实耕地边界。"/>
         <text name="rhm_map_layer_crop" text="地表湿度"/>
         <text name="rhm_map_layer_soil" text="土壤水分"/>
         <text name="rhm_map_legend_title" text="水分分区"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="天气状况：正在变干"/>
         <text name="rhm_map_cond_dew" text="天气状况：表面有露水"/>
         <text name="rhm_map_cond_rain" text="天气状况：降雨 / 增湿"/>
+        <text name="rhm_map_status_no_fields" text="未检测到农田数据"/>
+        <text name="rhm_map_layer_fields" text="我的农田"/>
+        <text name="rhm_map_fields_hint" text="显示农田的真实耕作边界、合并田块、自建地块及当前合同田块。"/>
+        <text name="rhm_map_fields_tip" text="将光标悬停在高亮农田上可查看真实面积、编号和作物信息。"/>
+        <text name="rhm_map_field_cat_single" text="自有农田"/>
+        <text name="rhm_map_field_cat_merged" text="合并农田"/>
+        <text name="rhm_map_field_cat_custom" text="自建耕地"/>
+        <text name="rhm_map_field_cat_contract" text="进行中合同"/>
+        <text name="rhm_map_inspector_title" text="农田检查器"/>
+        <text name="rhm_map_field_summary_title" text="农场概览"/>
+        <text name="rhm_map_fields_scanning" text="正在扫描农田... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d 块农田 (%d 合并) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="将光标悬停在高亮农田上查看面积和作物。"/>
+        <text name="rhm_map_field_custom_fmt" text="自建农田 #%d"/>
+        <text name="rhm_map_crop_state_ready" text="可收获"/>
+        <text name="rhm_map_crop_state_growing" text="生长中"/>
+        <text name="rhm_map_crop_state_cut" text="已收获"/>
+        <text name="rhm_map_crop_state_withered" text="枯萎"/>
+        <text name="rhm_map_crop_state_bare" text="已翻耕 / 空地"/>
+        <text name="rhm_map_status_initializing" text="正在初始化地图..."/>
     </texts>
 </l10n>

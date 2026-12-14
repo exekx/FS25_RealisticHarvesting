@@ -2145,8 +2145,14 @@ function RHMDraggableHUD:buildActiveCells()
 
         local badgePct = nil
         local fid = (trip and (trip.masterFieldId or trip.fieldId)) or 0
-        if fid > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa then
-            local nomHa = RHM_HarvestTracker.getFieldNominalAreaHa(fid, nil, nil, farmId)
+        local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+        if fid ~= 0 and tracker and tracker.getFieldHarvestProgress and tripAreaHa > 0.005 then
+            local pct, effArea = tracker:getFieldHarvestProgress(farmId, fid, trip and trip.cropName, tripAreaHa)
+            if effArea and effArea > 0.05 then
+                badgePct = string.format("(%.0f%%)", math.min(100.0, pct or 0))
+            end
+        elseif fid > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa then
+            local nomHa = RHM_HarvestTracker.getFieldNominalAreaHa(fid, nil, nil, farmId, trip and trip.cropName)
             if nomHa and nomHa > 0.05 and tripAreaHa > 0.005 then
                 local pct = math.min(100.0, (tripAreaHa / nomHa) * 100.0)
                 badgePct = string.format("(%.0f%%)", pct)

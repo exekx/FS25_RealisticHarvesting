@@ -60,6 +60,12 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         self.harvestTracker = RHM_HarvestTracker.new()
     end
 
+    -- EN: Initialize unified ground-truth field scanner (server active combine + client RH Map)
+    -- UA: Ініціалізуємо єдиний сканер реальних меж та площі полів (сервер + карта RH клієнта)
+    if RHM_FieldScanner then
+        self.fieldScanner = RHM_FieldScanner.new()
+    end
+
     -- EN: Initialize native 3-layer harvesting moisture simulation engine
     -- UA: Ініціалізуємо вбудовану 3-шарову систему симуляції вологості для жнив
     if RHM_MoistureSystem then
@@ -513,6 +519,9 @@ end
 function RHM_RealisticHarvestManager:update(dt)
     if self.moistureSystem and self.moistureSystem.update then
         self.moistureSystem:update(dt)
+    end
+    if self.fieldScanner and self.fieldScanner.update then
+        self.fieldScanner:update(dt)
     end
 
     -- EN: Detect unofficial external runtime patches and mutually exclusive combine physics controllers
@@ -1260,6 +1269,10 @@ end
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end
+    if self.fieldScanner then
+        self.fieldScanner:delete()
+        self.fieldScanner = nil
+    end
     if self.moistureMap then
         self.moistureMap:delete()
         self.moistureMap = nil

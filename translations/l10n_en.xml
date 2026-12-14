@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Moisture system disabled"/>
         <text name="rhm_probe_disabled_badge" text="OFF"/>
         <text name="rhm_probe_disabled_hint" text="Enable Moisture Simulation in Game Settings"/>
-        <text name="rhm_tab_moisture_map" text="Moisture Heatmap"/>
-        <text name="rhm_tab_moisture_map_desc" text="Qualitative field overview of surface and soil moisture without exact values."/>
+        <text name="rhm_tab_moisture_map" text="RH Map"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interactive map overview for surface wetness, soil moisture, and real field boundaries."/>
         <text name="rhm_map_layer_crop" text="Surface Moisture"/>
         <text name="rhm_map_layer_soil" text="Soil Moisture"/>
         <text name="rhm_map_legend_title" text="Moisture Zones"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Conditions: Actively Drying"/>
         <text name="rhm_map_cond_dew" text="Conditions: Surface Dew Present"/>
         <text name="rhm_map_cond_rain" text="Conditions: Rain / Wetting"/>
+        <text name="rhm_map_status_no_fields" text="No field data detected"/>
+        <text name="rhm_map_layer_fields" text="My Fields"/>
+        <text name="rhm_map_fields_hint" text="Shows real plowed boundaries of your fields, merged clusters, custom plots, and active contracts."/>
+        <text name="rhm_map_fields_tip" text="Hover any highlighted field to inspect real plowed area, merged field numbers, and planted crops."/>
+        <text name="rhm_map_field_cat_single" text="Owned Field"/>
+        <text name="rhm_map_field_cat_merged" text="Merged Fields"/>
+        <text name="rhm_map_field_cat_custom" text="Custom Plowed Field"/>
+        <text name="rhm_map_field_cat_contract" text="Active Contract"/>
+        <text name="rhm_map_inspector_title" text="FIELD INSPECTOR"/>
+        <text name="rhm_map_field_summary_title" text="Farm Overview"/>
+        <text name="rhm_map_fields_scanning" text="Scanning fields... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d Fields (%d Merged) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Hover any highlighted field to inspect real area and planted crops."/>
+        <text name="rhm_map_field_custom_fmt" text="Custom Field #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Ready"/>
+        <text name="rhm_map_crop_state_growing" text="Growing"/>
+        <text name="rhm_map_crop_state_cut" text="Harvested"/>
+        <text name="rhm_map_crop_state_withered" text="Withered"/>
+        <text name="rhm_map_crop_state_bare" text="Tilled / Bare"/>
+        <text name="rhm_map_status_initializing" text="Initializing map..."/>
     </texts>
 </l10n>

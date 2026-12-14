@@ -749,8 +749,8 @@
         <text name="rhm_probe_disabled_title" text="Sistemul de umiditate dezactivat"/>
         <text name="rhm_probe_disabled_badge" text="OPRIT"/>
         <text name="rhm_probe_disabled_hint" text="Activați simularea umidității în Setările jocului"/>
-        <text name="rhm_tab_moisture_map" text="Hartă termică umiditate"/>
-        <text name="rhm_tab_moisture_map_desc" text="Prezentare calitativă a umidității de suprafață și a solului fără valori exacte."/>
+        <text name="rhm_tab_moisture_map" text="Hartă RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Hartă interactivă pentru umiditatea de suprafață, a solului și limitele reale ale parcelelor."/>
         <text name="rhm_map_layer_crop" text="Umiditate suprafață"/>
         <text name="rhm_map_layer_soil" text="Umiditate sol"/>
         <text name="rhm_map_legend_title" text="Zone de umiditate"/>
@@ -776,5 +776,25 @@
         <text name="rhm_map_cond_drying" text="Condiții: Uscare activă"/>
         <text name="rhm_map_cond_dew" text="Condiții: Rouă la suprafață"/>
         <text name="rhm_map_cond_rain" text="Condiții: Ploaie / Umezire"/>
+        <text name="rhm_map_status_no_fields" text="Nu au fost detectate date de câmp"/>
+        <text name="rhm_map_layer_fields" text="Terenurile mele"/>
+        <text name="rhm_map_fields_hint" text="Arată limitele reale arate, terenurile unite, parcelele noi și contractele active."/>
+        <text name="rhm_map_fields_tip" text="Plasați cursorul pe un teren evidențiat pentru suprafața reală, numere și culturi."/>
+        <text name="rhm_map_field_cat_single" text="Teren propriu"/>
+        <text name="rhm_map_field_cat_merged" text="Terenuri unite"/>
+        <text name="rhm_map_field_cat_custom" text="Parcelă arată"/>
+        <text name="rhm_map_field_cat_contract" text="Contract activ"/>
+        <text name="rhm_map_inspector_title" text="INSPECTOR TEREN"/>
+        <text name="rhm_map_field_summary_title" text="Rezumat fermă"/>
+        <text name="rhm_map_fields_scanning" text="Scanare terenuri... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d terenuri (%d unite) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Plasați cursorul peste un teren pentru suprafață și culturi."/>
+        <text name="rhm_map_field_custom_fmt" text="Teren propriu #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Pregătit"/>
+        <text name="rhm_map_crop_state_growing" text="În creștere"/>
+        <text name="rhm_map_crop_state_cut" text="Recoltat"/>
+        <text name="rhm_map_crop_state_withered" text="Ofilit"/>
+        <text name="rhm_map_crop_state_bare" text="Lucrat / Gol"/>
+        <text name="rhm_map_status_initializing" text="Se inițializează harta..."/>
     </texts>
 </l10n>

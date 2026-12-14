@@ -751,8 +751,8 @@
         <text name="rhm_probe_disabled_title" text="Sistema de humedad desactivado"/>
         <text name="rhm_probe_disabled_badge" text="DESACT."/>
         <text name="rhm_probe_disabled_hint" text="Activa la simulación de humedad en la configuración del juego"/>
-        <text name="rhm_tab_moisture_map" text="Mapa térmico de humedad"/>
-        <text name="rhm_tab_moisture_map_desc" text="Vista cualitativa de la humedad superficial y del suelo sin cifras exactas."/>
+        <text name="rhm_tab_moisture_map" text="Mapa RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Vista interactiva de humedad superficial, del suelo y límites reales de los campos."/>
         <text name="rhm_map_layer_crop" text="Humedad superficial"/>
         <text name="rhm_map_layer_soil" text="Humedad del suelo"/>
         <text name="rhm_map_legend_title" text="Zonas de humedad"/>
@@ -778,5 +778,25 @@
         <text name="rhm_map_cond_drying" text="Condiciones: Secando activamente"/>
         <text name="rhm_map_cond_dew" text="Condiciones: Rocío superficial"/>
         <text name="rhm_map_cond_rain" text="Condiciones: Lluvia / Humedeciendo"/>
+        <text name="rhm_map_status_no_fields" text="No se detectaron datos de campos"/>
+        <text name="rhm_map_layer_fields" text="Mis campos"/>
+        <text name="rhm_map_fields_hint" text="Muestra los límites reales arados, campos unidos, parcelas creadas y contratos activos."/>
+        <text name="rhm_map_fields_tip" text="Pasa el cursor sobre un campo resaltado para ver su área real, números y cultivos."/>
+        <text name="rhm_map_field_cat_single" text="Campo propio"/>
+        <text name="rhm_map_field_cat_merged" text="Campos unidos"/>
+        <text name="rhm_map_field_cat_custom" text="Campo arado"/>
+        <text name="rhm_map_field_cat_contract" text="Contrato activo"/>
+        <text name="rhm_map_inspector_title" text="INSPECTOR DE CAMPO"/>
+        <text name="rhm_map_field_summary_title" text="Resumen de granja"/>
+        <text name="rhm_map_fields_scanning" text="Escaneando campos... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d campos (%d unidos) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Pasa el cursor sobre un campo resaltado para ver área y cultivos."/>
+        <text name="rhm_map_field_custom_fmt" text="Campo propio #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Listo"/>
+        <text name="rhm_map_crop_state_growing" text="Creciendo"/>
+        <text name="rhm_map_crop_state_cut" text="Cosechado"/>
+        <text name="rhm_map_crop_state_withered" text="Marchito"/>
+        <text name="rhm_map_crop_state_bare" text="Labrado / Sin cultivo"/>
+        <text name="rhm_map_status_initializing" text="Inicializando mapa..."/>
     </texts>
 </l10n>

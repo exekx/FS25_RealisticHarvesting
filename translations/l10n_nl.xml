@@ -749,8 +749,8 @@
         <text name="rhm_probe_disabled_title" text="Vochtsysteem uitgeschakeld"/>
         <text name="rhm_probe_disabled_badge" text="UIT"/>
         <text name="rhm_probe_disabled_hint" text="Schakel vochtsimulatie in bij de spelinstellingen"/>
-        <text name="rhm_tab_moisture_map" text="Vocht-heatmap"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kwalitatief overzicht van oppervlakte- en bodemvocht zonder exacte waarden."/>
+        <text name="rhm_tab_moisture_map" text="RH-kaart"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interactieve kaart voor oppervlaktevocht, bodemvocht en echte perceelgrenzen."/>
         <text name="rhm_map_layer_crop" text="Oppervlaktevocht"/>
         <text name="rhm_map_layer_soil" text="Bodemvocht"/>
         <text name="rhm_map_legend_title" text="Vochtzones"/>
@@ -776,5 +776,25 @@
         <text name="rhm_map_cond_drying" text="Omstandigheden: Actief opdrogend"/>
         <text name="rhm_map_cond_dew" text="Omstandigheden: Dauw op gewas"/>
         <text name="rhm_map_cond_rain" text="Omstandigheden: Regen / Vernatting"/>
+        <text name="rhm_map_status_no_fields" text="Geen veldgegevens gevonden"/>
+        <text name="rhm_map_layer_fields" text="Mijn velden"/>
+        <text name="rhm_map_fields_hint" text="Toont echte geploegde grenzen, samengevoegde velden, eigen percelen en actieve contracten."/>
+        <text name="rhm_map_fields_tip" text="Beweeg over een gemarkeerd veld om echte oppervlakte, nummers en gewassen te zien."/>
+        <text name="rhm_map_field_cat_single" text="Eigen veld"/>
+        <text name="rhm_map_field_cat_merged" text="Samengevoegde velden"/>
+        <text name="rhm_map_field_cat_custom" text="Geploegd perceel"/>
+        <text name="rhm_map_field_cat_contract" text="Actief contract"/>
+        <text name="rhm_map_inspector_title" text="VELDINSPECTOR"/>
+        <text name="rhm_map_field_summary_title" text="Boerderijoverzicht"/>
+        <text name="rhm_map_fields_scanning" text="Velden scannen... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d velden (%d sameng.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Beweeg over een gemarkeerd veld voor oppervlakte en gewassen."/>
+        <text name="rhm_map_field_custom_fmt" text="Eigen veld #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Klaar"/>
+        <text name="rhm_map_crop_state_growing" text="Groeiend"/>
+        <text name="rhm_map_crop_state_cut" text="Geoogst"/>
+        <text name="rhm_map_crop_state_withered" text="Verdord"/>
+        <text name="rhm_map_crop_state_bare" text="Bewerkt / Kaal"/>
+        <text name="rhm_map_status_initializing" text="Kaart initialiseren..."/>
     </texts>
 </l10n>

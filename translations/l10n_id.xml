@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Sistem kelembapan nonaktif"/>
         <text name="rhm_probe_disabled_badge" text="MATI"/>
         <text name="rhm_probe_disabled_hint" text="Aktifkan Simulasi Kelembapan di Pengaturan Game"/>
-        <text name="rhm_tab_moisture_map" text="Peta Panas Kelembapan"/>
-        <text name="rhm_tab_moisture_map_desc" text="Gambaran kualitatif kelembapan permukaan dan tanah di lahan tanpa angka pasti."/>
+        <text name="rhm_tab_moisture_map" text="Peta RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Peta interaktif untuk kelembapan permukaan, tanah, dan batas lahan sebenarnya."/>
         <text name="rhm_map_layer_crop" text="Kelembapan Permukaan"/>
         <text name="rhm_map_layer_soil" text="Kelembapan Tanah"/>
         <text name="rhm_map_legend_title" text="Zona Kelembapan"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Kondisi: Aktif Mengering"/>
         <text name="rhm_map_cond_dew" text="Kondisi: Embun Permukaan"/>
         <text name="rhm_map_cond_rain" text="Kondisi: Hujan / Pembasahan"/>
+        <text name="rhm_map_status_no_fields" text="Data lahan tidak terdeteksi"/>
+        <text name="rhm_map_layer_fields" text="Lahan Saya"/>
+        <text name="rhm_map_fields_hint" text="Menampilkan batas bajak asli, lahan gabungan, petak buatan, dan kontrak aktif."/>
+        <text name="rhm_map_fields_tip" text="Arahkan kursor ke lahan tersorot untuk melihat luas asli, nomor, dan tanaman."/>
+        <text name="rhm_map_field_cat_single" text="Lahan Milik"/>
+        <text name="rhm_map_field_cat_merged" text="Lahan Gabungan"/>
+        <text name="rhm_map_field_cat_custom" text="Lahan Bajak Baru"/>
+        <text name="rhm_map_field_cat_contract" text="Kontrak Aktif"/>
+        <text name="rhm_map_inspector_title" text="INSPEKTOR LAHAN"/>
+        <text name="rhm_map_field_summary_title" text="Ringkasan Kebun"/>
+        <text name="rhm_map_fields_scanning" text="Memindai lahan... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d Lahan (%d Gabung) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Arahkan kursor ke lahan tersorot untuk melihat luas dan tanaman."/>
+        <text name="rhm_map_field_custom_fmt" text="Lahan Khusus #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Siap Panen"/>
+        <text name="rhm_map_crop_state_growing" text="Tumbuh"/>
+        <text name="rhm_map_crop_state_cut" text="Dipanen"/>
+        <text name="rhm_map_crop_state_withered" text="Layu"/>
+        <text name="rhm_map_crop_state_bare" text="Diolah / Kosong"/>
+        <text name="rhm_map_status_initializing" text="Menginisialisasi peta..."/>
     </texts>
 </l10n>

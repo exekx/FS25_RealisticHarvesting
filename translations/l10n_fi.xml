@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Kosteusjärjestelmä pois käytöstä"/>
         <text name="rhm_probe_disabled_badge" text="POIS"/>
         <text name="rhm_probe_disabled_hint" text="Ota kosteussimulointi käyttöön peliasetuksissa"/>
-        <text name="rhm_tab_moisture_map" text="Kosteuden lämpökartta"/>
-        <text name="rhm_tab_moisture_map_desc" text="Laadullinen yleiskatsaus peltojen pinta- ja maakosteudesta ilman tarkkoja lukuja."/>
+        <text name="rhm_tab_moisture_map" text="RH-kartta"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktiivinen kartta pintakosteudesta, maankosteudesta ja todellisista peltorajoista."/>
         <text name="rhm_map_layer_crop" text="Pintakosteus"/>
         <text name="rhm_map_layer_soil" text="Maan kosteus"/>
         <text name="rhm_map_legend_title" text="Kosteusvyöhykkeet"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Olosuhteet: Kuivuu aktiivisesti"/>
         <text name="rhm_map_cond_dew" text="Olosuhteet: Pintakaste"/>
         <text name="rhm_map_cond_rain" text="Olosuhteet: Sade / Kostuminen"/>
+        <text name="rhm_map_status_no_fields" text="Peltotietoja ei havaittu"/>
+        <text name="rhm_map_layer_fields" text="Omat pellot"/>
+        <text name="rhm_map_fields_hint" text="Näyttää todelliset kynnetyt rajat, yhdistetyt pellot, omat lohkot ja aktiiviset urakat."/>
+        <text name="rhm_map_fields_tip" text="Vie osoitin korostetun pellon päälle nähdäksesi alan, numerot ja viljelykasvit."/>
+        <text name="rhm_map_field_cat_single" text="Oma pelto"/>
+        <text name="rhm_map_field_cat_merged" text="Yhdistetyt pellot"/>
+        <text name="rhm_map_field_cat_custom" text="Kynnetty lohko"/>
+        <text name="rhm_map_field_cat_contract" text="Aktiivinen urakka"/>
+        <text name="rhm_map_inspector_title" text="PELTOTARKASTIN"/>
+        <text name="rhm_map_field_summary_title" text="Tilan yleiskatsaus"/>
+        <text name="rhm_map_fields_scanning" text="Skannataan peltoja... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d peltoa (%d yhdist.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Vie osoitin korostetun pellon päälle nähdäksesi alan ja kasvit."/>
+        <text name="rhm_map_field_custom_fmt" text="Oma pelto #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Valmis"/>
+        <text name="rhm_map_crop_state_growing" text="Kasvaa"/>
+        <text name="rhm_map_crop_state_cut" text="Puittu"/>
+        <text name="rhm_map_crop_state_withered" text="Lakastunut"/>
+        <text name="rhm_map_crop_state_bare" text="Muokattu / Paljas"/>
+        <text name="rhm_map_status_initializing" text="Alustetaan karttaa..."/>
     </texts>
 </l10n>

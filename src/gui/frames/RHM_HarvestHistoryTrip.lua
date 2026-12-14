@@ -275,7 +275,15 @@ function RHM_HarvestHistoryTrip:updateData()
     local harvestedL = trip.harvestedLiters or 0
     local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
     local harvestedTons = (trip.harvestedMassKg and trip.harvestedMassKg > 0) and (trip.harvestedMassKg / 1000.0) or (harvestedL * cDensity)
-    local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId)) or 0
+    local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, trip.cropName)) or 0
+    local progressPct = (nominalArea > 0.01) and math.min(100.0, (areaHa / nominalArea) * 100.0) or 0
+    if fieldId ~= 0 and tracker and tracker.getFieldHarvestProgress then
+        local livePct, effArea = tracker:getFieldHarvestProgress(farmId, masterId, trip.cropName, areaHa)
+        if effArea and effArea > 0.01 then
+            nominalArea = effArea
+            progressPct = livePct or progressPct
+        end
+    end
     if self.harvestedAreaText then
         self.harvestedAreaText:setText(RHM_UnitConverter.formatArea(areaHa, sys))
     end
@@ -288,7 +296,6 @@ function RHM_HarvestHistoryTrip:updateData()
     end
     if self.harvestedAreaSubText then
         if nominalArea > 0.01 then
-            local progressPct = math.min(100.0, (areaHa / nominalArea) * 100.0)
             local nominalLabel = (g_i18n and g_i18n:hasText("rhm_fields_nominal_area")) and g_i18n:getText("rhm_fields_nominal_area") or "Nominal Area"
             self.harvestedAreaSubText:setText(string.format("%s: %s (%.1f%%)%s", nominalLabel, RHM_UnitConverter.formatArea(nominalArea, sys), progressPct, rateStr))
         else

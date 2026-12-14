@@ -753,8 +753,8 @@
         <text name="rhm_probe_disabled_title" text="Système d&#x27;humidité désactivé"/>
         <text name="rhm_probe_disabled_badge" text="DÉSACT."/>
         <text name="rhm_probe_disabled_hint" text="Activez la simulation d&#x27;humidité dans les paramètres du jeu"/>
-        <text name="rhm_tab_moisture_map" text="Carte thermique d&#x27;humidité"/>
-        <text name="rhm_tab_moisture_map_desc" text="Aperçu qualitatif de l&#x27;humidité de surface et du sol sans valeurs exactes."/>
+        <text name="rhm_tab_moisture_map" text="Carte RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Vue cartographique interactive de l&#x27;humidité de surface, du sol et des limites réelles des champs."/>
         <text name="rhm_map_layer_crop" text="Humidité de surface"/>
         <text name="rhm_map_layer_soil" text="Humidité du sol"/>
         <text name="rhm_map_legend_title" text="Zones d&#x27;humidité"/>
@@ -780,5 +780,25 @@
         <text name="rhm_map_cond_drying" text="Conditions : Séchage actif"/>
         <text name="rhm_map_cond_dew" text="Conditions : Rosée en surface"/>
         <text name="rhm_map_cond_rain" text="Conditions : Pluie / Humidification"/>
+        <text name="rhm_map_status_no_fields" text="Aucune donnée de champ détectée"/>
+        <text name="rhm_map_layer_fields" text="Mes champs"/>
+        <text name="rhm_map_fields_hint" text="Affiche les limites labourées réelles, les champs fusionnés, les parcelles créées et les contrats actifs."/>
+        <text name="rhm_map_fields_tip" text="Survolez un champ pour voir sa surface réelle, ses numéros et les cultures semées."/>
+        <text name="rhm_map_field_cat_single" text="Champ possédé"/>
+        <text name="rhm_map_field_cat_merged" text="Champs fusionnés"/>
+        <text name="rhm_map_field_cat_custom" text="Champ labouré"/>
+        <text name="rhm_map_field_cat_contract" text="Contrat actif"/>
+        <text name="rhm_map_inspector_title" text="INSPECTEUR DE CHAMP"/>
+        <text name="rhm_map_field_summary_title" text="Aperçu de la ferme"/>
+        <text name="rhm_map_fields_scanning" text="Analyse des champs... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d champs (%d fusionnés) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Survolez un champ en surbrillance pour inspecter surface et cultures."/>
+        <text name="rhm_map_field_custom_fmt" text="Champ créé #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Prêt"/>
+        <text name="rhm_map_crop_state_growing" text="En croissance"/>
+        <text name="rhm_map_crop_state_cut" text="Récolté"/>
+        <text name="rhm_map_crop_state_withered" text="Fané"/>
+        <text name="rhm_map_crop_state_bare" text="Travaillé / Nu"/>
+        <text name="rhm_map_status_initializing" text="Initialisation de la carte..."/>
     </texts>
 </l10n>

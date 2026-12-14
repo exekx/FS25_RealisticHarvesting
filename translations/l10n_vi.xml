@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Hệ thống độ ẩm đã tắt"/>
         <text name="rhm_probe_disabled_badge" text="TẮT"/>
         <text name="rhm_probe_disabled_hint" text="Hãy bật Mô phỏng Độ ẩm trong Cài đặt Trò chơi"/>
-        <text name="rhm_tab_moisture_map" text="Bản đồ nhiệt độ ẩm"/>
-        <text name="rhm_tab_moisture_map_desc" text="Tổng quan định tính độ ẩm bề mặt và độ ẩm đất trên ruộng không hiện số phần trăm."/>
+        <text name="rhm_tab_moisture_map" text="Bản đồ RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Bản đồ tương tác hiển thị độ ẩm bề mặt, độ ẩm đất và ranh giới ruộng thực tế."/>
         <text name="rhm_map_layer_crop" text="Độ ẩm bề mặt"/>
         <text name="rhm_map_layer_soil" text="Độ ẩm đất"/>
         <text name="rhm_map_legend_title" text="Vùng độ ẩm"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Điều kiện: Đang khô dần"/>
         <text name="rhm_map_cond_dew" text="Điều kiện: Có sương bề mặt"/>
         <text name="rhm_map_cond_rain" text="Điều kiện: Mưa / Đang ẩm lên"/>
+        <text name="rhm_map_status_no_fields" text="Không phát hiện dữ liệu ruộng"/>
+        <text name="rhm_map_layer_fields" text="Ruộng của tôi"/>
+        <text name="rhm_map_fields_hint" text="Hiển thị ranh giới cày thực tế, ruộng gộp, thửa tự tạo và hợp đồng đang hoạt động."/>
+        <text name="rhm_map_fields_tip" text="Di chuột lên ruộng được tô sáng để xem diện tích thật, số ruộng và cây trồng."/>
+        <text name="rhm_map_field_cat_single" text="Ruộng sở hữu"/>
+        <text name="rhm_map_field_cat_merged" text="Ruộng đã gộp"/>
+        <text name="rhm_map_field_cat_custom" text="Thửa mới cày"/>
+        <text name="rhm_map_field_cat_contract" text="Hợp đồng đang chạy"/>
+        <text name="rhm_map_inspector_title" text="KIỂM TRA RUỘNG"/>
+        <text name="rhm_map_field_summary_title" text="Tổng quan nông trại"/>
+        <text name="rhm_map_fields_scanning" text="Đang quét ruộng... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d ruộng (%d gộp) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Di chuột lên ruộng bất kỳ để xem diện tích và cây trồng."/>
+        <text name="rhm_map_field_custom_fmt" text="Ruộng tự tạo #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Sẵn sàng"/>
+        <text name="rhm_map_crop_state_growing" text="Đang mọc"/>
+        <text name="rhm_map_crop_state_cut" text="Đã thu hoạch"/>
+        <text name="rhm_map_crop_state_withered" text="Héo úa"/>
+        <text name="rhm_map_crop_state_bare" text="Đã làm đất / Trống"/>
+        <text name="rhm_map_status_initializing" text="Đang khởi tạo bản đồ..."/>
     </texts>
 </l10n>

@@ -749,8 +749,8 @@
         <text name="rhm_probe_disabled_title" text="Nem sistemi devre dışı"/>
         <text name="rhm_probe_disabled_badge" text="KAPALI"/>
         <text name="rhm_probe_disabled_hint" text="Oyun Ayarlarından Nem Simülasyonunu etkinleştirin"/>
-        <text name="rhm_tab_moisture_map" text="Nem Isı Haritası"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kesin değerler olmadan yüzey ve toprak neminin niteliksel tarla görünümü."/>
+        <text name="rhm_tab_moisture_map" text="RH Haritası"/>
+        <text name="rhm_tab_moisture_map_desc" text="Yüzey nemi, toprak nemi ve gerçek tarla sınırları için etkileşimli harita görünümü."/>
         <text name="rhm_map_layer_crop" text="Yüzey Nemi"/>
         <text name="rhm_map_layer_soil" text="Toprak Nemi"/>
         <text name="rhm_map_legend_title" text="Nem Bölgeleri"/>
@@ -776,5 +776,25 @@
         <text name="rhm_map_cond_drying" text="Koşullar: Aktif Kuruma"/>
         <text name="rhm_map_cond_dew" text="Koşullar: Yüzey Çiyi Var"/>
         <text name="rhm_map_cond_rain" text="Koşullar: Yağış / Islanma"/>
+        <text name="rhm_map_status_no_fields" text="Tarla verisi algılanmadı"/>
+        <text name="rhm_map_layer_fields" text="Tarlalarım"/>
+        <text name="rhm_map_fields_hint" text="Tarlalarınızın gerçek sürülmüş sınırlarını, birleştirilmiş alanları, yeni parselleri ve sözleşmeleri gösterir."/>
+        <text name="rhm_map_fields_tip" text="Gerçek alan, tarla numaraları ve ekili ürünler için vurgulanmış bir tarlanın üzerine gelin."/>
+        <text name="rhm_map_field_cat_single" text="Sahip olunan tarla"/>
+        <text name="rhm_map_field_cat_merged" text="Birleşik tarlalar"/>
+        <text name="rhm_map_field_cat_custom" text="Sürülmüş yeni parsel"/>
+        <text name="rhm_map_field_cat_contract" text="Aktif sözleşme"/>
+        <text name="rhm_map_inspector_title" text="TARLA DENETÇİSİ"/>
+        <text name="rhm_map_field_summary_title" text="Çiftlik özeti"/>
+        <text name="rhm_map_fields_scanning" text="Tarlalar taranıyor... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d tarla (%d birleşik) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Alan ve ürünleri görmek için vurgulu bir tarlanın üzerine gelin."/>
+        <text name="rhm_map_field_custom_fmt" text="Özel Tarla #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Hazır"/>
+        <text name="rhm_map_crop_state_growing" text="Büyüyor"/>
+        <text name="rhm_map_crop_state_cut" text="Hasat edildi"/>
+        <text name="rhm_map_crop_state_withered" text="Solmuş"/>
+        <text name="rhm_map_crop_state_bare" text="İşlenmiş / Boş"/>
+        <text name="rhm_map_status_initializing" text="Harita başlatılıyor..."/>
     </texts>
 </l10n>

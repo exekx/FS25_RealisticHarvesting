@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="수분 시스템 비활성화됨"/>
         <text name="rhm_probe_disabled_badge" text="꺼짐"/>
         <text name="rhm_probe_disabled_hint" text="게임 설정에서 수분 시뮬레이션을 활성화하세요"/>
-        <text name="rhm_tab_moisture_map" text="수분 히트맵"/>
-        <text name="rhm_tab_moisture_map_desc" text="정확한 수치 없이 포장의 표면 수분과 토양 수분을 정성적으로 보여주는 지도입니다."/>
+        <text name="rhm_tab_moisture_map" text="RH 지도"/>
+        <text name="rhm_tab_moisture_map_desc" text="표면 수분, 토양 수분 및 실제 필지 경계를 보여주는 대화형 지도입니다."/>
         <text name="rhm_map_layer_crop" text="표면 수분"/>
         <text name="rhm_map_layer_soil" text="토양 수분"/>
         <text name="rhm_map_legend_title" text="수분 구간"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="상태: 건조 진행 중"/>
         <text name="rhm_map_cond_dew" text="상태: 표면 이슬"/>
         <text name="rhm_map_cond_rain" text="상태: 강우 / 습윤 진행"/>
+        <text name="rhm_map_status_no_fields" text="필지 데이터가 감지되지 않았습니다"/>
+        <text name="rhm_map_layer_fields" text="내 필지"/>
+        <text name="rhm_map_fields_hint" text="실제 경작 경계, 병합된 필지, 개간 필지 및 진행 중인 계약을 표시합니다."/>
+        <text name="rhm_map_fields_tip" text="강조된 필지 위에 커서를 올리면 실제 면적, 필지 번호 및 작물을 확인할 수 있습니다."/>
+        <text name="rhm_map_field_cat_single" text="소유 필지"/>
+        <text name="rhm_map_field_cat_merged" text="병합 필지"/>
+        <text name="rhm_map_field_cat_custom" text="개간 필지"/>
+        <text name="rhm_map_field_cat_contract" text="진행 중인 계약"/>
+        <text name="rhm_map_inspector_title" text="필지 검사기"/>
+        <text name="rhm_map_field_summary_title" text="농장 개요"/>
+        <text name="rhm_map_fields_scanning" text="필지 스캔 중... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="필지 %d개 (병합 %d) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="강조된 필지 위에 커서를 올려 면적과 작물을 확인하세요."/>
+        <text name="rhm_map_field_custom_fmt" text="개간 필지 #%d"/>
+        <text name="rhm_map_crop_state_ready" text="수확 가능"/>
+        <text name="rhm_map_crop_state_growing" text="성장 중"/>
+        <text name="rhm_map_crop_state_cut" text="수확 완료"/>
+        <text name="rhm_map_crop_state_withered" text="시듦"/>
+        <text name="rhm_map_crop_state_bare" text="경작 / 비어 있음"/>
+        <text name="rhm_map_status_initializing" text="지도 초기화 중..."/>
     </texts>
 </l10n>

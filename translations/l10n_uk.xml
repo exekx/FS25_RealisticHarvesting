@@ -750,8 +750,8 @@
         <text name="rhm_probe_disabled_title" text="Систему вологості вимкнено"/>
         <text name="rhm_probe_disabled_badge" text="ВИМК"/>
         <text name="rhm_probe_disabled_hint" text="Увімкніть симуляцію вологості в налаштуваннях гри"/>
-        <text name="rhm_tab_moisture_map" text="Теплова карта вологості"/>
-        <text name="rhm_tab_moisture_map_desc" text="Якісний огляд поверхневої та ґрунтової вологості на полях без точних цифр."/>
+        <text name="rhm_tab_moisture_map" text="Карта RH"/>
+        <text name="rhm_tab_moisture_map_desc" text="Інтерактивна карта вологості поверхні, ґрунту та реальних меж ваших полів."/>
         <text name="rhm_map_layer_crop" text="Поверхнева волога"/>
         <text name="rhm_map_layer_soil" text="Вологість ґрунту"/>
         <text name="rhm_map_legend_title" text="Зони вологості"/>
@@ -777,5 +777,25 @@
         <text name="rhm_map_cond_drying" text="Умови: Активне підсихання"/>
         <text name="rhm_map_cond_dew" text="Умови: Поверхнева роса"/>
         <text name="rhm_map_cond_rain" text="Умови: Опади / Зволоження"/>
+        <text name="rhm_map_status_no_fields" text="Дані полів не виявлено"/>
+        <text name="rhm_map_layer_fields" text="Мої поля"/>
+        <text name="rhm_map_fields_hint" text="Показує реальні межі ріллі ваших полів, об&#x27;єднані масиви, розпахані ділянки та активні контракти."/>
+        <text name="rhm_map_fields_tip" text="Наведіть курсор на підсвічене поле, щоб побачити реальну площу, номери полів та посіяні культури."/>
+        <text name="rhm_map_field_cat_single" text="Власне поле"/>
+        <text name="rhm_map_field_cat_merged" text="Об&#x27;єднані поля"/>
+        <text name="rhm_map_field_cat_custom" text="Розоране поле"/>
+        <text name="rhm_map_field_cat_contract" text="Активний контракт"/>
+        <text name="rhm_map_inspector_title" text="ІНСПЕКТОР ПОЛЯ"/>
+        <text name="rhm_map_field_summary_title" text="Огляд ферми"/>
+        <text name="rhm_map_fields_scanning" text="Сканування полів... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d полів (%d об&#x27;єдн.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Наведіть на будь-яке поле для перегляду площі та культур."/>
+        <text name="rhm_map_field_custom_fmt" text="Нове поле #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Готово"/>
+        <text name="rhm_map_crop_state_growing" text="Росте"/>
+        <text name="rhm_map_crop_state_cut" text="Зібрано"/>
+        <text name="rhm_map_crop_state_withered" text="Зів&#x27;яло"/>
+        <text name="rhm_map_crop_state_bare" text="Рілля / Стерня"/>
+        <text name="rhm_map_status_initializing" text="Ініціалізація карти..."/>
     </texts>
 </l10n>

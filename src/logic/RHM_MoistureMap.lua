@@ -18,6 +18,8 @@ local RHM_MoistureMap_mt = Class(RHM_MoistureMap)
 RHM_MoistureMap.LAYER_CROP = 1
 RHM_MoistureMap.LAYER_SURFACE = 1
 RHM_MoistureMap.LAYER_SOIL = 2
+RHM_MoistureMap.LAYER_FIELDS = 3
+RHM_MoistureMap.LAYER_COUNT = 3
 
 -- 31 quantized gradient steps (values 1..31 stored in 5-bit BitVectorMap; 0 = transparent non-field)
 RHM_MoistureMap.GRADIENT_STEPS = 31
@@ -31,6 +33,20 @@ RHM_MoistureMap.CROP_COLORS = {
     [5] = { 0.68, 0.05, 0.04 }, -- Saturated
 }
 
+-- 4 FS25 linear-space field category anchors for Layer 3 ("My Fields")
+RHM_MoistureMap.FIELD_COLORS = {
+    [1] = { 0.34, 0.72, 0.06 }, -- Single Owned Field (lime green)
+    [2] = { 0.04, 0.72, 0.66 }, -- Merged / Expanded Field (vivid teal/cyan)
+    [3] = { 0.88, 0.50, 0.03 }, -- Custom Plowed Field (amber)
+    [4] = { 0.10, 0.46, 0.92 }, -- Active Contract Field (blue)
+}
+
+RHM_MoistureMap.FIELD_BORDER_COLORS = {
+    [1] = { 0.45, 0.88, 0.08 }, -- Crisp border lime
+    [2] = { 0.08, 0.90, 0.82 }, -- Crisp border teal
+    [3] = { 0.98, 0.62, 0.06 }, -- Crisp border amber
+    [4] = { 0.22, 0.60, 0.98 }, -- Crisp border blue
+}
 -- 5 rich FS25 linear-space soil hydrology anchors
 RHM_MoistureMap.SOIL_COLORS = {
     [1] = { 0.68, 0.50, 0.12 }, -- Dry Soil
@@ -84,7 +100,9 @@ local function clamp(val, lo, hi)
 end
 
 function RHM_MoistureMap.getPalette(layer)
-    if layer == RHM_MoistureMap.LAYER_SOIL then
+    if layer == RHM_MoistureMap.LAYER_FIELDS then
+        return RHM_MoistureMap.FIELD_COLORS
+    elseif layer == RHM_MoistureMap.LAYER_SOIL then
         return RHM_MoistureMap.SOIL_COLORS
     end
     return RHM_MoistureMap.CROP_COLORS
@@ -125,6 +143,18 @@ function RHM_MoistureMap.new()
     self._visGenerating = false
     self._visReady = false
     self._visLayer = nil
+
+    -- Layer 3 (My Fields) native GPU BitVectorMap + dual fill/border visualization overlays
+    self.fieldsBitMap = nil
+    self.fieldsModifier = nil
+    self.fieldsFillVisOverlay = nil
+    self.fieldsBorderVisOverlay = nil
+    self._fieldsVisGenerating = false
+    self._fieldsVisReady = false
+    self._fieldsBakedVersion = -1
+    self._fieldRow = {}
+    self._fieldsSpans = {}
+    self._fieldsSpanCount = 0
 
     -- Direct FieldDensityMap.GROUND_TYPE bitmask handle (cursor & fallback clipping)
     self.groundTypeMapId = nil
@@ -194,6 +224,15 @@ function RHM_MoistureMap:delete()
         self._consoleCmdRegistered = false
     end
 
+    if self.fieldsFillVisOverlay ~= nil and delete ~= nil then
+        delete(self.fieldsFillVisOverlay)
+    end
+    if self.fieldsBorderVisOverlay ~= nil and delete ~= nil then
+        delete(self.fieldsBorderVisOverlay)
+    end
+    if self.fieldsBitMap ~= nil and delete ~= nil then
+        delete(self.fieldsBitMap)
+    end
     if self.visOverlay ~= nil and delete ~= nil then
         delete(self.visOverlay)
     end
@@ -203,6 +242,13 @@ function RHM_MoistureMap:delete()
     if self.soilBitMap ~= nil and delete ~= nil then
         delete(self.soilBitMap)
     end
+    self.fieldsFillVisOverlay = nil
+    self.fieldsBorderVisOverlay = nil
+    self.fieldsBitMap = nil
+    self.fieldsModifier = nil
+    self._fieldsVisGenerating = false
+    self._fieldsVisReady = false
+    self._fieldsBakedVersion = -1
     self.visOverlay = nil
     self.surfaceBitMap = nil
     self.soilBitMap = nil
@@ -238,10 +284,13 @@ function RHM_MoistureMap:delete()
 
     self._cropRow = {}
     self._soilRow = {}
+    self._fieldRow = {}
     self._cropSpans = {}
     self._soilSpans = {}
+    self._fieldsSpans = {}
     self._cropSpanCount = 0
     self._soilSpanCount = 0
+    self._fieldsSpanCount = 0
 
     self.isInitialized = false
     self.isBaking = false
@@ -328,6 +377,14 @@ function RHM_MoistureMap:ensureInitialized()
             self.groundTypeFilter = DensityMapFilter.new(self.groundTypeMapId, groundTypeFirstCh, groundTypeNumCh)
             self.groundTypeFilter:setValueCompareParams(DensityValueCompareType.GREATER, 0)
             self.visOverlay = createDensityMapVisualizationOverlay("rhmMoistureVis", visRes, visRes)
+
+            self.fieldsBitMap = createBitVectorMap("rhmFieldsVisMap")
+            if self.fieldsBitMap ~= nil and self.fieldsBitMap ~= 0 then
+                loadBitVectorMapNew(self.fieldsBitMap, visRes, visRes, 5, false)
+                self.fieldsModifier = DensityMapModifier.new(self.fieldsBitMap, 0, 5, terrainNode)
+                self.fieldsFillVisOverlay = createDensityMapVisualizationOverlay("rhmFieldsFillVis", visRes, visRes)
+                self.fieldsBorderVisOverlay = createDensityMapVisualizationOverlay("rhmFieldsBorderVis", visRes, visRes)
+            end
 
             if self.visOverlay ~= nil and self.visOverlay ~= 0 then
                 self.useNativeOverlay = true
@@ -731,9 +788,214 @@ function RHM_MoistureMap:startBake()
     end
 end
 
+function RHM_MoistureMap.getFieldCategory(comp)
+    if comp == nil then
+        return 1
+    end
+    if comp.isContract then
+        return 4
+    elseif comp.isCustom then
+        return 3
+    elseif comp.memberFieldIds ~= nil and #comp.memberFieldIds > 1 then
+        return 2
+    end
+    return 1
+end
+
+function RHM_MoistureMap:onFieldScanCompleted(scanner)
+    self._fieldsBakedVersion = -1
+    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
+        self:bakeFieldsFromScanner(scanner)
+    end
+end
+
+function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
+    if scanner == nil or not self:ensureInitialized() then
+        return
+    end
+
+    local comps = scanner.clientFarmComponents or {}
+    local compById = scanner.clientCompById or {}
+    local cellToComp = scanner.clientCellToComp or {}
+    local gridDim = scanner.gridDim or self.gridSize
+    local step = scanner.step or self.cellSize
+    local halfSize = self.terrainSize * 0.5
+
+    self._fieldsSpanCount = 0
+    self._fieldsVisReady = false
+    self._fieldsVisGenerating = false
+
+    if self.useNativeOverlay and self.fieldsModifier ~= nil then
+        self.fieldsModifier:setParallelogramWorldCoords(-halfSize, -halfSize, halfSize, -halfSize, -halfSize, halfSize, DensityCoordType.POINT_POINT_POINT)
+        self.fieldsModifier:executeSet(0)
+    end
+
+    if #comps == 0 then
+        self._fieldsBakedVersion = scanner.clientScanVersion or 0
+        if self.useNativeOverlay and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
+            resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+            resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+            generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+            generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+            self._fieldsVisGenerating = true
+        end
+        return
+    end
+
+    -- Precompute union bounding box across all scanned field components
+    local minGx, maxGx = gridDim - 1, 0
+    local minGz, maxGz = gridDim - 1, 0
+    local catByCompId = {}
+    for _, comp in ipairs(comps) do
+        catByCompId[comp.id] = RHM_MoistureMap.getFieldCategory(comp)
+        if comp.minGx < minGx then minGx = comp.minGx end
+        if comp.maxGx > maxGx then maxGx = comp.maxGx end
+        if comp.minGz < minGz then minGz = comp.minGz end
+        if comp.maxGz > maxGz then maxGz = comp.maxGz end
+    end
+
+    local rowBuf = self._fieldRow
+    for ix = 1, gridDim do
+        rowBuf[ix] = 0
+    end
+
+    local ring = (step <= 2.0) and 2 or 1
+    local useNative = (self.useNativeOverlay and self.fieldsModifier ~= nil and self.groundTypeFilter ~= nil)
+
+    for gz = minGz, maxGz do
+        local rowOff = gz * gridDim
+        local anyInRow = false
+        for gx = minGx, maxGx do
+            local idx = rowOff + gx + 1
+            local cid = cellToComp[idx]
+            local cat = (cid ~= nil and compById[cid] ~= nil) and catByCompId[cid] or nil
+            if cat ~= nil then
+                anyInRow = true
+                local isBorder = false
+                if gx < ring or gx >= (gridDim - ring) or gz < ring or gz >= (gridDim - ring) then
+                    isBorder = true
+                else
+                    for d = 1, ring do
+                        if cellToComp[rowOff + (gx - d) + 1] ~= cid
+                            or cellToComp[rowOff + (gx + d) + 1] ~= cid
+                            or cellToComp[(gz - d) * gridDim + gx + 1] ~= cid
+                            or cellToComp[(gz + d) * gridDim + gx + 1] ~= cid then
+                            isBorder = true
+                            break
+                        end
+                    end
+                end
+                rowBuf[gx + 1] = isBorder and (4 + cat) or cat
+            else
+                rowBuf[gx + 1] = 0
+            end
+        end
+
+        if anyInRow then
+            if useNative then
+                local wz0 = -halfSize + gz * step
+                local wz1 = (gz + 1 < gridDim) and (-halfSize + (gz + 1) * step) or halfSize
+                -- Write only active bounding spans [minGx..maxGx]
+                local spanStart = minGx
+                local spanVal = rowBuf[minGx + 1]
+                for ix = minGx + 1, maxGx do
+                    local v = rowBuf[ix + 1]
+                    if v ~= spanVal then
+                        if spanVal > 0 then
+                            local wx0 = -halfSize + spanStart * step
+                            local wx1 = -halfSize + ix * step
+                            self.fieldsModifier:setParallelogramWorldCoords(wx0, wz0, wx1, wz0, wx0, wz1, DensityCoordType.POINT_POINT_POINT)
+                            self.fieldsModifier:executeSet(spanVal, self.groundTypeFilter)
+                        end
+                        spanStart = ix
+                        spanVal = v
+                    end
+                end
+                if spanVal > 0 then
+                    local wx0 = -halfSize + spanStart * step
+                    local wx1 = -halfSize + (maxGx + 1) * step
+                    self.fieldsModifier:setParallelogramWorldCoords(wx0, wz0, wx1, wz0, wx0, wz1, DensityCoordType.POINT_POINT_POINT)
+                    self.fieldsModifier:executeSet(spanVal, self.groundTypeFilter)
+                end
+            else
+                -- RLE fallback grid recording
+                local spanStart = minGx
+                local spanVal = rowBuf[minGx + 1]
+                for ix = minGx + 1, maxGx do
+                    local v = rowBuf[ix + 1]
+                    if v ~= spanVal then
+                        if spanVal > 0 then
+                            local base = self._fieldsSpanCount * 4
+                            self._fieldsSpans[base + 1] = spanStart
+                            self._fieldsSpans[base + 2] = ix
+                            self._fieldsSpans[base + 3] = gz
+                            self._fieldsSpans[base + 4] = spanVal
+                            self._fieldsSpanCount = self._fieldsSpanCount + 1
+                        end
+                        spanStart = ix
+                        spanVal = v
+                    end
+                end
+                if spanVal > 0 then
+                    local base = self._fieldsSpanCount * 4
+                    self._fieldsSpans[base + 1] = spanStart
+                    self._fieldsSpans[base + 2] = maxGx + 1
+                    self._fieldsSpans[base + 3] = gz
+                    self._fieldsSpans[base + 4] = spanVal
+                    self._fieldsSpanCount = self._fieldsSpanCount + 1
+                end
+            end
+        end
+    end
+
+    self._fieldsScanGridDim = gridDim
+    self._fieldsBakedVersion = scanner.clientScanVersion or 0
+
+    if useNative and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
+        resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+        resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+        for cat = 1, 4 do
+            local fillCol = RHM_MoistureMap.FIELD_COLORS[cat]
+            local borderCol = RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or fillCol
+            setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, cat, fillCol[1], fillCol[2], fillCol[3])
+            setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, fillCol[1], fillCol[2], fillCol[3])
+            setDensityMapVisualizationOverlayStateColor(self.fieldsBorderVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, borderCol[1], borderCol[2], borderCol[3])
+        end
+        generateDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
+        generateDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
+        self._fieldsVisGenerating = true
+        if getIsDensityMapVisualizationOverlayReady(self.fieldsFillVisOverlay)
+            and getIsDensityMapVisualizationOverlayReady(self.fieldsBorderVisOverlay) then
+            self._fieldsVisGenerating = false
+            self._fieldsVisReady = true
+        end
+    end
+end
+
 function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
-    local targetLayer = (layer == RHM_MoistureMap.LAYER_SOIL) and RHM_MoistureMap.LAYER_SOIL or RHM_MoistureMap.LAYER_CROP
+    local targetLayer = layer or RHM_MoistureMap.LAYER_CROP
+    if targetLayer ~= RHM_MoistureMap.LAYER_CROP and targetLayer ~= RHM_MoistureMap.LAYER_SOIL and targetLayer ~= RHM_MoistureMap.LAYER_FIELDS then
+        targetLayer = RHM_MoistureMap.LAYER_CROP
+    end
     self.activeLayer = targetLayer
+
+    if targetLayer == RHM_MoistureMap.LAYER_FIELDS then
+        if not self:ensureInitialized() then
+            return
+        end
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+        if scanner ~= nil then
+            local farmId = (g_currentMission and g_currentMission.getFarmId and g_currentMission:getFarmId()) or 1
+            if farmId == FarmManager.SPECTATOR_FARM_ID then
+                farmId = 1
+            end
+            scanner:ensureClientFarmOverview(farmId, forceRebuild == true)
+            if scanner:hasClientScan() and (forceRebuild == true or self._fieldsBakedVersion ~= scanner.clientScanVersion) then
+                self:bakeFieldsFromScanner(scanner)
+            end
+        end
+        return
+    end
 
     if not self:isMoistureEnabled() then
         return
@@ -776,6 +1038,21 @@ function RHM_MoistureMap:update(dt)
         end
     end
 
+    if self.useNativeOverlay and self._fieldsVisGenerating and self.fieldsFillVisOverlay ~= nil and self.fieldsBorderVisOverlay ~= nil then
+        if getIsDensityMapVisualizationOverlayReady(self.fieldsFillVisOverlay)
+            and getIsDensityMapVisualizationOverlayReady(self.fieldsBorderVisOverlay) then
+            self._fieldsVisGenerating = false
+            self._fieldsVisReady = true
+        end
+    end
+
+    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+        if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
+            self:bakeFieldsFromScanner(scanner)
+        end
+    end
+
     if not self.isBaking then
         return
     end
@@ -811,7 +1088,62 @@ function RHM_MoistureMap:update(dt)
         self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
         self.lastBakedSoil = sys and sys.soilWetness or 0.0
 
+        if isFieldsLayer then
         if self.useNativeOverlay then
+            if self._fieldsVisReady and renderOverlay ~= nil and setOverlayColor ~= nil then
+                if self.fieldsFillVisOverlay ~= nil then
+                    setOverlayColor(self.fieldsFillVisOverlay, 1, 1, 1, 0.22)
+                    renderOverlay(self.fieldsFillVisOverlay, playX, playY, playW, playH)
+                end
+                if self.fieldsBorderVisOverlay ~= nil then
+                    setOverlayColor(self.fieldsBorderVisOverlay, 1, 1, 1, 0.96)
+                    renderOverlay(self.fieldsBorderVisOverlay, playX, playY, playW, playH)
+                end
+            end
+            return
+        end
+
+        local overlayId = self.spanOverlayId
+        if overlayId == nil or overlayId == 0 or renderOverlay == nil or setOverlayColor == nil or (self._fieldsSpanCount or 0) <= 0 then
+            return
+        end
+        local spanBuf = self._fieldsSpans
+        local invGrid = 1.0 / (self._fieldsScanGridDim or self.gridSize)
+        local halfPadX = (g_pixelSizeX or 0.00052) * 0.70
+        local halfPadY = (g_pixelSizeY or 0.00093) * 0.70
+        local lastVal = -1
+        local count4 = self._fieldsSpanCount * 4
+        for base = 0, count4 - 1, 4 do
+            local ix0 = spanBuf[base + 1]
+            local ix1 = spanBuf[base + 2]
+            local iz = spanBuf[base + 3]
+            local stateVal = spanBuf[base + 4]
+            local sx = playX + (ix0 * invGrid) * playW - halfPadX
+            local sx2 = playX + (ix1 * invGrid) * playW + halfPadX
+            local sy = playY + (1.0 - (iz + 1) * invGrid) * playH - halfPadY
+            local sy2 = playY + (1.0 - iz * invGrid) * playH + halfPadY
+            if sx2 > 0.0 and sx < 1.0 and sy2 > 0.0 and sy < 1.0 then
+                local rx = (sx < 0.0) and 0.0 or sx
+                local ry = (sy < 0.0) and 0.0 or sy
+                local rx2 = (sx2 > 1.0) and 1.0 or sx2
+                local ry2 = (sy2 > 1.0) and 1.0 or sy2
+                if rx2 > rx and ry2 > ry then
+                    if stateVal ~= lastVal then
+                        local isBorder = stateVal > 4
+                        local cat = isBorder and (stateVal - 4) or stateVal
+                        local col = isBorder and (RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or RHM_MoistureMap.FIELD_COLORS[cat]) or RHM_MoistureMap.FIELD_COLORS[cat]
+                        col = col or RHM_MoistureMap.FIELD_COLORS[1]
+                        setOverlayColor(overlayId, col[1], col[2], col[3], isBorder and 0.96 or 0.22)
+                        lastVal = stateVal
+                    end
+                    renderOverlay(overlayId, rx, ry, rx2 - rx, ry2 - ry)
+                end
+            end
+        end
+        return
+    end
+
+    if self.useNativeOverlay then
             self:rebuildVisOverlay(self.activeLayer)
         end
 
@@ -832,10 +1164,12 @@ function RHM_MoistureMap:update(dt)
 end
 
 function RHM_MoistureMap:drawOverlay(ingameMap)
-    if not self:isMoistureEnabled() then
+    if ingameMap == nil or ingameMap.fullScreenLayout == nil then
         return
     end
-    if ingameMap == nil or ingameMap.fullScreenLayout == nil then
+
+    local isFieldsLayer = (self.activeLayer == RHM_MoistureMap.LAYER_FIELDS)
+    if (not isFieldsLayer) and (not self:isMoistureEnabled()) then
         return
     end
 
@@ -856,6 +1190,61 @@ function RHM_MoistureMap:drawOverlay(ingameMap)
     self._lastMapY = playY
     self._lastMapW = playW
     self._lastMapH = playH
+
+    if isFieldsLayer then
+        if self.useNativeOverlay then
+            if self._fieldsVisReady and renderOverlay ~= nil and setOverlayColor ~= nil then
+                if self.fieldsFillVisOverlay ~= nil then
+                    setOverlayColor(self.fieldsFillVisOverlay, 1, 1, 1, 0.22)
+                    renderOverlay(self.fieldsFillVisOverlay, playX, playY, playW, playH)
+                end
+                if self.fieldsBorderVisOverlay ~= nil then
+                    setOverlayColor(self.fieldsBorderVisOverlay, 1, 1, 1, 0.96)
+                    renderOverlay(self.fieldsBorderVisOverlay, playX, playY, playW, playH)
+                end
+            end
+            return
+        end
+
+        local overlayId = self.spanOverlayId
+        if overlayId == nil or overlayId == 0 or renderOverlay == nil or setOverlayColor == nil or (self._fieldsSpanCount or 0) <= 0 then
+            return
+        end
+        local spanBuf = self._fieldsSpans
+        local invGrid = 1.0 / (self._fieldsScanGridDim or self.gridSize)
+        local halfPadX = (g_pixelSizeX or 0.00052) * 0.70
+        local halfPadY = (g_pixelSizeY or 0.00093) * 0.70
+        local lastVal = -1
+        local count4 = self._fieldsSpanCount * 4
+        for base = 0, count4 - 1, 4 do
+            local ix0 = spanBuf[base + 1]
+            local ix1 = spanBuf[base + 2]
+            local iz = spanBuf[base + 3]
+            local stateVal = spanBuf[base + 4]
+            local sx = playX + (ix0 * invGrid) * playW - halfPadX
+            local sx2 = playX + (ix1 * invGrid) * playW + halfPadX
+            local sy = playY + (1.0 - (iz + 1) * invGrid) * playH - halfPadY
+            local sy2 = playY + (1.0 - iz * invGrid) * playH + halfPadY
+            if sx2 > 0.0 and sx < 1.0 and sy2 > 0.0 and sy < 1.0 then
+                local rx = (sx < 0.0) and 0.0 or sx
+                local ry = (sy < 0.0) and 0.0 or sy
+                local rx2 = (sx2 > 1.0) and 1.0 or sx2
+                local ry2 = (sy2 > 1.0) and 1.0 or sy2
+                if rx2 > rx and ry2 > ry then
+                    if stateVal ~= lastVal then
+                        local isBorder = stateVal > 4
+                        local cat = isBorder and (stateVal - 4) or stateVal
+                        local col = isBorder and (RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or RHM_MoistureMap.FIELD_COLORS[cat]) or RHM_MoistureMap.FIELD_COLORS[cat]
+                        col = col or RHM_MoistureMap.FIELD_COLORS[1]
+                        setOverlayColor(overlayId, col[1], col[2], col[3], isBorder and 0.96 or 0.22)
+                        lastVal = stateVal
+                    end
+                    renderOverlay(overlayId, rx, ry, rx2 - rx, ry2 - ry)
+                end
+            end
+        end
+        return
+    end
 
     if self.useNativeOverlay then
         if self._visReady and self.visOverlay ~= nil and renderOverlay ~= nil and setOverlayColor ~= nil then

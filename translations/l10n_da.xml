@@ -747,8 +747,8 @@
         <text name="rhm_probe_disabled_title" text="Fugtsystem deaktiveret"/>
         <text name="rhm_probe_disabled_badge" text="FRA"/>
         <text name="rhm_probe_disabled_hint" text="Aktiver fugtsimulering i spilindstillinger"/>
-        <text name="rhm_tab_moisture_map" text="Fugt-varmekort"/>
-        <text name="rhm_tab_moisture_map_desc" text="Kvalitativ markoversigt over overflade- og jordfugtighed uden nøjagtige tal."/>
+        <text name="rhm_tab_moisture_map" text="RH-kort"/>
+        <text name="rhm_tab_moisture_map_desc" text="Interaktivt kort over overfladefugt, jordfugtighed og faktiske markgrænser."/>
         <text name="rhm_map_layer_crop" text="Overfladefugt"/>
         <text name="rhm_map_layer_soil" text="Jordfugt"/>
         <text name="rhm_map_legend_title" text="Fugtzoner"/>
@@ -774,5 +774,25 @@
         <text name="rhm_map_cond_drying" text="Forhold: Tørrer aktivt"/>
         <text name="rhm_map_cond_dew" text="Forhold: Overfladedug"/>
         <text name="rhm_map_cond_rain" text="Forhold: Regn / Befugtning"/>
+        <text name="rhm_map_status_no_fields" text="Ingen markdata fundet"/>
+        <text name="rhm_map_layer_fields" text="Mine marker"/>
+        <text name="rhm_map_fields_hint" text="Viser virkelige pløjede grænser, sammenlagte marker, egne stykker og aktive kontrakter."/>
+        <text name="rhm_map_fields_tip" text="Hold markøren over en markeret mark for at se areal, numre og afgrøder."/>
+        <text name="rhm_map_field_cat_single" text="Egen mark"/>
+        <text name="rhm_map_field_cat_merged" text="Sammenlagte marker"/>
+        <text name="rhm_map_field_cat_custom" text="Pløjet mark"/>
+        <text name="rhm_map_field_cat_contract" text="Aktiv kontrakt"/>
+        <text name="rhm_map_inspector_title" text="MARKINSPEKTØR"/>
+        <text name="rhm_map_field_summary_title" text="Gårdoversigt"/>
+        <text name="rhm_map_fields_scanning" text="Scanner marker... %d%%"/>
+        <text name="rhm_map_fields_summary_line" text="%d marker (%d saml.) | %s"/>
+        <text name="rhm_map_fields_hover_prompt" text="Hold over en fremhævet mark for at se areal og afgrøder."/>
+        <text name="rhm_map_field_custom_fmt" text="Egen mark #%d"/>
+        <text name="rhm_map_crop_state_ready" text="Klar"/>
+        <text name="rhm_map_crop_state_growing" text="Vokser"/>
+        <text name="rhm_map_crop_state_cut" text="Høstet"/>
+        <text name="rhm_map_crop_state_withered" text="Visnet"/>
+        <text name="rhm_map_crop_state_bare" text="Bearbejdet / Bar"/>
+        <text name="rhm_map_status_initializing" text="Initialiserer kort..."/>
     </texts>
 </l10n>

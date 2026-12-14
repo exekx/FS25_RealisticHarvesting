@@ -93,7 +93,28 @@ function RHM_HarvestHistoryFields:onClickFilterAll()
     self.fieldsFilterMode = "all"
     self.selectedIndex = 1
     self:updateFilterUI()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.ensureClientFarmOverview then
+            scanner:ensureClientFarmOverview(farmId, false)
+        end
+        self._lastClientScanVersion = scanner.clientScanVersion or 0
+    end
     self:updateData()
+end
+
+function RHM_HarvestHistoryFields:update(dt)
+    RHM_HarvestHistoryFields:superClass().update(self, dt)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.update then
+            scanner:update(dt)
+        end
+        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
+            self._lastClientScanVersion = scanner.clientScanVersion or 0
+            self:updateData()
+        end
+    end
 end
 
 function RHM_HarvestHistoryFields:onClickFilterOwned()
@@ -101,7 +122,28 @@ function RHM_HarvestHistoryFields:onClickFilterOwned()
     self.fieldsFilterMode = "owned"
     self.selectedIndex = 1
     self:updateFilterUI()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.ensureClientFarmOverview then
+            scanner:ensureClientFarmOverview(farmId, false)
+        end
+        self._lastClientScanVersion = scanner.clientScanVersion or 0
+    end
     self:updateData()
+end
+
+function RHM_HarvestHistoryFields:update(dt)
+    RHM_HarvestHistoryFields:superClass().update(self, dt)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.update then
+            scanner:update(dt)
+        end
+        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
+            self._lastClientScanVersion = scanner.clientScanVersion or 0
+            self:updateData()
+        end
+    end
 end
 
 function RHM_HarvestHistoryFields:onClickFilterContract()
@@ -109,7 +151,28 @@ function RHM_HarvestHistoryFields:onClickFilterContract()
     self.fieldsFilterMode = "contract"
     self.selectedIndex = 1
     self:updateFilterUI()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.ensureClientFarmOverview then
+            scanner:ensureClientFarmOverview(farmId, false)
+        end
+        self._lastClientScanVersion = scanner.clientScanVersion or 0
+    end
     self:updateData()
+end
+
+function RHM_HarvestHistoryFields:update(dt)
+    RHM_HarvestHistoryFields:superClass().update(self, dt)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.update then
+            scanner:update(dt)
+        end
+        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
+            self._lastClientScanVersion = scanner.clientScanVersion or 0
+            self:updateData()
+        end
+    end
 end
 
 function RHM_HarvestHistoryFields:onFrameOpen()
@@ -130,7 +193,28 @@ function RHM_HarvestHistoryFields:onFrameOpen()
         end
     end
     self:updateFilterUI()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.ensureClientFarmOverview then
+            scanner:ensureClientFarmOverview(farmId, false)
+        end
+        self._lastClientScanVersion = scanner.clientScanVersion or 0
+    end
     self:updateData()
+end
+
+function RHM_HarvestHistoryFields:update(dt)
+    RHM_HarvestHistoryFields:superClass().update(self, dt)
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil then
+        if scanner.update then
+            scanner:update(dt)
+        end
+        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
+            self._lastClientScanVersion = scanner.clientScanVersion or 0
+            self:updateData()
+        end
+    end
 end
 
 function RHM_HarvestHistoryFields:onFrameClose()
@@ -275,22 +359,34 @@ function RHM_HarvestHistoryFields:updateData()
             local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
             local rank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
 
-            local fieldName = string.format(safeL10n("rhm_field_format", "Field %d"), f.fieldId)
-            if f.clusterMembers and #f.clusterMembers > 1 then
-                local memberListStr = table.concat(f.clusterMembers, ", ")
-                fieldName = string.format("%s (%s)", string.format(safeL10n("rhm_field_format", "Field %d"), f.fieldId), memberListStr)
+            local fieldName
+            if f.isCustom then
+                fieldName = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), f.customIndex or math.abs(f.fieldId or 1))
+            else
+                fieldName = string.format(safeL10n("rhm_field_format", "Field %d"), f.fieldId)
+                if f.clusterMembers and #f.clusterMembers > 1 then
+                    local memberListStr = table.concat(f.clusterMembers, ", ")
+                    fieldName = string.format("%s (%s)", fieldName, memberListStr)
+                end
             end
             if f.isContract then
                 fieldName = fieldName .. " [" .. safeL10n("rhm_contract_tag", "Contract") .. "]"
             end
 
-            local hasNominal = (f.nominalAreaHa and f.nominalAreaHa > 0.001)
-            local cov = hasNominal and (((hArea or 0) / f.nominalAreaHa) * 100.0) or 0
-            local displayCov = math.min(100.0, cov)
+            local cov, cropAreaHa, remHa, realFieldAreaHa = tracker:getFieldHarvestProgress(farmId, f.fieldId, f.lastCrop, hArea)
+            if (not cropAreaHa or cropAreaHa <= 0.001) and f.nominalAreaHa and f.nominalAreaHa > 0.001 then
+                cropAreaHa = f.nominalAreaHa
+            end
+            if not realFieldAreaHa or realFieldAreaHa <= 0.001 then
+                realFieldAreaHa = f.nominalAreaHa or cropAreaHa or 0
+            end
+            local hasNominal = (cropAreaHa and cropAreaHa > 0.001)
+            local displayCov = math.min(100.0, cov or 0)
             local statusStr = ""
             local statusCode = "OWNED"
             local isSignificantHarvest = ((hArea or 0) >= 0.04) or ((harvL or 0) >= 250)
-            if hasNominal and displayCov >= 95.0 then
+            if hasNominal and (displayCov >= 95.0 or (isSignificantHarvest and remHa ~= nil and remHa <= 0.02)) then
+                displayCov = 100.0
                 statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_completed", "Completed"))
                 statusCode = "COMPLETED"
             elseif hasNominal and displayCov > 0.5 and isSignificantHarvest then
@@ -341,15 +437,19 @@ function RHM_HarvestHistoryFields:updateData()
             table.insert(fieldItems, {
                 isOverview = false,
                 fieldId = f.fieldId,
+                isCustom = f.isCustom == true,
+                customIndex = f.customIndex or 0,
                 clusterMembers = f.clusterMembers,
                 field = fieldName,
                 status = statusStr,
                 statusCode = statusCode,
                 isOwned = f.isOwned,
                 isContract = f.isContract,
-                nominalAreaHa = f.nominalAreaHa or 0,
+                nominalAreaHa = cropAreaHa or f.nominalAreaHa or 0,
+                realFieldAreaHa = realFieldAreaHa or f.nominalAreaHa or 0,
+                progressPct = displayCov,
                 harvestedAreaHa = hArea,
-                area = RHM_UnitConverter.formatArea((f.nominalAreaHa and f.nominalAreaHa > 0 and f.nominalAreaHa) or hArea, sys),
+                area = RHM_UnitConverter.formatArea((cropAreaHa and cropAreaHa > 0 and cropAreaHa) or (f.nominalAreaHa and f.nominalAreaHa > 0 and f.nominalAreaHa) or hArea, sys),
                 crop = cropDisplay,
                 harvestedLiters = harvL,
                 harvestedTons = harvT,
@@ -391,6 +491,7 @@ function RHM_HarvestHistoryFields:updateData()
         local fCropTotals = {}
         local fReasonSums = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
 
+        local seenAllTimeNominal = {}
         for _, item in ipairs(fieldItems) do
             local match = true
             if self.fieldsFilterMode == "owned" then
@@ -400,7 +501,10 @@ function RHM_HarvestHistoryFields:updateData()
             end
             if match then
                 table.insert(filteredItems, item)
-                fNominalArea = fNominalArea + (item.nominalAreaHa or 0)
+                if item.fieldId and not seenAllTimeNominal[item.fieldId] then
+                    seenAllTimeNominal[item.fieldId] = true
+                    fNominalArea = fNominalArea + (item.realFieldAreaHa or item.nominalAreaHa or 0)
+                end
                 fHarvestedArea = fHarvestedArea + (item.harvestedAreaHa or 0)
                 fHarvestL = fHarvestL + (item.harvestedLiters or 0)
                 fHarvestTons = fHarvestTons + (item.harvestedTons or 0)
@@ -412,7 +516,9 @@ function RHM_HarvestHistoryFields:updateData()
                 fWorkSecs = fWorkSecs + (item.sessionDuration or 0)
                 if (item.yieldTha or 0) > fBestYield and (item.harvestedAreaHa or 0) >= 0.05 then
                     fBestYield = item.yieldTha
-                    fBestYieldField = string.format("Field %d (%.1f t/ha)", item.fieldId or 0, item.yieldTha)
+                    local bestLbl = item.isCustom and (item.field or string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), item.customIndex or math.abs(item.fieldId or 1)))
+                        or string.format("Field %d", item.fieldId or 0)
+                    fBestYieldField = string.format("%s (%.1f t/ha)", bestLbl, item.yieldTha)
                 end
                 if item.crop and item.crop ~= "--" and (item.harvestedLiters or 0) > 0 then
                     fCropTotals[item.crop] = (fCropTotals[item.crop] or 0) + item.harvestedLiters
@@ -714,17 +820,59 @@ function RHM_HarvestHistoryFields:updateData()
             end
         end
 
-        -- 2b. Merge owned & active fields from getFarmFields for current season
+        -- 2b. Merge owned & active fields from getFarmFields for current season (including unharvested split crops & custom fields)
         if numYear == currentYear and tracker and tracker.getFarmFields then
             local currentFarmFields = tracker:getFarmFields(farmId)
+            local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
             if currentFarmFields then
                 for _, f in ipairs(currentFarmFields) do
-                    local masterFid = (tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, f.fieldId)) or f.fieldId
-                    local cName = f.lastCrop or "--"
+                    local masterFid = (f.fieldId > 0 and tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, f.fieldId)) or f.fieldId
                     local isContract = (f.isContract == true)
+                    local comp = f.scannedComp or (scanner and scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(farmId, masterFid))
+                    local addedCropRows = 0
+
+                    if comp and comp.crops and (f.isOwned or f.isContract) then
+                        for _, cInfo in pairs(comp.crops) do
+                            if (cInfo.totalAreaHa or 0) >= 0.05 and (cInfo.stateKey == "ready" or cInfo.stateKey == "growing") then
+                                local cName = cInfo.cropName or cInfo.cropKey or "--"
+                                local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
+                                if aggregatedMap[gk] then
+                                    aggregatedMap[gk].nominalAreaHa = cInfo.totalAreaHa or aggregatedMap[gk].nominalAreaHa
+                                    aggregatedMap[gk].realFieldAreaHa = comp.realAreaHa or aggregatedMap[gk].realFieldAreaHa
+                                else
+                                    aggregatedMap[gk] = {
+                                        _fromFieldStats = true,
+                                        fieldId = masterFid,
+                                        isCustom = f.isCustom == true,
+                                        customIndex = f.customIndex or (comp.customIndex or 0),
+                                        cropName = cName,
+                                        isContract = isContract,
+                                        harvestedLiters = 0,
+                                        harvestedMassKg = 0,
+                                        harvestedTons = 0,
+                                        harvestedAreaHa = 0,
+                                        nominalAreaHa = cInfo.totalAreaHa or f.nominalAreaHa or 0,
+                                        realFieldAreaHa = comp.realAreaHa or f.nominalAreaHa or 0,
+                                        lostLiters = 0,
+                                        lossMoney = 0,
+                                        fuelUsedL = 0,
+                                        grossRevenue = 0,
+                                        fuelExpense = 0,
+                                        sessionDuration = 0,
+                                        operationsCount = 0,
+                                        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                                    }
+                                    table.insert(groupOrder, gk)
+                                end
+                                addedCropRows = addedCropRows + 1
+                            end
+                        end
+                    end
+
+                    local cName = f.lastCrop or "--"
                     local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
 
-                    if not aggregatedMap[groupKey] then
+                    if addedCropRows == 0 and not aggregatedMap[groupKey] then
                         local anyGroupMatch = false
                         for _, existing in pairs(aggregatedMap) do
                             if existing.fieldId == masterFid then
@@ -754,6 +902,8 @@ function RHM_HarvestHistoryFields:updateData()
                             aggregatedMap[groupKey] = {
                                 _fromFieldStats = true,
                                 fieldId = masterFid,
+                                isCustom = f.isCustom == true,
+                                customIndex = f.customIndex or 0,
                                 cropName = cName,
                                 isContract = isContract,
                                 harvestedLiters = harvL,
@@ -761,6 +911,7 @@ function RHM_HarvestHistoryFields:updateData()
                                 harvestedTons = harvT,
                                 harvestedAreaHa = area,
                                 nominalAreaHa = f.nominalAreaHa or 0,
+                                realFieldAreaHa = f.realFieldAreaHa or f.nominalAreaHa or 0,
                                 lostLiters = lostL,
                                 lossMoney = money,
                                 fuelUsedL = fuelUsed,
@@ -796,12 +947,18 @@ function RHM_HarvestHistoryFields:updateData()
                 local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
                 local rk = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
 
-                local masterId = (tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fId)) or fId
-                local members = (tracker and tracker.getClusterMembers and tracker:getClusterMembers(farmId, masterId)) or nil
-                local fieldLabel = string.format(safeL10n("rhm_field_format", "Field %d"), masterId)
-                if members and #members > 1 then
-                    local memberListStr = table.concat(members, ", ")
-                    fieldLabel = string.format("%s (%s)", string.format(safeL10n("rhm_field_format", "Field %d"), masterId), memberListStr)
+                local masterId = (fId > 0 and tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fId)) or fId
+                local members = (masterId > 0 and tracker and tracker.getClusterMembers and tracker:getClusterMembers(farmId, masterId)) or nil
+                local isCustom = (agg.isCustom == true) or (masterId < 0)
+                local fieldLabel
+                if isCustom then
+                    fieldLabel = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), agg.customIndex or math.abs(masterId))
+                else
+                    fieldLabel = string.format(safeL10n("rhm_field_format", "Field %d"), masterId)
+                    if members and #members > 1 then
+                        local memberListStr = table.concat(members, ", ")
+                        fieldLabel = string.format("%s (%s)", fieldLabel, memberListStr)
+                    end
                 end
                 if isContract then
                     fieldLabel = fieldLabel .. " [" .. safeL10n("rhm_contract_tag", "Contract") .. "]"
@@ -837,19 +994,34 @@ function RHM_HarvestHistoryFields:updateData()
                 end
                 local dominantText = (g_i18n and g_i18n:hasText(reasonKey) and g_i18n:getText(reasonKey)) or dominantFactor or "Speed"
 
-                local nominalArea = (RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId)) or area
+                local cov, nominalArea, remHa, realFieldAreaHa, isScanned = 0, (agg.nominalAreaHa or 0), nil, (agg.realFieldAreaHa or 0), false
+                if tracker and tracker.getFieldHarvestProgress then
+                    cov, nominalArea, remHa, realFieldAreaHa, isScanned = tracker:getFieldHarvestProgress(farmId, masterId, cName, area)
+                else
+                    nominalArea = (RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, cName)) or area
+                    realFieldAreaHa = nominalArea
+                end
+                if (not nominalArea or nominalArea <= 0.001) and agg.nominalAreaHa and agg.nominalAreaHa > 0.001 then
+                    nominalArea = agg.nominalAreaHa
+                end
                 if not nominalArea or nominalArea <= 0.001 then
                     nominalArea = area
                 end
+                if not realFieldAreaHa or realFieldAreaHa <= 0.001 then
+                    realFieldAreaHa = agg.realFieldAreaHa or nominalArea
+                end
 
                 local hasNominal = (nominalArea and nominalArea > 0.001)
-                local cov = hasNominal and ((area / nominalArea) * 100.0) or 0
-                local displayCov = math.min(100.0, cov)
+                if not isScanned and hasNominal then
+                    cov = (area / nominalArea) * 100.0
+                end
+                local displayCov = math.min(100.0, cov or 0)
                 local statusStr = ""
                 local statusCode = "COMPLETED"
                 local isSignificantHarvest = (area >= 0.04) or (harvL >= 250)
                 if numYear == currentYear then
-                    if hasNominal and displayCov >= 95.0 then
+                    if hasNominal and (displayCov >= 95.0 or (isScanned and remHa ~= nil and remHa <= 0.02 and isSignificantHarvest)) then
+                        displayCov = 100.0
                         statusStr = string.format("%.0f%% [%s]", displayCov, safeL10n("rhm_status_completed", "Completed"))
                         statusCode = "COMPLETED"
                     elseif hasNominal and displayCov > 0.5 and isSignificantHarvest then
@@ -887,6 +1059,8 @@ function RHM_HarvestHistoryFields:updateData()
                 table.insert(sFieldItems, {
                     isOverview = false,
                     fieldId = masterId,
+                    isCustom = isCustom,
+                    customIndex = agg.customIndex or 0,
                     clusterMembers = members,
                     field = fieldLabel,
                     status = statusStr,
@@ -894,6 +1068,8 @@ function RHM_HarvestHistoryFields:updateData()
                     isOwned = not isContract,
                     isContract = isContract,
                     nominalAreaHa = nominalArea,
+                    realFieldAreaHa = realFieldAreaHa,
+                    progressPct = displayCov,
                     harvestedAreaHa = area,
                     area = RHM_UnitConverter.formatArea((nominalArea > 0 and nominalArea) or area, sys),
                     crop = cropDisplay,
@@ -934,10 +1110,15 @@ function RHM_HarvestHistoryFields:updateData()
         local farmAllFields = (tracker.getFarmFields and tracker:getFarmFields(farmId)) or {}
         local farmTotalOwnedCount = 0
         local farmTotalOwnedArea = 0
+        local seenOwnedMasters = {}
         for _, f in ipairs(farmAllFields) do
             if f.isOwned then
-                farmTotalOwnedCount = farmTotalOwnedCount + 1
-                farmTotalOwnedArea = farmTotalOwnedArea + (f.nominalAreaHa or 0)
+                local mId = (f.fieldId > 0 and tracker.getMasterFieldId) and tracker:getMasterFieldId(farmId, f.fieldId) or f.fieldId
+                if not seenOwnedMasters[mId] then
+                    seenOwnedMasters[mId] = true
+                    farmTotalOwnedCount = farmTotalOwnedCount + 1
+                    farmTotalOwnedArea = farmTotalOwnedArea + (f.realFieldAreaHa or f.nominalAreaHa or 0)
+                end
             end
         end
 
@@ -968,7 +1149,7 @@ function RHM_HarvestHistoryFields:updateData()
                 table.insert(filteredItems, item)
                 if item.fieldId and not seenNominalFields[item.fieldId] then
                     seenNominalFields[item.fieldId] = true
-                    fNominalArea = fNominalArea + (item.nominalAreaHa or 0)
+                    fNominalArea = fNominalArea + (item.realFieldAreaHa or item.nominalAreaHa or 0)
                 end
                 fHarvestedArea = fHarvestedArea + (item.harvestedAreaHa or 0)
                 fHarvestL = fHarvestL + (item.harvestedLiters or 0)
@@ -981,7 +1162,9 @@ function RHM_HarvestHistoryFields:updateData()
                 fWorkSecs = fWorkSecs + (item.sessionDuration or 0)
                 if (item.yieldTha or 0) > fBestYield and (item.harvestedAreaHa or 0) >= 0.05 then
                     fBestYield = item.yieldTha
-                    fBestField = string.format("Field %d (%.1f t/ha)", item.fieldId or 0, item.yieldTha)
+                    local bestLbl = item.isCustom and (item.field or string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), item.customIndex or math.abs(item.fieldId or 1)))
+                        or string.format("Field %d", item.fieldId or 0)
+                    fBestField = string.format("%s (%.1f t/ha)", bestLbl, item.yieldTha)
                 end
                 if item.crop and item.crop ~= "--" and (item.harvestedLiters or 0) > 0 then
                     fCropTotals[item.crop] = (fCropTotals[item.crop] or 0) + item.harvestedLiters
@@ -1224,13 +1407,22 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         if self.fieldSummaryLabel1_1 then self.fieldSummaryLabel1_1:setText(safeL10n("rhm_col_field", "Field Number")) end
         if self.fieldSummaryOwnedCount then
             local fieldNumStr = tostring(entry.fieldId or entry.field or "--")
-            if entry.clusterMembers and #entry.clusterMembers > 1 then
+            if entry.isCustom then
+                fieldNumStr = entry.field or string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), entry.customIndex or math.abs(entry.fieldId or 1))
+            elseif entry.clusterMembers and #entry.clusterMembers > 1 then
                 fieldNumStr = string.format("%d (%s)", entry.fieldId, table.concat(entry.clusterMembers, ", "))
             end
             self.fieldSummaryOwnedCount:setText(fieldNumStr)
         end
         if self.fieldSummaryLabel1_2 then self.fieldSummaryLabel1_2:setText(safeL10n("rhm_fields_nominal_area", "Nominal Area")) end
-        if self.fieldSummaryTotalArea then self.fieldSummaryTotalArea:setText(RHM_UnitConverter.formatArea(entry.nominalAreaHa or 0, sys)) end
+        if self.fieldSummaryTotalArea then
+            local cropAreaStr = RHM_UnitConverter.formatArea(entry.nominalAreaHa or 0, sys)
+            if (entry.realFieldAreaHa or 0) > (entry.nominalAreaHa or 0) + 0.15 then
+                self.fieldSummaryTotalArea:setText(string.format("%s / %s", cropAreaStr, RHM_UnitConverter.formatArea(entry.realFieldAreaHa, sys)))
+            else
+                self.fieldSummaryTotalArea:setText(cropAreaStr)
+            end
+        end
         if self.fieldSummaryLabel1_3 then self.fieldSummaryLabel1_3:setText(safeL10n("rhm_fields_harvested_area", "Harvested Area")) end
         if self.fieldSummaryHarvestedArea then self.fieldSummaryHarvestedArea:setText(RHM_UnitConverter.formatArea(entry.harvestedAreaHa or 0, sys)) end
         if self.fieldSummaryLabel1_4 then self.fieldSummaryLabel1_4:setText(safeL10n("rhm_fields_total_owned", "Ownership")) end
@@ -1240,8 +1432,11 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         end
         if self.fieldSummaryLabel1_5 then self.fieldSummaryLabel1_5:setText(safeL10n("rhm_field_progress", "Harvest Progress")) end
         if self.fieldSummaryProgressText then
-            local cov = (entry.nominalAreaHa and entry.nominalAreaHa > 0.001) and (((entry.harvestedAreaHa or 0) / entry.nominalAreaHa) * 100.0) or 0
-            local displayPct = math.min(100.0, cov)
+            local displayPct = entry.progressPct
+            if displayPct == nil then
+                local cov = (entry.nominalAreaHa and entry.nominalAreaHa > 0.001) and (((entry.harvestedAreaHa or 0) / entry.nominalAreaHa) * 100.0) or 0
+                displayPct = math.min(100.0, cov)
+            end
             local isCompleted = (entry.statusCode == "COMPLETED")
             local statusTxt = isCompleted and safeL10n("rhm_status_completed", "Completed") or safeL10n("rhm_status_in_progress", "In Progress")
             self.fieldSummaryProgressText:setText(string.format("%.1f%% [%s]", displayPct, statusTxt))
