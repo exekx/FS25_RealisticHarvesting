@@ -272,23 +272,32 @@ local function validateTypes(manager)
                         end
                     end
 
-                    -- 3. Check specializationsByName / specializationNames
-                    if not isExcludedNonCombine and typeEntry.specializationsByName then
-                        for sName, _ in pairs(typeEntry.specializationsByName) do
+                    -- 3. Check specializationsByName / specializationNames using short spec names so auxiliary drivable helper specs never trigger false exclusion
+                    if not isExcludedNonCombine then
+                        local function isExcludedSpecName(sName)
                             local sLower = tostring(sName):lower()
-                            if sLower:find("baler") or sLower:find("pelletizer") or sLower:find("baleshredder") then
-                                isExcludedNonCombine = true
-                                break
+                            local shortName = sLower:match("([^%.]+)$") or sLower
+                            return shortName == "baler"
+                                or shortName:sub(-5) == "baler"
+                                or shortName:find("pelletizer") ~= nil
+                                or shortName:find("baleshredder") ~= nil
+                        end
+
+                        if typeEntry.specializationsByName then
+                            for sName, _ in pairs(typeEntry.specializationsByName) do
+                                if isExcludedSpecName(sName) then
+                                    isExcludedNonCombine = true
+                                    break
+                                end
                             end
                         end
-                    end
 
-                    if not isExcludedNonCombine and typeEntry.specializationNames then
-                        for _, sName in ipairs(typeEntry.specializationNames) do
-                            local sLower = tostring(sName):lower()
-                            if sLower:find("baler") or sLower:find("pelletizer") or sLower:find("baleshredder") then
-                                isExcludedNonCombine = true
-                                break
+                        if not isExcludedNonCombine and typeEntry.specializationNames then
+                            for _, sName in ipairs(typeEntry.specializationNames) do
+                                if isExcludedSpecName(sName) then
+                                    isExcludedNonCombine = true
+                                    break
+                                end
                             end
                         end
                     end
