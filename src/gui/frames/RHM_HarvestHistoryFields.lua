@@ -96,25 +96,11 @@ function RHM_HarvestHistoryFields:onClickFilterAll()
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(farmId, false)
+            scanner:ensureClientFarmOverview(self:getFarmId(), false)
         end
         self._lastClientScanVersion = scanner.clientScanVersion or 0
     end
     self:updateData()
-end
-
-function RHM_HarvestHistoryFields:update(dt)
-    RHM_HarvestHistoryFields:superClass().update(self, dt)
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.update then
-            scanner:update(dt)
-        end
-        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
-            self._lastClientScanVersion = scanner.clientScanVersion or 0
-            self:updateData()
-        end
-    end
 end
 
 function RHM_HarvestHistoryFields:onClickFilterOwned()
@@ -125,25 +111,11 @@ function RHM_HarvestHistoryFields:onClickFilterOwned()
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(farmId, false)
+            scanner:ensureClientFarmOverview(self:getFarmId(), false)
         end
         self._lastClientScanVersion = scanner.clientScanVersion or 0
     end
     self:updateData()
-end
-
-function RHM_HarvestHistoryFields:update(dt)
-    RHM_HarvestHistoryFields:superClass().update(self, dt)
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.update then
-            scanner:update(dt)
-        end
-        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
-            self._lastClientScanVersion = scanner.clientScanVersion or 0
-            self:updateData()
-        end
-    end
 end
 
 function RHM_HarvestHistoryFields:onClickFilterContract()
@@ -154,25 +126,11 @@ function RHM_HarvestHistoryFields:onClickFilterContract()
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         if scanner.ensureClientFarmOverview then
-            scanner:ensureClientFarmOverview(farmId, false)
+            scanner:ensureClientFarmOverview(self:getFarmId(), false)
         end
         self._lastClientScanVersion = scanner.clientScanVersion or 0
     end
     self:updateData()
-end
-
-function RHM_HarvestHistoryFields:update(dt)
-    RHM_HarvestHistoryFields:superClass().update(self, dt)
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    if scanner ~= nil then
-        if scanner.update then
-            scanner:update(dt)
-        end
-        if (scanner.clientScanVersion or 0) ~= (self._lastClientScanVersion or 0) then
-            self._lastClientScanVersion = scanner.clientScanVersion or 0
-            self:updateData()
-        end
-    end
 end
 
 function RHM_HarvestHistoryFields:onFrameOpen()
@@ -640,6 +598,40 @@ function RHM_HarvestHistoryFields:updateData()
         local rawHistory = (farm and farm.seasonHistory) or {}
         local numYear = tonumber(selectedYear) or 1
         local summary = tracker.getSeasonSummary and tracker:getSeasonSummary(farmId, numYear)
+        local liveScanner = (numYear == currentYear) and g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner or nil
+
+        local function resolveLiveMasterAndMembers(fid)
+            local mId = (fid and fid > 0 and tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fid)) or fid
+            local mems = (mId and mId > 0 and tracker and tracker.getClusterMembers and tracker:getClusterMembers(farmId, mId)) or nil
+            if numYear == currentYear and fid and fid > 0 and liveScanner ~= nil and liveScanner.hasClientScan and liveScanner:hasClientScan() and liveScanner.clientFarmId == farmId then
+                local comp = (liveScanner.getClientComponentByFieldId and (liveScanner:getClientComponentByFieldId(farmId, fid) or liveScanner:getClientComponentByFieldId(farmId, mId))) or nil
+                if comp ~= nil and not comp.isCustom and comp.memberFieldIds ~= nil and #comp.memberFieldIds > 0 then
+                    local liveMembers = {}
+                    local inLive = {}
+                    for _, lmId in ipairs(comp.memberFieldIds) do
+                        if lmId > 0 and not inLive[lmId] then
+                            inLive[lmId] = true
+                            table.insert(liveMembers, lmId)
+                        end
+                    end
+                    table.sort(liveMembers)
+                    if #liveMembers > 0 then
+                        local registeredMaster = nil
+                        if farm and farm.fieldClusters then
+                            for _, lmId in ipairs(liveMembers) do
+                                if farm.fieldClusters[lmId] ~= nil then
+                                    registeredMaster = lmId
+                                    break
+                                end
+                            end
+                        end
+                        local effMaster = registeredMaster or (((comp.masterFieldId or 0) > 0) and comp.masterFieldId) or liveMembers[1]
+                        return effMaster, liveMembers, comp
+                    end
+                end
+            end
+            return mId, mems, nil
+        end
 
         local sFieldItems = {}
         local sOwnedCount = 0
@@ -652,7 +644,7 @@ function RHM_HarvestHistoryFields:updateData()
         for _, rec in ipairs(rawHistory) do
             if rec.year == numYear and rec.fieldId and rec.fieldId > 0 then
                 local fId = rec.fieldId
-                local masterFid = (tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fId)) or fId
+                local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
                 local cName = rec.cropName or "--"
                 local isContract = (rec.isContract == true)
                 local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
@@ -679,6 +671,7 @@ function RHM_HarvestHistoryFields:updateData()
                 if not aggregatedMap[groupKey] then
                     aggregatedMap[groupKey] = {
                         fieldId = masterFid,
+                        clusterMembers = liveMems,
                         cropName = cName,
                         isContract = isContract,
                         harvestedLiters = 0,
@@ -695,6 +688,8 @@ function RHM_HarvestHistoryFields:updateData()
                         reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
                     }
                     table.insert(groupOrder, groupKey)
+                elseif liveMems and #liveMems > 1 then
+                    aggregatedMap[groupKey].clusterMembers = liveMems
                 end
 
                 local agg = aggregatedMap[groupKey]
@@ -721,8 +716,10 @@ function RHM_HarvestHistoryFields:updateData()
             end
         end
 
-        -- 2. Merge active in-progress fields & cumulative stats from farm.fieldStats for current season
+        -- 2. Pre-aggregate active in-progress fields & cumulative stats from farm.fieldStats by resolved groupKey, then merge into aggregatedMap
         if numYear == currentYear and farm and farm.fieldStats then
+            local fsGrouped = {}
+            local fsOrder = {}
             for fId, fStat in pairs(farm.fieldStats) do
                 local statYear = fStat.lastYear or currentYear
                 if statYear == numYear then
@@ -730,92 +727,118 @@ function RHM_HarvestHistoryFields:updateData()
                     local harvL = fStat.harvestedLiters or 0
                     local isSignificant = (area >= 0.04) or (harvL >= 250)
                     if isSignificant then
-                        local masterFid = (tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fId)) or fId
+                        local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
                         local cName = fStat.lastCropName or fStat.lastCrop or "--"
                         local isContract = (fStat.isContract == true) or RHM_HarvestTracker.isContractField(masterFid, farmId)
                         local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
-                    local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
-                    local money = isLossEnabled and (fStat.lossMoney or 0) or 0
-                    local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(cName)) or 0.00075
-                    local harvT = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or (harvL * cDensity)
-                    local fuelUsed = fStat.fuelUsedL or (area * 18.0)
+                        local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
+                        local money = isLossEnabled and (fStat.lossMoney or 0) or 0
+                        local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(cName)) or 0.00075
+                        local harvT = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or (harvL * cDensity)
+                        local harvMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0)
+                        local fuelUsed = fStat.fuelUsedL or (area * 18.0)
 
-                    local pricePerLiter = 0.35
-                    if g_currentMission and g_currentMission.economyManager and cName ~= "--" and g_fillTypeManager then
-                        local ftIdx = g_fillTypeManager:getFillTypeIndexByName(cName)
-                        if ftIdx and ftIdx ~= FillType.UNKNOWN and g_currentMission.economyManager.getPricePerLiter then
-                            pricePerLiter = g_currentMission.economyManager:getPricePerLiter(ftIdx) or pricePerLiter
+                        local pricePerLiter = 0.35
+                        if g_currentMission and g_currentMission.economyManager and cName ~= "--" and g_fillTypeManager then
+                            local ftIdx = g_fillTypeManager:getFillTypeIndexByName(cName)
+                            if ftIdx and ftIdx ~= FillType.UNKNOWN and g_currentMission.economyManager.getPricePerLiter then
+                                pricePerLiter = g_currentMission.economyManager:getPricePerLiter(ftIdx) or pricePerLiter
+                            end
                         end
-                    end
-                    local fieldGross = harvL * pricePerLiter
-                    local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
+                        local fieldGross = harvL * pricePerLiter
+                        local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
 
-                    -- Check if field is currently being actively harvested right now
-                    local isActivelyWorking = (farm.currentTrip and farm.currentTrip.fieldId == fId and farm.currentTrip.isActive)
+                        local isActivelyWorking = (farm.currentTrip and farm.currentTrip.fieldId == fId and farm.currentTrip.isActive)
+                        local isOwned = not isContract
+                        if g_fieldManager and g_fieldManager.getFieldById and g_farmlandManager and g_farmlandManager.getFarmlandOwner then
+                            local fObj = g_fieldManager:getFieldById(fId)
+                            local fmlId = (fObj and fObj.getFarmland and fObj:getFarmland() and fObj:getFarmland().id) or (fObj and fObj.farmlandId) or fId
+                            if fmlId and fmlId > 0 then
+                                local owner = g_farmlandManager:getFarmlandOwner(fmlId)
+                                if owner and owner ~= 0 then
+                                    isOwned = (owner == farmId)
+                                end
+                            end
+                        end
 
-                    -- Threshold: owned/contract fields or active machines show immediately (> 0 L);
-                    -- unowned stray plots require > 50 L to filter roadside grass cuts
-                    local isOwned = not isContract
-                    if g_fieldManager and g_fieldManager.getFieldById and g_farmlandManager and g_farmlandManager.getFarmlandOwner then
-                        local fObj = g_fieldManager:getFieldById(fId)
-                        local fmlId = (fObj and fObj.getFarmland and fObj:getFarmland() and fObj:getFarmland().id) or (fObj and fObj.farmlandId) or fId
-                        if fmlId and fmlId > 0 then
-                            local owner = g_farmlandManager:getFarmlandOwner(fmlId)
-                            if owner and owner ~= 0 then
-                                isOwned = (owner == farmId)
+                        local shouldInclude = (isOwned or isContract or isActivelyWorking or harvL > 50 or area > 0.05)
+                                              and (harvL > 0 or area > 0 or isActivelyWorking)
+
+                        local fsAgg = fsGrouped[groupKey]
+                        if not fsAgg then
+                            fsAgg = {
+                                _fromFieldStats = true,
+                                _shouldInclude = shouldInclude,
+                                fieldId = masterFid,
+                                clusterMembers = liveMems,
+                                cropName = cName,
+                                isContract = isContract,
+                                harvestedLiters = 0,
+                                harvestedMassKg = 0,
+                                harvestedTons = 0,
+                                harvestedAreaHa = 0,
+                                lostLiters = 0,
+                                lossMoney = 0,
+                                fuelUsedL = 0,
+                                grossRevenue = 0,
+                                fuelExpense = 0,
+                                sessionDuration = 0,
+                                operationsCount = 0,
+                                reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                            }
+                            fsGrouped[groupKey] = fsAgg
+                            table.insert(fsOrder, groupKey)
+                        elseif shouldInclude then
+                            fsAgg._shouldInclude = true
+                        end
+                        if liveMems and #liveMems > 1 then
+                            fsAgg.clusterMembers = liveMems
+                        end
+                        fsAgg.harvestedLiters = fsAgg.harvestedLiters + harvL
+                        fsAgg.harvestedMassKg = fsAgg.harvestedMassKg + harvMassKg
+                        fsAgg.harvestedTons = fsAgg.harvestedTons + harvT
+                        fsAgg.harvestedAreaHa = fsAgg.harvestedAreaHa + area
+                        fsAgg.lostLiters = fsAgg.lostLiters + lostL
+                        fsAgg.lossMoney = fsAgg.lossMoney + money
+                        fsAgg.fuelUsedL = fsAgg.fuelUsedL + fuelUsed
+                        fsAgg.grossRevenue = fsAgg.grossRevenue + fieldGross
+                        fsAgg.fuelExpense = fsAgg.fuelExpense + fieldFuel
+                        fsAgg.sessionDuration = fsAgg.sessionDuration + (fStat.sessionDuration or 0)
+                        fsAgg.operationsCount = fsAgg.operationsCount + math.max(1, fStat.operationsCount or 0)
+                        if fStat.reasons then
+                            for rK, rV in pairs(fStat.reasons) do
+                                fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
                             end
                         end
                     end
+                end
+            end
 
-                    local shouldInclude = (isOwned or isContract or isActivelyWorking or harvL > 50 or area > 0.05)
-                                          and (harvL > 0 or area > 0 or isActivelyWorking)
-
-                    if aggregatedMap[groupKey] then
-                        -- Field + Crop was already partially archived in seasonHistory;
-                        -- fStat contains the running cumulative total (including archived trips + active harvest).
-                        local agg = aggregatedMap[groupKey]
-                        agg._fromFieldStats = true
-                        if harvL > agg.harvestedLiters or area > agg.harvestedAreaHa then
-                            agg.harvestedLiters = harvL
-                            agg.harvestedMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0)
-                            agg.harvestedTons = harvT
-                            agg.harvestedAreaHa = area
-                            agg.lostLiters = lostL
-                            agg.lossMoney = money
-                            agg.fuelUsedL = fuelUsed
-                            agg.grossRevenue = fieldGross
-                            agg.fuelExpense = fieldFuel
-                            agg.sessionDuration = math.max(agg.sessionDuration, fStat.sessionDuration or 0)
-                            agg.operationsCount = math.max(agg.operationsCount, fStat.operationsCount or 1)
-                            if fStat.reasons then
-                                agg.reasons = fStat.reasons
-                            end
-                        else
-                            agg.operationsCount = math.max(agg.operationsCount, fStat.operationsCount or 1)
-                        end
-                    elseif shouldInclude then
-                        -- Field is active in current season but has not yet been archived to seasonHistory (e.g. Field 6)
-                        aggregatedMap[groupKey] = {
-                            _fromFieldStats = true,
-                            fieldId = fId,
-                            cropName = cName,
-                            isContract = isContract,
-                            harvestedLiters = harvL,
-                            harvestedMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0),
-                            harvestedTons = harvT,
-                            harvestedAreaHa = area,
-                            lostLiters = lostL,
-                            lossMoney = money,
-                            fuelUsedL = fuelUsed,
-                            grossRevenue = fieldGross,
-                            fuelExpense = fieldFuel,
-                            sessionDuration = fStat.sessionDuration or 0,
-                            operationsCount = math.max(1, fStat.operationsCount or 0),
-                            reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
-                        }
-                        table.insert(groupOrder, groupKey)
+            for _, groupKey in ipairs(fsOrder) do
+                local fsAgg = fsGrouped[groupKey]
+                if aggregatedMap[groupKey] then
+                    local agg = aggregatedMap[groupKey]
+                    agg._fromFieldStats = true
+                    agg.clusterMembers = fsAgg.clusterMembers or agg.clusterMembers
+                    if fsAgg.harvestedLiters > agg.harvestedLiters or fsAgg.harvestedAreaHa > agg.harvestedAreaHa then
+                        agg.harvestedLiters = fsAgg.harvestedLiters
+                        agg.harvestedMassKg = fsAgg.harvestedMassKg
+                        agg.harvestedTons = fsAgg.harvestedTons
+                        agg.harvestedAreaHa = fsAgg.harvestedAreaHa
+                        agg.lostLiters = fsAgg.lostLiters
+                        agg.lossMoney = fsAgg.lossMoney
+                        agg.fuelUsedL = fsAgg.fuelUsedL
+                        agg.grossRevenue = fsAgg.grossRevenue
+                        agg.fuelExpense = fsAgg.fuelExpense
+                        agg.sessionDuration = math.max(agg.sessionDuration, fsAgg.sessionDuration)
+                        agg.operationsCount = math.max(agg.operationsCount, fsAgg.operationsCount)
+                        agg.reasons = fsAgg.reasons
+                    else
+                        agg.operationsCount = math.max(agg.operationsCount, fsAgg.operationsCount)
                     end
-                    end
+                elseif fsAgg._shouldInclude then
+                    aggregatedMap[groupKey] = fsAgg
+                    table.insert(groupOrder, groupKey)
                 end
             end
         end
@@ -826,9 +849,9 @@ function RHM_HarvestHistoryFields:updateData()
             local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
             if currentFarmFields then
                 for _, f in ipairs(currentFarmFields) do
-                    local masterFid = (f.fieldId > 0 and tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, f.fieldId)) or f.fieldId
+                    local masterFid, liveMems, liveComp = resolveLiveMasterAndMembers(f.fieldId)
                     local isContract = (f.isContract == true)
-                    local comp = f.scannedComp or (scanner and scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(farmId, masterFid))
+                    local comp = f.scannedComp or liveComp or (scanner and scanner.getClientComponentByFieldId and scanner:getClientComponentByFieldId(farmId, masterFid))
                     local addedCropRows = 0
 
                     if comp and comp.crops and (f.isOwned or f.isContract) then
@@ -839,10 +862,12 @@ function RHM_HarvestHistoryFields:updateData()
                                 if aggregatedMap[gk] then
                                     aggregatedMap[gk].nominalAreaHa = cInfo.totalAreaHa or aggregatedMap[gk].nominalAreaHa
                                     aggregatedMap[gk].realFieldAreaHa = comp.realAreaHa or aggregatedMap[gk].realFieldAreaHa
+                                    aggregatedMap[gk].clusterMembers = liveMems or f.clusterMembers or aggregatedMap[gk].clusterMembers
                                 else
                                     aggregatedMap[gk] = {
                                         _fromFieldStats = true,
                                         fieldId = masterFid,
+                                        clusterMembers = liveMems or f.clusterMembers,
                                         isCustom = f.isCustom == true,
                                         customIndex = f.customIndex or (comp.customIndex or 0),
                                         cropName = cName,
@@ -902,6 +927,7 @@ function RHM_HarvestHistoryFields:updateData()
                             aggregatedMap[groupKey] = {
                                 _fromFieldStats = true,
                                 fieldId = masterFid,
+                                clusterMembers = liveMems or f.clusterMembers,
                                 isCustom = f.isCustom == true,
                                 customIndex = f.customIndex or 0,
                                 cropName = cName,
@@ -947,8 +973,10 @@ function RHM_HarvestHistoryFields:updateData()
                 local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
                 local rk = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
 
-                local masterId = (fId > 0 and tracker and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, fId)) or fId
-                local members = (masterId > 0 and tracker and tracker.getClusterMembers and tracker:getClusterMembers(farmId, masterId)) or nil
+                local masterId, members = resolveLiveMasterAndMembers(fId)
+                if (not members or #members <= 1) and agg.clusterMembers and #agg.clusterMembers > 1 then
+                    members = agg.clusterMembers
+                end
                 local isCustom = (agg.isCustom == true) or (masterId < 0)
                 local fieldLabel
                 if isCustom then
@@ -1113,11 +1141,11 @@ function RHM_HarvestHistoryFields:updateData()
         local seenOwnedMasters = {}
         for _, f in ipairs(farmAllFields) do
             if f.isOwned then
-                local mId = (f.fieldId > 0 and tracker.getMasterFieldId) and tracker:getMasterFieldId(farmId, f.fieldId) or f.fieldId
+                local mId = resolveLiveMasterAndMembers(f.fieldId)
                 if not seenOwnedMasters[mId] then
                     seenOwnedMasters[mId] = true
                     farmTotalOwnedCount = farmTotalOwnedCount + 1
-                    farmTotalOwnedArea = farmTotalOwnedArea + (f.realFieldAreaHa or f.nominalAreaHa or 0)
+                    farmTotalOwnedArea = farmTotalOwnedArea + (f.realFieldAreaHa or f.realAreaHa or f.nominalAreaHa or 0)
                 end
             end
         end
@@ -1417,7 +1445,11 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         if self.fieldSummaryLabel1_2 then self.fieldSummaryLabel1_2:setText(safeL10n("rhm_fields_nominal_area", "Nominal Area")) end
         if self.fieldSummaryTotalArea then
             local cropAreaStr = RHM_UnitConverter.formatArea(entry.nominalAreaHa or 0, sys)
-            if (entry.realFieldAreaHa or 0) > (entry.nominalAreaHa or 0) + 0.15 then
+            if (entry.realFieldAreaHa or 0) > (entry.nominalAreaHa or 0) + 0.15 and RHM_UnitConverter.convertArea then
+                local cVal, suffix = RHM_UnitConverter.convertArea(entry.nominalAreaHa or 0, sys)
+                local rVal = RHM_UnitConverter.convertArea(entry.realFieldAreaHa or 0, sys)
+                self.fieldSummaryTotalArea:setText(string.format("%.1f / %.1f %s", cVal, rVal, suffix))
+            elseif (entry.realFieldAreaHa or 0) > (entry.nominalAreaHa or 0) + 0.15 then
                 self.fieldSummaryTotalArea:setText(string.format("%s / %s", cropAreaStr, RHM_UnitConverter.formatArea(entry.realFieldAreaHa, sys)))
             else
                 self.fieldSummaryTotalArea:setText(cropAreaStr)

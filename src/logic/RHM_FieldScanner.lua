@@ -1042,7 +1042,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
 
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
         local curTime = g_time or 0
-        if (curTime - (self._clientLastCompletedMs or 0)) < 45000 then
+        if (curTime - (self._clientLastCompletedMs or 0)) < 8000 then
             return
         end
     end
