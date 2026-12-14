@@ -106,9 +106,25 @@ local function clamp(val, lo, hi)
 end
 
 local function resolveActiveFarmId()
-    local farmId = (g_currentMission ~= nil and g_currentMission.getFarmId ~= nil and g_currentMission:getFarmId()) or 1
-    if FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID then
-        farmId = 1
+    local farmId = nil
+    if g_currentMission ~= nil and g_currentMission.getFarmId ~= nil then
+        farmId = g_currentMission:getFarmId()
+    end
+    if farmId == nil and g_localPlayer ~= nil then
+        if g_localPlayer.getFarmId ~= nil then
+            farmId = g_localPlayer:getFarmId()
+        elseif g_localPlayer.farmId ~= nil then
+            farmId = g_localPlayer.farmId
+        end
+    end
+    if farmId == nil and RHM_Api ~= nil and RHM_Api.getActiveFarmId ~= nil then
+        farmId = RHM_Api.getActiveFarmId()
+    end
+    farmId = tonumber(farmId) or 1
+
+    if farmId == 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        local isMp = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
+        return isMp and 0 or 1
     end
     return farmId
 end
@@ -1265,11 +1281,7 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
         end
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         if scanner ~= nil then
-            local farmId = (g_currentMission and g_currentMission.getFarmId and g_currentMission:getFarmId()) or 1
-            if farmId == FarmManager.SPECTATOR_FARM_ID then
-                farmId = 1
-            end
-            scanner:ensureClientFarmOverview(farmId, forceRebuild == true)
+            scanner:ensureClientFarmOverview(resolveActiveFarmId(), forceRebuild == true)
             if scanner:hasClientScan() and (forceRebuild == true or self._fieldsBakedVersion ~= scanner.clientScanVersion) then
                 self:bakeFieldsFromScanner(scanner)
             end
@@ -1353,11 +1365,13 @@ function RHM_MoistureMap:update(dt)
             if scanner ~= nil and scanner._bgRefreshPending then
                 local delay = (scanner._bgRefreshDelayMs or 0) - stepDt
                 scanner._bgRefreshDelayMs = delay
-                if delay <= 0 and (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS then
+                local activeFarm = resolveActiveFarmId()
+                local farmChanged = (activeFarm ~= (scanner.clientFarmId or -1))
+                if delay <= 0 and (farmChanged or (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS) then
                     scanner._bgRefreshPending = false
                     self._lastBgFieldRefreshMs = nowMs
                     if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
-                        scanner:ensureClientFarmOverview(resolveActiveFarmId(), true)
+                        scanner:ensureClientFarmOverview(activeFarm, true)
                     end
                 end
             else

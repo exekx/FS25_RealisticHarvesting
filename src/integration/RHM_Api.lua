@@ -136,22 +136,24 @@ end
 ---@return number farmId
 function RHM_Api.getActiveFarmId()
     local farmId = 1
+    local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+    local function isValidFarm(id)
+        return id ~= nil and id ~= 0 and (spectatorId == nil or id ~= spectatorId)
+    end
+
     if g_currentMission ~= nil then
-        if g_currentMission.player ~= nil and g_currentMission.player.getFarmId ~= nil then
-            local pFarm = g_currentMission.player:getFarmId()
-            if pFarm ~= nil and pFarm ~= 0 and (FarmManager == nil or pFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = pFarm
-            end
-        elseif g_currentMission.player ~= nil and g_currentMission.player.farmId ~= nil then
-            local pFarm = g_currentMission.player.farmId
-            if pFarm ~= nil and pFarm ~= 0 and (FarmManager == nil or pFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = pFarm
-            end
-        elseif g_currentMission.getFarmId ~= nil then
-            local mFarm = g_currentMission:getFarmId()
-            if mFarm ~= nil and mFarm ~= 0 and (FarmManager == nil or mFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = mFarm
-            end
+        local pFarm = nil
+        if g_currentMission.player ~= nil then
+            pFarm = (g_currentMission.player.getFarmId ~= nil and g_currentMission.player:getFarmId()) or g_currentMission.player.farmId
+        end
+        if not isValidFarm(pFarm) and g_localPlayer ~= nil then
+            pFarm = (g_localPlayer.getFarmId ~= nil and g_localPlayer:getFarmId()) or g_localPlayer.farmId
+        end
+        if not isValidFarm(pFarm) and g_currentMission.getFarmId ~= nil then
+            pFarm = g_currentMission:getFarmId()
+        end
+        if isValidFarm(pFarm) then
+            farmId = pFarm
         end
     end
     return tonumber(farmId) or 1

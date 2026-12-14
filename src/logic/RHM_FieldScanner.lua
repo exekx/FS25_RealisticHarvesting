@@ -266,6 +266,9 @@ end
 
 function RHM_FieldScanner.getOwnedFarmlandSet(farmId)
     local owned = {}
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return owned
+    end
     if g_farmlandManager == nil then
         return owned
     end
@@ -295,6 +298,9 @@ end
 
 function RHM_FieldScanner.getActiveContractFarmlands(farmId)
     local contracts = {}
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return contracts
+    end
     local mm = g_missionManager or (g_currentMission and g_currentMission.missionManager)
     if mm == nil then
         return contracts
@@ -926,7 +932,9 @@ function RHM_FieldScanner:onCombineActiveAt(farmId, wx, wz, fillTypeIndex, isCon
     if not self:ensureInitialized() or wx == nil or wz == nil then
         return nil
     end
-    farmId = farmId or 1
+    if farmId == nil then
+        farmId = 1
+    end
 
     local gx, gz = self:worldToGrid(wx, wz)
     local idx = self:gridToCellIndex(gx, gz)
@@ -1072,7 +1080,9 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     if not self:ensureInitialized() then
         return
     end
-    farmId = farmId or 1
+    if farmId == nil then
+        farmId = 1
+    end
 
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
         local curTime = g_time or 0
