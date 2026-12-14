@@ -1282,7 +1282,9 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         if scanner ~= nil then
             scanner:ensureClientFarmOverview(resolveActiveFarmId(), forceRebuild == true)
-            if scanner:hasClientScan() and (forceRebuild == true or self._fieldsBakedVersion ~= scanner.clientScanVersion) then
+            if scanner:hasClientScan() and not (scanner.isClientScanning and scanner:isClientScanning())
+                and self._fieldsBorderJob == nil and not self._fieldsVisGenerating
+                and (forceRebuild == true or self._fieldsBakedVersion ~= scanner.clientScanVersion) then
                 self:bakeFieldsFromScanner(scanner)
             end
         end
@@ -1346,11 +1348,11 @@ function RHM_MoistureMap:update(dt)
                 end
             elseif self._prewarmStage == 1 then
                 local scannerBusy = (scanner ~= nil and scanner.isClientScanning and scanner:isClientScanning()) or false
-                if not scannerBusy then
+                if not scannerBusy and self._fieldsBorderJob == nil and not self._fieldsVisGenerating then
                     if scanner ~= nil and scanner.hasClientScan and scanner:hasClientScan()
                         and self._fieldsBakedVersion ~= (scanner.clientScanVersion or 0) then
                         self:bakeFieldsFromScanner(scanner)
-                    elseif self._fieldsBorderJob == nil and not self._fieldsVisGenerating then
+                    else
                         self._prewarmStage = 2
                     end
                 end
@@ -1426,9 +1428,10 @@ function RHM_MoistureMap:update(dt)
 
     if self._fieldsBorderJob ~= nil then
         self:stepFieldsBorderBake()
-    elseif self.activeLayer == RHM_MoistureMap.LAYER_FIELDS then
+    elseif self.activeLayer == RHM_MoistureMap.LAYER_FIELDS and not self._fieldsVisGenerating then
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-        if scanner ~= nil and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
+        if scanner ~= nil and not (scanner.isClientScanning and scanner:isClientScanning())
+            and scanner:hasClientScan() and self._fieldsBakedVersion ~= scanner.clientScanVersion then
             self:bakeFieldsFromScanner(scanner)
         end
     end

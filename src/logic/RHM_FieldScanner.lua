@@ -1031,7 +1031,7 @@ function RHM_FieldScanner:isClientScanning()
 end
 
 function RHM_FieldScanner:hasClientScan()
-    return self.clientScanVersion > 0 and self.clientPhase == "idle"
+    return self.clientScanVersion > 0
 end
 
 function RHM_FieldScanner:getClientScanProgress()

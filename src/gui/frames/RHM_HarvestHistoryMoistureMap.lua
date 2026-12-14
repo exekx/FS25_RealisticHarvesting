@@ -520,7 +520,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
                 hdrStr = string.format(safeL10n("rhm_field_format", "Field %d"), comp.masterFieldId)
             end
             if comp.isContract then
-                hdrStr = hdrStr .. " [" .. safeL10n("rhm_contract_tag", "Contract") .. "]"
+                hdrStr = hdrStr .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
             end
             self.fieldInspectorHeader:setText(hdrStr)
         end

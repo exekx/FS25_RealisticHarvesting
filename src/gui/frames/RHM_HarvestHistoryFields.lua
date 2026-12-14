@@ -335,7 +335,7 @@ function RHM_HarvestHistoryFields:updateData()
                 end
             end
             if f.isContract then
-                fieldName = fieldName .. " [" .. safeL10n("rhm_contract_tag", "Contract") .. "]"
+                fieldName = fieldName .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
             end
 
             local cov, cropAreaHa, remHa, realFieldAreaHa = tracker:getFieldHarvestProgress(farmId, f.fieldId, f.lastCrop, hArea)
@@ -996,7 +996,7 @@ function RHM_HarvestHistoryFields:updateData()
                     end
                 end
                 if isContract then
-                    fieldLabel = fieldLabel .. " [" .. safeL10n("rhm_contract_tag", "Contract") .. "]"
+                    fieldLabel = fieldLabel .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
                 end
 
                 local cropDisplay = cName
