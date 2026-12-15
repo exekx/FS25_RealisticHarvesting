@@ -244,14 +244,23 @@ function RHM_MoistureMap.new()
 
     self.isMenuOpen = false
     self._prewarmDone = false
+    self._fieldsPrewarmed = false
     self._prewarmStage = 0
     self._prewarmTimerMs = 0
     self._bgMoistureDirty = false
     self._lastBgFieldRefreshMs = 0
     self._lastUpdateTimeMs = -1
 
-    if g_messageCenter ~= nil and MessageType ~= nil and MessageType.HOUR_CHANGED ~= nil then
-        g_messageCenter:subscribe(MessageType.HOUR_CHANGED, self.onHourChanged, self)
+    if g_messageCenter ~= nil and MessageType ~= nil then
+        if MessageType.HOUR_CHANGED ~= nil then
+            g_messageCenter:subscribe(MessageType.HOUR_CHANGED, self.onHourChanged, self)
+        end
+        if MessageType.CURRENT_MISSION_LOADED ~= nil then
+            g_messageCenter:subscribeOneshot(MessageType.CURRENT_MISSION_LOADED, self.onCurrentMissionLoaded, self)
+        end
+        if MessageType.CURRENT_MISSION_START ~= nil then
+            g_messageCenter:subscribeOneshot(MessageType.CURRENT_MISSION_START, self.onCurrentMissionStart, self)
+        end
     end
 
     self._consoleCmdRegistered = false
@@ -1662,21 +1671,6 @@ function RHM_MoistureMap:prewarmOnMissionLoad()
     end
 
     local t0 = nowSec()
-    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
-    local activeFarm = resolveActiveFarmId()
-    local fieldsPrewarmed = false
-
-    if activeFarm > 0 and scanner ~= nil and scanner.runClientFarmOverviewSync ~= nil then
-        scanner:runClientFarmOverviewSync(activeFarm)
-        if self._fieldsPass1Job ~= nil then
-            self:stepFieldsPass1Bake(true)
-        end
-        if self._fieldsBorderJob ~= nil then
-            self:stepFieldsBorderBake(true)
-        end
-        fieldsPrewarmed = true
-    end
-
     local moisturePrewarmed = false
     if self:isMoistureEnabled() and not self.hasBakedOnce then
         self:startBake()
@@ -1694,13 +1688,75 @@ function RHM_MoistureMap:prewarmOnMissionLoad()
 
     local elapsed = math.max(0.0, nowSec() - t0)
     if Logging and Logging.info then
-        local compCount = (scanner ~= nil and scanner.clientFarmComponents ~= nil) and #scanner.clientFarmComponents or 0
-        local cSig = (scanner ~= nil and scanner._lastClientContractSig ~= nil and scanner._lastClientContractSig ~= "") and scanner._lastClientContractSig or "none"
         Logging.info(string.format(
-            "RHM [MoistureMap]: Load-screen prewarm finished in %.2fs (farm=%d, moisture=%s, fields=%s, comps=%d, contracts=%s)",
-            elapsed, activeFarm, tostring(moisturePrewarmed), tostring(fieldsPrewarmed), compCount, cSig
+            "RHM [MoistureMap]: Load-screen moisture prewarm finished in %.2fs (moisture=%s)",
+            elapsed, tostring(moisturePrewarmed)
         ))
     end
+end
+
+function RHM_MoistureMap:prewarmFieldsSync(triggerName)
+    if g_currentMission == nil or not g_currentMission:getIsClient() then
+        return
+    end
+    if not self:ensureInitialized() then
+        return
+    end
+
+    local activeFarm = resolveActiveFarmId()
+    if activeFarm <= 0 then
+        return
+    end
+
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner == nil or scanner.runClientFarmOverviewSync == nil then
+        return
+    end
+
+    local curSig = RHM_FieldScanner.getActiveContractSignature(activeFarm)
+    if self._fieldsPrewarmed == true
+        and scanner.clientFarmId == activeFarm
+        and scanner.clientSummary ~= nil
+        and curSig == (scanner._lastClientContractSig or "") then
+        if #(scanner.clientFarmComponents or {}) > 0 then
+            return
+        end
+        local ownedFmls = RHM_FieldScanner.getOwnedFarmlandSet(activeFarm)
+        if next(ownedFmls) == nil and curSig == "" then
+            return
+        end
+    end
+
+    local t0 = nowSec()
+    local ok = scanner:runClientFarmOverviewSync(activeFarm)
+    if self._fieldsPass1Job ~= nil then
+        self:stepFieldsPass1Bake(true)
+    end
+    if self._fieldsBorderJob ~= nil then
+        self:stepFieldsBorderBake(true)
+    end
+
+    self._fieldsPrewarmed = (ok == true)
+    self._prewarmStage = 2
+    self._prewarmDone = true
+
+    local elapsed = math.max(0.0, nowSec() - t0)
+    if Logging and Logging.info then
+        local compCount = (scanner.clientFarmComponents ~= nil) and #scanner.clientFarmComponents or 0
+        local cSig = (scanner._lastClientContractSig ~= nil and scanner._lastClientContractSig ~= "") and scanner._lastClientContractSig or "none"
+        Logging.info(string.format(
+            "RHM [MoistureMap]: My Fields prewarm finished in %.2fs (trigger=%s, farm=%d, comps=%d, contracts=%s)",
+            elapsed, tostring(triggerName), activeFarm, compCount, cSig
+        ))
+    end
+end
+
+function RHM_MoistureMap:onCurrentMissionLoaded()
+    self:prewarmFieldsSync("missionLoaded")
+end
+
+function RHM_MoistureMap:onCurrentMissionStart()
+    self:prewarmFieldsSync("missionStart")
 end
 
 function RHM_MoistureMap:drawOverlay(ingameMap)
