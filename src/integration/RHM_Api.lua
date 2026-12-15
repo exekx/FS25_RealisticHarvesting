@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.5.4-beta-6"
+RHM_Api.VERSION = "1.6.5.4-beta-7"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
