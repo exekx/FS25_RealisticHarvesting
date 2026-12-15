@@ -3926,7 +3926,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     
     -- EN: Calculate harvested mass from liters + fillType density. Forage harvesters use fallback liters.
     -- UA: Розраховуємо зібрану масу з літрів + густини fillType. Форажні комбайни використовують запасні літри.
-    local massKg = 0
     local liters = spec.lastLiters or 0
     local rawLiters = spec.lastRawLiters or liters
     
@@ -3936,6 +3935,14 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     --     ТАКОЖ ДЛЯ БАВОВНЯНИХ щоб обійти масивні внутрішні переміщення об'єму!
     local machineType = (spec.combineMemory and spec.combineMemory.machineType) or "grain"
     local hasLoadingDelay = (self.spec_combine ~= nil and (self.spec_combine.loadingDelay or 0) > 0)
+    local isHopperForeignCrop = false
+    if self.getFillUnitFillType and self.spec_combine and self.spec_combine.fillUnitIndex and (spec._fallbackLiters or 0) > 0 then
+        local hopperFillType = self:getFillUnitFillType(self.spec_combine.fillUnitIndex)
+        if hopperFillType and hopperFillType ~= FillType.UNKNOWN and hopperFillType ~= spec.lastFillType then
+            isHopperForeignCrop = true
+        end
+    end
+
     if machineType == "forage" or machineType == "cotton" then
         liters = spec._fallbackLiters or 0
         rawLiters = liters
@@ -3944,11 +3951,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         --     Never attribute foreign border crop that was rejected by the grain tank!
         -- UA: Зернові/коренезбиральні з бункером беруть запасні літри лише якщо бункер порожній або приймає цю культуру.
         --     Ніколи не зараховуємо чужу культуру з межі поля, яку бункер відкинув!
-        local hopperFillType = nil
-        if self.getFillUnitFillType and self.spec_combine and self.spec_combine.fillUnitIndex then
-            hopperFillType = self:getFillUnitFillType(self.spec_combine.fillUnitIndex)
-        end
-        if not hopperFillType or hopperFillType == FillType.UNKNOWN or hopperFillType == spec.lastFillType then
+        if not isHopperForeignCrop then
             liters = spec._fallbackLiters
             rawLiters = liters
         else
@@ -3957,12 +3960,33 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec._fallbackLiters = 0
         end
     end
-    
+
+    -- EN: For loadingDelay > 0 combines, keep delayed bunker delivery for tracker/losses/tank moisture,
+    --     while feeding instant cutterbar stream (spec._fallbackLiters, in phase with area) to RHM_LoadCalculator.
+    -- UA: Для комбайнів із loadingDelay > 0 бункерний потік іде у статистику/втрати,
+    --     а миттєвий потік жатки (_fallbackLiters, синхронний із площею) — у калькулятор навантаження та врожайності.
+    local flowRawLiters = rawLiters
+    local flowCleanLiters = liters
+    if hasLoadingDelay and machineType ~= "forage" and machineType ~= "cotton" then
+        if isHopperForeignCrop then
+            flowRawLiters = 0
+            flowCleanLiters = 0
+            spec._fallbackLiters = 0
+        else
+            flowRawLiters = spec._fallbackLiters or 0
+            local lossRatio = math.max(0.0, math.min(0.50, spec.currentLossRatio or 0.0))
+            flowCleanLiters = flowRawLiters * (1.0 - lossRatio)
+        end
+    end
+
     local cleanMassKg = 0
-    if liters > 0 or rawLiters > 0 then
+    local flowMassKg = 0
+    local flowCleanMassKg = 0
+    if liters > 0 or rawLiters > 0 or flowRawLiters > 0 or flowCleanLiters > 0 then
         local densityKgPerL = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter and RHM_UnitConverter.getCropDensityKgPerLiter(spec.lastFillType)) or 0.75
-        massKg = rawLiters * densityKgPerL
         cleanMassKg = liters * densityKgPerL
+        flowMassKg = flowRawLiters * densityKgPerL
+        flowCleanMassKg = flowCleanLiters * densityKgPerL
     end
 
     
@@ -4028,22 +4052,25 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- EN: Suppress stationary mass flow (< 0.5 km/h) so lowering header while waiting doesn't generate false t/h
     -- UA: Блокуємо розрахунок потоку при зупинці (< 0.5 км/год) щоб опускання жатки на місці не давало хибних т/год
     if currentSpeed < 0.5 then
-        massKg = 0
         cleanMassKg = 0
+        flowMassKg = 0
+        flowCleanMassKg = 0
         liters = 0
         rawLiters = 0
+        flowRawLiters = 0
+        flowCleanLiters = 0
         areaForYield = 0
     end
 
     -- EN: Pass accumulated MASS to RHM_LoadCalculator (not area) — mass is the main driver now.
     -- UA: Передаємо накопичену МАСУ в RHM_LoadCalculator (не площу) — маса тепер основний показник.
-    spec.loadCalculator:update(self, dt, massKg)
+    spec.loadCalculator:update(self, dt, flowMassKg)
     
     -- EN: Update productivity and yield rolling average. Called even when not cutting
     --     so the t/h display smoothly fades to 0 between passes.
     -- UA: Оновлюємо ковзне середнє продуктивності та врожайності. Викликається навіть без косіння
     --     щоб показник т/год плавно падав до 0 між проходами.
-    spec.loadCalculator:updateProductivityAndYield(cleanMassKg, liters, areaForYield, dt) 
+    spec.loadCalculator:updateProductivityAndYield(flowCleanMassKg, flowCleanLiters, areaForYield, dt)
     
     -- EN: Calculate total crop loss percentage (speed overload, mechanical settings, slope, moisture).
     -- UA: Розраховуємо загальний відсоток втрат врожаю (перевантаження, налаштування, схил, вологість).
@@ -4051,7 +4078,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
     -- EN: Accumulate telemetry deltas across frames so pulsed cutter deliveries conserve all area, time and grain.
     -- UA: Накопичуємо дельти телеметрії між кадрами, щоб дискретні імпульси жатки зберігали всю площу, час та зерно.
-    local isActivelyHarvesting = isCutterTurnedOn and currentSpeed >= 0.5 and (liters > 0 or (spec._rhmTimeSinceLastHarvest or 0) < 1.0)
+    local isActivelyHarvesting = isCutterTurnedOn and currentSpeed >= 0.5
+        and (liters > 0 or flowRawLiters > 0 or (spec._rhmTimeSinceLastHarvest or 0) < 1.0)
     spec.isActivelyHarvesting = (isActivelyHarvesting == true)
     if isActivelyHarvesting then
         spec._trackerDtBuffer = (spec._trackerDtBuffer or 0) + dt
