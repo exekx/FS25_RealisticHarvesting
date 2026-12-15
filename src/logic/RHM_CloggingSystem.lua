@@ -280,9 +280,10 @@ function RHM_CloggingSystem:update(
                 rateSettings = calibRisk * 2.85 * loadWeight
             end
 
-            -- Excess moisture beyond +1.5% margin under >=50% load:
-            -- Up to +10% excess moisture (e.g. high-moisture corn/grain or muddy root soil) can be overcome by tuning
-            -- the combine sliders into the moisture-adapted Green Zone (calibRisk <= 0.03 -> wetCalibRelief = 1.0).
+            -- Excess moisture clogging (3-zone model synced to +4.0% Yellow->Red threshold):
+            -- Green/Yellow zone (<= limit + 4.0%): Green Zone tuning shields up to +4.0% without buildup.
+            -- Red zone (> limit + 4.0%): calibration lowers buildup (-65%) and raises safe load threshold (50%->68%),
+            -- but cannot eliminate clogging risk in soaking wet conditions.
             local mPct = moisturePct or 0.0
             local mLim = moistureLimitPct or 14.0
             local sWet = strawWetnessRatio or 0.0
@@ -290,18 +291,28 @@ function RHM_CloggingSystem:update(
             local wetCalibRelief = math.max(0.0, 1.0 - math.min(1.0, calibRisk * 1.8))
 
             if mMode == "soil" then
-                -- Subterranean root crops: sticky/muddy soil builds mud wads on cleaning turbines when uncalibrated or overloaded
-                local soilMargin = 2.0 + (7.5 * wetCalibRelief)
-                if load >= 50.0 and mPct > (mLim + soilMargin) then
-                    local soilExcess = (mPct - (mLim + soilMargin)) / 5.5
-                    rateMoisture = soilExcess * 1.65 * loadWeight
+                -- Subterranean root crops: sticky/muddy soil builds mud wads on cleaning turbines
+                local soilYellowMargin = 2.0 + (3.5 * wetCalibRelief)
+                local soilLoadMin = 50.0 + (18.0 * wetCalibRelief)
+                if load >= soilLoadMin and mPct > (mLim + soilYellowMargin) then
+                    local soilExcess = (mPct - (mLim + soilYellowMargin)) / 5.5
+                    rateMoisture = soilExcess * 1.65 * loadWeight * (1.0 - 0.60 * wetCalibRelief)
                 end
             else
-                local effectiveMoistureMargin = 1.5 + (8.5 * wetCalibRelief)
-                local isDamp = load >= 50.0 and mPct > (mLim + effectiveMoistureMargin)
-                if isDamp then
-                    local mExcess = (mPct - (mLim + effectiveMoistureMargin)) / 4.8
-                    rateMoisture = mExcess * 1.75 * loadWeight
+                -- Yellow zone (limit + 1.5% .. limit + 4.0%)
+                local yellowMargin = 1.5 + (2.5 * wetCalibRelief)
+                if load >= 50.0 and mPct > (mLim + yellowMargin) then
+                    local yellowSpanTop = math.min(mPct, mLim + 4.0)
+                    local yellowExcess = math.max(0.0, yellowSpanTop - (mLim + yellowMargin)) / 4.8
+                    rateMoisture = yellowExcess * 1.65 * loadWeight
+                end
+
+                -- Red zone (> limit + 4.0%)
+                local redLoadMin = 50.0 + (18.0 * wetCalibRelief)
+                if load >= redLoadMin and mPct > (mLim + 4.0) then
+                    local redExcess = (mPct - (mLim + 4.0)) / 5.0
+                    local redRate = redExcess * 1.65 * loadWeight * (1.0 - 0.65 * wetCalibRelief)
+                    rateMoisture = rateMoisture + redRate
                 end
 
                 -- Heavy morning dew / rain-soaked stalks (>55% surface wetness) can wrap feeder & walker even if kernel is drier;

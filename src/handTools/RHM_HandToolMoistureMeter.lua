@@ -927,7 +927,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     r.forecastText = isContainer and "--" or formatForecastString(forecast)
 
     local excess = primaryPct - limitPct
-    if excess > 3.5 then
+    if excess > 4.0 then
         r.adviceText = getL10n("rhm_probe_adv_wait", "Too wet - wait for drying window")
         r.statusBadge = getL10n("rhm_probe_badge_too_wet", "TOO WET")
         r.severity = 3

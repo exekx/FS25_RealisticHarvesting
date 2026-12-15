@@ -178,6 +178,10 @@ function RHM_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
         context = {
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
+            moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
             yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
@@ -353,6 +357,10 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         context = {
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
+            moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
             yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,

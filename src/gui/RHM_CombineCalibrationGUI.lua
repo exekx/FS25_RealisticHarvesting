@@ -2275,14 +2275,32 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
     if not (isCotton or (not isCropLossEnabled)) then
         local settingsLoss = math.max(0, lossPenalty)
         local wearLoss = 0
+        local moistureLoss = 0
+        local isRealisticLoss = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.difficultyLoss == 3) == true
+        local envLossMult = isRealisticLoss and 1.35 or 1.0
         if spec.loadCalculator and self.activeVehicle then
             wearLoss = spec.loadCalculator:calculateWearLoss(self.activeVehicle) or 0
+            if spec.loadCalculator.computeMoistureLossPct then
+                local liveClogRisk = (memory and memory.settingsClogRisk) or 0.0
+                moistureLoss = spec.loadCalculator:computeMoistureLossPct(
+                    self.activeVehicle, settingsLoss, liveClogRisk, harvestContext
+                ) or 0
+            end
         end
-        local isWearEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWearLoss ~= false)
+        local isWearEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.enableWearLoss ~= false)
         if not isWearEnabled or isArcadeLoss then
             wearLoss = 0
         end
-        local displayLoss = settingsLoss + wearLoss
+        if isArcadeLoss then
+            moistureLoss = 0
+        end
+        if envLossMult ~= 1.0 then
+            settingsLoss = math.min(30.0, settingsLoss * envLossMult)
+            moistureLoss = math.min(13.5, moistureLoss * envLossMult)
+        end
+        local displayLoss = settingsLoss + wearLoss + moistureLoss
         cards[3].valStr = string.format("%.1f%%", displayLoss)
         cards[3].ratio = math.max(0, math.min(1, displayLoss / 3.0))
         cards[3].color = (displayLoss <= 0.05) and UI_CONFIG.colors.activeGreen
