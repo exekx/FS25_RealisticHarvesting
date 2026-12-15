@@ -1,5 +1,11 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4-beta-8:
+- IMPROVED: Rebalanced moisture physics around a synchronized 3-zone `+4.0%` Yellow -> Red threshold across engine load, crop loss, clogging buildup, HUD colors, and handheld moisture probe (`DAMP` -> `TOO WET`), with a progressive `0.012 / 0.024` grain drag curve capped at `+32%`.
+- IMPROVED: Removed electronics Tier 4 (`-50%` moisture drag bypass) and rotor `dampRelief` drag discounts so higher rotor RPM under damp crop honestly adds mechanical load while Green Zone tuning governs crop loss (`82%` Yellow / `55%` Red mitigation) and clogging relief (`-65%`, `68%` safe load threshold).
+- IMPROVED: Scaled straw chopper load (`pChopper`) by harvest index (`yieldFactor`) to keep chopper power realistic on high-yield fields, reduced root crop soil-adhesion calibration relief (`-45%` -> `-15%`), passed complete 3-layer moisture context in `autoConfigureForCrop` / `applyAiWorkerTuning`, and included live moisture loss in `Shift+K` `PREDICTED LOSS`.
+- FIXED: GIANTS TestRunner compliance improvements across store icons (single-mip DXT5), opaque handheld probe PBR textures (DXT1), and Lua code quality checks (`pcall`, `debug.*`, and `<= 200`-char line length).
+
 Changelog 1.6.5.4-beta-7:
 - FIXED: Two-phase load-screen prewarming for `RH Map` (`Shift+J`): Moisture layers (`Surface` & `Soil`) pre-bake on `Mission00.loadMission00Finished`, while `My Fields` and `Farm Fields` scan on `MessageType.CURRENT_MISSION_LOADED` (with a zero-cost `MessageType.CURRENT_MISSION_START` guard) after savegame farmland ownership and active contracts finish loading — opening all 3 map layers ready immediately without a post-join rescan.
 - FIXED: Startup `PLAYER_FARM_CHANGED` and no-op contract events no longer wipe the load-screen `My Fields` cache on spawn; multiplayer clients joining a farm from Spectator (`farmId == 0`) or switching farms now trigger a fast `400 ms` background scan automatically.
