@@ -784,24 +784,32 @@ function RHM_MoistureMap:bakeRowChunk(iz, ixStart, ixEnd)
     local cEnd = ixEnd or gridSize
 
     if self.useNativeOverlay then
-        -- Native GPU C++ masking: evaluate chunk with field height sampling so diagonal field edges stay razor sharp
+        -- Native GPU C++ masking: skip purely non-field cells outside a 1-cell border margin while keeping diagonal edges sharp
+        local halfCell = cellSize * 0.52
         for ix = cStart, cEnd - 1 do
             local wxCenter = -halfSize + (ix + 0.5) * cellSize
             local onField = isFieldGroundAt(self, wxCenter, wzCenter)
             if onField then
                 self._bakeFieldCells = self._bakeFieldCells + 1
-            end
-
-            local relief, northSlope, soilTex, h0 = self:sampleCoarseBilinear(moistureSys, wxCenter, wzCenter, onField)
-            local elevDelta = getElevDelta(self, h0)
-            local spotNoise = moistureSys:sampleSpatialNoise(wxCenter, wzCenter)
-            local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, 0, spotNoise, elevDelta, soilTex)
-
-            cropRow[ix + 1] = classifySurfaceLevel(surfaceIndex)
-            soilRow[ix + 1] = classifySoilLevel(soilPct)
-            if onField then
                 self._bakeCropCells = self._bakeCropCells + 1
                 self._bakeSoilCells = self._bakeSoilCells + 1
+            end
+
+            if onField
+                or isFieldGroundAt(self, wxCenter - halfCell, wzCenter - halfCell)
+                or isFieldGroundAt(self, wxCenter + halfCell, wzCenter - halfCell)
+                or isFieldGroundAt(self, wxCenter - halfCell, wzCenter + halfCell)
+                or isFieldGroundAt(self, wxCenter + halfCell, wzCenter + halfCell) then
+                local relief, northSlope, soilTex, h0 = self:sampleCoarseBilinear(moistureSys, wxCenter, wzCenter, false)
+                local elevDelta = getElevDelta(self, h0)
+                local spotNoise = moistureSys:sampleSpatialNoise(wxCenter, wzCenter)
+                local surfaceIndex, soilPct = moistureSys:evaluateLandscapeMoisture(relief, northSlope, 0, spotNoise, elevDelta, soilTex)
+
+                cropRow[ix + 1] = classifySurfaceLevel(surfaceIndex)
+                soilRow[ix + 1] = classifySoilLevel(soilPct)
+            else
+                cropRow[ix + 1] = 0
+                soilRow[ix + 1] = 0
             end
         end
 
@@ -870,10 +878,51 @@ function RHM_MoistureMap:rebuildVisOverlay(layer)
     end
 end
 
+function RHM_MoistureMap:precomputeFieldElevationBaseline()
+    if self._elevBakedOnce or self.terrainNode == nil or getTerrainHeightAtWorldPos == nil then
+        return
+    end
+    self._elevSum = 0.0
+    self._elevCount = 0
+    self._minFieldY = nil
+    self._maxFieldY = nil
+
+    local coarseSize = self.coarseSize or 128
+    local coarseCellSize = self.coarseCellSize or (self.terrainSize / coarseSize)
+    local halfSize = self.terrainSize * 0.5
+    local terrainNode = self.terrainNode
+
+    for ciz = 0, coarseSize - 1 do
+        local cz = -halfSize + (ciz + 0.5) * coarseCellSize
+        for cix = 0, coarseSize - 1 do
+            local cx = -halfSize + (cix + 0.5) * coarseCellSize
+            if isFieldGroundAt(self, cx, cz) then
+                local h0 = getTerrainHeightAtWorldPos(terrainNode, cx, 0, cz) or 0.0
+                self._elevSum = self._elevSum + h0
+                self._elevCount = self._elevCount + 1
+                if self._minFieldY == nil or h0 < self._minFieldY then
+                    self._minFieldY = h0
+                end
+                if self._maxFieldY == nil or h0 > self._maxFieldY then
+                    self._maxFieldY = h0
+                end
+            end
+        end
+    end
+
+    if self._elevCount >= 16 then
+        self.meanFieldY = self._elevSum / self._elevCount
+    else
+        self.meanFieldY = 0.0
+    end
+    self._elevBakedOnce = true
+end
+
 function RHM_MoistureMap:startBake()
     if not self:ensureInitialized() then
         return
     end
+    self:precomputeFieldElevationBaseline()
     self.isBaking = true
     self.bakeRow = 0
     self.bakeCol = 0
@@ -883,10 +932,6 @@ function RHM_MoistureMap:startBake()
     self._bakeSoilCells = 0
     self._cropSpanCount = 0
     self._soilSpanCount = 0
-    self._elevSum = 0.0
-    self._elevCount = 0
-    self._minFieldY = nil
-    self._maxFieldY = nil
 
     if self.useNativeOverlay then
         local halfSize = self.terrainSize * 0.5
@@ -945,7 +990,7 @@ function RHM_MoistureMap:finalizeFieldsVisOverlays()
     end
 end
 
-function RHM_MoistureMap:stepFieldsBorderBake()
+function RHM_MoistureMap:stepFieldsBorderBake(unbudgeted)
     local job = self._fieldsBorderJob
     if job == nil then
         return
@@ -1070,10 +1115,12 @@ function RHM_MoistureMap:stepFieldsBorderBake()
         end
 
         processed = processed + 1
-        local budget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
-        local checkMod = self.isMenuOpen and 8 or 4
-        if (processed % checkMod) == 0 and (nowSec() - tStart) >= budget then
-            break
+        if not unbudgeted then
+            local budget = self.isMenuOpen and BAKE_BUDGET_SEC or BG_BAKE_BUDGET_SEC
+            local checkMod = self.isMenuOpen and 8 or 4
+            if (processed % checkMod) == 0 and (nowSec() - tStart) >= budget then
+                break
+            end
         end
     end
 
@@ -1084,7 +1131,7 @@ function RHM_MoistureMap:stepFieldsBorderBake()
     end
 end
 
-function RHM_MoistureMap:stepFieldsPass1Bake()
+function RHM_MoistureMap:stepFieldsPass1Bake(unbudgeted)
     local job = self._fieldsPass1Job
     if job == nil then
         return
@@ -1249,7 +1296,7 @@ function RHM_MoistureMap:stepFieldsPass1Bake()
             end
         end
 
-        if (nowSec() - tStart) >= budget then
+        if (not unbudgeted) and (nowSec() - tStart) >= budget then
             break
         end
     end
@@ -1557,43 +1604,93 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
     end
 
     if self.bakeRow >= self.gridSize then
-        if self._elevCount >= 16 then
-            self.meanFieldY = self._elevSum / self._elevCount
-            local elevSpan = (self._maxFieldY or 0.0) - (self._minFieldY or 0.0)
-            if elevSpan >= 1.5 and not self._elevBakedOnce then
-                self._elevBakedOnce = true
-                self:startBake()
-                return
-            end
-        end
-        self._elevBakedOnce = true
+        self:finishBake()
+    end
+end
 
-        self.isBaking = false
-        self.hasBakedOnce = true
-        self.lastBakeTimeMs = g_time or 0
-        local sys = self:getMoistureSystem()
-        self.lastBakedStraw = sys and sys.strawWetness or 0.0
-        self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
-        self.lastBakedSoil = sys and sys.soilWetness or 0.0
+function RHM_MoistureMap:finishBake()
+    if self._elevCount >= 16 and not self._elevBakedOnce then
+        self.meanFieldY = self._elevSum / self._elevCount
+    end
+    self._elevBakedOnce = true
 
-        if self.useNativeOverlay then
-            local targetVisLayer = (self.activeLayer == RHM_MoistureMap.LAYER_SOIL) and RHM_MoistureMap.LAYER_SOIL or RHM_MoistureMap.LAYER_CROP
-            self:rebuildVisOverlay(targetVisLayer)
-        end
+    self.isBaking = false
+    self.hasBakedOnce = true
+    self.lastBakeTimeMs = g_time or 0
+    local sys = self:getMoistureSystem()
+    self.lastBakedStraw = sys and sys.strawWetness or 0.0
+    self.lastBakedGrain = sys and sys.cropRainRetention or 0.0
+    self.lastBakedSoil = sys and sys.soilWetness or 0.0
 
-        local msg = string.format(
-            "RHM [MoistureMap]: Baked %dx%d (%s %dpx) terrain=%.0f meanY=%.1f fields=%d surfSpans=%d soilSpans=%d",
-            self.gridSize, self.gridSize,
-            self.useNativeOverlay and "nativeGPU" or "RLE",
-            self.useNativeOverlay and self.visResolution or self.gridSize,
-            self.terrainSize, self.meanFieldY or 0.0, self._bakeFieldCells, self._cropSpanCount, self._soilSpanCount
-        )
-        if not self._loggedFirstBake and Logging and Logging.info then
-            self._loggedFirstBake = true
-            Logging.info(msg)
-        elseif rhm_log then
-            rhm_log(msg)
+    if self.useNativeOverlay then
+        local targetVisLayer = (self.activeLayer == RHM_MoistureMap.LAYER_SOIL) and RHM_MoistureMap.LAYER_SOIL or RHM_MoistureMap.LAYER_CROP
+        self:rebuildVisOverlay(targetVisLayer)
+    end
+
+    local msg = string.format(
+        "RHM [MoistureMap]: Baked %dx%d (%s %dpx) terrain=%.0f meanY=%.1f fields=%d surfSpans=%d soilSpans=%d",
+        self.gridSize, self.gridSize,
+        self.useNativeOverlay and "nativeGPU" or "RLE",
+        self.useNativeOverlay and self.visResolution or self.gridSize,
+        self.terrainSize, self.meanFieldY or 0.0, self._bakeFieldCells, self._cropSpanCount, self._soilSpanCount
+    )
+    if not self._loggedFirstBake and Logging and Logging.info then
+        self._loggedFirstBake = true
+        Logging.info(msg)
+    elseif rhm_log then
+        rhm_log(msg)
+    end
+end
+
+function RHM_MoistureMap:prewarmOnMissionLoad()
+    if g_currentMission == nil or not g_currentMission:getIsClient() then
+        return
+    end
+    if not self:ensureInitialized() then
+        return
+    end
+
+    local t0 = nowSec()
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    local activeFarm = resolveActiveFarmId()
+    local fieldsPrewarmed = false
+
+    if activeFarm > 0 and scanner ~= nil and scanner.runClientFarmOverviewSync ~= nil then
+        scanner:runClientFarmOverviewSync(activeFarm)
+        if self._fieldsPass1Job ~= nil then
+            self:stepFieldsPass1Bake(true)
         end
+        if self._fieldsBorderJob ~= nil then
+            self:stepFieldsBorderBake(true)
+        end
+        fieldsPrewarmed = true
+        self._prewarmStage = 2
+    else
+        self._prewarmStage = 1
+    end
+
+    local moisturePrewarmed = false
+    if self:isMoistureEnabled() and not self.hasBakedOnce then
+        self:startBake()
+        for iz = 0, self.gridSize - 1 do
+            self:bakeRowChunk(iz, 0, self.gridSize)
+        end
+        self.bakeRow = self.gridSize
+        self.bakeCol = 0
+        self:finishBake()
+        moisturePrewarmed = true
+    end
+
+    if fieldsPrewarmed then
+        self._prewarmDone = true
+    end
+
+    local elapsed = math.max(0.0, nowSec() - t0)
+    if Logging and Logging.info then
+        Logging.info(string.format(
+            "RHM [MoistureMap]: Load-screen prewarm finished in %.2fs (farm=%d, moisture=%s, fields=%s)",
+            elapsed, activeFarm, tostring(moisturePrewarmed), tostring(fieldsPrewarmed)
+        ))
     end
 end
 

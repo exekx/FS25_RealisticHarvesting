@@ -201,6 +201,10 @@ local function loadedMission(mission)
     if RHM_ModCompatibility and RHM_ModCompatibility.init then
         RHM_ModCompatibility.init()
     end
+
+    if mission ~= nil and mission:getIsClient() and rhm ~= nil and rhm.moistureMap ~= nil and rhm.moistureMap.prewarmOnMissionLoad ~= nil then
+        rhm.moistureMap:prewarmOnMissionLoad()
+    end
 end
 
 -- EN: Called when the mission starts loading.

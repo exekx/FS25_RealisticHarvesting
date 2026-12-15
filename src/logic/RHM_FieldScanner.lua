@@ -31,7 +31,7 @@ local SERVER_RESCAN_TTL_MS = 120000
 local STANDING_CROP_REFRESH_MS = 8000
 local STANDING_REFRESH_BUDGET_SEC = 0.0012
 local STANDING_REFRESH_MAX_CELLS = 900
-local CLIENT_OVERVIEW_TTL_MS = 60000
+local CLIENT_OVERVIEW_TTL_MS = 300000
 
 local DX = { 1, -1, 0, 0 }
 local DZ = { 0, 0, 1, -1 }
@@ -1320,7 +1320,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     self.clientPhase = "coarse"
 end
 
-function RHM_FieldScanner:stepClientCoarse(job)
+function RHM_FieldScanner:stepClientCoarse(job, unbudgeted)
     local tStart = nowSec()
     local budgetSec = self.isForeground and CLIENT_COARSE_BUDGET_SEC or CLIENT_BG_COARSE_BUDGET_SEC
     local coarseStep = job.coarseStep
@@ -1346,7 +1346,7 @@ function RHM_FieldScanner:stepClientCoarse(job)
             end
         end
         job.coarseGz = job.coarseGz + 1
-        if (nowSec() - tStart) >= budgetSec then
+        if (not unbudgeted) and (nowSec() - tStart) >= budgetSec then
             break
         end
     end
@@ -1453,13 +1453,13 @@ function RHM_FieldScanner:finalizeClientOverview(job)
     self:notifyClientScanCompleted()
 end
 
-function RHM_FieldScanner:stepClientScan(job)
+function RHM_FieldScanner:stepClientScan(job, unbudgeted)
     local tStart = nowSec()
-    local budgetSec = self.isForeground and CLIENT_BFS_BUDGET_SEC or CLIENT_BG_BFS_BUDGET_SEC
-    local maxCells = self.isForeground and CLIENT_BFS_MAX_CELLS or CLIENT_BG_BFS_MAX_CELLS
+    local budgetSec = unbudgeted and 10.0 or (self.isForeground and CLIENT_BFS_BUDGET_SEC or CLIENT_BG_BFS_BUDGET_SEC)
+    local maxCells = unbudgeted and 200000 or (self.isForeground and CLIENT_BFS_MAX_CELLS or CLIENT_BG_BFS_MAX_CELLS)
     local gridDim = self.gridDim
 
-    while (nowSec() - tStart) < budgetSec do
+    while unbudgeted or (nowSec() - tStart) < budgetSec do
         if job.activeBfs ~= nil then
             local finished = self:stepComponentBfsJob(job.activeBfs, maxCells, budgetSec)
             if finished then
@@ -1500,7 +1500,7 @@ function RHM_FieldScanner:stepClientScan(job)
                 end
                 job.scanGx = job.scanMinGx
                 job.scanGz = gz + 1
-                if (nowSec() - tStart) >= budgetSec then
+                if (not unbudgeted) and (nowSec() - tStart) >= budgetSec then
                     break
                 end
             end
@@ -1511,6 +1511,26 @@ function RHM_FieldScanner:stepClientScan(job)
             end
         end
     end
+end
+
+function RHM_FieldScanner:runClientFarmOverviewSync(farmId)
+    if g_currentMission == nil or not g_currentMission:getIsClient() then
+        return false
+    end
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
+    self:ensureClientFarmOverview(farmId, true)
+    local guard = 0
+    while (self.clientPhase == "coarse" or self.clientPhase == "scan") and self._clientJob ~= nil and guard < 2000 do
+        guard = guard + 1
+        if self.clientPhase == "coarse" then
+            self:stepClientCoarse(self._clientJob, true)
+        elseif self.clientPhase == "scan" then
+            self:stepClientScan(self._clientJob, true)
+        end
+    end
+    return (self.clientPhase == "idle" and self.clientSummary ~= nil)
 end
 
 function RHM_FieldScanner:notifyClientScanCompleted()
