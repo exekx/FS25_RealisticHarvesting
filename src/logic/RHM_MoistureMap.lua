@@ -1539,11 +1539,22 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                 local farmChanged = (activeFarm ~= (scanner.clientFarmId or -1))
                 local immediate = (scanner._bgRefreshImmediate == true)
                 if delay <= 0 and (farmChanged or immediate or (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS) then
+                    local checkContractSigOnly = (scanner._bgRefreshIfContractChanged == true)
                     scanner._bgRefreshPending = false
                     scanner._bgRefreshImmediate = false
-                    self._lastBgFieldRefreshMs = nowMs
-                    if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
-                        scanner:ensureClientFarmOverview(activeFarm, true)
+                    scanner._bgRefreshIfContractChanged = false
+                    local shouldRun = (activeFarm > 0)
+                    if shouldRun and checkContractSigOnly and not farmChanged and scanner.clientSummary ~= nil then
+                        local curSig = RHM_FieldScanner.getActiveContractSignature(activeFarm)
+                        if curSig == (scanner._lastClientContractSig or "") then
+                            shouldRun = false
+                        end
+                    end
+                    if shouldRun then
+                        self._lastBgFieldRefreshMs = nowMs
+                        if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
+                            scanner:ensureClientFarmOverview(activeFarm, true)
+                        end
                     end
                 end
             end
@@ -1664,9 +1675,6 @@ function RHM_MoistureMap:prewarmOnMissionLoad()
             self:stepFieldsBorderBake(true)
         end
         fieldsPrewarmed = true
-        self._prewarmStage = 2
-    else
-        self._prewarmStage = 1
     end
 
     local moisturePrewarmed = false
@@ -1681,15 +1689,16 @@ function RHM_MoistureMap:prewarmOnMissionLoad()
         moisturePrewarmed = true
     end
 
-    if fieldsPrewarmed then
-        self._prewarmDone = true
-    end
+    self._prewarmStage = 2
+    self._prewarmDone = true
 
     local elapsed = math.max(0.0, nowSec() - t0)
     if Logging and Logging.info then
+        local compCount = (scanner ~= nil and scanner.clientFarmComponents ~= nil) and #scanner.clientFarmComponents or 0
+        local cSig = (scanner ~= nil and scanner._lastClientContractSig ~= nil and scanner._lastClientContractSig ~= "") and scanner._lastClientContractSig or "none"
         Logging.info(string.format(
-            "RHM [MoistureMap]: Load-screen prewarm finished in %.2fs (farm=%d, moisture=%s, fields=%s)",
-            elapsed, activeFarm, tostring(moisturePrewarmed), tostring(fieldsPrewarmed)
+            "RHM [MoistureMap]: Load-screen prewarm finished in %.2fs (farm=%d, moisture=%s, fields=%s, comps=%d, contracts=%s)",
+            elapsed, activeFarm, tostring(moisturePrewarmed), tostring(fieldsPrewarmed), compCount, cSig
         ))
     end
 end

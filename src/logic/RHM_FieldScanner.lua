@@ -106,12 +106,13 @@ function RHM_FieldScanner.new()
     self._nextServerCompId = 1
 
     -- Client-side overview scan state (local active farm)
-    self.clientFarmId = 1
+    self.clientFarmId = 0
     self.clientScanVersion = 0
     self.clientPhase = "idle"       -- "idle" | "coarse" | "scan"
     self.isForeground = false
     self._bgRefreshPending = false
     self._bgRefreshImmediate = false
+    self._bgRefreshIfContractChanged = false
     self._bgRefreshDelayMs = 0
     self._lastClientUpdateTimeMs = -1
     self._lastClientContractSig = ""
@@ -157,6 +158,30 @@ function RHM_FieldScanner:setForeground(isFg)
     self.isForeground = (isFg == true)
 end
 
+local function resolveActiveClientFarmId()
+    local farmId = nil
+    if g_currentMission ~= nil and g_currentMission.getFarmId ~= nil then
+        farmId = g_currentMission:getFarmId()
+    end
+    if farmId == nil and g_localPlayer ~= nil then
+        if g_localPlayer.getFarmId ~= nil then
+            farmId = g_localPlayer:getFarmId()
+        elseif g_localPlayer.farmId ~= nil then
+            farmId = g_localPlayer.farmId
+        end
+    end
+    if farmId == nil and RHM_Api ~= nil and RHM_Api.getActiveFarmId ~= nil then
+        farmId = RHM_Api.getActiveFarmId()
+    end
+    farmId = tonumber(farmId) or 1
+
+    if farmId == 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        local isMp = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
+        return isMp and 0 or 1
+    end
+    return farmId
+end
+
 function RHM_FieldScanner:onWorldTimeChanged()
     for _, compMap in pairs(self.serverComponents) do
         for _, comp in pairs(compMap) do
@@ -165,6 +190,7 @@ function RHM_FieldScanner:onWorldTimeChanged()
     end
     self._clientLastCompletedMs = 0
     self._bgRefreshPending = true
+    self._bgRefreshIfContractChanged = false
     self._bgRefreshDelayMs = 3000
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
@@ -179,17 +205,30 @@ function RHM_FieldScanner:onFarmlandOwnerChanged(farmlandId, farmId, loadFromSav
     end
     self._clientLastCompletedMs = 0
     self._bgRefreshPending = true
+    self._bgRefreshIfContractChanged = false
     self._bgRefreshDelayMs = 2500
 end
 
 function RHM_FieldScanner:onPlayerFarmChanged()
+    local activeFarm = resolveActiveClientFarmId()
+    if activeFarm <= 0 then
+        return
+    end
+    if activeFarm == self.clientFarmId and self.clientSummary ~= nil then
+        return
+    end
     self._clientLastCompletedMs = 0
     self._bgRefreshPending = true
-    self._bgRefreshDelayMs = 2000
+    self._bgRefreshImmediate = true
+    self._bgRefreshIfContractChanged = false
+    self._bgRefreshDelayMs = 400
 end
 
 function RHM_FieldScanner:onContractChanged(mission)
-    local activeFarmId = self.clientFarmId or 1
+    local activeFarmId = (self.clientFarmId ~= nil and self.clientFarmId > 0) and self.clientFarmId or resolveActiveClientFarmId()
+    if activeFarmId <= 0 then
+        return
+    end
     if mission ~= nil then
         local mFarm = mission.farmId
         local mField = mission.field
@@ -199,10 +238,13 @@ function RHM_FieldScanner:onContractChanged(mission)
             return
         end
     end
-    self._clientLastCompletedMs = 0
+    local wasPending = (self._bgRefreshPending == true)
     self._bgRefreshPending = true
     self._bgRefreshImmediate = true
     self._bgRefreshDelayMs = 400
+    if not wasPending then
+        self._bgRefreshIfContractChanged = true
+    end
 end
 
 function RHM_FieldScanner:delete()
@@ -404,6 +446,16 @@ function RHM_FieldScanner.getActiveContractFarmlands(farmId)
         end
     end
     return contracts
+end
+
+function RHM_FieldScanner.getActiveContractSignature(farmId)
+    local contractFmls = RHM_FieldScanner.getActiveContractFarmlands(farmId)
+    local contractIds = {}
+    for fmlId, _ in pairs(contractFmls) do
+        table.insert(contractIds, fmlId)
+    end
+    table.sort(contractIds)
+    return table.concat(contractIds, ","), contractFmls
 end
 
 function RHM_FieldScanner:getFruitDescriptor(fruitIdx)
@@ -1226,13 +1278,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
         farmId = 1
     end
 
-    local contractFmls = RHM_FieldScanner.getActiveContractFarmlands(farmId)
-    local contractIds = {}
-    for fmlId, _ in pairs(contractFmls) do
-        table.insert(contractIds, fmlId)
-    end
-    table.sort(contractIds)
-    local contractSig = table.concat(contractIds, ",")
+    local contractSig, contractFmls = RHM_FieldScanner.getActiveContractSignature(farmId)
 
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
         local curTime = g_time or 0
@@ -1316,6 +1362,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     self._nextCustomIndex = 1
     self._bgRefreshPending = false
     self._bgRefreshImmediate = false
+    self._bgRefreshIfContractChanged = false
     self._bgRefreshDelayMs = 0
     self.clientPhase = "coarse"
 end
