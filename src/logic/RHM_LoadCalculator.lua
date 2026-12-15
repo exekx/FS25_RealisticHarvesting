@@ -943,6 +943,13 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
 
     else
         -- GRAIN COMBINE HARVESTERS (Two-Component Grain + MOG Threshing Physics):
+        -- Fertilized FS25 grain/oilseed fields typically yield ~1.55x-1.95x unfertilized baseYieldTHa;
+        -- anchor yRef at 1.55x with alpha = 0.50 so specific energy stays authentic on 11-16 t/ha fields
+        -- without altering forage, root, cotton, grape, or olive branches.
+        yRef = math.max(1.0, baseYieldTHa * 1.55)
+        self.lastYRef = yRef
+        alpha = 0.50
+
         -- 1. Pure kernel threshing, auger elevation, and cleaning shoe load: eGrain = 1.45 HP per (t/h of grain).
         -- 2. Straw & chaff (MOG) deformation, walker/rotor transport: derived directly from FS25 crop traits
         --    (windrowLiterPerSqm, cutHeight, hasWindrow, and baseYieldTHa) without any crop-name table!
@@ -1911,12 +1918,15 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
 
     local prevYRef = self.lastYRef
     local prevBaseYield = self.lastBaseYieldTHa
+    local prevYieldFactor = self.lastYieldFactor
     local fDesc = g_fruitTypeManager:getFruitTypeByIndex(detectedFruitIdx)
     local fillIdx = fDesc and fDesc.fillType and fDesc.fillType.index or nil
     local eSpec = self:getCropSpecificEnergy(detectedFruitIdx, fillIdx, machineType, isPickup, isForageCutter) or 4.5
     local yRef = self.lastYRef or 8.0
+    local predYieldFactor = self.lastYieldFactor or 1.0
     self.lastYRef = prevYRef
     self.lastBaseYieldTHa = prevBaseYield
+    self.lastYieldFactor = prevYieldFactor
 
     local cropUpper = (fDesc and fDesc.name and string.upper(fDesc.name)) or ""
     local activeCrop = (cropUpper ~= "" and cropUpper) or self.currentCrop
@@ -2009,7 +2019,9 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local vPred = minSpeed
     if pVariable > 0 then
         local kHeader = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
-        local kCropPred = ((width * yRef) / 10.0) * (((eSpec * predMoistureFactor) / predEff) + (eChopper * predMoistureFactor * predChopperMult)) * demandScale
+        local unitCropHp = ((eSpec * predMoistureFactor) / predEff)
+            + (eChopper * predYieldFactor * predMoistureFactor * predChopperMult)
+        local kCropPred = ((width * yRef) / 10.0) * unitCropHp * demandScale
         vPred = pVariable / math.max(0.5, kHeader + kCropPred)
     end
     vPred = math.max(minSpeed, math.min(maxAllowedSpeed, vPred))

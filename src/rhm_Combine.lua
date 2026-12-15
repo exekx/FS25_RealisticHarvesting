@@ -1244,10 +1244,26 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
         prevFill = math.max(0, self:getFillUnitFillLevel(fillUnitIndex) or 0)
     end
 
+    local cSpec = self.spec_combine
+    local isDelayedCombineDelivery = false
+    if cSpec ~= nil and (cSpec.loadingDelay or 0) > 0
+        and fillUnitIndex == cSpec.fillUnitIndex
+        and toolType == ToolType.UNDEFINED
+        and cSpec.lastCuttersAreaTime ~= nil
+        and g_currentMission ~= nil then
+        local delayWindow = math.max(cSpec.loadingDelay or 0, cSpec.unloadingDelay or 0) + 4000
+        if (g_currentMission.time - cSpec.lastCuttersAreaTime) <= delayWindow then
+            isDelayedCombineDelivery = true
+        end
+    end
+
     if spec and self.isServer and fillLevelDelta and type(fillLevelDelta) == "number" and fillLevelDelta > 0 then
-        local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive" 
+        local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive"
             or (spec.combineMemory and (spec.combineMemory.machineType == "grape" or spec.combineMemory.machineType == "olive")))
-        local isHarvestingActive = spec._isInsideAddCutterArea or (spec.lastRawArea and spec.lastRawArea > 0) or (isGrapeOrOlive and self:getIsTurnedOn())
+        local isHarvestingActive = spec._isInsideAddCutterArea
+            or isDelayedCombineDelivery
+            or (spec.lastRawArea and spec.lastRawArea > 0)
+            or (isGrapeOrOlive and self:getIsTurnedOn())
 
         if isHarvestingActive then
             local isMassiveTransfer = (fillLevelDelta > 500 and spec.combineMemory and spec.combineMemory.machineType == "cotton")
@@ -1279,9 +1295,12 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
     local actualAdded = r1 -- Base game returns actual delta as first arg
 
     if spec and actualAdded and type(actualAdded) == "number" and actualAdded > 0 then
-        local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive" 
+        local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive"
             or (spec.combineMemory and (spec.combineMemory.machineType == "grape" or spec.combineMemory.machineType == "olive")))
-        local isHarvestingActive = spec._isInsideAddCutterArea or (spec.lastRawArea and spec.lastRawArea > 0) or (isGrapeOrOlive and self:getIsTurnedOn())
+        local isHarvestingActive = spec._isInsideAddCutterArea
+            or isDelayedCombineDelivery
+            or (spec.lastRawArea and spec.lastRawArea > 0)
+            or (isGrapeOrOlive and self:getIsTurnedOn())
         if isHarvestingActive then
             local isMassiveTransfer = (actualAdded > 500 and spec.combineMemory and spec.combineMemory.machineType == "cotton")
             if not isMassiveTransfer then
@@ -3916,10 +3935,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- UA: Використовуємо запасні літри з addCutterArea для форажних комбайнів (без бункера).
     --     ТАКОЖ ДЛЯ БАВОВНЯНИХ щоб обійти масивні внутрішні переміщення об'єму!
     local machineType = (spec.combineMemory and spec.combineMemory.machineType) or "grain"
+    local hasLoadingDelay = (self.spec_combine ~= nil and (self.spec_combine.loadingDelay or 0) > 0)
     if machineType == "forage" or machineType == "cotton" then
         liters = spec._fallbackLiters or 0
         rawLiters = liters
-    elseif liters <= 0 and (spec._fallbackLiters or 0) > 0 then
+    elseif (not hasLoadingDelay) and liters <= 0 and (spec._fallbackLiters or 0) > 0 then
         -- EN: Grain/root harvesters with hoppers only use fallback if hopper is empty or accepts this crop.
         --     Never attribute foreign border crop that was rejected by the grain tank!
         -- UA: Зернові/коренезбиральні з бункером беруть запасні літри лише якщо бункер порожній або приймає цю культуру.
@@ -3959,7 +3979,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         currentSpeed = carrier:getLastSpeed()
     end
 
-    if areaForYield <= 0 and (liters > 0 or rawLiters > 0) and currentSpeed >= 0.5 then
+    local isPickupOrVine = (spec.loadCalculator and spec.loadCalculator.isPickup == true)
+        or (spec.data and spec.data.isPickup == true)
+        or machineType == "grape" or machineType == "olive"
+    if isPickupOrVine and areaForYield <= 0 and (liters > 0 or rawLiters > 0) and currentSpeed >= 0.5 then
         local pickupWidth = (spec.loadCalculator and spec.loadCalculator.lastHeaderWidth) or (RHM_Api and RHM_Api.getWorkingWidth and RHM_Api.getWorkingWidth(self)) or 3.0
         if pickupWidth <= 0 then pickupWidth = 3.0 end
         areaForYield = pickupWidth * (currentSpeed / 3.6) * (dt * 0.001)
