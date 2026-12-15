@@ -439,7 +439,8 @@ function RHM_HarvestHistoryFields:updateData()
             local allComp = f.scannedComp or (allScanner and allScanner.getClientComponentByFieldId and allScanner:getClientComponentByFieldId(farmId, f.fieldId))
             local liveState = resolveCropLiveState(allComp, f.lastCrop)
             local statusStr, statusCode
-            displayCov, statusStr, statusCode = classifyFieldRowStatus(hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, hArea, f.isContract == true, isActiveContract, liveState, true)
+            displayCov, statusStr, statusCode = classifyFieldRowStatus(
+                hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, hArea, f.isContract == true, isActiveContract, liveState, true)
 
             local cropDisplay = f.lastCrop or "--"
             if g_fillTypeManager and cropDisplay ~= "--" and cropDisplay ~= "UNKNOWN" then
@@ -1163,7 +1164,8 @@ function RHM_HarvestHistoryFields:updateData()
                     liveState = resolveCropLiveState(sScanner:getClientComponentByFieldId(farmId, masterId), cName)
                 end
                 local statusStr, statusCode
-                displayCov, statusStr, statusCode = classifyFieldRowStatus(hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, area, isContract == true, isActiveContract, liveState, (numYear == currentYear))
+                displayCov, statusStr, statusCode = classifyFieldRowStatus(
+                    hasNominal, displayCov, isScanned == true, remHa, isSignificantHarvest, area, isContract == true, isActiveContract, liveState, (numYear == currentYear))
 
                 if not seenUniqueFields[masterId] then
                     seenUniqueFields[masterId] = true

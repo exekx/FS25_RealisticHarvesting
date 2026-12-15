@@ -192,14 +192,12 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
                 end
             end
         elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and resolvedCrop then
-            local ok, cropInfo = pcall(provider.cropByName, provider, resolvedCrop)
-            if ok and type(cropInfo) == "table" then
+            local cropInfo = provider:cropByName(resolvedCrop)
+            if type(cropInfo) == "table" then
                 local safeLim = sanitizeExternalLimit(cropInfo.limit)
                 if safeLim ~= nil then
                     return safeLim
                 end
-            elseif not ok then
-                Logging.devWarning("RHM [Moisture]: External grain provider cropByName error: %s", tostring(cropInfo))
             end
         end
     end
@@ -314,23 +312,16 @@ local function queryExternalPositionMoisture(x, z, cropName)
             return safeM
         end
     elseif provider ~= nil and kind == "grain" and type(provider.cropByName) == "function" and type(provider.moistFor) == "function" then
-        local okC, cropDef = pcall(provider.cropByName, provider, cropName or "WHEAT")
-        if okC and cropDef ~= nil then
-            local okW, wet = pcall(provider.wetness)
-            if not okW then
-                Logging.devWarning("RHM [Moisture]: External grain provider wetness() error: %s", tostring(wet))
-            end
+        local cropDef = provider:cropByName(cropName or "WHEAT")
+        if cropDef ~= nil then
+            local wet = (type(provider.wetness) == "function" and provider.wetness()) or 0
             local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
                 and (g_farmlandManager:getFarmlandIdAtWorldPosition(x, z) or 0) or 0
-            local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, x, z)
-            local safeM = okM and sanitizeExternalMoisture(val) or nil
+            local val = provider.moistFor(cropDef, wet, flId, x, z)
+            local safeM = sanitizeExternalMoisture(val)
             if safeM ~= nil then
                 return safeM
-            elseif not okM then
-                Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
             end
-        elseif not okC then
-            Logging.devWarning("RHM [Moisture]: External grain provider cropByName() error: %s", tostring(cropDef))
         end
     end
     return nil
@@ -525,23 +516,16 @@ local function queryExternalVehicleMoisture(vehicle, fillType, cropName, preferF
         end
     elseif kind == "grain" then
         if type(provider.cropByName) == "function" and type(provider.moistFor) == "function" and cx ~= nil and cz ~= nil then
-            local okC, cropDef = pcall(provider.cropByName, provider, cropName or "WHEAT")
-            if okC and cropDef ~= nil then
-                local okW, wet = pcall(provider.wetness)
-                if not okW then
-                    Logging.devWarning("RHM [Moisture]: External grain provider wetness() error: %s", tostring(wet))
-                end
+            local cropDef = provider:cropByName(cropName or "WHEAT")
+            if cropDef ~= nil then
+                local wet = (type(provider.wetness) == "function" and provider.wetness()) or 0
                 local flId = (g_farmlandManager and g_farmlandManager.getFarmlandIdAtWorldPosition)
                     and (g_farmlandManager:getFarmlandIdAtWorldPosition(cx, cz) or 0) or 0
-                local okM, val = pcall(provider.moistFor, cropDef, (okW and wet) or 0, flId, cx, cz)
-                local safeM = okM and sanitizeExternalMoisture(val) or nil
+                local val = provider.moistFor(cropDef, wet, flId, cx, cz)
+                local safeM = sanitizeExternalMoisture(val)
                 if safeM ~= nil then
                     return safeM
-                elseif not okM then
-                    Logging.devWarning("RHM [Moisture]: External grain provider moistFor() error: %s", tostring(val))
                 end
-            elseif not okC then
-                Logging.devWarning("RHM [Moisture]: External grain provider cropByName error: %s", tostring(cropDef))
             end
         end
         local objM = RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)

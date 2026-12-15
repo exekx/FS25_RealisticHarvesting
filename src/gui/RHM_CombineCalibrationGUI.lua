@@ -2941,8 +2941,10 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             local rStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("rotor", s.rotor or 50, "grain")) or string.format("%d%%", s.rotor or 50)
             local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, "grain")) or string.format("%d%%", s.feeder or 50)
             local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, "grain")) or string.format("%d%%", s.fan or 50)
-            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
-            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
+            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
+            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
             local summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
                 rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
             setTextBold(isSelected)

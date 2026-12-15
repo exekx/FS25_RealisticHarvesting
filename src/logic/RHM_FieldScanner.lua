@@ -695,7 +695,9 @@ function RHM_FieldScanner:createComponentRecord(compId, farmId, isContract, cont
         maxGx = 0,
         minGz = self.gridDim - 1,
         maxGz = 0,
-        crops = {},                 -- [cropKey] = { cropName, title, fillTypeIndex, fruitTypeIndex, totalCells, harvestableCells, growingCells, cutCells, witheredCells, totalAreaHa, harvestableAreaHa, stateKey }
+        -- [cropKey] = { cropName, title, fillTypeIndex, fruitTypeIndex, totalCells, harvestableCells,
+        --               growingCells, cutCells, witheredCells, totalAreaHa, harvestableAreaHa, stateKey }
+        crops = {},
         standingCellsByCrop = {},   -- only populated on server jobs: [cropKey] = { cellIdx, ... }
         lastScannedMs = g_time or 0
     }

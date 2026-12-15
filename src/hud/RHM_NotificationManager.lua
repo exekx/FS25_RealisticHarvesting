@@ -814,7 +814,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         and RHM_MoistureAdapter.getProvider() ~= nil then
         local title = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_title")) and g_i18n:getText("rhm_tut_ext_moisture_title") or "EXTERNAL MOISTURE MOD DETECTED"
         local msg = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_msg")) and g_i18n:getText("rhm_tut_ext_moisture_msg") or
-            "An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; to synchronize grain moisture readings with your external mod, switch Moisture Source to 'External Sync' in Game Settings."
+            ("An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; "
+            .. "to synchronize grain moisture readings with your external mod, switch Moisture Source to 'External Sync' in Game Settings.")
         self:showNotification(title, msg, 0, true, "EXT_MOISTURE_DETECTED")
         return
     end

@@ -174,7 +174,8 @@ function RHM_DiagnosticTool:flushPerfReport()
         bTrk.totalMs / frames, bTrk.calls / elapsedSec
     )
     local l4 = string.format(
-        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
+        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | "
+        .. "ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
         PERF_COUNTERS.netReadPkts / elapsedSec, bNetR.totalMs / frames, bNetR.maxMs,
         PERF_COUNTERS.netWritePkts / elapsedSec, bNetW.totalMs / frames, bNetW.maxMs,
         PERF_COUNTERS.actionVis / elapsedSec,
@@ -688,7 +689,8 @@ function RHM_DiagnosticTool:collectHarvesters()
                 fruitName = fruitName,
                 fillName = fillName,
                 fieldId = (spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or spec._lastDetectedFieldId or 0,
-                isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
+                isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField
+                    and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
                 speedKmh = speedKmh,
                 speedLimit = (spec.data and spec.data.recommendedSpeed) or (calc and calc.speedLimit) or 0,
                 calcLimit = (calc and calc.speedLimit) or 0,
@@ -857,7 +859,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         tonumber(c.tier) or 1, driver, fmtBool(c.isEntered), tostring(c.profileName), fmtBool(c.isCalibrated)))
 
     -- 2. Gates
-    table.insert(outLines, string.format("Info: RHM_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | Rev=%s | HelperTurn=%s | ActHarv=%s | SinceCut=%.2fs | ActTime=%.1fs | RawFlow=%.2f kg/s",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | "
+        .. "Rev=%s | HelperTurn=%s | ActHarv=%s | SinceCut=%.2fs | ActTime=%.1fs | RawFlow=%.2f kg/s",
         fmtBool(c.combineOn), fmtBool(c.isThreshing), fmtBool(c.cutterWorking), fmtBool(c.cutterLowered),
         fmtBool(c.cutterTurnedOn), fmtBool(c.cutterFolded), c.foldAnimTimeStr, fmtBool(c.isReversing),
         fmtBool(c.isHelperTurning), fmtBool(c.isActivelyHarvesting), c.timeSinceCut, c.harvActiveSec, c.rawFlowKgS))
@@ -869,7 +873,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 3. Field & Crop
     local headerLabel = (c.cutterNames ~= "" and c.cutterNames) or "Header"
     local contractText = c.isContract and "CONTRACT" or "OWNED"
-    table.insert(outLines, string.format("Info: RHM_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | E_spec=%.2f HP/(t/h) | Yield=%.1f t/ha (yRef=%.1f) | Flow=%.1f t/h (%.0f L/h, %.2f ha/h)",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | "
+        .. "E_spec=%.2f HP/(t/h) | Yield=%.1f t/ha (yRef=%.1f) | Flow=%.1f t/h (%.0f L/h, %.2f ha/h)",
         tonumber(c.fieldId) or 0, contractText, tostring(c.currentCrop), tostring(c.fruitName), tostring(c.fillName),
         headerLabel, tonumber(c.cutterWidth) or 0, c.cutterLowered and "DOWN" or "UP", c.cutterTurnedOn and "ON" or "OFF",
         tonumber(c.eSpec) or 0, tonumber(c.actualYield) or 0, tonumber(c.yRef) or 0,
@@ -877,7 +883,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
 
     -- 4. Engine & Power Balance & Governor Internals
     if v.isServer then
-        table.insert(outLines, string.format("Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | "
+            .. "Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.genLimit) or 0, tonumber(c.vEq) or 0,
             tonumber(c.engineLoad) or 0, tonumber(c.targetLoadPct) or 90,
             tonumber(c.fuelUsageLh) or 0, tonumber(c.effHp) or 0, c.diffMode, tonumber(c.powerBoostPct) or 0))
@@ -891,7 +899,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
             tonumber(c.pProcess) or 0, tonumber(c.pChopper) or 0, tonumber(c.pSoil) or 0, forageExtra))
         local motStr = (c.motorLim == nil and "--") or (c.motorLim == math.huge and "INF") or string.format("%.1f", tonumber(c.motorLim) or 0)
         local smthStr = (c.smoothedLim == nil and "--") or string.format("%.1f", tonumber(c.smoothedLim) or 0)
-        table.insert(outLines, string.format("Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | "
+            .. "MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
             c.govModeName or "Predictive", tostring(c.govAction or "IDLE"), tostring(c.lookStatus or "OFF"), tostring(c.lookCrop or "--"),
             tonumber(c.vPred) or 0, tonumber(c.calcLimit) or 0, smthStr, motStr,
             tonumber(c.entrySpd) or 0, tonumber(c.entryPeakLoad) or 0, tonumber(c.entryPeakT) or 0,
@@ -906,14 +916,18 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     end
 
     -- 5. Conditions, Weeds & Wear Breakdown
-    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, "
+        .. "Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
         tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
         tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
         fmtBool(c.isRaining), tonumber(c.strawWetPct) or 0, tonumber(c.strawHdrBoostPct) or 0, tonumber(c.strawChopBoostPct) or 0,
         tonumber(c.soilMoistPct) or 18, tonumber(c.wetSoilBoostPct) or 0,
         tonumber(c.slopeAngle) or 0, tonumber(c.slopeRoll) or 0, tonumber(c.slopePitch) or 0,
         tonumber(c.terrainSlope) or 0, c.slopeLeveling and " AL" or "", tostring(c.slopeSrc or "root")))
-    table.insert(outLines, string.format("Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, "
+        .. "DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
         tonumber(c.weedPct) or 0, tonumber(c.rawWeedPct) or 0, fmtBool(c.enableWeedLoad),
         tonumber(c.weedHdrBoostPct) or 0, tonumber(c.weedDrumBoostPct) or 0,
         tonumber(c.cutterDmg) or 0, tonumber(c.cutterWearLoss) or 0,
@@ -947,7 +961,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 8. Loss Breakdown & Server Settings Summary
     if c.lossBreakdown then
         local lb = c.lossBreakdown
-        table.insert(outLines, string.format("Info: RHM_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | Settings=%.2f%% | Moisture=%.2f%% | Wear=%.2f%% | Slope=%.2f%%]",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | "
+            .. "Settings=%.2f%% | Moisture=%.2f%% | Wear=%.2f%% | Slope=%.2f%%]",
             tonumber(c.totalLossPct) or 0, tonumber(c.lossBioL) or 0,
             tonumber(lb.speedPct) or 0, tonumber(c.clogLossPct) or 0, tonumber(lb.settingsPct) or 0,
             tonumber(lb.moisturePct) or 0, tonumber(lb.wearPct) or 0, tonumber(lb.slopePct) or 0))
