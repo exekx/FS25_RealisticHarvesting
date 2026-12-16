@@ -648,22 +648,44 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                 end
             end
 
-            -- D: Enforce physical minimum power requirements based on working width and cutter type
-            local width = 0
-            if obj.getWorkingWidth then
-                local w = obj:getWorkingWidth()
+            -- D: Resolve physical working width (including string store specs and 3D workAreas) before PTO bounds
+            local width = obj._rhmCachedHeaderWidth or 0
+            if width <= 0 and obj.getWorkingWidth then
+                local w = tonumber(obj:getWorkingWidth())
                 if w and w > 0 then width = w end
             end
-            if width == 0 and obj.spec_cutter and obj.spec_cutter.workingWidth then
-                width = obj.spec_cutter.workingWidth
+            if width <= 0 and obj.spec_cutter and obj.spec_cutter.workingWidth then
+                local w = tonumber(obj.spec_cutter.workingWidth)
+                if w and w > 0 then width = w end
             end
-            if width == 0 and obj.configFileName and g_storeManager and g_storeManager.getItemByXMLFilename then
+            if width <= 0 and obj.configFileName and g_storeManager and g_storeManager.getItemByXMLFilename then
                 local item = g_storeManager:getItemByXMLFilename(obj.configFileName)
                 if item and item.specs and item.specs.workingWidth then
-                    width = tonumber(item.specs.workingWidth) or width
+                    local matchStr = string.match(tostring(item.specs.workingWidth), "%d+%.?%d*")
+                    local parsed = matchStr and tonumber(matchStr) or nil
+                    if parsed and parsed > 0 then width = parsed end
+                end
+            end
+            if width <= 0 and obj.xmlFile and obj.xmlFile.getValue then
+                local rawW = obj.xmlFile:getValue("vehicle.storeData.specs.workingWidth")
+                if rawW then
+                    local matchStr = string.match(tostring(rawW), "%d+%.?%d*")
+                    local parsed = matchStr and tonumber(matchStr) or nil
+                    if parsed and parsed > 0 then width = parsed end
+                end
+            end
+            if width <= 0 and obj.spec_workArea and obj.spec_workArea.workAreas and MathUtil and getWorldTranslation then
+                for _, wa in pairs(obj.spec_workArea.workAreas) do
+                    if wa.start and wa.width then
+                        local sx, _, sz = getWorldTranslation(wa.start)
+                        local wx, _, wz = getWorldTranslation(wa.width)
+                        local areaWidth = MathUtil.vector2Length(wx - sx, wz - sz)
+                        if areaWidth > width then width = areaWidth end
+                    end
                 end
             end
             if width > 0 then
+                obj._rhmCachedHeaderWidth = width
                 self.lastHeaderWidth = width
             else
                 width = 6.0
@@ -673,12 +695,12 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
             --    Prevents XML store "neededPower" (often combine engine recommendations) from over-penalizing small grain combines
             local minHpPerM = 5.5 -- Standard grain/draper cutter (cutterbar, reel, auger)
             local maxHpPerM = 8.5
-            if isForageCutter then
-                minHpPerM = 11.0 -- Rotary row-independent forage header (~11-16 HP/m; avoids XML neededMaxPtoPower double-counting chop load)
-                maxHpPerM = 16.0
-            elseif isPickup then
+            if isPickup then
                 minHpPerM = 12.0 -- Windrow pickup reel
                 maxHpPerM = 18.0
+            elseif isForageCutter then
+                minHpPerM = 11.0 -- Rotary row-independent forage header (~11-16 HP/m; avoids XML neededMaxPtoPower double-counting chop load)
+                maxHpPerM = 16.0
             elseif isTrailedHarvester then
                 minHpPerM = 22.0
                 maxHpPerM = 32.0

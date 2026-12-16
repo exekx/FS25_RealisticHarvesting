@@ -73,6 +73,41 @@ local function isCutStubbleState(fruitDesc, growthState)
     return false
 end
 
+local NON_CROP_GROUND_FILLTYPES = {
+    LIME = true, STONE = true, MANURE = true, LIQUIDMANURE = true, DIGESTATE = true, SLURRY = true,
+    FERTILIZER = true, LIQUIDFERTILIZER = true, HERBICIDE = true, SEEDS = true, SNOW = true,
+    ROAD_SALT = true, SALT = true, WATER = true, MILK = true, DIESEL = true, DEF = true,
+    METHANE = true, ELECTRICCHARGE = true, AIR = true, MINERAL_FEED = true, PIGFOOD = true,
+    FORAGE = true, FORAGE_MIXING = true, TMR = true, SILAGE_ADDITIVE = true, WOOL = true,
+    EGG = true, HONEY = true, WOODCHIPS = true, UNKNOWN = true, EMPTY = true,
+}
+
+local function isProbeableWindrowOrBaleFillType(cropName, isBale)
+    if cropName == nil then
+        return false
+    end
+    local upper = string.upper(tostring(cropName))
+    if NON_CROP_GROUND_FILLTYPES[upper] then
+        return false
+    end
+    if isBale then
+        return true
+    end
+    return upper:find("STRAW", 1, true) ~= nil
+        or upper:find("GRASS", 1, true) ~= nil
+        or upper:find("DRYGRASS", 1, true) ~= nil
+        or upper:find("HAY", 1, true) ~= nil
+        or upper:find("SILAGE", 1, true) ~= nil
+        or upper:find("CHAFF", 1, true) ~= nil
+        or upper:find("ALFALFA", 1, true) ~= nil
+        or upper:find("LUCERNE", 1, true) ~= nil
+        or upper:find("CLOVER", 1, true) ~= nil
+        or upper:find("VETCH", 1, true) ~= nil
+        or upper:find("WINDROW", 1, true) ~= nil
+        or upper:find("SWATH", 1, true) ~= nil
+        or upper:find("_CUT", 1, true) ~= nil
+end
+
 local function resolveCropFillInfo(fillTypeIdx)
     if fillTypeIdx == nil or fillTypeIdx == FillType.UNKNOWN or g_fillTypeManager == nil then
         return nil, nil
@@ -961,7 +996,7 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
         if obj ~= nil and obj.spec_fillUnit == nil and obj.getFillType ~= nil then
             local ftIdx = obj:getFillType()
             local fn, ft = resolveCropFillInfo(ftIdx)
-            if fn ~= nil then
+            if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, true) then
                 local overrideMoisture = nil
                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, ftIdx)
@@ -985,7 +1020,7 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
         local ftIdx = DensityMapHeightUtil.getFillTypeAtLine(tx, ty + 0.6, tz, tx, ty - 0.6, tz, 0.35)
         if ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
             local fn, ft = resolveCropFillInfo(ftIdx)
-            if fn ~= nil then
+            if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, false) then
                 local windrowTag = string.upper(getL10n("rhm_probe_src_windrow", "WINDROW"))
                 if self:populateCropReading(
                     spec, mSys, tx, tz, fn, ft, ftIdx,
