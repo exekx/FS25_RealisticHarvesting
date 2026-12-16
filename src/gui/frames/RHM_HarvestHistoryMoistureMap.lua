@@ -580,7 +580,9 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         if self.fieldInspectorCrops then
             local allCrops = {}
             for _, cInfo in pairs(comp.crops or {}) do
-                table.insert(allCrops, cInfo)
+                if cInfo.stateKey ~= "cut" and cInfo.stateKey ~= "bare" then
+                    table.insert(allCrops, cInfo)
+                end
             end
             table.sort(allCrops, function(a, b) return (a.totalAreaHa or 0) > (b.totalAreaHa or 0) end)
 
@@ -634,9 +636,6 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
                 else
                     table.insert(lines, string.format("%s - %s (%s)", cropTitle, cAreaStr, stText))
                 end
-            end
-            if (comp.bareAreaHa or 0) >= 0.05 and #lines < 5 then
-                table.insert(lines, string.format("%s — %s", safeL10n("rhm_map_crop_state_bare", "Tilled / Bare"), RHM_UnitConverter.formatArea(comp.bareAreaHa, sys)))
             end
             if #lines == 0 then
                 table.insert(lines, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare Soil"))

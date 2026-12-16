@@ -477,6 +477,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
 
     local isValid = (reading.valid == true)
     local isSoil = (reading.mode == "soil")
+    local isSoilTool = ((reading.instrumentMode or reading.mode) == "soil")
     local parsedDuration = tonumber(durationMs)
     local displayDuration = math.max(1500, parsedDuration or (isValid and 8000 or 4500))
 
@@ -486,7 +487,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
     local dragPct = reading.dragPct or 0.0
     local trSign = (trendPerHour >= 0) and "+" or ""
 
-    local instrumentTitle = isSoil
+    local instrumentTitle = isSoilTool
         and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
         or getProbeL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
     local sourceTag = tostring(reading.sourceTag or "")
