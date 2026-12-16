@@ -1,11 +1,14 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.4-beta-9:
+- IMPROVED: Moved windrow and bale moisture probing to `RHM TerraProbe S1` (filtering out non-crop ground heaps such as lime, manure, stone, or snow), made `RHM ProGrain M1` ignore harvested stubble, and hid stubble/bare clutter under active crops in the `RH Map` `My Fields` inspector.
+- FIXED: Fixed pickup/header working-width fallback in `getAttachedHeaderInfo` (measuring string specs such as `"3.0m"`, XML specs, and 3D `workAreas`, plus checking `isPickup` before `isForageCutter`, instead of defaulting `3.0 m` pickups to `6.0 m`).
+
 Changelog 1.6.5.4-beta-8:
 - IMPROVED: Rebalanced moisture physics around a synchronized 3-zone `+4.0%` Yellow -> Red threshold across engine load, crop loss, clogging buildup, HUD colors, and handheld moisture probe (`DAMP` -> `TOO WET`), with a progressive `0.012 / 0.024` grain drag curve capped at `+32%`.
 - IMPROVED: Removed electronics Tier 4 (`-50%` moisture drag bypass) and rotor `dampRelief` drag discounts so higher rotor RPM under damp crop honestly adds mechanical load while Green Zone tuning governs crop loss (`82%` Yellow / `55%` Red mitigation) and clogging relief (`-65%`, `68%` safe load threshold).
 - IMPROVED: Scaled straw chopper load (`pChopper`) by harvest index (`yieldFactor`) to keep chopper power realistic on high-yield fields, reduced root crop soil-adhesion calibration relief (`-45%` -> `-15%`), passed complete 3-layer moisture context in `autoConfigureForCrop` / `applyAiWorkerTuning`, and included live moisture loss in `Shift+K` `PREDICTED LOSS`.
 - FIXED: Fixed delayed bunker grain deliveries (`loadingDelaySlots`) getting skipped from intake tracking and crop-loss deductions, separated instant cutterbar/rotor flow from delayed bunker accounting to remove 2–4s row-entry load/yield lag without double-counting, and calibrated grain/oilseed reference energy (`yRef = 1.55x`, `alpha = 0.50`) for authentic field speeds across all crops.
-- IMPROVED: Moved windrow and bale moisture probing to `RHM TerraProbe S1` (filtering out non-crop ground heaps such as lime, manure, stone, or snow), made `RHM ProGrain M1` ignore harvested stubble, hid stubble/bare clutter under active crops in the `RH Map` `My Fields` inspector, and fixed pickup/header working-width fallback in `getAttachedHeaderInfo` (measuring string specs and 3D `workAreas` instead of defaulting to `6.0 m`).
 - FIXED: GIANTS TestRunner compliance improvements across store icons (single-mip DXT5), opaque handheld probe PBR textures (DXT1), and Lua code quality checks (`pcall`, `debug.*`, and `<= 200`-char line length).
 
 Changelog 1.6.5.4-beta-7:
