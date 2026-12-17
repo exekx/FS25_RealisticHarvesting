@@ -802,5 +802,44 @@
         <text name="rhm_map_status_initializing" text="Karte wird initialisiert..."/>
         <text name="rhm_fields_contract_past" text="Früherer Auftrag"/>
         <text name="rhm_status_ended" text="Beendet"/>
+        <text name="rhm_col_type" text="Typ"/>
+        <text name="rhm_fields_open_details" text="Details öffnen"/>
+        <text name="rhm_fields_back_to_list" text="Zurück zur Liste"/>
+        <text name="rhm_fields_crops_switcher" text="Früchte im Feld / Verbund"/>
+        <text name="rhm_fields_card_straw" text="STROH &amp; NEBENPRODUKTE"/>
+        <text name="rhm_fields_straw_status" text="Stroh-Status"/>
+        <text name="rhm_fields_straw_revenue" text="Stroh-Marge"/>
+        <text name="rhm_fields_straw_collected" text="Gesammelte Masse"/>
+        <text name="rhm_fields_straw_pickup_area" text="Aufnahmefläche"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Aufnahmeverlust"/>
+        <text name="rhm_fields_straw_state_collecting" text="Wird gesammelt"/>
+        <text name="rhm_fields_straw_state_collected" text="Gesammelt"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Nicht gesammelt"/>
+        <text name="rhm_fields_straw_state_expected" text="Erwartet"/>
+        <text name="rhm_fields_straw_state_none" text="Kein Stroh"/>
+        <text name="rhm_fields_straw_inline" text="+Stroh %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Stroh"/>
+        <text name="rhm_fields_card_composition" text="FELDZUSAMMENSETZUNG"/>
+        <text name="rhm_fields_comp_type" text="Geometrietyp"/>
+        <text name="rhm_fields_comp_merged" text="Verbundfeld (%d Felder)"/>
+        <text name="rhm_fields_comp_single" text="Einzelfeld"/>
+        <text name="rhm_fields_comp_custom" text="Selbst gepflügtes Feld"/>
+        <text name="rhm_fields_comp_members" text="Enthaltene Kartenfelder"/>
+        <text name="rhm_fields_comp_owner" text="Eigentum"/>
+        <text name="rhm_fields_ops_log_title" text="FELD-EINSATZPROTOKOLL"/>
+        <text name="rhm_fields_op_harvest" text="Ernte"/>
+        <text name="rhm_fields_op_straw" text="Stroh"/>
+        <text name="rhm_fields_op_active" text="Aktiv"/>
+        <text name="rhm_fields_no_ops" text="Noch keine Einsätze für diese Frucht erfasst"/>
+        <text name="rhm_fields_margin_split" text="Ernte: %s  |  Stroh: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Tempo"/>
+        <text name="rhm_fields_loss_short_settings" text="Einstellung"/>
+        <text name="rhm_fields_loss_short_moisture" text="Feuchte"/>
+        <text name="rhm_fields_loss_short_wear" text="Verschleiß"/>
+        <text name="rhm_fields_loss_short_slope" text="Neigung"/>
+        <text name="rhm_fields_all_crops" text="Alle Früchte"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archiviert"/>
+        <text name="rhm_fields_no_season_data" text="Keine Daten in dieser Saison"/>
     </texts>
 </l10n>

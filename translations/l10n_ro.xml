@@ -800,5 +800,44 @@
         <text name="rhm_map_status_initializing" text="Se inițializează harta..."/>
         <text name="rhm_fields_contract_past" text="Contract încheiat"/>
         <text name="rhm_status_ended" text="Încheiat"/>
+        <text name="rhm_col_type" text="Type"/>
+        <text name="rhm_fields_open_details" text="Open Details"/>
+        <text name="rhm_fields_back_to_list" text="Back to List"/>
+        <text name="rhm_fields_crops_switcher" text="Crops in Field / Cluster"/>
+        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS"/>
+        <text name="rhm_fields_straw_status" text="Straw Status"/>
+        <text name="rhm_fields_straw_revenue" text="Straw Margin"/>
+        <text name="rhm_fields_straw_collected" text="Collected Mass"/>
+        <text name="rhm_fields_straw_pickup_area" text="Pickup Area"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss"/>
+        <text name="rhm_fields_straw_state_collecting" text="Collecting"/>
+        <text name="rhm_fields_straw_state_collected" text="Collected"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Not Collected"/>
+        <text name="rhm_fields_straw_state_expected" text="Expected"/>
+        <text name="rhm_fields_straw_state_none" text="No Straw"/>
+        <text name="rhm_fields_straw_inline" text="+Straw %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Straw"/>
+        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION"/>
+        <text name="rhm_fields_comp_type" text="Geometry Type"/>
+        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)"/>
+        <text name="rhm_fields_comp_single" text="Single Parcel"/>
+        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot"/>
+        <text name="rhm_fields_comp_members" text="Included Map Fields"/>
+        <text name="rhm_fields_comp_owner" text="Ownership"/>
+        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG"/>
+        <text name="rhm_fields_op_harvest" text="Harvest"/>
+        <text name="rhm_fields_op_straw" text="Straw"/>
+        <text name="rhm_fields_op_active" text="Live"/>
+        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet"/>
+        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Speed"/>
+        <text name="rhm_fields_loss_short_settings" text="Settings"/>
+        <text name="rhm_fields_loss_short_moisture" text="Moisture"/>
+        <text name="rhm_fields_loss_short_wear" text="Wear"/>
+        <text name="rhm_fields_loss_short_slope" text="Slope"/>
+        <text name="rhm_fields_all_crops" text="All Crops"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archived"/>
+        <text name="rhm_fields_no_season_data" text="No data in this season"/>
     </texts>
 </l10n>

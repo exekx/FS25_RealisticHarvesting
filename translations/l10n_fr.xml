@@ -804,5 +804,44 @@
         <text name="rhm_map_status_initializing" text="Initialisation de la carte..."/>
         <text name="rhm_fields_contract_past" text="Contrat passé"/>
         <text name="rhm_status_ended" text="Terminé"/>
+        <text name="rhm_col_type" text="Type"/>
+        <text name="rhm_fields_open_details" text="Ouvrir détails"/>
+        <text name="rhm_fields_back_to_list" text="Retour à la liste"/>
+        <text name="rhm_fields_crops_switcher" text="Cultures sur la parcelle"/>
+        <text name="rhm_fields_card_straw" text="PAILLE &amp; SOUS-PRODUITS"/>
+        <text name="rhm_fields_straw_status" text="État de la paille"/>
+        <text name="rhm_fields_straw_revenue" text="Marge paille"/>
+        <text name="rhm_fields_straw_collected" text="Masse récoltée"/>
+        <text name="rhm_fields_straw_pickup_area" text="Surface ramassée"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Pertes ramassage"/>
+        <text name="rhm_fields_straw_state_collecting" text="En cours"/>
+        <text name="rhm_fields_straw_state_collected" text="Ramassée"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Non ramassée"/>
+        <text name="rhm_fields_straw_state_expected" text="Attendue"/>
+        <text name="rhm_fields_straw_state_none" text="Sans paille"/>
+        <text name="rhm_fields_straw_inline" text="+Paille %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Paille"/>
+        <text name="rhm_fields_card_composition" text="COMPOSITION DU CHAMP"/>
+        <text name="rhm_fields_comp_type" text="Type de parcelle"/>
+        <text name="rhm_fields_comp_merged" text="Ensemble fusionné (%d champs)"/>
+        <text name="rhm_fields_comp_single" text="Parcelle unique"/>
+        <text name="rhm_fields_comp_custom" text="Parcelle labourée"/>
+        <text name="rhm_fields_comp_members" text="Champs inclus"/>
+        <text name="rhm_fields_comp_owner" text="Propriété"/>
+        <text name="rhm_fields_ops_log_title" text="JOURNAL DES OPÉRATIONS"/>
+        <text name="rhm_fields_op_harvest" text="Récolte"/>
+        <text name="rhm_fields_op_straw" text="Paille"/>
+        <text name="rhm_fields_op_active" text="En cours"/>
+        <text name="rhm_fields_no_ops" text="Aucune opération enregistrée pour cette culture"/>
+        <text name="rhm_fields_margin_split" text="Récolte : %s  |  Paille : %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Vitesse"/>
+        <text name="rhm_fields_loss_short_settings" text="Réglages"/>
+        <text name="rhm_fields_loss_short_moisture" text="Humidité"/>
+        <text name="rhm_fields_loss_short_wear" text="Usure"/>
+        <text name="rhm_fields_loss_short_slope" text="Pente"/>
+        <text name="rhm_fields_all_crops" text="Toutes cultures"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archivé"/>
+        <text name="rhm_fields_no_season_data" text="Aucune donnée pour cette saison"/>
     </texts>
 </l10n>

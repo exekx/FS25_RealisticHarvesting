@@ -802,5 +802,44 @@
         <text name="rhm_map_status_initializing" text="Inicializace mapy..."/>
         <text name="rhm_fields_contract_past" text="Ukončená zakázka"/>
         <text name="rhm_status_ended" text="Ukončeno"/>
+        <text name="rhm_col_type" text="Typ"/>
+        <text name="rhm_fields_open_details" text="Otevřít pole"/>
+        <text name="rhm_fields_back_to_list" text="Zpět na seznam"/>
+        <text name="rhm_fields_crops_switcher" text="Plodiny na poli / bloku"/>
+        <text name="rhm_fields_card_straw" text="SLÁMA A VEDLEJŠÍ PRODUKTY"/>
+        <text name="rhm_fields_straw_status" text="Stav slámy"/>
+        <text name="rhm_fields_straw_revenue" text="Zisk ze slámy"/>
+        <text name="rhm_fields_straw_collected" text="Sebraná hmota"/>
+        <text name="rhm_fields_straw_pickup_area" text="Plocha sběru"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Ztráty sběru"/>
+        <text name="rhm_fields_straw_state_collecting" text="Sbírá se"/>
+        <text name="rhm_fields_straw_state_collected" text="Sebráno"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Nesebráno"/>
+        <text name="rhm_fields_straw_state_expected" text="Očekáváno"/>
+        <text name="rhm_fields_straw_state_none" text="Bez slámy"/>
+        <text name="rhm_fields_straw_inline" text="+Sláma %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Sláma"/>
+        <text name="rhm_fields_card_composition" text="SLOŽENÍ POLE"/>
+        <text name="rhm_fields_comp_type" text="Typ parcely"/>
+        <text name="rhm_fields_comp_merged" text="Sloučený blok (%d polí)"/>
+        <text name="rhm_fields_comp_single" text="Samostatné pole"/>
+        <text name="rhm_fields_comp_custom" text="Vlastnoručně zorané pole"/>
+        <text name="rhm_fields_comp_members" text="Zahrnutá pole mapy"/>
+        <text name="rhm_fields_comp_owner" text="Vlastnictví"/>
+        <text name="rhm_fields_ops_log_title" text="DENÍK OPERACÍ POLE"/>
+        <text name="rhm_fields_op_harvest" text="Sklizeň"/>
+        <text name="rhm_fields_op_straw" text="Sláma"/>
+        <text name="rhm_fields_op_active" text="Probíhá"/>
+        <text name="rhm_fields_no_ops" text="Pro tuto plodinu nejsou zaznamenány operace"/>
+        <text name="rhm_fields_margin_split" text="Plodina: %s  |  Sláma: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Rychlost"/>
+        <text name="rhm_fields_loss_short_settings" text="Nastavení"/>
+        <text name="rhm_fields_loss_short_moisture" text="Vlhkost"/>
+        <text name="rhm_fields_loss_short_wear" text="Opotřebení"/>
+        <text name="rhm_fields_loss_short_slope" text="Svah"/>
+        <text name="rhm_fields_all_crops" text="Všechny plodiny"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archiv"/>
+        <text name="rhm_fields_no_season_data" text="V této sezóně nejsou žádná data"/>
     </texts>
 </l10n>

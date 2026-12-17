@@ -802,5 +802,44 @@
         <text name="rhm_map_status_initializing" text="Inicjalizowanie mapy..."/>
         <text name="rhm_fields_contract_past" text="Dawny kontrakt"/>
         <text name="rhm_status_ended" text="Zakończono"/>
+        <text name="rhm_col_type" text="Typ"/>
+        <text name="rhm_fields_open_details" text="Otwórz pole"/>
+        <text name="rhm_fields_back_to_list" text="Powrót do listy"/>
+        <text name="rhm_fields_crops_switcher" text="Uprawy na polu / klastrze"/>
+        <text name="rhm_fields_card_straw" text="SŁOMA I PRODUKTY UBOCZNE"/>
+        <text name="rhm_fields_straw_status" text="Status słomy"/>
+        <text name="rhm_fields_straw_revenue" text="Zysk ze słomy"/>
+        <text name="rhm_fields_straw_collected" text="Zebrana masa"/>
+        <text name="rhm_fields_straw_pickup_area" text="Powierzchnia zbioru"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Straty zbioru"/>
+        <text name="rhm_fields_straw_state_collecting" text="Zbierana"/>
+        <text name="rhm_fields_straw_state_collected" text="Zebrana"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Niezebrana"/>
+        <text name="rhm_fields_straw_state_expected" text="Oczekiwana"/>
+        <text name="rhm_fields_straw_state_none" text="Brak słomy"/>
+        <text name="rhm_fields_straw_inline" text="+Słoma %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Słoma"/>
+        <text name="rhm_fields_card_composition" text="SKŁAD POLA"/>
+        <text name="rhm_fields_comp_type" text="Typ działki"/>
+        <text name="rhm_fields_comp_merged" text="Połączony klaster (%d pól)"/>
+        <text name="rhm_fields_comp_single" text="Pojedyncza działka"/>
+        <text name="rhm_fields_comp_custom" text="Pole zaorane ręcznie"/>
+        <text name="rhm_fields_comp_members" text="Pola mapy w składzie"/>
+        <text name="rhm_fields_comp_owner" text="Własność"/>
+        <text name="rhm_fields_ops_log_title" text="DZIENNIK OPERACJI POLOWYCH"/>
+        <text name="rhm_fields_op_harvest" text="Żniwa"/>
+        <text name="rhm_fields_op_straw" text="Słoma"/>
+        <text name="rhm_fields_op_active" text="Aktywne"/>
+        <text name="rhm_fields_no_ops" text="Brak zapisanych operacji dla tej uprawy"/>
+        <text name="rhm_fields_margin_split" text="Plon: %s  |  Słoma: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Prędkość"/>
+        <text name="rhm_fields_loss_short_settings" text="Ustawienia"/>
+        <text name="rhm_fields_loss_short_moisture" text="Wilgotność"/>
+        <text name="rhm_fields_loss_short_wear" text="Zużycie"/>
+        <text name="rhm_fields_loss_short_slope" text="Nachylenie"/>
+        <text name="rhm_fields_all_crops" text="Wszystkie uprawy"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archiwum"/>
+        <text name="rhm_fields_no_season_data" text="Brak danych w tym sezonie"/>
     </texts>
 </l10n>

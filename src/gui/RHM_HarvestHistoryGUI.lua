@@ -156,11 +156,18 @@ end
 function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
     local enteredCombine = self:getPlayerEnteredCombine()
     local isTripPage = (curPage == self.pageTrip) and (enteredCombine ~= nil)
+    local isFieldsPage = (curPage == self.pageFields) and (self.pageFields ~= nil)
+    local isFieldsDetail = isFieldsPage and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen()
+
+    local backLabel = g_i18n:getText("button_back")
+    if isFieldsDetail and g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_back_to_list") then
+        backLabel = g_i18n:getText("rhm_fields_back_to_list")
+    end
 
     local buttonInfo = {
         {
             inputAction = InputAction.MENU_BACK,
-            text = g_i18n:getText("button_back"),
+            text = backLabel,
             callback = self.clickBackCallback
         }
     }
@@ -170,6 +177,14 @@ function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
             inputAction = InputAction.MENU_EXTRA_1,
             text = (g_i18n and g_i18n:hasText("rhm_btn_reset_trip")) and g_i18n:getText("rhm_btn_reset_trip") or "Reset Trip",
             callback = self:makeSelfCallback(self.onClickResetTrip)
+        })
+    elseif isFieldsPage and not isFieldsDetail then
+        local detailsLbl = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_open_details"))
+            and g_i18n:getText("rhm_fields_open_details") or "Open Details"
+        table.insert(buttonInfo, {
+            inputAction = InputAction.MENU_EXTRA_1,
+            text = detailsLbl,
+            callback = self:makeSelfCallback(self.onClickOpenFieldDetails)
         })
     end
 
@@ -261,11 +276,27 @@ function RHM_HarvestHistoryGUI:onClose()
 end
 
 function RHM_HarvestHistoryGUI:onClickBack()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
+        self.pageFields:closeDetail()
+        self:updateMenuButtonsForPage(self.pageFields)
+        return
+    end
     self:exitMenu()
 end
 
 function RHM_HarvestHistoryGUI:onButtonBack()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
+        self.pageFields:closeDetail()
+        self:updateMenuButtonsForPage(self.pageFields)
+        return
+    end
     self:exitMenu()
+end
+
+function RHM_HarvestHistoryGUI:onClickOpenFieldDetails()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.onClickOpenDetails then
+        self.pageFields:onClickOpenDetails()
+    end
 end
 
 function RHM_HarvestHistoryGUI:exitMenu()

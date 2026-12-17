@@ -802,5 +802,44 @@
         <text name="rhm_map_status_initializing" text="Инициализация карты..."/>
         <text name="rhm_fields_contract_past" text="Прошлый контракт"/>
         <text name="rhm_status_ended" text="Завершён"/>
+        <text name="rhm_col_type" text="Тип"/>
+        <text name="rhm_fields_open_details" text="Открыть поле"/>
+        <text name="rhm_fields_back_to_list" text="Назад к списку"/>
+        <text name="rhm_fields_crops_switcher" text="Культуры на поле / массиве"/>
+        <text name="rhm_fields_card_straw" text="СОЛОМА И ПОБОЧНАЯ ПРОДУКЦИЯ"/>
+        <text name="rhm_fields_straw_status" text="Статус соломы"/>
+        <text name="rhm_fields_straw_revenue" text="Доход с соломы"/>
+        <text name="rhm_fields_straw_collected" text="Собранная масса"/>
+        <text name="rhm_fields_straw_pickup_area" text="Площадь подбора"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Потери подбора"/>
+        <text name="rhm_fields_straw_state_collecting" text="Убирается"/>
+        <text name="rhm_fields_straw_state_collected" text="Собрана"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Не собрана"/>
+        <text name="rhm_fields_straw_state_expected" text="Ожидается"/>
+        <text name="rhm_fields_straw_state_none" text="Без соломы"/>
+        <text name="rhm_fields_straw_inline" text="+Солома %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Солома"/>
+        <text name="rhm_fields_card_composition" text="СОСТАВ ПОЛЯ"/>
+        <text name="rhm_fields_comp_type" text="Тип участка"/>
+        <text name="rhm_fields_comp_merged" text="Объединённый массив (%d полей)"/>
+        <text name="rhm_fields_comp_single" text="Отдельное поле"/>
+        <text name="rhm_fields_comp_custom" text="Вспаханный вручную участок"/>
+        <text name="rhm_fields_comp_members" text="Поля карты в составе"/>
+        <text name="rhm_fields_comp_owner" text="Владение"/>
+        <text name="rhm_fields_ops_log_title" text="ЖУРНАЛ ОПЕРАЦИЙ ПО ПОЛЮ"/>
+        <text name="rhm_fields_op_harvest" text="Уборка"/>
+        <text name="rhm_fields_op_straw" text="Солома"/>
+        <text name="rhm_fields_op_active" text="В работе"/>
+        <text name="rhm_fields_no_ops" text="Для этой культуры пока нет записанных операций"/>
+        <text name="rhm_fields_margin_split" text="Урожай: %s  |  Солома: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Скорость"/>
+        <text name="rhm_fields_loss_short_settings" text="Настройки"/>
+        <text name="rhm_fields_loss_short_moisture" text="Влажность"/>
+        <text name="rhm_fields_loss_short_wear" text="Износ"/>
+        <text name="rhm_fields_loss_short_slope" text="Склоны"/>
+        <text name="rhm_fields_all_crops" text="Все культуры"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Архив"/>
+        <text name="rhm_fields_no_season_data" text="Нет данных за этот сезон"/>
     </texts>
 </l10n>

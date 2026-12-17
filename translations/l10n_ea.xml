@@ -802,5 +802,44 @@
         <text name="rhm_map_status_initializing" text="Inicializando mapa..."/>
         <text name="rhm_fields_contract_past" text="Contrato anterior"/>
         <text name="rhm_status_ended" text="Finalizado"/>
+        <text name="rhm_col_type" text="Tipo"/>
+        <text name="rhm_fields_open_details" text="Ver detalles"/>
+        <text name="rhm_fields_back_to_list" text="Volver a la lista"/>
+        <text name="rhm_fields_crops_switcher" text="Cultivos en el campo"/>
+        <text name="rhm_fields_card_straw" text="PAJA Y SUBPRODUCTOS"/>
+        <text name="rhm_fields_straw_status" text="Estado de paja"/>
+        <text name="rhm_fields_straw_revenue" text="Margen paja"/>
+        <text name="rhm_fields_straw_collected" text="Masa recogida"/>
+        <text name="rhm_fields_straw_pickup_area" text="Área recogida"/>
+        <text name="rhm_fields_straw_pickup_loss" text="Pérdida recogida"/>
+        <text name="rhm_fields_straw_state_collecting" text="Recogiendo"/>
+        <text name="rhm_fields_straw_state_collected" text="Recogida"/>
+        <text name="rhm_fields_straw_state_not_collected" text="Sin recoger"/>
+        <text name="rhm_fields_straw_state_expected" text="Esperada"/>
+        <text name="rhm_fields_straw_state_none" text="Sin paja"/>
+        <text name="rhm_fields_straw_inline" text="+Paja %s"/>
+        <text name="rhm_fields_straw_badge_collected" text="Paja"/>
+        <text name="rhm_fields_card_composition" text="COMPOSICIÓN DEL CAMPO"/>
+        <text name="rhm_fields_comp_type" text="Tipo de parcela"/>
+        <text name="rhm_fields_comp_merged" text="Grupo fusionado (%d campos)"/>
+        <text name="rhm_fields_comp_single" text="Parcela única"/>
+        <text name="rhm_fields_comp_custom" text="Parcela arada"/>
+        <text name="rhm_fields_comp_members" text="Campos incluidos"/>
+        <text name="rhm_fields_comp_owner" text="Propiedad"/>
+        <text name="rhm_fields_ops_log_title" text="REGISTRO DE OPERACIONES"/>
+        <text name="rhm_fields_op_harvest" text="Cosecha"/>
+        <text name="rhm_fields_op_straw" text="Paja"/>
+        <text name="rhm_fields_op_active" text="Activo"/>
+        <text name="rhm_fields_no_ops" text="Sin operaciones registradas para este cultivo"/>
+        <text name="rhm_fields_margin_split" text="Cultivo: %s  |  Paja: %s"/>
+        <text name="rhm_fields_loss_short_speed" text="Velocidad"/>
+        <text name="rhm_fields_loss_short_settings" text="Ajustes"/>
+        <text name="rhm_fields_loss_short_moisture" text="Humedad"/>
+        <text name="rhm_fields_loss_short_wear" text="Desgaste"/>
+        <text name="rhm_fields_loss_short_slope" text="Pendiente"/>
+        <text name="rhm_fields_all_crops" text="Todos los cultivos"/>
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
+        <text name="rhm_fields_op_archived" text="Archivado"/>
+        <text name="rhm_fields_no_season_data" text="Sin datos en esta temporada"/>
     </texts>
 </l10n>

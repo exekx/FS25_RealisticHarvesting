@@ -46,6 +46,12 @@ local SENSITIVITY_MULTIPLIERS = {
     [3] = 1.50  -- High
 }
 
+local SENSITIVITY_EQ_SCALES = {
+    [1] = 0.75, -- Low
+    [2] = 1.00, -- Standard
+    [3] = 1.25  -- High
+}
+
 local CAUSE_KEYS = {
     [0] = nil,
     [1] = "rhm_clog_cause_overload",
@@ -228,6 +234,7 @@ function RHM_CloggingSystem:update(
     self.smoothedMassKgS = prevMass + (safeMass - prevMass) * alphaMass
 
     local sensMult = SENSITIVITY_MULTIPLIERS[clogSensitivity or 2] or 1.0
+    local sensEqScale = SENSITIVITY_EQ_SCALES[clogSensitivity or 2] or 1.0
     local load = math.max(0.0, engineLoadPct or 0.0)
 
     -- Machine type & threshing geometry factors
@@ -244,16 +251,27 @@ function RHM_CloggingSystem:update(
         end
     end
 
+    -- Nonlinear load multiplier for chronic equilibrium: gentle at 55-80% load so slowing down relieves clogging,
+    -- steep above 80% so greedy speed in wet/weedy conditions pushes feeder/drum into slip-clutch (65%+) -> 100%.
+    local loadEqFactor = 0.25
+    if load > 80.0 then
+        local t = (load - 80.0) / 15.0
+        loadEqFactor = math.min(2.30, 0.75 + (t * 1.05) + ((t * t) * 0.30))
+    elseif load > 55.0 then
+        loadEqFactor = 0.25 + ((load - 55.0) / 25.0) * 0.50
+    end
+
     local isActivelyFeeding = isThreshing and isCutterOn and isMovingForward and safeMass > 0.15 and self.reingestCooldownTimer <= 0.0
 
+    local eqMoisture = 0.0
+    local eqWeeds = 0.0
+    local eqSettings = 0.0
     local rateOverload = 0.0
-    local rateMoisture = 0.0
-    local rateWeeds = 0.0
-    local rateSettings = 0.0
     local rateSurge = 0.0
+    local rateSevereCalib = 0.0
 
     if isThreshing and isMovingForward and self.reingestCooldownTimer <= 0.0 then
-        -- 1. Core Overload (deadband: load < 95% never triggers pure overload clog)
+        -- 1. Acute Engine Overload (deadband: load < 95% never triggers pure overload jam)
         if load >= 95.0 then
             local excessLoad = (load - 91.0) / 16.0
             rateOverload = (excessLoad ^ 1.25) * 4.5
@@ -261,11 +279,7 @@ function RHM_CloggingSystem:update(
 
         -- 2. Environmental & Calibration factors (only when clogFactors == 2 and actively cutting crop)
         if clogFactors ~= RHM_CloggingSystem.FACTOR_OVERLOAD_ONLY and isActivelyFeeding then
-            local loadWeight = math.min(1.85, math.max(0.55, (load - 35.0) / 40.0))
-
-            -- Suboptimal machine calibration: proportional to slider exit from Green Zone (settingsClogRisk > 0)
-            -- All sliders inside green zone -> settingsClogRisk == 0 -> 0% clog buildup.
-            -- Small exit from green zone -> gentle buildup; extreme LOW/HIGH miscalibration -> strong buildup up to 100%.
+            -- Resolve machine calibration risk from sliders (0.0 inside Green Zone -> >0 when misaligned)
             local calibRisk = 0.0
             if vehicle and vehicle.spec_rhm_Combine then
                 local rhmSpec = vehicle.spec_rhm_Combine
@@ -277,13 +291,14 @@ function RHM_CloggingSystem:update(
                 calibRisk = (1.0 - (settingsEff or 1.0)) * 4.5
             end
             if load >= 25.0 and calibRisk > 0.03 then
-                rateSettings = calibRisk * 2.85 * loadWeight
+                eqSettings = calibRisk * 120.0 * loadEqFactor
+                if calibRisk > 0.35 and load >= 45.0 then
+                    rateSevereCalib = (calibRisk - 0.35) * 2.2 * loadEqFactor
+                end
             end
 
-            -- Excess moisture clogging (3-zone model synced to +4.0% Yellow->Red threshold):
-            -- Green/Yellow zone (<= limit + 4.0%): Green Zone tuning shields up to +4.0% without buildup.
-            -- Red zone (> limit + 4.0%): calibration lowers buildup (-65%) and raises safe load threshold (50%->68%),
-            -- but cannot eliminate clogging risk in soaking wet conditions.
+            -- Excess moisture & dew equilibrium: calibrated machines stabilize below Slip Clutch at moderate load,
+            -- creating steady drag & warnings without inevitably locking at 100% every minute unless pushed too hard.
             local mPct = moisturePct or 0.0
             local mLim = moistureLimitPct or 14.0
             local sWet = strawWetnessRatio or 0.0
@@ -291,132 +306,114 @@ function RHM_CloggingSystem:update(
             local wetCalibRelief = math.max(0.0, 1.0 - math.min(1.0, calibRisk * 1.8))
 
             if mMode == "soil" then
-                -- Subterranean root crops: sticky/muddy soil builds mud wads on cleaning turbines
                 local soilYellowMargin = 2.0 + (3.5 * wetCalibRelief)
-                local soilLoadMin = 50.0 + (18.0 * wetCalibRelief)
-                if load >= soilLoadMin and mPct > (mLim + soilYellowMargin) then
-                    local soilExcess = (mPct - (mLim + soilYellowMargin)) / 5.5
-                    rateMoisture = soilExcess * 1.65 * loadWeight * (1.0 - 0.60 * wetCalibRelief)
+                if load >= 45.0 and mPct > (mLim + soilYellowMargin) then
+                    local soilExcess = (mPct - (mLim + soilYellowMargin)) / 7.5
+                    eqMoisture = soilExcess * 86.0 * loadEqFactor * (1.0 - 0.55 * wetCalibRelief)
                 end
             else
-                -- Yellow zone (limit + 1.5% .. limit + 4.0%)
                 local yellowMargin = 1.5 + (2.5 * wetCalibRelief)
-                if load >= 50.0 and mPct > (mLim + yellowMargin) then
+                if load >= 45.0 and mPct > (mLim + yellowMargin) then
                     local yellowSpanTop = math.min(mPct, mLim + 4.0)
-                    local yellowExcess = math.max(0.0, yellowSpanTop - (mLim + yellowMargin)) / 4.8
-                    rateMoisture = yellowExcess * 1.65 * loadWeight
+                    local yellowExcess = math.max(0.0, yellowSpanTop - (mLim + yellowMargin)) / 4.0
+                    eqMoisture = eqMoisture + (yellowExcess * 42.0 * loadEqFactor)
                 end
 
-                -- Red zone (> limit + 4.0%)
-                local redLoadMin = 50.0 + (18.0 * wetCalibRelief)
-                if load >= redLoadMin and mPct > (mLim + 4.0) then
-                    local redExcess = (mPct - (mLim + 4.0)) / 5.0
-                    local redRate = redExcess * 1.65 * loadWeight * (1.0 - 0.65 * wetCalibRelief)
-                    rateMoisture = rateMoisture + redRate
+                if load >= 45.0 and mPct > (mLim + 4.0) then
+                    local redSpan = (mMode == "windrow" or mMode == "forage") and 7.5 or 5.0
+                    local redExcess = (mPct - (mLim + 4.0)) / redSpan
+                    eqMoisture = eqMoisture + (redExcess * 108.0 * loadEqFactor * (1.0 - 0.60 * wetCalibRelief))
                 end
 
-                -- Heavy morning dew / rain-soaked stalks (>55% surface wetness) can wrap feeder & walker even if kernel is drier;
-                -- tuning into the dew-adapted Green Zone eliminates up to 80% of wet-stalk buildup.
-                if load >= 58.0 and sWet > 0.55 then
+                if load >= 50.0 and sWet > 0.55 then
                     local dewExcess = (sWet - 0.55) / 0.45
-                    local dewRate = dewExcess * 0.95 * loadWeight * (1.0 - wetCalibRelief * 0.80)
-                    rateMoisture = rateMoisture + dewRate
+                    eqMoisture = eqMoisture + (dewExcess * 46.0 * loadEqFactor * (1.0 - 0.75 * wetCalibRelief))
                 end
             end
 
-            -- Green weeds wrapping onto auger/drum:
-            -- Paced harvesting (<78% load in dry crop) keeps throughput below wrapping threshold so
-            -- solid weed fields remain passable slowly; pushing >=78% load or harvesting damp/dewy weeds builds clog.
+            -- Green weeds wrapping onto auger/drum
             local wRatio = weedRatio or 0.0
             local isDampWeeds = (mMode ~= "soil") and ((mPct > (mLim + 1.5)) or (sWet > 0.50))
-            local weedLoadThreshold = isDampWeeds and 65.0 or 78.0
-            local hasWeeds = load >= weedLoadThreshold and wRatio > 0.05
-            if hasWeeds then
+            local weedLoadThreshold = isDampWeeds and 62.0 or 74.0
+            if load >= weedLoadThreshold and wRatio > 0.05 then
                 local wExcess = math.min(1.75, (wRatio - 0.05) / 0.45)
-                if load >= 78.0 then
-                    local weedLoadScale = math.max(0.20, math.min(1.60, (load - 74.0) / 20.0))
-                    rateWeeds = wExcess * 1.55 * weedLoadScale
-                end
-                -- Damp sap synergy: wet stems + green weed sap stick together even at moderate loads (>=65%)
-                if isDampWeeds then
-                    local dampScale = math.max(0.25, math.min(1.40, (load - 60.0) / 25.0))
-                    rateWeeds = rateWeeds + (0.45 * math.min(1.25, wExcess) * dampScale)
-                end
+                local wLoad = math.max(0.25, math.min(1.85, (load - (weedLoadThreshold - 6.0)) / 18.0))
+                eqWeeds = wExcess * (isDampWeeds and 58.0 or 48.0) * wLoad
             end
 
-            -- Sudden mass slug surge (entering dense patch or heavy windrow at >=85% load)
+            -- Sudden mass slug surge (dense patch or heavy windrow at >=85% load)
             if load >= 85.0 and safeMass > 1.8 and prevMass > 0.5 and safeMass > (prevMass * 1.45) then
                 rateSurge = math.min(3.5, (safeMass / prevMass - 1.45) * 3.0)
             end
         end
     end
 
-    local rawPosRate = (rateOverload + rateMoisture + rateWeeds + rateSettings + rateSurge) * sensMult * typeMult
-    if self.clogLevel >= 65.0 and isActivelyFeeding and (rawPosRate > 0.05 or load >= 82.0) then
-        -- Active slip-clutch friction buildup: once feeder is in SLIP (>=65%) and player keeps pushing
-        -- without fixing the underlying cause, buildup continues steadily toward 90% -> 100%
-        rawPosRate = rawPosRate + (0.85 * sensMult)
+    local eqTarget = (eqMoisture + eqWeeds + eqSettings) * sensEqScale * typeMult
+    local acuteRate = (rateOverload + rateSurge + rateSevereCalib) * sensMult * typeMult
+
+    if self.clogLevel >= 65.0 and isActivelyFeeding and (eqTarget >= 65.0 or acuteRate > 0.05 or load >= 86.0) then
+        -- Active slip-clutch friction runaway only when underlying cause remains unresolved
+        acuteRate = acuteRate + (0.75 * sensMult)
     end
 
-    local highLevelDamper = 1.0
-    if self.clogLevel >= 75.0 then
-        highLevelDamper = 0.85
-    elseif self.clogLevel >= 65.0 then
-        highLevelDamper = 0.90
-    end
-    local totalPosRate = rawPosRate * highLevelDamper
-
-    if totalPosRate > 0.05 then
-        self.clogLevel = math.min(100.0, self.clogLevel + totalPosRate * dtSec)
-
-        -- Determine dominant physical cause for HUD/Tablet diagnostics
-        local maxRate = rateOverload
-        local cause = RHM_CloggingSystem.CAUSE_OVERLOAD
-        if rateMoisture > maxRate then
-            maxRate = rateMoisture
-            cause = RHM_CloggingSystem.CAUSE_MOISTURE
-        end
-        if rateWeeds > maxRate then
-            maxRate = rateWeeds
-            cause = RHM_CloggingSystem.CAUSE_WEEDS
-        end
-        if rateSettings > maxRate then
-            maxRate = rateSettings
-            cause = RHM_CloggingSystem.CAUSE_SETTINGS
-        end
-        if rateSurge > maxRate then
-            cause = RHM_CloggingSystem.CAUSE_SURGE
-        end
-        if maxRate > 0.05 then
-            self.clogCause = cause
-        end
-    else
-        -- Safe operating envelope:
-        -- 1) Combine OR header turned OFF -> completely frozen (0%/s)
-        -- 2) Both combine AND header ON, not feeding new crop (empty purge) -> gradual digest (-1.4%/s below 65%, -0.75%/s at standstill 65..89%)
-        -- 3) Actively harvesting in clean/light conditions (<65% clog) -> slow trickle down (-0.18..-0.45%/s)
-        if self.clogLevel > 0.0 and isThreshing and headerTurnedOn then
-            local decayRate = 0.0
-            if not isActivelyFeeding then
-                if self.clogLevel < 65.0 then
-                    decayRate = 1.4
-                elseif (speedKmh or 0) < 0.8 then
-                    decayRate = 0.75
-                end
-            elseif self.clogLevel < 65.0 then
-                local mLim = moistureLimitPct or 14.0
-                local calibRiskNow = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.loadCalculator and vehicle.spec_rhm_Combine.loadCalculator.settingsClogRisk) or 0.0
-                local cleanEnvelope = (weedRatio or 0.0) <= 0.04
-                    and (moisturePct or 0.0) <= (mLim + 10.0)
-                    and calibRiskNow <= 0.03
-                if cleanEnvelope then
-                    if load <= 70.0 then
-                        decayRate = 0.45
-                    elseif load <= 82.0 then
-                        decayRate = 0.18
-                    end
-                end
+    if isActivelyFeeding then
+        local highLevelDamper = (self.clogLevel >= 75.0) and 0.85 or ((self.clogLevel >= 65.0) and 0.90 or 1.0)
+        if acuteRate > 0.05 or self.clogLevel < eqTarget then
+            local approachRate = 0.0
+            if self.clogLevel < eqTarget then
+                approachRate = math.min(2.6 * sensMult, ((eqTarget - self.clogLevel) / 24.0) * sensMult)
             end
+            local netPos = (approachRate + acuteRate) * highLevelDamper
+            if acuteRate <= 0.05 then
+                self.clogLevel = math.min(eqTarget, self.clogLevel + netPos * dtSec)
+            else
+                self.clogLevel = math.min(100.0, self.clogLevel + netPos * dtSec)
+            end
+
+            -- Determine dominant physical cause for HUD/Tablet diagnostics
+            local maxScore = rateOverload
+            local cause = RHM_CloggingSystem.CAUSE_OVERLOAD
+            local mScore = eqMoisture / 30.0
+            local wScore = eqWeeds / 30.0
+            local sScore = (eqSettings / 30.0) + rateSevereCalib
+            if mScore > maxScore then
+                maxScore = mScore
+                cause = RHM_CloggingSystem.CAUSE_MOISTURE
+            end
+            if wScore > maxScore then
+                maxScore = wScore
+                cause = RHM_CloggingSystem.CAUSE_WEEDS
+            end
+            if sScore > maxScore then
+                maxScore = sScore
+                cause = RHM_CloggingSystem.CAUSE_SETTINGS
+            end
+            if rateSurge > maxScore then
+                maxScore = rateSurge
+                cause = RHM_CloggingSystem.CAUSE_SURGE
+            end
+            if maxScore > 0.05 then
+                self.clogCause = cause
+            end
+        elseif self.clogLevel > eqTarget then
+            -- Active drum self-clearing back down toward eqTarget when load/speed is reduced
+            local clearSpeed = (load <= 72.0) and 1.25 or ((load <= 82.0) and 0.75 or 0.35)
+            if self.clogLevel >= 65.0 then
+                clearSpeed = clearSpeed * 0.65
+            end
+            self.clogLevel = math.max(eqTarget, self.clogLevel - clearSpeed * dtSec)
+            if self.clogLevel <= 1.0 then
+                self.clogLevel = 0.0
+                self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+            end
+        end
+    elseif isThreshing and headerTurnedOn then
+        -- Empty purge on headlands / stationary: faster self-clearing while both combine and header run empty
+        if acuteRate > 0.05 then
+            self.clogLevel = math.min(100.0, self.clogLevel + acuteRate * dtSec)
+            self.clogCause = RHM_CloggingSystem.CAUSE_OVERLOAD
+        elseif self.clogLevel > 0.0 then
+            local decayRate = (self.clogLevel < 65.0) and 2.5 or (((speedKmh or 0) < 0.8) and 1.5 or 0.0)
             if decayRate > 0.0 then
                 self.clogLevel = math.max(0.0, self.clogLevel - decayRate * dtSec)
                 if self.clogLevel <= 1.0 then

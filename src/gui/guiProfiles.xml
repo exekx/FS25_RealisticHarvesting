@@ -458,4 +458,70 @@
     <Profile name="rhmMapCollapseArrow" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_fs25_colorMainLight" />
     </Profile>
+
+    <!-- Farm Fields Redesign & Field Dossier Profiles -->
+    <Profile name="rhmStatusFilterBtn" extends="rhmSubTabFilter">
+        <size value="130px 32px" />
+        <textSize value="12px" />
+        <textLayoutMode value="resize" />
+    </Profile>
+
+    <Profile name="rhmStatusFilterBtnActive" extends="rhmSubTabFilterActive">
+        <size value="130px 32px" />
+        <textSize value="12px" />
+        <textLayoutMode value="resize" />
+    </Profile>
+
+    <Profile name="rhmKpiValueCompact" extends="rhmCardValue">
+        <textSize value="22px" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmDetailMetricValue" extends="rhmCardValue">
+        <textSize value="18px" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmDetailMetricValueLg" extends="rhmCardValue">
+        <textSize value="21px" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmCompactListItem" extends="rhmListItem">
+        <height value="30px" />
+    </Profile>
+
+    <Profile name="rhmCompactRowCellLeft" extends="rhmRowCellLeft">
+        <textSize value="13px" />
+    </Profile>
+
+    <Profile name="rhmCompactRowCellRight" extends="rhmRowCellRight">
+        <textSize value="13px" />
+    </Profile>
+
+    <Profile name="rhmCompactRowCellCenter" extends="rhmRowCellCenter">
+        <textSize value="13px" />
+    </Profile>
+
+    <Profile name="rhmCauseLabel" extends="baseReference" with="anchorTopLeft">
+        <textSize value="12px" />
+        <textBold value="false" />
+        <textColor value="$preset_fs25_colorGreyLight" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmCausePct" extends="baseReference" with="anchorTopLeft">
+        <textSize value="12px" />
+        <textBold value="true" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textAlignment value="right" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmCompositionBody" extends="rhmCardDetailText">
+        <textSize value="13px" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textMaxNumLines value="3" />
+    </Profile>
 </GUIProfiles>
