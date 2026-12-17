@@ -161,7 +161,8 @@ local function formatForecastString(forecast)
     elseif forecast.status == "OPTIMAL" then
         return getL10n("rhm_probe_fc_ready", "Ready to harvest")
     elseif forecast.dryAtHour ~= nil and forecast.hoursUntilDry ~= nil then
-        return string.format("%s ~%s (%.1fh)", getL10n("rhm_probe_fc_dry_at", "Safe at"), formatHourClock(forecast.dryAtHour), forecast.hoursUntilDry)
+        local dryPrefix = getL10n("rhm_probe_fc_dry_at", "Safe at"):gsub("[%s~]+$", "")
+        return string.format("%s ~%s (%.1fh)", dryPrefix, formatHourClock(forecast.dryAtHour), forecast.hoursUntilDry)
     elseif forecast.status == "WETTING" then
         return getL10n("rhm_probe_fc_wetting", "Moisture rising")
     end
@@ -938,7 +939,11 @@ function RHM_HandToolMoistureMeter:populateCropReading(
     r.sourceTag = usedExternal and (sourceTag .. " | EXT") or sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
-    if mMode == RHM_MoistureSystem.MODE_FORAGE or mMode == RHM_MoistureSystem.MODE_WINDROW then
+    if isContainer and spec.mode == "soil" then
+        r.primaryLabel = getL10n("rhm_probe_unit_bale", "BALE MOISTURE")
+    elseif mMode == RHM_MoistureSystem.MODE_WINDROW then
+        r.primaryLabel = getL10n("rhm_probe_unit_windrow", "WINDROW MOISTURE")
+    elseif mMode == RHM_MoistureSystem.MODE_FORAGE then
         r.primaryLabel = getL10n("rhm_probe_unit_forage", "FORAGE MOISTURE")
     elseif mMode == RHM_MoistureSystem.MODE_SURFACE then
         r.primaryLabel = getL10n("rhm_probe_unit_crop", "CROP MOISTURE")

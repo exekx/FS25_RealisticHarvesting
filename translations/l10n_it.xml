@@ -740,6 +740,8 @@
         <text name="rhm_probe_src_windrow" text="Andana"/>
         <text name="rhm_probe_unit_crop" text="UMIDITÀ COLTURA"/>
         <text name="rhm_probe_unit_forage" text="UMIDITÀ FORAGGIO"/>
+        <text name="rhm_probe_unit_windrow" text="UMIDITÀ ANDANA"/>
+        <text name="rhm_probe_unit_bale" text="UMIDITÀ BALLA"/>
         <text name="rhm_ui_terminal_default" text="TERMINALE OPERATORE"/>
         <text name="rhm_probe_empty_container" text="Il serbatoio è vuoto"/>
         <text name="rhm_probe_empty_hint" text="Nessun raccolto all&#x27;interno da campionare"/>

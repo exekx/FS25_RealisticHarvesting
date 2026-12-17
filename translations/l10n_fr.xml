@@ -666,7 +666,7 @@
         <text name="rhm_probe_adv_tune" text="Humide - ajuster Zone Verte / ralentir"/>
         <text name="rhm_probe_adv_wait" text="Trop humide - attendre le séchage"/>
         <text name="rhm_probe_aim_crop" text="Visez une culture, une moissonneuse ou une benne"/>
-        <text name="rhm_probe_fc_dry_at" text="Sec ~"/>
+        <text name="rhm_probe_fc_dry_at" text="Sec"/>
         <text name="rhm_probe_fc_rain_soon" text="Pluie proche"/>
         <text name="rhm_probe_fc_raining" text="Pluie"/>
         <text name="rhm_probe_fc_ready" text="Prêt à récolter"/>
@@ -742,6 +742,8 @@
         <text name="rhm_probe_src_windrow" text="Andain"/>
         <text name="rhm_probe_unit_crop" text="HUMIDITÉ CULTURE"/>
         <text name="rhm_probe_unit_forage" text="HUMIDITÉ FOURRAGE"/>
+        <text name="rhm_probe_unit_windrow" text="HUMIDITÉ ANDAIN"/>
+        <text name="rhm_probe_unit_bale" text="HUMIDITÉ BALLE"/>
         <text name="rhm_ui_terminal_default" text="TERMINAL OPÉRATEUR"/>
         <text name="rhm_probe_empty_container" text="Le réservoir est vide"/>
         <text name="rhm_probe_empty_hint" text="Aucun grain récolté à échantillonner à l&#x27;intérieur"/>

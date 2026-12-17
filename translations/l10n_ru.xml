@@ -664,7 +664,7 @@
         <text name="rhm_probe_adv_tune" text="Сыро - настройте зелёную зону / сбавьте ход"/>
         <text name="rhm_probe_adv_wait" text="Слишком сыро - дождитесь просыхания"/>
         <text name="rhm_probe_aim_crop" text="Наведите на культуру, комбайн или прицеп"/>
-        <text name="rhm_probe_fc_dry_at" text="Сухо ~"/>
+        <text name="rhm_probe_fc_dry_at" text="Сухо"/>
         <text name="rhm_probe_fc_rain_soon" text="Скоро дождь"/>
         <text name="rhm_probe_fc_raining" text="Идёт дождь"/>
         <text name="rhm_probe_fc_ready" text="Готово к уборке"/>
@@ -740,6 +740,8 @@
         <text name="rhm_probe_src_windrow" text="Валок"/>
         <text name="rhm_probe_unit_crop" text="ВЛАЖНОСТЬ КУЛЬТУРЫ"/>
         <text name="rhm_probe_unit_forage" text="ВЛАЖНОСТЬ СИЛОСА"/>
+        <text name="rhm_probe_unit_windrow" text="ВЛАЖНОСТЬ ВАЛКА"/>
+        <text name="rhm_probe_unit_bale" text="ВЛАЖНОСТЬ ТЮКА"/>
         <text name="rhm_ui_terminal_default" text="ТЕРМИНАЛ ОПЕРАТОРА"/>
         <text name="rhm_probe_empty_container" text="Ёмкость пуста"/>
         <text name="rhm_probe_empty_hint" text="Внутри нет убранного зерна для пробы"/>

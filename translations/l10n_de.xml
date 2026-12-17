@@ -664,7 +664,7 @@
         <text name="rhm_probe_adv_tune" text="Feucht - Grüne Zone anpassen / langsamer"/>
         <text name="rhm_probe_adv_wait" text="Zu nass - Trocknungsfenster abwarten"/>
         <text name="rhm_probe_aim_crop" text="Auf Bestand, Drescher oder Anhänger zielen"/>
-        <text name="rhm_probe_fc_dry_at" text="Trocken ~"/>
+        <text name="rhm_probe_fc_dry_at" text="Trocken"/>
         <text name="rhm_probe_fc_rain_soon" text="Regen bald"/>
         <text name="rhm_probe_fc_raining" text="Regen"/>
         <text name="rhm_probe_fc_ready" text="Erntebereit"/>
@@ -740,6 +740,8 @@
         <text name="rhm_probe_src_windrow" text="Schwad"/>
         <text name="rhm_probe_unit_crop" text="FRUCHTFEUCHTE"/>
         <text name="rhm_probe_unit_forage" text="HÄCKSELFEUCHTE"/>
+        <text name="rhm_probe_unit_windrow" text="SCHWADFEUCHTE"/>
+        <text name="rhm_probe_unit_bale" text="BALLENFEUCHTE"/>
         <text name="rhm_ui_terminal_default" text="BEDIENTERMINAL"/>
         <text name="rhm_probe_empty_container" text="Behälter ist leer"/>
         <text name="rhm_probe_empty_hint" text="Kein geerntetes Getreide zur Probenahme vorhanden"/>

@@ -664,7 +664,7 @@
         <text name="rhm_probe_adv_tune" text="Húmedo - ajustar zona verde / bajar vel."/>
         <text name="rhm_probe_adv_wait" text="Demasiado húmedo - esperar secado"/>
         <text name="rhm_probe_aim_crop" text="Apunta a un cultivo, cosechadora o remolque"/>
-        <text name="rhm_probe_fc_dry_at" text="Seco ~"/>
+        <text name="rhm_probe_fc_dry_at" text="Seco"/>
         <text name="rhm_probe_fc_rain_soon" text="Lluvia pronto"/>
         <text name="rhm_probe_fc_raining" text="Lloviendo"/>
         <text name="rhm_probe_fc_ready" text="Listo para cosechar"/>
@@ -740,6 +740,8 @@
         <text name="rhm_probe_src_windrow" text="Hilera"/>
         <text name="rhm_probe_unit_crop" text="HUMEDAD CULTIVO"/>
         <text name="rhm_probe_unit_forage" text="HUMEDAD FORRAJE"/>
+        <text name="rhm_probe_unit_windrow" text="HUMEDAD HILERA"/>
+        <text name="rhm_probe_unit_bale" text="HUMEDAD PACA"/>
         <text name="rhm_ui_terminal_default" text="TERMINAL DEL OPERADOR"/>
         <text name="rhm_probe_empty_container" text="El depósito está vacío"/>
         <text name="rhm_probe_empty_hint" text="No hay grano cosechado dentro para analizar"/>

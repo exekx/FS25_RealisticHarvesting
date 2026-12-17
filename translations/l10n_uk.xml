@@ -739,6 +739,8 @@
         <text name="rhm_probe_src_windrow" text="Валок"/>
         <text name="rhm_probe_unit_crop" text="ВОЛОГІСТЬ КУЛЬТУРИ"/>
         <text name="rhm_probe_unit_forage" text="ВОЛОГІСТЬ СИЛОСУ"/>
+        <text name="rhm_probe_unit_windrow" text="ВОЛОГІСТЬ ВАЛКА"/>
+        <text name="rhm_probe_unit_bale" text="ВОЛОГІСТЬ ТЮКА"/>
         <text name="rhm_ui_terminal_default" text="ТЕРМІНАЛ ОПЕРАТОРА"/>
         <text name="rhm_probe_empty_container" text="Ємність порожня"/>
         <text name="rhm_probe_empty_hint" text="Усередині немає зібраного зерна для проби"/>
