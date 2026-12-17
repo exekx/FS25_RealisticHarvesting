@@ -663,7 +663,7 @@
         <text name="rhm_probe_adv_optimal" text="Optymalna wilgotność zbioru"/>
         <text name="rhm_probe_adv_tune" text="Wilgotno - dostrój Zieloną Strefę / zwolnij"/>
         <text name="rhm_probe_adv_wait" text="Zbyt mokro - poczekaj aż przeschnie"/>
-        <text name="rhm_probe_aim_crop" text="Wyceluj w uprawę, pokos lub przyczepę"/>
+        <text name="rhm_probe_aim_crop" text="Wyceluj w uprawę, kombajn lub przyczepę"/>
         <text name="rhm_probe_fc_dry_at" text="Sucho ~"/>
         <text name="rhm_probe_fc_rain_soon" text="Wkrótce deszcz"/>
         <text name="rhm_probe_fc_raining" text="Deszcz"/>

@@ -662,7 +662,7 @@
         <text name="rhm_probe_adv_optimal" text="Оптимальна вологість для збору"/>
         <text name="rhm_probe_adv_tune" text="Вологувато - підлаштуйте Green Zone"/>
         <text name="rhm_probe_adv_wait" text="Надто волого - зачекайте просихання"/>
-        <text name="rhm_probe_aim_crop" text="Наведіть на посів, валок або причіп"/>
+        <text name="rhm_probe_aim_crop" text="Наведіть на посів, комбайн або причіп"/>
         <text name="rhm_probe_fc_dry_at" text="Просохне бл."/>
         <text name="rhm_probe_fc_rain_soon" text="Скоро дощ"/>
         <text name="rhm_probe_fc_raining" text="Йде дощ"/>

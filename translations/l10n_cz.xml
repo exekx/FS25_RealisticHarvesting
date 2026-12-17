@@ -663,7 +663,7 @@
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
         <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, swath, or trailer"/>
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer"/>
         <text name="rhm_probe_fc_dry_at" text="Safe at"/>
         <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
         <text name="rhm_probe_fc_raining" text="Raining"/>

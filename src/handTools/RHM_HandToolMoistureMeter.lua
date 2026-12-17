@@ -3,8 +3,8 @@
 -- Realistic Harvesting Mod - FS25 HandTool Specialization for Dual Probes
 -- ============================================================================
 -- Supports two physical handheld instruments configured via XML:
---   mode="grain" : RHM ProGrain M1   (standing crop, windrow, combine, trailer, bale)
---   mode="soil"  : RHM TerraProbe S1 (topsoil moisture, state, root digging drag, forecast)
+--   mode="grain" : RHM ProGrain M1   (standing crop, combine, trailer)
+--   mode="soil"  : RHM TerraProbe S1 (topsoil moisture, windrow/swath, bale, root digging drag)
 -- Measurement feedback renders on the rigid 3D instrument LCD and via centered RHM popup.
 -- ============================================================================
 
@@ -194,6 +194,7 @@ function RHM_HandToolMoistureMeter.registerFunctions(handToolType)
     SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RHM_HandToolMoistureMeter.resolveSamplePoint)
     SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RHM_HandToolMoistureMeter.performProbeMeasurement)
     SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RHM_HandToolMoistureMeter.sampleGrainTarget)
+    SpecializationUtil.registerFunction(handToolType, "populateCropReading", RHM_HandToolMoistureMeter.populateCropReading)
     SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RHM_HandToolMoistureMeter.sampleSoilTarget)
     SpecializationUtil.registerFunction(handToolType, "playProbeSound", RHM_HandToolMoistureMeter.playProbeSound)
     SpecializationUtil.registerFunction(handToolType, "updateLidPose", RHM_HandToolMoistureMeter.updateLidPose)
@@ -859,7 +860,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         r.strawPct = 0.0
         r.trendPerHour = 0.0
         r.microText = "--"
-        r.forecastText = getL10n("rhm_probe_aim_crop", "Aim at standing crop, swath, or trailer")
+        r.forecastText = getL10n("rhm_probe_aim_crop", "Aim at standing crop, combine, or trailer")
         r.adviceText = ""
         r.severity = 0
         return

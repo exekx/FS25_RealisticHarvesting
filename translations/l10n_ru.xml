@@ -663,7 +663,7 @@
         <text name="rhm_probe_adv_optimal" text="Оптимальная влажность уборки"/>
         <text name="rhm_probe_adv_tune" text="Сыро - настройте зелёную зону / сбавьте ход"/>
         <text name="rhm_probe_adv_wait" text="Слишком сыро - дождитесь просыхания"/>
-        <text name="rhm_probe_aim_crop" text="Наведите на культуру, валок или прицеп"/>
+        <text name="rhm_probe_aim_crop" text="Наведите на культуру, комбайн или прицеп"/>
         <text name="rhm_probe_fc_dry_at" text="Сухо ~"/>
         <text name="rhm_probe_fc_rain_soon" text="Скоро дождь"/>
         <text name="rhm_probe_fc_raining" text="Идёт дождь"/>

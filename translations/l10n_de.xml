@@ -663,7 +663,7 @@
         <text name="rhm_probe_adv_optimal" text="Optimale Erntefeuchte"/>
         <text name="rhm_probe_adv_tune" text="Feucht - Grüne Zone anpassen / langsamer"/>
         <text name="rhm_probe_adv_wait" text="Zu nass - Trocknungsfenster abwarten"/>
-        <text name="rhm_probe_aim_crop" text="Auf Bestand, Schwad oder Anhänger zielen"/>
+        <text name="rhm_probe_aim_crop" text="Auf Bestand, Drescher oder Anhänger zielen"/>
         <text name="rhm_probe_fc_dry_at" text="Trocken ~"/>
         <text name="rhm_probe_fc_rain_soon" text="Regen bald"/>
         <text name="rhm_probe_fc_raining" text="Regen"/>

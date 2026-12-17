@@ -663,7 +663,7 @@
         <text name="rhm_probe_adv_optimal" text="Humedad óptima de cosecha"/>
         <text name="rhm_probe_adv_tune" text="Húmedo - ajustar zona verde / bajar vel."/>
         <text name="rhm_probe_adv_wait" text="Demasiado húmedo - esperar secado"/>
-        <text name="rhm_probe_aim_crop" text="Apunta a un cultivo, hilera o remolque"/>
+        <text name="rhm_probe_aim_crop" text="Apunta a un cultivo, cosechadora o remolque"/>
         <text name="rhm_probe_fc_dry_at" text="Seco ~"/>
         <text name="rhm_probe_fc_rain_soon" text="Lluvia pronto"/>
         <text name="rhm_probe_fc_raining" text="Lloviendo"/>

@@ -665,7 +665,7 @@
         <text name="rhm_probe_adv_optimal" text="Humidité optimale de récolte"/>
         <text name="rhm_probe_adv_tune" text="Humide - ajuster Zone Verte / ralentir"/>
         <text name="rhm_probe_adv_wait" text="Trop humide - attendre le séchage"/>
-        <text name="rhm_probe_aim_crop" text="Visez une culture, un andain ou une benne"/>
+        <text name="rhm_probe_aim_crop" text="Visez une culture, une moissonneuse ou une benne"/>
         <text name="rhm_probe_fc_dry_at" text="Sec ~"/>
         <text name="rhm_probe_fc_rain_soon" text="Pluie proche"/>
         <text name="rhm_probe_fc_raining" text="Pluie"/>
