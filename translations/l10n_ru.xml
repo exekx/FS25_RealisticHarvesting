@@ -805,7 +805,7 @@
         <text name="rhm_col_type" text="Тип"/>
         <text name="rhm_fields_open_details" text="Открыть поле"/>
         <text name="rhm_fields_back_to_list" text="Назад к списку"/>
-        <text name="rhm_fields_crops_switcher" text="Культуры на поле / массиве"/>
+        <text name="rhm_fields_crops_switcher" text="Культуры:"/>
         <text name="rhm_fields_card_straw" text="СОЛОМА И ПОБОЧНАЯ ПРОДУКЦИЯ"/>
         <text name="rhm_fields_straw_status" text="Статус соломы"/>
         <text name="rhm_fields_straw_revenue" text="Доход с соломы"/>

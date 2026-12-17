@@ -803,7 +803,7 @@
         <text name="rhm_col_type" text="Type"/>
         <text name="rhm_fields_open_details" text="Open Details"/>
         <text name="rhm_fields_back_to_list" text="Back to List"/>
-        <text name="rhm_fields_crops_switcher" text="Crops in Field / Cluster"/>
+        <text name="rhm_fields_crops_switcher" text="Crops:"/>
         <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS"/>
         <text name="rhm_fields_straw_status" text="Straw Status"/>
         <text name="rhm_fields_straw_revenue" text="Straw Margin"/>

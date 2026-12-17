@@ -805,7 +805,7 @@
         <text name="rhm_col_type" text="Tipo"/>
         <text name="rhm_fields_open_details" text="Apri dettagli"/>
         <text name="rhm_fields_back_to_list" text="Torna alla lista"/>
-        <text name="rhm_fields_crops_switcher" text="Colture nel campo"/>
+        <text name="rhm_fields_crops_switcher" text="Colture:"/>
         <text name="rhm_fields_card_straw" text="PAGLIA E SOTTOPRODOTTI"/>
         <text name="rhm_fields_straw_status" text="Stato paglia"/>
         <text name="rhm_fields_straw_revenue" text="Margine paglia"/>

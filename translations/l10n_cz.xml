@@ -805,7 +805,7 @@
         <text name="rhm_col_type" text="Typ"/>
         <text name="rhm_fields_open_details" text="Otevřít pole"/>
         <text name="rhm_fields_back_to_list" text="Zpět na seznam"/>
-        <text name="rhm_fields_crops_switcher" text="Plodiny na poli / bloku"/>
+        <text name="rhm_fields_crops_switcher" text="Plodiny:"/>
         <text name="rhm_fields_card_straw" text="SLÁMA A VEDLEJŠÍ PRODUKTY"/>
         <text name="rhm_fields_straw_status" text="Stav slámy"/>
         <text name="rhm_fields_straw_revenue" text="Zisk ze slámy"/>

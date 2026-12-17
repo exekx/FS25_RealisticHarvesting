@@ -35,6 +35,24 @@ local function safeL10n(key, fallback)
     return fallback or ""
 end
 
+local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
+    if not btn then return end
+    if labelText and btn.setText then
+        btn:setText(labelText)
+    end
+    local w = btn.size and btn.size[1] or nil
+    local h = btn.size and btn.size[2] or nil
+    if btn.applyProfile then
+        btn:applyProfile(active and activeProf or inactiveProf)
+    end
+    if w and h and btn.setSize then
+        btn:setSize(w, h)
+    end
+    if btn.setSelected then
+        btn:setSelected(active)
+    end
+end
+
 local function formatMoneySigned(val)
     local v = tonumber(val) or 0
     if g_i18n and g_i18n.formatMoney then
@@ -133,13 +151,9 @@ local function isStrawProducingCrop(cropName)
     end
     if g_fruitTypeManager and g_fruitTypeManager.getFruitTypeByName then
         local ft = g_fruitTypeManager:getFruitTypeByName(u) or g_fruitTypeManager:getFruitTypeByName(cropName)
-        if ft ~= nil then
-            if ft.hasWindrow ~= nil then
-                return ft.hasWindrow == true
-            end
-            if (ft.windrowLiterPerSqm or 0) > 0 then
-                return true
-            end
+        if ft ~= nil and ft.index ~= nil and g_fruitTypeManager.getWindrowFillTypeIndexByFruitTypeIndex and FillType then
+            local windrowFtIdx = g_fruitTypeManager:getWindrowFillTypeIndexByFruitTypeIndex(ft.index)
+            return windrowFtIdx == FillType.STRAW
         end
     end
     return FALLBACK_STRAW_CROPS[u] == true
@@ -452,19 +466,6 @@ end
 
 function RHM_HarvestHistoryFields:updateFilterUI(cntAll, cntOwned, cntContract)
     local mode = self.fieldsFilterMode or "all"
-    local function setPill(btn, active, activeProf, inactiveProf, labelText)
-        if not btn then return end
-        if labelText and btn.setText then
-            btn:setText(labelText)
-        end
-        if btn.applyProfile then
-            btn:applyProfile(active and activeProf or inactiveProf)
-        end
-        if btn.setSelected then
-            btn:setSelected(active)
-        end
-    end
-
     local allTxt = safeL10n("rhm_filter_all", "All")
     local ownTxt = safeL10n("rhm_filter_owned", "Owned")
     local ctrTxt = safeL10n("rhm_filter_contracts", "Contracts")
@@ -474,16 +475,16 @@ function RHM_HarvestHistoryFields:updateFilterUI(cntAll, cntOwned, cntContract)
         ctrTxt = string.format("%s (%d)", ctrTxt, cntContract or 0)
     end
 
-    setPill(self.btnFilterAll, mode == "all", "rhmSubTabFilterActive", "rhmSubTabFilter", allTxt)
-    setPill(self.btnFilterOwned, mode == "owned", "rhmSubTabFilterActive", "rhmSubTabFilter", ownTxt)
-    setPill(self.btnFilterContract, mode == "contract", "rhmSubTabFilterActive", "rhmSubTabFilter", ctrTxt)
+    applyPillStyle(self.btnFilterAll, mode == "all", "rhmPillFilterActive", "rhmPillFilter", allTxt)
+    applyPillStyle(self.btnFilterOwned, mode == "owned", "rhmPillFilterActive", "rhmPillFilter", ownTxt)
+    applyPillStyle(self.btnFilterContract, mode == "contract", "rhmPillFilterActive", "rhmPillFilter", ctrTxt)
 
     local sMode = self.statusFilterMode or "all"
-    setPill(self.btnStatusAll, sMode == "all", "rhmStatusFilterBtnActive", "rhmStatusFilterBtn")
-    setPill(self.btnStatusActive, sMode == "active", "rhmStatusFilterBtnActive", "rhmStatusFilterBtn")
-    setPill(self.btnStatusReady, sMode == "ready", "rhmStatusFilterBtnActive", "rhmStatusFilterBtn")
-    setPill(self.btnStatusGrowing, sMode == "growing", "rhmStatusFilterBtnActive", "rhmStatusFilterBtn")
-    setPill(self.btnStatusHarvested, sMode == "harvested", "rhmStatusFilterBtnActive", "rhmStatusFilterBtn")
+    applyPillStyle(self.btnStatusAll, sMode == "all", "rhmPillFilterActive", "rhmPillFilter")
+    applyPillStyle(self.btnStatusActive, sMode == "active", "rhmPillFilterActive", "rhmPillFilter")
+    applyPillStyle(self.btnStatusReady, sMode == "ready", "rhmPillFilterActive", "rhmPillFilter")
+    applyPillStyle(self.btnStatusGrowing, sMode == "growing", "rhmPillFilterActive", "rhmPillFilter")
+    applyPillStyle(self.btnStatusHarvested, sMode == "harvested", "rhmPillFilterActive", "rhmPillFilter")
 end
 
 function RHM_HarvestHistoryFields:onClickFilterAll()
@@ -1568,7 +1569,7 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
         end
     end
 
-    -- Resolve straw state for every item
+    -- Resolve straw state, synthesize fieldStats summary ops when history is absent, and key items
     for _, item in ipairs(items) do
         local producesStraw = isStrawProducingCrop(item.rawCrop) or item.rawCrop == "STRAW"
         item.producesStraw = producesStraw
@@ -1593,6 +1594,48 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
             item.strawStateKey = "none"
             item.strawProgressPct = 0
         end
+
+        item.opsLog = item.opsLog or {}
+        local hasHarvOp, hasStrawOp = false, false
+        for _, op in ipairs(item.opsLog) do
+            if op.isStraw then hasStrawOp = true else hasHarvOp = true end
+        end
+        if (not hasHarvOp) and item.rawCrop ~= "STRAW" and ((item.harvestedLiters or 0) > 50 or (item.harvestedAreaHa or 0) > 0.04) then
+            local nOps = math.max(1, item.operationsCount or 1)
+            table.insert(item.opsLog, {
+                isStraw = false,
+                isLive = false,
+                cropName = item.rawCrop,
+                cropDisplay = item.crop,
+                typeLabel = safeL10n("rhm_fields_op_harvest", "Harvest"),
+                machine = string.format("%s (%d %s)", item.crop or "--", nOps, safeL10n("rhm_ops_many", "harvests")),
+                areaHa = item.harvestedAreaHa or 0,
+                harvL = item.harvestedLiters or 0,
+                harvT = item.harvestedTons or 0,
+                lostL = item.lostLiters or 0,
+                bioVol = (item.harvestedLiters or 0) + (item.lostLiters or 0),
+                rank = item.rank or "A",
+            })
+        end
+        if (not hasStrawOp) and item.hasStrawData and (item.strawLiters or 0) > 50 then
+            local sOps = math.max(1, item.strawOpsCount or 1)
+            local sLbl = safeL10n("rhm_fields_op_straw", "Straw")
+            table.insert(item.opsLog, {
+                isStraw = true,
+                isLive = item.strawIsActive == true,
+                cropName = "STRAW",
+                cropDisplay = sLbl,
+                typeLabel = sLbl,
+                machine = string.format("%s (%d %s)", sLbl, sOps, safeL10n("rhm_ops_many", "harvests")),
+                areaHa = item.strawAreaHa or 0,
+                harvL = item.strawLiters or 0,
+                harvT = item.strawMassT or 0,
+                lostL = item.strawLostL or 0,
+                bioVol = (item.strawLiters or 0) + (item.strawLostL or 0),
+                rank = "A",
+            })
+        end
+
         item.detailKey = string.format("%d_%s_%s", item.fieldId or 0, string.upper(tostring(item.rawCrop or "--")), item.isContract and "1" or "0")
     end
 end
@@ -1712,7 +1755,7 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 end
             end
 
-            local displayNom = (maxRealArea > 0.01) and math.max(maxRealArea, sumNomArea) or sumNomArea
+            local displayNom = (maxRealArea > 0.01) and maxRealArea or sumNomArea
             local bioVol = sumHarvL + sumLostL
             local lossPct = (bioVol > 0) and ((sumLostL / bioVol) * 100.0) or 0
             local yieldTha = (sumHarvArea > 0.001) and (sumHarvT / sumHarvArea) or 0
@@ -1826,6 +1869,7 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
     local seenNominal = {}
     local activeCount = 0
     local readyCount = 0
+    local growingCount = 0
     local harvestedCount = 0
     local bestYield = 0
     local bestYieldField = "--"
@@ -1848,6 +1892,8 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
             activeCount = activeCount + 1
         elseif item.statusFilterKey == "ready" then
             readyCount = readyCount + 1
+        elseif item.statusFilterKey == "growing" then
+            growingCount = growingCount + 1
         elseif item.statusFilterKey == "harvested" then
             harvestedCount = harvestedCount + 1
         end
@@ -1943,10 +1989,12 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
         if math.abs(fStrawMargin) >= 1 then
             self.kpi4Sub:setText(string.format("%s: %s", safeL10n("rhm_fields_straw_badge_collected", "Straw"), formatMoneySigned(fStrawMargin)))
         else
-            self.kpi4Sub:setText(string.format("%d %s | %d %s | %d %s",
-                activeCount, safeL10n("rhm_status_in_progress", "In Progress"),
-                readyCount, safeL10n("rhm_map_crop_state_ready", "Ready"),
-                harvestedCount, safeL10n("rhm_status_completed", "Harvested")))
+            local parts = {}
+            if activeCount > 0 then table.insert(parts, string.format("%d %s", activeCount, safeL10n("rhm_status_in_progress", "In Progress"))) end
+            if readyCount > 0 then table.insert(parts, string.format("%d %s", readyCount, safeL10n("rhm_map_crop_state_ready", "Ready"))) end
+            if growingCount > 0 then table.insert(parts, string.format("%d %s", growingCount, safeL10n("rhm_map_crop_state_growing", "Growing"))) end
+            if harvestedCount > 0 then table.insert(parts, string.format("%d %s", harvestedCount, safeL10n("rhm_status_completed", "Harvested"))) end
+            self.kpi4Sub:setText((#parts > 0) and table.concat(parts, " | ") or string.format("0 %s", safeL10n("rhm_col_field", "Fields")))
         end
     end
 
@@ -2257,10 +2305,18 @@ local function setBarWidthAndColor(fillElem, bgElem, ratio, color)
     if not fillElem or not bgElem or not bgElem.size then
         return
     end
-    local bgW = bgElem.size[1] or (400 / 1920)
     local clamped = math.max(0, math.min(1, ratio or 0))
-    local fillW = (clamped <= 0.001) and 0.0001 or math.max(0.003, clamped * bgW)
-    fillElem:setSize(fillW, nil)
+    if clamped <= 0.001 then
+        if fillElem.setVisible then
+            fillElem:setVisible(false)
+        end
+        return
+    end
+    if fillElem.setVisible then
+        fillElem:setVisible(true)
+    end
+    local bgW = bgElem.size[1] or (400 / 1920)
+    fillElem:setSize(math.max(0.003, clamped * bgW), nil)
     if color and fillElem.setImageColor then
         fillElem:setImageColor(nil, color[1], color[2], color[3], color[4] or 1.0)
     end
@@ -2308,28 +2364,16 @@ function RHM_HarvestHistoryFields:populateDetailView()
         end
         if self.btnDetailAllCrops then
             if self.btnDetailAllCrops.setVisible then self.btnDetailAllCrops:setVisible(true) end
-            if self.btnDetailAllCrops.setText then
-                self.btnDetailAllCrops:setText(string.format("%s (%s)", safeL10n("rhm_fields_all_crops", "All Crops"), item.area or "--"))
-            end
-            if self.btnDetailAllCrops.applyProfile then
-                self.btnDetailAllCrops:applyProfile(self.detailActiveCropIdx == 0 and "rhmStatusFilterBtnActive" or "rhmStatusFilterBtn")
-            end
-            if self.btnDetailAllCrops.setSelected then
-                self.btnDetailAllCrops:setSelected(self.detailActiveCropIdx == 0)
-            end
+            applyPillStyle(self.btnDetailAllCrops, self.detailActiveCropIdx == 0, "rhmPillFilterActive", "rhmPillFilter",
+                string.format("%s (%s)", safeL10n("rhm_fields_all_crops", "All Crops"), item.area or "--"))
         end
         for i, btn in ipairs(cropBtns) do
             if btn then
                 local cItem = crops[i]
                 if cItem then
                     if btn.setVisible then btn:setVisible(true) end
-                    if btn.setText then
-                        btn:setText(string.format("%s (%s)", cItem.crop or "--", cItem.area or "--"))
-                    end
-                    if btn.applyProfile then
-                        btn:applyProfile(i == self.detailActiveCropIdx and "rhmStatusFilterBtnActive" or "rhmStatusFilterBtn")
-                    end
-                    if btn.setSelected then btn:setSelected(i == self.detailActiveCropIdx) end
+                    applyPillStyle(btn, i == self.detailActiveCropIdx, "rhmPillFilterActive", "rhmPillFilter",
+                        string.format("%s (%s)", cItem.crop or "--", cItem.area or "--"))
                 elseif btn.setVisible then
                     btn:setVisible(false)
                 end
@@ -2506,16 +2550,9 @@ function RHM_HarvestHistoryFields:populateDetailView()
 
     -- ROW 2 RIGHT: Operations Log with In-Dossier Type Filter
     local opsMode = self.detailOpsFilterMode or "all"
-    local function setOpsFilterPill(btn, active)
-        if not btn then return end
-        if btn.applyProfile then
-            btn:applyProfile(active and "rhmStatusFilterBtnActive" or "rhmStatusFilterBtn")
-        end
-        if btn.setSelected then btn:setSelected(active) end
-    end
-    setOpsFilterPill(self.btnOpsFilterAll, opsMode == "all")
-    setOpsFilterPill(self.btnOpsFilterHarvest, opsMode == "harvest")
-    setOpsFilterPill(self.btnOpsFilterStraw, opsMode == "straw")
+    applyPillStyle(self.btnOpsFilterAll, opsMode == "all", "rhmPillSmallActive", "rhmPillSmall")
+    applyPillStyle(self.btnOpsFilterHarvest, opsMode == "harvest", "rhmPillSmallActive", "rhmPillSmall")
+    applyPillStyle(self.btnOpsFilterStraw, opsMode == "straw", "rhmPillSmallActive", "rhmPillSmall")
 
     self.detailOpsData = {}
     local allOps = item.opsLog or {}

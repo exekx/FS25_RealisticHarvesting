@@ -803,7 +803,7 @@
         <text name="rhm_col_type" text="Tipo"/>
         <text name="rhm_fields_open_details" text="Abrir detalhes"/>
         <text name="rhm_fields_back_to_list" text="Voltar à lista"/>
-        <text name="rhm_fields_crops_switcher" text="Culturas no campo"/>
+        <text name="rhm_fields_crops_switcher" text="Culturas:"/>
         <text name="rhm_fields_card_straw" text="PALHA E SUBPRODUTOS"/>
         <text name="rhm_fields_straw_status" text="Estado da palha"/>
         <text name="rhm_fields_straw_revenue" text="Margem da palha"/>

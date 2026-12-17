@@ -524,4 +524,65 @@
         <textColor value="$preset_fs25_colorMainLight" />
         <textMaxNumLines value="3" />
     </Profile>
+
+    <!-- Size-free Pill Filter Profiles (applyProfile never overwrites XML size) -->
+    <Profile name="rhmPillFilter" extends="baseReference" with="anchorTopLeft">
+        <imageSliceId value="gui.colorPreset" />
+        <imageColor value="$preset_fs25_colorGreyDark_50" />
+        <imageFocusedColor value="$preset_fs25_colorGreyDark_50" />
+        <imageHighlightedColor value="$preset_fs25_colorGreyLight_50" />
+        <imageSelectedColor value="$preset_fs25_colorGreyDark_50" />
+        <textSize value="12px" />
+        <textBold value="true" />
+        <textUpperCase value="true" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textFocusedColor value="$preset_fs25_colorMainHighlight" />
+        <textHighlightedColor value="$preset_fs25_colorMainHighlight" />
+        <textSelectedColor value="$preset_fs25_colorMainLight" />
+        <textDisabledColor value="$preset_colorDisabled" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+    </Profile>
+
+    <Profile name="rhmPillFilterActive" extends="rhmPillFilter">
+        <imageColor value="$preset_fs25_colorMainHighlight" />
+        <imageFocusedColor value="$preset_fs25_colorMainHighlight" />
+        <imageHighlightedColor value="$preset_fs25_colorMainHighlight" />
+        <imageSelectedColor value="$preset_fs25_colorMainHighlight" />
+        <textColor value="$preset_fs25_colorMainDark" />
+        <textFocusedColor value="$preset_fs25_colorMainDark" />
+        <textHighlightedColor value="$preset_fs25_colorMainDark" />
+        <textSelectedColor value="$preset_fs25_colorMainDark" />
+    </Profile>
+
+    <Profile name="rhmPillSmall" extends="rhmPillFilter">
+        <textSize value="11px" />
+    </Profile>
+
+    <Profile name="rhmPillSmallActive" extends="rhmPillFilterActive">
+        <textSize value="11px" />
+    </Profile>
+
+    <Profile name="rhmTableHeaderRight" extends="rhmTableHeader">
+        <textAlignment value="right" />
+    </Profile>
+
+    <Profile name="rhmTableHeaderCenter" extends="rhmTableHeader">
+        <textAlignment value="center" />
+    </Profile>
+
+    <Profile name="rhmAccentLime" extends="baseReference" with="anchorTopLeft">
+        <color value="$preset_fs25_colorMainHighlight" />
+        <cornerSize value="0.25" />
+    </Profile>
+
+    <Profile name="rhmAccentCyan" extends="baseReference" with="anchorTopLeft">
+        <color value="0.20 0.75 0.95 1.0" />
+        <cornerSize value="0.25" />
+    </Profile>
+
+    <Profile name="rhmAccentOrange" extends="baseReference" with="anchorTopLeft">
+        <color value="0.98 0.52 0.10 1.0" />
+        <cornerSize value="0.25" />
+    </Profile>
 </GUIProfiles>

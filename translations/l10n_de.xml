@@ -805,7 +805,7 @@
         <text name="rhm_col_type" text="Typ"/>
         <text name="rhm_fields_open_details" text="Details öffnen"/>
         <text name="rhm_fields_back_to_list" text="Zurück zur Liste"/>
-        <text name="rhm_fields_crops_switcher" text="Früchte im Feld / Verbund"/>
+        <text name="rhm_fields_crops_switcher" text="Früchte:"/>
         <text name="rhm_fields_card_straw" text="STROH &amp; NEBENPRODUKTE"/>
         <text name="rhm_fields_straw_status" text="Stroh-Status"/>
         <text name="rhm_fields_straw_revenue" text="Stroh-Marge"/>
