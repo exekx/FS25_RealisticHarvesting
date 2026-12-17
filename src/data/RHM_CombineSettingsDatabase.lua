@@ -176,19 +176,19 @@ RHM_CombineSettingsDatabase.crops = {
     ["BARLEY"]  = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.BARLEY) },
     ["OAT"]     = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.OAT) },
     ["SORGHUM"] = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.SORGHUM) },
-    
+
     -- Рис
     ["RICE"]            = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE) },
     ["RICE_LONG_GRAIN"] = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE_LONG_GRAIN) },
-    
+
     -- Олійні
     ["CANOLA"]    = { machineType = "grain", group = "oilseed", fillType = safeFillType(FillType.CANOLA) },
     ["SUNFLOWER"] = { machineType = "grain", group = "oilseed", fillType = safeFillType(FillType.SUNFLOWER) },
-    
+
     -- Кукурудза
     ["CORN"]  = { machineType = "grain", group = "corn", fillType = safeFillType(FillType.MAIZE) },
     ["MAIZE"] = { machineType = "grain", group = "corn", fillType = safeFillType(FillType.MAIZE) },
-    
+
     -- Бобові
     ["SOYBEAN"]  = { machineType = "grain", group = "legume", fillType = safeFillType(FillType.SOYBEAN) },
     ["PEA"]      = { machineType = "grain", group = "legume", fillType = safeFillType(FillType.PEA) },
@@ -205,21 +205,21 @@ RHM_CombineSettingsDatabase.crops = {
     ["OATS"]      = { machineType = "grain", group = "grain", fillType = nil },
     ["MILLET"]    = { machineType = "grain", group = "grain", fillType = nil },
     ["BUCKWHEAT"] = { machineType = "grain", group = "grain", fillType = nil },
-    
+
     -- Додаткові олійні (Mod crops)
     ["LINSEED"]   = { machineType = "grain", group = "oilseed", fillType = nil },
     ["FLAX"]      = { machineType = "grain", group = "oilseed", fillType = nil },
     ["MUSTARD"]   = { machineType = "grain", group = "oilseed", fillType = nil },
     ["SAFFLOWER"] = { machineType = "grain", group = "oilseed", fillType = nil },
     ["POPPY"]     = { machineType = "grain", group = "oilseed", fillType = nil },
-    
+
     -- Трави
     ["GRASS_SEED"] = { machineType = "grain", group = "grain", fillType = nil },
     ["CLOVER"]     = { machineType = "grain", group = "grain", fillType = nil },
-    
+
     -- Волокнисті (Mod crops)
     ["HEMP"] = { machineType = "grain", group = "oilseed", fillType = nil },
-    
+
     -- Root & Veg (machineType = "root")
     ["POTATO"]    = { machineType = "root", group = "root",      fillType = safeFillType(FillType.POTATO) },
     ["SUGARBEET"] = { machineType = "root", group = "root",      fillType = safeFillType(FillType.SUGARBEET) },
@@ -457,7 +457,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
         -- GRAIN COMBINE HARVESTER (Aerodynamic & Threshing Physics Engine)
         -- A. Fan Speed: Aerodynamic terminal velocity directly related to bulk density
         local fanOpt = math.floor(math.max(15, math.min(90, 15 + (densityKgPerL * 75) + 0.5)))
-        
+
         -- Specific aerodynamic corrections for seed geometry, chaff drag & grain density:
         if cropName == "CANOLA" then
             fanOpt = 44 -- ~700 RPM (gentle airflow to prevent loss of light seeds)
@@ -1932,10 +1932,10 @@ end
 function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings, context)
     local template = self:getSettingsForCrop(cropName, context)
     if not template then return 0, {} end
-    
+
     local totalPenalty = 0
     local warnings = {}
-    
+
     for paramName, paramData in pairs(template) do
         local val = settings[paramName]
         if val and paramData.optimal then
@@ -1954,7 +1954,7 @@ function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings,
             end
         end
     end
-    
+
     return math.min(totalPenalty, 25.0), warnings  -- cap at 25%
 end
 
@@ -1967,10 +1967,9 @@ function RHM_CombineSettingsDatabase:isValueValid(cropName, paramName, value, co
     if not settings or not settings[paramName] then
         return false
     end
-    
+
     local param = settings[paramName]
     return value >= param.min and value <= param.max
 end
 
 rhm_log("[OK] RHM_CombineSettingsDatabase loaded with " .. #RHM_CombineSettingsDatabase:getAllCropNames() .. " crops")
-

@@ -866,7 +866,7 @@ function RHMDraggableHUD:update(dt)
     self.displayData.clogState       = self.data.clogState
     self.displayData.clogCause       = self.data.clogCause
     self.displayData.isClogReversing = self.data.isClogReversing
-    
+
     -- EN: Moisture should not decay to 0 simply because combine stopped at headland or paused.
     -- UA: Вологість не повинна зникати до 0 тільки через те, що комбайн зупинився або очікує.
     if (self.data.moisture or 0) > 0 then
@@ -1375,7 +1375,6 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
         self:drawRect(indX, indY, indW, indH, c[1], c[2], c[3], c[4] or 0.95)
     end
 end
-
 
 function RHMDraggableHUD:buildActiveCells()
     local cells = {}
@@ -2172,7 +2171,6 @@ function RHMDraggableHUD:buildActiveCells()
         })
     end
 
-
     -- ── 8. Cell 8: Clean Harvested Mass (t <-> Volume kL <-> Time) ──
     local mode8 = self.displayModes.cell8 or "mass"
     if mode8 == "volume" then
@@ -2228,7 +2226,6 @@ function RHMDraggableHUD:buildActiveCells()
 
     return cells
 end
-
 
 function RHMDraggableHUD:getLoadColors(load)
     local redCol = (RHM_UIColors and RHM_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}

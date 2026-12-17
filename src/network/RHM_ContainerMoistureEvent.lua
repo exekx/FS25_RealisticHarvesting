@@ -62,7 +62,7 @@ function RHM_ContainerMoistureEvent:readStream(streamId, connection)
         local uid = streamReadString(streamId)
         local moisture = streamReadFloat32(streamId)
         local fillType = streamReadUInt16(streamId)
-        if uid ~= "" then
+        if uid ~= nil and uid ~= "" then
             table.insert(self.entries, {
                 uid = uid,
                 moisture = moisture,

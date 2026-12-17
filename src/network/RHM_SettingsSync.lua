@@ -91,7 +91,7 @@ function RHM_SettingsSync:sendToClients(settings, settingName)
         rhm_log("RHM [Network]: RHM: [Sync] Error - g_currentMission is nil")
         return
     end
-    
+
     if not g_currentMission:getIsServer() then
         -- EN: We are a client (admin) — send the update to the server first.
         -- UA: Ми клієнт (адміністратор) — спочатку надсилаємо оновлення на сервер.
@@ -105,7 +105,7 @@ function RHM_SettingsSync:sendToClients(settings, settingName)
         rhm_log("RHM [Network]: RHM: [Sync] Error - g_server is nil on server")
         return
     end
-    
+
     local event = RHM_SettingsSyncEvent.new(settings, settingName)
     g_server:broadcastEvent(event)
 end
@@ -131,12 +131,9 @@ function RHM_SettingsSync:sendToServer(settings, settingName)
     end
 
     rhm_log(string.format("RHM [Network]: RHM: [Sync] Sending event to server via connection %s", tostring(connection)))
-    
+
     local event = RHM_SettingsSyncEvent.new(settings, settingName)
     connection:sendEvent(event)
 
     rhm_log(string.format("RHM [Network]: RHM: [Sync] Event sent (Motor: %d, Loss: %d)", tostring(settings.difficultyMotor or 2), tostring(settings.difficultyLoss or 2)))
 end
-
-
-

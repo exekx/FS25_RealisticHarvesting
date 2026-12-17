@@ -467,7 +467,6 @@ local function findCombineInHierarchy(vehicle)
     return vehicle
 end
 
-
 -- EN: Returns the vehicle currently controlled by the local player.
 --     Falls back through multiple methods to handle various FS25 versions/states.
 -- UA: Повертає транспортний засіб, яким зараз керує локальний гравець.
@@ -701,7 +700,7 @@ function RHM_RealisticHarvestManager:update(dt)
             local searchRoot = vehicle.rootVehicle or vehicle
             local now = g_time
             local throttleMs = 250
-            
+
             -- EN: Cache optimization: only search hierarchy if vehicle changed or timeout expired (works for both combines and non-combines)
             -- UA: Оптимізація кешу: шукаємо ієрархію тільки якщо транспорт змінився або таймаут минув (працює як для комбайнів, так і для не-комбайнів)
             if vehicle == self._rhmHudVehicleRef and searchRoot == self._rhmHudSearchRootRef
@@ -1404,8 +1403,6 @@ function RHM_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button
 
     return false
 end
-
-
 
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.

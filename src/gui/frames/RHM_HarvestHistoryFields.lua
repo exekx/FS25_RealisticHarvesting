@@ -273,7 +273,6 @@ function RHM_HarvestHistoryFields:getFarmId()
     return 1
 end
 
-
 function RHM_HarvestHistoryFields:onClickPrevSeason()
     if not self.seasonYearList or #self.seasonYearList <= 1 then return end
     self.selectedSeasonIndex = self.selectedSeasonIndex - 1
@@ -1720,7 +1719,6 @@ function RHM_HarvestHistoryFields:updateSelectedCardData()
         end
     end
 end
-
 
 -- ============================================================================
 -- SmoothList DataSource & Delegate Callbacks

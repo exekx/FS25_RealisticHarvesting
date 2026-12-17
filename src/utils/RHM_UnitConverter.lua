@@ -107,7 +107,6 @@ function RHM_UnitConverter.getCropDensityKgPerLiter(cropNameOrFillType)
     return RHM_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType) * 1000.0
 end
 
-
 -- EN: Returns the currently active unit system (1=Metric, 2=Imperial, 3=Bushels).
 --     Checks mod settings first, then falls back to base game settings.
 -- UA: Повертає поточно активну систему одиниць (1=Метрична, 2=Імперська, 3=Бушелі).
@@ -426,7 +425,7 @@ function RHM_UnitConverter.formatSetting(paramName, percentage, machineType)
     end
 
     local physVal = RHM_UnitConverter.percentToPhysical(paramName, percentage, machineType)
-    
+
     -- EN: Apply rounding step if defined
     -- UA: Застосовуємо крок округлення, якщо він заданий
     if range.step and range.step > 0 then
@@ -436,4 +435,3 @@ function RHM_UnitConverter.formatSetting(paramName, percentage, machineType)
     local fmt = "%." .. tostring(range.decimals) .. "f %s"
     return string.format(fmt, physVal, range.unit)
 end
-

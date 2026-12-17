@@ -56,7 +56,6 @@ end
 function RHM_HarvestHistoryTrip:getActiveTrip()
     local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
 
-
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local farm = tracker and tracker:getFarmData(farmId)
 
@@ -391,7 +390,6 @@ function RHM_HarvestHistoryTrip:updateData()
         self.lossBarFill:setSize(fillW, nil)
         self.lossBarFill:setImageColor(nil, lossBarCol[1], lossBarCol[2], lossBarCol[3], lossBarCol[4] or 1.0)
     end
-
 
     local moneyVal = isCropLossEnabled and (trip.lossMoney or 0) or 0
     local moneyStr = "-$0"

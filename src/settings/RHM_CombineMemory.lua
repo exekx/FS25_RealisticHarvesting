@@ -638,7 +638,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
     local efficiencyScore = 0  -- EN: Impacts throughput/speed / UA: Впливає на пропускну здатність/швидкість
     local lossScore = 0        -- EN: Impacts direct crop loss / UA: Впливає на прямі втрати врожаю
     local clogRiskSum = 0      -- EN: Proportional green-zone exit clogging risk / UA: Пропорційний ризик забивання при виході з зеленої зони
-    
+
     local effParamCount = 0
     local lossParamCount = 0
     local activeParamsList = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
@@ -776,7 +776,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         -- Grain combines have 2 efficiency params (feeder, rotor). We scale to 2.
         efficiencyScore = efficiencyScore * (2.0 / effParamCount)
     end
-    
+
     if lossParamCount > 0 then
         -- Grain combines have 3 loss params (fan, upperSieve, lowerSieve). We scale to 3.
         lossScore = lossScore * (3.0 / lossParamCount)
@@ -980,7 +980,6 @@ function RHM_CombineMemory:updateStatistics(harvestedLiters, cropLoss, cropName)
         -- EN: Get density from fill type manager, fallback to 0.75 kg/L if not available.
         -- UA: Отримуємо густину з менеджера типів врожаю, запасний варіант 0.75 кг/л.
         local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter and RHM_UnitConverter.getCropDensityKgPerLiter(cropName)) or 0.75
-
 
         local tons = harvestedLiters * density / 1000
         profile.stats.totalHarvested = profile.stats.totalHarvested + tons
@@ -1199,4 +1198,3 @@ function RHM_CombineMemory:updateAutoTrim(dt)
 end
 
 rhm_log("RHM [RHM_CombineMemory]: [OK] RHM_CombineMemory class loaded")
-

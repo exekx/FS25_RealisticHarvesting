@@ -190,8 +190,6 @@ function RHMSettings:setDifficultyMotor(difficulty)
     end
 end
 
-
-
 -- EN: Returns a human-readable string showing the current difficulty settings (for console output).
 -- UA: Повертає зрозумілий рядок з поточними налаштуваннями складності (для виводу в консоль).
 function RHMSettings:getDifficultyName()
@@ -487,7 +485,3 @@ function RHMSettings:setHudLayout(layout)
         g_realisticHarvestManager.hud:updateLayout()
     end
 end
-
-
-
-

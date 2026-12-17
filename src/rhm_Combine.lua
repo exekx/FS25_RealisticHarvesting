@@ -174,19 +174,19 @@ function rhm_Combine.registerEventListeners(vehicleType)
     SpecializationUtil.registerEventListener(vehicleType, "onPostLoad", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onUpdateTick", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onDraw", rhm_Combine)
-    
+
     -- SAVEGAME: Збереження та завантаження стану
     SpecializationUtil.registerEventListener(vehicleType, "onReadStream", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onWriteStream", rhm_Combine)
-    
+
     -- SAVEGAME XML: Enabled
     SpecializationUtil.registerEventListener(vehicleType, "saveToXMLFile", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "loadFromXMLFile", rhm_Combine)
-    
+
     -- MULTIPLAYER: Синхронізація даних між сервером і клієнтом
     SpecializationUtil.registerEventListener(vehicleType, "onReadUpdateStream", rhm_Combine)
     SpecializationUtil.registerEventListener(vehicleType, "onWriteUpdateStream", rhm_Combine)
-    
+
     -- INPUT: Реєструємо події введення
     SpecializationUtil.registerEventListener(vehicleType, "onRegisterActionEvents", rhm_Combine)
 
@@ -325,7 +325,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
     if vehicle._rhmActionEvents then
         vehicle:clearActionEventsTable(vehicle._rhmActionEvents)
     end
-    
+
     local root = (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle or vehicle
     local isEntered = (vehicle.getIsEntered and vehicle:getIsEntered())
         or (vehicle.spec_enterable and vehicle.spec_enterable.isEntered)
@@ -340,7 +340,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
     if not canRegister then
         return
     end
-    
+
     -- Check if there's a combine with our spec in the hierarchy
     local function hasCombineInHierarchy(v, visited)
         if not v or visited[v] then return false end
@@ -357,15 +357,15 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
         end
         return false
     end
-    
+
     local searchRoot = (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle or vehicle
     local hasCombine = hasCombineInHierarchy(searchRoot, {})
-    
+
     -- Register action events for this non-combine vehicle
     if not vehicle._rhmActionEvents then
         vehicle._rhmActionEvents = {}
     end
-    
+
     if hasCombine then
         if InputAction.RHM_OPEN_MENU then
             local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_OPEN_MENU, vehicle,
@@ -793,10 +793,10 @@ function rhm_Combine:onLoad(savegame)
         or (g_realisticHarvestManager and g_realisticHarvestManager.modName)
         or "FS25_RealisticHarvesting"
     local specName = string.format("spec_%s.rhm_Combine", modName)
-    
+
     self.spec_rhm_Combine = self[specName]
     local spec = self.spec_rhm_Combine
-    
+
     if not spec then
         Logging.error("RHM: Failed to initialize spec for combine: %s (specName: %s)", 
             tostring(self:getFullName()), tostring(specName))
@@ -844,31 +844,31 @@ function rhm_Combine:onLoad(savegame)
         reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
         isActive = false
     }
-    
+
     -- Синхронізація дебаг-прапорця з основним менеджером — тепер просто rhm_log()
     rhm_log(string.format("RHM [Combine]: RHM: onLoad called for %s (has savegame: %s)", 
         tostring(self:getFullName()), tostring(savegame ~= nil)))
-    
+
     -- Створюємо RHM_LoadCalculator з modDirectory
     local modDir = g_realisticHarvestManager and g_realisticHarvestManager.modDirectory or g_currentModDirectory
-    
+
     if not RHM_LoadCalculator then
         Logging.error("RHM: RHM_LoadCalculator class is missing! Check script loading order.")
         return
     end
 
     spec.loadCalculator = RHM_LoadCalculator.new(modDir)
-    
+
     if not spec.loadCalculator then
         Logging.error("RHM: Failed to create RHM_LoadCalculator for combine: %s", self:getFullName())
         return
     end
-    
+
     -- EN: Calculate base throughput from engine horsepower (set before machine type detection).
     -- UA: Розраховуємо базову пропускну здатність з потужності двигуна (встановлюється до визначення типу машини).
     local basePerf = spec.loadCalculator:getBasePerformanceFromPower(self)
     spec.loadCalculator:setBasePerformance(basePerf)
-    
+
     -- EN: Get the RHM Package level from the store configuration (1=Standard, 4=Opti-Harvest)
     -- UA: Отримуємо рівень RHM Пакету з конфігурації магазину (1=Standard, 4=Opti-Harvest)
     local pkgLevel = 1
@@ -877,7 +877,7 @@ function rhm_Combine:onLoad(savegame)
     end
     spec.packageLevel = pkgLevel
     rhm_log(string.format("RHM [Combine]: RHM: Installed Package Level: %d", pkgLevel))
-    
+
     -- EN: Detect machine type from FS25 specialization signals (verified from log analysis).
     --     Grain:  allowThreshingDuringRain=false and strawEffects.n>0
     --     Root:   spec_fruitPreparer present OR (cutter present, no pipe)
@@ -1024,20 +1024,19 @@ function rhm_Combine:onLoad(savegame)
         Logging.error("RHM: RHM_CombineMemory class is missing! Check script loading order.")
         return
     end
-    
+
     spec.combineMemory = RHM_CombineMemory.new(self, machineType, spec.threshingType)
     if not spec.combineMemory then
         Logging.error("RHM: Failed to create RHM_CombineMemory for combine: %s", self:getFullName())
         return
     end
-    
+
     if spec.loadCalculator then
         spec.loadCalculator.combineMemory = spec.combineMemory
         spec.loadCalculator.threshingType = spec.threshingType
     end
     rhm_log("RHM [Combine]: RHM: [OK] Combine RHMSettings System initialized")
 
-    
     -- EN: HUD live data table — all fields are updated every tick on the server and synced to clients.
     -- UA: Таблиця живих даних HUD — всі поля оновлюються кожний тік на сервері і синхронізуються на клієнти.
     spec.data = {
@@ -1091,7 +1090,7 @@ function rhm_Combine:onLoad(savegame)
             spec[entry.field] = entry.default
         end
     end
-    
+
     -- Лічильник для збереження площі з addCutterArea
     spec.lastArea = 0
     spec.lastLiters = 0     -- Clean liters added to bunker / Чисті літри додані до бункера
@@ -1099,16 +1098,16 @@ function rhm_Combine:onLoad(savegame)
     spec.currentLossRatio = 0.0 -- Active physical loss scaling ratio (0.00 - 0.50)
     spec._pendingLostLiters = 0 -- Accumulated discarded grain liters for tracker
     spec._rhmTimeSinceLastHarvest = 999 -- Initialized high so empty combine reports zero flow loss
-    
+
     -- Відстеження поточної жатки для визначення зміни
     spec.currentCutter = nil
     spec._attachedCuttersBuffer = {}
     spec._lastAiTunedCrop = nil
     spec._lastAiClientTunedCrop = nil
-    
+
     -- Прапорець чи активне обмеження швидкості
     spec.isSpeedLimitActive = false
-    
+
     -- MULTIPLAYER: Dirty flags для роздільної синхронізації
     -- spec.dataDirtyFlag: часто оновлювана телеметрія (throttle)
     -- spec.settingsDirtyFlag: зміни налаштувань RHM_CombineMemory (тільки при зміні)
@@ -1118,15 +1117,15 @@ function rhm_Combine:onLoad(savegame)
     end
     spec.settingsDirtyFlag = spec.settingsDirtyFlag or spec.dataDirtyFlag
     spec.dirtyFlag = spec.dataDirtyFlag or spec.settingsDirtyFlag
-    
+
     -- Тротлінг мережевих оновлень (MP/DS)
     spec.lastDataUpdateTime = 0
     spec.dataUpdateInterval = 200 -- 5 разів на секунду
     spec.lastSyncedData = {}
-    
+
     -- INPUT: Таблиця для подій введення
     spec.actionEvents = {}
-    
+
     -- TEST: Прапорець для показу тестового повідомлення
     spec.testMessageShown = false
 
@@ -1479,7 +1478,7 @@ end
 --     Також зберігає запасні літри з поверненого значення для форажних комбайнів без бункера.
 function rhm_Combine:addCutterArea(superFunc, ...)
     local area, _, inputFruitType, outputFillType = ...
-    
+
     local spec = self.spec_rhm_Combine
     if spec then
         spec._isInsideAddCutterArea = true
@@ -1489,15 +1488,15 @@ function rhm_Combine:addCutterArea(superFunc, ...)
         spec._isInsideAddCutterArea = false
     end
     local retLiters = r1
-    
+
     if not spec or not spec.loadCalculator then
         return r1, r2, r3, r4, r5, r6, r7, r8, r9, r10
     end
-    
+
     -- EN: lastMultiplier kept for compatibility with older logic paths.
     -- UA: lastMultiplier збережено для сумісності зі старими логічними шляхами.
     local multiplier = 1.0
-    
+
     -- EN: Convert 'area' (pixel-count) to real square metres using the mission's pixel-to-sqm ratio.
     --     Calculates physical cut area independently of environmental display scaling.
     -- UA: Конвертуємо 'area' (кількість пікселів) у реальні квадратні метри використовуючи коефіцієнт місії.
@@ -1514,15 +1513,15 @@ function rhm_Combine:addCutterArea(superFunc, ...)
         end
         sqmMultiplier = cached or 1.0
     end
-    
+
     local areaForYield = area * sqmMultiplier
-    
+
     -- EN: Accumulate area for RHM_LoadCalculator and yield monitor separately.
     -- UA: Накопичуємо площу окремо для RHM_LoadCalculator і монітора врожайності.
     spec.lastArea = (spec.lastArea or 0) + (areaForYield * multiplier)
     spec.lastRawArea = (spec.lastRawArea or 0) + areaForYield
     spec.lastMultiplier = multiplier
-    
+
     -- EN: Save fallback liters from the return value for forage harvesters without hoppers.
     --     If there's a hopper, addFillUnitFillLevel will capture precise liters instead.
     -- UA: Зберігаємо запасні літри з поверненого значення для форажних комбайнів без бункера.
@@ -1530,18 +1529,18 @@ function rhm_Combine:addCutterArea(superFunc, ...)
     if (retLiters or 0) > 0 then
         spec._fallbackLiters = (spec._fallbackLiters or 0) + retLiters
     end
-    
+
     -- EN: Store crop type and handle change
     -- UA: Зберігаємо тип культури та обробляємо зміну
     if outputFillType and outputFillType ~= FillType.UNKNOWN then
         spec.lastFillType = outputFillType
-        
+
         -- === YIELD CALCULATION REMOVED ===
         -- Reason: Calculating yield per-slice (addCutterArea) is statistically wrong because
         -- it treats small slices (partial overlap) equally to large slices in the moving average buffer.
         -- We now rely on 'onUpdateTick' which aggregates Total Mass / Total Area for the frame,
         -- providing a mathematically correct weighted average.
-        
+
         -- if (retLiters or 0) > 0 and areaForYield > 0.001 then
         --    ...
         -- end
@@ -1603,7 +1602,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
                 end
             end
         end
-        
+
         -- EN: Fallback for forage harvesters: they output CHAFF but inputFruitType=MAIZE.
         --     getCropNameFromFillType(CHAFF) returns "MAIZE_FORAGE" usually, but try effectiveInputFruitType if not.
         -- UA: Резервний варіант для форажних комбайнів: вони виводять CHAFF але inputFruitType=MAIZE.
@@ -1625,7 +1624,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
                 cropName = "MAIZE_FORAGE"
             end
             local isPickupMode = isPickup or (effectiveInputFruitType == nil or effectiveInputFruitType == 0)
-            
+
             if not isPickupMode then
                 -- EN: Direct cut: force WINDROW → standing crop name so the heavier factor applies.
                 --     FS25 often tags output as GRASS_WINDROW even for standing grass.
@@ -1640,7 +1639,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             --     ("GRASS_WINDROW" with factor 0.380, or "STRAW_WINDROW"). Do NOT override it.
             -- UA: Підбирач: cropName з getCropNameFromFillType вже правильний. НЕ перезаписуємо.
         end
-        
+
         -- EN: HOPPER GROUND TRUTH:
         --     In FS25, a combine hopper can only hold ONE fill type at a time.
         --     If the hopper already contains grain (e.g. > 50 L of Sorghum), that is the authoritative
@@ -1675,7 +1674,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             -- UA: Оновлюємо поточну культуру в RHM_LoadCalculator.
             spec.loadCalculator.currentCrop = cropName
             spec._lastHarvestTime = g_currentMission.time
-            
+
             -- EN: Detect crop change with 2-second debounce to avoid thrash when header
             --     partially overlaps two crop types and flips between them each tick.
             -- UA: Визначаємо зміну культури з 2-секундним захистом від дребезгу щоб уникнути
@@ -1693,7 +1692,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
                     -- UA: Порожній бункер (або силосний комбайн) -> 2-секундний захист від перемикань на межах
                     local now = g_currentMission.time
                     spec._lastCropSwitchTime = spec._lastCropSwitchTime or 0
-                    
+
                     if spec._pendingCrop ~= cropName then
                         -- EN: New crop candidate detected / UA: Виявлено нового кандидата
                         spec._pendingCrop = cropName
@@ -1720,7 +1719,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             spec._pendingCrop = nil
         end
     end
-    
+
     -- DEBUG: Uncomment to see values in console
     -- if (retLiters or 0) > 0 and areaForYield > 0 then
     --    local areaHa = areaForYield / 10000
@@ -1728,7 +1727,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
     --    RHM_Debug.log("Combine", string.format("RHM YIELD DEBUG: Liters=%.2f, Area=%.4f m2, Yield=%.0f L/ha", 
     --        retLiters, areaForYield, yieldL_Ha))
     -- end
-    
+
     return r1, r2, r3, r4, r5, r6, r7, r8, r9, r10
 end
 
@@ -1931,7 +1930,7 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     if not spec or not spec.combineMemory then
         return
     end
-    
+
     -- EN: Delegate to switchCrop — updates currentCrop without changing settings.
     -- UA: Делегуємо до switchCrop — оновлює currentCrop без зміни налаштувань.
     spec.combineMemory:switchCrop(newCropName)
@@ -1966,7 +1965,7 @@ function rhm_Combine:onCropTypeChanged(newCropName)
         spec._lastAiTunedCrop = newCropName
         spec.combineMemory:applyAiWorkerTuning(newCropName)
     end
-    
+
     -- EN: Sync crop change and settings to clients in multiplayer.
     -- UA: Синхронізуємо зміну культури та налаштувань для клієнтів у мультиплеєрі.
     if self.isServer then
@@ -2583,17 +2582,17 @@ end
 --     та активується лише коли жатка реально опущена і працює.
 function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
     local spec = self.spec_rhm_Combine
-    
+
     -- EN: Call original to get the game's base speed limit and check flag.
     -- UA: Викликаємо оригінал щоб отримати базовий ліміт швидкості гри і прапорець перевірки.
     local limit, doCheckSpeedLimit = superFunc(self, onlyIfWorking)
-    
+
     -- EN: If spec not initialized or not genuine RHM combine, return original limit unchanged.
     -- UA: Якщо spec не ініціалізований або не є справжнім комбайном RHM, повертаємо оригінальний ліміт без змін.
     if not spec or not spec.loadCalculator or spec.isRhmCombine ~= true then
         return limit, doCheckSpeedLimit
     end
-    
+
     -- EN: Skip speed limiting if the thresher is off.
     -- UA: Пропускаємо обмеження швидкості якщо молотарка вимкнена.
     local isTurnedOn = (self.getIsTurnedOn and self:getIsTurnedOn())
@@ -2603,7 +2602,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
         spec.isSpeedLimitActive = false
         return limit, doCheckSpeedLimit
     end
-    
+
     -- EN: If driving in reverse, harvesters NEVER harvest. Return vanilla limit immediately.
     --     Prevents transmission oscillation and jerking while backing up.
     -- UA: При русі заднім ходом комбайн НІКОЛИ не косить. Одразу повертаємо ванільний ліміт.
@@ -2612,7 +2611,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
         spec.isSpeedLimitActive = false
         return limit, doCheckSpeedLimit
     end
-    
+
     -- EN: CRITICAL FIX: Check if the cutter is actually WORKING (not just attached).
     --     Uses unified ground-truth checks from rhm_Combine.getIsCutterWorking.
     -- UA: КРИТИЧНЕ ВИПРАВЛЕННЯ: Перевіряємо чи жатка дійсно ПРАЦЮЄ (не просто прикріплена).
@@ -2636,7 +2635,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
         spec.isSpeedLimitActive = false
         return limit, doCheckSpeedLimit
     end
-    
+
     -- EN: Check if speed limiting is enabled in settings (clogging slowdown at >=65% when clogAutoSlowdown is on, or at 100% hard jam).
     -- UA: Перевіряємо чи увімкнено обмеження швидкості в налаштуваннях (авто-гальмування від забивання >=65% діє коли увімкнено перемикач, або при 100% клині).
     local clogLvlForLimit = ((spec.data and spec.data.clogLevel) or (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0)
@@ -2647,7 +2646,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
             spec.isSpeedLimitActive = false
             return limit, doCheckSpeedLimit
         end
-        
+
         -- EN: In Arcade difficulty mode, don't limit speed (like vanilla game).
         -- UA: В режимі складності Arcade не обмежуємо швидкість (як у ванільній грі).
         if g_realisticHarvestManager.settings.difficultyMotor == 1 then -- DIFFICULTY_ARCADE
@@ -2655,7 +2654,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
             return limit, doCheckSpeedLimit
         end
     end
-    
+
     -- EN: Resolve primary attached cutter without table allocations (preserving currentCutter when still attached).
     -- UA: Визначаємо основну приєднану жатку без алокацій таблиць (зберігаючи currentCutter, якщо вона ще приєднана).
     local firstAttachedCutter = nil
@@ -2705,7 +2704,7 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
             spec.loadCalculator.vanillaWorkingSpeed = limit
         end
     end
-    
+
     -- EN: MULTIPLAYER FIX: RHM_LoadCalculator only runs on the server.
     --     Clients must use the synced spec.data.recommendedSpeed value.
     -- UA: ВИПРАВЛЕННЯ МУЛЬТИПЛЕЕРА: RHM_LoadCalculator оновлюється лише на сервері.
@@ -2721,38 +2720,38 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
                 spec.isSpeedLimitActive = false
             end
         end
-        
+
         return limit, doCheckSpeedLimit
     end
-    
+
     -- === SERVER: Continue with normal RHM_LoadCalculator logic ===
     -- EN: Prefer smoothed hydrostatic limit so AI helpers and cruise control never experience discontinuous steps
     -- UA: Надаємо перевагу згладженому гідростатичному ліміту щоб помічники і круїз-контроль не отримували ривків
     local calculatedLimit = spec._rhmSmoothedMotorLimit or spec.loadCalculator:getSpeedLimit()
-    
+
     -- Діагностика: логуємо розрахунки (рідше)
     if not self._speedLimitLogTime or (g_currentMission.time - self._speedLimitLogTime) > 2000 then
         -- Logging.info("RHM: [getSpeedLimit] Load: %.1f%%, Calc limit: %.1f, Orig limit: %.1f", 
         --     engineLoad, calculatedLimit, limit)
         self._speedLimitLogTime = g_currentMission.time
     end
-    
+
     -- EN: ALWAYS apply the calculated limit, BUT NEVER exceed vanilla game limits (ModHub requirement).
     --     This ensures specialized harvesters don't exceed their base operating speed.
     -- UA: ЗАВЖДИ застосовуємо розрахований ліміт, АЛЕ НІКОЛИ не перевищуємо ванільні ліміти гри (вимога ModHub).
     --     Це гарантує, що спеціалізовані комбайни не перевищують свою базову робочу швидкість.
     spec.isSpeedLimitActive = true
-    
+
     -- MODHUB FIX: Cap speed to the game's actual base limit
     limit = math.min(limit, calculatedLimit)
-    
+
     -- Логуємо тільки коли РЕАЛЬНО обмежуємо
     if not self._lastLimitLog or math.abs(self._lastLimitLog - limit) > 0.5 then
         -- Logging.info("RHM: [getSpeedLimit] *** LIMITING SPEED to %.1f km/h (load: %.1f%%) ***", 
         --     limit, engineLoad)
         self._lastLimitLog = limit
     end
-    
+
     return limit, doCheckSpeedLimit
 end
 
@@ -2781,7 +2780,7 @@ function rhm_Combine:getCanBeTurnedOn(superFunc)
     if not spec_combine then
         return superFunc(self)
     end
-    
+
     -- EN: Check Independent Launch setting from manager.
     -- UA: Перевіряємо налаштування Незалежного Запуску.
     local isIndependentLaunchEnabled = true
@@ -2886,14 +2885,14 @@ function rhm_Combine:startThreshing(superFunc)
     if not spec_combine then
         return superFunc(self)
     end
-    
+
     -- EN: Read Independent Launch setting from manager.
     -- UA: Читаємо налаштування Незалежного Запуску з менеджера.
     local isIndependentLaunchEnabled = false
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         isIndependentLaunchEnabled = g_realisticHarvestManager.settings.enableIndependentLaunch
     end
-    
+
     -- EN: Cutter start logic:
     --     - Independent launch OFF → always start cutters (vanilla behavior)
     --     - Independent launch ON  → only start for AI workers
@@ -2902,7 +2901,7 @@ function rhm_Combine:startThreshing(superFunc)
     --     - Незалежний запуск УВІМКНЕНИЙ → запускаємо лише для AI
     local isAIActive = rhm_Combine.isAiWorkerActive(self)
     local shouldStartCutters = (not isIndependentLaunchEnabled) or (isIndependentLaunchEnabled and isAIActive)
-    
+
     if shouldStartCutters then
         -- EN: Start cutters — always for AI, for player only when Independent Launch is disabled.
         -- UA: Запускаємо жатки — завжди для AI, для гравця лише коли Незалежний Запуск вимкнений.
@@ -2916,21 +2915,21 @@ function rhm_Combine:startThreshing(superFunc)
             end
         end
     end
-    
+
     spec_combine.isThreshing = true
 
     -- Анімації та звуки молотарки (завжди)
     if spec_combine.threshingStartAnimation ~= nil and self.playAnimation ~= nil then
         self:playAnimation(spec_combine.threshingStartAnimation, spec_combine.threshingStartAnimationSpeedScale, self:getAnimationTime(spec_combine.threshingStartAnimation), true)
     end
-    
+
     if self.isClient then
         g_soundManager:stopSample(spec_combine.samples.stop)
         g_soundManager:stopSample(spec_combine.samples.work)
         g_soundManager:playSample(spec_combine.samples.start)
         g_soundManager:playSample(spec_combine.samples.work, 0, spec_combine.samples.start)
     end
-    
+
     SpecializationUtil.raiseEvent(self, "onStartThreshing")
 end
 
@@ -2943,7 +2942,7 @@ function rhm_Combine:stopThreshing(superFunc)
     if not spec_combine then
         return superFunc(self)
     end
-    
+
     if self.isClient then
         g_soundManager:stopSample(spec_combine.samples.start)
         g_soundManager:stopSample(spec_combine.samples.work)
@@ -2954,13 +2953,13 @@ function rhm_Combine:stopThreshing(superFunc)
             g_soundManager:stopSample(spec_rhm.samples.overloadAlarm)
         end
     end
-    
+
     self:setCombineIsFilling(false, false, true)
     local isFull = self:getCombineFillLevelPercentage() > 0.999
     if isFull and self.rootVehicle.setCruiseControlState ~= nil then
         self.rootVehicle:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF)
     end
-    
+
     spec_combine.isThreshing = false
 
     -- EN: Cutter stop logic:
@@ -2984,11 +2983,11 @@ function rhm_Combine:stopThreshing(superFunc)
             end
         end
     end
-    
+
     if spec_combine.threshingStartAnimation ~= nil and self.playAnimation ~= nil then
         self:playAnimation(spec_combine.threshingStartAnimation, -spec_combine.threshingStartAnimationSpeedScale, self:getAnimationTime(spec_combine.threshingStartAnimation), true)
     end
-    
+
     SpecializationUtil.raiseEvent(self, "onStopThreshing")
 end
 
@@ -3027,7 +3026,7 @@ function rhm_Combine:verifyCombine(superFunc, fruitType, outputFillType)
             return nil  -- Блокуємо харвестинг для гравця при вимкненій молотарці
         end
     end
-    
+
     return superFunc(self, fruitType, outputFillType)
 end
 
@@ -3094,20 +3093,20 @@ function rhm_Combine:updateWarnings(dt)
     if not spec_combine then
         return
     end
-    
+
     -- Iterate attached cutters
     local cutters = rhm_Combine.getAllAttachedCutters(self, self.spec_rhm_Combine and self.spec_rhm_Combine._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         local isCutterOn = cutter.getIsTurnedOn and cutter:getIsTurnedOn()
         local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
-        
+
         -- CASE 1: Cutter ON but Thresher OFF (Critical)
         if isCutterOn and not isCombineOn then
             self._rhmLastWarningTime = now
             g_currentMission:showBlinkingWarning(g_i18n:getText("rhm_warning_turn_on_combine"), 2000)
             break -- Priority warning
         end
-            
+
             -- CASE 2: Thresher ON but Cutter OFF and Lowered while moving (Likely forgot to turn on)
             local speed = (self.lastSpeedReal or 0) * 3600
             if isCombineOn and not isCutterOn and isLowered and speed > 1.0 then
@@ -3499,7 +3498,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     local _perfDiag = RHM_DiagnosticTool
     local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-
     -- EN: Client-side: update safety warnings, audio feedback, and quick trip reset hold.
     -- UA: Клієнтська сторона: оновлення попереджень безпеки, звуків та швидкого скидання одометра.
     if self.isClient then
@@ -3568,7 +3566,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.resetHoldProgress = 0
         end
     end
-    
+
     -- EN: Dedicated Server Client Speed Enforcement:
     --     When an automated worker or cruise control operates on the client, apply the synced recommended speed directly to the motor.
     -- UA: Примусове обмеження швидкості на клієнті для виділеного сервера:
@@ -3663,18 +3661,18 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         _perfDiag.perfSample("combineClient", (nowSec - _perfT0) * 1000.0)
         _perfT0 = nowSec
     end
-    
+
     if not spec or not spec.loadCalculator then
         if _perfT0 ~= nil then
             _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
         end
         return
     end
-    
+
     -- EN: Check if driving in reverse. Harvesters NEVER harvest while reversing.
     -- UA: Перевірка руху заднім ходом. Комбайни НІКОЛИ не збирають врожай заднім ходом.
     local isReversing = rhm_Combine.getIsVehicleReversing(self)
-    
+
     -- EN: Check if combine thresher is on and driving forward; reset load if not.
     -- UA: Перевіряємо чи молотарка увімкнена і рухається вперед; скидаємо навантаження якщо ні.
     local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(self)) or self
@@ -3683,8 +3681,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         or (self.rootVehicle and self.rootVehicle.getIsTurnedOn and self.rootVehicle:getIsTurnedOn())
         or (carrier and carrier.getIsTurnedOn and carrier:getIsTurnedOn())
         or (spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or spec._isInsideAddCutterArea))
-
-
 
     if not isTurnedOn or isReversing then
         local sys = spec.cloggingSystem
@@ -3836,7 +3832,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec._rhmTimeOutsideField = 0
         end
     end
-    
+
     local isHelperTurning = rhm_Combine.getIsHelperTurning(self)
     if isHelperTurning then
         isAnyCutterLowered = false
@@ -3918,17 +3914,17 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         return
     end
-    
+
     -- EN: Crop detection was moved to addCutterArea with 2s debounce.
     --     Removed from onUpdateTick to prevent detection conflicts after bunker dump (false positives).
     -- UA: Детекція культури перенесена в addCutterArea з 2-сек захистом від дребезгу.
     --     Видалено з onUpdateTick щоб уникнути конфліктів після скидання бункера (хибні позитиви).
-    
+
     -- EN: Calculate harvested mass from liters + fillType density. Forage harvesters use fallback liters.
     -- UA: Розраховуємо зібрану масу з літрів + густини fillType. Форажні комбайни використовують запасні літри.
     local liters = spec.lastLiters or 0
     local rawLiters = spec.lastRawLiters or liters
-    
+
     -- EN: Fall back to liters captured by addCutterArea for forage harvesters (no hopper).
     --     ALSO DO THIS FOR COTTON HARVESTERS to bypass massive internal chamber volume transfers!
     -- UA: Використовуємо запасні літри з addCutterArea для форажних комбайнів (без бункера).
@@ -3989,7 +3985,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         flowCleanMassKg = flowCleanLiters * densityKgPerL
     end
 
-    
     -- EN: Use lastRawArea (actual geometric area) for yield calculation.
     -- UA: Використовуємо lastRawArea (реальну геометричну площу) для розрахунку врожайності.
     local areaForYield = spec.lastRawArea or spec.lastArea or 0 
@@ -4048,7 +4043,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     if spec.loadCalculator then
         spec.loadCalculator.currentWeedRatio = smoothedWeed
     end
-    
+
     -- EN: Suppress stationary mass flow (< 0.5 km/h) so lowering header while waiting doesn't generate false t/h
     -- UA: Блокуємо розрахунок потоку при зупинці (< 0.5 км/год) щоб опускання жатки на місці не давало хибних т/год
     if currentSpeed < 0.5 then
@@ -4065,13 +4060,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     -- EN: Pass accumulated MASS to RHM_LoadCalculator (not area) — mass is the main driver now.
     -- UA: Передаємо накопичену МАСУ в RHM_LoadCalculator (не площу) — маса тепер основний показник.
     spec.loadCalculator:update(self, dt, flowMassKg)
-    
+
     -- EN: Update productivity and yield rolling average. Called even when not cutting
     --     so the t/h display smoothly fades to 0 between passes.
     -- UA: Оновлюємо ковзне середнє продуктивності та врожайності. Викликається навіть без косіння
     --     щоб показник т/год плавно падав до 0 між проходами.
     spec.loadCalculator:updateProductivityAndYield(flowCleanMassKg, flowCleanLiters, areaForYield, dt)
-    
+
     -- EN: Calculate total crop loss percentage (speed overload, mechanical settings, slope, moisture).
     -- UA: Розраховуємо загальний відсоток втрат врожаю (перевантаження, налаштування, схил, вологість).
     local totalCropLossThisTick = spec.loadCalculator:calculateTotalCropLoss(self)
@@ -4194,7 +4189,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
     end
     -- ========================================================================
-    
+
     -- EN: Reset all per-tick accumulators after processing.
     -- UA: Скидаємо всі накопичувачі за тік після обробки.
     spec.lastArea = 0
@@ -4202,7 +4197,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
     spec.lastLiters = 0
     spec.lastRawLiters = 0
     spec._fallbackLiters = 0
-    
+
     -- EN: Update HUD live data table from RHM_LoadCalculator outputs.
     -- UA: Оновлюємо таблицю живих даних HUD з виводів RHM_LoadCalculator.
     if spec.data then
@@ -4461,7 +4456,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             end
         end
     end
-    
+
     -- EN: OVERLOAD LEVEL: Server calculates level for network sync (0=normal, 1=HIGH 120%+, 2=CRITICAL 150%+).
     -- UA: РІВЕНЬ ПЕРЕВАНТАЖЕННЯ: Сервер обраховує рівень для мережевої синхронізації.
     if self.isServer and spec.data then
@@ -4474,7 +4469,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.data.overloadLevel = 0
         end
     end
-    
+
     -- EN: MULTIPLAYER: Throttled dirty flag raising — only sync when data has changed significantly
     --     or on active/occupied heartbeat. Sensitivity thresholds reduce network traffic.
     if self.isServer then
@@ -4490,8 +4485,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         _perfDiag.perfSample("combineServer", (getTimeSec() - _perfT0) * 1000.0)
     end
 end
-
-
 
 -- EN: Called every frame when the player is in the combine.
 --     HUD is drawn centrally in RHM_RealisticHarvestManager:draw() via hierarchy scanning,
@@ -4513,11 +4506,11 @@ end
 function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     local spec = self.spec_rhm_Combine
     if not spec or not spec.combineMemory then return end
-    
+
     local cur = key .. ".combineMemory.current"
     local mem = spec.combineMemory
     local settings = mem.currentSettings or {}
-    
+
     xmlFile:setValue(cur .. "#currentCrop",        mem.currentCrop or "")
     xmlFile:setValue(cur .. "#fan",                settings.fan or 50)
     xmlFile:setValue(cur .. "#upperSieve",         settings.upperSieve or 50)
@@ -4532,7 +4525,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     if settings.blower ~= nil then xmlFile:setValue(cur .. "#blower", settings.blower) end
     if settings.shakingIntensity ~= nil then xmlFile:setValue(cur .. "#shakingIntensity", settings.shakingIntensity) end
     xmlFile:setValue(cur .. "#targetEngineLoad",   settings.targetEngineLoad or 90)
-    
+
     local isCalib = (mem.isCalibrated == true) or (mem.hasManualTuning == true) or (mem.calibratedCrops ~= nil and mem.currentCrop ~= nil and mem.calibratedCrops[mem.currentCrop] == true)
     xmlFile:setValue(cur .. "#isCalibrated",       isCalib == true)
 
@@ -4589,7 +4582,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
         xmlFile:setValue(cKey .. "#state", spec.cloggingSystem.clogState or 0)
         xmlFile:setValue(cKey .. "#cause", spec.cloggingSystem.clogCause or 0)
     end
-    
+
     rhm_log(string.format("RHM [Combine]: RHM: [SAVE] Saved combine state for %s: crop=%s, fan=%s, upper=%s, lower=%s, rotor=%s, feeder=%s, load=%s, tripLiters=%.0f", 
         self:getName() or "?",
         tostring(mem.currentCrop),
@@ -4742,7 +4735,7 @@ function rhm_Combine:loadFromSavegame(savegame)
             local loadedBlower = readInt(cur .. "#blower", nil)
             local loadedShaking = readInt(cur .. "#shakingIntensity", nil)
             local loadedTargetLoad = readInt(cur .. "#targetEngineLoad", nil)
-            
+
             if loadedFan ~= nil then curSettings.fan = loadedFan end
             if loadedUpper ~= nil then curSettings.upperSieve = loadedUpper end
             if loadedLower ~= nil then curSettings.lowerSieve = loadedLower end
@@ -4759,7 +4752,7 @@ function rhm_Combine:loadFromSavegame(savegame)
             if loadedBlower ~= nil then curSettings.blower = loadedBlower end
             if loadedShaking ~= nil then curSettings.shakingIntensity = loadedShaking end
             if loadedTargetLoad ~= nil then curSettings.targetEngineLoad = loadedTargetLoad end
-            
+
             local loadedThreshType = readString(cur .. "#threshingType", nil)
             if loadedThreshType and loadedThreshType ~= "" then
                 if loadedThreshType == "forage" or loadedThreshType == "root" or loadedThreshType == "cotton" or loadedThreshType == "grape" or loadedThreshType == "olive" then
@@ -4926,7 +4919,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteBool(streamId, false)     -- hasTrip
         return
     end
-    
+
     -- HUD data
     streamWriteFloat32(streamId, spec.data.load or 0)
     streamWriteFloat32(streamId, spec.data.cropLoss or 0)
@@ -4949,7 +4942,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt8(streamId, spec.data.clogCause or 0)
     streamWriteBool(streamId, spec.data.isClogReversing == true)
     streamWriteFloat32(streamId, spec.tankMoisturePct or 0)
-    
+
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
     if mem then
@@ -5006,7 +4999,7 @@ end
 function rhm_Combine:onReadStream(streamId, connection)
     local spec = self.spec_rhm_Combine
     local machineId = streamReadString(streamId)
-    if spec and machineId ~= "" then spec.machineId = machineId end
+    if spec and machineId ~= nil and machineId ~= "" then spec.machineId = machineId end
     if not spec then
         -- Пропускаємо дані якщо немає spec
         streamReadFloat32(streamId)
@@ -5062,11 +5055,11 @@ function rhm_Combine:onReadStream(streamId, connection)
         end
         return
     end
-    
+
     if not spec.data then
         spec.data = {}
     end
-    
+
     -- HUD data
     spec.data.load = streamReadFloat32(streamId)
     spec.data.cropLoss = streamReadFloat32(streamId)
@@ -5096,7 +5089,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.cloggingSystem.clogCause = spec.data.clogCause
     end
     rhm_Combine.notifyBlockedState(self, spec)
-    
+
     -- RHM_CombineMemory settings
     local fan = streamReadUInt8(streamId)
     local rotor = streamReadUInt8(streamId)
@@ -5106,7 +5099,7 @@ function rhm_Combine:onReadStream(streamId, connection)
     local targetEngineLoad = streamReadUInt8(streamId)
     local currentCrop = streamReadString(streamId)
     local cropCalibrated = streamReadBool(streamId)
-    
+
     -- Apply to combineMemory if available
     if spec.combineMemory then
         spec.combineMemory.currentSettings.fan = fan
@@ -5116,10 +5109,12 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.currentSettings.feeder = feeder
         spec.combineMemory.currentSettings.concave = feeder
         spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
-        spec.combineMemory.currentCrop = (currentCrop ~= "" and currentCrop) or nil
+        spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
         spec.combineMemory.isCalibrated = cropCalibrated
         spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
-        if currentCrop ~= "" then spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil end
+        if currentCrop ~= nil and currentCrop ~= "" then
+            spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
+        end
     end
 
     -- spec.trip initial connect sync
@@ -5177,16 +5172,16 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
         end
         local _perfDiag = RHM_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
-        
+
         -- Читаємо прапорці оновлення
         local hasDataUpdate = streamReadBool(streamId)
         local hasSettingsUpdate = streamReadBool(streamId)
-        
+
         if hasDataUpdate then
             if not spec.data then
                 spec.data = {}
             end
-            
+
             -- HUD data
             spec.data.load = streamReadFloat32(streamId)
             spec.data.cropLoss = streamReadFloat32(streamId)
@@ -5267,7 +5262,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             local targetEngineLoad = streamReadUInt8(streamId)
             local currentCrop = streamReadString(streamId)
             local cropCalibrated = streamReadBool(streamId)
-            
+
             if spec.combineMemory then
                 spec.combineMemory.currentSettings.fan = fan
                 spec.combineMemory.currentSettings.rotor = rotor
@@ -5276,10 +5271,12 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.combineMemory.currentSettings.feeder = feeder
                 spec.combineMemory.currentSettings.concave = concave
                 spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
-                spec.combineMemory.currentCrop = (currentCrop ~= "" and currentCrop) or nil
+                spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
                 spec.combineMemory.isCalibrated = cropCalibrated
                 spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
-                if currentCrop ~= "" then spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil end
+                if currentCrop ~= nil and currentCrop ~= "" then
+                    spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
+                end
             end
         end
 
@@ -5309,7 +5306,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
         end
         local _perfDiag = RHM_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
-        
+
         -- Перевіряємо чи є зміни (GIANTS Engine 10: rhm_bitAND)
         local hasDataUpdate = false
         if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
@@ -5320,10 +5317,10 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
         if spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
             hasSettingsUpdate = rhm_bitAND(dirtyMask, spec.settingsDirtyFlag) ~= 0
         end
-        
+
         streamWriteBool(streamId, hasDataUpdate)
         streamWriteBool(streamId, hasSettingsUpdate)
-        
+
         if hasDataUpdate then
             -- HUD data
             local data = spec.data or {}
@@ -5419,7 +5416,7 @@ function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIg
         end
         self:clearActionEventsTable(spec.actionEvents)
         spec._lastRevPromptVisible = nil
-        
+
         -- EN: Allow registration when player is inside the combine, even while an automated worker is operating it.
         -- UA: Дозволяємо реєстрацію коли гравець у комбайні, навіть якщо ним керує автоматичний водій.
         local root = (self.getRootVehicle and self:getRootVehicle()) or self.rootVehicle
@@ -5717,11 +5714,3 @@ function rhm_Combine:resetTrip()
         end
     end
 end
-
-
-
-
-
-
-
-

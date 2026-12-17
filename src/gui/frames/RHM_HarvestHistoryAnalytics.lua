@@ -48,7 +48,6 @@ end
 function RHM_HarvestHistoryAnalytics:getActiveTrip()
     local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
 
-
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local farm = tracker and tracker:getFarmData(farmId)
 

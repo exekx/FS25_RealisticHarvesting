@@ -145,7 +145,7 @@ local function loadedMission(mission)
     if mission.cancelLoading then
         return
     end
-    
+
     -- EN: Initialize bushel coefficients safely (FruitType is only available after mission load).
     -- UA: Безпечно ініціалізуємо коефіцієнти бушелів (FruitType доступний тільки після завантаження місії).
     if RHM_UnitConverter and RHM_UnitConverter.initBushelCoefficients then
@@ -568,5 +568,3 @@ end
 -- EN: Register the specialization before vehicle types are validated.
 -- UA: Реєструємо спеціалізацію до валідації типів транспортних засобів.
 TypeManager.validateTypes = Utils.prependedFunction(TypeManager.validateTypes, validateTypes)
-
-

@@ -2666,8 +2666,6 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     return record or true
 end
 
-
-
 ---EN: Returns list of available recorded years plus 'ALL' for multi-season navigation
 ---UA: Повертає список доступних років збору плюс 'ALL' для навігації по сезонах
 function RHM_HarvestTracker:getAvailableYears(farmId)

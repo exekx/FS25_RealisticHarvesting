@@ -933,7 +933,6 @@ function RHM_Api.getCropLoss(vehicle)
     return RHM_Api.getTotalCropLoss(vehicle)
 end
 
-
 ---EN: Returns crop loss percentage caused purely by engine & thresher overload.
 ---UA: Повертає втрати від фізичного перевантаження молотарки (%).
 ---@param vehicle table|nil
@@ -958,7 +957,6 @@ function RHM_Api.getMoistureLoss(vehicle)
     end
     return 0.0
 end
-
 
 ---EN: Returns crop loss percentage caused by misaligned operator threshing settings.
 ---UA: Повертає втрати від неточних налаштувань обмолоту (%).
@@ -1846,10 +1844,3 @@ function RHM_Api.getCropDensityTonsPerLiter(cropNameOrFillType)
     end
     return 0.00075
 end
-
-
-
-
-
-
-

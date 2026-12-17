@@ -3417,8 +3417,6 @@ function RHMCombineCalibrationGUI:drawParameterRow(x, y, w, param, label, memory
     self:drawParameterRowFigma(165, param, label, memory, machineType, packageLevel, cachedCropSettings, theme, param == "targetEngineLoad")
 end
 
-
-
 function RHMCombineCalibrationGUI:drawPanelBackground(x, y, w, h, color, cornerSizePx)
     if not self.roundedOverlay or not self.roundedUVs then
         self:drawRect(x, y, w, h, color)

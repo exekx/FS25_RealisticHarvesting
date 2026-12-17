@@ -157,7 +157,6 @@ local function getActivePlayerFarmId()
     return 1
 end
 
-
 local function getVehicleRentalState(vehicle)
     if not vehicle then return false, false end
     if RHM_HarvestTracker and RHM_HarvestTracker.getVehicleRentalState then
@@ -524,7 +523,7 @@ function RHM_HarvestHistoryFleet:updateTables()
                     local stripSuffix = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) or function(s) return s end
                     local baseName = stripSuffix(rawName)
                     local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(targetHarv or vehicle)) or vehicle.configFileName or baseName
-                    
+
                     -- Disambiguation for multiple vehicles of the same model
                     modelCount[baseName] = (modelCount[baseName] or 0) + 1
                     local license = (targetHarv.getLicensePlateText and targetHarv:getLicensePlateText())
@@ -645,7 +644,6 @@ function RHM_HarvestHistoryFleet:updateTables()
                     if not mTrip and isControlled and farm and farm.currentTrip then
                         mTrip = farm.currentTrip
                     end
-
 
                     -- Field location & status
                     local fieldStr = safeL10n("rhm_field_yard", "Yard / Base")

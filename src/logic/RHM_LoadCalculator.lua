@@ -70,29 +70,29 @@ end
 
 function RHM_LoadCalculator.new(modDirectory)
     local self = setmetatable({}, LoadCalculator_mt)
-    
+
     self.modDirectory = modDirectory or g_currentModDirectory
-    
+
     -- EN: average load calculation data / UA: Дані для розрахунку середнього навантаження
     self.totalDistance = 0
     self.totalArea = 0
     self.currentTime = 0
     self.avgTime = 800  -- EN: 800ms between measuring / UA: 800мс між вимірами
     self.distanceForMeasuring = 2.0  -- EN: 2.0 meters / UA: 2.0 метри
-    
+
     -- EN: Base perf (will be set in onLoad) / UA: Базова продуктивність (оновиться в onLoad)
     self.basePerfMass = 0  -- EN: kg per second / UA: кг на секунду
     self.currentAvgMass = 0
     self.lastAvgMass = 0  -- EN: Prior average for acceleration / UA: Попереднє середнє для прискорення
     self.rawAvgMass = 0  -- EN: Raw unsmoothed value for braking / UA: Сире незгладжене для гальмування
-    
+
     -- EN: Current Load Enum / UA: Поточне навантаження
     self.engineLoad = 0
     self.speedLimit = 5.5  -- EN: Initial approach km/h limit / UA: Початковий ліміт швидкості входу
     self.genuineSpeedLimit = -1  -- EN: Genuine limits from game db / UA: Ліміт з гри
     self.lastCropType = nil  -- EN: Last crop / UA: Остання культура
     self.lastHarvestTime = 0  -- EN: Last harvest time / UA: Час останнього збирання
-    
+
     -- Crop loss and productivity
     self.cropLoss = 0  -- EN: Current crop loss (%) / UA: Поточні втрати врожаю (%)
     self.cutterWearLoss = 0   -- EN: Loss from cutterbar knife wear (%) / UA: Втрати від зносу жатки (%)
@@ -116,13 +116,13 @@ function RHM_LoadCalculator.new(modDirectory)
     self.totalOutputMass = 0  -- EN: Total harvested mass / UA: Загальна маса зібраного врожаю
     self.currentYield = 0     -- EN: Real-time smoothed yield (t/ha) / UA: Поточна згладжена врожайність
     self.lastValidYield = 0   -- EN: Last valid non-zero harvesting yield (t/ha) / UA: Остання валідна врожайність
-    
+
     -- EN: Yield counters accumulation / UA: Накопичення продуктивності
     self.productivityMass = 0  -- EN: Accumulated mass (kg) / UA: Накопичена маса (кг)
     self.productivityLiters = 0  -- EN: Accumulated volume (L) / UA: Накопичений об'єм (л)
     self.productivityTime = 0  -- EN: Accumulation time (ms) / UA: Час накопичення (мс)
     self.productivityUpdateInterval = 3000  -- EN: Update interval (ms) / UA: Інтервал оновлення
-    
+
     -- EN: Load accumulator / UA: Накопичувач навантаження
     self.loadAccumulatedMass = 0 -- kg
     self.harvestActiveTime = 0   -- EN: Duration of active harvesting (ms) / UA: Тривалість активного косіння (мс)
@@ -131,7 +131,7 @@ function RHM_LoadCalculator.new(modDirectory)
     self.lastUpdateInterval = 300
     self.cropPowerSlope = 0      -- EN: Rolling crop processing power slope (HP per km/h) / UA: Ковзний нахил потужності обмолоту
     self.steadyFieldMass = 0     -- EN: Rolling baseline field crop intake (kg/s) / UA: Базова продуктивність маси на полі
-    
+
     -- Combine RHMSettings System
     self.combineMemory = nil  -- EN: Will be set by rhm_Combine / UA: Буде встановлено з rhm_Combine
     self.threshingType = "grain" -- EN: Threshing system type (grain, forage, root, specialty) / UA: Тип молотильної системи
@@ -164,7 +164,7 @@ function RHM_LoadCalculator.new(modDirectory)
     self.lastPowerForageFeed = 0   -- EN: Forage harvester feed rolls power (HP) / UA: Потужність живильних вальців (к.с.)
     self.lastPowerForageDrum = 0   -- EN: Forage cutterhead drum power (HP) / UA: Потужність подрібнювального барабана (к.с.)
     self.lastPowerForageBlower = 0 -- EN: Forage discharge accelerator power (HP) / UA: Потужність прискорювача викиду (к.с.)
-    
+
     -- EN: Pre-allocated circular ring buffers for rolling metrics (zero runtime table allocations)
     -- UA: Попередньо виділені кільцеві буфери для ковзних метрик (без виділення пам'яті в рантаймі)
     local PROD_RING_SIZE = 180
@@ -221,7 +221,7 @@ function RHM_LoadCalculator.new(modDirectory)
 
     self.debug = false  -- EN: Kept for compatibility, unused / UA: Залишено для сумісності, не використовується
     rhm_log("RHM [RHM_LoadCalculator]: RHM: RHM_LoadCalculator initialized")
-    
+
     return self
 end
 
@@ -1023,8 +1023,6 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
     return rawSpecificEnergy * yieldFactor
 end
 
-
-
 ---EN: Sets base performance mass / UA: Встановлює базову продуктивність (маса)
 function RHM_LoadCalculator:setBasePerformance(basePerfMass)
     self.basePerfMass = basePerfMass
@@ -1035,7 +1033,7 @@ function RHM_LoadCalculator:setBasePerformance(basePerfMass)
     if govMode == 3 and self.lastEffectiveHp and self.lastEffectiveHp < 160 and (not self.speedLimit or self.speedLimit > 3.5) then
         self.speedLimit = 3.5
     end
-    
+
     rhm_log(string.format("RHM [RHM_LoadCalculator]: RHM: Base performance set to %.2f kg/s (%.1f t/h)", 
         self.basePerfMass, self.basePerfMass * 3.6))
 end
@@ -1060,10 +1058,10 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
     if not vehicle then
         return
     end
-    
+
     self.totalDistance = self.totalDistance + (vehicle.lastMovedDistance or 0)
     self.loadAccumulatedMass = (self.loadAccumulatedMass or 0) + (mass or 0)
-    
+
     local hasCropFlow = (mass and mass > 0) or ((self.currentAvgMass or 0) > 0.05)
     if hasCropFlow then
         self.harvestActiveTime = (self.harvestActiveTime or 0) + dt
@@ -1114,7 +1112,7 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
         if _perfT0 ~= nil then
             _perfDiag.perfSample("loadCalc", (getTimeSec() - _perfT0) * 1000.0)
         end
-        
+
         -- EN: Reset tick accumulators / UA: Скидаємо лічильники
         self.currentTime = 0
         self.loadAccumulatedMass = 0
@@ -1128,10 +1126,10 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     if self.currentTime <= 0 then
         return
     end
-    
+
     local spec_combine = vehicle.spec_combine
     local rhmSpec = vehicle.spec_rhm_Combine
-    
+
     if not spec_combine then
         rhm_log("RHM [RHM_LoadCalculator]: WARNING - vehicle.spec_combine is nil, using fallback values")
         self.engineLoad = 0
@@ -2768,7 +2766,7 @@ function RHM_LoadCalculator:reset()
     self.tonPerHour = 0
     self.litersPerHour = 0
     self.hectaresPerHour = 0
-    
+
     self.prodRingHead = 1
     self.prodSumMass = 0
     self.prodSumLiters = 0
@@ -2792,7 +2790,7 @@ function RHM_LoadCalculator:reset()
             self.yieldRingArea[i] = 0
         end
     end
-    
+
     self.currentYield = 0
     self.instantYield = 0
     self.harvestActiveTime = 0
@@ -2841,7 +2839,7 @@ end
 function RHM_LoadCalculator:calculateCropLoss()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then return 0 end
     if not g_realisticHarvestManager.settings.enableCropLoss then return 0 end
-    
+
     -- EN: Forage harvesters collect whole biomass with zero grain loss.
     -- UA: Кормозбиральні комбайни подрібнюють всю біомасу, втрати зерна відсутні.
     local machineType = (self.combineMemory and self.combineMemory.machineType) or ""
@@ -2849,9 +2847,9 @@ function RHM_LoadCalculator:calculateCropLoss()
         self.cropLoss = 0
         return 0
     end
-    
+
     local lossMultiplier = g_realisticHarvestManager.settings:getLossMultiplier()
-    
+
     -- EN: Losses start smoothly from 80% engine load
     -- UA: Втрати починаються плавно з 80% завантаження за стандартами ISO 8210 / DIN 11390
     if self.engineLoad > 0.80 then
@@ -2864,12 +2862,12 @@ function RHM_LoadCalculator:calculateCropLoss()
         -- При 110% (overload=0.30) -> ~4.05% (перевантаження сепаратора)
         -- При >110% -> лавиноподібне зростання втрат через забивання решіт
         local rawLoss = (overload * overload) * 45
-        
+
         -- UA: Різке зростання, якщо завантаження перевищило 110% (забита молотарка)
         if self.engineLoad > 1.10 then
             rawLoss = rawLoss + ((self.engineLoad - 1.10) * 120)
         end
-        
+
         -- FIELD ENTRY LOSS DAMPENER:
         -- When entering crop from empty, feederhouse and cleaning sieves are physically filling up.
         -- Suppress overload losses during the initial transit window while flow stabilizes across sieves.
@@ -2880,7 +2878,7 @@ function RHM_LoadCalculator:calculateCropLoss()
             entryGrace = t * t * (3.0 - 2.0 * t) -- Smoothstep S-curve
         end
         rawLoss = rawLoss * entryGrace
-        
+
         local overloadLoss = math.min(rawLoss * lossMultiplier, 50)
         self.overloadLoss = overloadLoss
         self.baseLoss = overloadLoss
@@ -2892,7 +2890,6 @@ function RHM_LoadCalculator:calculateCropLoss()
     end
     return self.baseLoss
 end
-
 
 ---EN: Calculates losses from inaccurate player threshing settings / UA: Розраховує втрати від неправильних налаштувань гравцем
 function RHM_LoadCalculator:updateSettingsImpact()
@@ -2919,12 +2916,12 @@ function RHM_LoadCalculator:updateSettingsImpact()
     if not self.combineMemory or not self.currentCrop then return end
     local effPenalty, lossPenalty, _ = self.combineMemory:checkSettingsForCrop(self.currentCrop)
     self.settingsClogRisk = self.combineMemory.settingsClogRisk or 0.0
-    
+
     if not isArcadeMotor then
         local penalty = math.max(0.0, effPenalty or 0)
         self.settingsEfficiency = math.max(0.25, 1.0 - (penalty / 100.0))
     end
-    
+
     -- EN: Forage harvesters (silage choppers) produce no grain losses — all crop goes to tank/trailer.
     -- UA: Силосні комбайни не мають втрат зерна — весь врожай йде в бак/причеп.
     local machineType = self.combineMemory.machineType
@@ -3513,7 +3510,6 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     return totalLoss
 end
 
-
 ---EN: Returns instantaneous breakdown of loss causes in percentage (zero hot-loop allocations)
 ---UA: Повертає моментальний розподіл причин втрат у відсотках (без алокацій)
 function RHM_LoadCalculator:getLossBreakdown()
@@ -3546,7 +3542,7 @@ end
 ---UA: Оновлює ковзні середні продуктивності (O(1) кільцевий буфер без виділення пам'яті)
 function RHM_LoadCalculator:updateProductivity(mass, liters, dt, area)
     self.totalOutputMass = self.totalOutputMass + (mass or 0)
-    
+
     if not self.prodRingMass then
         self.prodRingSize = 180
         self.prodRingMass = {}
@@ -3595,11 +3591,11 @@ function RHM_LoadCalculator:updateProductivity(mass, liters, dt, area)
         local rawTonPerHour = (self.prodSumMass / 1000) / hours
         local rawLitersPerHour = self.prodSumLiters / hours
         local rawHectaresPerHour = (self.prodSumArea / 10000) / hours
-        
+
         -- Physical inertia time constant for grain separator, sieves, and elevator (tau = 1.8s)
         local tauTph = 1.8
         local blendTph = 1.0 - math.exp(-dtSec / tauTph)
-        
+
         if (self.tonPerHour or 0) <= 0.01 then
             self.tonPerHour = rawTonPerHour * 0.5
         else
@@ -3639,7 +3635,7 @@ function RHM_LoadCalculator:updateProductivityAndYield(mass, liters, area, dt)
         self.currentYield = self.currentYield or 0
         return
     end
-    
+
     if not self.yieldRingMass then
         self.yieldRingSize = 180
         self.yieldRingMass = {}
@@ -3690,7 +3686,7 @@ end
 function RHM_LoadCalculator:getYieldText(unitSystem)
     local yield = self.currentYield or 0
     if yield < 0.1 then return "0.0", "t/ha" end
-    
+
     if unitSystem == 2 then 
         return string.format("%.2f", yield * 0.446), "t/ac"
     elseif unitSystem == 3 then 
@@ -3699,5 +3695,3 @@ function RHM_LoadCalculator:getYieldText(unitSystem)
         return string.format("%.1f", yield), "t/ha"
     end
 end
-
-

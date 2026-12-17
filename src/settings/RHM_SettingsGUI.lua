@@ -42,8 +42,6 @@ function RHMSettingsGUI:registerConsoleCommands()
     addConsoleCommand("rhmSetMoisture", "Override 3-layer moisture (usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1])", "consoleCommandSetMoisture", self)
 end
 
-
-
 -- EN: Sets engine load (motor) difficulty independently. Admin only.
 -- UA: Встановлює складність навантаження двигуна незалежно. Тільки для адміністратора.
 function RHMSettingsGUI:consoleCommandSetDifficultyMotor(difficulty)
@@ -176,7 +174,6 @@ function RHMSettingsGUI:consoleCommandShowSettings()
     )
     return info
 end
-
 
 -- EN: Resets all settings to factory defaults and refreshes the UI and HUD position.
 -- UA: Скидає всі налаштування до заводських значень та оновлює UI і позицію HUD.
@@ -486,4 +483,3 @@ function RHMSettingsGUI:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
     return string.format("[OK] Moisture layers set: straw=%.2f, grainRain=%.2f, soil=%.2f",
         ms.strawWetness, ms.cropRainRetention, ms.soilWetness)
 end
-

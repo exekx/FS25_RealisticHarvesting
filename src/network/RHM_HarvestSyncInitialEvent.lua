@@ -321,7 +321,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         trip.isActive = streamReadBool(streamId)
         trip.isContract = streamReadBool(streamId)
         local lmk = streamReadString(streamId)
-        trip.lastMachineKey = lmk ~= "" and lmk or nil
+        trip.lastMachineKey = (lmk ~= nil and lmk ~= "" and lmk) or nil
     end
 
     -- Farm Settings
@@ -344,10 +344,14 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         local workSeconds = streamReadFloat32(streamId)
         local totalHarvested = streamReadFloat32(streamId)
         local totalLost = streamReadFloat32(streamId)
-        farm.fleetStats[key] = {
-            name = name, workSeconds = workSeconds, totalHarvested = totalHarvested, totalLost = totalLost,
-            isMission = streamReadBool(streamId), isLeased = streamReadBool(streamId)
-        }
+        local isMission = streamReadBool(streamId)
+        local isLeased = streamReadBool(streamId)
+        if key ~= nil and key ~= "" then
+            farm.fleetStats[key] = {
+                name = name, workSeconds = workSeconds, totalHarvested = totalHarvested, totalLost = totalLost,
+                isMission = isMission, isLeased = isLeased
+            }
+        end
     end
 
     -- Season History
@@ -428,7 +432,9 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
             isActive = streamReadBool(streamId),
             isContract = streamReadBool(streamId)
         }
-        farm.combineTrips[machineKey] = mTrip
+        if machineKey ~= nil and machineKey ~= "" then
+            farm.combineTrips[machineKey] = mTrip
+        end
     end
 
     -- Field Stats
@@ -516,13 +522,15 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                 local remHa = streamReadFloat32(streamId)
                 local cutHa = streamReadFloat32(streamId)
                 local stKey = streamReadString(streamId)
-                crops[cKey] = {
-                    cropName = cName,
-                    totalAreaHa = totHa,
-                    remainingHa = remHa,
-                    cutAreaHa = cutHa,
-                    stateKey = stKey
-                }
+                if cKey ~= nil and cKey ~= "" then
+                    crops[cKey] = {
+                        cropName = cName,
+                        totalAreaHa = totHa,
+                        remainingHa = remHa,
+                        cutAreaHa = cutHa,
+                        stateKey = stKey
+                    }
+                end
             end
             if masterId ~= 0 then
                 farm.scannedFields[masterId] = {
@@ -593,7 +601,10 @@ function RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
     local count = streamReadUInt16(streamId)
     for _ = 1, count do
         local crop = streamReadString(streamId)
-        volumes[crop] = streamReadFloat32(streamId)
+        local liters = streamReadFloat32(streamId)
+        if crop ~= nil and crop ~= "" then
+            volumes[crop] = liters
+        end
     end
     return volumes
 end

@@ -105,7 +105,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
         <action name="RHM_REVERSE_FEEDER" category="VEHICLE" />
         <action name="RHM_CLEAR_CLOG" category="ONFOOT" />
     </actions>
-    
+
     <inputBinding>
         <actionBinding action="RHM_OPEN_MENU">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_k" />
@@ -134,7 +134,6 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
         </actionBinding>
     </inputBinding>
 
-    
     <extraSourceFiles>
         <sourceFile filename="src/main.lua" />
     </extraSourceFiles>
