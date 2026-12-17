@@ -901,8 +901,8 @@ function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
         if g_server ~= nil then
             sys:clearBlockage(target)
             rhm_Combine.syncCloggingData(target, spec)
-            if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-                target:raiseDirtyFlags(spec.dataDirtyFlag)
+            if rhm_Combine and rhm_Combine.raiseDataDirty then
+                rhm_Combine.raiseDataDirty(target)
             end
         elseif g_client and g_client:getServerConnection() then
             g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(target, RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE, true))

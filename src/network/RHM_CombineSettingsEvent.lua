@@ -241,9 +241,8 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem:showAutoSettingsApplied()
             end
         end
-        local spec = self.vehicle.spec_rhm_Combine
-        if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            self.vehicle:raiseDirtyFlags(spec.settingsDirtyFlag)
+        if rhm_Combine and rhm_Combine.raiseSettingsDirty then
+            rhm_Combine.raiseSettingsDirty(self.vehicle)
         end
 
     else

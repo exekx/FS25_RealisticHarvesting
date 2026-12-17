@@ -56,7 +56,7 @@ function RHM_ContainerMoistureEvent:writeStream(streamId, connection)
 end
 
 function RHM_ContainerMoistureEvent:readStream(streamId, connection)
-    local count = streamReadUInt16(streamId)
+    local count = streamReadUInt16(streamId) or 0
     self.entries = {}
     for _ = 1, count do
         local uid = streamReadString(streamId)

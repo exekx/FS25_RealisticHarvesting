@@ -2058,8 +2058,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
 
     if combine and combine.spec_rhm_Combine then
         combine.spec_rhm_Combine.trip = mTrip
-        if combine.spec_rhm_Combine.dataDirtyFlag and type(combine.spec_rhm_Combine.dataDirtyFlag) == "number" then
-            combine:raiseDirtyFlags(combine.spec_rhm_Combine.dataDirtyFlag)
+        if rhm_Combine and rhm_Combine.raiseDataDirty then
+            rhm_Combine.raiseDataDirty(combine)
         end
     end
 

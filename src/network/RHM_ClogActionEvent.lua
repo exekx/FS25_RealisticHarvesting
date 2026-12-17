@@ -91,7 +91,7 @@ function RHM_ClogActionEvent:run(connection)
     end
 
     rhm_Combine.syncCloggingData(vehicle, spec)
-    if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-        vehicle:raiseDirtyFlags(spec.dataDirtyFlag)
+    if rhm_Combine and rhm_Combine.raiseDataDirty then
+        rhm_Combine.raiseDataDirty(vehicle)
     end
 end

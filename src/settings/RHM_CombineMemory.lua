@@ -72,11 +72,8 @@ function RHM_CombineMemory:saveCurrentProfile(cropName)
             self.calibratedCrops[cropName] = true
         end
         if not wasCalibrated and cropName == self.currentCrop and self.combine then
-            if g_server then
-                local spec = self.combine.spec_rhm_Combine
-                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+            if g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
                 g_client:getServerConnection():sendEvent(event)
@@ -105,11 +102,8 @@ function RHM_CombineMemory:saveCurrentProfileNamed(name, cropName)
             self.calibratedCrops[cropName] = true
         end
         if not wasCalibrated and cropName == self.currentCrop and self.combine then
-            if g_server then
-                local spec = self.combine.spec_rhm_Combine
-                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+            if g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
                 g_client:getServerConnection():sendEvent(event)
@@ -321,11 +315,8 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
             if self.combine and self.combine.spec_rhm_Combine and self.combine.spec_rhm_Combine.loadCalculator then
                 self.combine.spec_rhm_Combine.loadCalculator.currentCrop = cropName
             end
-            if self.combine and g_server then
-                local spec = self.combine.spec_rhm_Combine
-                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+            if self.combine and g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
             end
             rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] Keep Player Settings loaded saved user profile for %s", tostring(cropName)))
             return true
@@ -474,11 +465,8 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
     end
 
     -- In multiplayer, notify clients of updated helper settings
-    if self.combine and g_server then
-        local spec = self.combine.spec_rhm_Combine
-        if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-        end
+    if self.combine and g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+        rhm_Combine.raiseSettingsDirty(self.combine)
     end
 
     return true
@@ -1058,11 +1046,8 @@ function RHM_CombineMemory:switchCrop(newCropName)
         if g_client and not g_server then
             local event = RHM_CombineSettingsEvent.new(self.combine, "CROP", 0, false, nil, newCropName)
             g_client:getServerConnection():sendEvent(event)
-        elseif g_server then
-            local spec = self.combine.spec_rhm_Combine
-            if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-            end
+        elseif g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+            rhm_Combine.raiseSettingsDirty(self.combine)
         end
     end
 
@@ -1192,8 +1177,8 @@ function RHM_CombineMemory:updateAutoTrim(dt)
         end
     end
 
-    if changed and self.combine and rhmSpec and rhmSpec.settingsDirtyFlag and type(rhmSpec.settingsDirtyFlag) == "number" then
-        self.combine:raiseDirtyFlags(rhmSpec.settingsDirtyFlag)
+    if changed and self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+        rhm_Combine.raiseSettingsDirty(self.combine)
     end
 end
 

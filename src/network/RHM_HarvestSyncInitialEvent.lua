@@ -336,7 +336,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
 
     -- Fleet Stats
     local replaceFleet = streamReadBool(streamId)
-    local fleetCount = streamReadUInt16(streamId)
+    local fleetCount = streamReadUInt16(streamId) or 0
     farm.fleetStats = replaceFleet and {} or (farm.fleetStats or {})
     for _ = 1, fleetCount do
         local key = streamReadString(streamId)
@@ -356,7 +356,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
 
     -- Season History
     if streamReadBool(streamId) then
-        local histCount = streamReadUInt16(streamId)
+        local histCount = streamReadUInt16(streamId) or 0
         farm.seasonHistory = {}
         for _ = 1, histCount do
             table.insert(farm.seasonHistory, {
@@ -379,30 +379,33 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
     end
 
     -- Yearly Stats
-    local yearlyCount = streamReadUInt16(streamId)
+    local yearlyCount = streamReadUInt16(streamId) or 0
     farm.yearlyStats = self.isDelta and (farm.yearlyStats or {}) or {}
     for _ = 1, yearlyCount do
         local y = streamReadUInt16(streamId)
-        farm.yearlyStats[y] = {
-            year = y,
-            harvestedLiters = streamReadFloat32(streamId),
-            harvestedMassKg = streamReadFloat32(streamId),
-            harvestedAreaHa = streamReadFloat32(streamId),
-            lostLiters = streamReadFloat32(streamId),
-            lossMoney = streamReadFloat32(streamId),
-            sessionDuration = streamReadFloat32(streamId),
-            avgSpeedSum = streamReadFloat32(streamId),
-            avgSpeedCount = streamReadUInt32(streamId),
-            avgLoadSum = streamReadFloat32(streamId),
-            avgLoadCount = streamReadUInt32(streamId),
-            fieldOperations = streamReadUInt16(streamId)
+        local yStat = {
+            year = y or 0,
+            harvestedLiters = streamReadFloat32(streamId) or 0,
+            harvestedMassKg = streamReadFloat32(streamId) or 0,
+            harvestedAreaHa = streamReadFloat32(streamId) or 0,
+            lostLiters = streamReadFloat32(streamId) or 0,
+            lossMoney = streamReadFloat32(streamId) or 0,
+            sessionDuration = streamReadFloat32(streamId) or 0,
+            avgSpeedSum = streamReadFloat32(streamId) or 0,
+            avgSpeedCount = streamReadUInt32(streamId) or 0,
+            avgLoadSum = streamReadFloat32(streamId) or 0,
+            avgLoadCount = streamReadUInt32(streamId) or 0,
+            fieldOperations = streamReadUInt16(streamId) or 0
         }
-        RHM_HarvestSyncInitialEvent.readStatDetails(streamId, farm.yearlyStats[y])
+        RHM_HarvestSyncInitialEvent.readStatDetails(streamId, yStat)
+        if y ~= nil then
+            farm.yearlyStats[y] = yStat
+        end
     end
 
     -- Combine Trips
     local replaceTrips = streamReadBool(streamId)
-    local combineCount = streamReadUInt16(streamId)
+    local combineCount = streamReadUInt16(streamId) or 0
     farm.combineTrips = replaceTrips and {} or (farm.combineTrips or {})
     for _ = 1, combineCount do
         local machineKey = streamReadString(streamId)
@@ -439,54 +442,61 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
 
     -- Field Stats
     local replaceFields = streamReadBool(streamId)
-    local fCount = streamReadUInt16(streamId)
+    local fCount = streamReadUInt16(streamId) or 0
     farm.fieldStats = replaceFields and {} or (farm.fieldStats or {})
     for _ = 1, fCount do
         local fId = streamReadInt32(streamId)
-        farm.fieldStats[fId] = {
-            fieldId = fId,
-            harvestedLiters = streamReadFloat32(streamId),
-            harvestedMassKg = streamReadFloat32(streamId),
-            harvestedAreaHa = streamReadFloat32(streamId),
-            lostLiters = streamReadFloat32(streamId),
-            lossMoney = streamReadFloat32(streamId),
-            fuelUsedL = streamReadFloat32(streamId),
-            sessionDuration = streamReadFloat32(streamId),
-            operationsCount = streamReadUInt16(streamId),
-            isContract = streamReadBool(streamId),
+        local fStat = {
+            fieldId = fId or 0,
+            harvestedLiters = streamReadFloat32(streamId) or 0,
+            harvestedMassKg = streamReadFloat32(streamId) or 0,
+            harvestedAreaHa = streamReadFloat32(streamId) or 0,
+            lostLiters = streamReadFloat32(streamId) or 0,
+            lossMoney = streamReadFloat32(streamId) or 0,
+            fuelUsedL = streamReadFloat32(streamId) or 0,
+            sessionDuration = streamReadFloat32(streamId) or 0,
+            operationsCount = streamReadUInt16(streamId) or 0,
+            isContract = streamReadBool(streamId) == true,
             lastCropName = streamReadString(streamId),
-            lastYear = streamReadInt32(streamId),
+            lastYear = streamReadInt32(streamId) or 0,
             avgSpeedSum = 0,
             avgSpeedCount = 0,
             avgLoadSum = 0,
             avgLoadCount = 0,
             cropVolumes = RHM_HarvestSyncInitialEvent.readCropVolumes(streamId),
             reasons = {
-                speed = streamReadFloat32(streamId),
-                settings = streamReadFloat32(streamId),
-                moisture = streamReadFloat32(streamId),
-                wear = streamReadFloat32(streamId),
-                slope = streamReadFloat32(streamId)
+                speed = streamReadFloat32(streamId) or 0,
+                settings = streamReadFloat32(streamId) or 0,
+                moisture = streamReadFloat32(streamId) or 0,
+                wear = streamReadFloat32(streamId) or 0,
+                slope = streamReadFloat32(streamId) or 0
             }
         }
-        farm.fieldStats[fId].lastCrop = farm.fieldStats[fId].lastCropName
+        fStat.lastCrop = fStat.lastCropName
+        if fId ~= nil then
+            farm.fieldStats[fId] = fStat
+        end
     end
 
     -- Field Clusters
     if streamReadBool(streamId) then
-        local clusterCount = streamReadUInt16(streamId)
+        local clusterCount = streamReadUInt16(streamId) or 0
         farm.fieldClusters = {}
         farm.fieldClusterMembers = {}
         for _ = 1, clusterCount do
             local masterId = streamReadInt32(streamId)
-            local realAreaHa = streamReadFloat32(streamId)
-            local memberCount = streamReadUInt16(streamId)
-            farm.fieldClusters[masterId] = { members = { [masterId] = true }, realAreaHa = realAreaHa }
-            farm.fieldClusterMembers[masterId] = masterId
+            local realAreaHa = streamReadFloat32(streamId) or 0
+            local memberCount = streamReadUInt16(streamId) or 0
+            if masterId ~= nil then
+                farm.fieldClusters[masterId] = { members = { [masterId] = true }, realAreaHa = realAreaHa }
+                farm.fieldClusterMembers[masterId] = masterId
+            end
             for _ = 1, memberCount do
                 local mId = streamReadInt32(streamId)
-                farm.fieldClusters[masterId].members[mId] = true
-                farm.fieldClusterMembers[mId] = masterId
+                if masterId ~= nil and mId ~= nil then
+                    farm.fieldClusters[masterId].members[mId] = true
+                    farm.fieldClusterMembers[mId] = masterId
+                end
             end
         end
     end
@@ -498,29 +508,29 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         else
             farm.scannedFields = farm.scannedFields or {}
         end
-        local sfCount = streamReadUInt16(streamId)
+        local sfCount = streamReadUInt16(streamId) or 0
         for _ = 1, sfCount do
             local masterId = streamReadInt32(streamId)
-            local realAreaHa = streamReadFloat32(streamId)
-            local baseXmlAreaHa = streamReadFloat32(streamId)
-            local isContract = streamReadBool(streamId)
-            local isCustom = streamReadBool(streamId)
-            local scannedYear = streamReadInt32(streamId)
-            local scannedDay = streamReadInt32(streamId)
-            local scannedPeriod = streamReadInt32(streamId)
-            local mCount = streamReadUInt8(streamId)
+            local realAreaHa = streamReadFloat32(streamId) or 0
+            local baseXmlAreaHa = streamReadFloat32(streamId) or 0
+            local isContract = streamReadBool(streamId) == true
+            local isCustom = streamReadBool(streamId) == true
+            local scannedYear = streamReadInt32(streamId) or 0
+            local scannedDay = streamReadInt32(streamId) or 0
+            local scannedPeriod = streamReadInt32(streamId) or 0
+            local mCount = streamReadUInt8(streamId) or 0
             local members = {}
             for i = 1, mCount do
-                members[i] = streamReadInt32(streamId)
+                members[i] = streamReadInt32(streamId) or 0
             end
-            local cCount = streamReadUInt8(streamId)
+            local cCount = streamReadUInt8(streamId) or 0
             local crops = {}
             for _ = 1, cCount do
                 local cKey = streamReadString(streamId)
                 local cName = streamReadString(streamId)
-                local totHa = streamReadFloat32(streamId)
-                local remHa = streamReadFloat32(streamId)
-                local cutHa = streamReadFloat32(streamId)
+                local totHa = streamReadFloat32(streamId) or 0
+                local remHa = streamReadFloat32(streamId) or 0
+                local cutHa = streamReadFloat32(streamId) or 0
                 local stKey = streamReadString(streamId)
                 if cKey ~= nil and cKey ~= "" then
                     crops[cKey] = {
@@ -532,7 +542,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                     }
                 end
             end
-            if masterId ~= 0 then
+            if masterId ~= nil and masterId ~= 0 then
                 farm.scannedFields[masterId] = {
                     masterFieldId = masterId,
                     memberFieldIds = members,
@@ -598,7 +608,7 @@ end
 
 function RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
     local volumes = {}
-    local count = streamReadUInt16(streamId)
+    local count = streamReadUInt16(streamId) or 0
     for _ = 1, count do
         local crop = streamReadString(streamId)
         local liters = streamReadFloat32(streamId)

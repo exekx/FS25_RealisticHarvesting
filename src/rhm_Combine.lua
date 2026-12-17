@@ -769,15 +769,38 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         last.clogCause = data.clogCause
         last.isClogReversing = data.isClogReversing
 
-        if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
+        local flag = spec.dirtyFlag
+        if type(flag) == "number" and flag > 0 and flag <= 2147483648 then
             if perfT0 ~= nil and perfDiag ~= nil then
                 perfDiag.perfCount("dirtyRaise", 1)
             end
-            vehicle:raiseDirtyFlags(spec.dataDirtyFlag)
+            rhm_Combine.raiseDataDirty(vehicle)
         end
         return true
     end
     return false
+end
+
+---EN: Raises the shared dirtyFlag and increments telemetry revision for multiplayer sync.
+function rhm_Combine.raiseDataDirty(vehicle)
+    local spec = vehicle and vehicle.spec_rhm_Combine
+    if not spec then return end
+    spec._dataRev = (spec._dataRev or 0) + 1
+    local flag = spec.dirtyFlag
+    if type(flag) == "number" and flag > 0 and flag <= 2147483648 and vehicle.raiseDirtyFlags then
+        vehicle:raiseDirtyFlags(flag)
+    end
+end
+
+---EN: Raises the shared dirtyFlag and increments settings revision for multiplayer sync.
+function rhm_Combine.raiseSettingsDirty(vehicle)
+    local spec = vehicle and vehicle.spec_rhm_Combine
+    if not spec then return end
+    spec._settingsRev = (spec._settingsRev or 0) + 1
+    local flag = spec.dirtyFlag
+    if type(flag) == "number" and flag > 0 and flag <= 2147483648 and vehicle.raiseDirtyFlags then
+        vehicle:raiseDirtyFlags(flag)
+    end
 end
 
 -- EN: Called when the combine vehicle is loaded. Creates and wires up all subsystems:
@@ -1108,15 +1131,22 @@ function rhm_Combine:onLoad(savegame)
     -- Прапорець чи активне обмеження швидкості
     spec.isSpeedLimitActive = false
 
-    -- MULTIPLAYER: Dirty flags для роздільної синхронізації
-    -- spec.dataDirtyFlag: часто оновлювана телеметрія (throttle)
-    -- spec.settingsDirtyFlag: зміни налаштувань RHM_CombineMemory (тільки при зміні)
+    -- MULTIPLAYER: Single shared dirtyFlag (conserves FS25's 32-flag vehicle limit)
+    -- with per-connection revision tracking for telemetry vs settings updates.
     if type(self.getNextDirtyFlag) == "function" then
-        spec.dataDirtyFlag = self:getNextDirtyFlag()
-        spec.settingsDirtyFlag = self:getNextDirtyFlag()
+        local flag = self:getNextDirtyFlag()
+        if type(flag) == "number" and flag > 0 and flag <= 2147483648 then
+            spec.dirtyFlag = flag
+        else
+            spec.dirtyFlag = nil
+        end
     end
-    spec.settingsDirtyFlag = spec.settingsDirtyFlag or spec.dataDirtyFlag
-    spec.dirtyFlag = spec.dataDirtyFlag or spec.settingsDirtyFlag
+    spec.dataDirtyFlag = spec.dirtyFlag
+    spec.settingsDirtyFlag = spec.dirtyFlag
+    spec._dataRev = 0
+    spec._settingsRev = 0
+    spec._sentDataRevByConn = setmetatable({}, { __mode = "k" })
+    spec._sentSettingsRevByConn = setmetatable({}, { __mode = "k" })
 
     -- Тротлінг мережевих оновлень (MP/DS)
     spec.lastDataUpdateTime = 0
@@ -1969,9 +1999,7 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     -- EN: Sync crop change and settings to clients in multiplayer.
     -- UA: Синхронізуємо зміну культури та налаштувань для клієнтів у мультиплеєрі.
     if self.isServer then
-        if spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            self:raiseDirtyFlags(spec.settingsDirtyFlag)
-        end
+        rhm_Combine.raiseSettingsDirty(self)
     end
 end
 
@@ -4296,9 +4324,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                     end
                 end
             end
-            if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-                self:raiseDirtyFlags(spec.dataDirtyFlag)
-            end
+            rhm_Combine.raiseDataDirty(self)
         end
     end
 
@@ -4357,9 +4383,7 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             if currentCrop and currentCrop ~= "" and spec._lastAiTunedCrop ~= currentCrop then
                 spec._lastAiTunedCrop = currentCrop
                 spec.combineMemory:applyAiWorkerTuning(currentCrop)
-                if spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+                rhm_Combine.raiseSettingsDirty(self)
             end
         else
             -- EN: Player is manually driving. Only reset tracking if the crop changed or combine is uncalibrated,
@@ -4883,6 +4907,10 @@ end
 ---Початкова синхронізація: Сервер пише дані коли клієнт підключається
 function rhm_Combine:onWriteStream(streamId, connection)
     local spec = self.spec_rhm_Combine
+    if spec and connection ~= nil then
+        if spec._sentDataRevByConn then spec._sentDataRevByConn[connection] = spec._dataRev or 0 end
+        if spec._sentSettingsRevByConn then spec._sentSettingsRevByConn[connection] = spec._settingsRev or 0 end
+    end
     streamWriteString(streamId, spec and RHM_HarvestTracker.getMachineKey(self) or "")
     if not spec or not spec.data then
         -- Пишемо нулі якщо немає даних
@@ -5000,8 +5028,8 @@ function rhm_Combine:onReadStream(streamId, connection)
     local spec = self.spec_rhm_Combine
     local machineId = streamReadString(streamId)
     if spec and machineId ~= nil and machineId ~= "" then spec.machineId = machineId end
-    if not spec then
-        -- Пропускаємо дані якщо немає spec
+    if not spec or spec.isRhmCombine == false then
+        -- Пропускаємо дані якщо немає spec або це не комбайн RHM
         streamReadFloat32(streamId)
         streamReadFloat32(streamId)
         streamReadFloat32(streamId)
@@ -5061,26 +5089,26 @@ function rhm_Combine:onReadStream(streamId, connection)
     end
 
     -- HUD data
-    spec.data.load = streamReadFloat32(streamId)
-    spec.data.cropLoss = streamReadFloat32(streamId)
-    spec.data.tonPerHour = streamReadFloat32(streamId)
-    spec.data.litersPerHour = streamReadFloat32(streamId)
-    spec.data.hectaresPerHour = streamReadFloat32(streamId)
-    spec.data.recommendedSpeed = streamReadFloat32(streamId)
-    spec.data.yield = streamReadFloat32(streamId)
-    spec.data.overloadLevel = streamReadUInt8(streamId)
-    spec.data.moisture = streamReadFloat32(streamId)
-    spec.data.weedRatio = streamReadUInt8(streamId) / 100.0
-    spec.data.effectiveHp = streamReadFloat32(streamId)
-    spec.data.isPickup = streamReadBool(streamId)
-    spec.data.slopeAngle = streamReadFloat32(streamId)
-    spec.data.wearLoss = streamReadFloat32(streamId)
-    spec.data.isStrawChopperActive = streamReadBool(streamId)
-    spec.data.lastValidYield = streamReadFloat32(streamId)
-    spec.data.clogLevel = streamReadFloat32(streamId)
-    spec.data.clogState = streamReadUInt8(streamId)
-    spec.data.clogCause = streamReadUInt8(streamId)
-    spec.data.isClogReversing = streamReadBool(streamId)
+    spec.data.load = streamReadFloat32(streamId) or 0
+    spec.data.cropLoss = streamReadFloat32(streamId) or 0
+    spec.data.tonPerHour = streamReadFloat32(streamId) or 0
+    spec.data.litersPerHour = streamReadFloat32(streamId) or 0
+    spec.data.hectaresPerHour = streamReadFloat32(streamId) or 0
+    spec.data.recommendedSpeed = streamReadFloat32(streamId) or 0
+    spec.data.yield = streamReadFloat32(streamId) or 0
+    spec.data.overloadLevel = streamReadUInt8(streamId) or 0
+    spec.data.moisture = streamReadFloat32(streamId) or 0
+    spec.data.weedRatio = (streamReadUInt8(streamId) or 0) / 100.0
+    spec.data.effectiveHp = streamReadFloat32(streamId) or 0
+    spec.data.isPickup = streamReadBool(streamId) == true
+    spec.data.slopeAngle = streamReadFloat32(streamId) or 0
+    spec.data.wearLoss = streamReadFloat32(streamId) or 0
+    spec.data.isStrawChopperActive = streamReadBool(streamId) == true
+    spec.data.lastValidYield = streamReadFloat32(streamId) or 0
+    spec.data.clogLevel = streamReadFloat32(streamId) or 0
+    spec.data.clogState = streamReadUInt8(streamId) or 0
+    spec.data.clogCause = streamReadUInt8(streamId) or 0
+    spec.data.isClogReversing = streamReadBool(streamId) == true
     local initTankM = streamReadFloat32(streamId)
     spec.tankMoisturePct = (initTankM ~= nil and initTankM > 0.1) and initTankM or nil
     if spec.cloggingSystem then
@@ -5091,14 +5119,19 @@ function rhm_Combine:onReadStream(streamId, connection)
     rhm_Combine.notifyBlockedState(self, spec)
 
     -- RHM_CombineMemory settings
-    local fan = streamReadUInt8(streamId)
-    local rotor = streamReadUInt8(streamId)
-    local upperSieve = streamReadUInt8(streamId)
-    local lowerSieve = streamReadUInt8(streamId)
-    local feeder = streamReadUInt8(streamId)
-    local targetEngineLoad = streamReadUInt8(streamId)
+    local fan = streamReadUInt8(streamId) or 50
+    local rotor = streamReadUInt8(streamId) or 50
+    local upperSieve = streamReadUInt8(streamId) or 50
+    local lowerSieve = streamReadUInt8(streamId) or 50
+    local feeder = streamReadUInt8(streamId) or 50
+    local targetEngineLoad = streamReadUInt8(streamId) or 90
     local currentCrop = streamReadString(streamId)
-    local cropCalibrated = streamReadBool(streamId)
+    local cropCalibrated = streamReadBool(streamId) == true
+
+    if machineId == nil or currentCrop == nil then
+        local vName = (self.getFullName and self:getFullName()) or tostring(self.configFileName or "unknown")
+        Logging.warning("RHM: Network stream mismatch detected while syncing '%s' (another mod or 32-dirtyFlag limit shifted the packet).", tostring(vName))
+    end
 
     -- Apply to combineMemory if available
     if spec.combineMemory then
@@ -5121,27 +5154,27 @@ function rhm_Combine:onReadStream(streamId, connection)
     local hasTrip = streamReadBool(streamId)
     if hasTrip then
         local trip = {
-            fieldId          = streamReadInt32(streamId),
-            cropName         = streamReadString(streamId),
-            fillTypeIndex    = streamReadInt32(streamId),
-            harvestedAreaHa  = streamReadFloat32(streamId),
-            harvestedLiters  = streamReadFloat32(streamId),
-            harvestedMassKg  = streamReadFloat32(streamId),
-            lostLiters       = streamReadFloat32(streamId),
-            lossMoney        = streamReadFloat32(streamId),
-            fuelUsedL        = streamReadFloat32(streamId),
-            sessionDuration  = streamReadFloat32(streamId),
-            efficiencyRank   = streamReadString(streamId),
-            isActive         = streamReadBool(streamId),
-            isContract       = streamReadBool(streamId),
-            avgSpeedSum      = streamReadFloat32(streamId),
-            avgSpeedCount    = streamReadInt32(streamId),
-            avgLoadSum       = streamReadFloat32(streamId),
-            avgLoadCount     = streamReadInt32(streamId),
+            fieldId          = streamReadInt32(streamId) or 0,
+            cropName         = streamReadString(streamId) or "--",
+            fillTypeIndex    = streamReadInt32(streamId) or 0,
+            harvestedAreaHa  = streamReadFloat32(streamId) or 0,
+            harvestedLiters  = streamReadFloat32(streamId) or 0,
+            harvestedMassKg  = streamReadFloat32(streamId) or 0,
+            lostLiters       = streamReadFloat32(streamId) or 0,
+            lossMoney        = streamReadFloat32(streamId) or 0,
+            fuelUsedL        = streamReadFloat32(streamId) or 0,
+            sessionDuration  = streamReadFloat32(streamId) or 0,
+            efficiencyRank   = streamReadString(streamId) or "A",
+            isActive         = streamReadBool(streamId) == true,
+            isContract       = streamReadBool(streamId) == true,
+            avgSpeedSum      = streamReadFloat32(streamId) or 0,
+            avgSpeedCount    = streamReadInt32(streamId) or 0,
+            avgLoadSum       = streamReadFloat32(streamId) or 0,
+            avgLoadCount     = streamReadInt32(streamId) or 0,
         }
         trip.reasons = {}
         for _, reason in ipairs({ "speed", "settings", "moisture", "wear", "slope" }) do
-            trip.reasons[reason] = streamReadFloat32(streamId)
+            trip.reasons[reason] = streamReadFloat32(streamId) or 0
         end
         spec.trip = trip
 
@@ -5167,15 +5200,43 @@ end
 function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
     if connection:getIsServer() then  -- Клієнт читає від сервера
         local spec = self.spec_rhm_Combine
-        if not spec then 
-            return 
-        end
         local _perfDiag = RHM_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-        -- Читаємо прапорці оновлення
+        -- Читаємо прапорці оновлення завжди (навіть при not spec, щоб не зсунути потік на 2 біти)
         local hasDataUpdate = streamReadBool(streamId)
         local hasSettingsUpdate = streamReadBool(streamId)
+
+        if not spec or spec.isRhmCombine == false then
+            if hasDataUpdate then
+                for _ = 1, 7 do streamReadFloat32(streamId) end
+                streamReadUInt8(streamId)
+                streamReadFloat32(streamId)
+                streamReadUInt8(streamId)
+                streamReadFloat32(streamId)
+                streamReadBool(streamId)
+                streamReadFloat32(streamId)
+                streamReadFloat32(streamId)
+                streamReadBool(streamId)
+                streamReadFloat32(streamId)
+                streamReadFloat32(streamId)
+                streamReadUInt8(streamId)
+                streamReadUInt8(streamId)
+                streamReadBool(streamId)
+                streamReadFloat32(streamId)
+                if streamReadBool(streamId) then
+                    for _ = 1, 4 do streamReadFloat32(streamId) end
+                    streamReadInt32(streamId)
+                    for _ = 1, 9 do streamReadFloat32(streamId) end
+                end
+            end
+            if hasSettingsUpdate then
+                for _ = 1, 7 do streamReadUInt8(streamId) end
+                streamReadString(streamId)
+                streamReadBool(streamId)
+            end
+            return
+        end
 
         if hasDataUpdate then
             if not spec.data then
@@ -5183,27 +5244,27 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             end
 
             -- HUD data
-            spec.data.load = streamReadFloat32(streamId)
-            spec.data.cropLoss = streamReadFloat32(streamId)
-            spec.data.tonPerHour = streamReadFloat32(streamId)
-            spec.data.litersPerHour = streamReadFloat32(streamId)
-            spec.data.hectaresPerHour = streamReadFloat32(streamId)
-            spec.data.recommendedSpeed = streamReadFloat32(streamId)
-            spec.data.yield = streamReadFloat32(streamId)
-            spec.data.overloadLevel = streamReadUInt8(streamId)
-            spec.data.moisture = streamReadFloat32(streamId)
-            spec.data.weedRatio = streamReadUInt8(streamId) / 100.0
-            spec.data.effectiveHp = streamReadFloat32(streamId)
-            spec.data.isPickup = streamReadBool(streamId)
-            spec.data.slopeAngle = streamReadFloat32(streamId)
-            spec.data.wearLoss = streamReadFloat32(streamId)
-            spec.data.isStrawChopperActive = streamReadBool(streamId)
-            spec.data.lastValidYield = streamReadFloat32(streamId)
+            spec.data.load = streamReadFloat32(streamId) or 0
+            spec.data.cropLoss = streamReadFloat32(streamId) or 0
+            spec.data.tonPerHour = streamReadFloat32(streamId) or 0
+            spec.data.litersPerHour = streamReadFloat32(streamId) or 0
+            spec.data.hectaresPerHour = streamReadFloat32(streamId) or 0
+            spec.data.recommendedSpeed = streamReadFloat32(streamId) or 0
+            spec.data.yield = streamReadFloat32(streamId) or 0
+            spec.data.overloadLevel = streamReadUInt8(streamId) or 0
+            spec.data.moisture = streamReadFloat32(streamId) or 0
+            spec.data.weedRatio = (streamReadUInt8(streamId) or 0) / 100.0
+            spec.data.effectiveHp = streamReadFloat32(streamId) or 0
+            spec.data.isPickup = streamReadBool(streamId) == true
+            spec.data.slopeAngle = streamReadFloat32(streamId) or 0
+            spec.data.wearLoss = streamReadFloat32(streamId) or 0
+            spec.data.isStrawChopperActive = streamReadBool(streamId) == true
+            spec.data.lastValidYield = streamReadFloat32(streamId) or 0
             local prevClogState = spec.data.clogState or 0
-            spec.data.clogLevel = streamReadFloat32(streamId)
-            spec.data.clogState = streamReadUInt8(streamId)
-            spec.data.clogCause = streamReadUInt8(streamId)
-            spec.data.isClogReversing = streamReadBool(streamId)
+            spec.data.clogLevel = streamReadFloat32(streamId) or 0
+            spec.data.clogState = streamReadUInt8(streamId) or 0
+            spec.data.clogCause = streamReadUInt8(streamId) or 0
+            spec.data.isClogReversing = streamReadBool(streamId) == true
             local updTankM = streamReadFloat32(streamId)
             spec.tankMoisturePct = (updTankM ~= nil and updTankM > 0.1) and updTankM or nil
             if spec.data.clogState == 3 and prevClogState ~= 3 then
@@ -5229,39 +5290,39 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             local hasTrip = streamReadBool(streamId)
             if hasTrip then
                 spec.trip = spec.trip or {}
-                spec.trip.harvestedAreaHa = streamReadFloat32(streamId)
-                spec.trip.harvestedLiters = streamReadFloat32(streamId)
-                spec.trip.harvestedMassKg = streamReadFloat32(streamId)
-                spec.trip.sessionDuration = streamReadFloat32(streamId)
-                spec.trip.fieldId = streamReadInt32(streamId)
-                spec.trip.lostLiters = streamReadFloat32(streamId)
-                spec.trip.fuelUsedL = streamReadFloat32(streamId)
-                local avgSpd = streamReadFloat32(streamId)
-                local avgLd = streamReadFloat32(streamId)
+                spec.trip.harvestedAreaHa = streamReadFloat32(streamId) or 0
+                spec.trip.harvestedLiters = streamReadFloat32(streamId) or 0
+                spec.trip.harvestedMassKg = streamReadFloat32(streamId) or 0
+                spec.trip.sessionDuration = streamReadFloat32(streamId) or 0
+                spec.trip.fieldId = streamReadInt32(streamId) or 0
+                spec.trip.lostLiters = streamReadFloat32(streamId) or 0
+                spec.trip.fuelUsedL = streamReadFloat32(streamId) or 0
+                local avgSpd = streamReadFloat32(streamId) or 0
+                local avgLd = streamReadFloat32(streamId) or 0
                 spec.trip.avgSpeedSum = avgSpd
                 spec.trip.avgSpeedCount = 1
                 spec.trip.avgLoadSum = avgLd
                 spec.trip.avgLoadCount = 1
                 spec.trip.reasons = spec.trip.reasons or {}
-                spec.trip.reasons.speed = streamReadFloat32(streamId)
-                spec.trip.reasons.settings = streamReadFloat32(streamId)
-                spec.trip.reasons.moisture = streamReadFloat32(streamId)
-                spec.trip.reasons.wear = streamReadFloat32(streamId)
-                spec.trip.reasons.slope = streamReadFloat32(streamId)
+                spec.trip.reasons.speed = streamReadFloat32(streamId) or 0
+                spec.trip.reasons.settings = streamReadFloat32(streamId) or 0
+                spec.trip.reasons.moisture = streamReadFloat32(streamId) or 0
+                spec.trip.reasons.wear = streamReadFloat32(streamId) or 0
+                spec.trip.reasons.slope = streamReadFloat32(streamId) or 0
             end
         end
 
         if hasSettingsUpdate then
             -- RHM_CombineMemory settings
-            local fan = streamReadUInt8(streamId)
-            local rotor = streamReadUInt8(streamId)
-            local upperSieve = streamReadUInt8(streamId)
-            local lowerSieve = streamReadUInt8(streamId)
-            local feeder = streamReadUInt8(streamId)
-            local concave = streamReadUInt8(streamId)
-            local targetEngineLoad = streamReadUInt8(streamId)
+            local fan = streamReadUInt8(streamId) or 50
+            local rotor = streamReadUInt8(streamId) or 50
+            local upperSieve = streamReadUInt8(streamId) or 50
+            local lowerSieve = streamReadUInt8(streamId) or 50
+            local feeder = streamReadUInt8(streamId) or 50
+            local concave = streamReadUInt8(streamId) or 50
+            local targetEngineLoad = streamReadUInt8(streamId) or 90
             local currentCrop = streamReadString(streamId)
-            local cropCalibrated = streamReadBool(streamId)
+            local cropCalibrated = streamReadBool(streamId) == true
 
             if spec.combineMemory then
                 spec.combineMemory.currentSettings.fan = fan
@@ -5307,15 +5368,30 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
         local _perfDiag = RHM_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-        -- Перевіряємо чи є зміни (GIANTS Engine 10: rhm_bitAND)
-        local hasDataUpdate = false
-        if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-            hasDataUpdate = rhm_bitAND(dirtyMask, spec.dataDirtyFlag) ~= 0
+        -- Перевіряємо чи є зміни (GIANTS Engine 10: single shared dirtyFlag + revision tracking)
+        local isOurFlagDirty = false
+        if type(spec.dirtyFlag) == "number" and spec.dirtyFlag > 0 and spec.dirtyFlag <= 2147483648 then
+            isOurFlagDirty = rhm_bitAND(dirtyMask, spec.dirtyFlag) ~= 0
         end
 
+        local hasDataUpdate = false
         local hasSettingsUpdate = false
-        if spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            hasSettingsUpdate = rhm_bitAND(dirtyMask, spec.settingsDirtyFlag) ~= 0
+        if isOurFlagDirty then
+            local dataRev = spec._dataRev or 0
+            local settingsRev = spec._settingsRev or 0
+            local sentDataRev = (spec._sentDataRevByConn and connection ~= nil and spec._sentDataRevByConn[connection]) or -1
+            local sentSettingsRev = (spec._sentSettingsRevByConn and connection ~= nil and spec._sentSettingsRevByConn[connection]) or -1
+            hasDataUpdate = (dataRev > 0 and sentDataRev ~= dataRev)
+            hasSettingsUpdate = (settingsRev > 0 and sentSettingsRev ~= settingsRev)
+            if not hasDataUpdate and not hasSettingsUpdate then
+                hasDataUpdate = true
+            end
+            if hasDataUpdate and spec._sentDataRevByConn and connection ~= nil then
+                spec._sentDataRevByConn[connection] = dataRev
+            end
+            if hasSettingsUpdate and spec._sentSettingsRevByConn and connection ~= nil then
+                spec._sentSettingsRevByConn[connection] = settingsRev
+            end
         end
 
         streamWriteBool(streamId, hasDataUpdate)
