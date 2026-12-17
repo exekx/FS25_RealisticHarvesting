@@ -117,6 +117,7 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
             streamWriteString(streamId, h.dominantReason or "speed")
             streamWriteBool(streamId, h.isContract == true)
             streamWriteFloat32(streamId, h.fuelUsed or 0)
+            streamWriteFloat32(streamId, h.sessionDuration or 0)
             streamWriteString(streamId, h.machineName or "")
             streamWriteString(streamId, tostring(h.timestamp or ""))
         end
@@ -212,6 +213,18 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteFloat32(streamId, fReasons.moisture or 0)
         streamWriteFloat32(streamId, fReasons.wear or 0)
         streamWriteFloat32(streamId, fReasons.slope or 0)
+        local ss = fStat.strawStats
+        streamWriteBool(streamId, ss ~= nil)
+        if ss ~= nil then
+            streamWriteFloat32(streamId, ss.harvestedLiters or 0)
+            streamWriteFloat32(streamId, ss.harvestedMassKg or 0)
+            streamWriteFloat32(streamId, ss.harvestedAreaHa or 0)
+            streamWriteFloat32(streamId, ss.lostLiters or 0)
+            streamWriteFloat32(streamId, ss.lossMoney or 0)
+            streamWriteFloat32(streamId, ss.fuelUsedL or 0)
+            streamWriteFloat32(streamId, ss.sessionDuration or 0)
+            streamWriteUInt16(streamId, ss.operationsCount or 0)
+        end
     end
 
     -- Field Clusters count & entries
@@ -372,6 +385,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                 dominantReason = streamReadString(streamId),
                 isContract = streamReadBool(streamId),
                 fuelUsed = streamReadFloat32(streamId),
+                sessionDuration = streamReadFloat32(streamId),
                 machineName = streamReadString(streamId),
                 timestamp = streamReadString(streamId)
             })
@@ -472,6 +486,18 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                 slope = streamReadFloat32(streamId) or 0
             }
         }
+        if streamReadBool(streamId) then
+            fStat.strawStats = {
+                harvestedLiters = streamReadFloat32(streamId) or 0,
+                harvestedMassKg = streamReadFloat32(streamId) or 0,
+                harvestedAreaHa = streamReadFloat32(streamId) or 0,
+                lostLiters = streamReadFloat32(streamId) or 0,
+                lossMoney = streamReadFloat32(streamId) or 0,
+                fuelUsedL = streamReadFloat32(streamId) or 0,
+                sessionDuration = streamReadFloat32(streamId) or 0,
+                operationsCount = streamReadUInt16(streamId) or 0
+            }
+        end
         fStat.lastCrop = fStat.lastCropName
         if fId ~= nil then
             farm.fieldStats[fId] = fStat

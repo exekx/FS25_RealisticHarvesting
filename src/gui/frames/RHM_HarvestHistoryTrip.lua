@@ -186,6 +186,11 @@ function RHM_HarvestHistoryTrip:updateData()
     if not isContract and fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.isContractField then
         isContract = RHM_HarvestTracker.isContractField(fieldId, farmId)
     end
+    if not isContract and fieldId ~= 0 and RHM_HarvestTracker and RHM_HarvestTracker.isFieldOwnedByFarm then
+        if RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId) == false then
+            isContract = true
+        end
+    end
 
     local contractTag = ""
     if isContract then

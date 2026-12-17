@@ -671,6 +671,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
             local opEntry = {
                 isStraw = isStraw,
                 isLive = false,
+                hasMachineName = (rec.machineName ~= nil and rec.machineName ~= ""),
                 cropName = cName,
                 cropDisplay = formatCropDisplayName(cName),
                 typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -734,7 +735,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 }
                 if isStraw then
                     accumulateStrawBucket(strawBuckets, mId, {
-                        isActive = true,
+                        isActive = (mTrip.isActive == true),
                         opEntry = opEntry,
                     })
                 else
@@ -862,6 +863,36 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 opsLog = opsByFieldCrop[opKey] or {},
             })
         end
+
+        local fStat = farm and farm.fieldStats and farm.fieldStats[f.fieldId]
+        local ss = fStat and fStat.strawStats
+        if ss and ((ss.harvestedLiters or 0) >= 250 or (ss.harvestedAreaHa or 0) >= 0.04) then
+            local sL = ss.harvestedLiters or 0
+            local sDen = resolveCropDensity("STRAW", true)
+            local sT = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and (ss.harvestedMassKg * 0.001) or (sL * sDen)
+            local sFuel = ss.fuelUsedL or ((ss.harvestedAreaHa or 0) * 18.0)
+            local sPrice = resolveCropPricePerLiter("STRAW", true)
+            accumulateStrawBucket(strawBuckets, f.fieldId, {
+                clusterMembers = f.clusterMembers,
+                isCustom = f.isCustom == true,
+                customIndex = f.customIndex or 0,
+                isContract = isContract,
+                isOwned = isOwned,
+                liters = sL,
+                massKg = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and ss.harvestedMassKg or (sT * 1000.0),
+                tons = sT,
+                areaHa = ss.harvestedAreaHa or 0,
+                lostL = isLossEnabled and (ss.lostLiters or 0) or 0,
+                lossMoney = isLossEnabled and (ss.lossMoney or 0) or 0,
+                grossRev = sL * sPrice,
+                fuelExp = (sFuel > 0 and sFuel or ((ss.harvestedAreaHa or 0) * 18.0)) * 1.45,
+                fuelUsedL = sFuel,
+                duration = ss.sessionDuration or 0,
+                opsCount = math.max(1, ss.operationsCount or 1),
+                isActive = false,
+                replaceTotals = true,
+            })
+        end
     end
 
     return fieldItems, strawBuckets
@@ -936,6 +967,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local opEntry = {
                     isStraw = isStraw,
                     isLive = false,
+                    hasMachineName = (rec.machineName ~= nil and rec.machineName ~= ""),
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
                     typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -1037,91 +1069,123 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
             if statYear == numYear then
                 local area = fStat.harvestedAreaHa or 0
                 local harvL = fStat.harvestedLiters or 0
-                if area >= 0.04 or harvL >= 250 then
+                local ss = fStat.strawStats
+                local hasStrawSub = (ss ~= nil) and ((ss.harvestedAreaHa or 0) >= 0.04 or (ss.harvestedLiters or 0) >= 250)
+                if area >= 0.04 or harvL >= 250 or hasStrawSub then
                     local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
-                    local cName = fStat.lastCropName or fStat.lastCrop or "--"
-                    local isStraw = isStrawRecordCrop(cName)
                     local isOwned, isContract = resolveFieldOwnership(masterFid, farmId, fStat.isContract == true)
                     local isGhost = (not isContract) and RHM_HarvestTracker and RHM_HarvestTracker.isGhostNonFieldId and RHM_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
                     if not isGhost then
-                        local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
-                        local money = isLossEnabled and (fStat.lossMoney or 0) or 0
-                        local cDen = resolveCropDensity(cName, isStraw)
-                        local harvT = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or (harvL * cDen)
-                        local harvMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0)
-                        local fuelUsed = fStat.fuelUsedL or (area * 18.0)
-                        local price = resolveCropPricePerLiter(cName, isStraw)
-                        local fieldGross = harvL * price
-                        local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
-
-                        if isStraw then
+                        if hasStrawSub then
+                            local sL = ss.harvestedLiters or 0
+                            local sArea = ss.harvestedAreaHa or 0
+                            local sLost = isLossEnabled and (ss.lostLiters or 0) or 0
+                            local sMoney = isLossEnabled and (ss.lossMoney or 0) or 0
+                            local sDen = resolveCropDensity("STRAW", true)
+                            local sT = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and (ss.harvestedMassKg * 0.001) or (sL * sDen)
+                            local sMassKg = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and ss.harvestedMassKg or (sT * 1000.0)
+                            local sFuel = ss.fuelUsedL or (sArea * 18.0)
+                            local sPrice = resolveCropPricePerLiter("STRAW", true)
                             accumulateStrawBucket(fsStrawGrouped, masterFid, {
                                 clusterMembers = liveMems,
                                 isContract = isContract,
                                 isOwned = isOwned,
-                                liters = harvL,
-                                massKg = harvMassKg,
-                                tons = harvT,
-                                areaHa = area,
-                                lostL = lostL,
-                                lossMoney = money,
-                                grossRev = fieldGross,
-                                fuelExp = fieldFuel,
-                                fuelUsedL = fuelUsed,
-                                duration = fStat.sessionDuration or 0,
-                                opsCount = math.max(1, fStat.operationsCount or 1),
-                                isActive = true,
-                                reasons = fStat.reasons,
+                                liters = sL,
+                                massKg = sMassKg,
+                                tons = sT,
+                                areaHa = sArea,
+                                lostL = sLost,
+                                lossMoney = sMoney,
+                                grossRev = sL * sPrice,
+                                fuelExp = (sFuel > 0 and sFuel or (sArea * 18.0)) * 1.45,
+                                fuelUsedL = sFuel,
+                                duration = ss.sessionDuration or 0,
+                                opsCount = math.max(1, ss.operationsCount or 1),
+                                isActive = false,
                             })
-                        else
-                            local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
-                            local isWorking = (farm.currentTrip and farm.currentTrip.fieldId == fId and farm.currentTrip.isActive)
-                            local shouldInclude = (isOwned or isContract or isWorking or harvL > 50 or area > 0.05) and (harvL > 0 or area > 0 or isWorking)
-                            local fsAgg = fsGrouped[groupKey]
-                            if not fsAgg then
-                                fsAgg = {
-                                    _fromFieldStats = true,
-                                    _shouldInclude = shouldInclude,
-                                    fieldId = masterFid,
+                        end
+                        if area >= 0.04 or harvL >= 250 then
+                            local cName = fStat.lastCropName or fStat.lastCrop or "--"
+                            local isStraw = isStrawRecordCrop(cName)
+                            local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
+                            local money = isLossEnabled and (fStat.lossMoney or 0) or 0
+                            local cDen = resolveCropDensity(cName, isStraw)
+                            local harvT = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or (harvL * cDen)
+                            local harvMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0)
+                            local fuelUsed = fStat.fuelUsedL or (area * 18.0)
+                            local price = resolveCropPricePerLiter(cName, isStraw)
+                            local fieldGross = harvL * price
+                            local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
+
+                            if isStraw then
+                                accumulateStrawBucket(fsStrawGrouped, masterFid, {
                                     clusterMembers = liveMems,
-                                    cropName = cName,
-                                    isOwned = isOwned,
                                     isContract = isContract,
-                                    harvestedLiters = 0,
-                                    harvestedMassKg = 0,
-                                    harvestedTons = 0,
-                                    harvestedAreaHa = 0,
-                                    lostLiters = 0,
-                                    lossMoney = 0,
-                                    fuelUsedL = 0,
-                                    grossRevenue = 0,
-                                    fuelExpense = 0,
-                                    sessionDuration = 0,
-                                    operationsCount = 0,
-                                    reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
-                                }
-                                fsGrouped[groupKey] = fsAgg
-                                table.insert(fsOrder, groupKey)
-                            elseif shouldInclude then
-                                fsAgg._shouldInclude = true
-                            end
-                            if liveMems and #liveMems > 1 then
-                                fsAgg.clusterMembers = liveMems
-                            end
-                            fsAgg.harvestedLiters = fsAgg.harvestedLiters + harvL
-                            fsAgg.harvestedMassKg = fsAgg.harvestedMassKg + harvMassKg
-                            fsAgg.harvestedTons = fsAgg.harvestedTons + harvT
-                            fsAgg.harvestedAreaHa = fsAgg.harvestedAreaHa + area
-                            fsAgg.lostLiters = fsAgg.lostLiters + lostL
-                            fsAgg.lossMoney = fsAgg.lossMoney + money
-                            fsAgg.fuelUsedL = fsAgg.fuelUsedL + fuelUsed
-                            fsAgg.grossRevenue = fsAgg.grossRevenue + fieldGross
-                            fsAgg.fuelExpense = fsAgg.fuelExpense + fieldFuel
-                            fsAgg.sessionDuration = fsAgg.sessionDuration + (fStat.sessionDuration or 0)
-                            fsAgg.operationsCount = fsAgg.operationsCount + math.max(1, fStat.operationsCount or 0)
-                            if fStat.reasons then
-                                for rK, rV in pairs(fStat.reasons) do
-                                    fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
+                                    isOwned = isOwned,
+                                    liters = harvL,
+                                    massKg = harvMassKg,
+                                    tons = harvT,
+                                    areaHa = area,
+                                    lostL = lostL,
+                                    lossMoney = money,
+                                    grossRev = fieldGross,
+                                    fuelExp = fieldFuel,
+                                    fuelUsedL = fuelUsed,
+                                    duration = fStat.sessionDuration or 0,
+                                    opsCount = math.max(1, fStat.operationsCount or 1),
+                                    isActive = false,
+                                    reasons = fStat.reasons,
+                                })
+                            else
+                                local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
+                                local isWorking = (farm.currentTrip and farm.currentTrip.fieldId == fId and farm.currentTrip.isActive)
+                                local shouldInclude = (isOwned or isContract or isWorking or harvL > 50 or area > 0.05) and (harvL > 0 or area > 0 or isWorking)
+                                local fsAgg = fsGrouped[groupKey]
+                                if not fsAgg then
+                                    fsAgg = {
+                                        _fromFieldStats = true,
+                                        _shouldInclude = shouldInclude,
+                                        fieldId = masterFid,
+                                        clusterMembers = liveMems,
+                                        cropName = cName,
+                                        isOwned = isOwned,
+                                        isContract = isContract,
+                                        harvestedLiters = 0,
+                                        harvestedMassKg = 0,
+                                        harvestedTons = 0,
+                                        harvestedAreaHa = 0,
+                                        lostLiters = 0,
+                                        lossMoney = 0,
+                                        fuelUsedL = 0,
+                                        grossRevenue = 0,
+                                        fuelExpense = 0,
+                                        sessionDuration = 0,
+                                        operationsCount = 0,
+                                        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                                    }
+                                    fsGrouped[groupKey] = fsAgg
+                                    table.insert(fsOrder, groupKey)
+                                elseif shouldInclude then
+                                    fsAgg._shouldInclude = true
+                                end
+                                if liveMems and #liveMems > 1 then
+                                    fsAgg.clusterMembers = liveMems
+                                end
+                                fsAgg.harvestedLiters = fsAgg.harvestedLiters + harvL
+                                fsAgg.harvestedMassKg = fsAgg.harvestedMassKg + harvMassKg
+                                fsAgg.harvestedTons = fsAgg.harvestedTons + harvT
+                                fsAgg.harvestedAreaHa = fsAgg.harvestedAreaHa + area
+                                fsAgg.lostLiters = fsAgg.lostLiters + lostL
+                                fsAgg.lossMoney = fsAgg.lossMoney + money
+                                fsAgg.fuelUsedL = fsAgg.fuelUsedL + fuelUsed
+                                fsAgg.grossRevenue = fsAgg.grossRevenue + fieldGross
+                                fsAgg.fuelExpense = fsAgg.fuelExpense + fieldFuel
+                                fsAgg.sessionDuration = fsAgg.sessionDuration + (fStat.sessionDuration or 0)
+                                fsAgg.operationsCount = fsAgg.operationsCount + math.max(1, fStat.operationsCount or 0)
+                                if fStat.reasons then
+                                    for rK, rV in pairs(fStat.reasons) do
+                                        fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
+                                    end
                                 end
                             end
                         end
@@ -1186,23 +1250,30 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
 
     -- 2a. Attach live machine trips for active harvesting / straw pickup
     if numYear == currentYear and farm and farm.combineTrips then
+        local liveByGroup = {}
+        local liveOrder = {}
         for machineKey, mTrip in pairs(farm.combineTrips) do
             if mTrip.fieldId and mTrip.fieldId ~= 0 and ((mTrip.harvestedLiters or 0) > 10 or (mTrip.harvestedAreaHa or 0) > 0.005) then
-                local masterFid = resolveLiveMasterAndMembers(mTrip.fieldId)
+                local masterFid, liveMems = resolveLiveMasterAndMembers(mTrip.fieldId)
                 local cName = mTrip.cropName or "--"
                 local isStraw = isStrawRecordCrop(cName)
                 local fInfo = farm.fleetStats and farm.fleetStats[machineKey]
                 local mName = (fInfo and fInfo.name) or machineKey
                 local harvL = mTrip.harvestedLiters or 0
+                local areaHa = mTrip.harvestedAreaHa or 0
                 local lostL = isLossEnabled and (mTrip.lostLiters or 0) or 0
+                local lossM = isLossEnabled and (mTrip.lossMoney or 0) or 0
                 local cDen = resolveCropDensity(cName, isStraw)
                 local harvT = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and (mTrip.harvestedMassKg * 0.001) or (harvL * cDen)
+                local harvMassKg = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and mTrip.harvestedMassKg or (harvT * 1000.0)
+                local fuelUsed = mTrip.fuelUsedL or (areaHa * 18.0)
+                local price = resolveCropPricePerLiter(cName, isStraw)
                 local opEntry = {
                     isStraw = isStraw,
                     isLive = true,
                     typeLabel = safeL10n("rhm_fields_op_active", "Live"),
                     machine = mName,
-                    areaHa = mTrip.harvestedAreaHa or 0,
+                    areaHa = areaHa,
                     harvL = harvL,
                     harvT = harvT,
                     lostL = lostL,
@@ -1210,13 +1281,85 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     rank = isLossEnabled and (mTrip.efficiencyRank or "A") or "A",
                 }
                 if isStraw then
-                    accumulateStrawBucket(strawBuckets, masterFid, { isActive = true, opEntry = opEntry })
+                    accumulateStrawBucket(strawBuckets, masterFid, { isActive = (mTrip.isActive == true), opEntry = opEntry })
                 else
-                    local _, isContract = resolveFieldOwnership(masterFid, farmId, mTrip.isContract == true)
+                    local isOwned, isContract = resolveFieldOwnership(masterFid, farmId, mTrip.isContract == true)
                     local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
                     opsByGroup[gk] = opsByGroup[gk] or {}
                     table.insert(opsByGroup[gk], opEntry)
+
+                    local liveAgg = liveByGroup[gk]
+                    if not liveAgg then
+                        liveAgg = {
+                            _fromFieldStats = true,
+                            fieldId = masterFid,
+                            clusterMembers = liveMems,
+                            cropName = cName,
+                            isOwned = isOwned,
+                            isContract = isContract,
+                            harvestedLiters = 0,
+                            harvestedMassKg = 0,
+                            harvestedTons = 0,
+                            harvestedAreaHa = 0,
+                            lostLiters = 0,
+                            lossMoney = 0,
+                            fuelUsedL = 0,
+                            grossRevenue = 0,
+                            fuelExpense = 0,
+                            sessionDuration = 0,
+                            operationsCount = 0,
+                            reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                        }
+                        liveByGroup[gk] = liveAgg
+                        table.insert(liveOrder, gk)
+                    end
+                    liveAgg.harvestedLiters = liveAgg.harvestedLiters + harvL
+                    liveAgg.harvestedMassKg = liveAgg.harvestedMassKg + harvMassKg
+                    liveAgg.harvestedTons = liveAgg.harvestedTons + harvT
+                    liveAgg.harvestedAreaHa = liveAgg.harvestedAreaHa + areaHa
+                    liveAgg.lostLiters = liveAgg.lostLiters + lostL
+                    liveAgg.lossMoney = liveAgg.lossMoney + lossM
+                    liveAgg.fuelUsedL = liveAgg.fuelUsedL + fuelUsed
+                    liveAgg.grossRevenue = liveAgg.grossRevenue + (harvL * price)
+                    liveAgg.fuelExpense = liveAgg.fuelExpense + ((fuelUsed > 0 and fuelUsed or (areaHa * 18.0)) * 1.45)
+                    liveAgg.sessionDuration = liveAgg.sessionDuration + (mTrip.sessionDuration or 0)
+                    liveAgg.operationsCount = liveAgg.operationsCount + 1
+                    if mTrip.reasons then
+                        for rK, rV in pairs(mTrip.reasons) do
+                            liveAgg.reasons[rK] = (liveAgg.reasons[rK] or 0) + (rV or 0)
+                        end
+                    end
                 end
+            end
+        end
+
+        for _, gk in ipairs(liveOrder) do
+            local live = liveByGroup[gk]
+            local agg = aggregatedMap[gk]
+            if agg then
+                if live.harvestedLiters > (agg.harvestedLiters or 0) or live.harvestedAreaHa > (agg.harvestedAreaHa or 0) then
+                    agg._fromFieldStats = true
+                    agg.clusterMembers = live.clusterMembers or agg.clusterMembers
+                    agg.harvestedLiters = live.harvestedLiters
+                    agg.harvestedMassKg = live.harvestedMassKg
+                    agg.harvestedTons = live.harvestedTons
+                    agg.harvestedAreaHa = live.harvestedAreaHa
+                    agg.lostLiters = live.lostLiters
+                    agg.lossMoney = live.lossMoney
+                    agg.fuelUsedL = live.fuelUsedL
+                    agg.grossRevenue = live.grossRevenue
+                    agg.fuelExpense = live.fuelExpense
+                    agg.sessionDuration = math.max(agg.sessionDuration or 0, live.sessionDuration)
+                    agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
+                    if sumReasonValues(live.reasons) > sumReasonValues(agg.reasons) then
+                        agg.reasons = live.reasons
+                    end
+                else
+                    agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
+                end
+            elseif live.harvestedLiters >= 250 or live.harvestedAreaHa >= 0.04 then
+                aggregatedMap[gk] = live
+                table.insert(groupOrder, gk)
             end
         end
     end
@@ -1632,7 +1775,7 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
                 harvT = item.strawMassT or 0,
                 lostL = item.strawLostL or 0,
                 bioVol = (item.strawLiters or 0) + (item.strawLostL or 0),
-                rank = "A",
+                rank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(item.strawLossPct or 0) or "A",
             })
         end
 
@@ -2507,7 +2650,9 @@ function RHM_HarvestHistoryFields:populateDetailView()
     local function setCause(bgElem, fillElem, pctElem, val)
         local pct = (rTotal > 0.001) and ((val / rTotal) * 100.0) or 0
         if pctElem then pctElem:setText(string.format("%.0f%%", pct)) end
-        setBarWidthAndColor(fillElem, bgElem, pct / 100.0, (pct > 0.5) and RHM_UIColors.getLossColor(pct * 0.04) or COLOR_DIM)
+        local barRatio = (pct >= 0.5) and (pct / 100.0) or 0
+        local barColor = (pct >= 0.5) and RHM_UIColors.getLossColor(pct * 0.04) or COLOR_DIM
+        setBarWidthAndColor(fillElem, bgElem, barRatio, barColor)
     end
     setCause(self.detailCauseSpeedBg, self.detailCauseSpeedFill, self.detailCauseSpeedPct, sp)
     setCause(self.detailCauseSettingsBg, self.detailCauseSettingsFill, self.detailCauseSettingsPct, st)
@@ -2554,9 +2699,60 @@ function RHM_HarvestHistoryFields:populateDetailView()
     applyPillStyle(self.btnOpsFilterHarvest, opsMode == "harvest", "rhmPillSmallActive", "rhmPillSmall")
     applyPillStyle(self.btnOpsFilterStraw, opsMode == "straw", "rhmPillSmallActive", "rhmPillSmall")
 
+    -- Compact legacy unnamed archived passes (e.g. old straw/grain ping-pong) and sort Live -> Named -> Archive
+    local compactOps = {}
+    local unnamedGroups = {}
+    for _, op in ipairs(item.opsLog or {}) do
+        if op.isLive or op.hasMachineName then
+            table.insert(compactOps, op)
+        else
+            local cUp = string.upper(tostring(op.cropName or op.cropDisplay or "--"))
+            local uKey = string.format("%s_%s", (op.isStraw == true) and "S" or "H", cUp)
+            local ex = unnamedGroups[uKey]
+            if not ex then
+                ex = {
+                    isStraw = op.isStraw == true,
+                    isLive = false,
+                    hasMachineName = false,
+                    cropName = op.cropName,
+                    cropDisplay = op.cropDisplay,
+                    typeLabel = op.typeLabel,
+                    machine = op.machine,
+                    areaHa = op.areaHa or 0,
+                    harvL = op.harvL or 0,
+                    harvT = op.harvT or 0,
+                    lostL = op.lostL or 0,
+                    bioVol = op.bioVol or ((op.harvL or 0) + (op.lostL or 0)),
+                    rank = op.rank or "A",
+                }
+                unnamedGroups[uKey] = ex
+                table.insert(compactOps, ex)
+            else
+                ex.areaHa = ex.areaHa + (op.areaHa or 0)
+                ex.harvL = ex.harvL + (op.harvL or 0)
+                ex.harvT = ex.harvT + (op.harvT or 0)
+                ex.lostL = ex.lostL + (op.lostL or 0)
+                ex.bioVol = ex.bioVol + (op.bioVol or ((op.harvL or 0) + (op.lostL or 0)))
+                local lp = (isLossEnabled and ex.bioVol > 0) and ((ex.lostL / ex.bioVol) * 100.0) or 0
+                ex.rank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lp) or "A"
+            end
+        end
+    end
+
+    table.sort(compactOps, function(a, b)
+        local la = a.isLive and 1 or (a.hasMachineName and 2 or 3)
+        local lb = b.isLive and 1 or (b.hasMachineName and 2 or 3)
+        if la ~= lb then
+            return la < lb
+        end
+        if math.abs((a.harvL or 0) - (b.harvL or 0)) > 1 then
+            return (a.harvL or 0) > (b.harvL or 0)
+        end
+        return (a.areaHa or 0) > (b.areaHa or 0)
+    end)
+
     self.detailOpsData = {}
-    local allOps = item.opsLog or {}
-    for _, op in ipairs(allOps) do
+    for _, op in ipairs(compactOps) do
         local isStrawOp = (op.isStraw == true)
         local matchOps = (opsMode == "all") or (opsMode == "straw" and isStrawOp) or (opsMode == "harvest" and not isStrawOp)
         if matchOps then
@@ -2582,8 +2778,8 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
 
     if self.detailOpsCountText then
-        if opsMode ~= "all" and #allOps > 0 then
-            self.detailOpsCountText:setText(string.format("%d / %d %s", #self.detailOpsData, #allOps, safeL10n("rhm_field_operations", "Operations")))
+        if opsMode ~= "all" and #compactOps > 0 then
+            self.detailOpsCountText:setText(string.format("%d / %d %s", #self.detailOpsData, #compactOps, safeL10n("rhm_field_operations", "Operations")))
         else
             self.detailOpsCountText:setText(string.format("%d %s", #self.detailOpsData, safeL10n("rhm_field_operations", "Operations")))
         end

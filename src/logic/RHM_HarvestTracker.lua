@@ -1302,6 +1302,25 @@ function RHM_HarvestTracker:clusterFields(farmId, masterId, memberId)
                     tStat.cropVolumes[cK] = (tStat.cropVolumes[cK] or 0) + cV
                 end
             end
+            if mStat.strawStats then
+                tStat.strawStats = tStat.strawStats or {
+                    harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+                    lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0, operationsCount = 0
+                }
+                local ts = tStat.strawStats
+                local ms = mStat.strawStats
+                ts.harvestedLiters = (ts.harvestedLiters or 0) + (ms.harvestedLiters or 0)
+                ts.harvestedMassKg = (ts.harvestedMassKg or 0) + (ms.harvestedMassKg or 0)
+                ts.harvestedAreaHa = (ts.harvestedAreaHa or 0) + (ms.harvestedAreaHa or 0)
+                ts.lostLiters = (ts.lostLiters or 0) + (ms.lostLiters or 0)
+                ts.lossMoney = (ts.lossMoney or 0) + (ms.lossMoney or 0)
+                ts.fuelUsedL = (ts.fuelUsedL or 0) + (ms.fuelUsedL or 0)
+                ts.sessionDuration = (ts.sessionDuration or 0) + (ms.sessionDuration or 0)
+                ts.operationsCount = math.max(ts.operationsCount or 0, ms.operationsCount or 0)
+                if ms._lastDurationTimeMs ~= nil then
+                    ts._lastDurationTimeMs = math.max(ts._lastDurationTimeMs or 0, ms._lastDurationTimeMs)
+                end
+            end
         end
         farm.fieldStats[memberId] = nil
     end
@@ -1354,9 +1373,86 @@ function RHM_HarvestTracker:getClusterMembers(farmId, masterId)
     return list
 end
 
----EN: Detects whether a given field is currently an active contract / mission for the specified farm.
----UA: Визначає, чи є дане поле активним контрактом (місією) для заданої ферми.
----@param fieldId number
+---@param cropName string|nil
+---@return boolean isStraw
+function RHM_HarvestTracker.isStrawCropName(cropName)
+    if not cropName or cropName == "--" or cropName == "UNKNOWN" then
+        return false
+    end
+    local u = string.upper(tostring(cropName))
+    return u == "STRAW" or u == "STRAW_WINDROW" or (string.find(u, "STRAW", 1, true) ~= nil)
+end
+
+local function insertOrMergeSeasonHistory(farm, record)
+    farm.seasonHistory = farm.seasonHistory or {}
+    local isUnnamed = (record.machineName == nil or record.machineName == "")
+    if isUnnamed then
+        local cUp = string.upper(tostring(record.cropName or ""))
+        for _, existing in ipairs(farm.seasonHistory) do
+            local exUnnamed = (existing.machineName == nil or existing.machineName == "")
+            if exUnnamed and existing.year == record.year and existing.fieldId == record.fieldId
+               and string.upper(tostring(existing.cropName or "")) == cUp
+               and (existing.isContract == true) == (record.isContract == true) then
+                existing.harvested = (existing.harvested or 0) + (record.harvested or 0)
+                existing.harvestedMassKg = (existing.harvestedMassKg or 0) + (record.harvestedMassKg or 0)
+                existing.lost = (existing.lost or 0) + (record.lost or 0)
+                existing.lossMoney = (existing.lossMoney or 0) + (record.lossMoney or 0)
+                existing.fuelUsed = (existing.fuelUsed or 0) + (record.fuelUsed or 0)
+                existing.areaHa = (existing.areaHa or 0) + (record.areaHa or 0)
+                existing.sessionDuration = (existing.sessionDuration or 0) + (record.sessionDuration or 0)
+                local bio = (existing.harvested or 0) + (existing.lost or 0)
+                local lPct = (bio > 0) and (((existing.lost or 0) / bio) * 100.0) or 0
+                existing.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
+                return
+            end
+        end
+    end
+    table.insert(farm.seasonHistory, 1, record)
+    if #farm.seasonHistory > 50 then
+        table.remove(farm.seasonHistory)
+    end
+end
+
+function RHM_HarvestTracker.compactUnnamedSeasonHistory(history)
+    if not history or #history <= 1 then
+        return history
+    end
+    local mergedUnnamed = {}
+    local compacted = {}
+    for _, rec in ipairs(history) do
+        local isUnnamed = (rec.machineName == nil or rec.machineName == "")
+        if not isUnnamed then
+            table.insert(compacted, rec)
+        else
+            local cUp = string.upper(tostring(rec.cropName or "UNKNOWN"))
+            local key = string.format("%d_%d_%s_%s", rec.year or 1, rec.fieldId or 0, cUp, (rec.isContract == true) and "1" or "0")
+            local ex = mergedUnnamed[key]
+            if not ex then
+                mergedUnnamed[key] = rec
+                table.insert(compacted, rec)
+            else
+                ex.harvested = (ex.harvested or 0) + (rec.harvested or 0)
+                ex.harvestedMassKg = (ex.harvestedMassKg or 0) + (rec.harvestedMassKg or 0)
+                ex.lost = (ex.lost or 0) + (rec.lost or 0)
+                ex.lossMoney = (ex.lossMoney or 0) + (rec.lossMoney or 0)
+                ex.fuelUsed = (ex.fuelUsed or 0) + (rec.fuelUsed or 0)
+                ex.areaHa = (ex.areaHa or 0) + (rec.areaHa or 0)
+                ex.sessionDuration = (ex.sessionDuration or 0) + (rec.sessionDuration or 0)
+                local bio = (ex.harvested or 0) + (ex.lost or 0)
+                local lPct = (bio > 0) and (((ex.lost or 0) / bio) * 100.0) or 0
+                ex.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
+            end
+        end
+    end
+    while #history > 0 do
+        table.remove(history)
+    end
+    for _, rec in ipairs(compacted) do
+        table.insert(history, rec)
+    end
+    return history
+end
+
 ---@param fieldId number
 ---@param farmId number
 ---@return boolean|nil isOwned (true=farm owns it, false=NPC/contract/other farm, nil=unknown)
@@ -1415,6 +1511,9 @@ function RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
     return nil
 end
 
+---EN: Detects whether a given field is currently an active contract / mission for the specified farm.
+---UA: Визначає, чи є дане поле активним контрактом (місією) для заданої ферми.
+---@param fieldId number
 ---@param farmId number
 ---@return boolean isContract
 function RHM_HarvestTracker.isContractField(fieldId, farmId)
@@ -2307,8 +2406,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         yStat.cropVolumes[activeCropName] = (yStat.cropVolumes[activeCropName] or 0) + liters
     end
 
-    -- Field-by-Field Farm Statistics Accumulation
+    -- Field-by-Field Farm Statistics Accumulation (parallel primary crop + strawStats)
     if fieldId ~= 0 then
+        local isStrawTick = RHM_HarvestTracker.isStrawCropName(activeCropName)
         farm.fieldStats = farm.fieldStats or {}
         if not farm.fieldStats[fieldId] then
             farm.fieldStats[fieldId] = {
@@ -2325,25 +2425,25 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 avgLoadSum = 0,
                 avgLoadCount = 0,
                 isContract = isContract,
-                lastCrop = activeCropName or "--",
+                lastCrop = (not isStrawTick and activeCropName) or "--",
+                lastCropName = (not isStrawTick and activeCropName) or "--",
                 operationsCount = 0,
                 lastYear = currentYear,
                 reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
-                cropVolumes = {}
+                cropVolumes = {},
+                strawStats = nil
             }
         else
-            -- Check for season or crop transition
             local fStat = farm.fieldStats[fieldId]
             local prevCrop = fStat.lastCrop or fStat.lastCropName or "--"
             local prevYear = fStat.lastYear or currentYear
             local isNewYear = (currentYear > prevYear)
-            local isNewCrop = (prevCrop ~= "--" and prevCrop ~= "UNKNOWN" and activeCropName and activeCropName ~= "--" and activeCropName ~= "UNKNOWN" and prevCrop ~= activeCropName)
-            if isNewYear or isNewCrop then
-                -- Archive previous harvest session to seasonHistory
-                if (fStat.harvestedAreaHa or 0) > 0.05 or (fStat.harvestedLiters or 0) > 50 then
+
+            if isNewYear then
+                if (fStat.harvestedAreaHa or 0) >= 0.04 or (fStat.harvestedLiters or 0) >= 250 then
                     local totalBio = (fStat.harvestedLiters or 0) + (fStat.lostLiters or 0)
                     local lossPct = (totalBio > 0) and (((fStat.lostLiters or 0) / totalBio) * 100.0) or 0
-                    local archiveRecord = {
+                    insertOrMergeSeasonHistory(farm, {
                         year = prevYear,
                         fieldId = fieldId,
                         isContract = (fStat.isContract == true) or isContract,
@@ -2353,20 +2453,36 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         lost = fStat.lostLiters or 0,
                         lossMoney = fStat.lossMoney or 0,
                         fuelUsed = fStat.fuelUsedL or 0,
+                        sessionDuration = fStat.sessionDuration or 0,
                         areaHa = fStat.harvestedAreaHa or 0,
                         efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
                         dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
                         timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
-                    }
-                    farm.seasonHistory = farm.seasonHistory or {}
-                    table.insert(farm.seasonHistory, 1, archiveRecord)
+                    })
                     self:getPendingFarmSync(farmId).seasonHistory = farm.seasonHistory
-                    if #farm.seasonHistory > 50 then
-                        table.remove(farm.seasonHistory)
-                    end
                 end
-
-                -- Reset stats for the new crop / new season
+                if fStat.strawStats and ((fStat.strawStats.harvestedAreaHa or 0) >= 0.04 or (fStat.strawStats.harvestedLiters or 0) >= 250) then
+                    local ss = fStat.strawStats
+                    local sBio = (ss.harvestedLiters or 0) + (ss.lostLiters or 0)
+                    local sLossPct = (sBio > 0) and (((ss.lostLiters or 0) / sBio) * 100.0) or 0
+                    insertOrMergeSeasonHistory(farm, {
+                        year = prevYear,
+                        fieldId = fieldId,
+                        isContract = (fStat.isContract == true) or isContract,
+                        cropName = "STRAW",
+                        harvested = ss.harvestedLiters or 0,
+                        harvestedMassKg = ss.harvestedMassKg or 0,
+                        lost = ss.lostLiters or 0,
+                        lossMoney = ss.lossMoney or 0,
+                        fuelUsed = ss.fuelUsedL or 0,
+                        sessionDuration = ss.sessionDuration or 0,
+                        areaHa = ss.harvestedAreaHa or 0,
+                        efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(sLossPct),
+                        dominantReason = "speed",
+                        timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
+                    })
+                    self:getPendingFarmSync(farmId).seasonHistory = farm.seasonHistory
+                end
                 fStat.harvestedLiters = 0
                 fStat.harvestedMassKg = 0
                 fStat.harvestedAreaHa = 0
@@ -2380,63 +2496,168 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 fStat.avgLoadSum = 0
                 fStat.avgLoadCount = 0
                 fStat.isContract = isContract
-                fStat.lastCrop = activeCropName or "--"
-                fStat.lastCropName = activeCropName or "--"
+                fStat.lastCrop = (not isStrawTick and activeCropName) or "--"
+                fStat.lastCropName = fStat.lastCrop
                 fStat.operationsCount = 0
                 fStat.lastYear = currentYear
                 fStat.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
                 fStat.cropVolumes = {}
+                fStat.strawStats = nil
+            elseif not isStrawTick then
+                if RHM_HarvestTracker.isStrawCropName(prevCrop) then
+                    -- Migrate legacy straw-only fStat into fStat.strawStats without overwriting grain crop
+                    if (fStat.harvestedAreaHa or 0) > 0 or (fStat.harvestedLiters or 0) > 0 then
+                        fStat.strawStats = fStat.strawStats or {
+                            harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+                            lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0, operationsCount = 0
+                        }
+                        local ss = fStat.strawStats
+                        ss.harvestedLiters = ss.harvestedLiters + (fStat.harvestedLiters or 0)
+                        ss.harvestedMassKg = ss.harvestedMassKg + (fStat.harvestedMassKg or 0)
+                        ss.harvestedAreaHa = ss.harvestedAreaHa + (fStat.harvestedAreaHa or 0)
+                        ss.lostLiters = ss.lostLiters + (fStat.lostLiters or 0)
+                        ss.lossMoney = ss.lossMoney + (fStat.lossMoney or 0)
+                        ss.fuelUsedL = ss.fuelUsedL + (fStat.fuelUsedL or 0)
+                        ss.sessionDuration = ss.sessionDuration + (fStat.sessionDuration or 0)
+                        ss.operationsCount = ss.operationsCount + math.max(1, fStat.operationsCount or 1)
+                    end
+                    fStat.harvestedLiters = 0
+                    fStat.harvestedMassKg = 0
+                    fStat.harvestedAreaHa = 0
+                    fStat.lostLiters = 0
+                    fStat.lossMoney = 0
+                    fStat.fuelUsedL = 0
+                    fStat.sessionDuration = 0
+                    fStat._lastDurationTimeMs = nil
+                    fStat.lastCrop = activeCropName or "--"
+                    fStat.lastCropName = fStat.lastCrop
+                    fStat.operationsCount = 0
+                    fStat.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                    fStat.cropVolumes = {}
+                else
+                    local isNewCrop = (prevCrop ~= "--" and prevCrop ~= "UNKNOWN"
+                        and activeCropName and activeCropName ~= "--" and activeCropName ~= "UNKNOWN" and prevCrop ~= activeCropName)
+                    if isNewCrop then
+                        if (fStat.harvestedAreaHa or 0) >= 0.04 or (fStat.harvestedLiters or 0) >= 250 then
+                            local totalBio = (fStat.harvestedLiters or 0) + (fStat.lostLiters or 0)
+                            local lossPct = (totalBio > 0) and (((fStat.lostLiters or 0) / totalBio) * 100.0) or 0
+                            insertOrMergeSeasonHistory(farm, {
+                                year = prevYear,
+                                fieldId = fieldId,
+                                isContract = (fStat.isContract == true) or isContract,
+                                cropName = prevCrop,
+                                harvested = fStat.harvestedLiters or 0,
+                                harvestedMassKg = fStat.harvestedMassKg or 0,
+                                lost = fStat.lostLiters or 0,
+                                lossMoney = fStat.lossMoney or 0,
+                                fuelUsed = fStat.fuelUsedL or 0,
+                                sessionDuration = fStat.sessionDuration or 0,
+                                areaHa = fStat.harvestedAreaHa or 0,
+                                efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
+                                dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
+                                timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
+                            })
+                            self:getPendingFarmSync(farmId).seasonHistory = farm.seasonHistory
+                        end
+                        fStat.harvestedLiters = 0
+                        fStat.harvestedMassKg = 0
+                        fStat.harvestedAreaHa = 0
+                        fStat.lostLiters = 0
+                        fStat.lossMoney = 0
+                        fStat.fuelUsedL = 0
+                        fStat.sessionDuration = 0
+                        fStat._lastDurationTimeMs = nil
+                        fStat.avgSpeedSum = 0
+                        fStat.avgSpeedCount = 0
+                        fStat.avgLoadSum = 0
+                        fStat.avgLoadCount = 0
+                        fStat.isContract = isContract
+                        fStat.lastCrop = activeCropName or "--"
+                        fStat.lastCropName = fStat.lastCrop
+                        fStat.operationsCount = 0
+                        fStat.lastYear = currentYear
+                        fStat.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                        fStat.cropVolumes = {}
+                    end
+                end
             end
         end
+
         local fStat = farm.fieldStats[fieldId]
-        fStat.harvestedLiters = (fStat.harvestedLiters or 0) + liters
-        fStat.harvestedMassKg = (fStat.harvestedMassKg or 0) + massKg
-        fStat.harvestedAreaHa = (fStat.harvestedAreaHa or 0) + areaHa
-        fStat.fuelUsedL = (fStat.fuelUsedL or 0) + fuelThisTick
-        -- Deduplicate concurrent combine dt buffers so field Session Duration tracks elapsed field time, not combine-hours
         local dtMs = math.max(0, dt or 0)
         local nowMs = g_time or 0
-        local fieldDtMs = dtMs
-        if nowMs > 0 then
-            local lastMs = fStat._lastDurationTimeMs
-            if lastMs ~= nil and nowMs >= lastMs then
-                fieldDtMs = math.min(dtMs, nowMs - lastMs)
-            end
-            if lastMs == nil or nowMs > lastMs then
-                fStat._lastDurationTimeMs = nowMs
-            end
-        end
-        fStat.sessionDuration = (fStat.sessionDuration or 0) + (fieldDtMs * 0.001)
-        fStat.lostLiters = (fStat.lostLiters or 0) + lostLiters
-        fStat.lossMoney = (fStat.lossMoney or 0) + lossMoneyThisTick
         fStat.isContract = (fStat.isContract == true) or isContract
         fStat.lastYear = currentYear
-        fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
-        if lossReasons and lostLiters > 0 then
-            local sumPcts = (lossReasons.speedPct or 0) + (lossReasons.settingsPct or 0) + (lossReasons.moisturePct or 0) + (lossReasons.wearPct or 0) + (lossReasons.slopePct or 0)
-            if sumPcts > 0.001 then
-                fStat.reasons.speed = (fStat.reasons.speed or 0) + (lostLiters * ((lossReasons.speedPct or 0) / sumPcts))
-                fStat.reasons.settings = (fStat.reasons.settings or 0) + (lostLiters * ((lossReasons.settingsPct or 0) / sumPcts))
-                fStat.reasons.moisture = (fStat.reasons.moisture or 0) + (lostLiters * ((lossReasons.moisturePct or 0) / sumPcts))
-                fStat.reasons.wear = (fStat.reasons.wear or 0) + (lostLiters * ((lossReasons.wearPct or 0) / sumPcts))
-                fStat.reasons.slope = (fStat.reasons.slope or 0) + (lostLiters * ((lossReasons.slopePct or 0) / sumPcts))
-            else
-                fStat.reasons.speed = (fStat.reasons.speed or 0) + lostLiters
+
+        if isStrawTick then
+            fStat.strawStats = fStat.strawStats or {
+                harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+                lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0, operationsCount = 0
+            }
+            local ss = fStat.strawStats
+            ss.harvestedLiters = (ss.harvestedLiters or 0) + liters
+            ss.harvestedMassKg = (ss.harvestedMassKg or 0) + massKg
+            ss.harvestedAreaHa = (ss.harvestedAreaHa or 0) + areaHa
+            ss.fuelUsedL = (ss.fuelUsedL or 0) + fuelThisTick
+            local strawDtMs = dtMs
+            if nowMs > 0 then
+                local lastMs = ss._lastDurationTimeMs
+                if lastMs ~= nil and nowMs >= lastMs then
+                    strawDtMs = math.min(dtMs, nowMs - lastMs)
+                end
+                if lastMs == nil or nowMs > lastMs then
+                    ss._lastDurationTimeMs = nowMs
+                end
             end
-        end
-        if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= "" then
-            fStat.lastCrop = activeCropName
-            fStat.lastCropName = activeCropName
-            fStat.cropVolumes = fStat.cropVolumes or {}
-            fStat.cropVolumes[activeCropName] = (fStat.cropVolumes[activeCropName] or 0) + liters
-        end
-        if speedKmh and speedKmh > 0.5 then
-            fStat.avgSpeedSum = (fStat.avgSpeedSum or 0) + speedKmh
-            fStat.avgSpeedCount = (fStat.avgSpeedCount or 0) + 1
-        end
-        if loadRatio and loadRatio > 0.05 then
-            fStat.avgLoadSum = (fStat.avgLoadSum or 0) + loadRatio
-            fStat.avgLoadCount = (fStat.avgLoadCount or 0) + 1
+            ss.sessionDuration = (ss.sessionDuration or 0) + (strawDtMs * 0.001)
+            ss.lostLiters = (ss.lostLiters or 0) + lostLiters
+            ss.lossMoney = (ss.lossMoney or 0) + lossMoneyThisTick
+        else
+            fStat.harvestedLiters = (fStat.harvestedLiters or 0) + liters
+            fStat.harvestedMassKg = (fStat.harvestedMassKg or 0) + massKg
+            fStat.harvestedAreaHa = (fStat.harvestedAreaHa or 0) + areaHa
+            fStat.fuelUsedL = (fStat.fuelUsedL or 0) + fuelThisTick
+            local fieldDtMs = dtMs
+            if nowMs > 0 then
+                local lastMs = fStat._lastDurationTimeMs
+                if lastMs ~= nil and nowMs >= lastMs then
+                    fieldDtMs = math.min(dtMs, nowMs - lastMs)
+                end
+                if lastMs == nil or nowMs > lastMs then
+                    fStat._lastDurationTimeMs = nowMs
+                end
+            end
+            fStat.sessionDuration = (fStat.sessionDuration or 0) + (fieldDtMs * 0.001)
+            fStat.lostLiters = (fStat.lostLiters or 0) + lostLiters
+            fStat.lossMoney = (fStat.lossMoney or 0) + lossMoneyThisTick
+            fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+            if lossReasons and lostLiters > 0 then
+                local sumPcts = (lossReasons.speedPct or 0) + (lossReasons.settingsPct or 0)
+                    + (lossReasons.moisturePct or 0) + (lossReasons.wearPct or 0) + (lossReasons.slopePct or 0)
+                if sumPcts > 0.001 then
+                    fStat.reasons.speed = (fStat.reasons.speed or 0) + (lostLiters * ((lossReasons.speedPct or 0) / sumPcts))
+                    fStat.reasons.settings = (fStat.reasons.settings or 0) + (lostLiters * ((lossReasons.settingsPct or 0) / sumPcts))
+                    fStat.reasons.moisture = (fStat.reasons.moisture or 0) + (lostLiters * ((lossReasons.moisturePct or 0) / sumPcts))
+                    fStat.reasons.wear = (fStat.reasons.wear or 0) + (lostLiters * ((lossReasons.wearPct or 0) / sumPcts))
+                    fStat.reasons.slope = (fStat.reasons.slope or 0) + (lostLiters * ((lossReasons.slopePct or 0) / sumPcts))
+                else
+                    fStat.reasons.speed = (fStat.reasons.speed or 0) + lostLiters
+                end
+            end
+            if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= "" then
+                fStat.lastCrop = activeCropName
+                fStat.lastCropName = activeCropName
+                fStat.cropVolumes = fStat.cropVolumes or {}
+                fStat.cropVolumes[activeCropName] = (fStat.cropVolumes[activeCropName] or 0) + liters
+            end
+            if speedKmh and speedKmh > 0.5 then
+                fStat.avgSpeedSum = (fStat.avgSpeedSum or 0) + speedKmh
+                fStat.avgSpeedCount = (fStat.avgSpeedCount or 0) + 1
+            end
+            if loadRatio and loadRatio > 0.05 then
+                fStat.avgLoadSum = (fStat.avgLoadSum or 0) + loadRatio
+                fStat.avgLoadCount = (fStat.avgLoadCount or 0) + 1
+            end
         end
     end
 
@@ -2498,7 +2719,7 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
     local record = nil
 
     local isGhostTrip = (trip.fieldId ~= nil and trip.fieldId > 0 and not trip.isContract and RHM_HarvestTracker.isGhostNonFieldId(trip.fieldId, farmId))
-    if trip.harvestedLiters > 10 and not isGhostTrip then
+    if not isGhostTrip and ((trip.harvestedLiters or 0) >= 250 or (trip.harvestedAreaHa or 0) >= 0.04) then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
             currentYear = g_currentMission.environment.currentYear
@@ -2542,16 +2763,13 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
             lost = trip.lostLiters,
             lossMoney = trip.lossMoney,
             fuelUsed = trip.fuelUsedL or 0,
+            sessionDuration = trip.sessionDuration or 0,
             areaHa = trip.harvestedAreaHa,
             efficiencyRank = trip.efficiencyRank,
             dominantReason = RHM_HarvestTracker.getDominantLossFactor(trip.reasons),
             timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
         }
-        table.insert(farm.seasonHistory, 1, record)
-        -- Limit history size to last 50 entries
-        if #farm.seasonHistory > 50 then
-            table.remove(farm.seasonHistory)
-        end
+        insertOrMergeSeasonHistory(farm, record)
     end
 
     -- Reset trip odometer
@@ -2596,9 +2814,9 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     local record
     if not mTrip then return false end
 
-    -- Archive only if there is meaningful harvest data (> 50 L or > 0.01 ha) on a real field/custom plot
+    -- Archive only if there is meaningful harvest data (>= 250 L or >= 0.04 ha) on a real field/custom plot
     local isGhostTrip = (mTrip.fieldId ~= nil and mTrip.fieldId > 0 and not mTrip.isContract and RHM_HarvestTracker.isGhostNonFieldId(mTrip.fieldId, farmId))
-    if not isGhostTrip and ((mTrip.harvestedLiters and mTrip.harvestedLiters > 50) or (mTrip.harvestedAreaHa and mTrip.harvestedAreaHa > 0.01)) then
+    if not isGhostTrip and ((mTrip.harvestedLiters and mTrip.harvestedLiters >= 250) or (mTrip.harvestedAreaHa and mTrip.harvestedAreaHa >= 0.04)) then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
             currentYear = g_currentMission.environment.currentYear
@@ -2641,6 +2859,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
             lost = mTrip.lostLiters or 0,
             lossMoney = mTrip.lossMoney or 0,
             fuelUsed = mTrip.fuelUsedL or 0,
+            sessionDuration = mTrip.sessionDuration or 0,
             areaHa = mTrip.harvestedAreaHa or 0,
             efficiencyRank = mTrip.efficiencyRank or "A",
             dominantReason = RHM_HarvestTracker.getDominantLossFactor(mTrip.reasons),
@@ -2652,8 +2871,16 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
             table.remove(farm.seasonHistory)
         end
 
-        if mTrip.fieldId and mTrip.fieldId > 0 and farm.fieldStats and farm.fieldStats[mTrip.fieldId] then
-            farm.fieldStats[mTrip.fieldId].operationsCount = (farm.fieldStats[mTrip.fieldId].operationsCount or 0) + 1
+        local targetFid = (mTrip.fieldId and mTrip.fieldId > 0 and self.getMasterFieldId and self:getMasterFieldId(farmId, mTrip.fieldId)) or mTrip.fieldId
+        if targetFid and targetFid ~= 0 and farm.fieldStats and farm.fieldStats[targetFid] then
+            local fStat = farm.fieldStats[targetFid]
+            if RHM_HarvestTracker.isStrawCropName(mTrip.cropName) then
+                if fStat.strawStats then
+                    fStat.strawStats.operationsCount = (fStat.strawStats.operationsCount or 0) + 1
+                end
+            else
+                fStat.operationsCount = (fStat.operationsCount or 0) + 1
+            end
         end
 
         rhm_log(string.format("RHM [Tracker]: Auto-archived field session for %s: field=%d, contract=%s, crop=%s, harvest=%.0f L, area=%.2f ha",
@@ -3339,7 +3566,8 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                 local isGhost = (not isContract) and RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
 
                 -- Filter out non-field road/verge ghosts and stray accidental cuts (< 0.04 ha AND < 250 L)
-                if not isGhost and (isContract or totalHArea >= 0.04 or totalHLiters >= 250) then
+                local hasStrawSig = fStat.strawStats and ((fStat.strawStats.harvestedAreaHa or 0) >= 0.04 or (fStat.strawStats.harvestedLiters or 0) >= 250)
+                if not isGhost and (isContract or totalHArea >= 0.04 or totalHLiters >= 250 or hasStrawSig) then
                     seen[fid] = true
 
                     local cropName = (fStat.lastCropName or fStat.lastCrop) or "--"
@@ -3972,6 +4200,18 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
                         cvIdx = cvIdx + 1
                     end
                 end
+                if fStat.strawStats and ((fStat.strawStats.harvestedLiters or 0) > 0 or (fStat.strawStats.harvestedAreaHa or 0) > 0) then
+                    local ss = fStat.strawStats
+                    local sPath = fKey .. ".straw"
+                    setXMLFloat(xmlFile, sPath .. "#harvested", ss.harvestedLiters or 0)
+                    setXMLFloat(xmlFile, sPath .. "#harvestedMass", ss.harvestedMassKg or 0)
+                    setXMLFloat(xmlFile, sPath .. "#harvestedArea", ss.harvestedAreaHa or 0)
+                    setXMLFloat(xmlFile, sPath .. "#lost", ss.lostLiters or 0)
+                    setXMLFloat(xmlFile, sPath .. "#lossMoney", ss.lossMoney or 0)
+                    setXMLFloat(xmlFile, sPath .. "#fuelUsedL", ss.fuelUsedL or 0)
+                    setXMLFloat(xmlFile, sPath .. "#duration", ss.sessionDuration or 0)
+                    setXMLInt(xmlFile, sPath .. "#operationsCount", ss.operationsCount or 0)
+                end
                 fIdx = fIdx + 1
             end
         end
@@ -3988,9 +4228,12 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
             setXMLFloat(xmlFile, eKey .. "#harvestedMass", entry.harvestedMassKg or 0)
             setXMLFloat(xmlFile, eKey .. "#lost", entry.lost or 0)
             setXMLFloat(xmlFile, eKey .. "#lossMoney", entry.lossMoney or 0)
+            setXMLFloat(xmlFile, eKey .. "#fuelUsed", entry.fuelUsed or 0)
+            setXMLFloat(xmlFile, eKey .. "#duration", entry.sessionDuration or 0)
             setXMLFloat(xmlFile, eKey .. "#areaHa", entry.areaHa or 0)
             setXMLString(xmlFile, eKey .. "#efficiencyRank", entry.efficiencyRank or "A")
             setXMLString(xmlFile, eKey .. "#dominantReason", entry.dominantReason or "speed")
+            setXMLString(xmlFile, eKey .. "#machineName", entry.machineName or "")
         end
 
         -- Field Clusters (Merged fields persistence)
@@ -4258,12 +4501,16 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 harvestedMassKg = getXMLFloat(xmlFile, eKey .. "#harvestedMass") or 0,
                 lost = getXMLFloat(xmlFile, eKey .. "#lost") or 0,
                 lossMoney = getXMLFloat(xmlFile, eKey .. "#lossMoney") or 0,
+                fuelUsed = getXMLFloat(xmlFile, eKey .. "#fuelUsed") or 0,
+                sessionDuration = getXMLFloat(xmlFile, eKey .. "#duration") or 0,
                 areaHa = getXMLFloat(xmlFile, eKey .. "#areaHa") or 0,
                 efficiencyRank = getXMLString(xmlFile, eKey .. "#efficiencyRank") or "A",
-                dominantReason = getXMLString(xmlFile, eKey .. "#dominantReason") or "speed"
+                dominantReason = getXMLString(xmlFile, eKey .. "#dominantReason") or "speed",
+                machineName = getXMLString(xmlFile, eKey .. "#machineName") or ""
             })
             hIdx = hIdx + 1
         end
+        RHM_HarvestTracker.compactUnnamedSeasonHistory(farm.seasonHistory)
 
         -- Field Stats
         local fieldsKey = farmKey .. ".fieldStats"
@@ -4313,6 +4560,20 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     end
                     cvIdx = cvIdx + 1
                 end
+
+                local sPath = fKey .. ".straw"
+                if hasXMLProperty(xmlFile, sPath) then
+                    farm.fieldStats[fId].strawStats = {
+                        harvestedLiters = getXMLFloat(xmlFile, sPath .. "#harvested") or 0,
+                        harvestedMassKg = getXMLFloat(xmlFile, sPath .. "#harvestedMass") or 0,
+                        harvestedAreaHa = getXMLFloat(xmlFile, sPath .. "#harvestedArea") or 0,
+                        lostLiters = getXMLFloat(xmlFile, sPath .. "#lost") or 0,
+                        lossMoney = getXMLFloat(xmlFile, sPath .. "#lossMoney") or 0,
+                        fuelUsedL = getXMLFloat(xmlFile, sPath .. "#fuelUsedL") or 0,
+                        sessionDuration = getXMLFloat(xmlFile, sPath .. "#duration") or 0,
+                        operationsCount = getXMLInt(xmlFile, sPath .. "#operationsCount") or 0,
+                    }
+                end
             end
             fIdx = fIdx + 1
         end
@@ -4322,6 +4583,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             for _, entry in ipairs(farm.seasonHistory) do
                 local fId = entry.fieldId or 0
                 if fId > 0 then
+                    local isStrawEntry = RHM_HarvestTracker.isStrawCropName(entry.cropName)
                     local fStat = farm.fieldStats[fId]
                     if not fStat then
                         fStat = {
@@ -4332,10 +4594,11 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                             sessionDuration = 0,
                             lostLiters = 0,
                             lossMoney = 0,
+                            fuelUsedL = 0,
                             operationsCount = 0,
                             isContract = (entry.isContract == true),
-                            lastCropName = entry.cropName or "--",
-                            lastCrop = entry.cropName or "--",
+                            lastCropName = (not isStrawEntry and entry.cropName) or "--",
+                            lastCrop = (not isStrawEntry and entry.cropName) or "--",
                             avgSpeedSum = 0,
                             avgSpeedCount = 0,
                             avgLoadSum = 0,
@@ -4346,25 +4609,46 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                         }
                         farm.fieldStats[fId] = fStat
                     end
-                    local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or 0.00075
-                    fStat.harvestedLiters = fStat.harvestedLiters + (entry.harvested or 0)
-                    fStat.harvestedMassKg = fStat.harvestedMassKg + ((entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg or ((entry.harvested or 0) *
-                        entryDensity * 1000.0))
-                    fStat.harvestedAreaHa = fStat.harvestedAreaHa + (entry.areaHa or 0)
-                    fStat.lostLiters = fStat.lostLiters + (entry.lost or 0)
-                    fStat.lossMoney = fStat.lossMoney + (entry.lossMoney or 0)
-                    fStat.operationsCount = fStat.operationsCount + 1
-                    fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
-                    if entry.dominantReason and (entry.lost or 0) > 0 then
-                        local dKey = entry.dominantReason
-                        if fStat.reasons[dKey] ~= nil then
-                            fStat.reasons[dKey] = fStat.reasons[dKey] + entry.lost
-                        else
-                            fStat.reasons.speed = fStat.reasons.speed + entry.lost
+                    local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter
+                        and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
+                    local entryMassKg = (entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg
+                        or ((entry.harvested or 0) * entryDensity * 1000.0)
+                    if isStrawEntry then
+                        fStat.strawStats = fStat.strawStats or {
+                            harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+                            lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0, operationsCount = 0
+                        }
+                        local ss = fStat.strawStats
+                        ss.harvestedLiters = ss.harvestedLiters + (entry.harvested or 0)
+                        ss.harvestedMassKg = ss.harvestedMassKg + entryMassKg
+                        ss.harvestedAreaHa = ss.harvestedAreaHa + (entry.areaHa or 0)
+                        ss.lostLiters = ss.lostLiters + (entry.lost or 0)
+                        ss.lossMoney = ss.lossMoney + (entry.lossMoney or 0)
+                        ss.fuelUsedL = ss.fuelUsedL + (entry.fuelUsed or 0)
+                        ss.sessionDuration = ss.sessionDuration + (entry.sessionDuration or 0)
+                        ss.operationsCount = ss.operationsCount + 1
+                    else
+                        fStat.harvestedLiters = fStat.harvestedLiters + (entry.harvested or 0)
+                        fStat.harvestedMassKg = fStat.harvestedMassKg + entryMassKg
+                        fStat.harvestedAreaHa = fStat.harvestedAreaHa + (entry.areaHa or 0)
+                        fStat.lostLiters = fStat.lostLiters + (entry.lost or 0)
+                        fStat.lossMoney = fStat.lossMoney + (entry.lossMoney or 0)
+                        fStat.fuelUsedL = (fStat.fuelUsedL or 0) + (entry.fuelUsed or 0)
+                        fStat.sessionDuration = (fStat.sessionDuration or 0) + (entry.sessionDuration or 0)
+                        fStat.operationsCount = fStat.operationsCount + 1
+                        fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                        if entry.dominantReason and (entry.lost or 0) > 0 then
+                            local dKey = entry.dominantReason
+                            if fStat.reasons[dKey] ~= nil then
+                                fStat.reasons[dKey] = fStat.reasons[dKey] + entry.lost
+                            else
+                                fStat.reasons.speed = fStat.reasons.speed + entry.lost
+                            end
                         end
-                    end
-                    if entry.cropName and entry.cropName ~= "UNKNOWN" and entry.cropName ~= "--" then
-                        fStat.lastCropName = entry.cropName
+                        if entry.cropName and entry.cropName ~= "UNKNOWN" and entry.cropName ~= "--" then
+                            fStat.lastCropName = entry.cropName
+                            fStat.lastCrop = entry.cropName
+                        end
                     end
                 end
             end
@@ -4460,18 +4744,49 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
 
         -- Auto-heal: Ensure unclustered fields have their metrics restored from seasonHistory
         if farm.seasonHistory and #farm.seasonHistory > 0 and farm.fieldStats then
+            local needPrimaryHeal = {}
+            local needStrawHeal = {}
+            for fId, fStat in pairs(farm.fieldStats) do
+                if fId > 0 and (not farm.fieldClusterMembers or not farm.fieldClusterMembers[fId]) then
+                    if fStat.operationsCount == 0 or (fStat.harvestedLiters or 0) <= 0 then
+                        needPrimaryHeal[fId] = true
+                    end
+                    if fStat.strawStats == nil then
+                        needStrawHeal[fId] = true
+                    end
+                end
+            end
             for _, entry in ipairs(farm.seasonHistory) do
                 local fId = entry.fieldId or 0
-                if fId > 0 and (not farm.fieldClusterMembers or not farm.fieldClusterMembers[fId]) then
-                    local fStat = farm.fieldStats[fId]
-                    if fStat and (fStat.operationsCount == 0 or (fStat.harvestedLiters or 0) <= 0) then
-                        local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or 0.00075
+                local fStat = (fId > 0) and farm.fieldStats[fId] or nil
+                if fStat then
+                    local isStrawEntry = RHM_HarvestTracker.isStrawCropName(entry.cropName)
+                    local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter
+                        and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
+                    local entryMassKg = (entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg
+                        or ((entry.harvested or 0) * entryDensity * 1000.0)
+                    if isStrawEntry and needStrawHeal[fId] then
+                        fStat.strawStats = fStat.strawStats or {
+                            harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+                            lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0, operationsCount = 0
+                        }
+                        local ss = fStat.strawStats
+                        ss.harvestedLiters = ss.harvestedLiters + (entry.harvested or 0)
+                        ss.harvestedMassKg = ss.harvestedMassKg + entryMassKg
+                        ss.harvestedAreaHa = ss.harvestedAreaHa + (entry.areaHa or 0)
+                        ss.lostLiters = ss.lostLiters + (entry.lost or 0)
+                        ss.lossMoney = ss.lossMoney + (entry.lossMoney or 0)
+                        ss.fuelUsedL = ss.fuelUsedL + (entry.fuelUsed or 0)
+                        ss.sessionDuration = ss.sessionDuration + (entry.sessionDuration or 0)
+                        ss.operationsCount = ss.operationsCount + 1
+                    elseif (not isStrawEntry) and needPrimaryHeal[fId] then
                         fStat.harvestedLiters = (fStat.harvestedLiters or 0) + (entry.harvested or 0)
-                        fStat.harvestedMassKg = (fStat.harvestedMassKg or 0) + ((entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg
-                            or ((entry.harvested or 0) * entryDensity * 1000.0))
+                        fStat.harvestedMassKg = (fStat.harvestedMassKg or 0) + entryMassKg
                         fStat.harvestedAreaHa = (fStat.harvestedAreaHa or 0) + (entry.areaHa or 0)
                         fStat.lostLiters = (fStat.lostLiters or 0) + (entry.lost or 0)
                         fStat.lossMoney = (fStat.lossMoney or 0) + (entry.lossMoney or 0)
+                        fStat.fuelUsedL = (fStat.fuelUsedL or 0) + (entry.fuelUsed or 0)
+                        fStat.sessionDuration = (fStat.sessionDuration or 0) + (entry.sessionDuration or 0)
                         fStat.operationsCount = (fStat.operationsCount or 0) + 1
                         if entry.cropName and entry.cropName ~= "UNKNOWN" and entry.cropName ~= "--" then
                             fStat.lastCropName = entry.cropName
@@ -4599,27 +4914,44 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                             local mfId = ((mTrip.fieldId or 0) > 0) and self:getMasterFieldId(farmId, mTrip.fieldId) or 0
                             if mfId > 0 then
                                 farm.fieldStats = farm.fieldStats or {}
+                                local isStrawTrip = RHM_HarvestTracker.isStrawCropName(mTrip.cropName)
                                 local fs = farm.fieldStats[mfId]
                                 if not fs then
-                                    farm.fieldStats[mfId] = {
+                                    fs = {
                                         fieldId = mfId,
-                                        harvestedLiters = mTrip.harvestedLiters or 0,
-                                        harvestedMassKg = mTrip.harvestedMassKg or 0,
-                                        harvestedAreaHa = mTrip.harvestedAreaHa or 0,
-                                        sessionDuration = mTrip.sessionDuration or 0,
-                                        lostLiters = mTrip.lostLiters or 0,
-                                        lossMoney = mTrip.lossMoney or 0,
-                                        fuelUsedL = mTrip.fuelUsedL or 0,
-                                        operationsCount = 1,
+                                        harvestedLiters = (not isStrawTrip and mTrip.harvestedLiters) or 0,
+                                        harvestedMassKg = (not isStrawTrip and mTrip.harvestedMassKg) or 0,
+                                        harvestedAreaHa = (not isStrawTrip and mTrip.harvestedAreaHa) or 0,
+                                        sessionDuration = (not isStrawTrip and mTrip.sessionDuration) or 0,
+                                        lostLiters = (not isStrawTrip and mTrip.lostLiters) or 0,
+                                        lossMoney = (not isStrawTrip and mTrip.lossMoney) or 0,
+                                        fuelUsedL = (not isStrawTrip and mTrip.fuelUsedL) or 0,
+                                        operationsCount = isStrawTrip and 0 or 1,
                                         isContract = mTrip.isContract == true,
-                                        lastCropName = mTrip.cropName or "--",
-                                        lastCrop = mTrip.cropName or "--",
+                                        lastCropName = (not isStrawTrip and mTrip.cropName) or "--",
+                                        lastCrop = (not isStrawTrip and mTrip.cropName) or "--",
                                         lastYear = (curYear > 0 and curYear) or 1,
-                                        reasons = mTrip.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                                        reasons = (not isStrawTrip and mTrip.reasons) or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                                         cropVolumes = {}
                                     }
-                                    if mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" then
-                                        farm.fieldStats[mfId].cropVolumes[mTrip.cropName] = mTrip.harvestedLiters or 0
+                                    if (not isStrawTrip) and mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" then
+                                        fs.cropVolumes[mTrip.cropName] = mTrip.harvestedLiters or 0
+                                    end
+                                    farm.fieldStats[mfId] = fs
+                                end
+                                if isStrawTrip then
+                                    local ss = fs.strawStats
+                                    if ss == nil or ((ss.harvestedLiters or 0) <= 10 and (ss.harvestedAreaHa or 0) <= 0.01) then
+                                        fs.strawStats = {
+                                            harvestedLiters = mTrip.harvestedLiters or 0,
+                                            harvestedMassKg = mTrip.harvestedMassKg or 0,
+                                            harvestedAreaHa = mTrip.harvestedAreaHa or 0,
+                                            lostLiters = mTrip.lostLiters or 0,
+                                            lossMoney = mTrip.lossMoney or 0,
+                                            fuelUsedL = mTrip.fuelUsedL or 0,
+                                            sessionDuration = mTrip.sessionDuration or 0,
+                                            operationsCount = (ss and (ss.operationsCount or 0) > 0) and ss.operationsCount or 1,
+                                        }
                                     end
                                 elseif (fs.harvestedLiters or 0) <= 10 and (fs.harvestedAreaHa or 0) <= 0.01 then
                                     fs.harvestedLiters = mTrip.harvestedLiters or 0
