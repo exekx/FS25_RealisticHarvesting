@@ -177,6 +177,9 @@ function RHM_RealisticHarvestManager:showHarvestHistoryGUI(targetVehicle)
     end
     if g_gui then
         if g_gui.currentGui == nil then
+            if self.calibrationGUI and self.calibrationGUI.isOpen then
+                self.calibrationGUI:close()
+            end
             g_gui:showGui("RHM_HarvestHistoryGUI")
         elseif g_gui.currentGuiName == "RHM_HarvestHistoryGUI" then
             g_gui:showGui("")
@@ -280,6 +283,37 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
                         end
                         g_inputBinding:setActionEventTextVisibility(eventId, true)
                     end
+                end
+            )
+        end
+
+        -- Consume pause-menu toggle when closing the Calibration Terminal, save modal, or HUD cursor mode via Esc/Menu
+        if FSBaseMission and FSBaseMission.onToggleMenu and not self._toggleMenuHooked then
+            self._toggleMenuHooked = true
+            FSBaseMission.onToggleMenu = Utils.overwrittenFunction(
+                FSBaseMission.onToggleMenu,
+                function(mission, superFunc, ...)
+                    if (g_time or 0) <= (self._escConsumedUntilMs or 0) then
+                        return
+                    end
+                    if g_gui == nil or not g_gui:getIsGuiVisible() then
+                        local calGui = self.calibrationGUI
+                        if calGui and calGui.isOpen then
+                            if calGui.isSaveModalOpen and calGui.closeSaveProfileModal then
+                                calGui:closeSaveProfileModal()
+                            else
+                                calGui:close()
+                            end
+                            self._escConsumedUntilMs = (g_time or 0) + 150
+                            return
+                        end
+                        if self.isCursorVisible then
+                            self:setMouseCursorVisible(false)
+                            self._escConsumedUntilMs = (g_time or 0) + 150
+                            return
+                        end
+                    end
+                    return superFunc(mission, ...)
                 end
             )
         end
@@ -1409,6 +1443,9 @@ end
 function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
     if self.calibrationGUI and self.calibrationGUI.isOpen and self.calibrationGUI.isSaveModalOpen and self.calibrationGUI.keyEvent then
         if self.calibrationGUI:keyEvent(unicode, sym, modifier, isDown) then
+            if isDown and sym == Input.KEY_esc then
+                self._escConsumedUntilMs = (g_time or 0) + 150
+            end
             return true
         end
     end
@@ -1420,10 +1457,12 @@ function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
     if isDown and sym == Input.KEY_esc then
         if self.calibrationGUI and self.calibrationGUI.isOpen then
             self.calibrationGUI:close()
+            self._escConsumedUntilMs = (g_time or 0) + 150
             return true
         end
         if self.isCursorVisible then
             self:setMouseCursorVisible(false)
+            self._escConsumedUntilMs = (g_time or 0) + 150
             return true
         end
     end

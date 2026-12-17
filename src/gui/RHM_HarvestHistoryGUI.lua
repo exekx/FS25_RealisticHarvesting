@@ -246,6 +246,27 @@ function RHM_HarvestHistoryGUI:onOpen()
         end
         self:updateMenuButtonsForPage(self.pageFields)
     end
+
+    self._openedAtMs = g_time or 0
+    if g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
+        if self._toggleMenuEventId ~= nil and g_inputBinding.removeActionEvent then
+            g_inputBinding:removeActionEvent(self._toggleMenuEventId)
+            self._toggleMenuEventId = nil
+        end
+        local _, eventId = g_inputBinding:registerActionEvent(
+            InputAction.RHM_OPEN_HARVEST_MENU,
+            self,
+            self.onActionToggleClose,
+            false, -- triggerUp
+            true,  -- triggerDown
+            false, -- triggerAlways
+            true   -- startActive
+        )
+        if eventId then
+            self._toggleMenuEventId = eventId
+            g_inputBinding:setActionEventTextVisibility(eventId, false)
+        end
+    end
 end
 
 function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
@@ -267,6 +288,10 @@ function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element
 end
 
 function RHM_HarvestHistoryGUI:onClose()
+    if self._toggleMenuEventId ~= nil and g_inputBinding and g_inputBinding.removeActionEvent then
+        g_inputBinding:removeActionEvent(self._toggleMenuEventId)
+        self._toggleMenuEventId = nil
+    end
     self.isOpen = false
     self.callerVehicle = nil
     if self.pageTrip then
@@ -301,6 +326,16 @@ end
 
 function RHM_HarvestHistoryGUI:exitMenu()
     g_gui:showGui("")
+end
+
+function RHM_HarvestHistoryGUI:onActionToggleClose()
+    if not self.isOpen then
+        return
+    end
+    if ((g_time or 0) - (self._openedAtMs or 0)) < 150 then
+        return
+    end
+    self:exitMenu()
 end
 
 function RHM_HarvestHistoryGUI:onClickResetTrip()

@@ -85,7 +85,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     <actions>
         <action name="RHM_OPEN_MENU" category="VEHICLE" />
         <action name="RHM_TOGGLE_HUD" category="VEHICLE" />
-        <action name="RHM_OPEN_HARVEST_MENU" category="ONFOOT VEHICLE" axisType="HALF" ignoreComboMask="false" />
+        <action name="RHM_OPEN_HARVEST_MENU" category="ONFOOT VEHICLE MENU" axisType="HALF" ignoreComboMask="false" />
         <action name="RHM_QUICK_RESET_TRIP" category="VEHICLE" />
         <action name="RHM_TOGGLE_MOUSE_CURSOR" category="VEHICLE" />
         <action name="RHM_CLOSE_NOTIFICATION" displayCategory="PLAYER_INTERACTIVE" />
