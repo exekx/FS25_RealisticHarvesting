@@ -2,15 +2,15 @@
 <l10n>
     <texts>
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Hiển thị" />
-        <text name="input_RHM_OPEN_MENU" text="Menu cài đặt máy gặt" />
-        <text name="input_RHM_TOGGLE_HUD" text="Bật/Tắt HUD thu hoạch" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Bật/Tắt con trỏ chuột" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Đóng thông báo" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Menu hiệu chỉnh máy gặt" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Bật/tắt HUD thu hoạch" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Bật/tắt con trỏ chuột" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Đóng thông báo" />
         <text name="rhm_hud_load" text="TẢI" />
         <text name="rhm_hud_loss" text="THẤT THOÁT" />
         <text name="rhm_hud_moist" text="ĐỘ ẨM" />
         <text name="rhm_ai_settings_retained" text="Giữ cài đặt thủ công" />
-        <text name="rhm_ai_auto_tuned" text="Tự động hiệu chuẩn" />
+        <text name="rhm_ai_auto_tuned" text="Đã tự chỉnh" />
         <text name="rhm_difficulty" text="Độ khó" />
         <text name="rhm_difficulty_motor" text="Giới hạn công suất động cơ" />
         <text name="rhm_difficulty_motor_short" text="Giới hạn động cơ" />
@@ -24,12 +24,12 @@
         <text name="rhm_diff_3" text="Realistic" />
         <text name="rhm_show_yield" text="Hiện màn hình năng suất" />
         <text name="rhm_show_yield_short" text="Hiện năng suất" />
-        <text name="rhm_show_yield_long" text="Hiển thị năng suất thời gian thực trên HUD (t/ha hoặc bu/ac)" />
+        <text name="rhm_show_yield_long" text="Hiển thị năng suất thời gian thực trên HUD (t/ha hoặc bu/ac)." />
         <text name="rhm_yield_label" text="Năng suất" />
         <text name="rhm_hud_short" text="Hiện HUD" />
         <text name="rhm_hud_long" text="Hiển thị thông tin thu hoạch trên màn hình" />
         <text name="rhm_speedlimit_short" text="Hạn chế tốc độ" />
-        <text name="rhm_speedlimit_long" text="Tự động giới hạn tốc độ máy gặt dựa trên tải động cơ" />
+        <text name="rhm_speedlimit_long" text="Tự động điều chỉnh tốc độ gặt theo tải động cơ, mật độ cây trồng và chiều rộng hàm cắt." />
         <text name="rhm_croploss_short" text="Bật thất thoát mùa màng" />
         <text name="rhm_croploss_long" text="Tính toán hao hụt nông sản khi máy gặt quá tải" />
         <text name="rhm_show_speed_short" text="Hiện tốc độ" />
@@ -56,7 +56,7 @@
         <text name="rhm_ui_feeder_speed" text="Khe hở máng đập" />
         <text name="rhm_ui_mode_auto" text="TỰ ĐỘNG" />
         <text name="rhm_ui_mode_manual" text="THỦ CÔNG" />
-        <text name="rhm_ui_btn_reset" text="ĐẶT LẠI MẶC ĐỊNH" />
+        <text name="rhm_ui_btn_reset" text="ĐẶT LẠI" />
         <text name="rhm_ui_profile_create" text="CẤU HÌNH MỚI" />
         <text name="rhm_ui_profile_save" text="Lưu" />
         <text name="rhm_ui_profile_load" text="TẢI" />
@@ -70,9 +70,9 @@
         <text name="rhm_loss_level_high" text="CAO" />
         <text name="rhm_show_croploss_long" text="Hiển thị phần trăm thất thoát trên HUD" />
         <text name="rhm_show_load_warn_short" text="Cảnh báo quá tải" />
-        <text name="rhm_show_load_warn_long" text="Hiển thị cảnh báo nhấp nháy khi máy gặt bị quá tải" />
+        <text name="rhm_show_load_warn_long" text="Hiển thị cảnh báo trên màn hình khi động cơ quá tải." />
         <text name="rhm_overload_sounds_short" text="Âm thanh quá tải" />
-        <text name="rhm_overload_sounds_long" text="Phát chuông cảnh báo cabin và âm thanh rung cơ học khi máy gặt quá tải hoặc hao hụt vượt mức" />
+        <text name="rhm_overload_sounds_long" text="Phát âm thanh quá tải, trượt ly hợp, kẹt và đảo chiều băng tải." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Âm thanh cabin" />
         <text name="rhm_section_physics_speed" text="Realistic Harvesting - Vật Lý &amp; Tốc Độ" />
         <text name="rhm_section_environment" text="Realistic Harvesting - Môi Trường &amp; Đồng Ruộng" />
@@ -126,34 +126,24 @@
         <text name="rhm_warn_overload_high" text="Máy gặt quá tải! Giảm tốc độ để hạn chế thất thoát hạt." />
         <text name="rhm_warn_overload_critical" text="MÁY GẶT QUÁ TẢI NGUY HIỂM! Thất thoát hạt rất nghiêm trọng!" />
         <text name="rhm_configuration_title" text="Hệ thống Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Cấp 1: Cơ khí tiêu chuẩn" />
-        <text name="rhm_package_sensor" text="Cấp 2: Gói cảm biến" />
-        <text name="rhm_package_yield" text="Cấp 3: Đo từ xa &amp; Giám sát năng suất" />
-        <text name="rhm_package_opti" text="Cấp 4: Tự lái Opti-Harvest AI" />
-        <text name="rhm_msg_req_level_4" text="Yêu cầu gói tự lái Opti-Harvest AI (Cấp 4) lắp tại xưởng." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: Thu hoạch một vài mét để bắt đầu tự động hiệu chuẩn!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: Đã tự động hiệu chuẩn thành công cho %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Cấp 1: Cơ khí" />
+        <text name="rhm_package_sensor" text="Cấp 2: Cảm biến thất thoát" />
+        <text name="rhm_package_yield" text="Cấp 3: Viễn trắc năng suất &amp; độ ẩm" />
+        <text name="rhm_package_opti" text="Cấp 4: Tự động tối ưu Pro" />
+        <text name="rhm_msg_req_level_4" text="Cần gói Tự động tối ưu Pro (Cấp 4) trong cửa hàng." />
+        <text name="rhm_msg_auto_need_crop" text="Tự động tối ưu: thu hoạch vài mét để bắt đầu tự chỉnh!" />
+        <text name="rhm_msg_auto_calibrated" text="Tự động tối ưu: đã chỉnh thông số cho %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Hướng Dẫn Realistic Harvesting" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Vật lý tải động cơ &amp; Tốc độ" />
         <text name="rhm_help_overview_sub1" text="Cân bằng công suất: Lực cản máy &amp; Xử lý nông sản" />
         <text name="rhm_help_overview_1" text="Realistic Harvesting thay thế tốc độ gặt cố định kiểu arcade bằng mô hình cân bằng công suất động cơ theo thời gian thực. Công suất mã lực khả dụng của động cơ được phân bổ linh hoạt cho bốn tải trọng: tổn hao truyền động thủy tĩnh (8% với máy gặt ngũ cốc, 10% với máy thu hoạch củ), dẫn động cơ khí cho hàm cắt, năng lượng tuốt hoặc băm nông sản (chịu ảnh hưởng của độ ẩm và mật độ cây trồng), và lực cản phụ thêm từ cỏ dại hoặc đất ướt. Tỷ lệ % Tải động cơ trên HUD cho biết chính xác phần công suất đang được sử dụng ngay lúc đó." />
         <text name="rhm_help_overview_sub2" text="Bộ điều tốc thông minh &amp; Ba chế độ kiểm soát" />
-        <text name="rhm_help_overview_2" text="Khi đi vào ruộng cây, máy gặt bắt đầu ở tốc độ vào luống an toàn 5.5 km/h để vật liệu nạp vào băng tải nạp liệu một cách êm ái. Sau đó, bộ điều tốc liên tục điều chỉnh tốc độ di chuyển để giữ tải động cơ quanh mức mục tiêu (thường là 85–90%), giảm tốc ở các mảng cây dày hoặc dốc lên và tăng tốc ở vùng thưa hơn — không bao giờ vượt quá giới hạn tốc độ gốc của hàm cắt.&#10;&#10;Trong cài đặt ESC, bạn có thể chọn một trong ba chế độ điều tốc:&#10;- Predictive PI (Khuyên dùng): dự đoán mật độ cây trồng ~5.5 m phía trước để kiểm soát tốc độ mượt mà, chân thực.&#10;- Theo cấp độ (Per-Level): điều chỉnh tốc độ theo từng nấc dựa trên tải hiện tại.&#10;- Cổ điển (Classic): giới hạn tải phản ứng tức thời." />
+        <text name="rhm_help_overview_2" text="Khi vào ruộng, máy giữ tốc độ an toàn rồi tự điều chỉnh theo tải mục tiêu (85-90%) không vượt giới hạn hàm cắt.&#10;&#10;Ba chế độ trong ESC:&#10;- Thích ứng (Khuyên dùng): quét trước tới 9 m và giữ ổn định qua vệt bánh.&#10;- Theo cấp máy: cấp 1-2 giảm lực tự nhiên, cấp 3-4 và AI thích ứng.&#10;- Cổ điển: giới hạn phản ứng." />
         <text name="rhm_help_overview_sub3" text="Máy băm rơm vs. Công suất thả luống rơm" />
         <text name="rhm_help_overview_3" text="Việc băm và rải rơm tiêu tốn một lượng mã lực đáng kể từ động cơ, đặc biệt ở các ruộng ngũ cốc dày hoặc ẩm. Nếu máy gặt bị chậm lại khi tải nặng, hãy tắt máy băm rơm bằng phím mặc định của trò chơi để chuyển sang thả luống rơm. Tắt máy băm sẽ giải phóng lượng công suất lớn cho việc tuốt hạt và thường tăng tốc độ làm việc thêm 1.5–3.0 km/h." />
         <text name="rhm_help_overview_sub4" text="Khởi động hàm cắt độc lập &amp; Sức cản cỏ dại" />
         <text name="rhm_help_overview_4" text="Khi bật 'Khởi động hàm cắt độc lập' trong cài đặt, việc bật máy gặt chỉ khởi động trống/rô-to tuốt — hàm cắt vẫn tắt cho đến khi bạn bật riêng (hoặc cả hai bật cùng lúc khi thuê công nhân AI). Điều này giúp bạn chạy đà trống tuốt gọn gàng hoặc xả hết nông sản tồn dư mà không vô tình cắt nhầm.&#10;&#10;Nếu bật 'Tải cỏ dại', cỏ dại mọc dày sẽ quấn quanh thanh cắt và trống tuốt, làm tăng lực cản động cơ và nguy cơ nghẽn cho đến khi ruộng được phun thuốc hoặc làm cỏ đúng cách." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
         <text name="rhm_help_hud_title" text="2. Màn hình HUD tương tác &amp; Điều khiển" />
         <text name="rhm_help_hud_sub1" text="Chế độ Gọn (4 ô) vs. Màn hình Năng suất (8 ô)" />
         <text name="rhm_help_hud_1" text="Bên trong máy gặt, bảng HUD có thể dùng ở hai bố cục (chuyển đổi trong ESC → Cài đặt chung → Bố cục HUD):&#10;- Gọn (4 ô): Tải động cơ %, Hao hụt % (hoặc Tốc độ gợi ý), Độ ẩm % (hoặc tốc độ ha/h), và Năng suất (hoặc Năng lực thông qua).&#10;- Màn hình Năng suất (8 ô): hiển thị đồng thời Tải động cơ, Tốc độ làm việc, Năng suất, Năng lực thông qua, Độ ẩm %, Hao hụt %, Diện tích/giờ (ha/h), và Mật độ cỏ dại / Lực cản cỏ dại — kèm theo chỉ báo trực tiếp Mức nghẽn băng tải % và Trạng thái đất khi áp dụng." />
@@ -162,21 +152,16 @@
         <text name="rhm_help_hud_sub3" text="Thông số Nghẽn, Độ ẩm &amp; Đất trên HUD" />
         <text name="rhm_help_hud_3" text="Trong lúc vận hành, HUD cảnh báo trước khi sự cố làm dừng máy:&#10;- Chỉ báo Nghẽn băng tải xuất hiện khi vật liệu tích tụ (chuyển vàng ở mức 35% Cảnh báo, cam/đỏ ở 65% Trượt ly hợp, và báo động ở 100% Tắc nghẽn).&#10;- Độ ẩm hiển thị % độ ẩm hạt, độ ướt bề mặt luống rơm, hoặc trạng thái đất tầng dưới (Khô / Tối ưu / Dính / Lầy bùn) cho máy thu hoạch củ.&#10;- Khi nâng hàm cắt ở đầu bờ (headland), số liệu năng suất ổn định gần nhất sẽ được giữ lại trong giây lát để con số không bị nhảy loạn." />
         <text name="rhm_help_hud_sub4" text="Vì sao máy cũ hiển thị dấu gạch ngang (--%) thay cho số" />
-        <text name="rhm_help_hud_4" text="Nếu một máy gặt cơ bản hiển thị '--%' ở mục Hao hụt hoặc Độ ẩm, đây là tính năng mô phỏng chân thực chứ không phải lỗi:&#10;- Cấp 1 (Tiêu chuẩn): máy cơ khí thuần túy không có cảm biến hao hụt hay cảm biến độ ẩm điện tử.&#10;- Cấp 2 (Bộ cảm biến): bổ sung cảm biến hao hụt hạt trên sàng (Hao hụt % hiển thị trực tiếp trên HUD).&#10;- Cấp 3 (Màn hình Năng suất) &amp; Cấp 4 (Opti-Harvest AI): bổ sung cảm biến độ ẩm cây trồng kỹ thuật số nên cả Hao hụt % lẫn Độ ẩm % đều hiển thị trực tiếp." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_4" text="Nếu máy cơ bản hiện '--%', đó là tính chân thực:&#10;- Cấp 1 (Cơ khí): không có cảm biến.&#10;- Cấp 2 (Cảm biến thất thoát): hiện % thất thoát.&#10;- Cấp 3 (Viễn trắc) &amp; Cấp 4 (Tự động tối ưu Pro): thêm cảm biến độ ẩm." />
         <text name="rhm_help_calibration_title" text="3. Thiết bị hiệu chỉnh trong cabin (Shift+K)" />
         <text name="rhm_help_calibration_main_sub" text="Tinh chỉnh máy gặt Cấp 1 &amp; Gán phím phần cứng" />
         <text name="rhm_help_calibration_main_text" text="Nhấn Right Shift + K bên trong máy gặt để mở Bảng hiệu chỉnh. Máy Cấp 1 hoàn toàn dùng cơ khí: các vùng tối ưu màu xanh lá, cấu hình đã lưu và nút AI đều bị khóa, nên người vận hành phải tự chỉnh thông số thủ công theo loại cây và tải động cơ.&#10;&#10;Tất cả các điều khiển cốt lõi (Vòng tua Rô-to/Trống, Khe hở máng tuốt mm, Vòng tua Quạt làm sạch, Sàng trên &amp; dưới mm, và Mức tải mục tiêu %) cũng có thể gán vào phím bàn phím vật lý, vô-lăng hoặc cần điều khiển trong menu Điều khiển của FS25." />
         <text name="rhm_help_calibration_rotor_sub" text="Cấp 2–3: Vùng xanh tối ưu, Đồng hồ SEP / CLN &amp; Cấu hình đã lưu" />
         <text name="rhm_help_calibration_rotor_text" text="Nâng cấp lên Cấp 2 mở khóa các vùng tối ưu màu xanh lá sáng trên mọi thanh trượt cùng tính năng lưu cấu hình cây trồng tùy chỉnh:&#10;- Đồng hồ trực tiếp SEP (Phân tách) và CLN (Làm sạch) trên bảng hiển thị ngay liệu trống/máng tuốt hay quạt/sàng đang gây ra hao hụt.&#10;- Dùng [-] / [+] hoặc kéo thanh trượt vào vùng xanh (vùng này tự động dịch chuyển khi độ ẩm cây trồng tăng lên), sau đó nhấp 'SAVE PROFILE' (có thể thêm ghi chú/thẻ tùy chọn) và quản lý các cấu hình đã lưu bất cứ lúc nào trong thẻ cuộn 'PROFILES'.&#10;- Cấp 3 bổ sung thêm các thẻ trực tiếp về Tải động cơ, Hiệu suất và Dự đoán hao hụt." />
-        <text name="rhm_help_calibration_presets_sub" text="Cấp 4 Opti-Harvest AI: Tự động hiệu chỉnh một chạm" />
-        <text name="rhm_help_calibration_presets_text" text="Máy gặt Cấp 4 mở khóa nút 'AI AUTO-CALIB' và tính năng tự động tinh chỉnh chủ động. Nhấn 'AI AUTO-CALIB' sẽ đọc loại cây đang gặt và điều kiện độ ẩm hiện tại để đưa mọi thanh trượt trống, máng tuốt, quạt và sàng vào vùng mục tiêu tối ưu chỉ bằng một cú nhấp.&#10;&#10;Trong khi thu hoạch, chế độ hành trình Cấp 4 tự tinh chỉnh tốc độ rô-to và quạt mỗi 2 giây ngay khi đang chạy khi độ ẩm hoặc mật độ cỏ dại thay đổi trên ruộng." />
+        <text name="rhm_help_calibration_presets_sub" text="Cấp 4 Tự động tối ưu Pro: chỉnh nhanh một chạm" />
+        <text name="rhm_help_calibration_presets_text" text="Cấp 4 mở khóa nút 'TỰ CHỈNH' và tự tinh chỉnh liên tục khi gặt.&#10;&#10;Mỗi 2 giây hệ thống tự điều chỉnh rô-to và quạt gió." />
         <text name="rhm_help_calibration_nav_sub" text="Kéo thả, Neo vị trí &amp; Đóng gọn bằng Esc" />
         <text name="rhm_help_calibration_nav_text" text="Giống như HUD, Bảng hiệu chỉnh có thể được kéo bằng thanh tiêu đề phía trên và hít từ tính ngay bên dưới đồng hồ góc trên bên phải.&#10;&#10;Nhấn Right Shift + K lần nữa hoặc nhấn Esc để đóng bảng gọn gàng — Esc chỉ đóng cửa sổ Lưu cấu hình hoặc chính bảng hiệu chỉnh mà không làm bật menu tạm dừng FS25 bên dưới." />
-
-        <!-- PAGE 4: FIELD ODOMETER & FLEET ANALYTICS (SHIFT+J) -->
-                        <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
         <text name="rhm_help_presets_title" text="4. Sổ tay hiệu chuẩn cây trồng (RPM &amp; mm)" />
         <text name="rhm_help_presets_sub1" text="Cài đặt phổ quát: Tại sao RPM và mm hoàn toàn giống nhau trên mọi máy gặt" />
         <text name="rhm_help_presets_1" text="Trên máy tính bảng cabin (Shift Phải + K), mọi thông số đều hiển thị bằng đơn vị vật lý thực: số vòng quay mỗi phút (RPM) và khe hở milimet (mm). Quy tắc nông học nền tảng: các cài đặt tối ưu cơ bản cho mọi loại cây trồng là HOÀN TOÀN GIỐNG NHAU trên mọi dòng máy gặt đập, bất kể công suất động cơ (từ 300 đến 800 mã lực) hay độ rộng hàm cắt! Đặc tính sinh học của bông lúa mì hay bắp ngô không thay đổi: lúa mì luôn cần tốc độ trống đập khoảng ~800 RPM và gió quạt khoảng ~960 RPM. Mã lực động cơ và bề rộng hàm cắt chỉ quyết định tốc độ làm việc (km/h) và năng suất thông lượng (t/h), được RHM tự động điều tiết để chống quá tải." />
@@ -188,7 +173,6 @@
         <text name="rhm_help_presets_4" text="Độ ẩm ảnh hưởng đến lực cản tuốt và hao hụt hạt qua ba vùng rõ rệt so với ngưỡng an toàn của từng loại cây (ví dụ: 14.0% cho lúa mì, 9.0% cho cải dầu, 15.0% cho ngô):&#10;- Vùng Xanh (tối đa tới ngưỡng): cây khô tối ưu; không bị phạt độ ẩm và đạt hiệu suất tối đa.&#10;- Vùng Vàng (cao hơn ngưỡng từ +0.1% đến +4.0%): rơm ẩm làm tăng tải; chỉnh thanh trượt vào vùng xanh đã dịch chuyển giúp giảm mạnh hao hụt nhưng đổi lại tải động cơ cao hơn.&#10;- Vùng Đỏ (cao hơn ngưỡng &gt; +4.0% hoặc trời mưa): cây rất ướt; ngay cả cài đặt tối ưu cũng không thể triệt tiêu hết hao hụt do ẩm và lực cản động cơ tăng vọt.&#10;&#10;Mẹo nhanh khi gặt hạt ẩm (trong khoảng 14–16%): tăng tốc độ rô-to (+50–80 RPM), tăng tốc độ quạt (+30–50 RPM), và mở rộng sàng trên một chút (+1–2 mm). Bảng Cấp 2–4 tự động dịch chuyển vùng xanh giúp bạn." />
         <text name="rhm_help_presets_sub5" text="Cây trồng mod và bản đồ tùy chỉnh: Tự động nhận diện" />
         <text name="rhm_help_presets_5" text="1. Cây trồng mod có sẵn trong cơ sở dữ liệu RHM:&#10;&#10;- Lúa mạch đen, Tiểu hắc mạch, Lúa mì spelt: chỉnh như lúa mì (Rotor 780–820 RPM, Máng đập 5–7 mm, Quạt gió 940–980 RPM, Sàng 14/7 mm).&#10;&#10;- Kiều mạch: Rotor 530–570 RPM, Máng đập 12–14 mm, Quạt 730–770 RPM, Sàng 12/6 mm.&#10;&#10;- Kê: Rotor 780–820 RPM, Máng đập 5–7 mm, Quạt 850–890 RPM, Sàng 14/7 mm.&#10;&#10;- Lanh, Mù tạt: Rotor 830–870 RPM, Máng đập 14–16 mm, Quạt 780–820 RPM, Sàng 9/4 mm.&#10;&#10;- Anh túc: Rotor 430–470 RPM, Máng đập 12–14 mm, Quạt 430–470 RPM, Sàng 7/3 mm.&#10;&#10;- Gai dầu: Rotor 630–670 RPM, Máng đập 12–14 mm, Quạt 830–870 RPM, Sàng 14/7 mm.&#10;&#10;- Hồng hoa: như hướng dương (Rotor 340–380 RPM, Quạt 730–770 RPM, Sàng 18/10 mm).&#10;&#10;- Cỏ ba lá: Rotor 780–820 RPM, Máng đập 4–6 mm, Quạt 430–470 RPM, Sàng 7/3 mm.&#10;&#10;- Cỏ linh lăng (ủ chua): Máy băm — Quạt ~1250, Trống ~1130, Trục ~420 RPM.&#10;&#10;2. Bộ nhận diện tự động cho bản đồ: RHM quét khối lượng riêng và rơm rạ từ bản đồ. Quy tắc 4 nhóm (Tier 1): ngũ cốc có rơm = lúa mì; hạt có dầu nhỏ = hạt cải; đậu hạt lớn = đậu Hà Lan; cỏ = quạt gió tối thiểu. Trên Tier 2–4, vùng xanh tối ưu được tính tự động." />
-
         <text name="rhm_help_trip_title" text="5. Hồ sơ ruộng, Chuyến gặt &amp; Phân tích đội máy (Shift+J)" />
         <text name="rhm_help_trip_sub1" text="Trung tâm phân tích 5 thẻ (Trong cabin &amp; Đi bộ)" />
         <text name="rhm_help_trip_1" text="Nhấn Right Shift + J bất cứ lúc nào — cả khi ngồi trong máy gặt lẫn khi đi bộ — để mở Trung tâm phân tích (nhấn Right Shift + J lần nữa hoặc Esc để đóng). Khi ở trong máy gặt sẽ hiển thị 5 thẻ (hoặc 4 thẻ trang trại khi đi bộ):&#10;1. Chuyến hiện tại (đồng hồ hành trình trong máy gặt)&#10;2. Ruộng trang trại &amp; Hồ sơ ruộng&#10;3. Đội máy gặt (thông số trực tiếp của mọi máy thu hoạch thuộc trang trại)&#10;4. Phân tích mùa vụ (chi tiết theo năm &amp; từng loại cây)&#10;5. 'RH Map' (bản đồ độ ẩm tương tác &amp; ranh giới ruộng đã quét)." />
@@ -198,8 +182,6 @@
         <text name="rhm_help_trip_3" text="Thẻ Ruộng trang trại hiển thị một dòng tổng kết gọn gàng cho mỗi thửa ruộng hoặc cụm ruộng gộp (không còn dòng trùng lặp cho cây trồng hay rơm), kèm bộ lọc Quyền sở hữu (Tất cả / Sở hữu / Hợp đồng), Trạng thái (Đang làm / Sẵn sàng / Đang mọc / Đã thu hoạch), và Mùa vụ/Toàn thời gian.&#10;&#10;Nhấn X (hoặc 'Mở ruộng') trên bất kỳ dòng nào để xem Hồ sơ ruộng chi tiết: diện tích ruộng thực tế đã quét, các thẻ cây trồng nếu nhiều loại cây cùng nằm trên một thửa gộp, thẻ Rơm riêng (trạng thái, biên lợi nhuận, khối lượng đã nhặt), 5 thanh nguyên nhân hao hụt, cấu trúc thửa đất và Nhật ký vận hành theo từng máy." />
         <text name="rhm_help_trip_sub4" text="Đội máy gặt &amp; Phân tích mùa vụ nhiều năm" />
         <text name="rhm_help_trip_4" text="Đội máy gặt cho phép bạn kiểm tra mọi máy thu hoạch của trang trại theo thời gian thực từ bất cứ đâu — vị trí đang hoạt động (Ruộng số # hoặc Đang đỗ tại trại), tốc độ, tải động cơ, năng lực thông qua (t/h), mức thùng chứa hạt, độ mòn hàm cắt và cấp điện tử.&#10;&#10;Phân tích mùa vụ tổng hợp hiệu suất trang trại qua nhiều năm, các loại cây thu hoạch hàng đầu và thống kê tổng hao hụt qua các mùa vụ." />
-
-        <!-- PAGE 5: GRAIN LOSS & DIAGNOSTICS -->
         <text name="rhm_help_croploss_title" text="6. Thất thoát nông sản &amp; Chẩn đoán" />
         <text name="rhm_help_croploss_sub1" text="Khấu trừ vật lý vào thùng hạt &amp; Hành vi luống rơm" />
         <text name="rhm_help_croploss_1" text="Hao hụt mùa vụ trong Realistic Harvesting hoàn toàn mang tính vật lý: hạt chưa tuốt sạch hoặc bị quạt thổi bay được trừ trực tiếp khỏi sản lượng đi vào thùng chứa thay vì chỉ hiện con số giả. Chạy quá tải tối ưu hoặc cắt với cài đặt kém sẽ làm giảm rõ rệt sản lượng tấn thu được.&#10;&#10;Khi chế độ thả luống rơm (swath) được bật, phần hạt chưa tách hết sẽ theo phía sau rơi xuống luống rơm; trên máy băm thức ăn gia súc và máy hái bông, hao hụt tuốt hạt là 0% vì toàn bộ sinh khối đều được thu hoạch." />
@@ -207,26 +189,20 @@
         <text name="rhm_help_croploss_2" text="Mọi hao hụt được theo dõi theo 5 nguyên nhân hiển thị trong Shift+J:&#10;1. Tốc độ &amp; Quá tải: ép tải động cơ vượt quá 85–95% làm quá tải bộ phận phân tách và sàng.&#10;2. Cài đặt hiệu chỉnh: thông số rô-to, máng tuốt, quạt hoặc sàng nằm ngoài vùng xanh sẽ làm vỡ hạt hoặc thổi hạt sạch bay ra sau.&#10;3. Độ ẩm cây trồng: gặt vượt ngưỡng độ ẩm an toàn của cây ở vùng Vàng hoặc Đỏ khiến rơm ướt giữ chặt hạt.&#10;4. Mòn thanh cắt: lưỡi dao mòn làm rụng hạt ngay tại hàm cắt — hãy sửa chữa hàm cắt định kỳ.&#10;5. Độ dốc ruộng: nghiêng ngang sườn dốc (&gt;4°) dồn vật liệu về một phía máng sàng, làm giảm khả năng phân tách." />
         <text name="rhm_help_croploss_sub3" text="Còi báo quá tải cabin &amp; Chẩn đoán trên màn hình" />
         <text name="rhm_help_croploss_3" text="Khi tải động cơ vượt quá 95% hoặc hao hụt tăng vọt, thiết bị đầu cuối trong cabin sẽ phát còi báo quá tải. Ở chế độ 'Smart Buzzer' khuyên dùng, còi phát ba nhịp ngắn kèm thời gian nghỉ 18 giây để cảnh báo bạn mà không gây ồn ào liên tục.&#10;&#10;Khi nghe thấy tiếng còi, hãy giảm tốc độ di chuyển, kiểm tra các vùng hiệu chỉnh trong Shift+K (đặc biệt là SEP/CLN), kiểm tra % nghẽn hoặc tắt máy băm rơm để khôi phục công suất dự phòng." />
-
-        <!-- PAGE 7: ELECTRONICS UPGRADE TIERS -->
         <text name="rhm_help_upgrades_title" text="7. Các gói cấp độ điện tử (Tier 1–4)" />
         <text name="rhm_help_upgrades_sub1" text="Bốn cấp độ điện tử tại Đại lý &amp; Xưởng sửa chữa" />
-        <text name="rhm_help_upgrades_1" text="Mỗi máy gặt đều có thể lắp đặt Gói điện tử RHM khi mua mới hoặc tại xưởng của trang trại (cấu hình 'Gói điện tử RHM'):&#10;- Cấp 1 'Tiêu chuẩn' (€0): điều khiển cơ khí nguyên bản cơ bản.&#10;- Cấp 2 'Bộ cảm biến' (€3,500): cảm biến hao hụt hạt, vùng xanh tối ưu &amp; lưu cấu hình.&#10;- Cấp 3 'Màn hình Năng suất' (€8,500): cảm biến độ ẩm, thông số tải/hiệu suất trực tiếp &amp; theo dõi đội máy.&#10;- Cấp 4 'Opti-Harvest AI' (€15,000): Tự hiệu chỉnh 1 chạm &amp; tự động tinh chỉnh chủ động khi đang chạy." />
-        <text name="rhm_help_upgrades_sub2" text="Cấp 1 (Cơ khí) vs. Cấp 2 (Bộ cảm biến)" />
+        <text name="rhm_help_upgrades_1" text="Mỗi máy gặt có thể nâng cấp tại cửa hàng hoặc xưởng:&#10;- Cấp 1 'Cơ khí' (€0)&#10;- Cấp 2 'Cảm biến thất thoát' (€3.500)&#10;- Cấp 3 'Viễn trắc' (€8.500)&#10;- Cấp 4 'Tự động tối ưu Pro' (€15.000)" />
+        <text name="rhm_help_upgrades_sub2" text="Cấp 1 (Cơ khí) vs Cấp 2 (Cảm biến thất thoát)" />
         <text name="rhm_help_upgrades_2" text="Máy gặt Cấp 1 không có cảm biến điện tử: HUD hiển thị '--%' cho hao hụt và độ ẩm, vùng xanh trên thanh trượt Shift+K bị ẩn, và công nhân AI thuê ngoài mắc sai số tinh chỉnh rất lớn (lên tới ±18%).&#10;&#10;Cấp 2 (€3,500) lắp đặt cảm biến hao hụt áp điện ở sàng (Hao hụt % hiển thị trực tiếp trên HUD), mở khóa vùng xanh tối ưu trên mọi thanh trượt Shift+K, mở bộ nhớ cây trồng 'SAVE PROFILE' / 'PROFILES', và giảm sai số hiệu chỉnh của công nhân AI xuống ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Cấp 3 (Màn hình Năng suất) &amp; Cấp 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="Cấp 3 (€8,500) bổ sung cảm biến độ ẩm quang học (Độ ẩm % hiển thị trực tiếp trên HUD), mở khóa thẻ Tải / Hiệu suất / Dự đoán hao hụt trực tiếp trong Shift+K, Telemetri Đội máy đầy đủ trong Shift+J, và giảm sai số tinh chỉnh của công nhân AI xuống ±4%.&#10;&#10;Cấp 4 (€15,000) mở khóa 'AI AUTO-CALIB' cùng cơ chế tinh chỉnh động mỗi 2 giây khi đang chạy để giữ cài đặt bám sát vùng xanh cho cây ẩm (giảm thiểu hao hụt mà không gian lận thêm công suất động cơ giả tạo), đồng thời giúp công nhân AI đạt sai số hiệu chỉnh 0%." />
-
-        <!-- PAGE 8: AI WORKERS & FLEET AUTOMATION -->
+        <text name="rhm_help_upgrades_sub3" text="Cấp 3 (Viễn trắc) &amp; Cấp 4 (Tự động tối ưu Pro)" />
+        <text name="rhm_help_upgrades_3" text="Cấp 3 (€8.500): cảm biến độ ẩm, thẻ trực tiếp, đội máy, sai số AI ±4%.&#10;&#10;Cấp 4 (€15.000): 'TỰ CHỈNH', chỉnh mỗi 2 giây và 0% sai số." />
         <text name="rhm_help_ai_workers_title" text="8. Thợ làm thuê AI &amp; Tự động hóa" />
         <text name="rhm_help_ai_workers_sub1" text="Điều tiết tốc độ động cơ &amp; Miễn nhiễm nghẽn cho AI" />
         <text name="rhm_help_ai_workers_1" text="Công nhân AI thuê ngoài và hệ thống tự lái trên ruộng được điều khiển tự động thông qua bộ kiểm soát tải động cơ của máy gặt để họ không còn lao vun vút qua ruộng với tốc độ phi thực tế và hao hụt khổng lồ nữa. Bộ điều tốc giữ công nhân trong dải tải hiệu quả 85–95% và tự động giảm tốc nếu hao hụt vượt quá giới hạn mục tiêu của trang trại bạn.&#10;&#10;Để đảm bảo các trợ lý tự động hoạt động ổn định khi không có người trông coi, công nhân AI được miễn nhiễm với tình trạng nghẽn băng tải." />
         <text name="rhm_help_ai_workers_sub2" text="Tay nghề thợ làm thuê: ảnh hưởng của cấp máy đến chất lượng" />
-        <text name="rhm_help_ai_workers_2" text="Khi người làm thuê ngồi vào ghế lái, họ sẽ tự điều chỉnh các thông số vận hành của máy gặt. Chất lượng công việc phụ thuộc trực tiếp vào gói điện tử của máy: trên máy Tier 1, thợ làm việc như người tập việc vụng về với sai số cài đặt lên tới ±18% (dẫn đến thất thoát nhiều hoặc hao xăng dầu). Trên Tier 2, sai số giảm xuống ±10%, trên Tier 3 còn ±4%, và trên máy Tier 4 có hệ thống lái Opti-Harvest, thợ làm việc chuẩn xác như chuyên gia hàng đầu với sai số 0%, đảm bảo chất lượng thu hoạch hoàn hảo." />
+        <text name="rhm_help_ai_workers_2" text="Độ chính xác của công nhân tùy cấp máy: Cấp 1 ±18%, Cấp 2 ±10%, Cấp 3 ±4%, Cấp 4 (Tự động tối ưu Pro) 0%." />
         <text name="rhm_help_ai_workers_sub3" text="Duy trì cài đặt thủ công của người chơi &amp; Xả hàng khi chạy" />
         <text name="rhm_help_ai_workers_3" text="Nếu bạn đã đích thân hiệu chỉnh máy trong Shift+K hoặc lưu cấu hình cho loại cây trồng, hãy kiểm tra cài đặt: mục «Điều chỉnh bởi người làm thuê» mặc định ở chế độ «Giữ nguyên của tôi». Ở chế độ này, thợ làm thuê sẽ không bao giờ thay đổi thông số của bạn và làm việc đúng theo cấu hình bạn đã lưu. Tùy chọn «Tự động điều chỉnh» cho phép thợ tính toán lại thông số theo cấp độ máy, còn «Tắt» cấm thợ can thiệp. Quy trình xả hàng di động sang xe rơ-moóc chạy song song được hỗ trợ đầy đủ mà không cần dừng máy gặt." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
         <text name="rhm_help_moisture_title" text="9. Hệ thống Độ ẩm 3 lớp &amp; Thời tiết" />
         <text name="rhm_help_moisture_sub1" text="Ba lớp độ ẩm vật lý độc lập" />
         <text name="rhm_help_moisture_1" text="Realistic Harvesting mô phỏng đồng thời ba kênh độ ẩm tách biệt:&#10;1. Độ ẩm lõi hạt / cây trồng (%): độ ẩm bên trong hạt thay đổi chậm theo ngày và thời tiết, quyết định độ khô an toàn khi lưu kho và năng lượng cần cho việc tuốt.&#10;2. Độ ướt bề mặt (Sương, Rơm &amp; Luống): phản ứng nhanh với sương sáng/tối và mưa — rơm ẩm dễ quấn trục và làm giảm phân tách ngay cả khi hạt gần như đã khô.&#10;3. Độ ẩm đất tầng dưới (Khô / Tối ưu / Dính / Lầy bùn): kiểm soát lực cản kéo đối với máy thu hoạch cây lấy củ và theo dõi tốc độ khô của ruộng." />
@@ -250,8 +226,6 @@
         <text name="rhm_help_clog_2" text="Hai phương pháp thông nghẽn chân thực được hỗ trợ tùy theo Chế độ nghẽn của máy chủ:&#10;1. Đảo chiều nạp từ cabin (Giữ Right Shift + B): dừng xe hoàn toàn (&lt; 1.2 km/h) và giữ RShift + B để quay ngược băng tải nạp, đẩy khối cây bị kẹt ra ngoài. Xử lý được nghẽn trượt ly hợp 35–99% ở mọi chế độ, và xử lý nghẽn 100% ở chế độ 'Chỉ đảo chiều'.&#10;2. Gỡ thủ công khi đi bộ (Giữ Right Shift + C): ở chế độ 'Thực tế', tắc cứng 100% sẽ khóa bộ truyền động — bước xuống cabin, đi tới gần hàm cắt/khoang nạp và giữ RShift + C trong 10 giây để kéo khối cây bị kẹt ra." />
         <text name="rhm_help_clog_sub3" text="Nguyên nhân, Máy được hỗ trợ &amp; Tương thích mod" />
         <text name="rhm_help_clog_3" text="Nghẽn xảy ra do quá tải động cơ cấp tính (&gt;=95%), tăng vọt khối lượng đột ngột (cục rơm/luống dày khi tải cao), thừa độ ẩm/sương trên cây, cỏ dại xanh, và sai lệch hiệu chỉnh Shift+K nghiêm trọng.&#10;- Hỗ trợ: máy gặt ngũ cốc, máy băm thức ăn gia súc và máy thu hoạch củ (bông, mía, nho và ô-liu được miễn trừ).&#10;- Công nhân AI: miễn nhiễm nghẽn để trợ lý tự động không bao giờ bị kẹt giữa chừng khi không có người giám sát.&#10;- Tương thích: nếu phát hiện addon nghẽn bên ngoài, RHM tự động nhường quyền kiểm soát nghẽn để tránh tắc kép." />
-
-        <!-- PAGE 10: FORAGE & SPECIALTY HARVESTERS -->
         <text name="rhm_help_special_title" text="12. Máy băm thức ăn gia súc, Cây lấy củ &amp; Máy chuyên dụng" />
         <text name="rhm_help_special_sub1" text="Máy băm thức ăn gia súc tự hành: Chia công suất &amp; Luống phơi" />
         <text name="rhm_help_special_1" text="Máy băm thức ăn gia súc băm toàn bộ thân cây thành thức ăn ủ chua, nên hao hụt tuốt hạt luôn bằng 0%. Công suất động cơ khả dụng được chia cho các trục cuốn nạp (18%), trống băm (62%) và quạt tăng tốc xả (20%).&#10;&#10;Khi nhặt luống cỏ khô, rơm hoặc cỏ tươi bằng đầu nhặt pickup, luống dày hoặc ẩm sẽ làm tăng lực cản trục cuốn nạp và nguy cơ nghẽn — hãy kiểm tra độ ẩm luống trước bằng Đầu dò Đất &amp; Luống cầm tay." />
@@ -259,11 +233,9 @@
         <text name="rhm_help_special_2" text="Máy thu hoạch củ (khoai tây, củ cải đường, cà rốt, củ cải trắng, hành tây) kéo lưỡi cày ngầm dưới đất, tiêu tốn lực kéo rất lớn (~7 HP cho mỗi mét bề rộng làm việc cộng thêm 10% lực cản khung gầm), tự nhiên giới hạn tốc độ ở mức 5–8 km/h.&#10;&#10;Độ ẩm đất tầng dưới (kiểm tra bằng Đầu dò đất hoặc 'RH Map') ảnh hưởng mạnh tới lực cản: đất Tối ưu cho thu hoạch trơn tru, trong khi đất Dính hoặc Lầy bùn làm tăng lực cản lăn/kéo và nguy cơ nghẽn khoang nạp." />
         <text name="rhm_help_special_sub3" text="Thu hoạch bông, nho, ô liu &amp; Khung gầm hệ thống (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Máy thu hoạch bông tiêu thụ tới 55 mã lực cho mỗi tấn bông thô do guồng cọc hái tốc độ cao và buồng ép kiện tròn thủy lực. Máy thu hoạch nho và ô liu tính toán lực cản của cơ cấu rung lắc cành và quạt làm sạch. Nếu bạn sử dụng khung gầm bánh rộng NEXAT (1.100 mã lực) kết hợp mô-đun gặt NEXCO, hệ thống RHM sẽ tự động truyền toàn bộ công suất của đầu kéo qua các khớp nối, đảm bảo vận hành ổn định không bị sụt áp hay mất công suất." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
         <text name="rhm_help_difficulty_title" text="13. Chế độ độ khó &amp; Cài đặt" />
         <text name="rhm_help_difficulty_sub1" text="Thiết lập sẵn độ khó &amp; Tùy chọn vật lý (ESC → Cài đặt trò chơi)" />
-        <text name="rhm_help_difficulty_1" text="Tùy biến độ chân thực tại Escape → Cài đặt trò chơi → Realistic Harvesting:&#10;- Độ khó động cơ &amp; Độ khó hao hụt: chọn Arcade (tốc độ mặc định / 0% hao hụt), Vừa phải (Moderate), hoặc Thực tế (Realistic).&#10;- Chế độ điều tốc: Predictive PI (khuyên dùng), Theo cấp độ (Per-Level), hoặc Cổ điển.&#10;- Các bật/tắt riêng lẻ: Giới hạn tốc độ nghiêm ngặt, Mô phỏng độ ẩm (+ Nguồn độ ẩm: Tích hợp sẵn / Đồng bộ ngoài), Hao hụt mùa vụ, Tải cỏ dại &amp; Giảm tốc do cỏ dại, Hao hụt độ dốc, Hao hụt do mòn, Khởi động hàm cắt độc lập, và Tăng lực động cơ (+5% đến +50%)." />
+        <text name="rhm_help_difficulty_1" text="Tùy chỉnh trong ESC → Cài đặt trò chơi:&#10;- Độ khó: Arcade, Bình thường hoặc Thực tế.&#10;- Bộ điều tốc: Thích ứng, Theo cấp máy hoặc Cổ điển.&#10;- Công tắc riêng cho độ ẩm, thất thoát, cỏ dại, độ dốc và hao mòn." />
         <text name="rhm_help_difficulty_sub2" text="Nghẽn máy, Tinh chỉnh AI &amp; Tùy chọn đặt lại chuyến" />
         <text name="rhm_help_difficulty_2" text="Tinh chỉnh tự động hóa và độ tin cậy cơ khí trong Cài đặt trò chơi:&#10;- Nghẽn băng tải nạp (6 tùy chọn): Chế độ (Tắt / Chỉ đảo chiều / Thực tế), Độ nhạy (Thấp / Tiêu chuẩn / Cao), Yếu tố (Chỉ quá tải / Mọi yếu tố), và Tự giảm tốc khi trượt ly hợp.&#10;- Hiệu chỉnh công nhân AI: Giữ cài đặt của người chơi (khuyên dùng), Luôn tự động chỉnh, hoặc Tắt.&#10;- Tự động đặt lại chuyến: Thông minh (Đổi ruộng/Cây), Chỉ khi đổi cây, hoặc Thủ công (RShift+R)." />
         <text name="rhm_help_difficulty_sub3" text="Hiển thị HUD, Cảnh báo âm thanh, Đơn vị &amp; Quy tắc Multiplayer" />
@@ -272,16 +244,16 @@
         <text name="rhm_ui_section_cleaning" text="HỆ THỐNG LÀM SẠCH" />
         <text name="rhm_ui_section_discharge" text="XẢ HẠT VÀ BĂM RƠM" />
         <text name="rhm_ui_section_performance" text="HIỆU SUẤT HOẠT ĐỘNG" />
-        <text name="rhm_ui_tier1_manual" text="CẤP 1 - THỦ CÔNG" />
+        <text name="rhm_ui_tier1_manual" text="CẤP 1 - CƠ KHÍ" />
         <text name="rhm_ui_tier2_sensors" text="CẤP 2 - CẢM BIẾN" />
-        <text name="rhm_ui_tier3_monitor" text="CẤP 3 - ĐO TỪ XA" />
-        <text name="rhm_ui_tier4_opti" text="CẤP 4 - AI TỐI ƯU" />
+        <text name="rhm_ui_tier3_monitor" text="CẤP 3 - VIỄN TRẮC" />
+        <text name="rhm_ui_tier4_opti" text="CẤP 4 - AUTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="TẢI ĐỘNG CƠ" />
         <text name="rhm_ui_card_efficiency" text="HIỆU QUẢ" />
         <text name="rhm_ui_card_predicted_loss" text="DỰ ĐOÁN HAO HỤT" />
-        <text name="rhm_ui_btn_ai_auto" text="AI TỰ ĐỘNG HIỆU CHUẨN" />
-        <text name="rhm_ui_btn_auto_locked" text="TỰ ĐỘNG (ĐÃ KHÓA)" />
+        <text name="rhm_ui_btn_ai_auto" text="TỰ CHỈNH" />
+        <text name="rhm_ui_btn_auto_locked" text="TỰ ĐỘNG (KHÓA)" />
         <text name="rhm_ui_btn_load_preset" text="TẢI THIẾT LẬP" />
         <text name="rhm_ui_btn_save_profile" text="LƯU CẤU HÌNH" />
         <text name="rhm_ui_btn_load_locked" text="TẢI (ĐÃ KHÓA)" />
@@ -294,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="ĐỘ ẨM CAO" />
         <text name="rhm_ui_env_weeds" text="NHIỄM CỎ DẠI" />
         <text name="rhm_ui_env_damp_weeds" text="ẨM ƯỚT VÀ CỎ DẠI" />
-        <text name="rhm_msg_req_tier4" text="Yêu cầu gói tự lái Opti-Harvest AI (Cấp 4)" />
-        <text name="rhm_msg_req_tier3" text="Cấu hình yêu cầu Màn hình đo từ xa (Cấp 3)" />
-        <text name="rhm_msg_req_tier2" text="Cấu hình yêu cầu Bộ cảm biến (Cấp 2 trở lên)" />
+        <text name="rhm_msg_req_tier4" text="Cần Tự động tối ưu Pro (Cấp 4)" />
+        <text name="rhm_msg_req_tier3" text="Cần Viễn trắc năng suất &amp; độ ẩm (Cấp 3)" />
+        <text name="rhm_msg_req_tier2" text="Hồ sơ cần Cảm biến thất thoát (Cấp 2 trở lên)" />
         <text name="rhm_msg_profile_saved" text="Đã lưu cấu hình: %s" />
         <text name="rhm_msg_profile_loaded" text="Đã tải cấu hình: %s" />
         <text name="rhm_msg_profile_not_found" text="Không tìm thấy cấu hình đã lưu cho loại cây này" />
@@ -304,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="Điều chỉnh công nhân AI" />
-        <text name="rhm_setting_ai_tuning_long" text="Xác định cách AI xử lý cài đặt máy. 'Giữ cài đặt của tôi' bảo lưu các cấu hình thủ công. 'Luôn tự hiệu chuẩn' căn chỉnh theo cấp điện tử. 'Tắt' ngăn AI thay đổi cài đặt." />
+        <text name="rhm_setting_ai_tuning_long" text="Điều chỉnh cách công nhân AI và Courseplay hiệu chỉnh máy gặt. 'Giữ cài đặt của tôi' bảo lưu giá trị thủ công. 'Luôn tự chỉnh' tính theo cấp máy. 'Tắt' cấm thay đổi." />
         <text name="rhm_setting_ai_tuning_keep" text="Giữ cài đặt của tôi" />
         <text name="rhm_setting_ai_tuning_auto" text="Luôn tự hiệu chuẩn" />
         <text name="rhm_setting_ai_tuning_disabled" text="Đã tắt" />
@@ -329,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Bộ nhớ tốc độ bờ ruộng" />
         <text name="rhm_tut_headland_msg" text="Khi nhấc hàm cắt lúc quay đầu bờ ruộng, máy gặt ghi nhớ tốc độ làm việc. Khi hạ hàm ở luống mới, máy sẽ tăng tốc êm ái không bị giật." />
         <text name="rhm_tut_upgrade_title" text="Nâng cấp máy gặt" />
-        <text name="rhm_tut_upgrade_msg" text="Máy gặt cơ bản cần căn chỉnh thủ công. Nâng cấp điện tử tại xưởng để mở khóa Bộ cảm biến (Cấp 2), Màn hình năng suất (Cấp 3) hoặc Opti-Harvest AI (Cấp 4)." />
+        <text name="rhm_tut_upgrade_msg" text="Máy gặt cơ bản cần chỉnh tay. Nâng cấp tại xưởng: Cảm biến (Cấp 2), Viễn trắc (Cấp 3) hoặc Tự động tối ưu Pro (Cấp 4)." />
         <text name="rhm_tut_hud_drag_title" text="HUD Tương Tác" />
-        <text name="rhm_tut_hud_drag_msg" text="Bạn có thể định vị lại HUD ở bất cứ đâu trên màn hình bằng cách giữ Chuột trái (LMB) trên bảng điều khiển, hoặc gắn cố định vào bên dưới menu F1 và các cạnh màn hình." />
+        <text name="rhm_tut_hud_drag_msg" text="Nhấn nút giữa chuột để mở con trỏ, sau đó giữ chuột trái để kéo hoặc gắn HUD cạnh menu F1." />
         <text name="rhm_tut_trip_title" text="Bộ Đếm Ruộng &amp; Nhật Ký" />
-        <text name="rhm_tut_trip_msg" text="Nhấn Shift+J để xem tóm tắt năng suất ruộng, phân tích thiệt hại kinh tế và trạng thái đội máy. Để đặt lại nhanh bộ đếm cho ruộng mới, hãy giữ Shift+R trong 1 giây ngay trong cabin!" />
+        <text name="rhm_tut_trip_msg" text="Nhấn Shift phải + J để xem thống kê và đội máy. Giữ Shift phải + R 1 giây để đặt lại bộ đếm!" />
         <text name="rhm_tut_chopper_title" text="Tải Công Suất Máy Băm Rơm" />
         <text name="rhm_tut_chopper_msg" text="Băm rơm tiêu tốn thêm 15-20% công suất động cơ so với rải luống. Nếu bạn cần tốc độ thu hoạch cao hơn trên các ruộng dày đặc, hãy chuyển sang rải luống rơm." />
         <text name="rhm_setting_wear_loss_short" text="Thất thoát do hao mòn máy" />
@@ -341,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Hao mòn" />
         <text name="rhm_ui_cutter_wear" text="Độ mòn hàm cắt" />
         <text name="rhm_ui_combine_wear" text="Độ mòn buồng đập" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Hồ sơ thu hoạch &amp; Bộ đếm ruộng" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Đặt lại bộ đếm ruộng (Giữ)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Nhật ký thu hoạch &amp; bản đồ" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Đặt lại bộ đếm ruộng (giữ)" />
         <text name="rhm_trip_reset_done" text="Đã đặt lại bộ đếm ruộng!" />
         <text name="rhm_tab_trip" text="Ruộng hiện tại / Bộ đếm công việc" />
         <text name="rhm_tab_trip_desc" text="Đo từ xa thời gian thực về sản lượng, diện tích, năng suất trung bình và thiệt hại tài chính cho hoạt động thu hoạch." />
@@ -439,8 +410,8 @@
         <text name="rhm_setting_ai_limiter_desc" text="Tự động giới hạn tốc độ người làm thuê AI khi hao hụt vượt ngưỡng." />
         <text name="rhm_setting_ai_threshold_title" text="NGƯỠNG HAO HỤT AI" />
         <text name="rhm_setting_ai_threshold_desc" text="Tỷ lệ phần trăm hao hụt tối đa cho phép trước khi AI tự động phanh." />
-        <text name="rhm_setting_volunteer_title" text="CÂY TỰ MỌC &amp; CỎ DẠI" />
-        <text name="rhm_setting_volunteer_desc" text="Tạo cỏ dại và cây tự mọc phía sau máy gặt ở những vùng hao hụt cao (>3%)." />
+        <text name="rhm_setting_volunteer_title" text="CÂY TỰ MỌC" />
+        <text name="rhm_setting_volunteer_desc" text="Tạo cỏ dại và cây tự mọc phía sau máy gặt ở những vùng hao hụt cao (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="TỰ ĐỘNG ĐẶT LẠI KHI ĐỔI RUỘNG" />
         <text name="rhm_setting_autoreset_desc" text="Tự động lưu trữ đo lường hiện tại và đặt lại bộ đếm khi sang ruộng khác." />
         <text name="rhm_setting_autoreset_smart" text="Thông minh (Ruộng / Cây trồng)" />
@@ -522,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="Mô phỏng hạt dồn về một bên sàng trên các sườn dốc hơn 4° (hao hụt đến 5%). Tắt để loại bỏ tổn thất do nghiêng địa hình." />
         <text name="rhm_weedload_short" text="Sức cản cỏ dại" />
         <text name="rhm_weedload_long" text="Cỏ dại mọng nước và nhiều xơ quấn vào trống đập làm tăng lực cản cơ học và tải động cơ (lên tới +25%). Tắt để cỏ dại không ảnh hưởng công suất." />
-            <text name="rhm_fleet_badge_mission" text="[Hợp đồng]" />
+        <text name="rhm_fleet_badge_mission" text="[Hợp đồng]" />
         <text name="rhm_fleet_badge_leased" text="[Thuê]" />
         <text name="rhm_cause_settings" text="Cài đặt &amp; Hiệu chuẩn máy" />
         <text name="rhm_advice_settings" text="Hao hụt chủ yếu do hiệu chuẩn máy chưa tối ưu. Điều chỉnh khe hở máng đập, tốc độ trục đập và sàng cho loại cây trồng hiện tại." />
@@ -534,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Chi phí nhiên liệu" />
         <text name="rhm_net_margin" text="Biên lợi nhuận hoạt động ròng" />
         <text name="rhm_tut_calib_warn_title" text="HIỆU CHUẨN MÁY GẶT" />
-        <text name="rhm_tut_calib_warn_msg" text="Máy gặt chưa được hiệu chuẩn cho %s! Thiết lập không phù hợp gây quá tải động cơ và thất thoát hạt nghiêm trọng. Nhấn Shift+K để tải cấu hình tối ưu của nhà sản xuất." />
+        <text name="rhm_tut_calib_warn_msg" text="Máy gặt chưa được hiệu chỉnh cho %s! Nhấn Shift phải + K để điều chỉnh." />
         <text name="rhm_tut_calib_warn_params_msg" text="Phát hiện thiết lập chưa tối ưu cho %s (%s vượt quá dung sai)! Điều này làm giảm công suất và tăng thất thoát. Nhấn Shift+K để hiệu chuẩn." />
         <text name="rhm_tut_calib_ok_title" text="ĐÃ XÁC NHẬN CẤU HÌNH TỐI ƯU" />
         <text name="rhm_tut_calib_ok_msg" text="Tất cả các bộ phận đập và sàng lọc đã được hiệu chuẩn trong phạm vi dung sai tối ưu cho %s. Máy đang hoạt động với hiệu suất tối đa!" />
@@ -551,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Chọn giữa thanh đo từ xa một hàng nhỏ gọn (4 ô) và màn hình năng suất mở rộng (8 ô với lưu lượng khối lượng, năng suất trung bình, tiến độ diện tích và đồng hồ đo)." />
         <text name="rhm_hud_style_compact" text="Nhỏ gọn (4 Ô)" />
         <text name="rhm_hud_style_expanded" text="Màn hình năng suất (8 Ô)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
         <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
@@ -574,14 +544,12 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Straw Walker" />
         <text name="rhm_threshing_rotor" text="Axial Rotor" />
         <text name="rhm_threshing_hybrid" text="Hybrid APS" />
         <text name="rhm_threshing_forage" text="Forage Chopper" />
         <text name="rhm_threshing_root" text="Root Harvester" />
         <text name="rhm_threshing_specialty" text="Specialty" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
         <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
         <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
         <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
@@ -606,23 +574,23 @@
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Áp dụng tự chỉnh (Cấp 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Tốc độ rô-to (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Tốc độ rô-to (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Máng đập / nạp liệu (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Máng đập / nạp liệu (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Tốc độ quạt gió (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Tốc độ quạt gió (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Sàng trên (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Sàng trên (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Sàng dưới (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Sàng dưới (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Tải động cơ mục tiêu (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Tải động cơ mục tiêu (-)" />
         <text name="rhm_warn_external_physics_override" text="Cảnh báo: một mod bên ngoài đã sửa đổi các hàm vật lý nội bộ của Realistic Harvesting ngoài API chính thức. Điều này có thể gây tải động cơ sai lệch, kẹt giới hạn tốc độ hoặc sai số hao hụt nông sản. Vui lòng tắt các tiện ích bổ sung không chính thức." />
         <text name="rhm_warn_conflicting_combine_mod" text="Cảnh báo: Một mod khác về cơ chế thực tế hoặc điều khiển tốc độ và tải của máy gặt đang chạy cùng lúc với Realistic Harvesting. Việc kích hoạt hai hệ thống vật lý máy gặt đồng thời có thể gây xung đột giới hạn tốc độ, tải động cơ và tỷ lệ thất thoát nông sản. Vui lòng chỉ giữ một mod được bật trong bản lưu này." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Đảo chiều băng tải / Thông nghẽn (Giữ)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Thông nghẽn thủ công (Đi bộ)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Đảo chiều băng tải (giữ)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Thông tắc thủ công (đi bộ)" />
         <text name="rhm_setting_clog_mode_title" text="Nghẽn máy gặt" />
         <text name="rhm_setting_clog_mode_desc" text="Mô phỏng nghẽn do quá tải, độ ẩm hoặc cỏ dại. Chỉ đảo chiều: trên cabin; Thực tế: xuống xe thông khi kẹt cứng." />
         <text name="rhm_clog_mode_off" text="Tắt" />
@@ -649,22 +617,22 @@
         <text name="rhm_clog_cause_weeds" text="Nhiều cỏ dại" />
         <text name="rhm_clog_cause_settings" text="Hiệu chỉnh" />
         <text name="rhm_clog_cause_surge" text="Dồn tải đột ngột" />
-        <text name="rhm_hud_clog_slug" text="DỒN" />
+        <text name="rhm_hud_clog_slug" text="TẮC" />
         <text name="rhm_hud_clog_slip" text="TRƯỢT" />
-        <text name="rhm_hud_clog_jam" text="NGHẼN" />
+        <text name="rhm_hud_clog_jam" text="KẸT" />
         <text name="rhm_hud_clog_clear" text="THÔNG" />
         <text name="rhm_ui_clog_risk" text="Nguy cơ nghẽn" />
         <text name="rhm_tut_clog_title" text="NGHẼN HÀM NẠP" />
-        <text name="rhm_tut_clog_msg" text="Quá tải kéo dài hoặc cây ẩm nhiều cỏ dại có thể làm trượt ly hợp hoặc kẹt trống đập. Dừng hẳn và giữ RShift+B (chế độ Thực tế xuống xe bấm RShift+C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Tự động giảm tốc khi nghẹt (>65%)" />
+        <text name="rhm_tut_clog_msg" text="Quá tải hoặc ẩm ướt có thể gây kẹt băng tải. Dừng lại và giữ Shift phải + B để đảo chiều (chế độ Thực tế: xuống xe thông tắc bằng Shift phải + C)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Tự động giảm tốc khi nghẹt (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Tự động giảm tốc độ di chuyển khi mức nghẹt vượt quá 65% để ngăn kẹt cứng 100%." />
         <text name="rhm_speed_governor_mode_short" text="Chế độ điều tốc" />
-        <text name="rhm_speed_governor_mode_long" text="Chọn cách bộ giới hạn tốc độ hoạt động: Predictive PI (quét trước + giữ tải), Theo cấp độ (lì máy vật lý ở Cấp 1-2, Predictive PI ở Cấp 3-4 và AI) hoặc Cổ điển." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Theo cấp độ" />
+        <text name="rhm_speed_governor_mode_long" text="Chọn cách giới hạn tốc độ: Thích ứng (quét trước 9 m), Theo cấp máy (cấp 1-2 giảm lực tự nhiên, 3-4/AI thích ứng), hoặc Cổ điển." />
+        <text name="rhm_speed_governor_predictive" text="Thích ứng (Dự báo)" />
+        <text name="rhm_speed_governor_tier_based" text="Theo cấp máy" />
         <text name="rhm_speed_governor_classic" text="Cổ điển" />
-        <text name="rhm_setting_weed_slowdown_title" text="Giảm tải cỏ dại &amp; làm chậm AI sớm" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Nhẹ nhàng hạ mức tải động cơ mục tiêu ở nơi cỏ dày và giảm tốc công nhân AI sớm hơn khi cảnh báo nghẽn (35-65%). Tắt nếu muốn tự kiểm soát hoàn toàn tốc độ." />
+        <text name="rhm_setting_weed_slowdown_title" text="Bảo vệ tốc độ trong cỏ dại" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Giảm nhẹ tải mục tiêu trong cỏ dày và giảm tốc AI sớm khi cảnh báo tắc (35-65%)." />
         <text name="rhm_clog_cab_prompt" text="Giu RShift+B de dao nguoc bo nap" />
         <text name="rhm_clog_reversing_title" text="Dang dao nguoc bo nap..." />
         <text name="rhm_warn_detected_mod" text="Mod đã phát hiện: %s" />
@@ -673,191 +641,192 @@
         <text name="rhm_moisture_source_desc" text="Chọn hệ thống độ ẩm cho vật lý thu hoạch. Tích hợp (RHM) dùng mô hình 3 lớp (hạt, thân/sương, đất) với vi khí hậu ruộng. Đồng bộ ngoài đọc độ ẩm hạt từ nguồn tương thích nếu có cài đặt." />
         <text name="rhm_moisture_source_native" text="Tích hợp (RHM)" />
         <text name="rhm_moisture_source_external" text="Đồng bộ ngoài" />
-    
-        <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture"/>
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture"/>
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer"/>
-        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
-        <text name="rhm_probe_fc_raining" text="Raining"/>
-        <text name="rhm_probe_fc_ready" text="Ready to harvest"/>
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
-        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
-        <text name="rhm_probe_field_prefix" text="Field"/>
-        <text name="rhm_probe_forecast_na" text="N/A"/>
-        <text name="rhm_probe_grain_function" text="Handheld digital grain moisture meter for standing crops, windrows, combines, trailers, and bales."/>
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)"/>
-        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
-        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
-        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
-        <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
-        <text name="rhm_probe_lbl_soil" text="Soil"/>
-        <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
-        <text name="rhm_probe_micro_edge" text="Field Edge"/>
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
-        <text name="rhm_probe_micro_north" text="North Slope"/>
-        <text name="rhm_probe_micro_open" text="Open Field"/>
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
-        <text name="rhm_probe_micro_south" text="South Slope"/>
-        <text name="rhm_probe_no_crop" text="No crop detected"/>
-        <text name="rhm_probe_scanning" text="Sampling..."/>
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
-        <text name="rhm_probe_soil_function" text="Handheld T-handle topsoil moisture probe for root crop readiness, soil state, and digging drag estimates."/>
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Soil Moisture Probe)"/>
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
-        <text name="rhm_probe_soiltype_loam" text="Loam"/>
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
-        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
-            <text name="rhm_probe_dew_damp" text="Damp"/>
-        <text name="rhm_probe_dew_dry" text="Dry"/>
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew"/>
-        <text name="rhm_probe_lbl_aim" text="Target"/>
-        <text name="rhm_probe_lbl_crop" text="Crop"/>
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend"/>
-        <text name="rhm_probe_lbl_location" text="Location"/>
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE"/>
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE"/>
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS"/>
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT"/>
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW"/>
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK"/>
-        <text name="rhm_diag_optimal" text="OPTIMAL"/>
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK"/>
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG"/>
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK"/>
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED"/>
-        <text name="rhm_probe_badge_damp" text="DAMP"/>
-        <text name="rhm_probe_badge_dry" text="DRY"/>
-        <text name="rhm_probe_badge_grain" text="GRAIN"/>
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW"/>
-        <text name="rhm_probe_badge_muddy" text="MUDDY"/>
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL"/>
-        <text name="rhm_probe_badge_soil" text="SOIL"/>
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY"/>
-        <text name="rhm_probe_badge_sticky" text="STICKY"/>
-        <text name="rhm_probe_badge_too_wet" text="TOO WET"/>
-        <text name="rhm_probe_lcd_ready" text="READY"/>
-        <text name="rhm_probe_src_bale" text="Bale"/>
-        <text name="rhm_probe_src_combine" text="COMBINE"/>
-        <text name="rhm_probe_src_trailer" text="TRAILER"/>
-        <text name="rhm_probe_src_windrow" text="Windrow"/>
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE"/>
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE"/>
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE"/>
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE"/>
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL"/>
-        <text name="rhm_probe_empty_container" text="Thùng chứa đang trống"/>
-        <text name="rhm_probe_empty_hint" text="Không có hạt đã thu hoạch bên trong để đo"/>
-        <text name="rhm_probe_no_stored_data" text="Không có dữ liệu độ ẩm cho lô hàng này"/>
-        <text name="rhm_tut_ext_moisture_title" text="PHÁT HIỆN MOD ĐỘ ẨM BÊN NGOÀI"/>
-        <text name="rhm_tut_ext_moisture_msg" text="Một mod độ ẩm bên ngoài đang bật trong bản lưu này. Realistic Harvesting mặc định dùng hệ thống độ ẩm tích hợp; để đồng bộ độ ẩm hạt với mod bên ngoài, hãy chuyển Nguồn Độ Ẩm sang &#x27;Đồng bộ ngoài&#x27; trong Cài đặt Trò chơi."/>
-        <text name="rhm_indep_launch_short" text="Khởi động dàn cắt độc lập"/>
-        <text name="rhm_indep_launch_long" text="Tách riêng việc bật dàn cắt khỏi trống đập của máy gặt để điều khiển độc lập."/>
-        <text name="rhm_probe_disabled_title" text="Hệ thống độ ẩm đã tắt"/>
-        <text name="rhm_probe_disabled_badge" text="TẮT"/>
-        <text name="rhm_probe_disabled_hint" text="Hãy bật Mô phỏng Độ ẩm trong Cài đặt Trò chơi"/>
-        <text name="rhm_tab_moisture_map" text="Bản đồ RH"/>
-        <text name="rhm_tab_moisture_map_desc" text="Bản đồ tương tác hiển thị độ ẩm bề mặt, độ ẩm đất và ranh giới ruộng thực tế."/>
-        <text name="rhm_map_layer_crop" text="Độ ẩm bề mặt"/>
-        <text name="rhm_map_layer_soil" text="Độ ẩm đất"/>
-        <text name="rhm_map_legend_title" text="Vùng độ ẩm"/>
-        <text name="rhm_map_crop_tier_1" text="Khô / Thuận lợi"/>
-        <text name="rhm_map_crop_tier_2" text="Trung bình"/>
-        <text name="rhm_map_crop_tier_3" text="Ẩm / Sương"/>
-        <text name="rhm_map_crop_tier_4" text="Ướt"/>
-        <text name="rhm_map_crop_tier_5" text="Bão hòa"/>
-        <text name="rhm_map_soil_tier_1" text="Đất khô"/>
-        <text name="rhm_map_soil_tier_2" text="Đất tối ưu"/>
-        <text name="rhm_map_soil_tier_3" text="Đất ẩm"/>
-        <text name="rhm_map_soil_tier_4" text="Đất dính"/>
-        <text name="rhm_map_soil_tier_5" text="Bùn lầy / Bão hòa"/>
-        <text name="rhm_map_crop_hint" text="Hiển thị độ ẩm bề mặt ruộng theo sương, mưa, địa hình và độ dốc."/>
-        <text name="rhm_map_soil_hint" text="Hiển thị độ ẩm tầng đất canh tác theo vùng trũng, sườn dốc và loại đất."/>
-        <text name="rhm_map_status_ready" text="Bản đồ đã cập nhật"/>
-        <text name="rhm_map_status_updating" text="Đang cập nhật bản đồ... %d%%"/>
-        <text name="rhm_map_status_disabled" text="Mô phỏng độ ẩm đang tắt trong cài đặt trò chơi."/>
-        <text name="rhm_map_status_external" text="Đang dùng nguồn độ ẩm ngoài; bản đồ cây hiển thị mô hình thời tiết gốc."/>
-        <text name="rhm_map_btn_refresh" text="Làm mới bản đồ"/>
-        <text name="rhm_map_probe_tip" text="Dùng máy đo cầm tay tại ruộng để xem phần trăm chính xác."/>
-        <text name="rhm_map_cond_dry" text="Điều kiện: Khô &amp; Thuận lợi"/>
-        <text name="rhm_map_cond_drying" text="Điều kiện: Đang khô dần"/>
-        <text name="rhm_map_cond_dew" text="Điều kiện: Có sương bề mặt"/>
-        <text name="rhm_map_cond_rain" text="Điều kiện: Mưa / Đang ẩm lên"/>
-        <text name="rhm_map_status_no_fields" text="Không phát hiện dữ liệu ruộng"/>
-        <text name="rhm_map_layer_fields" text="Ruộng của tôi"/>
-        <text name="rhm_map_fields_hint" text="Hiển thị ranh giới cày thực tế, ruộng gộp, thửa tự tạo và hợp đồng đang hoạt động."/>
-        <text name="rhm_map_fields_tip" text="Di chuột lên ruộng được tô sáng để xem diện tích thật, số ruộng và cây trồng."/>
-        <text name="rhm_map_field_cat_single" text="Ruộng sở hữu"/>
-        <text name="rhm_map_field_cat_merged" text="Ruộng đã gộp"/>
-        <text name="rhm_map_field_cat_custom" text="Thửa mới cày"/>
-        <text name="rhm_map_field_cat_contract" text="Hợp đồng đang chạy"/>
-        <text name="rhm_map_inspector_title" text="KIỂM TRA RUỘNG"/>
-        <text name="rhm_map_field_summary_title" text="Tổng quan nông trại"/>
-        <text name="rhm_map_fields_scanning" text="Đang quét ruộng... %d%%"/>
-        <text name="rhm_map_fields_summary_line" text="%d ruộng (%d gộp) | %s"/>
-        <text name="rhm_map_fields_hover_prompt" text="Di chuột lên ruộng bất kỳ để xem diện tích và cây trồng."/>
-        <text name="rhm_map_field_custom_fmt" text="Ruộng tự tạo #%d"/>
-        <text name="rhm_map_crop_state_ready" text="Sẵn sàng"/>
-        <text name="rhm_map_crop_state_growing" text="Đang mọc"/>
-        <text name="rhm_map_crop_state_cut" text="Đã thu hoạch"/>
-        <text name="rhm_map_crop_state_withered" text="Héo úa"/>
-        <text name="rhm_map_crop_state_bare" text="Đã làm đất / Trống"/>
-        <text name="rhm_map_status_initializing" text="Đang khởi tạo bản đồ..."/>
-        <text name="rhm_fields_contract_past" text="Hợp đồng cũ"/>
-        <text name="rhm_status_ended" text="Đã kết thúc"/>
-        <text name="rhm_col_type" text="Type"/>
-        <text name="rhm_fields_open_details" text="Open Details"/>
-        <text name="rhm_fields_back_to_list" text="Back to List"/>
-        <text name="rhm_fields_crops_switcher" text="Crops:"/>
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS"/>
-        <text name="rhm_fields_straw_status" text="Straw Status"/>
-        <text name="rhm_fields_straw_revenue" text="Straw Margin"/>
-        <text name="rhm_fields_straw_collected" text="Collected Mass"/>
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area"/>
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss"/>
-        <text name="rhm_fields_straw_state_collecting" text="Collecting"/>
-        <text name="rhm_fields_straw_state_collected" text="Collected"/>
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected"/>
-        <text name="rhm_fields_straw_state_expected" text="Expected"/>
-        <text name="rhm_fields_straw_state_none" text="No Straw"/>
-        <text name="rhm_fields_straw_inline" text="+Straw %s"/>
-        <text name="rhm_fields_straw_badge_collected" text="Straw"/>
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION"/>
-        <text name="rhm_fields_comp_type" text="Geometry Type"/>
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)"/>
-        <text name="rhm_fields_comp_single" text="Single Parcel"/>
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot"/>
-        <text name="rhm_fields_comp_members" text="Included Map Fields"/>
-        <text name="rhm_fields_comp_owner" text="Ownership"/>
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG"/>
-        <text name="rhm_fields_op_harvest" text="Harvest"/>
-        <text name="rhm_fields_op_straw" text="Straw"/>
-        <text name="rhm_fields_op_active" text="Live"/>
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet"/>
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s"/>
-        <text name="rhm_fields_loss_short_speed" text="Speed"/>
-        <text name="rhm_fields_loss_short_settings" text="Settings"/>
-        <text name="rhm_fields_loss_short_moisture" text="Moisture"/>
-        <text name="rhm_fields_loss_short_wear" text="Wear"/>
-        <text name="rhm_fields_loss_short_slope" text="Slope"/>
-        <text name="rhm_fields_all_crops" text="All Crops"/>
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
-        <text name="rhm_fields_op_archived" text="Archived"/>
-        <text name="rhm_fields_no_season_data" text="No data in this season"/>
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rhm_probe_fc_dry_at" text="Safe at" />
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rhm_probe_fc_raining" text="Raining" />
+        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
+        <text name="rhm_probe_field_prefix" text="Field" />
+        <text name="rhm_probe_forecast_na" text="K/C" />
+        <text name="rhm_probe_grain_function" text="Máy đo độ ẩm hạt cầm tay cho cây đứng, máy gặt và rơ-moóc." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rhm_probe_hint_grain" text="Nhấn Chuột trái để đo cây trồng, máy gặt hoặc rơ-moóc" />
+        <text name="rhm_probe_hint_soil" text="Nhấn Chuột trái để đo đất, luống cỏ hoặc kiện rơm" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (ĐẤT / LUỐNG)" />
+        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rhm_probe_lbl_drag" text="Share Drag" />
+        <text name="rhm_probe_lbl_limit" text="An toàn &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microclimate" />
+        <text name="rhm_probe_lbl_soil" text="Đất" />
+        <text name="rhm_probe_lbl_soiltype" text="Đất" />
+        <text name="rhm_probe_lbl_window" text="Window" />
+        <text name="rhm_probe_micro_edge" text="Field Edge" />
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rhm_probe_micro_north" text="North Slope" />
+        <text name="rhm_probe_micro_open" text="Open Field" />
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rhm_probe_micro_south" text="South Slope" />
+        <text name="rhm_probe_no_crop" text="No crop detected" />
+        <text name="rhm_probe_scanning" text="Sampling..." />
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rhm_probe_soil_function" text="Đầu dò cầm tay đo độ ẩm đất (cây có củ), luống cỏ và kiện rơm." />
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Đầu dò đất &amp; luống)" />
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rhm_probe_soiltype_loam" text="Loam" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
+        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rhm_probe_dew_damp" text="Damp" />
+        <text name="rhm_probe_dew_dry" text="Dry" />
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rhm_probe_lbl_aim" text="Target" />
+        <text name="rhm_probe_lbl_crop" text="Crop" />
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rhm_probe_lbl_location" text="Location" />
+        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rhm_diag_optimal" text="OPTIMAL" />
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rhm_probe_badge_damp" text="DAMP" />
+        <text name="rhm_probe_badge_dry" text="DRY" />
+        <text name="rhm_probe_badge_grain" text="GRAIN" />
+        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rhm_probe_badge_muddy" text="MUDDY" />
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rhm_probe_badge_soil" text="SOIL" />
+        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rhm_probe_badge_sticky" text="STICKY" />
+        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
+        <text name="rhm_probe_lcd_ready" text="READY" />
+        <text name="rhm_probe_src_bale" text="Bale" />
+        <text name="rhm_probe_src_combine" text="COMBINE" />
+        <text name="rhm_probe_src_trailer" text="TRAILER" />
+        <text name="rhm_probe_src_windrow" text="Windrow" />
+        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
+        <text name="rhm_probe_empty_container" text="Thùng chứa đang trống" />
+        <text name="rhm_probe_empty_hint" text="Không có hạt đã thu hoạch bên trong để đo" />
+        <text name="rhm_probe_no_stored_data" text="Không có dữ liệu độ ẩm cho lô hàng này" />
+        <text name="rhm_tut_ext_moisture_title" text="PHÁT HIỆN MOD ĐỘ ẨM BÊN NGOÀI" />
+        <text name="rhm_tut_ext_moisture_msg" text="Một mod độ ẩm bên ngoài đang bật trong bản lưu này. Realistic Harvesting mặc định dùng hệ thống độ ẩm tích hợp; để đồng bộ độ ẩm hạt với mod bên ngoài, hãy chuyển Nguồn Độ Ẩm sang 'Đồng bộ ngoài' trong Cài đặt Trò chơi." />
+        <text name="rhm_indep_launch_short" text="Khởi động dàn cắt độc lập" />
+        <text name="rhm_indep_launch_long" text="Tách riêng việc bật dàn cắt khỏi trống đập của máy gặt để điều khiển độc lập." />
+        <text name="rhm_probe_disabled_title" text="Hệ thống độ ẩm đã tắt" />
+        <text name="rhm_probe_disabled_badge" text="TẮT" />
+        <text name="rhm_probe_disabled_hint" text="Hãy bật Mô phỏng Độ ẩm trong Cài đặt Trò chơi" />
+        <text name="rhm_tab_moisture_map" text="Bản đồ RH" />
+        <text name="rhm_tab_moisture_map_desc" text="Bản đồ tương tác hiển thị độ ẩm bề mặt, độ ẩm đất và ranh giới ruộng thực tế." />
+        <text name="rhm_map_layer_crop" text="Độ ẩm bề mặt" />
+        <text name="rhm_map_layer_soil" text="Độ ẩm đất" />
+        <text name="rhm_map_legend_title" text="Vùng độ ẩm" />
+        <text name="rhm_map_crop_tier_1" text="Khô / Thuận lợi" />
+        <text name="rhm_map_crop_tier_2" text="Trung bình" />
+        <text name="rhm_map_crop_tier_3" text="Ẩm / Sương" />
+        <text name="rhm_map_crop_tier_4" text="Ướt" />
+        <text name="rhm_map_crop_tier_5" text="Bão hòa" />
+        <text name="rhm_map_soil_tier_1" text="Đất khô" />
+        <text name="rhm_map_soil_tier_2" text="Đất tối ưu" />
+        <text name="rhm_map_soil_tier_3" text="Đất ẩm" />
+        <text name="rhm_map_soil_tier_4" text="Đất dính" />
+        <text name="rhm_map_soil_tier_5" text="Bùn lầy / Bão hòa" />
+        <text name="rhm_map_crop_hint" text="Hiển thị độ ẩm bề mặt ruộng theo sương, mưa, địa hình và độ dốc." />
+        <text name="rhm_map_soil_hint" text="Hiển thị độ ẩm tầng đất canh tác theo vùng trũng, sườn dốc và loại đất." />
+        <text name="rhm_map_status_ready" text="Bản đồ đã cập nhật" />
+        <text name="rhm_map_status_updating" text="Đang cập nhật bản đồ... %d%%" />
+        <text name="rhm_map_status_disabled" text="Mô phỏng độ ẩm đang tắt trong cài đặt trò chơi." />
+        <text name="rhm_map_status_external" text="Đang dùng nguồn độ ẩm ngoài; bản đồ cây hiển thị mô hình thời tiết gốc." />
+        <text name="rhm_map_btn_refresh" text="Làm mới bản đồ" />
+        <text name="rhm_map_probe_tip" text="Dùng máy đo cầm tay tại ruộng để xem phần trăm chính xác." />
+        <text name="rhm_map_cond_dry" text="Điều kiện: Khô &amp; Thuận lợi" />
+        <text name="rhm_map_cond_drying" text="Điều kiện: Đang khô dần" />
+        <text name="rhm_map_cond_dew" text="Điều kiện: Có sương bề mặt" />
+        <text name="rhm_map_cond_rain" text="Điều kiện: Mưa / Đang ẩm lên" />
+        <text name="rhm_map_status_no_fields" text="Không phát hiện dữ liệu ruộng" />
+        <text name="rhm_map_layer_fields" text="Ruộng của tôi" />
+        <text name="rhm_map_fields_hint" text="Hiển thị ranh giới cày thực tế, ruộng gộp, thửa tự tạo và hợp đồng đang hoạt động." />
+        <text name="rhm_map_fields_tip" text="Di chuột lên ruộng được tô sáng để xem diện tích thật, số ruộng và cây trồng." />
+        <text name="rhm_map_field_cat_single" text="Ruộng sở hữu" />
+        <text name="rhm_map_field_cat_merged" text="Ruộng đã gộp" />
+        <text name="rhm_map_field_cat_custom" text="Thửa mới cày" />
+        <text name="rhm_map_field_cat_contract" text="Hợp đồng đang chạy" />
+        <text name="rhm_map_inspector_title" text="KIỂM TRA RUỘNG" />
+        <text name="rhm_map_field_summary_title" text="Tổng quan nông trại" />
+        <text name="rhm_map_fields_scanning" text="Đang quét ruộng... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d ruộng (%d gộp) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Di chuột lên ruộng bất kỳ để xem diện tích và cây trồng." />
+        <text name="rhm_map_field_custom_fmt" text="Ruộng tự tạo #%d" />
+        <text name="rhm_map_crop_state_ready" text="Sẵn sàng" />
+        <text name="rhm_map_crop_state_growing" text="Đang mọc" />
+        <text name="rhm_map_crop_state_cut" text="Đã thu hoạch" />
+        <text name="rhm_map_crop_state_withered" text="Héo úa" />
+        <text name="rhm_map_crop_state_bare" text="Đã làm đất / Trống" />
+        <text name="rhm_map_status_initializing" text="Đang khởi tạo bản đồ..." />
+        <text name="rhm_fields_contract_past" text="Hợp đồng cũ" />
+        <text name="rhm_status_ended" text="Đã kết thúc" />
+        <text name="rhm_col_type" text="Type" />
+        <text name="rhm_fields_open_details" text="Open Details" />
+        <text name="rhm_fields_back_to_list" text="Back to List" />
+        <text name="rhm_fields_crops_switcher" text="Crops:" />
+        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rhm_fields_straw_status" text="Straw Status" />
+        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
+        <text name="rhm_fields_straw_collected" text="Collected Mass" />
+        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
+        <text name="rhm_fields_straw_state_collected" text="Collected" />
+        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rhm_fields_straw_state_expected" text="Expected" />
+        <text name="rhm_fields_straw_state_none" text="No Straw" />
+        <text name="rhm_fields_straw_inline" text="+Straw %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Straw" />
+        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rhm_fields_comp_type" text="Geometry Type" />
+        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rhm_fields_comp_single" text="Single Parcel" />
+        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rhm_fields_comp_members" text="Included Map Fields" />
+        <text name="rhm_fields_comp_owner" text="Ownership" />
+        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rhm_fields_op_harvest" text="Harvest" />
+        <text name="rhm_fields_op_straw" text="Straw" />
+        <text name="rhm_fields_op_active" text="Live" />
+        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Speed" />
+        <text name="rhm_fields_loss_short_settings" text="Settings" />
+        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
+        <text name="rhm_fields_loss_short_wear" text="Wear" />
+        <text name="rhm_fields_loss_short_slope" text="Slope" />
+        <text name="rhm_fields_all_crops" text="All Crops" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Archived" />
+        <text name="rhm_fields_no_season_data" text="No data in this season" />
+        <text name="rhm_hud_clog_rev" text="LÙI" />
+        <text name="rhm_status_parked_offbase" text="Đã đỗ" />
+        <text name="rhm_status_idle_offbase" text="Chạy không tải" />
     </texts>
 </l10n>

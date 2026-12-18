@@ -1542,11 +1542,12 @@ function RHMDraggableHUD:buildActiveCells()
         local clogSubStr = nil
 
         if isClogRev and cLevel > 0 then
-            clogBadge = string.format("REV %.0f%%", cLevel)
+            local revTxt = rhm_getText("rhm_hud_clog_rev", "REV")
+            clogBadge = string.format("%s %.0f%%", revTxt, cLevel)
             clogBadgeColor = {0.98, 0.80, 0.20, 1.0}
             clogSubStr = clogBadge
         elseif cState == 3 then
-            clogBadge = rhm_getText("rhm_hud_clog_jam", "CLOG")
+            clogBadge = rhm_getText("rhm_hud_clog_jam", "JAMMED")
             clogBadgeColor = {0.96, 0.24, 0.24, 1.0}
             loadColor = clogBadgeColor
             indColor = clogBadgeColor
@@ -1560,7 +1561,7 @@ function RHMDraggableHUD:buildActiveCells()
             indColor = clogBadgeColor
             clogSubStr = clogBadge
         elseif (cState == 1 or cLevel >= 15) and packageLevel >= 2 then
-            local slugTxt = rhm_getText("rhm_hud_clog_slug", "SLUG")
+            local slugTxt = rhm_getText("rhm_hud_clog_slug", "CLOG")
             clogBadge = string.format("%s %.0f%%", slugTxt, cLevel)
             clogBadgeColor = {0.98, 0.72, 0.18, 1.0}
             clogSubStr = clogBadge

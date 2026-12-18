@@ -436,7 +436,7 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         local title = "RHM [AI]"
         local msg = ""
         if pkgLevel >= 4 then
-            local t4Text = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_ui_btn_ai_auto")) and g_i18n:getText("rhm_ui_btn_ai_auto") or "Opti-Harvest AI"
+            local t4Text = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_ui_btn_ai_auto")) and g_i18n:getText("rhm_ui_btn_ai_auto") or "Auto-Optimize Pro"
             msg = string.format("%s (%s)", t4Text, tostring(cropTitle))
         elseif adjustedCount == 0 then
             title = string.format("RHM [AI Tier %d]", pkgLevel)

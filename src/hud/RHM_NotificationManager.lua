@@ -200,7 +200,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     if name == "" or name == "WELCOME" or name == "1" then
         local title = "REALISTIC HARVESTING"
         local msg = g_i18n:hasText("rhm_tut_welcome_msg") and g_i18n:getText("rhm_tut_welcome_msg") or
-            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Shift+K to open " .. "the combine calibration terminal."
+            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Right Shift + K to open " .. "the combine calibration terminal."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: WELCOME"
     elseif name == "OVERLOAD" or name == "2" then
@@ -213,7 +213,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     elseif name == "LOSS" or name == "3" then
         local title = g_i18n:hasText("rhm_tut_loss_title") and g_i18n:getText("rhm_tut_loss_title") or "CROP LOSS"
         local msg = g_i18n:hasText("rhm_tut_loss_msg") and g_i18n:getText("rhm_tut_loss_msg") or
-            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Shift+K to load an optimal factory preset."
+            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Right Shift + K to adjust your calibration settings."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: LOSS"
     elseif name == "MOISTURE" or name == "4" then
@@ -233,21 +233,21 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     elseif name == "UPGRADE" or name == "UPGRADE_TIERS" or name == "6" then
         local title = g_i18n:hasText("rhm_tut_upgrade_title") and g_i18n:getText("rhm_tut_upgrade_title") or "UPGRADE PACKAGES"
         local msg = g_i18n:hasText("rhm_tut_upgrade_msg") and g_i18n:getText("rhm_tut_upgrade_msg") or
-            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Sensors & Profiles), Tier 3 (Telemetry & Loss " ..
-            "Monitor), and Tier 4 (Opti-Harvest AI autopilot)."
+            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Loss Sensors), Tier 3 (Yield & Moisture " ..
+            "Telemetry), and Tier 4 (Auto-Optimize Pro)."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: UPGRADE"
     elseif name == "HUD" or name == "HUD_DRAG" or name == "7" then
         local title = g_i18n:hasText("rhm_tut_hud_drag_title") and g_i18n:getText("rhm_tut_hud_drag_title") or "INTERACTIVE HUD"
         local msg = g_i18n:hasText("rhm_tut_hud_drag_msg") and g_i18n:getText("rhm_tut_hud_drag_msg") or
-            "You can reposition the HUD anywhere by holding the Left Mouse Button (LMB) on the panel, or snap it cleanly beneath " .. "the F1 menu and screen edges."
+            "Press Middle Mouse Button (MMB) to unlock the cursor, then hold Left Mouse Button (LMB) to drag the HUD or snap it " .. "beneath the F1 menu and screen edges."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: HUD_DRAG"
     elseif name == "TRIP" or name == "TRIP_COUNTER" or name == "8" then
         local title = g_i18n:hasText("rhm_tut_trip_title") and g_i18n:getText("rhm_tut_trip_title") or "FIELD JOB COUNTER"
         local msg = g_i18n:hasText("rhm_tut_trip_msg") and g_i18n:getText("rhm_tut_trip_msg") or
-            "Press Shift+J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
-            "counter for a new field, hold Shift+R for 1 second in the cab!"
+            "Press Right Shift + J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
+            "counter for a new field, hold Right Shift + R for 1 second in the cab!"
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: TRIP_COUNTER"
     elseif name == "CHOPPER" or name == "STRAW_CHOPPER" or name == "9" then
@@ -260,7 +260,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
         local title = g_i18n:hasText("rhm_tut_calib_warn_title") and g_i18n:getText("rhm_tut_calib_warn_title") or "COMBINE CALIBRATION"
         local msg = string.format(g_i18n:hasText("rhm_tut_calib_warn_msg") and g_i18n:getText("rhm_tut_calib_warn_msg") or
             "The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra " ..
-            "engine load and severe grain losses. Press Shift+K to load an optimal factory preset.", "WHEAT")
+            "engine load and severe grain losses. Press Right Shift + K to adjust your settings.", "WHEAT")
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: CALIBRATION_WARN"
     elseif name == "CALIB_OK" or name == "CALIBRATION_OK" or name == "11" then
@@ -801,7 +801,7 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["WELCOME"] then
         local title = "REALISTIC HARVESTING"
         local msg = g_i18n:hasText("rhm_tut_welcome_msg") and g_i18n:getText("rhm_tut_welcome_msg") or
-            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Shift+K to open " .. "the combine calibration terminal."
+            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Right Shift + K to open " .. "the combine calibration terminal."
         self:showNotification(title, msg, 0, true, "WELCOME")
         return
     end
@@ -854,12 +854,12 @@ function RHM_NotificationManager:update(dt, combineVehicle)
                     local paramStr = table.concat(badParams, ", ")
                     local template = g_i18n:hasText("rhm_tut_calib_warn_params_msg") and g_i18n:getText("rhm_tut_calib_warn_params_msg") or
                         "Suboptimal settings detected for %s (%s out of tolerance)! Operating with misaligned components causes high power " ..
-                        "drag and crop losses. Press Shift+K to calibrate."
+                        "drag and crop losses. Press Right Shift + K to calibrate."
                     msg = string.format(template, cropTitle, paramStr)
                 else
                     local template = g_i18n:hasText("rhm_tut_calib_warn_msg") and g_i18n:getText("rhm_tut_calib_warn_msg") or
                         "The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra " ..
-                        "engine load and severe grain losses. Press Shift+K to load an optimal factory preset."
+                        "engine load and severe grain losses. Press Right Shift + K to adjust your settings."
                     msg = string.format(template, cropTitle)
                 end
                 self:showNotification(title, msg, 0, true, calTutKey)
@@ -889,7 +889,7 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not isArcadeLoss and not self.seenTutorials["LOSS"] and isHarvesting and cropLoss > 1.5 then
         local title = g_i18n:hasText("rhm_tut_loss_title") and g_i18n:getText("rhm_tut_loss_title") or "CROP LOSS"
         local msg = g_i18n:hasText("rhm_tut_loss_msg") and g_i18n:getText("rhm_tut_loss_msg") or
-            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Shift+K to load an optimal factory preset."
+            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Right Shift + K to adjust your calibration settings."
         self:showNotification(title, msg, 0, true, "LOSS")
         return
     end
@@ -977,8 +977,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["UPGRADE_TIERS"] and spec.packageLevel == 1 and self.cumulativeTier1HarvestTime >= 120000 then
         local title = g_i18n:hasText("rhm_tut_upgrade_title") and g_i18n:getText("rhm_tut_upgrade_title") or "UPGRADE PACKAGES"
         local msg = g_i18n:hasText("rhm_tut_upgrade_msg") and g_i18n:getText("rhm_tut_upgrade_msg") or
-            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Sensors & Profiles), Tier 3 (Telemetry & Loss " ..
-            "Monitor), and Tier 4 (Opti-Harvest AI autopilot)."
+            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Loss Sensors), Tier 3 (Yield & Moisture " ..
+            "Telemetry), and Tier 4 (Auto-Optimize Pro)."
         self:showNotification(title, msg, 0, true, "UPGRADE_TIERS")
         return
     end
@@ -987,7 +987,7 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["HUD_DRAG"] and self.harvestActiveRunTime >= 25000 then
         local title = g_i18n:hasText("rhm_tut_hud_drag_title") and g_i18n:getText("rhm_tut_hud_drag_title") or "INTERACTIVE HUD"
         local msg = g_i18n:hasText("rhm_tut_hud_drag_msg") and g_i18n:getText("rhm_tut_hud_drag_msg") or
-            "You can reposition the HUD anywhere by holding the Left Mouse Button (LMB) on the panel, or snap it cleanly beneath " .. "the F1 menu and screen edges."
+            "Press Middle Mouse Button (MMB) to unlock the cursor, then hold Left Mouse Button (LMB) to drag the HUD or snap it " .. "beneath the F1 menu and screen edges."
         self:showNotification(title, msg, 0, true, "HUD_DRAG")
         return
     end
@@ -997,8 +997,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["TRIP_COUNTER"] and tripArea >= 0.15 then
         local title = g_i18n:hasText("rhm_tut_trip_title") and g_i18n:getText("rhm_tut_trip_title") or "FIELD JOB COUNTER"
         local msg = g_i18n:hasText("rhm_tut_trip_msg") and g_i18n:getText("rhm_tut_trip_msg") or
-            "Press Shift+J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
-            "counter for a new field, hold Shift+R for 1 second in the cab!"
+            "Press Right Shift + J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
+            "counter for a new field, hold Right Shift + R for 1 second in the cab!"
         self:showNotification(title, msg, 0, true, "TRIP_COUNTER")
         return
     end
@@ -1019,8 +1019,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         local title = (g_i18n and g_i18n:hasText("rhm_tut_clog_title")) and g_i18n:getText("rhm_tut_clog_title") or "FEEDER CLOGGING"
         local msg = (g_i18n and g_i18n:hasText("rhm_tut_clog_msg")) and g_i18n:getText("rhm_tut_clog_msg") or
             "Prolonged overload or wet/weedy crops can trigger the slip clutch or jam the feeder. "
-                .. "Stop completely and hold RShift+B to reverse and clear it "
-                .. "(in Realistic mode, full jams must be cleared on foot near the header with RShift+C)."
+                .. "Stop completely and hold Right Shift + B to reverse and clear it "
+                .. "(in Realistic mode, full jams must be cleared on foot near the header with Right Shift + C)."
         self:showNotification(title, msg, 0, true, "CLOGGING_INTRO")
         return
     end

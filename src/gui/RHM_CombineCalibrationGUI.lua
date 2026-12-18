@@ -2793,14 +2793,14 @@ function RHMCombineCalibrationGUI:drawActionFooter(memory, theme, packageLevel)
     -- 4. AI AUTO-CALIBRATION at (590, 518, 188, 34)
     local aX, aY, aW, aH = self:figmaToScreen(UI_CONFIG.layout.footerBtn4X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn4W, UI_CONFIG.layout.footerH)
     if packageLevel >= 4 then
-        local btnAutoText = g_i18n:hasText("rhm_ui_btn_ai_auto") and string.upper(g_i18n:getText("rhm_ui_btn_ai_auto")) or "AI AUTO-CALIB"
+        local btnAutoText = g_i18n:hasText("rhm_ui_btn_ai_auto") and string.upper(g_i18n:getText("rhm_ui_btn_ai_auto")) or "AUTO-TUNE"
         self:drawButton(aX, aY, aW, aH, btnAutoText, function()
             if memory and memory.requestAutoSettings then memory:requestAutoSettings() end
         end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, UI_CONFIG.colors.tabActiveText, 5, "btn_footer_ai")
     else
         local btnLockedText = g_i18n:hasText("rhm_ui_btn_auto_locked") and string.upper(g_i18n:getText("rhm_ui_btn_auto_locked")) or "AI LOCKED"
         self:drawButton(aX, aY, aW, aH, btnLockedText, function()
-            local msg = g_i18n:hasText("rhm_msg_req_tier4") and g_i18n:getText("rhm_msg_req_tier4") or "Requires Opti-Harvest AI (Tier 4)"
+            local msg = g_i18n:hasText("rhm_msg_req_tier4") and g_i18n:getText("rhm_msg_req_tier4") or "Requires Auto-Optimize Pro (Tier 4)"
             if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
                 RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
             end

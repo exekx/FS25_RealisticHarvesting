@@ -2,15 +2,15 @@
 <l10n>
     <texts>
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Tampilan" />
-        <text name="input_RHM_OPEN_MENU" text="Menu Pengaturan Combine" />
-        <text name="input_RHM_TOGGLE_HUD" text="Alihkan HUD Pemanenan" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Alihkan Kursor Mouse" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Tutup Notifikasi" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Menu Kalibrasi Combine" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Tampilkan/Sembunyikan HUD" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Alihkan Kursor Mouse" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Tutup Notifikasi" />
         <text name="rhm_hud_load" text="BEBAN" />
         <text name="rhm_hud_loss" text="SUSUT" />
         <text name="rhm_hud_moist" text="LEMBAB" />
         <text name="rhm_ai_settings_retained" text="Pengaturan Manual Dipertahankan" />
-        <text name="rhm_ai_auto_tuned" text="Dikalibrasi Otomatis" />
+        <text name="rhm_ai_auto_tuned" text="Disesuaikan otomatis" />
         <text name="rhm_difficulty" text="Tingkat Kesulitan" />
         <text name="rhm_difficulty_motor" text="Batas Tenaga Mesin" />
         <text name="rhm_difficulty_motor_short" text="Batas Mesin" />
@@ -24,12 +24,12 @@
         <text name="rhm_diff_3" text="Realistis" />
         <text name="rhm_show_yield" text="Tampilkan Monitor Hasil" />
         <text name="rhm_show_yield_short" text="Tampilkan Hasil" />
-        <text name="rhm_show_yield_long" text="Tampilkan hasil panen waktu-nyata di HUD (t/ha atau bu/ac)" />
+        <text name="rhm_show_yield_long" text="Tampilkan hasil panen waktu nyata di HUD (t/ha atau bu/ac)." />
         <text name="rhm_yield_label" text="Hasil Panen" />
         <text name="rhm_hud_short" text="Tampilkan HUD" />
         <text name="rhm_hud_long" text="Tampilkan info panen di layar" />
         <text name="rhm_speedlimit_short" text="Pembatas Kecepatan" />
-        <text name="rhm_speedlimit_long" text="Batasi kecepatan combine secara otomatis berdasarkan beban mesin" />
+        <text name="rhm_speedlimit_long" text="Mengatur kecepatan panen secara otomatis berdasarkan beban mesin, kepadatan tanaman, dan lebar header." />
         <text name="rhm_croploss_short" text="Aktifkan Susut Panen" />
         <text name="rhm_croploss_long" text="Hitung kehilangan hasil saat combine kelebihan beban" />
         <text name="rhm_show_speed_short" text="Tampilkan Kecepatan" />
@@ -56,7 +56,7 @@
         <text name="rhm_ui_feeder_speed" text="Jarak Cekung" />
         <text name="rhm_ui_mode_auto" text="OTOMATIS" />
         <text name="rhm_ui_mode_manual" text="MANUAL" />
-        <text name="rhm_ui_btn_reset" text="RESET DEFAULT" />
+        <text name="rhm_ui_btn_reset" text="RESET" />
         <text name="rhm_ui_profile_create" text="PROFIL BARU" />
         <text name="rhm_ui_profile_save" text="Simpan" />
         <text name="rhm_ui_profile_load" text="MUAT" />
@@ -70,9 +70,9 @@
         <text name="rhm_loss_level_high" text="TINGGI" />
         <text name="rhm_show_croploss_long" text="Tampilkan persentase kehilangan hasil di HUD" />
         <text name="rhm_show_load_warn_short" text="Peringatan Beban Berlebih" />
-        <text name="rhm_show_load_warn_long" text="Tampilkan peringatan berkedip saat combine kelebihan beban" />
+        <text name="rhm_show_load_warn_long" text="Tampilkan peringatan di layar saat beban mesin mencapai tingkat kritis." />
         <text name="rhm_overload_sounds_short" text="Suara Beban Berlebih" />
-        <text name="rhm_overload_sounds_long" text="Putar alarm kabin dan suara getaran mekanis saat combine kelebihan beban atau susut berlebih" />
+        <text name="rhm_overload_sounds_long" text="Putar efek suara beban berat, kopling selip, macet, dan pembalikan feeder." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Audio Kabin" />
         <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fisika &amp; Kecepatan" />
         <text name="rhm_section_environment" text="Realistic Harvesting - Lingkungan &amp; Lahan" />
@@ -126,34 +126,24 @@
         <text name="rhm_warn_overload_high" text="Combine kelebihan beban! Kurangi kecepatan untuk menekan susut panen." />
         <text name="rhm_warn_overload_critical" text="COMBINE KRITIS KELEBIHAN BEBAN! Terjadi kehilangan hasil yang parah!" />
         <text name="rhm_configuration_title" text="Sistem Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Tingkat 1: Mekanis Dasar" />
-        <text name="rhm_package_sensor" text="Tingkat 2: Paket Sensor" />
-        <text name="rhm_package_yield" text="Tingkat 3: Telemetri &amp; Monitor Hasil" />
-        <text name="rhm_package_opti" text="Tingkat 4: Autopilot AI Opti-Harvest" />
-        <text name="rhm_msg_req_level_4" text="Memerlukan paket Autopilot AI Opti-Harvest (Tingkat 4) yang terpasang di bengkel." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: Panen beberapa meter tanaman untuk memulai kalibrasi otomatis!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: Berhasil mengkalibrasi otomatis untuk %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Tingkat 1: Mekanis" />
+        <text name="rhm_package_sensor" text="Tingkat 2: Sensor Kehilangan" />
+        <text name="rhm_package_yield" text="Tingkat 3: Telemetri Hasil &amp; Kelembapan" />
+        <text name="rhm_package_opti" text="Tingkat 4: Optimasi Otomatis Pro" />
+        <text name="rhm_msg_req_level_4" text="Memerlukan paket Optimasi Otomatis Pro (Tingkat 4) di toko." />
+        <text name="rhm_msg_auto_need_crop" text="Optimasi Otomatis: panen beberapa meter untuk memulai penyetelan otomatis!" />
+        <text name="rhm_msg_auto_calibrated" text="Optimasi Otomatis: pengaturan disesuaikan untuk %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Panduan Realistic Harvesting" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Fisika Beban Mesin &amp; Kecepatan" />
         <text name="rhm_help_overview_sub1" text="Keseimbangan Daya: Hambatan Mesin &amp; Pengolahan Hasil Panen" />
         <text name="rhm_help_overview_1" text="Realistic Harvesting menggantikan kecepatan panen arcade yang tetap dengan model keseimbangan daya mesin secara waktu nyata. Tenaga kuda (HP) mesin yang tersedia dibagi secara dinamis ke empat beban: kerugian drivetrain hidrostatis (8% untuk pemanen biji-bijian, 10% untuk pemanen umbi), penggerak mekanis header, energi perontokan atau pencacahan hasil panen (dipengaruhi oleh kelembapan dan kerapatan tanaman), serta hambatan tambahan dari gulma atau tanah basah. Persentase Beban Mesin di HUD menunjukkan porsi daya tepat yang sedang digunakan saat ini." />
         <text name="rhm_help_overview_sub2" text="Pengatur Kecepatan Cerdas &amp; Tiga Mode Kontrol" />
-        <text name="rhm_help_overview_2" text="Saat memasuki area tanaman, combine memulai pada kecepatan masuk yang aman sebesar 5.5 km/j agar material mengisi feeder dengan lancar. Selanjutnya, pengatur kecepatan terus menyesuaikan kecepatan gerak untuk menjaga beban mesin tetap di kisaran targetnya (umumnya 85–90%), melambat di petak tanaman yang lebat atau tanjakan, serta berakselerasi di area yang lebih ringan — tanpa pernah melampaui batas kecepatan pabrik header.&#10;&#10;Di pengaturan ESC, Anda dapat memilih salah satu dari tiga mode pengatur kecepatan:&#10;- Predictive PI (Direkomendasikan): mengantisipasi kerapatan tanaman ~5.5 m di depan untuk kontrol kecepatan yang halus dan realistis.&#10;- Per-Level (Berbasis Tingkat): menyesuaikan kecepatan secara bertahap berdasarkan beban saat ini.&#10;- Classic (Klasik): pembatasan beban reaktif secara langsung." />
+        <text name="rhm_help_overview_2" text="Saat memasuki tanaman, mesin menjaga kecepatan aman lalu menyesuaikan untuk beban target (85-90%).&#10;&#10;Tiga mode di ESC:&#10;- Adaptif (Disarankan): memindai hingga 9 m di depan dan stabil melewati jalur roda.&#10;- Berdasarkan Tingkat Mesin: penurunan alami di tingkat 1-2, Adaptif di 3-4 dan AI.&#10;- Klasik: pembatasan reaktif." />
         <text name="rhm_help_overview_sub3" text="Pencacah Jerami vs. Daya Jajaran Jerami (Swath)" />
         <text name="rhm_help_overview_3" text="Mencacah dan menyebarkan jerami menyerap tenaga mesin yang cukup besar, terutama pada tanaman serealia yang lebat atau lembap. Jika combine melambat saat beban berat, matikan pencacah jerami menggunakan tombol standar permainan untuk menjatuhkan jajaran jerami (swath). Menonaktifkan pencacah membebaskan daya yang besar untuk perontokan dan biasanya meningkatkan kecepatan kerja sebesar 1.5–3.0 km/j." />
         <text name="rhm_help_overview_sub4" text="Peluncuran Header Terpisah &amp; Hambatan Gulma" />
         <text name="rhm_help_overview_4" text="Saat 'Independent Header Launch' (Peluncuran Header Terpisah) aktif di pengaturan, menyalakan combine hanya memutar drum/rotor perontok — header tetap mati hingga Anda menyalakannya secara terpisah (atau keduanya menyala bersamaan saat mempekerjakan pekerja AI). Fitur ini memungkinkan Anda memutar drum terlebih dahulu dengan bersih atau mengosongkan sisa hasil panen tanpa memotong tanaman secara tidak sengaja.&#10;&#10;Jika 'Weed Load' (Beban Gulma) diaktifkan, gulma lebat akan melilit batang pemotong dan drum, meningkatkan hambatan mesin dan risiko penyumbatan hingga lahan disemprot atau disiangi dengan benar." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
         <text name="rhm_help_hud_title" text="2. HUD Interaktif &amp; Kontrol" />
         <text name="rhm_help_hud_sub1" text="Mode Kompak (4 Sel) vs. Monitor Hasil Panen (8 Sel)" />
         <text name="rhm_help_hud_1" text="Di dalam combine, panel HUD dapat digunakan dalam dua tata letak (dapat diubah di ESC → Pengaturan Umum → HUD Layout):&#10;- Kompak (4 Sel): Beban Mesin %, Kehilangan Panen % (atau Kecepatan Disarankan), Kelembapan % (atau laju ha/j), dan Hasil Panen (atau Laju Olah).&#10;- Monitor Hasil Panen (8 Sel): menampilkan Beban Mesin, Kecepatan Kerja, Hasil Panen, Laju Olah, Kelembapan %, Kehilangan Panen %, Laju Area (ha/j), dan Kerapatan Gulma / Hambatan Gulma secara bersamaan — ditambah indikator langsung Penyumbatan feeder % dan Kondisi Tanah bila berlaku." />
@@ -162,21 +152,16 @@
         <text name="rhm_help_hud_sub3" text="Telemetri Penyumbatan, Kelembapan &amp; Tanah di HUD" />
         <text name="rhm_help_hud_3" text="Selama pengoperasian, HUD memberi peringatan sebelum masalah menghentikan mesin:&#10;- Indikator Penyumbatan feeder muncul saat material menumpuk (berubah kuning pada 35% Peringatan, oranye/merah pada 65% Kopling Selip, dan berbunyi alarm pada 100% Penyumbatan Total).&#10;- Kelembapan menampilkan % kadar air biji, kebasahan permukaan jajaran (windrow), atau kondisi tanah bawah permukaan (Kering / Optimal / Lengket / Berlumpur) untuk pemanen umbi.&#10;- Mengangkat header di ujung lahan (headland) akan menahan angka hasil panen stabil terakhir sejenak agar angka tidak berkedip-kedip." />
         <text name="rhm_help_hud_sub4" text="Mengapa Mesin Lama Menampilkan Tanda Strip (--%) Sebagai Pengganti Angka" />
-        <text name="rhm_help_hud_4" text="Jika combine standar menampilkan '--%' untuk Kehilangan Panen atau Kelembapan, hal tersebut adalah realisme yang disengaja dan bukan bug:&#10;- Tingkat 1 (Standar): mesin mekanis murni tanpa sensor kehilangan atau sensor kelembapan elektronik.&#10;- Tingkat 2 (Paket Sensor): menambahkan sensor kehilangan biji pada ayakan (Kehilangan % tampil langsung di HUD).&#10;- Tingkat 3 (Monitor Hasil Panen) &amp; Tingkat 4 (Opti-Harvest AI): menambahkan sensor kelembapan tanaman digital sehingga baik Kehilangan % maupun Kelembapan % tampil secara langsung." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_4" text="Jika mesin dasar menampilkan '--%', itu memang realistis:&#10;- Tingkat 1 (Mekanis): tanpa sensor elektronik.&#10;- Tingkat 2 (Sensor Kehilangan): menampilkan kehilangan %.&#10;- Tingkat 3 (Telemetri) &amp; Tingkat 4 (Optimasi Otomatis Pro): menambahkan sensor kelembapan." />
         <text name="rhm_help_calibration_title" text="3. Terminal Kalibrasi Kabin (Shift+K)" />
         <text name="rhm_help_calibration_main_sub" text="Penyetelan Combine Tingkat 1 &amp; Pengikatan Tombol Perangkat Keras" />
         <text name="rhm_help_calibration_main_text" text="Tekan Right Shift + K di dalam combine untuk membuka Terminal Kalibrasi. Mesin Tingkat 1 bersifat mekanis murni: pita optimal hijau, profil tersimpan, dan tombol AI terkunci, sehingga operator mengatur parameter secara manual berdasarkan jenis tanaman dan beban mesin.&#10;&#10;Seluruh kontrol utama (RPM Rotor/Drum, Cekung/Concave mm, RPM Kipas Pembersih, Ayakan Atas &amp; Bawah mm, serta Target Beban %) juga dapat dipetakan ke tombol keyboard fisik, setir, atau joystick di menu Kontrol FS25." />
         <text name="rhm_help_calibration_rotor_sub" text="Tingkat 2–3: Zona Hijau Optimal, Indikator SEP / CLN &amp; Profil Tersimpan" />
         <text name="rhm_help_calibration_rotor_text" text="Meningkatkan ke Tingkat 2 membuka zona optimal hijau terang pada setiap penggeser serta penyimpanan profil tanaman kustom:&#10;- Indikator langsung SEP (Pemisahan) dan CLN (Pembersihan) di tablet langsung menunjukkan apakah silinder/cekung atau kipas/ayakan yang menyebabkan kehilangan.&#10;- Gunakan [-] / [+] atau geser pengatur ke zona hijau (yang bergeser otomatis saat kelembapan tanaman meningkat), lalu klik 'SAVE PROFILE' (tambahkan catatan/tag opsional) dan kelola konfigurasi tersimpan kapan saja di tab gulir 'PROFILES'.&#10;- Tingkat 3 menambahkan kartu langsung Beban Mesin, Efisiensi, dan Prediksi Kehilangan." />
-        <text name="rhm_help_calibration_presets_sub" text="Tingkat 4 Opti-Harvest AI: Kalibrasi Otomatis Satu Sentuhan" />
-        <text name="rhm_help_calibration_presets_text" text="Combine Tingkat 4 membuka tombol 'AI AUTO-CALIB' dan penyesuaian otomatis aktif. Menekan 'AI AUTO-CALIB' membaca tanaman yang aktif serta kondisi kelembapan saat ini untuk mengatur setiap penggeser drum, cekung, kipas, dan ayakan ke zona target optimalnya dalam satu klik.&#10;&#10;Saat memanen, fitur jelajah Tingkat 4 menyesuaikan kecepatan rotor dan kipas setiap 2 detik sambil berjalan seiring perubahan kelembapan atau kerapatan gulma di lahan." />
+        <text name="rhm_help_calibration_presets_sub" text="Tingkat 4 Optimasi Otomatis Pro: penyetelan satu klik" />
+        <text name="rhm_help_calibration_presets_text" text="Tingkat 4 membuka tombol 'STEL OTOMATIS' dan penyesuaian aktif saat bergerak.&#10;&#10;Setiap 2 detik rotor dan kipas disesuaikan mengikuti kelembapan dan gulma." />
         <text name="rhm_help_calibration_nav_sub" text="Menyeret, Menambatkan &amp; Menutup Bersih dengan Esc" />
         <text name="rhm_help_calibration_nav_text" text="Seperti HUD, Terminal Kalibrasi dapat diseret dari bilah atasnya dan ditambatkan secara magnetis di bawah jam kanan atas.&#10;&#10;Tekan Right Shift + K lagi atau tekan Esc untuk menutup tablet dengan bersih — Esc hanya menutup popup Simpan Profil atau tablet itu sendiri tanpa membuka menu jeda FS25 di bawahnya." />
-
-        <!-- PAGE 4: FIELD ODOMETER & FLEET ANALYTICS (SHIFT+J) -->
-                        <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
         <text name="rhm_help_presets_title" text="4. Buku Panduan Kalibrasi Tanaman (RPM &amp; mm)" />
         <text name="rhm_help_presets_sub1" text="Pengaturan Universal: Mengapa RPM dan mm identik pada semua mesin panen" />
         <text name="rhm_help_presets_1" text="Pada tablet kalibrasi kabin (Shift Kanan + K), semua parameter ditampilkan dalam satuan fisik nyata: putaran per menit (RPM) dan celah dalam milimeter (mm). Aturan agronomi dasar: pengaturan awal optimal untuk tanaman apa pun adalah IDENTIK di semua model combine harvester, terlepas dari tenaga mesin (dari 300 hingga 800 hp) atau lebar header! Sifat biologis bulir gandum atau tongkol jagung tidak berubah: gandum selalu membutuhkan kecepatan drum sekitar ~800 RPM dan hembusan kipas sekitar ~960 RPM. Tenaga mesin dan lebar header hanya menentukan kecepatan maju (km/jam) dan throughput (t/jam), yang diatur otomatis oleh RHM untuk mencegah kelebihan beban." />
@@ -188,7 +173,6 @@
         <text name="rhm_help_presets_4" text="Kelembapan memengaruhi hambatan perontokan dan kehilangan biji dalam tiga zona yang jelas relatif terhadap batas aman setiap tanaman (misalnya 14.0% untuk gandum, 9.0% untuk kanola, 15.0% untuk jagung):&#10;- Zona Hijau (hingga batas aman): tanaman kering optimal; nol penalti kelembapan dan efisiensi penuh.&#10;- Zona Kuning (+0.1% hingga +4.0% di atas batas): jerami lembap menambah beban; menyesuaikan penggeser ke target hijau yang bergeser menekan kehilangan secara drastis dengan konsekuensi beban mesin lebih tinggi.&#10;- Zona Merah (&gt; +4.0% di atas batas atau hujan): tanaman sangat basah; bahkan setelan optimal tidak dapat menghilangkan seluruh kehilangan akibat kelembapan dan hambatan mesin melonjak tajam.&#10;&#10;Panduan praktis saat memanen biji lembap (di kisaran 14–16%): naikkan kecepatan rotor (+50–80 RPM), tambah kecepatan kipas (+30–50 RPM), dan buka sedikit ayakan atas (+1–2 mm). Tablet Tingkat 2–4 menggeser pita hijau secara otomatis." />
         <text name="rhm_help_presets_sub5" text="Tanaman Modifikasi dan Peta Kustom: Deteksi Otomatis" />
         <text name="rhm_help_presets_5" text="1. Tanaman mod bawaan dalam database RHM:&#10;&#10;- Rye, Triticale, Spelt: atur seperti gandum (Rotor 780–820 RPM, Cekung 5–7 mm, Kipas 940–980 RPM, Ayakan 14/7 mm).&#10;&#10;- Buckwheat: Rotor 530–570 RPM, Cekung 12–14 mm, Kipas 730–770 RPM, Ayakan 12/6 mm.&#10;&#10;- Millet: Rotor 780–820 RPM, Cekung 5–7 mm, Kipas 850–890 RPM, Ayakan 14/7 mm.&#10;&#10;- Flax, Mustard: Rotor 830–870 RPM, Cekung 14–16 mm, Kipas 780–820 RPM, Ayakan 9/4 mm.&#10;&#10;- Poppy: Rotor 430–470 RPM, Cekung 12–14 mm, Kipas 430–470 RPM, Ayakan 7/3 mm (biji mikro!).&#10;&#10;- Hemp: Rotor 630–670 RPM, Cekung 12–14 mm, Kipas 830–870 RPM, Ayakan 14/7 mm.&#10;&#10;- Safflower: seperti bunga matahari (Rotor 340–380 RPM, Kipas 730–770 RPM, Ayakan 18/10 mm).&#10;&#10;- Biji Semanggi: Rotor 780–820 RPM, Cekung 4–6 mm, Kipas 430–470 RPM, Ayakan 7/3 mm.&#10;&#10;- Alfalfa (silase): Mesin Pencacah — Blower ~1250, Drum ~1130, Rol ~420 RPM.&#10;&#10;2. Mesin Deteksi Otomatis: RHM membaca bobot per liter dan jerami dari peta. Aturan 4 Famili (Tier 1): serealia berjerami = gandum; biji minyak halus = kanola; kacang-kacangan = polong; rumput = angin minimal. Pada Tier 2–4 target hijau dihitung otomatis." />
-
         <text name="rhm_help_trip_title" text="5. Berkas Lahan, Perjalanan &amp; Analitik Armada (Shift+J)" />
         <text name="rhm_help_trip_sub1" text="Pusat Analitik 5 Tab (Di Kabin &amp; Berjalan Kaki)" />
         <text name="rhm_help_trip_1" text="Tekan Right Shift + J kapan saja — baik di dalam combine maupun saat berjalan kaki — untuk membuka Pusat Analitik (tekan Right Shift + J lagi atau Esc untuk menutup). Saat di dalam combine, 5 tab ditampilkan (atau 4 tab pertanian saat berjalan kaki):&#10;1. Perjalanan Saat Ini (odometer di dalam combine)&#10;2. Lahan Pertanian &amp; Berkas Lahan&#10;3. Armada Combine (telemetri langsung untuk semua pemanen pertanian)&#10;4. Analitik Musim (rincian tahunan &amp; per tanaman)&#10;5. 'RH Map' (peta interaktif kelembapan &amp; batas lahan hasil pindai)." />
@@ -198,8 +182,6 @@
         <text name="rhm_help_trip_3" text="Tab Lahan Pertanian menampilkan satu baris ringkasan rapi per lahan atau gugus lahan gabungan (tanpa baris ganda untuk tanaman atau jerami), lengkap dengan filter Kepemilikan (Semua / Milik Sendiri / Kontrak), Status (Sedang Berjalan / Siap / Tumbuh / Sudah Dipanen), dan Musim/Sepanjang Waktu.&#10;&#10;Tekan X (atau 'Buka Lahan') pada baris mana saja untuk membuka Berkas Lahan terperinci: lihat luas lahan hasil pindai sebenarnya, tab tanaman jika beberapa tanaman berbagi satu bidang gabungan, kartu Jerami khusus (status, margin, massa terangkut), 5 bilah penyebab kehilangan, komposisi bidang, dan Log Operasi per mesin." />
         <text name="rhm_help_trip_sub4" text="Armada Combine &amp; Analitik Musim Multi-Tahun" />
         <text name="rhm_help_trip_4" text="Armada Combine memungkinkan Anda memeriksa setiap pemanen di pertanian secara waktu nyata dari mana saja — lokasi aktif (Lahan # atau Terparkir di Pangkalan), kecepatan, beban mesin, laju olah (t/j), isi tangki biji, keausan header, dan tingkat elektronik.&#10;&#10;Analitik Musim menghimpun kinerja pertanian multi-tahun, tanaman panen teratas, serta statistik total kehilangan lintas musim." />
-
-        <!-- PAGE 5: GRAIN LOSS & DIAGNOSTICS -->
         <text name="rhm_help_croploss_title" text="6. Kehilangan Hasil Panen &amp; Diagnostik" />
         <text name="rhm_help_croploss_sub1" text="Pengurangan Tangki Biji Fisik &amp; Perilaku Jajaran Jerami" />
         <text name="rhm_help_croploss_1" text="Kehilangan panen di Realistic Harvesting sepenuhnya bersifat fisik: biji yang tidak terontok atau tertiup keluar langsung dikurangkan dari hasil yang masuk ke tangki, bukan sekadar angka palsu. Melebihi beban optimal atau memotong dengan setelan buruk akan menurunkan tonase panen secara nyata.&#10;&#10;Saat mode jajaran jerami (swath) aktif, biji yang tidak terpisah keluar dari bagian belakang ke jajaran jerami; pada pemanen hijauan dan pemetik kapas, kehilangan perontokan biji bernilai 0% karena seluruh biomassa dipanen." />
@@ -207,26 +189,20 @@
         <text name="rhm_help_croploss_2" text="Seluruh kehilangan dilacak berdasarkan 5 penyebab yang ditampilkan di Shift+J:&#10;1. Kecepatan &amp; Kelebihan Beban: memaksakan beban mesin di atas 85–95% membebani sistem pemisahan dan ayakan.&#10;2. Pengaturan Kalibrasi: setelan rotor, cekung, kipas, atau ayakan di luar zona hijau memecahkan biji atau meniup biji bersih keluar ke belakang.&#10;3. Kelembapan Tanaman: memanen di atas batas aman kelembapan tanaman pada zona Kuning atau Merah membuat jerami basah memerangkap biji.&#10;4. Keausan Batang Pemotong: pisau yang aus merontokkan bulir langsung di header — perbaiki header secara berkala.&#10;5. Kemiringan Lahan: kemiringan samping (&gt;4°) menggeser material ke satu sisi kotak ayakan sehingga menurunkan efisiensi pemisahan." />
         <text name="rhm_help_croploss_sub3" text="Alarm Kelebihan Beban Kabin &amp; Diagnostik di Layar" />
         <text name="rhm_help_croploss_3" text="Saat beban mesin melampaui 95% atau kehilangan meningkat tajam, terminal kabin membunyikan alarm kelebihan beban. Dalam mode 'Smart Buzzer' yang direkomendasikan, alarm berbunyi tiga denyut singkat dengan jeda pendinginan 18 detik agar memberi peringatan tanpa kebisingan terus-menerus.&#10;&#10;Saat mendengar alarm, kurangi kecepatan gerak, periksa zona kalibrasi Shift+K Anda (terutama SEP/CLN), periksa % penyumbatan, atau matikan pencacah jerami untuk mengembalikan cadangan daya." />
-
-        <!-- PAGE 7: ELECTRONICS UPGRADE TIERS -->
         <text name="rhm_help_upgrades_title" text="7. Paket Tingkatan Elektronik (Tier 1–4)" />
         <text name="rhm_help_upgrades_sub1" text="Empat Tingkat Elektronik di Dealer &amp; Bengkel" />
-        <text name="rhm_help_upgrades_1" text="Setiap combine dapat dikonfigurasi dengan Paket Elektronik RHM saat membeli atau di bengkel pertanian (konfigurasi 'Paket Elektronik RHM'):&#10;- Tingkat 1 'Standar' (€0): kontrol mekanis pabrik dasar.&#10;- Tingkat 2 'Paket Sensor' (€3,500): sensor kehilangan biji, zona optimal hijau &amp; penyimpanan profil.&#10;- Tingkat 3 'Monitor Hasil Panen' (€8,500): sensor kelembapan, telemetri beban/efisiensi langsung &amp; pelacakan armada.&#10;- Tingkat 4 'Opti-Harvest AI' (€15,000): Kalibrasi Otomatis 1-klik &amp; penyesuaian otomatis aktif sambil berjalan." />
-        <text name="rhm_help_upgrades_sub2" text="Tingkat 1 (Mekanis) vs. Tingkat 2 (Paket Sensor)" />
+        <text name="rhm_help_upgrades_1" text="Setiap combine dapat ditingkatkan di toko atau bengkel:&#10;- Tingkat 1 'Mekanis' (€0)&#10;- Tingkat 2 'Sensor Kehilangan' (€3.500)&#10;- Tingkat 3 'Telemetri' (€8.500)&#10;- Tingkat 4 'Optimasi Otomatis Pro' (€15.000)" />
+        <text name="rhm_help_upgrades_sub2" text="Tingkat 1 (Mekanis) vs Tingkat 2 (Sensor Kehilangan)" />
         <text name="rhm_help_upgrades_2" text="Combine Tingkat 1 tidak memiliki sensor elektronik: HUD menampilkan '--%' untuk kehilangan dan kelembapan, zona hijau pada penggeser Shift+K disembunyikan, dan pekerja AI sewaan membuat kesalahan penyetelan yang besar (hingga ±18%).&#10;&#10;Tingkat 2 (€3,500) memasang sensor kehilangan piezoelektrik pada ayakan (Kehilangan % tampil langsung di HUD), menampilkan zona optimal hijau pada semua penggeser Shift+K, membuka memori tanaman 'SAVE PROFILE' / 'PROFILES', serta memangkas kesalahan kalibrasi pekerja AI menjadi ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Tingkat 3 (Monitor Hasil Panen) &amp; Tingkat 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="Tingkat 3 (€8,500) menambahkan sensor kelembapan optik (Kelembapan % tampil langsung di HUD), membuka kartu Beban / Efisiensi / Prediksi Kehilangan langsung di Shift+K, Telemetri Armada lengkap di Shift+J, dan memangkas kesalahan penyetelan pekerja AI menjadi ±4%.&#10;&#10;Tingkat 4 (€15,000) membuka 'AI AUTO-CALIB' ditambah penyetelan dinamis sambil berjalan setiap 2 detik agar setelan tetap terkunci di zona hijau tanaman basah (meminimalkan kehilangan tanpa kecurangan tenaga mesin buatan), dan memberi pekerja AI kesalahan kalibrasi 0%." />
-
-        <!-- PAGE 8: AI WORKERS & FLEET AUTOMATION -->
+        <text name="rhm_help_upgrades_sub3" text="Tingkat 3 (Telemetri) &amp; Tingkat 4 (Optimasi Otomatis Pro)" />
+        <text name="rhm_help_upgrades_3" text="Tingkat 3 (€8.500): sensor kelembapan, kartu langsung, armada, galat AI ±4%.&#10;&#10;Tingkat 4 (€15.000): 'STEL OTOMATIS', koreksi tiap 2 dtk dan galat 0%." />
         <text name="rhm_help_ai_workers_title" text="8. Pekerja AI &amp; Otomasi Armada" />
         <text name="rhm_help_ai_workers_sub1" text="Pengaturan Kecepatan Motor &amp; Kekebalan Penyumbatan AI" />
         <text name="rhm_help_ai_workers_1" text="Pekerja AI sewaan dan autopilot lahan secara otomatis dikendalikan melalui pengontrol beban mesin combine sehingga mereka tidak lagi melaju melintasi lahan dengan kecepatan tidak realistis dan kehilangan besar. Pengatur menjaga pekerja di pita beban produktif 85–95% dan memperlambat mereka otomatis jika kehilangan naik melampaui batas target pertanian Anda.&#10;&#10;Agar pekerja otomatis tetap andal saat ditinggal tanpa pengawasan, pekerja AI kebal terhadap penyumbatan feeder." />
         <text name="rhm_help_ai_workers_sub2" text="Keahlian pekerja: pengaruh tingkatan mesin pada kualitas panen" />
-        <text name="rhm_help_ai_workers_2" text="Saat pekerja sewaan mengambil alih kemudi, ia menyetel parameter kerja combine secara mandiri. Kualitas kerjanya bergantung langsung pada paket elektronik mesin: pada mesin Tier 1, pekerja bertindak seperti pemula dengan kesalahan penyetelan hingga ±18% (mengakibatkan tingginya kehilangan hasil atau boros bahan bakar). Pada Tier 2, kesalahan berkurang ke ±10%, pada Tier 3 ke ±4%, dan pada mesin Tier 4 dengan autopilot Opti-Harvest, pekerja bekerja seperti operator ahli dengan 0% kesalahan dan kualitas panen tanpa cela." />
+        <text name="rhm_help_ai_workers_2" text="Akurasi pekerja tergantung tingkat mesin: Tk 1 ±18%, Tk 2 ±10%, Tk 3 ±4%, Tk 4 (Optimasi Otomatis Pro) 0%." />
         <text name="rhm_help_ai_workers_sub3" text="Menjaga setelan manual pemain &amp; Logistik pembongkaran" />
         <text name="rhm_help_ai_workers_3" text="Jika Anda telah mengalibrasi combine secara manual di Shift+K atau menyimpan profil tanaman, periksa pengaturan game: opsi «Penyetelan oleh Pekerja» secara default berada pada mode «Pertahankan Milik Saya». Pada mode ini, pekerja tidak akan pernah mengubah setelan Anda dan bekerja sesuai kalibrasi presisi Anda. Mode «Sesuaikan Otomatis» membuat pekerja menghitung ulang parameter sesuai tingkatan mesin, sedangkan «Nonaktif» melarang pekerja mengubah pengaturan sama sekali. Pembongkaran berjalan ke gerobak pendamping didukung penuh tanpa harus berhenti." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
         <text name="rhm_help_moisture_title" text="9. Sistem Kelembapan 3 Lapis &amp; Cuaca" />
         <text name="rhm_help_moisture_sub1" text="Tiga Lapisan Kelembapan Fisik yang Independen" />
         <text name="rhm_help_moisture_1" text="Realistic Harvesting memodelkan tiga saluran kelembapan berbeda secara bersamaan:&#10;1. Kelembapan Inti Biji / Tanaman (%): kadar air internal benih yang berubah perlahan sepanjang hari dan cuaca, menentukan kekeringan penyimpanan yang aman serta energi perontokan.&#10;2. Kebasahan Permukaan (Embun, Jerami &amp; Jajaran): bereaksi cepat terhadap embun pagi/sore dan hujan — jerami lembap mudah melilit dan menurunkan pemisahan meski biji hampir kering.&#10;3. Kelembapan Tanah Bawah Permukaan (Kering / Optimal / Lengket / Berlumpur): mengendalikan hambatan tarik bagi pemanen tanaman umbi dan melacak kecepatan pengeringan lahan." />
@@ -250,8 +226,6 @@
         <text name="rhm_help_clog_2" text="Dua metode pembersihan autentik didukung sesuai Mode Penyumbatan server Anda:&#10;1. Putar Balik Feeder di Kabin (Tahan Right Shift + B): hentikan kendaraan sepenuhnya (&lt; 1.2 km/j) dan tahan RShift + B untuk memutar feeder mundur dan memuntahkan gumpalan tanaman. Membersihkan sumbatan kopling selip 35–99% di semua mode, serta membersihkan sumbatan 100% pada mode 'Hanya Putar Balik'.&#10;2. Pembersihan Manual Berjalan Kaki (Tahan Right Shift + C): pada mode 'Realistis', penyumbatan total 100% mengunci penggerak — turun dari kabin, berjalan ke arah header/rumah feeder, lalu tahan RShift + C selama 10 detik untuk menarik keluar gumpalan yang tersangkut." />
         <text name="rhm_help_clog_sub3" text="Penyebab, Mesin yang Didukung &amp; Kompatibilitas Mod" />
         <text name="rhm_help_clog_3" text="Penyumbatan dipicu oleh kelebihan beban mesin akut (&gt;=95%), lonjakan massa mendadak (gumpalan/jajaran tebal pada beban tinggi), kelebihan kelembapan tanaman/embun, gulma hijau, dan kesalahan kalibrasi Shift+K yang parah.&#10;- Didukung: pemanen biji-bijian (grain combine), pemanen hijauan (chopper), dan pemanen umbi (kapas, tebu, anggur, dan zaitun dikecualikan).&#10;- Pekerja AI: kebal terhadap penyumbatan agar pekerja otomatis tidak pernah macet saat ditinggalkan.&#10;- Kompatibilitas: jika addon penyumbatan eksternal terdeteksi, RHM otomatis menyerahkan kontrol penyumbatan untuk mencegah sumbatan ganda." />
-
-        <!-- PAGE 10: FORAGE & SPECIALTY HARVESTERS -->
         <text name="rhm_help_special_title" text="12. Pemanen Hijauan, Tanaman Umbi &amp; Mesin Khusus" />
         <text name="rhm_help_special_sub1" text="Pemanen Hijauan Swagerak: Pembagian Daya &amp; Jajaran Jerami" />
         <text name="rhm_help_special_1" text="Pemanen hijauan mencacah seluruh bagian tanaman menjadi silase, sehingga kehilangan perontokan biji selalu bernilai 0%. Daya mesin yang tersedia dibagi ke rol pengumpan (18%), drum pencacah (62%), dan akselerator pelempar (20%).&#10;&#10;Saat memungut jajaran jerami kering (hay), jerami, atau rumput dengan header pickup, jajaran yang padat atau lembap meningkatkan hambatan rol pengumpan dan risiko penyumbatan — periksa kelembapan jajaran terlebih dahulu menggunakan Probe Tanah &amp; Jajaran genggam." />
@@ -259,11 +233,9 @@
         <text name="rhm_help_special_2" text="Pemanen umbi (kentang, bit gula, wortel, parsnip, bawang) menarik mata gali di bawah permukaan tanah sehingga memerlukan daya tarik berat (~7 HP per meter lebar kerja ditambah 10% hambatan sasis), yang secara alami membatasi kecepatan di kisaran 5–8 km/j.&#10;&#10;Kelembapan Tanah Bawah Permukaan (diperiksa dengan Probe Tanah atau 'RH Map') sangat memengaruhi hambatan: tanah Optimal dipanen dengan mulus, sedangkan tanah Lengket atau Berlumpur meningkatkan hambatan gelinding/tarik dan risiko penyumbatan feeder." />
         <text name="rhm_help_special_sub3" text="Kapas, anggur, zaitun &amp; Platform modular (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Pemanen kapas mengonsumsi hingga 55 hp per ton bahan mentah akibat drum spindel berkecepatan tinggi dan pengepresan hidrolik bal bulat. Pemanen anggur dan zaitun memperhitungkan hambatan pengocok getar dan kipas pembersih. Jika Anda menggunakan pembawa modular NEXAT (1.100 hp) dengan modul combine NEXCO, sistem RHM mentransfer daya penuh unit traksi melewati seluruh hierarki sambungan tanpa gangguan atau penurunan daya." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
         <text name="rhm_help_difficulty_title" text="13. Mode Kesulitan &amp; Pengaturan" />
         <text name="rhm_help_difficulty_sub1" text="Prasetel Kesulitan &amp; Sakelar Fisika (ESC → Pengaturan Permainan)" />
-        <text name="rhm_help_difficulty_1" text="Sesuaikan realisme di Escape → Pengaturan Permainan → Realistic Harvesting:&#10;- Kesulitan Mesin &amp; Kesulitan Kehilangan: pilih Arcade (kecepatan standar / 0% kehilangan), Sedang (Moderate), atau Realistis.&#10;- Mode Pengatur Kecepatan: Predictive PI (direkomendasikan), Berbasis Tingkat (Per-Level), atau Klasik.&#10;- Sakelar Individu: Batas Kecepatan Ketat, Simulasi Kelembapan (+ Sumber Kelembapan: Bawaan / Sinkronisasi Eksternal), Kehilangan Panen, Beban Gulma &amp; Perlambatan Gulma, Kehilangan Kemiringan, Kehilangan Keausan, Peluncuran Header Terpisah, dan Tambahan Daya (+5% hingga +50%)." />
+        <text name="rhm_help_difficulty_1" text="Atur realisme di ESC → Pengaturan Permainan:&#10;- Kesulitan: Arkade, Normal, atau Realistis.&#10;- Regulator: Adaptif, Berdasarkan Tingkat Mesin, atau Klasik.&#10;- Opsi terpisah untuk kelembapan, kehilangan, gulma, lereng, dan keausan." />
         <text name="rhm_help_difficulty_sub2" text="Penyumbatan, Penyetelan AI &amp; Opsi Reset Perjalanan" />
         <text name="rhm_help_difficulty_2" text="Atur detail otomatisasi dan keandalan mekanis di Pengaturan Permainan:&#10;- Penyumbatan Feeder (6 opsi): Mode (Mati / Hanya Putar Balik / Realistis), Sensitivitas (Rendah / Standar / Tinggi), Faktor (Hanya Kelebihan Beban / Semua Faktor), dan Pelambatan Otomatis saat Kopling Selip.&#10;- Kalibrasi Pekerja AI: Pertahankan Setelan Pemain (direkomendasikan), Selalu Setel Otomatis, atau Nonaktif.&#10;- Reset Otomatis Perjalanan: Cerdas (Pergantian Lahan/Tanaman), Hanya Pergantian Tanaman, atau Manual (RShift+R)." />
         <text name="rhm_help_difficulty_sub3" text="Tampilan HUD, Peringatan Audio, Satuan &amp; Aturan Multiplayer" />
@@ -272,16 +244,16 @@
         <text name="rhm_ui_section_cleaning" text="PEMBERSIHAN" />
         <text name="rhm_ui_section_discharge" text="PEMBUANGAN &amp; JERAMI" />
         <text name="rhm_ui_section_performance" text="KINERJA" />
-        <text name="rhm_ui_tier1_manual" text="TINGKAT 1 - MEKANIS" />
-        <text name="rhm_ui_tier2_sensors" text="TINGKAT 2 - SENSOR" />
-        <text name="rhm_ui_tier3_monitor" text="TINGKAT 3 - TELEMETRI" />
-        <text name="rhm_ui_tier4_opti" text="TINGKAT 4 - AI OPTI" />
+        <text name="rhm_ui_tier1_manual" text="TK 1 - MANUAL" />
+        <text name="rhm_ui_tier2_sensors" text="TK 2 - SENSOR" />
+        <text name="rhm_ui_tier3_monitor" text="TK 3 - TELEMETRI" />
+        <text name="rhm_ui_tier4_opti" text="TK 4 - OTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="BEBAN MESIN" />
         <text name="rhm_ui_card_efficiency" text="EFISIENSI" />
         <text name="rhm_ui_card_predicted_loss" text="PERKIRAAN SUSUT" />
-        <text name="rhm_ui_btn_ai_auto" text="AI KALIBRASI OTOMATIS" />
-        <text name="rhm_ui_btn_auto_locked" text="OTOMATIS (TERKUNCI)" />
+        <text name="rhm_ui_btn_ai_auto" text="STEL OTOMATIS" />
+        <text name="rhm_ui_btn_auto_locked" text="OTO (KUNCI)" />
         <text name="rhm_ui_btn_load_preset" text="MUAT PRESET" />
         <text name="rhm_ui_btn_save_profile" text="SIMPAN PROFIL" />
         <text name="rhm_ui_btn_load_locked" text="MUAT (TERKUNCI)" />
@@ -294,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="KELEMBABAN TINGGI" />
         <text name="rhm_ui_env_weeds" text="SERANGAN GULMA" />
         <text name="rhm_ui_env_damp_weeds" text="LEMBAB DAN BERGULMA" />
-        <text name="rhm_msg_req_tier4" text="Memerlukan Autopilot AI Opti-Harvest (Tingkat 4)" />
-        <text name="rhm_msg_req_tier3" text="Profil memerlukan Monitor Telemetri (Tingkat 3)" />
-        <text name="rhm_msg_req_tier2" text="Profil memerlukan Paket Sensor (Tingkat 2 atau lebih tinggi)" />
+        <text name="rhm_msg_req_tier4" text="Memerlukan Optimasi Otomatis Pro (Tingkat 4)" />
+        <text name="rhm_msg_req_tier3" text="Memerlukan Telemetri Hasil &amp; Kelembapan (Tingkat 3)" />
+        <text name="rhm_msg_req_tier2" text="Profil memerlukan Sensor Kehilangan (Tingkat 2 atau lebih tinggi)" />
         <text name="rhm_msg_profile_saved" text="Profil disimpan: %s" />
         <text name="rhm_msg_profile_loaded" text="Profil dimuat: %s" />
         <text name="rhm_msg_profile_not_found" text="Tidak ditemukan profil tersimpan untuk tanaman ini" />
@@ -304,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/jam" />
         <text name="rhm_unit_ha_per_hour" text="ha/jam" />
         <text name="rhm_setting_ai_tuning" text="Penyesuaian Pekerja AI" />
-        <text name="rhm_setting_ai_tuning_long" text="Menentukan bagaimana AI menangani pengaturan. 'Pertahankan punya saya' mempertahankan profil manual. 'Selalu kalibrasi otomatis' menyetel sesuai tingkat elektronik. 'Nonaktif' melarang perubahan oleh AI." />
+        <text name="rhm_setting_ai_tuning_long" text="Mengatur cara pekerja AI dan Courseplay mengelola kalibrasi. 'Simpan Pengaturan Saya' menjaga nilai manual. 'Selalu Otomatis' menghitung sesuai tingkat. 'Nonaktif' melarang perubahan." />
         <text name="rhm_setting_ai_tuning_keep" text="Pertahankan punya saya" />
         <text name="rhm_setting_ai_tuning_auto" text="Selalu kalibrasi otomatis" />
         <text name="rhm_setting_ai_tuning_disabled" text="Nonaktif" />
@@ -329,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Memori Kecepatan Ujung Ladang" />
         <text name="rhm_tut_headland_msg" text="Saat header diangkat di ujung ladang, combine menyimpan kecepatan kerja. Di baris berikutnya, akselerasi berlangsung mulus tanpa hentakan." />
         <text name="rhm_tut_upgrade_title" text="Peningkatan Combine" />
-        <text name="rhm_tut_upgrade_msg" text="Combine dasar memerlukan penyesuaian manual. Tingkatkan elektronik di bengkel untuk membuka Paket Sensor (Tingkat 2), Monitor Hasil (Tingkat 3), atau Opti-Harvest AI (Tingkat 4)." />
+        <text name="rhm_tut_upgrade_msg" text="Combine dasar memerlukan penyetelan manual. Tingkatkan di bengkel: Sensor (Tk 2), Telemetri (Tk 3), atau Optimasi Otomatis Pro (Tk 4)." />
         <text name="rhm_tut_hud_drag_title" text="HUD Interaktif" />
-        <text name="rhm_tut_hud_drag_msg" text="Anda dapat memindahkan HUD ke mana saja di layar dengan menahan Tombol Kiri Mouse (LMB) pada panel, atau memasangnya secara magnetis di bawah menu F1 dan tepi layar." />
+        <text name="rhm_tut_hud_drag_msg" text="Tekan Tombol Tengah Mouse untuk membuka kursor, lalu tahan Klik Kiri untuk menyeret atau menempelkan HUD." />
         <text name="rhm_tut_trip_title" text="Penghitung Lahan &amp; Log" />
-        <text name="rhm_tut_trip_msg" text="Tekan Shift+J untuk melihat ringkasan hasil panen, analisis kerugian finansial, dan status armada. Untuk menyetel ulang penghitung lahan baru secara cepat, tahan Shift+R selama 1 detik di dalam kabin!" />
+        <text name="rhm_tut_trip_msg" text="Tekan Shift Kanan + J untuk ringkasan panen &amp; armada. Tahan Shift Kanan + R selama 1 dtk untuk mereset!" />
         <text name="rhm_tut_chopper_title" text="Beban Daya Pencacah Jerami" />
         <text name="rhm_tut_chopper_msg" text="Mencacah jerami mengonsumsi daya mesin ekstra 15-20% dibandingkan membuat gulungan jerami. Jika Anda membutuhkan kecepatan panen lebih tinggi pada tanaman lebat, beralihlah ke mode gulungan." />
         <text name="rhm_setting_wear_loss_short" text="Susut Keausan Mekanis" />
@@ -341,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Susut Keausan" />
         <text name="rhm_ui_cutter_wear" text="Keausan Header" />
         <text name="rhm_ui_combine_wear" text="Keausan Perontok" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Riwayat Panen &amp; Penghitung Lahan" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Reset Penghitung Lahan (Tahan)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Catatan Panen &amp; Peta Lahan" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Reset Penghitung Lahan (Tahan)" />
         <text name="rhm_trip_reset_done" text="Penghitung lahan berhasil direset!" />
         <text name="rhm_tab_trip" text="Lahan Saat Ini / Penghitung" />
         <text name="rhm_tab_trip_desc" text="Telemetri langsung untuk volume panen, area olah, rata-rata hasil, dan kerugian finansial." />
@@ -439,7 +410,7 @@
         <text name="rhm_setting_ai_limiter_desc" text="Membatasi kecepatan otomatis pekerja bantuan saat tingkat kehilangan melebihi batas." />
         <text name="rhm_setting_ai_threshold_title" text="AMBANG KEHILANGAN AI" />
         <text name="rhm_setting_ai_threshold_desc" text="Persentase kehilangan maksimum sebelum pekerja AI otomatis memperlambat laju." />
-        <text name="rhm_setting_volunteer_title" text="GULMA SUSULAN / BIJI RONTOK" />
+        <text name="rhm_setting_volunteer_title" text="TANAMAN TUMBUH ULANG" />
         <text name="rhm_setting_volunteer_desc" text="Menumbuhkan gulma di belakang pemanen pada area dengan tingkat kehilangan tinggi (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="RESET OTOMATIS GANTI LAHAN" />
         <text name="rhm_setting_autoreset_desc" text="Arsipkan dan reset penghitung lahan secara otomatis saat berpindah ke lahan lain." />
@@ -522,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="Mensimulasikan penumpukan gabah pada satu sisi ayakan di lereng lebih dari 4° (hingga 5% kehilangan). Matikan untuk menghilangkan penalti kemiringan." />
         <text name="rhm_weedload_short" text="Resistensi Gulma" />
         <text name="rhm_weedload_long" text="Gulma berserat dan basah melilit silinder perontok sehingga meningkatkan beban mesin (hingga +25%). Matikan agar gulma tidak membebani mesin." />
-            <text name="rhm_fleet_badge_mission" text="[Kontrak]" />
+        <text name="rhm_fleet_badge_mission" text="[Kontrak]" />
         <text name="rhm_fleet_badge_leased" text="[Sewa]" />
         <text name="rhm_cause_settings" text="Pengaturan &amp; Kalibrasi Mesin" />
         <text name="rhm_advice_settings" text="Kehilangan dominan akibat kalibrasi mesin yang belum optimal. Sesuaikan celah cekung, kecepatan silinder, dan ayakan untuk tanaman saat ini." />
@@ -534,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Biaya Bahan Bakar" />
         <text name="rhm_net_margin" text="Margin Operasional Bersih" />
         <text name="rhm_tut_calib_warn_title" text="KALIBRASI COMBINE" />
-        <text name="rhm_tut_calib_warn_msg" text="Combine belum dikalibrasi untuk tanaman %s! Setelan yang tidak sesuai menyebabkan beban mesin berlebih dan kehilangan hasil panen. Tekan Shift+K untuk memuat prasetel pabrik." />
+        <text name="rhm_tut_calib_warn_msg" text="Combine belum dikalibrasi untuk %s! Tekan Shift Kanan + K untuk menyesuaikan pengaturan." />
         <text name="rhm_tut_calib_warn_params_msg" text="Setelan suboptimal terdeteksi untuk %s (%s di luar toleransi)! Ini membatasi kapasitas dan meningkatkan kehilangan hasil. Tekan Shift+K untuk mengalibrasi." />
         <text name="rhm_tut_calib_ok_title" text="KALIBRASI OPTIMAL TERKONFIRMASI" />
         <text name="rhm_tut_calib_ok_msg" text="Semua mekanisme perontokan dan pembersihan telah diatur dalam toleransi optimal untuk %s. Beroperasi pada efisiensi maksimal!" />
@@ -551,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Pilih antara bilah telemetri ringkas satu baris (4 sel) dan monitor hasil panen yang diperluas (8 sel dengan aliran massa, hasil rata-rata, penyelesaian area, dan odometer)." />
         <text name="rhm_hud_style_compact" text="Ringkas (4 Sel)" />
         <text name="rhm_hud_style_expanded" text="Monitor Hasil Panen (8 Sel)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
         <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
@@ -574,14 +544,12 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Straw Walker" />
         <text name="rhm_threshing_rotor" text="Axial Rotor" />
         <text name="rhm_threshing_hybrid" text="Hybrid APS" />
         <text name="rhm_threshing_forage" text="Forage Chopper" />
         <text name="rhm_threshing_root" text="Root Harvester" />
         <text name="rhm_threshing_specialty" text="Specialty" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
         <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
         <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
         <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
@@ -606,23 +574,23 @@
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Terapkan Stel Otomatis (Tk 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Putaran Rotor (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Putaran Rotor (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Cekungan / pengumpan (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Cekungan / pengumpan (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Putaran Kipas (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Putaran Kipas (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Saringan Atas (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Saringan Atas (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Saringan Bawah (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Saringan Bawah (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Target Beban Mesin (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Target Beban Mesin (-)" />
         <text name="rhm_warn_external_physics_override" text="Peringatan: mod eksternal telah memodifikasi fungsi fisika internal Realistic Harvesting di luar API resmi. Hal ini dapat menyebabkan beban mesin tidak akurat, pembatas kecepatan macet, atau kehilangan hasil yang salah. Harap nonaktifkan addon pihak ketiga tidak resmi." />
         <text name="rhm_warn_conflicting_combine_mod" text="Peringatan: Mod realisme atau pengontrol kecepatan dan beban mesin pemanen lain dimuat bersamaan dengan Realistic Harvesting. Menjalankan dua pengontrol fisika pemanen sekaligus dapat menyebabkan konflik batas kecepatan, beban mesin, dan kehilangan hasil panen. Harap aktifkan salah satu saja pada savegame ini." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Putar balik pengumpan / Bersihkan (Tahan)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Bersihkan sumbatan manual (Jalan kaki)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Balikkan Feeder (Tahan)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Bersihkan Sumbatan (Jalan Kaki)" />
         <text name="rhm_setting_clog_mode_title" text="Penyumbatan Combine" />
         <text name="rhm_setting_clog_mode_desc" text="Simulasi penyumbatan akibat beban berlebih, kelembapan, atau gulma. Hanya Mundur: dari kabin; Realistis: turun membersihkan." />
         <text name="rhm_clog_mode_off" text="Mati" />
@@ -649,22 +617,22 @@
         <text name="rhm_clog_cause_weeds" text="Banyak Gulma" />
         <text name="rhm_clog_cause_settings" text="Kalibrasi" />
         <text name="rhm_clog_cause_surge" text="Lonjakan Massa" />
-        <text name="rhm_hud_clog_slug" text="PADAT" />
+        <text name="rhm_hud_clog_slug" text="SUMBAT" />
         <text name="rhm_hud_clog_slip" text="SELIP" />
         <text name="rhm_hud_clog_jam" text="MACET" />
         <text name="rhm_hud_clog_clear" text="BERSIH" />
         <text name="rhm_ui_clog_risk" text="Risiko Sumbat" />
         <text name="rhm_tut_clog_title" text="PENYUMBATAN PENGUMPAN" />
-        <text name="rhm_tut_clog_msg" text="Beban berlebih terus-menerus atau tanaman basah ber-gulma dapat memicu kopling selip atau macet. Berhenti dan tahan RShift+B (mode Realistis bersihkan jalan kaki dengan RShift+C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Perlambat Otomatis Saat Macet (>65%)" />
+        <text name="rhm_tut_clog_msg" text="Beban berlebih atau kelembapan bisa menyumbat feeder. Berhenti dan tahan Shift Kanan + B (mode Realistis: bersihkan jalan kaki dengan Shift Kanan + C)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Perlambat Otomatis Saat Macet (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Secara otomatis mengurangi kecepatan maju saat sumbatan melebihi 65% untuk mencegah kemacetan total 100%." />
         <text name="rhm_speed_governor_mode_short" text="Mode Pengatur Kecepatan" />
-        <text name="rhm_speed_governor_mode_long" text="Memilih cara pembatas kecepatan bekerja: Predictive PI (deteksi depan + kontrol beban), Berbasis Tingkat (penurunan tenaga fisik di Tier 1-2, Predictive PI di Tier 3-4 dan AI) atau Klasik." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Berbasis Tingkat" />
+        <text name="rhm_speed_governor_mode_long" text="Memilih mode pembatas kecepatan: Adaptif (memindai hingga 9 m di depan), Berdasarkan Tingkat Mesin (tingkat 1-2 alami, 3-4/AI adaptif), atau Klasik." />
+        <text name="rhm_speed_governor_predictive" text="Adaptif (Prediktif)" />
+        <text name="rhm_speed_governor_tier_based" text="Berdasarkan Tingkat Mesin" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
-        <text name="rhm_setting_weed_slowdown_title" text="Peringan Gulma &amp; Perlambatan AI Dini" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Menurunkan target beban mesin secara halus di gulma lebat dan memperlambat pekerja AI lebih awal saat peringatan sumbatan (35-65%). Matikan untuk kontrol kecepatan penuh." />
+        <text name="rhm_setting_weed_slowdown_title" text="Perlindungan Kecepatan Gulma" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Menurunkan beban target secara halus di gulma tebal dan memperlambat AI lebih awal saat peringatan sumbat (35-65%)." />
         <text name="rhm_clog_cab_prompt" text="Tahan RShift+B untuk membalikkan feeder" />
         <text name="rhm_clog_reversing_title" text="Membalikkan feeder..." />
         <text name="rhm_warn_detected_mod" text="Mod terdeteksi: %s" />
@@ -673,191 +641,192 @@
         <text name="rhm_moisture_source_desc" text="Memilih mesin kelembapan untuk fisika panen. Bawaan (RHM) menggunakan model 3 lapis (biji, batang/embun, tanah) dengan iklim mikro lahan. Sinkronisasi Eksternal membaca kelembapan biji dari penyedia kompatibel." />
         <text name="rhm_moisture_source_native" text="Bawaan (RHM)" />
         <text name="rhm_moisture_source_external" text="Sinkronisasi Eksternal" />
-    
-        <!-- Handheld Moisture Probes (RHM ProGrain M1 & RHM TerraProbe S1) -->
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture"/>
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture"/>
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping"/>
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture"/>
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down"/>
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window"/>
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer"/>
-        <text name="rhm_probe_fc_dry_at" text="Safe at"/>
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon"/>
-        <text name="rhm_probe_fc_raining" text="Raining"/>
-        <text name="rhm_probe_fc_ready" text="Ready to harvest"/>
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h"/>
-        <text name="rhm_probe_fc_wetting" text="Moisture rising"/>
-        <text name="rhm_probe_field_prefix" text="Field"/>
-        <text name="rhm_probe_forecast_na" text="N/A"/>
-        <text name="rhm_probe_grain_function" text="Handheld digital grain moisture meter for standing crops, windrows, combines, trailers, and bales."/>
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)"/>
-        <text name="rhm_probe_hint_grain" text="Press LMB to sample crop, swath, or trailer"/>
-        <text name="rhm_probe_hint_soil" text="Press LMB to insert soil probe"/>
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)"/>
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL)"/>
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew"/>
-        <text name="rhm_probe_lbl_drag" text="Share Drag"/>
-        <text name="rhm_probe_lbl_limit" text="Safe &lt;="/>
-        <text name="rhm_probe_lbl_micro" text="Microclimate"/>
-        <text name="rhm_probe_lbl_soil" text="Soil"/>
-        <text name="rhm_probe_lbl_soiltype" text="Soil"/>
-        <text name="rhm_probe_lbl_window" text="Window"/>
-        <text name="rhm_probe_micro_edge" text="Field Edge"/>
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)"/>
-        <text name="rhm_probe_micro_north" text="North Slope"/>
-        <text name="rhm_probe_micro_open" text="Open Field"/>
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)"/>
-        <text name="rhm_probe_micro_south" text="South Slope"/>
-        <text name="rhm_probe_no_crop" text="No crop detected"/>
-        <text name="rhm_probe_scanning" text="Sampling..."/>
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging"/>
-        <text name="rhm_probe_soil_function" text="Handheld T-handle topsoil moisture probe for root crop readiness, soil state, and digging drag estimates."/>
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk"/>
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Soil Moisture Probe)"/>
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest"/>
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines"/>
-        <text name="rhm_probe_soiltype_loam" text="Loam"/>
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand"/>
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam"/>
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay"/>
-        <text name="rhm_probe_topsoil" text="Topsoil Sample"/>
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe"/>
-            <text name="rhm_probe_dew_damp" text="Damp"/>
-        <text name="rhm_probe_dew_dry" text="Dry"/>
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew"/>
-        <text name="rhm_probe_lbl_aim" text="Target"/>
-        <text name="rhm_probe_lbl_crop" text="Crop"/>
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend"/>
-        <text name="rhm_probe_lbl_location" text="Location"/>
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE"/>
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE"/>
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS"/>
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT"/>
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW"/>
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK"/>
-        <text name="rhm_diag_optimal" text="OPTIMAL"/>
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK"/>
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG"/>
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK"/>
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED"/>
-        <text name="rhm_probe_badge_damp" text="DAMP"/>
-        <text name="rhm_probe_badge_dry" text="DRY"/>
-        <text name="rhm_probe_badge_grain" text="GRAIN"/>
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW"/>
-        <text name="rhm_probe_badge_muddy" text="MUDDY"/>
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL"/>
-        <text name="rhm_probe_badge_soil" text="SOIL"/>
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY"/>
-        <text name="rhm_probe_badge_sticky" text="STICKY"/>
-        <text name="rhm_probe_badge_too_wet" text="TOO WET"/>
-        <text name="rhm_probe_lcd_ready" text="READY"/>
-        <text name="rhm_probe_src_bale" text="Bale"/>
-        <text name="rhm_probe_src_combine" text="COMBINE"/>
-        <text name="rhm_probe_src_trailer" text="TRAILER"/>
-        <text name="rhm_probe_src_windrow" text="Windrow"/>
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE"/>
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE"/>
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE"/>
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE"/>
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL"/>
-        <text name="rhm_probe_empty_container" text="Tangki kosong"/>
-        <text name="rhm_probe_empty_hint" text="Tidak ada hasil panen di dalam untuk diuji"/>
-        <text name="rhm_probe_no_stored_data" text="Tidak ada catatan kadar air untuk muatan ini"/>
-        <text name="rhm_tut_ext_moisture_title" text="MOD KELEMBAPAN EKSTERNAL TERDETEKSI"/>
-        <text name="rhm_tut_ext_moisture_msg" text="Mod kelembapan eksternal aktif di savegame ini. Realistic Harvesting memakai sistem bawaannya secara default; untuk menyinkronkan kadar air gabah dengan mod eksternal, ubah Sumber Kelembapan ke &#x27;Sinkronisasi Eksternal&#x27; di Pengaturan Game."/>
-        <text name="rhm_indep_launch_short" text="Start Header Independen"/>
-        <text name="rhm_indep_launch_long" text="Memisahkan pengaktifan header dari perontok combine sehingga bilah pemotong dapat dikontrol secara terpisah."/>
-        <text name="rhm_probe_disabled_title" text="Sistem kelembapan nonaktif"/>
-        <text name="rhm_probe_disabled_badge" text="MATI"/>
-        <text name="rhm_probe_disabled_hint" text="Aktifkan Simulasi Kelembapan di Pengaturan Game"/>
-        <text name="rhm_tab_moisture_map" text="Peta RH"/>
-        <text name="rhm_tab_moisture_map_desc" text="Peta interaktif untuk kelembapan permukaan, tanah, dan batas lahan sebenarnya."/>
-        <text name="rhm_map_layer_crop" text="Kelembapan Permukaan"/>
-        <text name="rhm_map_layer_soil" text="Kelembapan Tanah"/>
-        <text name="rhm_map_legend_title" text="Zona Kelembapan"/>
-        <text name="rhm_map_crop_tier_1" text="Kering / Ideal"/>
-        <text name="rhm_map_crop_tier_2" text="Sedang"/>
-        <text name="rhm_map_crop_tier_3" text="Lembap / Embun"/>
-        <text name="rhm_map_crop_tier_4" text="Basah"/>
-        <text name="rhm_map_crop_tier_5" text="Jenuh"/>
-        <text name="rhm_map_soil_tier_1" text="Tanah Kering"/>
-        <text name="rhm_map_soil_tier_2" text="Tanah Optimal"/>
-        <text name="rhm_map_soil_tier_3" text="Tanah Lembap"/>
-        <text name="rhm_map_soil_tier_4" text="Tanah Lengket"/>
-        <text name="rhm_map_soil_tier_5" text="Berlumpur / Jenuh"/>
-        <text name="rhm_map_crop_hint" text="Menunjukkan kelembapan permukaan lahan akibat embun, hujan, kontur tanah, dan lereng."/>
-        <text name="rhm_map_soil_hint" text="Menampilkan kelembapan tanah olahan di cekungan, lereng, dan jenis tanah."/>
-        <text name="rhm_map_status_ready" text="Peta terbaru"/>
-        <text name="rhm_map_status_updating" text="Memperbarui peta... %d%%"/>
-        <text name="rhm_map_status_disabled" text="Simulasi kelembapan dinonaktifkan di pengaturan."/>
-        <text name="rhm_map_status_external" text="Sumber kelembapan eksternal aktif; peta tanaman menampilkan model bawaan."/>
-        <text name="rhm_map_btn_refresh" text="Segarkan Peta"/>
-        <text name="rhm_map_probe_tip" text="Gunakan alat ukur genggam di lahan untuk persentase yang akurat."/>
-        <text name="rhm_map_cond_dry" text="Kondisi: Kering &amp; Mendukung"/>
-        <text name="rhm_map_cond_drying" text="Kondisi: Aktif Mengering"/>
-        <text name="rhm_map_cond_dew" text="Kondisi: Embun Permukaan"/>
-        <text name="rhm_map_cond_rain" text="Kondisi: Hujan / Pembasahan"/>
-        <text name="rhm_map_status_no_fields" text="Data lahan tidak terdeteksi"/>
-        <text name="rhm_map_layer_fields" text="Lahan Saya"/>
-        <text name="rhm_map_fields_hint" text="Menampilkan batas bajak asli, lahan gabungan, petak buatan, dan kontrak aktif."/>
-        <text name="rhm_map_fields_tip" text="Arahkan kursor ke lahan tersorot untuk melihat luas asli, nomor, dan tanaman."/>
-        <text name="rhm_map_field_cat_single" text="Lahan Milik"/>
-        <text name="rhm_map_field_cat_merged" text="Lahan Gabungan"/>
-        <text name="rhm_map_field_cat_custom" text="Lahan Bajak Baru"/>
-        <text name="rhm_map_field_cat_contract" text="Kontrak Aktif"/>
-        <text name="rhm_map_inspector_title" text="INSPEKTOR LAHAN"/>
-        <text name="rhm_map_field_summary_title" text="Ringkasan Kebun"/>
-        <text name="rhm_map_fields_scanning" text="Memindai lahan... %d%%"/>
-        <text name="rhm_map_fields_summary_line" text="%d Lahan (%d Gabung) | %s"/>
-        <text name="rhm_map_fields_hover_prompt" text="Arahkan kursor ke lahan tersorot untuk melihat luas dan tanaman."/>
-        <text name="rhm_map_field_custom_fmt" text="Lahan Khusus #%d"/>
-        <text name="rhm_map_crop_state_ready" text="Siap Panen"/>
-        <text name="rhm_map_crop_state_growing" text="Tumbuh"/>
-        <text name="rhm_map_crop_state_cut" text="Dipanen"/>
-        <text name="rhm_map_crop_state_withered" text="Layu"/>
-        <text name="rhm_map_crop_state_bare" text="Diolah / Kosong"/>
-        <text name="rhm_map_status_initializing" text="Menginisialisasi peta..."/>
-        <text name="rhm_fields_contract_past" text="Kontrak Selesai"/>
-        <text name="rhm_status_ended" text="Berakhir"/>
-        <text name="rhm_col_type" text="Type"/>
-        <text name="rhm_fields_open_details" text="Open Details"/>
-        <text name="rhm_fields_back_to_list" text="Back to List"/>
-        <text name="rhm_fields_crops_switcher" text="Crops:"/>
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS"/>
-        <text name="rhm_fields_straw_status" text="Straw Status"/>
-        <text name="rhm_fields_straw_revenue" text="Straw Margin"/>
-        <text name="rhm_fields_straw_collected" text="Collected Mass"/>
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area"/>
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss"/>
-        <text name="rhm_fields_straw_state_collecting" text="Collecting"/>
-        <text name="rhm_fields_straw_state_collected" text="Collected"/>
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected"/>
-        <text name="rhm_fields_straw_state_expected" text="Expected"/>
-        <text name="rhm_fields_straw_state_none" text="No Straw"/>
-        <text name="rhm_fields_straw_inline" text="+Straw %s"/>
-        <text name="rhm_fields_straw_badge_collected" text="Straw"/>
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION"/>
-        <text name="rhm_fields_comp_type" text="Geometry Type"/>
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)"/>
-        <text name="rhm_fields_comp_single" text="Single Parcel"/>
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot"/>
-        <text name="rhm_fields_comp_members" text="Included Map Fields"/>
-        <text name="rhm_fields_comp_owner" text="Ownership"/>
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG"/>
-        <text name="rhm_fields_op_harvest" text="Harvest"/>
-        <text name="rhm_fields_op_straw" text="Straw"/>
-        <text name="rhm_fields_op_active" text="Live"/>
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet"/>
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s"/>
-        <text name="rhm_fields_loss_short_speed" text="Speed"/>
-        <text name="rhm_fields_loss_short_settings" text="Settings"/>
-        <text name="rhm_fields_loss_short_moisture" text="Moisture"/>
-        <text name="rhm_fields_loss_short_wear" text="Wear"/>
-        <text name="rhm_fields_loss_short_slope" text="Slope"/>
-        <text name="rhm_fields_all_crops" text="All Crops"/>
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)"/>
-        <text name="rhm_fields_op_archived" text="Archived"/>
-        <text name="rhm_fields_no_season_data" text="No data in this season"/>
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rhm_probe_fc_dry_at" text="Safe at" />
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rhm_probe_fc_raining" text="Raining" />
+        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
+        <text name="rhm_probe_field_prefix" text="Field" />
+        <text name="rhm_probe_forecast_na" text="T/A" />
+        <text name="rhm_probe_grain_function" text="Pengukur kelembapan biji digital untuk tanaman berdiri, combine, dan trailer." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rhm_probe_hint_grain" text="Tekan Kiri Mouse untuk mengukur tanaman, combine, atau trailer" />
+        <text name="rhm_probe_hint_soil" text="Tekan Kiri Mouse untuk mengukur tanah, barisan, atau bal" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (TANAH / BARISAN)" />
+        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rhm_probe_lbl_drag" text="Share Drag" />
+        <text name="rhm_probe_lbl_limit" text="Aman &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microclimate" />
+        <text name="rhm_probe_lbl_soil" text="Tanah" />
+        <text name="rhm_probe_lbl_soiltype" text="Tanah" />
+        <text name="rhm_probe_lbl_window" text="Window" />
+        <text name="rhm_probe_micro_edge" text="Field Edge" />
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rhm_probe_micro_north" text="North Slope" />
+        <text name="rhm_probe_micro_open" text="Open Field" />
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rhm_probe_micro_south" text="South Slope" />
+        <text name="rhm_probe_no_crop" text="No crop detected" />
+        <text name="rhm_probe_scanning" text="Sampling..." />
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rhm_probe_soil_function" text="Probe genggam untuk kelembapan tanah (umbi) serta kelembapan barisan dan bal." />
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Probe Tanah &amp; Barisan)" />
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rhm_probe_soiltype_loam" text="Loam" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
+        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rhm_probe_dew_damp" text="Damp" />
+        <text name="rhm_probe_dew_dry" text="Dry" />
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rhm_probe_lbl_aim" text="Target" />
+        <text name="rhm_probe_lbl_crop" text="Crop" />
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rhm_probe_lbl_location" text="Location" />
+        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rhm_diag_optimal" text="OPTIMAL" />
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rhm_probe_badge_damp" text="DAMP" />
+        <text name="rhm_probe_badge_dry" text="DRY" />
+        <text name="rhm_probe_badge_grain" text="GRAIN" />
+        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rhm_probe_badge_muddy" text="MUDDY" />
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rhm_probe_badge_soil" text="SOIL" />
+        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rhm_probe_badge_sticky" text="STICKY" />
+        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
+        <text name="rhm_probe_lcd_ready" text="READY" />
+        <text name="rhm_probe_src_bale" text="Bale" />
+        <text name="rhm_probe_src_combine" text="COMBINE" />
+        <text name="rhm_probe_src_trailer" text="TRAILER" />
+        <text name="rhm_probe_src_windrow" text="Windrow" />
+        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
+        <text name="rhm_probe_empty_container" text="Tangki kosong" />
+        <text name="rhm_probe_empty_hint" text="Tidak ada hasil panen di dalam untuk diuji" />
+        <text name="rhm_probe_no_stored_data" text="Tidak ada catatan kadar air untuk muatan ini" />
+        <text name="rhm_tut_ext_moisture_title" text="MOD KELEMBAPAN EKSTERNAL TERDETEKSI" />
+        <text name="rhm_tut_ext_moisture_msg" text="Mod kelembapan eksternal aktif di savegame ini. Realistic Harvesting memakai sistem bawaannya secara default; untuk menyinkronkan kadar air gabah dengan mod eksternal, ubah Sumber Kelembapan ke 'Sinkronisasi Eksternal' di Pengaturan Game." />
+        <text name="rhm_indep_launch_short" text="Start Header Independen" />
+        <text name="rhm_indep_launch_long" text="Memisahkan pengaktifan header dari perontok combine sehingga bilah pemotong dapat dikontrol secara terpisah." />
+        <text name="rhm_probe_disabled_title" text="Sistem kelembapan nonaktif" />
+        <text name="rhm_probe_disabled_badge" text="MATI" />
+        <text name="rhm_probe_disabled_hint" text="Aktifkan Simulasi Kelembapan di Pengaturan Game" />
+        <text name="rhm_tab_moisture_map" text="Peta RH" />
+        <text name="rhm_tab_moisture_map_desc" text="Peta interaktif untuk kelembapan permukaan, tanah, dan batas lahan sebenarnya." />
+        <text name="rhm_map_layer_crop" text="Kelembapan Permukaan" />
+        <text name="rhm_map_layer_soil" text="Kelembapan Tanah" />
+        <text name="rhm_map_legend_title" text="Zona Kelembapan" />
+        <text name="rhm_map_crop_tier_1" text="Kering / Ideal" />
+        <text name="rhm_map_crop_tier_2" text="Sedang" />
+        <text name="rhm_map_crop_tier_3" text="Lembap / Embun" />
+        <text name="rhm_map_crop_tier_4" text="Basah" />
+        <text name="rhm_map_crop_tier_5" text="Jenuh" />
+        <text name="rhm_map_soil_tier_1" text="Tanah Kering" />
+        <text name="rhm_map_soil_tier_2" text="Tanah Optimal" />
+        <text name="rhm_map_soil_tier_3" text="Tanah Lembap" />
+        <text name="rhm_map_soil_tier_4" text="Tanah Lengket" />
+        <text name="rhm_map_soil_tier_5" text="Berlumpur / Jenuh" />
+        <text name="rhm_map_crop_hint" text="Menunjukkan kelembapan permukaan lahan akibat embun, hujan, kontur tanah, dan lereng." />
+        <text name="rhm_map_soil_hint" text="Menampilkan kelembapan tanah olahan di cekungan, lereng, dan jenis tanah." />
+        <text name="rhm_map_status_ready" text="Peta terbaru" />
+        <text name="rhm_map_status_updating" text="Memperbarui peta... %d%%" />
+        <text name="rhm_map_status_disabled" text="Simulasi kelembapan dinonaktifkan di pengaturan." />
+        <text name="rhm_map_status_external" text="Sumber kelembapan eksternal aktif; peta tanaman menampilkan model bawaan." />
+        <text name="rhm_map_btn_refresh" text="Segarkan Peta" />
+        <text name="rhm_map_probe_tip" text="Gunakan alat ukur genggam di lahan untuk persentase yang akurat." />
+        <text name="rhm_map_cond_dry" text="Kondisi: Kering &amp; Mendukung" />
+        <text name="rhm_map_cond_drying" text="Kondisi: Aktif Mengering" />
+        <text name="rhm_map_cond_dew" text="Kondisi: Embun Permukaan" />
+        <text name="rhm_map_cond_rain" text="Kondisi: Hujan / Pembasahan" />
+        <text name="rhm_map_status_no_fields" text="Data lahan tidak terdeteksi" />
+        <text name="rhm_map_layer_fields" text="Lahan Saya" />
+        <text name="rhm_map_fields_hint" text="Menampilkan batas bajak asli, lahan gabungan, petak buatan, dan kontrak aktif." />
+        <text name="rhm_map_fields_tip" text="Arahkan kursor ke lahan tersorot untuk melihat luas asli, nomor, dan tanaman." />
+        <text name="rhm_map_field_cat_single" text="Lahan Milik" />
+        <text name="rhm_map_field_cat_merged" text="Lahan Gabungan" />
+        <text name="rhm_map_field_cat_custom" text="Lahan Bajak Baru" />
+        <text name="rhm_map_field_cat_contract" text="Kontrak Aktif" />
+        <text name="rhm_map_inspector_title" text="INSPEKTOR LAHAN" />
+        <text name="rhm_map_field_summary_title" text="Ringkasan Kebun" />
+        <text name="rhm_map_fields_scanning" text="Memindai lahan... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d Lahan (%d Gabung) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Arahkan kursor ke lahan tersorot untuk melihat luas dan tanaman." />
+        <text name="rhm_map_field_custom_fmt" text="Lahan Khusus #%d" />
+        <text name="rhm_map_crop_state_ready" text="Siap Panen" />
+        <text name="rhm_map_crop_state_growing" text="Tumbuh" />
+        <text name="rhm_map_crop_state_cut" text="Dipanen" />
+        <text name="rhm_map_crop_state_withered" text="Layu" />
+        <text name="rhm_map_crop_state_bare" text="Diolah / Kosong" />
+        <text name="rhm_map_status_initializing" text="Menginisialisasi peta..." />
+        <text name="rhm_fields_contract_past" text="Kontrak Selesai" />
+        <text name="rhm_status_ended" text="Berakhir" />
+        <text name="rhm_col_type" text="Type" />
+        <text name="rhm_fields_open_details" text="Open Details" />
+        <text name="rhm_fields_back_to_list" text="Back to List" />
+        <text name="rhm_fields_crops_switcher" text="Crops:" />
+        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rhm_fields_straw_status" text="Straw Status" />
+        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
+        <text name="rhm_fields_straw_collected" text="Collected Mass" />
+        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
+        <text name="rhm_fields_straw_state_collected" text="Collected" />
+        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rhm_fields_straw_state_expected" text="Expected" />
+        <text name="rhm_fields_straw_state_none" text="No Straw" />
+        <text name="rhm_fields_straw_inline" text="+Straw %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Straw" />
+        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rhm_fields_comp_type" text="Geometry Type" />
+        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rhm_fields_comp_single" text="Single Parcel" />
+        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rhm_fields_comp_members" text="Included Map Fields" />
+        <text name="rhm_fields_comp_owner" text="Ownership" />
+        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rhm_fields_op_harvest" text="Harvest" />
+        <text name="rhm_fields_op_straw" text="Straw" />
+        <text name="rhm_fields_op_active" text="Live" />
+        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Speed" />
+        <text name="rhm_fields_loss_short_settings" text="Settings" />
+        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
+        <text name="rhm_fields_loss_short_wear" text="Wear" />
+        <text name="rhm_fields_loss_short_slope" text="Slope" />
+        <text name="rhm_fields_all_crops" text="All Crops" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Archived" />
+        <text name="rhm_fields_no_season_data" text="No data in this season" />
+        <text name="rhm_hud_clog_rev" text="REV" />
+        <text name="rhm_status_parked_offbase" text="Parkir" />
+        <text name="rhm_status_idle_offbase" text="Langsam" />
     </texts>
 </l10n>

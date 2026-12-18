@@ -648,6 +648,7 @@ function RHM_HarvestHistoryFleet:updateTables()
                     -- Field location & status
                     local fieldStr = safeL10n("rhm_field_yard", "Yard / Base")
                     local onField = false
+                    local isOwnedLand = false
                     local checkNode = vehicle.rootNode or targetHarv.rootNode
                     local fId, fmlId = 0, 0
                     if checkNode then
@@ -665,7 +666,7 @@ function RHM_HarvestHistoryFleet:updateTables()
                         fieldStr = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), math.abs(fId))
                     else
                         onField = false
-                        local isOwnedLand = false
+                        isOwnedLand = false
                         if fmlId and fmlId > 0 and g_farmlandManager and g_farmlandManager.getFarmlandOwner then
                             isOwnedLand = (g_farmlandManager:getFarmlandOwner(fmlId) == farmId)
                         end
@@ -747,13 +748,21 @@ function RHM_HarvestHistoryFleet:updateTables()
                         statusText = (g_i18n and g_i18n:hasText("rhm_status_in_transit") and g_i18n:getText("rhm_status_in_transit")) or "In Transit"
                         statusCode = "TRANSIT"
                     elseif not onField and isTurnedOn then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_idle_yard") and g_i18n:getText("rhm_status_idle_yard")) or "At Base (Idling)"
+                        if isOwnedLand then
+                            statusText = (g_i18n and g_i18n:hasText("rhm_status_idle_yard") and g_i18n:getText("rhm_status_idle_yard")) or "At Base (Idling)"
+                        else
+                            statusText = (g_i18n and g_i18n:hasText("rhm_status_idle_offbase") and g_i18n:getText("rhm_status_idle_offbase")) or "Idling"
+                        end
                         statusCode = "IDLE"
                     elseif isControlled then
                         statusText = (g_i18n and g_i18n:hasText("rhm_status_in_cab") and g_i18n:getText("rhm_status_in_cab")) or "Occupied"
                         statusCode = "OCCUPIED"
                     else
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_parked_yard") and g_i18n:getText("rhm_status_parked_yard")) or "Parked at Base"
+                        if isOwnedLand then
+                            statusText = (g_i18n and g_i18n:hasText("rhm_status_parked_yard") and g_i18n:getText("rhm_status_parked_yard")) or "Parked at Base"
+                        else
+                            statusText = (g_i18n and g_i18n:hasText("rhm_status_parked_offbase") and g_i18n:getText("rhm_status_parked_offbase")) or "Parked"
+                        end
                         statusCode = "PARKED"
                     end
 
