@@ -179,7 +179,7 @@ RHM_CombineSettingsDatabase.crops = {
 
     -- Рис
     ["RICE"]            = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE) },
-    ["RICE_LONG_GRAIN"] = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE_LONG_GRAIN) },
+    ["RICE_LONG_GRAIN"] = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICELONGGRAIN or FillType.RICE_LONG_GRAIN) },
 
     -- Олійні
     ["CANOLA"]    = { machineType = "grain", group = "oilseed", fillType = safeFillType(FillType.CANOLA) },
@@ -275,10 +275,11 @@ RHM_CombineSettingsDatabase.crops["WOODCHIPS"] = RHM_CombineSettingsDatabase.cro
 function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context)
     cropName = self:getCanonicalCropName(cropName) or cropName
     context = context or {}
-    local machineType = context.machineType or "grain"
-    if self.crops[cropName] and self.crops[cropName].machineType then
+    local machineType = context.machineType
+    if not machineType and self.crops[cropName] and self.crops[cropName].machineType then
         machineType = self.crops[cropName].machineType
     end
+    machineType = machineType or "grain"
 
     -- 1. Query GIANTS managers for physical characteristics
     local fillTypeDesc = nil
@@ -351,27 +352,41 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             }
         elseif isPickup then
             -- Windrow pickup (pre-wilted/dry grass, hay, or straw): moderate drum, swift feeder
+            local pickupLim = 42
+            if cropName:find("DRYGRASS") or cropName:find("HAY") then
+                pickupLim = 22
+            elseif cropName:find("STRAW") then
+                pickupLim = 20
+            end
             template = {
                 fan    = {optimal = 55, min = 35, max = 75, tolerance = 8},
                 rotor  = {optimal = 60, min = 40, max = 80, tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-                moistureLimit = 40,
+                moistureLimit = pickupLim,
             }
         elseif cropName:find("POPLAR") or cropName:find("WOOD") then
-            -- Poplar woodchips: heavy chipper drum (85%), discharge accelerator blower (85%), feed rolls (50%)
+            -- Poplar woodchips: heavy chipper drum (78%), discharge accelerator blower (78%), feed rolls (50%)
             template = {
-                fan    = {optimal = 85, min = 65, max = 100, tolerance = 8},
-                rotor  = {optimal = 85, min = 65, max = 100, tolerance = 8},
+                fan    = {optimal = 78, min = 58, max = 98, tolerance = 8},
+                rotor  = {optimal = 78, min = 58, max = 98, tolerance = 8},
                 feeder = {optimal = 50, min = 30, max = 70,  tolerance = 8},
                 moistureLimit = 54,
             }
-        else
-            -- Direct-cut standing grass/lucerne/clover: juicy long stems, high cut resistance
+        elseif cropName:find("ALFALFA") or cropName:find("LUCERNE") then
+            -- Direct-cut lucerne/alfalfa
             template = {
                 fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
                 rotor  = {optimal = 65, min = 45, max = 85, tolerance = 8},
                 feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
-                moistureLimit = 75,
+                moistureLimit = 74,
+            }
+        else
+            -- Direct-cut standing grass/clover: juicy long stems, high cut resistance
+            template = {
+                fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
+                rotor  = {optimal = 65, min = 45, max = 85, tolerance = 8},
+                feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
+                moistureLimit = 76,
             }
         end
 
@@ -396,7 +411,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 75, min = 55, max = 95, tolerance = 8},
                 rotor  = {optimal = 45, min = 25, max = 65, tolerance = 8},
                 feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
-                moistureLimit = 18,
+                moistureLimit = 18.5,
             }
         elseif cropName:find("POTATO") then
             template = {
@@ -417,7 +432,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 45, min = 25, max = 65, tolerance = 8},
                 rotor  = {optimal = 35, min = 15, max = 55, tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-                moistureLimit = 18,
+                moistureLimit = 18.5,
             }
         else
             -- General Root / Carrot / Parsnip
@@ -476,7 +491,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
         elseif cropName == "BARLEY" then
             fanOpt = 78 -- ~1000 RPM (strong airflow for chaff & awn separation)
         elseif cropName == "SORGHUM" then
-            fanOpt = 89 -- ~1100 RPM (dense seedhead)
+            fanOpt = 76 -- ~980 RPM (dense seedhead, headroom for wet/dew shifts)
         elseif cropName == "RICE" or cropName == "RICE_LONG_GRAIN" then
             fanOpt = 83 -- ~1050 RPM
         elseif cropName == "SOYBEAN" then
@@ -502,60 +517,66 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
 
         if cropName == "BARLEY" then
             -- Tough awns: high drum speed (800 RPM / 67%) to de-awn, concave 12 mm (24%), sieves 14/8 mm
-            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 14; moistLimit = 14
-        elseif cropName == "WHEAT" or cropName == "RYE" or cropName == "TRITICALE" or cropName == "SPELT" or cropName == "MILLET" then
+            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 14; moistLimit = 14.5
+        elseif cropName == "WHEAT" or cropName == "RYE" or cropName == "TRITICALE" or cropName == "SPELT" then
             -- Standard cereal grain: rotor 800 RPM (67%), concave 10 mm (20%), sieves 14/7 mm
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
+        elseif cropName == "MILLET" then
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.0
         elseif cropName == "OAT" or cropName == "OATS" then
             -- Loose hulls: gentle rotor 700 RPM (55%), concave 15 mm (30%), sieves 15/7 mm
-            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 12; moistLimit = 14
+            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
         elseif cropName == "CANOLA" then
             -- Fragile pods: gentle rotor 500 RPM (33%), concave 20 mm (40%), narrow sieves 9/4 mm
-            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 9
+            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 9.5
         elseif cropName == "MUSTARD" or cropName == "LINSEED" or cropName == "FLAX" then
             -- Tough fibrous flax/mustard straw: high drum 850 RPM (72%), tight concave 10 mm (20%), sieves 9/4 mm
-            rotorOpt = 72; concaveOpt = 20; upperOpt = 30; lowerOpt = 16; feederOpt = 30; moistLimit = 9
+            rotorOpt = 72; concaveOpt = 20; upperOpt = 30; lowerOpt = 16; feederOpt = 30; moistLimit = 9.5
         elseif cropName == "POPPY" then
             -- Fragile heads, ultra-fine seeds: low drum 450 RPM (28%), sieves 7/3 mm
-            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 25; moistLimit = 9
+            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 25; moistLimit = 9.5
         elseif cropName == "CORN" or cropName == "MAIZE" then
             -- Big cobs, cracking prevention: ultra-low drum 330 RPM (14%), wide concave 30 mm (60%), large sieves 20/12 mm (67/48)
-            rotorOpt = 14; concaveOpt = 60; upperOpt = 67; lowerOpt = 48; feederOpt = 60; moistLimit = 15
-        elseif cropName == "SUNFLOWER" or cropName == "SAFFLOWER" then
+            rotorOpt = 14; concaveOpt = 60; upperOpt = 67; lowerOpt = 48; feederOpt = 60; moistLimit = 22.0
+        elseif cropName == "SUNFLOWER" then
             -- Fragile hulls: low drum 350 RPM (17%), wide concave 35 mm (70%), sieves 18/10 mm (60/40)
-            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 9
+            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.5
+        elseif cropName == "SAFFLOWER" then
+            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.0
         elseif cropName == "SOYBEAN" then
             -- Brittle embryo: gentle rotor 560 RPM (40%), medium concave 18 mm (36%), sieves 16/9 mm (53/36)
-            rotorOpt = 40; concaveOpt = 36; upperOpt = 53; lowerOpt = 36; feederOpt = 36; moistLimit = 13
-        elseif cropName == "PEA" or cropName == "PEAS" or cropName == "LENTIL" or cropName == "CHICKPEA"
+            rotorOpt = 40; concaveOpt = 36; upperOpt = 53; lowerOpt = 36; feederOpt = 36; moistLimit = 13.5
+        elseif cropName == "PEA" or cropName == "PEAS"
             or cropName == "BEANS" or cropName == "BEAN" or cropName == "FABABEAN" then
             -- Large pulses: slow drum 430 RPM (26%), wide concave 22 mm (45%), sieves 18/9 mm (60/36)
-            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.5
+        elseif cropName == "LENTIL" or cropName == "CHICKPEA" then
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.0
         elseif cropName == "SORGHUM" then
             -- Dense head: rotor 600 RPM (44%), concave 18 mm (36%), sieves 15/7.5 mm (50/30)
-            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 20; moistLimit = 14
+            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 20; moistLimit = 14.5
         elseif cropName == "RICE" or cropName == "RICE_LONG_GRAIN" then
             -- Tough abrasive rice straw: rotor 720 RPM (58%), concave 15 mm (30%), sieves 16/7 mm (53/28)
-            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 15; moistLimit = 18
+            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 15; moistLimit = 19.5
         elseif cropName == "GRASS_SEED" or cropName == "CLOVER" then
             -- Rubbing tiny heads: high rotor 800 RPM (67%), tight concave 10 mm (20%), sieves 7/3 mm (23/12)
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 10; moistLimit = 12
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 10; moistLimit = 12.0
         elseif cropName == "BUCKWHEAT" then
             -- Fragile hulls: gentle rotor 550 RPM (39%), concave 18 mm (36%), sieves 12/6 mm (40/24)
-            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 25; moistLimit = 13
+            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 25; moistLimit = 14.5
         elseif cropName == "HEMP" then
             -- Tough fiber: rotor 650 RPM (50%), concave 18 mm (36%), sieves 14/7 mm (47/28)
-            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 25; moistLimit = 12
+            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 25; moistLimit = 11.0
         else
             -- Dynamic calculation for unlisted custom mod crop
             if hasStraw then
-                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 14; moistLimit = 14
+                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 14; moistLimit = 14.5
             elseif densityKgPerL < 0.50 then
-                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 10
+                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 10.0
             elseif densityKgPerL >= 0.70 then
-                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 50; moistLimit = 14
+                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 50; moistLimit = 14.5
             else
-                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 25; moistLimit = 14
+                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 25; moistLimit = 14.5
             end
         end
 
@@ -940,10 +961,19 @@ function RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
     local baseTemplate = nil
 
     if crop then
-        if not crop.template then
-            crop.template = self:calculatePhysicalOptimalSettings(canonical, context)
+        local reqMachineType = context and context.machineType
+        if reqMachineType and reqMachineType ~= crop.machineType then
+            crop.templatesByMachineType = crop.templatesByMachineType or {}
+            if not crop.templatesByMachineType[reqMachineType] then
+                crop.templatesByMachineType[reqMachineType] = self:calculatePhysicalOptimalSettings(canonical, context)
+            end
+            baseTemplate = crop.templatesByMachineType[reqMachineType]
+        else
+            if not crop.template then
+                crop.template = self:calculatePhysicalOptimalSettings(canonical, context)
+            end
+            baseTemplate = crop.template
         end
-        baseTemplate = crop.template
     else
         -- Completely unknown or custom mod crop: dynamically derive physical template
         baseTemplate = self:calculatePhysicalOptimalSettings(canonical, context)

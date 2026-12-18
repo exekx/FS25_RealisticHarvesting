@@ -913,6 +913,8 @@ function rhm_Combine:onLoad(savegame)
     --     Бавовна: spec зернової але fill unit зберігає FillType.COTTON
 
     local machineType = "grain"  -- safe default
+    local isSugarcane = (category == "sugarCaneVehicles" or category == "sugarCaneHarvesting"
+        or catLower:find("sugarcane") ~= nil)
     local sc = self.spec_combine
 
     -- EN: 1. Check Store Item Category (Primary authority for machine classification)
@@ -984,10 +986,13 @@ function rhm_Combine:onLoad(savegame)
                                        or name == "RYE" or name == "TRITICALE" or name == "BUCKWHEAT" or name == "MILLET" then
                                         hasGrainFill = true
                                         break
+                                    elseif name:find("SUGARCANE") then
+                                        hasRootFill = true
+                                        isSugarcane = true
                                     elseif name:find("POTATO") or name:find("BEET") or name:find("CARROT")
                                        or name:find("PARSNIP") or name:find("ONION") or name:find("GARLIC")
                                        or name:find("SPINACH") or name:find("GREENBEAN") or name:find("GREEN_BEAN")
-                                       or name:find("SUGARCANE") or name:find("CABBAGE")
+                                       or name:find("CABBAGE")
                                        or name == "PEA" or name == "PEAS" then
                                         hasRootFill = true
                                     elseif name == "COTTON" then
@@ -1030,6 +1035,7 @@ function rhm_Combine:onLoad(savegame)
     end
 
     spec.machineType = machineType
+    spec.isSugarcaneHarvester = isSugarcane
     spec.threshingType = rhm_Combine.detectThreshingType(self, machineType)
     rhm_log(string.format("RHM [Combine]: RHM: [OK] Machine type detected: %s | Threshing: %s (pipe=%s, cutter=%s, rainOK=%s, fruitPrep=%s)",
         machineType,

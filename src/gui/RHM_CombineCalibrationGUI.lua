@@ -2231,6 +2231,8 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
     local efficiencyVal = math.max(0, 100.0 - math.max(0, effPenalty))
 
     local isCotton = (machineType == "cotton")
+    local isForage = (machineType == "forage")
+    local isLossNA = isCotton or isForage
     local isCropLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     local cards = {
@@ -2265,14 +2267,14 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
             fW         = UI_CONFIG.layout.cardW,
             fH         = UI_CONFIG.layout.cardH,
             title      = (g_i18n and g_i18n:hasText("rhm_ui_card_predicted_loss")) and g_i18n:getText("rhm_ui_card_predicted_loss") or "PREDICTED LOSS",
-            valStr     = (isCotton or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
+            valStr     = (isLossNA or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
             ratio      = 0.15,
             color      = UI_CONFIG.colors.activeGreen,
             icon       = "loss",
         }
     }
 
-    if not (isCotton or (not isCropLossEnabled)) then
+    if not (isLossNA or (not isCropLossEnabled)) then
         local settingsLoss = math.max(0, lossPenalty)
         local wearLoss = 0
         local moistureLoss = 0

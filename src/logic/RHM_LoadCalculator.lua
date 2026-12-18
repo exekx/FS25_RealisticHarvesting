@@ -20,6 +20,37 @@ local function computeGrainMoistureDrag(excessPct)
     return math.min(0.32, (yellowPart * 0.012) + (redPart * 0.024))
 end
 
+local function isSurfaceVegetableOrCane(cropUpper)
+    if not cropUpper or cropUpper == "" then
+        return false
+    end
+    return cropUpper == "SPINACH" or cropUpper == "GREENBEAN" or cropUpper == "GREEN_BEAN"
+        or cropUpper == "PEA" or cropUpper == "PEAS" or cropUpper == "CABBAGE"
+        or cropUpper == "SUGARCANE" or cropUpper == "CANE"
+        or cropUpper:find("SPINACH", 1, true) ~= nil
+        or cropUpper:find("GREENBEAN", 1, true) ~= nil
+        or cropUpper:find("GREEN_BEAN", 1, true) ~= nil
+        or cropUpper:find("CABBAGE", 1, true) ~= nil
+        or cropUpper:find("SUGARCANE", 1, true) ~= nil
+end
+
+local function resolveGrainChopperSpecHp(cropUpper, hasStraw)
+    if hasStraw then
+        if cropUpper:find("OAT") or cropUpper:find("RYE") then
+            return 1.40
+        end
+        return 1.25
+    end
+    if cropUpper:find("CORN") or cropUpper:find("MAIZE")
+        or cropUpper:find("SORGHUM") or cropUpper:find("SUNFLOWER") or cropUpper:find("SAFFLOWER") then
+        return 0.0
+    end
+    if cropUpper:find("RICE") then
+        return 0.65
+    end
+    return 0.45
+end
+
 local function resolveMachineNominalHpPerTph(calc, vehicle)
     local rhmSpec = vehicle and vehicle.spec_rhm_Combine
     local machineType = (calc and calc.combineMemory and calc.combineMemory.machineType)
@@ -715,16 +746,20 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                 end
             end
 
+            local mType = (self.combineMemory and self.combineMemory.machineType)
+                or (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+                or "grain"
             if cropUpper:find("CORN") or cropUpper:find("MAIZE") then
                 if not isForageCutter then
                     minHpPerM = 16.0 -- Chopping corn header with stalk shredders
                     maxHpPerM = 22.0
                 end
-            elseif cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH") then
+            elseif mType == "root" and (cropUpper == "PEA" or cropUpper == "PEAS"
+                or cropUpper:find("GREENBEAN") or cropUpper:find("GREEN_BEAN") or cropUpper:find("SPINACH")) then
                 minHpPerM = 24.0 -- Vegetable pod stripper / spinach cutter
                 maxHpPerM = 32.0
-            elseif cropUpper:find("POTATO") or cropUpper:find("BEET") or cropUpper:find("CARROT") or cropUpper:find("PARSNIP")
-                or cropUpper:find("ONION") or cropUpper:find("GARLIC") then
+            elseif mType == "root" and (cropUpper:find("POTATO") or cropUpper:find("BEET") or cropUpper:find("CARROT")
+                or cropUpper:find("PARSNIP") or cropUpper:find("ONION") or cropUpper:find("GARLIC")) then
                 minHpPerM = 20.0 -- Root intake & lifting knives / topper
                 maxHpPerM = 30.0
             end
@@ -767,7 +802,11 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
             end
         end
 
-        local isStripper = (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
+        local selfMType = (self.combineMemory and self.combineMemory.machineType)
+            or (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+            or "grain"
+        local isStripper = (selfMType == "root") and (cropUpper == "PEA" or cropUpper == "PEAS"
+            or cropUpper:find("GREENBEAN") or cropUpper:find("GREEN_BEAN") or cropUpper:find("SPINACH"))
         local hpPerMeter = 22.0
         if isStripper then
             hpPerMeter = 28.0
@@ -914,9 +953,9 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         minFactor = 0.75
         if isPickup then
             -- Swath pickup: pre-cut windrow, kernel processor disengaged.
-            -- Low-density dry swaths (straw 0.043 kg/L, hay 0.07 kg/L) require more air/compression work per ton than dense grass windrows (0.20 kg/L).
-            local densityRelief = math.max(0.45, math.min(1.20, 0.18 / math.max(0.04, density)))
-            rawSpecificEnergy = 1.65 + (0.65 * densityRelief)
+            -- Low-density dry swaths (straw 0.043 kg/L, hay 0.07 kg/L) are volume-limited in cutterhead & blower.
+            local densityRelief = math.max(0.55, math.min(3.80, math.pow(0.20 / math.max(0.04, density), 0.85)))
+            rawSpecificEnergy = 1.75 + (0.95 * densityRelief)
         else
             -- Direct-cut standing forage (corn/sorghum silage, whole-crop cereal GPS, standing grass, or short-rotation woodchips):
             -- Woody chipper crops (convFactor <= 3.1 with high dry density >= 0.38 kg/L and high yield > 20 t/ha) draw high cutterhead shear power;
@@ -983,6 +1022,7 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         --   c) Ear-snapping row crops without straw windrow and dense grain (density >= 0.78 kg/L, hasStraw == false, cutHeight >= 0.18m, e.g. maize):
         --      stalks are pulled down by snapping rolls under the header; only cobs enter the rotor!
         --   d) Low-cut pod/pulse crops without cereal straw windrow: moderate vine volume.
+        self.lastCropHasStraw = hasStraw or (windrowLpsqm > 0)
         local mogPowerPerBaseHa = 23.5
         if windrowLpsqm > 0 then
             local strawRatio = math.max(0.65, math.min(1.45, windrowLpsqm / 3.68))
@@ -990,12 +1030,14 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
             local podCanopyFactor = (density < 0.65) and 1.08 or 1.00
             mogPowerPerBaseHa = 23.5 * strawRatio * podCanopyFactor
         elseif not hasStraw then
-            if cutHeight >= 0.50 then
-                mogPowerPerBaseHa = 22.5
-            elseif density >= 0.78 and cutHeight >= 0.18 then
+            if cropName:find("RICE") then
+                mogPowerPerBaseHa = 20.5
+            elseif cutHeight >= 0.50 then
+                mogPowerPerBaseHa = 15.5
+            elseif density >= 0.78 then
                 mogPowerPerBaseHa = 17.2
             else
-                mogPowerPerBaseHa = 23.0
+                mogPowerPerBaseHa = 19.5
             end
         end
 
@@ -1387,6 +1429,17 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     -- When swath (windrow) is ACTIVE, straw bypasses chopper -> 0 HP.
     -- When swath is INACTIVE, chopper blades shred straw and spread it across working width.
     -- Calibrated to agricultural engineering test standards (DLG / ASABE EP496): ~1.10 - 1.40 HP per (t/h grain).
+    local activeCropUpper = (self.currentCrop and string.upper(self.currentCrop)) or ""
+    if activeCropUpper == "" or activeCropUpper == "UNKNOWN" then
+        local ftIdx = spec_combine and spec_combine.lastValidInputFruitType
+        if ftIdx and ftIdx ~= 0 and g_fruitTypeManager then
+            local ftDesc = g_fruitTypeManager:getFruitTypeByIndex(ftIdx)
+            if ftDesc and ftDesc.name then
+                activeCropUpper = string.upper(ftDesc.name)
+            end
+        end
+    end
+
     local isStrawChopperActive = false
     if machineType == "grain" and spec_combine then
         local hasChopper = false
@@ -1398,21 +1451,13 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             hasChopper = true
         end
 
-        if hasChopper and spec_combine.isSwathActive == false then
+        local chopperSpecHp = resolveGrainChopperSpecHp(activeCropUpper, self.lastCropHasStraw == true)
+        if hasChopper and spec_combine.isSwathActive == false and chopperSpecHp > 0.0 then
             isStrawChopperActive = true
         end
 
         if isStrawChopperActive then
             if isActivelyHarvesting then
-                local chopperSpecHp = 1.25
-                local cropUpper = (self.currentCrop and string.upper(self.currentCrop)) or ""
-                if cropUpper:find("OAT") or cropUpper:find("RYE") then
-                    chopperSpecHp = 1.40
-                elseif cropUpper:find("CANOLA") or cropUpper:find("SOYBEAN") then
-                    chopperSpecHp = 0.90
-                elseif cropUpper:find("CORN") or cropUpper:find("MAIZE") then
-                    chopperSpecHp = 0.0 -- Corn stalk residue handled by header shredder
-                end
                 -- Wet / dew-soaked straw is tough and fibrous inside the straw chopper (+0..30% extra shredding load);
                 -- switching to swath mode bypasses the chopper completely during morning dew.
                 local chopperStrawMult = 1.0
@@ -1443,7 +1488,21 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             if currentRotor and currentRotor > 0 then
                 local optRotor = 55
                 if self.currentCrop and RHM_CombineSettingsDatabase then
-                    local cropOpt = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
+                    self._rotorCtx = self._rotorCtx or {}
+                    local ctx = self._rotorCtx
+                    local d = rhmSpec.data
+                    ctx.machineType = machineType
+                    ctx.moisture = (d and d.moisture) or self.currentMoisture or 0
+                    ctx.moistureLimit = (d and d.moistureLimit) or self.currentMoistureLimit
+                    ctx.moistureMode = (d and d.moistureMode) or self.currentMoistureMode
+                    ctx.strawWetnessRatio = (d and d.strawWetnessRatio) or self.currentStrawWetnessRatio
+                    ctx.soilMoisturePct = (d and d.soilMoisturePct) or self.currentSoilMoisturePct
+                    ctx.yield = (d and d.yield) or self.currentYield or 0
+                    ctx.weedRatio = (d and d.weedRatio) or self.currentWeedRatio or 0
+                    ctx.isPickup = (d and d.isPickup) or self.isPickup or false
+                    ctx.fillType = rhmSpec.lastFillType
+                    ctx.fruitType = rhmSpec.lastFruitType
+                    local cropOpt = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop, ctx)
                     if cropOpt and cropOpt.rotor then
                         optRotor = cropOpt.rotor.optimal or 55
                     end
@@ -1525,8 +1584,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             end
         end
 
-        local isSurfaceCrop = (moistureMode == "surface")
-            or (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
+        local isSurfaceCrop = (moistureMode == "surface") or isSurfaceVegetableOrCane(cropUpper)
         if machineType == "root" and not isSurfaceCrop then
             local width = 0
             if vehicle.getWorkingWidth then
@@ -1902,7 +1960,9 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
             if fIdx and fIdx ~= 0 and fIdx ~= FruitType.UNKNOWN then
                 local fDesc = g_fruitTypeManager:getFruitTypeByIndex(fIdx)
                 if fDesc then
-                    local minState = isForageCutter and (fDesc.minForageGrowthState or fDesc.minHarvestingGrowthState or 1) or (fDesc.minHarvestingGrowthState or 1)
+                    local minState = (machineType == "forage" or isForageCutter)
+                        and (fDesc.minForageGrowthState or fDesc.minHarvestingGrowthState or 1)
+                        or (fDesc.minHarvestingGrowthState or 1)
                     local maxState = fDesc.maxHarvestingGrowthState or 99
                     local isReady = (growthState and growthState >= minState and growthState <= maxState)
                     if (not isReady) and supportsPrepared and growthState and fDesc.minPreparingGrowthState and fDesc.minPreparingGrowthState >= 0 then
@@ -1939,14 +1999,17 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local prevYRef = self.lastYRef
     local prevBaseYield = self.lastBaseYieldTHa
     local prevYieldFactor = self.lastYieldFactor
+    local prevHasStraw = self.lastCropHasStraw
     local fDesc = g_fruitTypeManager:getFruitTypeByIndex(detectedFruitIdx)
     local fillIdx = fDesc and fDesc.fillType and fDesc.fillType.index or nil
     local eSpec = self:getCropSpecificEnergy(detectedFruitIdx, fillIdx, machineType, isPickup, isForageCutter) or 4.5
     local yRef = self.lastYRef or 8.0
     local predYieldFactor = self.lastYieldFactor or 1.0
+    local predHasStraw = (self.lastCropHasStraw == true)
     self.lastYRef = prevYRef
     self.lastBaseYieldTHa = prevBaseYield
     self.lastYieldFactor = prevYieldFactor
+    self.lastCropHasStraw = prevHasStraw
 
     local cropUpper = (fDesc and fDesc.name and string.upper(fDesc.name)) or ""
     local activeCrop = (cropUpper ~= "" and cropUpper) or self.currentCrop
@@ -1965,19 +2028,18 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local eChopper = 0
     local spec_combine = vehicle.spec_combine
     if machineType == "grain" and spec_combine and spec_combine.isSwathActive == false then
-        eChopper = 1.25
-        if cropUpper:find("OAT") or cropUpper:find("RYE") then
-            eChopper = 1.40
-        elseif cropUpper:find("CANOLA") or cropUpper:find("SOYBEAN") then
-            eChopper = 0.90
-        elseif cropUpper:find("CORN") or cropUpper:find("MAIZE") then
-            eChopper = 0.0
+        local hasChopper = (spec_combine.chopper ~= nil and spec_combine.chopper.isAvailable == true)
+            or (spec_combine.strawChopperNode ~= nil or spec_combine.strawChopperEffect ~= nil or spec_combine.strawChopperAnim ~= nil)
+            or (spec_combine.strawEffects ~= nil and #spec_combine.strawEffects > 0)
+        if hasChopper then
+            eChopper = resolveGrainChopperSpecHp(cropUpper, predHasStraw)
         end
     end
 
     local baseFrac = (machineType == "root") and 0.10 or ((machineType == "forage") and 0.09 or 0.08)
     local pBase = effectiveHp * baseFrac
-    local isSurfaceCrop = (cropUpper:find("BEAN") or cropUpper:find("PEA") or cropUpper:find("SPINACH"))
+    local isSurfaceCrop = (rhmSpec and rhmSpec.data and rhmSpec.data.moistureMode == "surface")
+        or isSurfaceVegetableOrCane(cropUpper)
 
     -- Factor live 3-layer moisture, straw dew, wet soil drag, and calibration efficiency into look-ahead prediction
     local isMoistureEnabled = (not g_realisticHarvestManager or not g_realisticHarvestManager.settings
@@ -3393,9 +3455,10 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
         return 0
     end
 
-    -- EN: Cotton harvesters never have crop loss — bypass all calculations.
-    -- UA: Бавовняні комбайни не мають втрат зерна — пропускаємо розрахунки.
-    if self.combineMemory and self.combineMemory.machineType == "cotton" then
+    -- EN: Cotton and forage harvesters never have crop loss — bypass all calculations.
+    -- UA: Бавовняні та кормозбиральні комбайни не мають втрат врожаю — пропускаємо розрахунки.
+    local mTypeLoss = self.combineMemory and self.combineMemory.machineType
+    if mTypeLoss == "cotton" or mTypeLoss == "forage" then
         self.cropLoss = 0
         self.baseLoss = 0
         self.settingsAddedLoss = 0

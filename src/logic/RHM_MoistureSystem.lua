@@ -102,6 +102,8 @@ RHM_MoistureSystem.CROP_PROFILES = {
     MAIZE           = { mode = "grain",   base = 19.2, limit = 22.0, rain = 7.0, dew = 4.2 },
     RICE            = { mode = "grain",   base = 17.2, limit = 19.5, rain = 5.2, dew = 3.6 },
     RICELONGGRAIN   = { mode = "grain",   base = 17.2, limit = 19.5, rain = 5.2, dew = 3.6 },
+    RICE_LONG_GRAIN = { mode = "grain",   base = 17.2, limit = 19.5, rain = 5.2, dew = 3.6 },
+    GRASS_SEED      = { mode = "grain",   base = 10.0, limit = 12.0, rain = 5.0, dew = 3.5 },
 
     -- 5. Subterranean root crops (driven by subsurface soil moisture layer)
     SUGARBEET       = { mode = "soil",    base = 18.0, limit = 22.0, rain = 0.0, dew = 0.0 },
@@ -132,7 +134,7 @@ RHM_MoistureSystem.CROP_PROFILES = {
 
     -- 8. Specialty harvesters
     COTTON          = { mode = "surface", base =  8.0, limit = 10.0, rain = 9.0, dew = 5.0 },
-    SUGARCANE       = { mode = "soil",    base = 18.5, limit = 24.0, rain = 0.0, dew = 0.0 },
+    SUGARCANE       = { mode = "surface", base = 18.5, limit = 24.0, rain = 7.0, dew = 3.5 },
     GRAPE           = { mode = "surface", base = 15.0, limit = 19.0, rain = 6.0, dew = 3.0 },
     OLIVE           = { mode = "surface", base = 15.0, limit = 19.0, rain = 5.5, dew = 2.5 },
 }
@@ -151,6 +153,7 @@ local CROP_FAMILY_PATTERNS = {
     { "HAY",            "DRYGRASS_WINDROW" },
     { "STRAW",          "STRAW_WINDROW" },
     { "WINDROW",        "GRASS_WINDROW" },
+    { "GRASS_SEED",     "GRASS_SEED" },
     { "GRASS",          "GRASS" },
     { "MEADOW",         "GRASS" },
     { "ALFALFA",        "ALFALFA" },
@@ -234,6 +237,8 @@ local DEFAULT_SOIL_PROFILE    = { mode = "soil",    base = 17.5, limit = 21.0, r
 local DEFAULT_SURFACE_PROFILE = { mode = "surface", base = 15.0, limit = 19.0, rain = 7.5, dew = 4.0 }
 local DEFAULT_FORAGE_PROFILE  = { mode = "forage",  base = 65.0, limit = 73.0, rain = 10.0, dew = 4.5 }
 local DEFAULT_WINDROW_PROFILE = { mode = "windrow", base = 30.0, limit = 40.0, rain = 17.0, dew = 7.5 }
+local PEA_SURFACE_PROFILE     = { mode = "surface", base = 15.0, limit = 18.5, rain = 7.5, dew = 4.0 }
+local CLOVER_SEED_PROFILE     = { mode = "grain",   base = 10.0, limit = 12.0, rain = 5.0, dew = 3.5 }
 
 local function clamp(v, lo, hi)
     if v < lo then return lo end
@@ -1059,6 +1064,16 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
     elseif mType == "forage" and profile.mode == "grain" then
         -- Whole-crop silage (e.g. maize/barley/wheat harvested with forage harvester)
         profile = RHM_MoistureSystem.CROP_PROFILES.MAIZE_FORAGE
+    elseif mType == "grain" and profile.mode == "forage" then
+        -- Grain combine threshing grass/clover seed instead of wet forage biomass
+        if keyName:find("CLOVER") or keyName:find("GRASS") then
+            profile = CLOVER_SEED_PROFILE
+        else
+            profile = DEFAULT_GRAIN_PROFILE
+        end
+    elseif mType == "root" and (keyName == "PEA" or keyName == "PEAS") then
+        -- Fresh vining pea harvester operates on surface green pods, not dried combine peas
+        profile = PEA_SURFACE_PROFILE
     end
 
     self.profileCache[cacheKey] = profile

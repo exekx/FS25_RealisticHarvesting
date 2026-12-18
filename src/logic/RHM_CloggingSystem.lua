@@ -108,7 +108,14 @@ function RHM_CloggingSystem.getCauseText(causeCode)
     return CAUSE_FALLBACKS[code] or ""
 end
 
-function RHM_CloggingSystem.isMachineSupported(machineType)
+function RHM_CloggingSystem.isMachineSupported(machineType, vehicle)
+    if vehicle ~= nil and vehicle.spec_rhm_Combine ~= nil then
+        local rhmSpec = vehicle.spec_rhm_Combine
+        if rhmSpec.isSugarcaneHarvester == true
+            or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop == "SUGARCANE") then
+            return false
+        end
+    end
     if machineType == nil then
         return true
     end
@@ -176,7 +183,7 @@ function RHM_CloggingSystem:update(
     -- Check feature enablement, supported machine type, external clogging compatibility, and AI immunity
     local extConflict = RHM_ModCompatibility and RHM_ModCompatibility.hasExternalCloggingMod == true
     local isDisabled = (cloggingMode == RHM_CloggingSystem.MODE_OFF)
-        or (not RHM_CloggingSystem.isMachineSupported(machineType))
+        or (not RHM_CloggingSystem.isMachineSupported(machineType, vehicle))
         or extConflict
         or (isAiWorker == true)
 

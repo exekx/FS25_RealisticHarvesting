@@ -693,18 +693,9 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
             local isGrapeOrOlive = (self.machineType == "grape" or self.machineType == "olive")
 
             if isForage then
-                -- EN: FORAGE: drum/feeder govern chopping power efficiency; accelerator blower & drum over-deviation can cause light blowout/shredding loss
-                if param == "fan" then
-                    efficiencyScore = efficiencyScore + (score * 0.65)
-                    lossScore = lossScore + (score * 0.35)
-                    effParamCount = effParamCount + 0.65
-                    lossParamCount = lossParamCount + 0.35
-                else
-                    efficiencyScore = efficiencyScore + (score * 0.80)
-                    lossScore = lossScore + (score * 0.20)
-                    effParamCount = effParamCount + 0.80
-                    lossParamCount = lossParamCount + 0.20
-                end
+                -- EN: FORAGE: drum/feeder/blower govern chopping & discharge efficiency; silage choppers have 0% grain loss
+                efficiencyScore = efficiencyScore + score
+                effParamCount = effParamCount + 1
             elseif isRoot then
                 -- EN: ROOT: cleaning turbines (rotor) and shaker webs (fan) govern both soil drag efficiency and root bruising/drop loss
                 if param == "feeder" then
