@@ -648,6 +648,30 @@ function RHM_HarvestHistoryFields:onClickOpsFilterStraw()
     self:populateDetailView()
 end
 
+local function buildCombineDisplayNames(farm)
+    local displayNames = {}
+    if not (farm and farm.combineTrips) then
+        return displayNames
+    end
+    local keys = {}
+    for k, _ in pairs(farm.combineTrips) do
+        table.insert(keys, k)
+    end
+    table.sort(keys)
+    local modelCount = {}
+    for _, k in ipairs(keys) do
+        local fInfo = farm.fleetStats and farm.fleetStats[k]
+        local baseName = (fInfo and fInfo.name and fInfo.name ~= "" and fInfo.name) or k
+        modelCount[baseName] = (modelCount[baseName] or 0) + 1
+        if modelCount[baseName] > 1 then
+            displayNames[k] = string.format("%s #%d", baseName, modelCount[baseName])
+        else
+            displayNames[k] = baseName
+        end
+    end
+    return displayNames
+end
+
 function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear, sys, isLossEnabled)
     local farm = tracker:getFarmData(farmId)
     local fieldList = (tracker.getFarmFields and tracker:getFarmFields(farmId)) or {}
@@ -710,21 +734,25 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
     end
 
     if farm and farm.combineTrips then
+        local combineDisplayNames = buildCombineDisplayNames(farm)
         for machineKey, mTrip in pairs(farm.combineTrips) do
             if mTrip.fieldId and mTrip.fieldId ~= 0 and ((mTrip.harvestedLiters or 0) > 10 or (mTrip.harvestedAreaHa or 0) > 0.005) then
                 local mId = (mTrip.fieldId > 0 and tracker.getMasterFieldId and tracker:getMasterFieldId(farmId, mTrip.fieldId)) or mTrip.fieldId
                 local cName = mTrip.cropName or "--"
                 local isStraw = isStrawRecordCrop(cName)
                 local fInfo = farm.fleetStats and farm.fleetStats[machineKey]
-                local mName = (fInfo and fInfo.name) or machineKey
+                local mName = combineDisplayNames[machineKey] or (fInfo and fInfo.name) or machineKey
                 local harvL = mTrip.harvestedLiters or 0
                 local lostL = isLossEnabled and (mTrip.lostLiters or 0) or 0
                 local cDen = resolveCropDensity(cName, isStraw)
                 local harvT = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and (mTrip.harvestedMassKg * 0.001) or (harvL * cDen)
                 local opEntry = {
                     isStraw = isStraw,
-                    isLive = true,
-                    typeLabel = safeL10n("rhm_fields_op_active", "Live"),
+                    isLive = false,
+                    hasMachineName = true,
+                    cropName = cName,
+                    cropDisplay = formatCropDisplayName(cName),
+                    typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
                     machine = mName,
                     areaHa = mTrip.harvestedAreaHa or 0,
                     harvL = harvL,
@@ -735,7 +763,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 }
                 if isStraw then
                     accumulateStrawBucket(strawBuckets, mId, {
-                        isActive = (mTrip.isActive == true),
+                        isActive = false,
                         opEntry = opEntry,
                     })
                 else
@@ -1248,8 +1276,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
         end
     end
 
-    -- 2a. Attach live machine trips for active harvesting / straw pickup
+    -- 2a. Attach machine trips for harvesting / straw pickup
     if numYear == currentYear and farm and farm.combineTrips then
+        local combineDisplayNames = buildCombineDisplayNames(farm)
         local liveByGroup = {}
         local liveOrder = {}
         for machineKey, mTrip in pairs(farm.combineTrips) do
@@ -1258,7 +1287,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local cName = mTrip.cropName or "--"
                 local isStraw = isStrawRecordCrop(cName)
                 local fInfo = farm.fleetStats and farm.fleetStats[machineKey]
-                local mName = (fInfo and fInfo.name) or machineKey
+                local mName = combineDisplayNames[machineKey] or (fInfo and fInfo.name) or machineKey
                 local harvL = mTrip.harvestedLiters or 0
                 local areaHa = mTrip.harvestedAreaHa or 0
                 local lostL = isLossEnabled and (mTrip.lostLiters or 0) or 0
@@ -1270,8 +1299,11 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local price = resolveCropPricePerLiter(cName, isStraw)
                 local opEntry = {
                     isStraw = isStraw,
-                    isLive = true,
-                    typeLabel = safeL10n("rhm_fields_op_active", "Live"),
+                    isLive = false,
+                    hasMachineName = true,
+                    cropName = cName,
+                    cropDisplay = formatCropDisplayName(cName),
+                    typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
                     machine = mName,
                     areaHa = areaHa,
                     harvL = harvL,
@@ -1281,7 +1313,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     rank = isLossEnabled and (mTrip.efficiencyRank or "A") or "A",
                 }
                 if isStraw then
-                    accumulateStrawBucket(strawBuckets, masterFid, { isActive = (mTrip.isActive == true), opEntry = opEntry })
+                    accumulateStrawBucket(strawBuckets, masterFid, { isActive = false, opEntry = opEntry })
                 else
                     local isOwned, isContract = resolveFieldOwnership(masterFid, farmId, mTrip.isContract == true)
                     local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
@@ -1765,7 +1797,7 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
             local sLbl = safeL10n("rhm_fields_op_straw", "Straw")
             table.insert(item.opsLog, {
                 isStraw = true,
-                isLive = item.strawIsActive == true,
+                isLive = false,
                 cropName = "STRAW",
                 cropDisplay = sLbl,
                 typeLabel = sLbl,
@@ -2853,7 +2885,7 @@ function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, in
         local tElem = cell:getDescendantByName("opType")
         if tElem and tElem.setText then
             tElem:setText(op.typeLabel or "--")
-            local tCol = op.isLive and COLOR_YELLOW or (op.isStraw and COLOR_CYAN or COLOR_PROFIT)
+            local tCol = op.isStraw and COLOR_CYAN or COLOR_PROFIT
             RHM_UIColors.applyTextColor(tElem, tCol)
         end
         local mElem = cell:getDescendantByName("opMachine")

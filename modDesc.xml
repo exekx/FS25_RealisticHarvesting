@@ -157,6 +157,10 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                     <title text="$l10n_rhm_help_overview_sub3"/>
                     <text text="$l10n_rhm_help_overview_3"/>
                 </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_overview_sub4"/>
+                    <text text="$l10n_rhm_help_overview_4"/>
+                </paragraph>
             </page>
 
             <!-- ===== PAGE 2: INTERACTIVE HUD & TELEMETRY ===== -->
@@ -173,6 +177,10 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                     <title text="$l10n_rhm_help_hud_sub3"/>
                     <text text="$l10n_rhm_help_hud_3"/>
                 </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_hud_sub4"/>
+                    <text text="$l10n_rhm_help_hud_4"/>
+                </paragraph>
             </page>
 
             <!-- ===== PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) ===== -->
@@ -188,6 +196,10 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                 <paragraph>
                     <title text="$l10n_rhm_help_calibration_presets_sub"/>
                     <text text="$l10n_rhm_help_calibration_presets_text"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_calibration_nav_sub"/>
+                    <text text="$l10n_rhm_help_calibration_nav_text"/>
                 </paragraph>
             </page>
 
@@ -215,7 +227,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                 </paragraph>
             </page>
 
-            <!-- ===== PAGE 5: FIELD JOB COUNTER & FLEET RECORDS (SHIFT+J / SHIFT+R) ===== -->
+            <!-- ===== PAGE 5: FIELD JOB COUNTER, DOSSIER & FLEET (SHIFT+J) ===== -->
             <page title="$l10n_rhm_help_trip_title" iconSliceId="rhmUi.tab_trip">
                 <paragraph>
                     <title text="$l10n_rhm_help_trip_sub1"/>
@@ -283,7 +295,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                 </paragraph>
             </page>
 
-            <!-- ===== PAGE 9: CROP MOISTURE & DIURNAL WEATHER ===== -->
+            <!-- ===== PAGE 9: 3-LAYER MOISTURE SYSTEM & WEATHER ===== -->
             <page title="$l10n_rhm_help_moisture_title" iconSliceId="rhmUi.tab_moisture">
                 <paragraph>
                     <title text="$l10n_rhm_help_moisture_sub1"/>
@@ -297,9 +309,45 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                     <title text="$l10n_rhm_help_moisture_sub3"/>
                     <text text="$l10n_rhm_help_moisture_3"/>
                 </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_moisture_sub4"/>
+                    <text text="$l10n_rhm_help_moisture_4"/>
+                </paragraph>
             </page>
 
-            <!-- ===== PAGE 10: FORAGE, ROOT CROPS & SPECIAL MACHINERY ===== -->
+            <!-- ===== PAGE 10: MOISTURE PROBES & FIELD MOISTURE MAP ===== -->
+            <page title="$l10n_rhm_help_probes_title" iconSliceId="rhmUi.tab_moisture">
+                <paragraph>
+                    <title text="$l10n_rhm_help_probes_sub1"/>
+                    <text text="$l10n_rhm_help_probes_1"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_probes_sub2"/>
+                    <text text="$l10n_rhm_help_probes_2"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_probes_sub3"/>
+                    <text text="$l10n_rhm_help_probes_3"/>
+                </paragraph>
+            </page>
+
+            <!-- ===== PAGE 11: FEEDER & DRUM CLOGGING SYSTEM ===== -->
+            <page title="$l10n_rhm_help_clog_title" iconSliceId="rhmUi.tab_special">
+                <paragraph>
+                    <title text="$l10n_rhm_help_clog_sub1"/>
+                    <text text="$l10n_rhm_help_clog_1"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_clog_sub2"/>
+                    <text text="$l10n_rhm_help_clog_2"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_clog_sub3"/>
+                    <text text="$l10n_rhm_help_clog_3"/>
+                </paragraph>
+            </page>
+
+            <!-- ===== PAGE 12: FORAGE, ROOT CROPS & SPECIAL MACHINERY ===== -->
             <page title="$l10n_rhm_help_special_title" iconSliceId="rhmUi.tab_special">
                 <paragraph>
                     <title text="$l10n_rhm_help_special_sub1"/>
@@ -315,7 +363,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                 </paragraph>
             </page>
 
-            <!-- ===== PAGE 11: DIFFICULTY MODES & SETTINGS ===== -->
+            <!-- ===== PAGE 13: DIFFICULTY MODES & SETTINGS ===== -->
             <page title="$l10n_rhm_help_difficulty_title" iconSliceId="rhmUi.tab_difficulty">
                 <paragraph>
                     <title text="$l10n_rhm_help_difficulty_sub1"/>
