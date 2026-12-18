@@ -1,7 +1,7 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
-[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.3-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![In Development](https://img.shields.io/badge/in_development-v1.6.5.4--beta--5-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Next Cycle](https://img.shields.io/badge/next_cycle-v1.6.5.x-blue?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -19,31 +19,10 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.3` (`2026-01-19` – `2026-12-07`) | Core load physics, calibration tablet, harvest analytics, clogging system, 3 governor modes, wear API & 27 languages | ✅ Released |
-| **Active Development** | `v1.6.5.4-beta-5` (`dev-moisture-system`) | Native 3-layer moisture engine, terrain microclimate, 3D handheld probes, hopper/trailer tracking & 3D body gyroscope hillside leveling | 🚧 In Beta |
+| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.4` (`2026-01-19` – `2026-12-19`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & 27 languages | ✅ Released |
 | **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |
-
----
-
-## 🚧 Currently in Active Development (`v1.6.5.4` — Beta Cycle)
-
-### Implemented in Beta (`beta-1` – `beta-5`)
-- [x] **Universal 3D Body Gyroscope & Hillside Leveling Support:** World-space threshing-body `Roll`/`Pitch` sensor decoupled from wheels and specific specs — natively supporting auto-leveling, `movingPart` reference-frame leveling, axle-lifting leveling, manual leveling, and rigid combines, plus directional Roll/Pitch loss curves, `getTerrainHeightAtWorldPos` terrain slope comparison, `RHM_Api.getSlopeTelemetry`, and live `rhmDiag` `AL` readouts.
-- [x] **Native 3-Layer Moisture Engine (`Grain`, `Straw/Dew`, `Soil`):** Standalone diurnal and weather moisture physics with terrain microclimate adjustments (elevation, slope aspect, field edges, and 2D spatial noise), harvest window forecasts, and midnight rollover fix.
-- [x] **Two Custom 3D Handheld Field Probes:**
-  - `RHM ProGrain M1` grain/swath analyzer with 1024px PBR textures, animated screw-down grinder lid, backlit zero-lag 3D LCD display, custom 2D scan/completion audio, and centered measurement popup.
-  - `RHM TerraProbe S1` contoured soil probe with 1024px PBR textures, backlit 3D LCD readout, custom 2D probe audio, and root-crop soil feedback.
-- [x] **Crop-Category Moisture Isolation & Auto-Classification:** Dedicated `SOIL` mode for subterranean root crops (driving digging drag, wet soil adhesion, clogging, and turbine Green Zone shifts without false grain rain penalties), strict blocking of root crops on the grain meter, and automatic moisture classification for custom modded crops.
-- [x] **Hopper & Trailer Moisture Tracking (`RHM_ContainerMoistureEvent`):** Grain moisture transfers from combine hoppers into trailers, persists per container across savegame reloads (`realisticHarvestingData.xml`), and syncs in multiplayer (excluding `SOIL` mode from grain tank accumulation).
-- [x] **Configurable Moisture Source & `OFF` Enforcement:** Selectable `Native` vs. `External Sync` source with protected `SOIL`/`FORAGE` crop limits, integer `settings.xml` persistence, multiplayer client weather/trend parity, and complete lockout across probes (`---` LCD & popup), `Shift+K` (`OFF`), HUD, Green Zones, and `RHM_Api` when moisture physics are disabled.
-- [x] **Control, Physics & Text Polish:** Added `Independent Header Start` ESC setting toggle with MP sync, moisture-aware predictive look-ahead speed entry, `1.35x` `Realistic` difficulty scaling on moisture/slope/calibration losses, isolated 2D text render states across all overlays, and full 27-language localization (`715` keys per file).
-
-### Remaining for `v1.6.5.4` Stable Release
-- [ ] **Closed Beta Balance Tuning:** Final refinements to moisture drying curves, wet-soil drag, and probe UX based on tester feedback.
-- [ ] **ESC In-Game Help Documentation:** Add a dedicated help chapter covering the 3-layer moisture model and handheld field probes.
-- [ ] **Pre-Release Verification & Sync:** Synchronize `README.md`, `modDesc.xml` descriptions (`<en>/<de>/<fr>`), `Changelog.md`, and pass full GIANTS TestRunner validation before merging to `main`.
 
 ---
 
@@ -63,7 +42,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 - [ ] **Moisture Analytics & Cost Breakdown:** Extended moisture history, wet-harvest loss tracking, and crop drying-window insights integrated into the `Shift+J` Harvest Records terminal.
 
 ### Milestone 2: Visual Harvest Audit & Field Telemetry Maps
-*Extending the `Shift+J` RLE gradient map engine from estimated landscape moisture into real spatial post-harvest and live telemetry auditing.*
+*Extending the `Shift+J` RLE gradient map engine from the 3-layer RH Map (moisture & real field boundaries) into real spatial post-harvest and live telemetry auditing.*
 - [ ] **Live & Post-Harvest Pass Recording (`BitVectorMap` / `.grle`):** Compact per-savegame spatial bit-layer recording real cutter-width passes during active harvesting (`>= 2–3 m` step, zero hot-loop allocations, automatic overwrite on subsequent harvest or manual field/season clear).
 - [ ] **Multi-Layer Audit Overlays in `Shift+J`:** Switchable smooth-gradient heatmap layers on top of the interactive field map:
   1. *Grain Loss Map (%):* Highlights clean zones vs. excessive loss bands caused by moisture, slope, or miscalibration.
@@ -78,19 +57,19 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
   - *Over-Opening Upper Chaffer / Sieves:* Keeps rear sieve grain loss near `0%`, but pushes excess MOG, chaff, and unthreshed ears into the **tailings / returns elevator** (`0–100%`), increasing processing power ($P_{process}$) and risking cleaning shoe choke in dense crops.
   - *Under-Opening Sieves:* Produces a clean tank sample at the cost of steep exponential grain loss over the rear of the shoe.
 - [ ] **Rotor Speed & Aerodynamic Fan Trade-Offs:** Over-spinning guarantees kernel detachment while crushing straw and risking grain damage; under-spinning saves power and preserves straw swath quality at higher unthreshed-head risk. Excessive fan airflow blows light seeds (canola, oats, grass), while insufficient airflow compacts the chaff mat.
-- [ ] **Tier 4 (`Opti-Harvest AI`) Automation Strategies:** Selectable strategy presets directly inside the `Shift+K` Calibration Terminal:
+- [ ] **Tier 4 (`Auto-Optimize Pro`) Automation Strategies:** Selectable strategy presets directly inside the `Shift+K` Calibration Terminal:
   1. **Minimum Loss / Throughput:** Biases chaffer and rotor toward maximum capacity and minimal rear losses, accepting heavier tailings recirculation.
   2. **Maximum Grain Cleanliness:** Tightens sieves and optimizes fan airflow for peak tank sample purity.
   3. **Balanced / Fuel Economy:** Targets the efficiency center of the physical crop band for steady throughput and fuel economy.
 
 ### Milestone 4: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling
 *Differentiating combine chassis capabilities and brand flow characteristics across vanilla and modded harvesters.*
-- [ ] **Internal 3D / 4D Sieve Leveling Detection:** Automatically detect rigid-chassis combines equipped with internal self-leveling cleaning shoes (beyond full-body/axle leveling already covered in `v1.6.5.4-beta-4`) to mitigate internal sieve cascade up to each machine's physical inclination limit.
+- [ ] **Internal 3D / 4D Sieve Leveling Detection:** Automatically detect rigid-chassis combines equipped with internal self-leveling cleaning shoes (beyond full-body/axle leveling already covered in `v1.6.5.4`) to mitigate internal sieve cascade up to each machine's physical inclination limit.
 - [ ] **Brand & Model Flow Curves:** Tailored moisture tolerance, drum inertia, and crop ingestion profiles mapped to individual combine architectures and modded machinery specs.
 
 ---
 
-## ✅ Complete Released Version History (`main` Branch: `v1.0.0.0` → `v1.6.5.3`)
+## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.5.4`)
 
 ### Development Eras Summary
 
@@ -99,7 +78,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Era 1** | `v1.0.0.0` – `v1.3.2.0` | Jan – Feb 2026 | Core motor load physics, MP settings sync, Yield Monitor, mass-flow model & physical crop loss |
 | **Era 2** | `v1.4.0.0` – `v1.5.4.1` | Mar – Sep 2026 | `Shift+K` Calibration Terminal, 4 electronics tiers, ASABE power-balance model, NEXAT & 27-language handbook |
 | **Era 3** | `v1.6.0.0` – `v1.6.4.3` | Sep – Oct 2026 | `Shift+J` Harvest Records, fleet/field ledger, diurnal moisture, native `rhm_Cutter` spec & root/specialty crops |
-| **Era 4** | `v1.6.5.0` – `v1.6.5.3` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass power physics, clogging system, 3 governor modes & `rhmDiag` |
+| **Era 4** | `v1.6.5.0` – `v1.6.5.4` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier & 3D gyroscope |
 
 ---
 
@@ -209,6 +188,14 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 #### `v1.6.5.3` *(2026-12-07)*
 - [x] Added **Weed Speed Relief & Early AI Slowdown (`enableWeedSlowdown`)**, external herbicide crop-protection scaling in `getLiveWeedRatio()`, and **Per-Cell HUD Display Mode Persistence** in `client.xml`.
 - [x] Upgraded runtime conflict dialogs to automatically identify overriding external mod names/titles across 27 languages (`617` keys), raised default `targetEngineLoad` to `90%`, rebalanced wide forage harvesters & `getPowerDemandFactor` wear sync, refined `RShift+B`/`RShift+C` clearing, and re-exported `icon_FS25_RealisticHarvesting.dds` (`512x512 DXT1`).
+
+#### `v1.6.5.4` *(2026-12-19)*
+- [x] **Native 3-Layer Moisture & Microclimate Engine (`Grain`, `Straw/Dew`, `Soil`):** Unified `+4.0%` 3-zone Yellow -> Red balance, hopper & trailer tracking (`RHM_ContainerMoistureEvent`), `Built-in (RHM)` / `External Sync` toggle with integer `settings.xml` persistence, complete `OFF` enforcement, and active-intake-only combine moisture sensor.
+- [x] **Two Custom 3D Handheld Probes:** `RHM ProGrain M1` (grain/standing crop, ignores stubble) & `RHM TerraProbe S1` (soil, windrows & bales, filters non-crop heaps) with 1024px PBR textures, external binary `.i3d.shapes`, backlit 3D LCD readouts, custom 2D audio, and centered result popups.
+- [x] **Fullscreen 3-Layer `RH Map` & `RHM_FieldScanner` (`Shift+J`):** `Surface Moisture`, `Soil Moisture`, and `My Fields` (merged clusters, custom plowed plots, active contracts) with smoothed native contours, event-driven updates, time-sliced baking, and two-phase load-screen prewarming.
+- [x] **Redesigned `Farm Fields` & In-Place `Field Dossier`:** Deduplicated cards, lifecycle statuses, `[Active Contract]` / `[Past Contract]` ownership separation, nested straw tracking, and synced MP field duration.
+- [x] **Universal 3D Body Gyroscope & Tramline Hysteresis:** Directional `Roll`/`Pitch` slope losses with hillside leveling detection (`AL`), `RHM_Api.getSlopeTelemetry`, and `9.0 m` look-ahead tramline hysteresis in `Adaptive (Look-Ahead)`.
+- [x] **Equilibrium Clogging, Multi-Crop Physics & UX Polish:** Equilibrium clogging curve, removed ground pile drop on reverse and made AI workers immune to clogging, reorganized ESC settings into thematic sections, delayed bunker accounting fix, sorghum/sunflower chopper scaling, `Independent Header Start`, consistent `Esc`/keybind closing (`#92`), post-AI stop telemetry reset fix (`#90`), isolated 2D text render state across all overlays, hardened MP streams & single-bit `dirtyFlag`, **13-page ESC Help Guide**, and **27-language terminology overhaul (`827` keys)**, plus GIANTS TestRunner compliance.
 
 ---
 
