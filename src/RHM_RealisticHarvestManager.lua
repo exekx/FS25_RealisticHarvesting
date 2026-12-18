@@ -287,37 +287,6 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
             )
         end
 
-        -- Consume pause-menu toggle when closing the Calibration Terminal, save modal, or HUD cursor mode via Esc/Menu
-        if FSBaseMission and FSBaseMission.onToggleMenu and not self._toggleMenuHooked then
-            self._toggleMenuHooked = true
-            FSBaseMission.onToggleMenu = Utils.overwrittenFunction(
-                FSBaseMission.onToggleMenu,
-                function(mission, superFunc, ...)
-                    if (g_time or 0) <= (self._escConsumedUntilMs or 0) then
-                        return
-                    end
-                    if g_gui == nil or not g_gui:getIsGuiVisible() then
-                        local calGui = self.calibrationGUI
-                        if calGui and calGui.isOpen then
-                            if calGui.isSaveModalOpen and calGui.closeSaveProfileModal then
-                                calGui:closeSaveProfileModal()
-                            else
-                                calGui:close()
-                            end
-                            self._escConsumedUntilMs = (g_time or 0) + 150
-                            return
-                        end
-                        if self.isCursorVisible then
-                            self:setMouseCursorVisible(false)
-                            self._escConsumedUntilMs = (g_time or 0) + 150
-                            return
-                        end
-                    end
-                    return superFunc(mission, ...)
-                end
-            )
-        end
-
         -- Ensure non-combine vehicle hooks (Enterable, Drivable, Vehicle) are applied
         if rhm_Combine and rhm_Combine.applyGlobalVehicleHooks then
             rhm_Combine.applyGlobalVehicleHooks()
@@ -1438,13 +1407,51 @@ function RHM_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button
     return false
 end
 
+function RHM_RealisticHarvestManager:shouldSuppressPauseMenu()
+    local now = g_time or 0
+    if self._escBlockActive == true then
+        if now <= (self._escConsumedUntilMs or 0) then
+            return true
+        end
+        self._escBlockActive = false
+    end
+    if now <= (self._escConsumedUntilMs or 0) then
+        return true
+    end
+    if g_gui == nil or not g_gui:getIsGuiVisible() then
+        local calGui = self.calibrationGUI
+        if calGui and calGui.isOpen then
+            if calGui.isSaveModalOpen and calGui.closeSaveProfileModal then
+                calGui:closeSaveProfileModal()
+            else
+                calGui:close()
+            end
+            self._escConsumedUntilMs = now + 200
+            return true
+        end
+        if self.isCursorVisible then
+            self:setMouseCursorVisible(false)
+            self._escConsumedUntilMs = now + 200
+            return true
+        end
+    end
+    return false
+end
+
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.
 function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
+    if sym == Input.KEY_esc and not isDown and self._escBlockActive == true then
+        self._escBlockActive = false
+        self._escConsumedUntilMs = (g_time or 0) + 120
+        return true
+    end
+
     if self.calibrationGUI and self.calibrationGUI.isOpen and self.calibrationGUI.isSaveModalOpen and self.calibrationGUI.keyEvent then
         if self.calibrationGUI:keyEvent(unicode, sym, modifier, isDown) then
             if isDown and sym == Input.KEY_esc then
-                self._escConsumedUntilMs = (g_time or 0) + 150
+                self._escBlockActive = true
+                self._escConsumedUntilMs = (g_time or 0) + 2000
             end
             return true
         end
@@ -1457,12 +1464,14 @@ function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
     if isDown and sym == Input.KEY_esc then
         if self.calibrationGUI and self.calibrationGUI.isOpen then
             self.calibrationGUI:close()
-            self._escConsumedUntilMs = (g_time or 0) + 150
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
             return true
         end
         if self.isCursorVisible then
             self:setMouseCursorVisible(false)
-            self._escConsumedUntilMs = (g_time or 0) + 150
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
             return true
         end
     end

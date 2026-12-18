@@ -565,6 +565,34 @@ elseif FSBaseMission ~= nil then
     FSBaseMission.keyEvent = Utils.overwrittenFunction(FSBaseMission.keyEvent, onMissionKeyEvent)
 end
 
+-- EN: Suppress pause-menu toggle at load time before FSBaseMission:registerActionEvents captures the reference.
+-- UA: Блокуємо відкриття меню паузи на рівні завантаження скрипту до того, як FSBaseMission:registerActionEvents зафіксує посилання.
+if FSBaseMission ~= nil and FSBaseMission.onToggleMenu ~= nil then
+    FSBaseMission.onToggleMenu = Utils.overwrittenFunction(
+        FSBaseMission.onToggleMenu,
+        function(mission, superFunc, ...)
+            if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+                return
+            end
+            return superFunc(mission, ...)
+        end
+    )
+end
+
+if Gui ~= nil and Gui.changeScreen ~= nil then
+    Gui.changeScreen = Utils.overwrittenFunction(
+        Gui.changeScreen,
+        function(gui, superFunc, sourceScreen, screenClass, returnScreenClass)
+            if sourceScreen == nil and gui.currentGui == nil and InGameMenu ~= nil and screenClass == InGameMenu then
+                if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+                    return nil
+                end
+            end
+            return superFunc(gui, sourceScreen, screenClass, returnScreenClass)
+        end
+    )
+end
+
 -- EN: Register the specialization before vehicle types are validated.
 -- UA: Реєструємо спеціалізацію до валідації типів транспортних засобів.
 TypeManager.validateTypes = Utils.prependedFunction(TypeManager.validateTypes, validateTypes)
