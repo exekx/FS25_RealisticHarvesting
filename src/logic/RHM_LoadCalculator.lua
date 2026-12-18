@@ -180,6 +180,8 @@ function RHM_LoadCalculator.new(modDirectory)
     self.lastRawTotalLoad = 0
     self.engineLoadRate = 0
     self._lastLookLogTime = -99999
+    self._lookAheadClearTime = 0
+    self._lookAheadSeenCrop = false
     self.isActivelyHarvesting = false
     self.smoothedSlopeAngle = 0
     self.smoothedBodyRollDeg = 0
@@ -1961,10 +1963,10 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
         or (vehicle.spec_fruitPreparer ~= nil)
     local detectedFruitIdx = nil
     local sawFruitWrongGrowth = false
-    for pass = 1, 2 do
-        local scanDist = (pass == 1) and 5.5 or 2.5
-        for i = 1, 3 do
-            local t = (i == 1) and 0.25 or ((i == 2) and 0.50 or 0.75)
+    for pass = 1, 3 do
+        local scanDist = (pass == 1) and 5.5 or ((pass == 2) and 2.5 or 9.0)
+        for i = 1, 5 do
+            local t = 0.15 + (i - 1) * 0.175
             local px = sx + (wx - sx) * t + fx * scanDist
             local pz = sz + (wz - sz) * t + fz * scanDist
             local fIdx, growthState = FSDensityMapUtil.getFruitTypeIndexAtWorldPos(px, pz)
@@ -2283,11 +2285,24 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             if _perfT0 ~= nil then
                 _perfDiag.perfSample("lookAhead", (getTimeSec() - _perfT0) * 1000.0)
             end
-            local target = (hasCropAhead and vPred) or maxAllowedSpeed
             local curLim = self.speedLimit or maxAllowedSpeed
+            if hasCropAhead then
+                self._lookAheadSeenCrop = true
+                self._lookAheadClearTime = 0
+            elseif self._lookAheadSeenCrop == true and curLim < (maxAllowedSpeed - 0.25) then
+                self._lookAheadClearTime = (self._lookAheadClearTime or 0) + (self.lastUpdateInterval or 300)
+                if self._lookAheadClearTime < 2400 then
+                    self.lastVEquilibrium = curLim
+                    self.underloadTimer = 0
+                    self.lastGovAction = "LOOK_HOLD"
+                    return
+                end
+                self._lookAheadSeenCrop = false
+            end
+            local target = (hasCropAhead and vPred) or maxAllowedSpeed
             local isSlowing = target < curLim
-            local tauLook = isSlowing and 0.45 or 0.75
-            local maxStep = (isSlowing and 4.5 or 3.0) * dtSec
+            local tauLook = isSlowing and 0.45 or 0.90
+            local maxStep = (isSlowing and 4.5 or 2.5) * dtSec
             local blend = 1.0 - math.exp(-dtSec / tauLook)
             local delta = (target - curLim) * blend
             if delta > maxStep then delta = maxStep end
@@ -2428,6 +2443,10 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local deadbandAccel = math.min(0.30, math.max(0.08, currentLimit * 0.040))
 
     -- Track pass entry speed & peak load detector for diagnostics
+    if (self.currentAvgMass or 0) > 0.20 or (self.rawAvgMass or 0) > 0.20 then
+        self._lookAheadSeenCrop = true
+        self._lookAheadClearTime = 0
+    end
     local activeLoadPct = (self.engineLoad or 0) * 100
     if not self._inCropPass then
         self._inCropPass = true
@@ -2468,7 +2487,8 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             if (self.harvestActiveTime or 0) < 4200 or ((self.currentAvgMass or 0) < (self.rawAvgMass or 0) * 0.88) then
                 vEqTarget = math.min(vEquilibrium, vEqRaw)
             else
-                vEqTarget = (vEquilibrium * 0.65) + (vEqRaw * 0.35)
+                local blendedEq = (vEquilibrium * 0.65) + (vEqRaw * 0.35)
+                vEqTarget = (vEqRaw > vEquilibrium) and vEquilibrium or blendedEq
             end
         end
         vEqTarget = math.max(minSpeed, math.min(maxAllowedSpeed, vEqTarget))
@@ -2504,18 +2524,32 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         elseif loadError > 0.03 and damperError > 0.02 and vEqTarget > (currentLimit + deadbandAccel) then
             local dtMs = self.lastUpdateInterval or 300
             self.underloadTimer = (self.underloadTimer or 0) + dtMs
-            if self.underloadTimer >= 450 then
-                local underSeverity = math.max(0, math.min(loadError, damperError))
-                local tauAccel = 1.40 - math.min(0.45, underSeverity * 1.2)
-                local maxAccelRate = 0.55 + math.min(1.05, underSeverity * 3.0)
-                local blend = 1.0 - math.exp(-dtSec / math.max(0.85, tauAccel))
-                local delta = (vEqTarget - currentLimit) * blend
-                local maxStep = maxAccelRate * dtSec
-                if delta > maxStep then
-                    delta = maxStep
+            local reqUnderloadMs = ((self.rawAvgMass or 0) <= 0.15 or curLoad >= (targetLoad * 0.72)) and 2400 or 1400
+            if self.underloadTimer >= reqUnderloadMs then
+                local accelTarget = vEqTarget
+                local isGapOrDip = ((self.rawAvgMass or 0) <= 0.15)
+                    or (((self.steadyFieldMass or 0) > 0.35) and ((self.rawAvgMass or 0) < ((self.steadyFieldMass or 0) * 0.75)) and (self.underloadTimer < 2800))
+                if isGapOrDip then
+                    local vPredAhead, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoad, effectiveHp, demandScale)
+                    if hasCropAhead then
+                        accelTarget = math.min(vEqTarget, vPredAhead or currentLimit)
+                    end
                 end
-                self.speedLimit = math.min(maxAllowedSpeed, currentLimit + delta)
-                self.lastGovAction = "PI_ACC"
+                if accelTarget <= (currentLimit + deadbandAccel) then
+                    self.lastGovAction = "PI_GAP_HOLD"
+                else
+                    local underSeverity = math.max(0, math.min(loadError, damperError))
+                    local tauAccel = 1.40 - math.min(0.45, underSeverity * 1.2)
+                    local maxAccelRate = 0.55 + math.min(1.05, underSeverity * 3.0)
+                    local blend = 1.0 - math.exp(-dtSec / math.max(0.85, tauAccel))
+                    local delta = (accelTarget - currentLimit) * blend
+                    local maxStep = maxAccelRate * dtSec
+                    if delta > maxStep then
+                        delta = maxStep
+                    end
+                    self.speedLimit = math.min(maxAllowedSpeed, currentLimit + delta)
+                    self.lastGovAction = "PI_ACC"
+                end
             else
                 self.lastGovAction = "PI_WAIT"
             end
@@ -2897,6 +2931,8 @@ function RHM_LoadCalculator:reset()
     self.lastVPredicted = 0
     self._lookAheadVPred = nil
     self._lookAheadHasCrop = false
+    self._lookAheadClearTime = 0
+    self._lookAheadSeenCrop = false
     self.lastGovAction = "IDLE"
     self.lastLookAheadStatus = "OFF"
     self.lastLookAheadCrop = "--"
