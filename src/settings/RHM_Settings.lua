@@ -270,14 +270,23 @@ function RHMSettings.refreshAllCombineMoistureTelemetry()
     if RHM_CombineSettingsDatabase ~= nil then
         RHM_CombineSettingsDatabase._envCache = {}
     end
+    local isEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
     local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
         or (g_currentMission and g_currentMission.vehicles)
-    if vehicles ~= nil and rhm_Combine ~= nil and rhm_Combine.refreshMoistureTelemetry ~= nil then
+    if vehicles ~= nil and rhm_Combine ~= nil then
         for _, v in ipairs(vehicles) do
             if v ~= nil and v.spec_rhm_Combine ~= nil and v.spec_rhm_Combine.isRhmCombine == true then
-                rhm_Combine.refreshMoistureTelemetry(v, v.spec_rhm_Combine, nil, false, false)
+                local rhmSpec = v.spec_rhm_Combine
+                if not isEnabled then
+                    if rhm_Combine.clearMoistureTelemetry ~= nil then
+                        rhm_Combine.clearMoistureTelemetry(rhmSpec)
+                    end
+                elseif rhmSpec.isActivelyHarvesting == true and rhm_Combine.refreshMoistureTelemetry ~= nil then
+                    rhm_Combine.refreshMoistureTelemetry(v, rhmSpec, nil, true, false)
+                end
                 if rhm_Combine.syncDashboardBridge ~= nil then
-                    rhm_Combine.syncDashboardBridge(v, v.spec_rhm_Combine, true)
+                    rhm_Combine.syncDashboardBridge(v, rhmSpec, true)
                 end
             end
         end

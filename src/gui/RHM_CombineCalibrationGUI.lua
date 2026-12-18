@@ -1878,25 +1878,30 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false)
     local liveMoisture = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
-    local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
+    local mMode = (spec and spec.data and spec.data.moistureMode) or nil
     local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.5
-    if isMoistureEnabled and liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
-        local fillType = spec and (spec.lastFillType or (memory and memory.currentCrop))
-        local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
-        if sample then
-            liveMoisture = sample.primaryMoisturePct or 0
-            mMode = sample.moistureMode or mMode
-            mLimit = sample.moistureLimitPct or mLimit
+    if (mMode == nil or mMode == "") and memory and memory.currentCrop then
+        local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+        if mSys and mSys.resolveCropProfile then
+            local prof = mSys:resolveCropProfile(memory.currentCrop, machineType, spec and spec.data and spec.data.isPickup)
+            if prof then
+                mMode = prof.mode
+                if prof.limit then mLimit = prof.limit end
+            end
         end
     end
+    mMode = mMode or ((machineType == "root") and "soil" or "grain")
     local mSuffix = (mMode == "soil") and "SOIL" or "H2O"
     local moistureStr
     local mCol
     if not isMoistureEnabled then
         moistureStr = (g_i18n and g_i18n:hasText("rhm_probe_disabled_badge") and g_i18n:getText("rhm_probe_disabled_badge")) or "OFF"
         mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
+    elseif liveMoisture <= 0.1 then
+        moistureStr = "-- " .. mSuffix
+        mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
     else
-        moistureStr = (liveMoisture > 0) and string.format("%.1f%% %s", liveMoisture, mSuffix) or string.format("14.0%% %s", mSuffix)
+        moistureStr = string.format("%.1f%% %s", liveMoisture, mSuffix)
         local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
         mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
             or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
@@ -3924,18 +3929,11 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
         local m = isMoistureEnabled and ((rhmSpec.data and rhmSpec.data.moisture) or 0) or 0
         local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
         local mMode = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.moistureMode) or nil
-        local strawRatio = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
-        local soilPct = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
-        if isMoistureEnabled and m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
-            local fillType = rhmSpec.lastFillType or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
-            local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, self.activeVehicle, fillType, false)
-            if sample then
-                m = sample.primaryMoisturePct or 0
-                mLimit = sample.moistureLimitPct or mLimit
-                mMode = sample.moistureMode or mMode
-                strawRatio = sample.strawWetnessRatio or strawRatio
-                soilPct = sample.soilMoisturePct or soilPct
-            end
+        local hasMeasured = isMoistureEnabled and m > 0.1
+        local strawRatio = hasMeasured and (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        local soilPct = hasMeasured and (rhmSpec.data and rhmSpec.data.soilMoisturePct) or 0
+        if not hasMeasured then
+            m = 0
         end
 
         ctx.machineType = machineType or rhmSpec.machineType or "grain"

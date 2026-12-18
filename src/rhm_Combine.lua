@@ -609,6 +609,38 @@ function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
     return false
 end
 
+function rhm_Combine.hasBunkerCrop(vehicle)
+    if vehicle == nil or vehicle.spec_combine == nil or vehicle.getFillUnitFillLevel == nil then
+        return false
+    end
+    local fillUnitIndex = vehicle.spec_combine.fillUnitIndex
+    if fillUnitIndex == nil or fillUnitIndex == 0 then
+        return false
+    end
+    if vehicle.getFillUnitCapacity ~= nil and (vehicle:getFillUnitCapacity(fillUnitIndex) or 0) <= 0 then
+        return false
+    end
+    return (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0) > 1.0
+end
+
+function rhm_Combine.clearMoistureTelemetry(spec)
+    if spec == nil then
+        return
+    end
+    local d = spec.data
+    if d ~= nil then
+        d.moisture = 0
+        d.strawWetnessPct = 0
+        d.strawWetnessRatio = 0
+        d.moistureTrend = 0
+    end
+    local calc = spec.loadCalculator
+    if calc ~= nil then
+        calc.currentMoisture = 0
+        calc.currentStrawWetnessRatio = 0
+    end
+end
+
 ---EN: Refreshes 3-layer moisture & microclimate telemetry into spec.data and spec.loadCalculator (zero allocations).
 ---    When preservePrimary is true (MP clients), keeps server-replicated primary moisture while updating local microclimate layers.
 ---UA: Оновлює 3-шарову телеметрію вологості та мікроклімату в spec.data і spec.loadCalculator (нуль алокацій).
@@ -659,29 +691,40 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
 
     local d = spec.data
     if d ~= nil then
-        if (not preservePrimary or (d.moisture or 0) <= 0.1) and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
+        if not preservePrimary and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
             d.moisture = sample.primaryMoisturePct
         end
         d.moistureLimit = sample.moistureLimitPct or d.moistureLimit or 14.5
         d.moistureMode = sample.moistureMode or "grain"
-        d.strawWetnessPct = sample.strawWetnessPct or 0
-        d.strawWetnessRatio = sample.strawWetnessRatio or 0
+        if preservePrimary and (d.moisture or 0) <= 0.1 then
+            d.strawWetnessPct = 0
+            d.strawWetnessRatio = 0
+        else
+            d.strawWetnessPct = sample.strawWetnessPct or 0
+            d.strawWetnessRatio = sample.strawWetnessRatio or 0
+        end
         d.soilMoisturePct = sample.soilMoisturePct or 18.0
         d.soilWetnessRatio = sample.soilWetnessRatio or 0
         d.soilState = sample.soilState or "optimal"
-        d.moistureTrend = sample.trendPerHour or 0
+        d.moistureTrend = (preservePrimary and (d.moisture or 0) <= 0.1) and 0 or (sample.trendPerHour or 0)
         d.microTag = sample.microTag or "flat"
         d.moistureSource = sample.source or "rhm"
     end
 
     local calc = spec.loadCalculator
     if calc ~= nil then
-        if (not preservePrimary or (calc.currentMoisture or 0) <= 0.1) and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
+        if not preservePrimary and sample.primaryMoisturePct and sample.primaryMoisturePct > 0 then
             calc.currentMoisture = sample.primaryMoisturePct
+        elseif preservePrimary then
+            calc.currentMoisture = (d and d.moisture) or 0
         end
         calc.currentMoistureLimit = sample.moistureLimitPct or calc.currentMoistureLimit or 14.5
         calc.currentMoistureMode = sample.moistureMode or "grain"
-        calc.currentStrawWetnessRatio = sample.strawWetnessRatio or 0
+        if preservePrimary and (calc.currentMoisture or 0) <= 0.1 then
+            calc.currentStrawWetnessRatio = 0
+        else
+            calc.currentStrawWetnessRatio = sample.strawWetnessRatio or 0
+        end
         calc.currentSoilMoisturePct = sample.soilMoisturePct or 18.0
         calc.currentSoilWetnessRatio = sample.soilWetnessRatio or 0
         calc.currentSoilState = sample.soilState or "optimal"
@@ -3769,6 +3812,19 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
+        if rhm_Combine.hasBunkerCrop(self) then
+            -- Hold grain-tank moisture reading while stationary/parked with grain onboard (never sample asphalt)
+            if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1
+                and spec.data and spec.data.moistureMode ~= "soil" then
+                spec.data.moisture = spec.tankMoisturePct
+                if spec.loadCalculator then
+                    spec.loadCalculator.currentMoisture = spec.tankMoisturePct
+                end
+            end
+        elseif (spec.data and (spec.data.moisture or 0) > 0.1)
+            or (spec.loadCalculator and (spec.loadCalculator.currentMoisture or 0) > 0.1) then
+            rhm_Combine.clearMoistureTelemetry(spec)
+        end
         if isOccupied then
             if spec.loadCalculator then
                 local isSlopeLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSlopeLoss ~= false)
@@ -3786,11 +3842,6 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 if spec.data then
                     spec.data.slopeAngle = spec.loadCalculator.smoothedSlopeAngle or 0
                 end
-            end
-            spec._idleMoistureTimer = (spec._idleMoistureTimer or 0) + dt
-            if spec._idleMoistureTimer >= 1500 or (spec.data and (spec.data.moisture or 0) <= 0.1) then
-                spec._idleMoistureTimer = 0
-                rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, false)
             end
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
@@ -3934,10 +3985,12 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.loadCalculator.currentWeedRatio = 0
         end
         spec.isSpeedLimitActive = false
-        spec._idleMoistureTimer = (spec._idleMoistureTimer or 0) + dt
-        if spec._idleMoistureTimer >= 1500 or (spec.data and (spec.data.moisture or 0) <= 0.1) then
-            spec._idleMoistureTimer = 0
-            rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, false)
+        -- Hold last measured crop moisture during headland turns; clear to '--' if bunker is empty > 30s
+        if (not rhm_Combine.hasBunkerCrop(self)) and (spec._rhmTimeSinceLastHarvest or 999) > 30.0 then
+            if (spec.data and (spec.data.moisture or 0) > 0.1)
+                or (spec.loadCalculator and (spec.loadCalculator.currentMoisture or 0) > 0.1) then
+                rhm_Combine.clearMoistureTelemetry(spec)
+            end
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)
@@ -4021,15 +4074,24 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
     -- EN: Use lastRawArea (actual geometric area) for yield calculation.
     -- UA: Використовуємо lastRawArea (реальну геометричну площу) для розрахунку врожайності.
-    local areaForYield = spec.lastRawArea or spec.lastArea or 0 
-
-    -- MOISTURE: Retrieve 3-layer moisture & microclimate state (grain/crop, surface dew/straw, soil)
-    rhm_Combine.refreshMoistureTelemetry(self, spec, nil, true, false)
+    local areaForYield = spec.lastRawArea or spec.lastArea or 0
 
     local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(self)) or self
     local currentSpeed = (self.getLastSpeed and self:getLastSpeed()) or 0
     if currentSpeed < 0.2 and carrier and carrier.getLastSpeed then
         currentSpeed = carrier:getLastSpeed()
+    end
+
+    -- MOISTURE: Update 3-layer sensor ONLY when crop is actively flowing into the cutterbar
+    local hasLiveCropInput = (currentSpeed >= 0.5)
+        and (liters > 0 or rawLiters > 0 or flowRawLiters > 0 or areaForYield > 0.01)
+    if hasLiveCropInput then
+        rhm_Combine.refreshMoistureTelemetry(self, spec, nil, true, false)
+    elseif (not rhm_Combine.hasBunkerCrop(self)) and (spec._rhmTimeSinceLastHarvest or 999) > 30.0 then
+        if (spec.data and (spec.data.moisture or 0) > 0.1)
+            or (spec.loadCalculator and (spec.loadCalculator.currentMoisture or 0) > 0.1) then
+            rhm_Combine.clearMoistureTelemetry(spec)
+        end
     end
 
     local isPickupOrVine = (spec.loadCalculator and spec.loadCalculator.isPickup == true)
