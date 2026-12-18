@@ -913,8 +913,6 @@ function rhm_Combine:onLoad(savegame)
     --     Бавовна: spec зернової але fill unit зберігає FillType.COTTON
 
     local machineType = "grain"  -- safe default
-    local isSugarcane = (category == "sugarCaneVehicles" or category == "sugarCaneHarvesting"
-        or catLower:find("sugarcane") ~= nil)
     local sc = self.spec_combine
 
     -- EN: 1. Check Store Item Category (Primary authority for machine classification)
@@ -922,6 +920,8 @@ function rhm_Combine:onLoad(savegame)
     local storeItem = g_storeManager:getItemByXMLFilename(self.configFileName)
     local category = storeItem and storeItem.categoryName or ""
     local catLower = category:lower()
+    local isSugarcane = (category == "sugarCaneVehicles" or category == "sugarCaneHarvesting"
+        or catLower:find("sugarcane") ~= nil)
     local fullName = (self.getFullName and self:getFullName()) or ""
     local typeName = (self.typeName or (self.type and self.type.name) or ""):lower()
 

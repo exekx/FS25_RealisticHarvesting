@@ -35,15 +35,20 @@ local function isSurfaceVegetableOrCane(cropUpper)
 end
 
 local function resolveGrainChopperSpecHp(cropUpper, hasStraw)
+    if cropUpper:find("CORN") or cropUpper:find("MAIZE") then
+        return 0.0
+    end
+    if cropUpper:find("SORGHUM") then
+        return 0.45
+    end
+    if cropUpper:find("SUNFLOWER") or cropUpper:find("SAFFLOWER") then
+        return 0.35
+    end
     if hasStraw then
         if cropUpper:find("OAT") or cropUpper:find("RYE") then
             return 1.40
         end
         return 1.25
-    end
-    if cropUpper:find("CORN") or cropUpper:find("MAIZE")
-        or cropUpper:find("SORGHUM") or cropUpper:find("SUNFLOWER") or cropUpper:find("SAFFLOWER") then
-        return 0.0
     end
     if cropUpper:find("RICE") then
         return 0.65
@@ -886,11 +891,11 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         elseif fruitTypeDesc.litersPerSqm and fruitTypeDesc.litersPerSqm > 0 then
             lpsqm = fruitTypeDesc.litersPerSqm
         end
-        if fruitTypeDesc.windrowLiterPerSqm and fruitTypeDesc.windrowLiterPerSqm > 0 then
-            windrowLpsqm = fruitTypeDesc.windrowLiterPerSqm
-        end
         if fruitTypeDesc.hasWindrow ~= nil then
-            hasStraw = fruitTypeDesc.hasWindrow
+            hasStraw = (fruitTypeDesc.hasWindrow == true)
+        end
+        if hasStraw and fruitTypeDesc.windrowLiterPerSqm and fruitTypeDesc.windrowLiterPerSqm > 0 then
+            windrowLpsqm = fruitTypeDesc.windrowLiterPerSqm
         end
     else
         hasStraw = (cropName == "WHEAT" or cropName == "BARLEY" or cropName == "OAT" or cropName == "OATS"
@@ -1022,9 +1027,15 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         --   c) Ear-snapping row crops without straw windrow and dense grain (density >= 0.78 kg/L, hasStraw == false, cutHeight >= 0.18m, e.g. maize):
         --      stalks are pulled down by snapping rolls under the header; only cobs enter the rotor!
         --   d) Low-cut pod/pulse crops without cereal straw windrow: moderate vine volume.
-        self.lastCropHasStraw = hasStraw or (windrowLpsqm > 0)
+        local isRowHeadCrop = cropName:find("CORN") or cropName:find("MAIZE")
+            or cropName:find("SORGHUM") or cropName:find("SUNFLOWER") or cropName:find("SAFFLOWER")
+        self.lastCropHasStraw = (not isRowHeadCrop) and (hasStraw == true)
         local mogPowerPerBaseHa = 23.5
-        if windrowLpsqm > 0 then
+        if cropName:find("SUNFLOWER") or cropName:find("SAFFLOWER") then
+            mogPowerPerBaseHa = 15.5
+        elseif cropName:find("CORN") or cropName:find("MAIZE") or cropName:find("SORGHUM") then
+            mogPowerPerBaseHa = 17.2
+        elseif hasStraw and windrowLpsqm > 0 then
             local strawRatio = math.max(0.65, math.min(1.45, windrowLpsqm / 3.68))
             -- Light oilseeds/hulls with full windrow (density < 0.65 kg/L) have branched pod/hull volume in the drum
             local podCanopyFactor = (density < 0.65) and 1.08 or 1.00
