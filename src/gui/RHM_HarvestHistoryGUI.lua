@@ -29,6 +29,7 @@ function RHM_HarvestHistoryGUI:onGuiSetupFinished()
     if self.pageFields then self.pageFields:initialize() end
     if self.pageFleet then self.pageFleet:initialize() end
     if self.pageAnalytics then self.pageAnalytics:initialize() end
+    if self.pageMoistureMap then self.pageMoistureMap:initialize() end
 
     self:setupPages()
     self:setupMenuButtonInfo()
@@ -39,11 +40,17 @@ function RHM_HarvestHistoryGUI:setupPages()
         return self:getPlayerEnteredCombine() ~= nil
     end
 
+    local mapTabSlice = "rhmUi.icon_cause_moisture"
+    if g_overlayManager and g_overlayManager.getSliceInfoById and g_overlayManager:getSliceInfoById("gui.icon_ingameMenu_map") ~= nil then
+        mapTabSlice = "gui.icon_ingameMenu_map"
+    end
+
     local pages = {
         { self.pageTrip, 'rhmUi.icon_tab_trip', isCombinePredicate },
         { self.pageFields, 'rhmUi.icon_field' },
         { self.pageFleet, 'rhmUi.icon_tab_fleet' },
-        { self.pageAnalytics, 'rhmUi.icon_tab_analytics' }
+        { self.pageAnalytics, 'rhmUi.icon_tab_analytics' },
+        { self.pageMoistureMap, mapTabSlice }
     }
 
     for idx, thisPage in ipairs(pages) do
@@ -149,11 +156,18 @@ end
 function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
     local enteredCombine = self:getPlayerEnteredCombine()
     local isTripPage = (curPage == self.pageTrip) and (enteredCombine ~= nil)
+    local isFieldsPage = (curPage == self.pageFields) and (self.pageFields ~= nil)
+    local isFieldsDetail = isFieldsPage and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen()
+
+    local backLabel = g_i18n:getText("button_back")
+    if isFieldsDetail and g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_back_to_list") then
+        backLabel = g_i18n:getText("rhm_fields_back_to_list")
+    end
 
     local buttonInfo = {
         {
             inputAction = InputAction.MENU_BACK,
-            text = g_i18n:getText("button_back"),
+            text = backLabel,
             callback = self.clickBackCallback
         }
     }
@@ -163,6 +177,14 @@ function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
             inputAction = InputAction.MENU_EXTRA_1,
             text = (g_i18n and g_i18n:hasText("rhm_btn_reset_trip")) and g_i18n:getText("rhm_btn_reset_trip") or "Reset Trip",
             callback = self:makeSelfCallback(self.onClickResetTrip)
+        })
+    elseif isFieldsPage and not isFieldsDetail then
+        local detailsLbl = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_open_details"))
+            and g_i18n:getText("rhm_fields_open_details") or "Open Details"
+        table.insert(buttonInfo, {
+            inputAction = InputAction.MENU_EXTRA_1,
+            text = detailsLbl,
+            callback = self:makeSelfCallback(self.onClickOpenFieldDetails)
         })
     end
 
@@ -208,6 +230,8 @@ function RHM_HarvestHistoryGUI:onOpen()
             self.pageTrip.targetCombine = enteredCombine
             if self.goToPage then
                 self:goToPage(self.pageTrip, true)
+            else
+                self:refreshCurrentPage()
             end
         end
         self:updateMenuButtonsForPage(self.pageTrip)
@@ -217,11 +241,32 @@ function RHM_HarvestHistoryGUI:onOpen()
         end
         if self.pageFields and self.goToPage then
             self:goToPage(self.pageFields, true)
+        else
+            self:refreshCurrentPage()
         end
         self:updateMenuButtonsForPage(self.pageFields)
     end
 
-    self:refreshCurrentPage()
+    self._openedAtMs = g_time or 0
+    if g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
+        if self._toggleMenuEventId ~= nil and g_inputBinding.removeActionEvent then
+            g_inputBinding:removeActionEvent(self._toggleMenuEventId)
+            self._toggleMenuEventId = nil
+        end
+        local _, eventId = g_inputBinding:registerActionEvent(
+            InputAction.RHM_OPEN_HARVEST_MENU,
+            self,
+            self.onActionToggleClose,
+            false, -- triggerUp
+            true,  -- triggerDown
+            false, -- triggerAlways
+            true   -- startActive
+        )
+        if eventId then
+            self._toggleMenuEventId = eventId
+            g_inputBinding:setActionEventTextVisibility(eventId, false)
+        end
+    end
 end
 
 function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
@@ -240,10 +285,13 @@ function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element
     end
 
     self:updateMenuButtonsForPage(curPage)
-    self:refreshCurrentPage()
 end
 
 function RHM_HarvestHistoryGUI:onClose()
+    if self._toggleMenuEventId ~= nil and g_inputBinding and g_inputBinding.removeActionEvent then
+        g_inputBinding:removeActionEvent(self._toggleMenuEventId)
+        self._toggleMenuEventId = nil
+    end
     self.isOpen = false
     self.callerVehicle = nil
     if self.pageTrip then
@@ -253,15 +301,41 @@ function RHM_HarvestHistoryGUI:onClose()
 end
 
 function RHM_HarvestHistoryGUI:onClickBack()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
+        self.pageFields:closeDetail()
+        self:updateMenuButtonsForPage(self.pageFields)
+        return
+    end
     self:exitMenu()
 end
 
 function RHM_HarvestHistoryGUI:onButtonBack()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
+        self.pageFields:closeDetail()
+        self:updateMenuButtonsForPage(self.pageFields)
+        return
+    end
     self:exitMenu()
+end
+
+function RHM_HarvestHistoryGUI:onClickOpenFieldDetails()
+    if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.onClickOpenDetails then
+        self.pageFields:onClickOpenDetails()
+    end
 end
 
 function RHM_HarvestHistoryGUI:exitMenu()
     g_gui:showGui("")
+end
+
+function RHM_HarvestHistoryGUI:onActionToggleClose()
+    if not self.isOpen then
+        return
+    end
+    if ((g_time or 0) - (self._openedAtMs or 0)) < 150 then
+        return
+    end
+    self:exitMenu()
 end
 
 function RHM_HarvestHistoryGUI:onClickResetTrip()
@@ -291,6 +365,8 @@ function RHM_HarvestHistoryGUI:getCurrentPage()
         return self.pageFleet
     elseif self.pageAnalytics and self.pageAnalytics.getIsVisible and self.pageAnalytics:getIsVisible() then
         return self.pageAnalytics
+    elseif self.pageMoistureMap and self.pageMoistureMap.getIsVisible and self.pageMoistureMap:getIsVisible() then
+        return self.pageMoistureMap
     end
     return nil
 end

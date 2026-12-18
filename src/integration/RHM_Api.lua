@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.5.3"
+RHM_Api.VERSION = "1.6.5.4"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -136,22 +136,24 @@ end
 ---@return number farmId
 function RHM_Api.getActiveFarmId()
     local farmId = 1
+    local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+    local function isValidFarm(id)
+        return id ~= nil and id ~= 0 and (spectatorId == nil or id ~= spectatorId)
+    end
+
     if g_currentMission ~= nil then
-        if g_currentMission.player ~= nil and g_currentMission.player.getFarmId ~= nil then
-            local pFarm = g_currentMission.player:getFarmId()
-            if pFarm ~= nil and pFarm ~= 0 and (FarmManager == nil or pFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = pFarm
-            end
-        elseif g_currentMission.player ~= nil and g_currentMission.player.farmId ~= nil then
-            local pFarm = g_currentMission.player.farmId
-            if pFarm ~= nil and pFarm ~= 0 and (FarmManager == nil or pFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = pFarm
-            end
-        elseif g_currentMission.getFarmId ~= nil then
-            local mFarm = g_currentMission:getFarmId()
-            if mFarm ~= nil and mFarm ~= 0 and (FarmManager == nil or mFarm ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = mFarm
-            end
+        local pFarm = nil
+        if g_currentMission.player ~= nil then
+            pFarm = (g_currentMission.player.getFarmId ~= nil and g_currentMission.player:getFarmId()) or g_currentMission.player.farmId
+        end
+        if not isValidFarm(pFarm) and g_localPlayer ~= nil then
+            pFarm = (g_localPlayer.getFarmId ~= nil and g_localPlayer:getFarmId()) or g_localPlayer.farmId
+        end
+        if not isValidFarm(pFarm) and g_currentMission.getFarmId ~= nil then
+            pFarm = g_currentMission:getFarmId()
+        end
+        if isValidFarm(pFarm) then
+            farmId = pFarm
         end
     end
     return tonumber(farmId) or 1
@@ -736,6 +738,10 @@ end
 ---@param vehicle table|nil
 ---@return number moisturePct
 function RHM_Api.getMoisture(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
     local combine = RHM_Api.findCombine(vehicle)
     if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
         local m = combine.spec_rhm_Combine.data.moisture or 0.0
@@ -772,10 +778,16 @@ end
 function RHM_Api.getMoistureLimit(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
     if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if spec.data and spec.data.moistureLimit and spec.data.moistureLimit > 0 then
+            return spec.data.moistureLimit
+        end
         local crop = RHM_Api.getCurrentCrop(combine)
-        local fillType = combine.spec_rhm_Combine.lastFillType
+        local fillType = spec.lastFillType
+        local mType = spec.machineType or "grain"
+        local isPickup = (spec.data and spec.data.isPickup == true) or false
         if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            return RHM_MoistureAdapter.getCropMoistureLimit(crop, fillType)
+            return RHM_MoistureAdapter.getCropMoistureLimit(crop, fillType, mType, isPickup)
         end
         if crop and crop ~= "" and crop ~= "--" and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
             local settings = RHM_CombineSettingsDatabase:getSettingsForCrop(crop)
@@ -796,6 +808,93 @@ function RHM_Api.isMoistureExceeded(vehicle)
     local lim = RHM_Api.getMoistureLimit(vehicle)
     if m <= 0.0 or lim <= 0.0 then return false end
     return m > lim
+end
+
+---EN: Returns configured moisture source mode (1 = Built-in RHM, 2 = External Sync).
+---UA: Повертає налаштоване джерело вологості (1 = Вбудована RHM, 2 = Зовнішня синхронізація).
+---@return number mode
+function RHM_Api.getMoistureSource()
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (settings and settings.moistureSource == 2) and 2 or 1
+end
+
+---EN: Returns complete 3-layer moisture snapshot at the harvester's cutting position (grain, straw/dew, soil, microclimate).
+---UA: Повертає повний 3-шаровий знімок вологості у позиції комбайна (зерно, стебло/роса, ґрунт, мікроклімат).
+---@param vehicle table|nil
+---@param fillType number|string|nil
+---@return table|nil snapshot
+function RHM_Api.getMoistureSnapshot(vehicle, fillType)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
+        local specRhm = combine.spec_rhm_Combine
+        local fallbackCrop = specRhm and (specRhm.lastFillType or (specRhm.combineMemory and specRhm.combineMemory.currentCrop))
+        return RHM_MoistureAdapter.sampleVehicleMoistureInto({}, combine, fillType or fallbackCrop, true)
+    end
+    return nil
+end
+
+---EN: Returns local stalk/straw surface wetness percentage (0.0 to 100.0 %) at the harvester position.
+---UA: Повертає локальну вологість стебла/соломи (роса/дощ, 0..100%) у позиції комбайна.
+---@param vehicle table|nil
+---@return number strawWetnessPct
+function RHM_Api.getStrawWetness(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.strawWetnessPct ~= nil then
+        return data.strawWetnessPct
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
+    return (snap and snap.strawWetnessPct) or 0.0
+end
+
+---EN: Returns local subsurface soil moisture percentage (10.0 to 42.0 %) at the harvester position.
+---UA: Повертає локальну вологість ґрунту (%) у позиції комбайна.
+---@param vehicle table|nil
+---@return number soilMoisturePct
+function RHM_Api.getSoilMoisture(vehicle)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return 0.0
+    end
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.soilMoisturePct ~= nil then
+        return data.soilMoisturePct
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
+    return (snap and snap.soilMoisturePct) or 18.0
+end
+
+---EN: Returns active moisture channel mode for the harvester ("grain", "soil", "surface", "forage", "windrow").
+---UA: Повертає активний режим вологості для комбайна ("grain", "soil", "surface", "forage", "windrow").
+---@param vehicle table|nil
+---@return string mode
+function RHM_Api.getMoistureMode(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    if data and data.moistureMode ~= nil then
+        return data.moistureMode
+    end
+    local snap = RHM_Api.getMoistureSnapshot(combine)
+    return (snap and snap.moistureMode) or "grain"
+end
+
+---EN: Returns harvest drying window forecast for the harvester's current crop and position.
+---UA: Повертає прогноз вікна висихання для поточної культури та позиції комбайна.
+---@param vehicle table|nil
+---@return table|nil forecast
+function RHM_Api.getHarvestWindowForecast(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and RHM_MoistureAdapter and RHM_MoistureAdapter.getHarvestWindowForecast then
+        local specRhm = combine.spec_rhm_Combine
+        local fallbackCrop = specRhm and (specRhm.lastFillType or (specRhm.combineMemory and specRhm.combineMemory.currentCrop))
+        return RHM_MoistureAdapter.getHarvestWindowForecast(combine, fallbackCrop)
+    end
+    return nil
 end
 
 ---EN: Returns current live weed infestation ratio at cutterbar (0.00 to 1.00).
@@ -834,7 +933,6 @@ function RHM_Api.getCropLoss(vehicle)
     return RHM_Api.getTotalCropLoss(vehicle)
 end
 
-
 ---EN: Returns crop loss percentage caused purely by engine & thresher overload.
 ---UA: Повертає втрати від фізичного перевантаження молотарки (%).
 ---@param vehicle table|nil
@@ -859,7 +957,6 @@ function RHM_Api.getMoistureLoss(vehicle)
     end
     return 0.0
 end
-
 
 ---EN: Returns crop loss percentage caused by misaligned operator threshing settings.
 ---UA: Повертає втрати від неточних налаштувань обмолоту (%).
@@ -898,6 +995,49 @@ function RHM_Api.getSlopeLoss(vehicle)
         return combine.spec_rhm_Combine.loadCalculator.slopeLoss or 0.0
     end
     return 0.0
+end
+
+---EN: Returns effective threshing-body slope angle (deg), accounting for hillside leveling.
+---UA: Повертає ефективний кут нахилу корпусу молотарки (град.) з урахуванням автовирівнювання.
+---@param vehicle table|nil
+---@return number slopeAngleDeg
+function RHM_Api.getSlopeAngle(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        local calc = spec.loadCalculator
+        if calc and calc.smoothedSlopeAngle ~= nil then
+            return calc.smoothedSlopeAngle
+        end
+        return (spec.data and spec.data.slopeAngle) or 0.0
+    end
+    return 0.0
+end
+
+---EN: Returns full 3D body gyroscope slope telemetry without allocating tables.
+---UA: Повертає повну телеметрію 3D-гіроскопа нахилу молотарки без виділення таблиць.
+---@param vehicle table|nil
+---@return number effectiveDeg
+---@return number rollDeg
+---@return number pitchDeg
+---@return number terrainDeg
+---@return boolean isLevelingActive
+function RHM_Api.getSlopeTelemetry(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        local calc = spec.loadCalculator
+        if calc and calc._slopeInitialized then
+            return calc.smoothedSlopeAngle or 0.0,
+                calc.smoothedBodyRollDeg or 0.0,
+                calc.smoothedBodyPitchDeg or 0.0,
+                calc.smoothedTerrainSlopeDeg or 0.0,
+                calc.isSlopeLevelingActive == true
+        end
+        local synced = (spec.data and spec.data.slopeAngle) or 0.0
+        return synced, synced, 0.0, synced, false
+    end
+    return 0.0, 0.0, 0.0, 0.0, false
 end
 
 ---EN: Returns attached cutter mechanical damage amount (0.0 to 1.0).
@@ -961,13 +1101,28 @@ function RHM_Api.getOptimalSettings(vehicle)
                 dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
             end
             local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
-            if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+            local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
+            local mMode = rhmSpec.data and rhmSpec.data.moistureMode
+            local strawRatio = rhmSpec.data and rhmSpec.data.strawWetnessRatio
+            local soilPct = rhmSpec.data and rhmSpec.data.soilMoisturePct
+            if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
                 local fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex) or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
-                m = RHM_MoistureAdapter.getStandingCropMoisture(combine, fillType) or 0
+                local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, combine, fillType, false)
+                if sample then
+                    m = sample.primaryMoisturePct or 0
+                    mLimit = sample.moistureLimitPct or mLimit
+                    mMode = sample.moistureMode or mMode
+                    strawRatio = sample.strawWetnessRatio or strawRatio
+                    soilPct = sample.soilMoisturePct or soilPct
+                end
             end
             context = {
                 machineType = rhmSpec.machineType or "grain",
                 moisture = m,
+                moistureLimit = mLimit,
+                moistureMode = mMode,
+                strawWetnessRatio = strawRatio,
+                soilMoisturePct = soilPct,
                 yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
                 weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or 0,
                 isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
@@ -1689,10 +1844,3 @@ function RHM_Api.getCropDensityTonsPerLiter(cropNameOrFillType)
     end
     return 0.00075
 end
-
-
-
-
-
-
-

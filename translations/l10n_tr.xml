@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simülasyon" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD ve Görseller" />
-        <text name="input_RHM_OPEN_MENU" text="Biçerdöver Ayar Menüsü" />
-        <text name="input_RHM_TOGGLE_HUD" text="Hasat HUD Aç/Kapat" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Fare İmlecini Aç/Kapat" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Bildirimi Kapat" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Biçerdöver Kalibrasyon Menüsü" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Hasat HUD Aç/Kapat" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Fare İmleci Aç/Kapat" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Bildirimi Kapat" />
         <text name="rhm_hud_load" text="YÜK" />
         <text name="rhm_hud_loss" text="KAYIP" />
         <text name="rhm_hud_moist" text="NEM" />
         <text name="rhm_ai_settings_retained" text="Manuel ayarlar korundu" />
-        <text name="rhm_ai_auto_tuned" text="Otomatik kalibre edildi" />
+        <text name="rhm_ai_auto_tuned" text="Otomatik ayarlandı" />
         <text name="rhm_difficulty" text="Zorluk" />
         <text name="rhm_difficulty_motor" text="Motor Güç Limiti" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
@@ -25,14 +24,12 @@
         <text name="rhm_diff_3" text="Gerçekçi" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />
         <text name="rhm_show_yield_short" text="Verim Göster" />
-        <text name="rhm_show_yield_long" text="HUD üzerinde anlık tarla verimini gösterir." />
+        <text name="rhm_show_yield_long" text="HUD'da anlık verimi göster (t/ha veya bu/ac)." />
         <text name="rhm_yield_label" text="Yield" />
         <text name="rhm_hud_short" text="Show HUD" />
         <text name="rhm_hud_long" text="Display harvest info" />
         <text name="rhm_speedlimit_short" text="Enable Speed Limiter" />
-        <text name="rhm_speedlimit_long"><![CDATA[
-            Automatically limit combine speed based on engine load
-            ]]></text>
+        <text name="rhm_speedlimit_long" text="Biçerdöver hızını motor yükü, ürün yoğunluğu ve tabla genişliğine göre otomatik olarak ayarlar." />
         <text name="rhm_croploss_short" text="Enable Crop Loss" />
         <text name="rhm_croploss_long" text="Calculate crop loss when overloaded" />
         <text name="rhm_show_speed_short" text="Hız Göster" />
@@ -59,7 +56,7 @@
         <text name="rhm_ui_feeder_speed" text="Concave Clearance" />
         <text name="rhm_ui_mode_auto" text="AUTO" />
         <text name="rhm_ui_mode_manual" text="MANUAL" />
-        <text name="rhm_ui_btn_reset" text="RESET DEFAULT" />
+        <text name="rhm_ui_btn_reset" text="SIFIRLA" />
         <text name="rhm_ui_profile_create" text="NEW PROFILE" />
         <text name="rhm_ui_profile_save" text="SAVE" />
         <text name="rhm_ui_profile_load" text="LOAD" />
@@ -73,10 +70,15 @@
         <text name="rhm_loss_level_high" text="HIGH" />
         <text name="rhm_show_croploss_long" text="Display crop loss percentage in HUD" />
         <text name="rhm_show_load_warn_short" text="Aşırı Yük Uyarıları" />
-        <text name="rhm_show_load_warn_long" text="Kritik yük seviyelerinde yanıp sönen uyarılar görüntüler." />
+        <text name="rhm_show_load_warn_long" text="Motor yükü yüksek veya kritik seviyeye ulaştığında ekranda uyarı göster." />
         <text name="rhm_overload_sounds_short" text="Overload &amp; Strain Audio" />
-        <text name="rhm_overload_sounds_long"><![CDATA[Play realistic cabin alarm and thresher strain sounds when the combine is overloaded or exceeding crop loss limits.]]></text>
+        <text name="rhm_overload_sounds_long" text="Zorlanma, kavrama kayması, tıkanma ve geri döndürme seslerini oynat." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Kabin Sesi" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fizik ve Hız" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Çevre ve Tarla" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Tıkanma" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Kontroller, YZ ve Sayaç" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Birimler ve İpuçları" />
         <text name="rhm_alarm_sounds_short" text="Aşırı Yük Alarmı" />
         <text name="rhm_alarm_sounds_long" text="Aşırı motor yükünde (%105+) veya yüksek ürün kaybında (&gt;%5) kabin ikaz modu." />
         <text name="rhm_alarm_mode_smart" text="Akıllı (3 bip)" />
@@ -124,51 +126,42 @@
         <text name="rhm_warn_overload_high" text="Combine overloaded! Reduce speed to minimize crop losses." />
         <text name="rhm_warn_overload_critical" text="COMBINE CRITICALLY OVERLOADED! Severe crop losses occurring!" />
         <text name="rhm_configuration_title" text="Realistic Harvesting Sistemleri" />
-        <text name="rhm_package_standard" text="Tier 1: Temel Mekanik" />
-        <text name="rhm_package_sensor" text="Tier 2: Sensor Paketi" />
-        <text name="rhm_package_yield" text="Tier 3: Telemetri ve Izleme" />
-        <text name="rhm_package_opti" text="Tier 4: AI Opti-Harvest Otopilot" />
-        <text name="rhm_msg_req_level_4" text="Requires Opti-Harvest AI package (Level 4)." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: Harvest a few meters of crop to begin auto-calibration!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: Auto-calibrated successfully for %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Seviye 1: Mekanik" />
+        <text name="rhm_package_sensor" text="Seviye 2: Kayıp Sensörleri" />
+        <text name="rhm_package_yield" text="Seviye 3: Verim ve Nem Telemetrisi" />
+        <text name="rhm_package_opti" text="Seviye 4: Otomatik Optimizasyon Pro" />
+        <text name="rhm_msg_req_level_4" text="Mağazada Otomatik Optimizasyon Pro (Seviye 4) paketi gerektirir." />
+        <text name="rhm_msg_auto_need_crop" text="Otomatik Optimizasyon: ayarı başlatmak için birkaç metre hasat edin!" />
+        <text name="rhm_msg_auto_calibrated" text="Otomatik Optimizasyon: ayarlar %s için yapıldı!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Realistic Harvesting Rehberi" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Motor Yükü Fiziği ve Hız" />
-        <text name="rhm_help_overview_sub1" text="Güç dengesi: makine direnci ve ürün harmanlama" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting, arcade tipi sabit hasat hızını ASABE ve DLG standartlarına dayalı gerçekçi bir motor gücü dengesi modeliyle değiştirir. Temel oyunda biçerdöver, mahsul yoğunluğundan bağımsız olarak her zaman tablanın azami hızında ilerler. Bu modda ise net motor gücü sürekli olarak dört gerçek gereksinime paylaştırılır: aktarma organları ve hidrostatik yürüyüşün baz direnci (tahıl biçerdöverlerinde anma gücünün %8'i, ağır kök ürün sökücülerde %10'u), biçme tablası ve dolabın mekanik tahriki, bitki kütlesinin dövücü tambur veya rotordan geçirilmesi için gereken kırma ve ovalama enerjisi ile nem ve yabancı otların getirdiği ek sürtünme. Ekrandaki motor yükü yüzdesi, mevcut beygir gücünün o saniyede ne kadarının kullanıldığını gösterir." />
-        <text name="rhm_help_overview_sub2" text="Otomatik hız kontrolü ve tıkanma koruması" />
-        <text name="rhm_help_overview_2" text="Hız sabitleyiciyi sürekli tahminlerle ayarlamak zorunda değilsiniz. Tablayı indirin, harman mekanizmasını çalıştırın ve tarlaya girin: biçerdöver, bitki kütlesinin boğazı darbesiz ve dengeli biçimde doldurması için 5,5 km/s güvenli giriş hızıyla hasada başlar. Ardından akıllı hidrostatik kontrolör, makineyi en verimli çalışma aralığında (yaklaşık %80–90) tutmak amacıyla ilerleme hızını motor yüküne göre otomatik ayarlar. Yoğun ekin öbeklerinde veya dik yokuşlarda sistem makineyi kademeli olarak yavaşlatarak (0,45 sn tepki süresi) motorun stop etmesini ve tamburun tıkanmasını önler. Seyrek kısımlarda ise hızlanır. En yüksek hız her zaman tablanın fabrika limitiyle sınırlıdır." />
-        <text name="rhm_help_overview_sub3" text="Saman kıyıcı ve namluda hız kazanımı" />
-        <text name="rhm_help_overview_3" text="Seçilen saman işleme modu, yürüyüş sistemine kaç beygir gücü kalacağını doğrudan belirler. Saman kıyıcı, 3.000 dev/dak üzerinde dönen ağır bıçaklı bir rotordur. Samanın kıyılması ve dağıtılması toplam motor gücünün %15 ila %20'sini tüketir (özellikle yulaf, arpa veya çavdar gibi sert saplı ürünlerde). Biçerdöveriniz yüksek yük altında fazla yavaşlarsa, standart oyun tuşuyla namlu moduna geçin. Kıyıcı rotoru devreden çıkarak harmanlama mekanizması için onlarca beygir gücü serbest bırakır ve çalışma hızınız aynı motor yükünde derhal 1,5–3 km/s artar." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
+        <text name="rhm_help_overview_sub1" text="Güç Dengesi: Makine Direnci ve Ürün İşleme" />
+        <text name="rhm_help_overview_1" text="Realistic Harvesting, sabit arcade biçim hızlarını gerçek zamanlı bir motor güç dengesi modeliyle değiştirir. Mevcut motor beygir gücü dört yük arasında dinamik olarak paylaştırılır: hidrostatik aktarma kayıpları (tahıl biçerdöverlerinde %8, kök bitki hasat makinelerinde %10), mekanik tabla tahriki, ürün harmanlama veya doğrama enerjisi (nem ve ürün yoğunluğundan etkilenir) ve yabani ot veya ıslak topraktan kaynaklanan ek direnç. HUD üzerindeki Motor Yükü yüzdesi, o anda kullanılan gücün tam oranını gösterir." />
+        <text name="rhm_help_overview_sub2" text="Akıllı Hız Regülatörü ve Üç Kontrol Modu" />
+        <text name="rhm_help_overview_2" text="Ürüne girerken güvenli hızda başlar, ardından tabla sınırını aşmadan %85-90 hedef yükte dengeler.&#10;&#10;ESC ayarlarında 3 mod:&#10;- Uyarlanabilir (Önerilen): 9 m önünü tarar ve izlerde hızı sabit tutar.&#10;- Makine Seviyesine Göre: Sev. 1-2'de fiziksel düşüş, Sev. 3-4 ve YZ'de uyarlanabilir.&#10;- Klasik: tepkisel sınırlama." />
+        <text name="rhm_help_overview_sub3" text="Sap Kıyıcı vs. Namlu Bırakma Gücü" />
+        <text name="rhm_help_overview_3" text="Sap kıyma ve yayma işlemi, özellikle sık veya nemli tahıllarda motordan ciddi miktarda beygir gücü çeker. Biçerdöver ağır yük altında yavaşlarsa, sapı namlu halinde bırakmak için standart oyun tuşuyla sap kıyıcıyı kapatın. Kıyıcıyı devreden çıkarmak harmanlama için önemli bir güç açığa çıkarır ve çalışma hızını genellikle 1.5–3.0 km/sa artırır." />
+        <text name="rhm_help_overview_sub4" text="Bağımsız Tabla Başlatma ve Yabani Ot Direnci" />
+        <text name="rhm_help_overview_4" text="Ayarlarda 'Bağımsız Tabla Başlatma' etkinleştirildiğinde biçerdöveri çalıştırmak yalnızca harmanlama batörünü/rotorunu döndürür — siz ayrıca başlatana kadar tabla kapalı kalır (yapay zeka işçisi tutulduğunda ikisi birlikte devreye girer). Bu sayede yanlışlıkla biçim yapmadan batörü devirlendirebilir veya içeride kalan ürünü boşaltabilirsiniz.&#10;&#10;'Yabani Ot Yükü' açıksa yoğun yabani otlar bıçaklara ve batöre dolanarak tarlalar uygun şekilde ilaçlanana veya temizlenene kadar motor direncini ve tıkanma riskini artırır." />
         <text name="rhm_help_hud_title" text="2. Etkileşimli HUD ve Kontroller" />
-        <text name="rhm_help_hud_sub1" text="Telemetri paneli: 4 bilgi hücresinin açıklaması" />
-        <text name="rhm_help_hud_1" text="Kabin içine geçtiğinizde ekranın alt kısmında yuvarlatılmış koyu cam tasarımlı şık bir telemetri paneli belirir. Bu panel dört temel gösterge sunar: Hücre 1, dinamik renk kodlamasıyla motor yük yüzdesini gösterir (%85'e kadar yeşil rahat çalışmayı; %85 ile %95 arası sarı ideal verimli bölgeyi; %95 üzeri kırmızı ise aşırı yük uyarısını temsil eder). Hücre 2, anlık dane kaybı yüzdesini veya önerilen seyir hızını gösterir. Hücre 3, ürünün nem oranını (%) ya da saatte işlenen alan miktarını (hektar/saat) görüntüler. Hücre 4, bulunulan parselin anlık hektar verimini (t/ha veya bu/ac) ya da toplam harmanlama kapasitesini (t/sa veya l/sa) yansıtır." />
-        <text name="rhm_help_hud_sub2" text="Fareyle serbest taşıma (LMB), manyetik kenetlenme ve modlar" />
-        <text name="rhm_help_hud_2" text="HUD panelini ekranınızda dilediğiniz konuma taşıyabilirsiniz. Fare sol tuşunu (LMB) panel üzerinde basılı tutarak kabin görüşünü engellemeyen uygun bir noktaya sürükleyin. Ekran kenarlarına veya F1 yardım menüsünün altına yaklaşıldığında devreye giren manyetik hizalama paneli otomatik kilitler. Panel ayrıca etkileşimlidir: Hücre 2, 3 veya 4 üzerine tek bir sol tıklama, ikincil veri görünümlerini anında değiştirir (örneğin ton/saat ile hektar/saat arasında geçiş veya kayıp yüzdesi ile hedef hız arasında geçiş)." />
-        <text name="rhm_help_hud_sub3" text="Sensör durumu ve eski makinelerde tire (--%) işaretleri" />
-        <text name="rhm_help_hud_3" text="Temel veya eski model bir biçerdövere bindiğinizde kayıp ya da nem oranları yerine tire (--%) görüyorsanız, bu durum bir hata değil modun tasarlanmış gerçekçi bir özelliğidir. Giriş seviyesi makinelerde (Tier 1) piezoelektrik kayıp sensörleri ve optik nem ölçerler fabrikasyon olarak bulunmaz; operatör motor sesine ve depodaki ürünün temizliğine göre sürüş yapar. Elek kayıp sensörleri atölyede Tier 2 yükseltmesi yapıldığında, dijital nem ölçüm ise Tier 3 seviyesinde aktifleşir. Boşaltma yaparken durulduğunda veya baş sonu dönüşlerinde HUD ekranı sıfırlanma titremesini önlemek için son kararlı verileri sabitler." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_sub1" text="Kompakt Mod (4 Hücre) vs. Verim Monitörü (8 Hücre)" />
+        <text name="rhm_help_hud_1" text="Biçerdöver kabinindeyken HUD paneli iki farklı düzende kullanılabilir (ESC → Genel Ayarlar → HUD Düzeni üzerinden değiştirilir):&#10;- Kompakt (4 Hücre): Motor Yükü %, Ürün Kaybı % (veya Önerilen Hız), Nem % (veya ha/sa temposu) ve Verim (veya Kapasite).&#10;- Verim Monitörü (8 Hücre): Motor Yükü, Çalışma Hızı, Verim, Kapasite, Nem %, Ürün Kaybı %, Alan Hızı (ha/sa) ve Yabani Ot Yoğunluğu / Direncini aynı anda gösterir — ayrıca uygun durumlarda canlı boğaz Tıkanma % ve Toprak Durumu göstergelerini sunar." />
+        <text name="rhm_help_hud_sub2" text="Taşıma, Sabitleme ve Etkileşimli Hücreler (MMB + LMB)" />
+        <text name="rhm_help_hud_2" text="HUD panelini kabinden çıkmadan serbestçe konumlandırabilir ve yönetebilirsiniz:&#10;- Oyunu duraklatmadan etkileşimli imleci açmak için Orta Fare Tuşuna (MMB) basın (kamera kontrolüne dönmek için tekrar MMB veya Esc tuşuna basın).&#10;- Sol Fare Tuşu (LMB) ile HUD'u ekranın herhangi bir yerine sürükleyin; F1 yardım kutusuna, sağ üst saate veya ekran kenarlarına yaklaştırdığınızda manyetik olarak yerine oturur.&#10;- Alt görünümler arasında geçiş yapmak için hücrelere tek tek tıklayın (örn. t/sa vs. l/sa veya Yabani Ot % vs. Direnç %)." />
+        <text name="rhm_help_hud_sub3" text="HUD Üzerinde Tıkanma, Nem ve Toprak Telemetrisi" />
+        <text name="rhm_help_hud_3" text="Çalışma sırasında HUD, bir sorun makineyi durdurmadan önce sizi uyarır:&#10;- Malzeme biriktikçe boğaz Tıkanma göstergesi belirir (%35 Uyarı seviyesinde sarı, %65 Emniyet Kavraması seviyesinde turuncu/kırmızı olur ve %100 Tam Tıkanmada alarm verir).&#10;- Nem göstergesi tahıl nemi % değerini, namlu yüzey ıslaklığını veya kök bitki hasat makinelerinde toprak altı durumunu (Kuru / İdeal / Yapışkan / Çamurlu) gösterir.&#10;- Tarla sonu dönüşlerinde tablayı kaldırdığınızda sayıların titrememesi için son kararlı verim ölçümü kısa süreliğine sabit tutulur." />
+        <text name="rhm_help_hud_sub4" text="Eski Makineler Neden Sayı Yerine Tire (--%) Gösterir?" />
+        <text name="rhm_help_hud_4" text="Temel biçerdöver '--%' gösteriyorsa bu bilinçli gerçekçiliktir:&#10;- Seviye 1 (Mekanik): sensör yok.&#10;- Seviye 2 (Kayıp Sensörleri): kayıp % aktif.&#10;- Seviye 3 (Telemetri) &amp; Seviye 4 (Otomatik Optimizasyon Pro): nem sensörü ekler." />
         <text name="rhm_help_calibration_title" text="3. Kabin İçi Kalibrasyon Terminali (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Temel makinelerde ayar (Tier 1): manuel mekanik ayar" />
-        <text name="rhm_help_calibration_main_text" text="Kabindeyken dokunmatik ayar terminalini açmak için Sağ Shift + K tuşlarına basın. Temel biçerdöverlerde (Tier 1) dijital hafıza bulunmaz: profil kaydetme, yükleme ve otomatik pilot kilitlidir; kılavuz renk bölgeleri gizlidir. Makinenin ayarlanması: alttaki sıfırlama düğmesi tüm kaydırıcıları nötr %50 seviyesine döndürür. Ardından harmanlama kurallarına göre ayarlayın: buğday ve arpa gibi tahıllarda tamburu %60–70, temizleme fanını %65–75 ve elek açıklıklarını %50–60 aralığında tutun. İri taneli ürünlerde (mısır, ayçiçeği) tambur devrini mutlaka %35–45 aralığına indirin; aksi halde dövücü lamalar taneleri kırarak zarar verir." />
-        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3 kalibrasyonu: yeşil optimum bölgeler ve profiller" />
-        <text name="rhm_help_calibration_rotor_text" text="Biçerdöveri Tier 2 seviyesine yükselttikten sonra, boğazdaki ürüne özel hesaplanan parlak yeşil bir optimum bölge («sweet-spot») belirir. İlk kurulum kılavuzu: biçerdöverin ürünü algılaması için birkaç metre hasat yapın, terminali açın (Shift+K) ve her kaydırıcıyı [-] ile [+] tuşlarıyla yeşil bölgeye getirin. Hemen ardından «KAYDET» düğmesine basın! Makine bu ayarları profile kaydeder. İlk kayıttan sonra «YÜKLE» düğmesi aktif hale gelir: bu ürüne tekrar döndüğünüzde tek bir dokunuşla ayarlarınız yüklenir. Tier 3'te ayrıca motor yükü, verimlilik ve beklenen kayıp kartları terminalde canlı olarak görüntülenir." />
-        <text name="rhm_help_calibration_presets_sub" text="Tier 4 makinelerde tek dokunuşla otomatik kalibrasyon" />
-        <text name="rhm_help_calibration_presets_text" text="En üst seviye Tier 4 (Opti-Harvest AI) donanımına sahip biçerdöver sahiplerinin kaydırıcıları manuel ayarlamasına gerek kalmaz. Terminalin sağ üst köşesinde «AI OTO-KALİBRASYON» düğmesi açılır: tek bir dokunuşla nem ve ürün sıklığı taranarak fabrika veri tabanından en ideal harman parametreleri bir saniyede uygulanır. Üstelik aktif otopilot sürüş esnasında her 2 saniyede bir yabancı otlu veya nemli çukurlara göre tambur ve fan devrini kendiliğinden ayarlar." />
-
-        <!-- PAGE 4: FIELD ODOMETER & FLEET ANALYTICS (SHIFT+J) -->
-                        <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
+        <text name="rhm_help_calibration_main_sub" text="Seviye 1 Biçerdöver Ayarı ve Donanım Tuş Atamaları" />
+        <text name="rhm_help_calibration_main_text" text="Kalibrasyon Terminalini açmak için biçerdöver içindeyken Sağ Shift + K (RShift+K) tuşlarına basın. Seviye 1 makineler tamamen mekaniktir: yeşil ideal bantlar, kayıtlı profiller ve yapay zeka düğmeleri kilitlidir; bu nedenle operatör parametreleri ürün türüne ve motor yüküne göre elle ayarlar.&#10;&#10;Tüm temel kontroller (Rotor/Batör Devri, Kontrbatör mm, Temizleme Fanı Devri, Üst ve Alt Elekler mm ve Hedef Yük %) FS25 Kontroller menüsünden klavye tuşlarına, direksiyon setlerine veya joystick'lere de atanabilir." />
+        <text name="rhm_help_calibration_rotor_sub" text="Seviye 2–3: Yeşil İdeal Bölgeler, SEP / CLN Göstergeleri ve Kayıtlı Profiller" />
+        <text name="rhm_help_calibration_rotor_text" text="Seviye 2'ye yükseltmek her kaydırıcıda parlak yeşil ideal bölgeleri ve özel ürün profili kaydetmeyi açar:&#10;- Tabletteki canlı SEP (Ayırma) ve CLN (Temizleme) göstergeleri kayıpların batör/kontrbatörden mi yoksa fan/eleklerden mi kaynaklandığını anında gösterir.&#10;- [-] / [+] düğmelerini kullanın veya kaydırıcıları yeşil bölgelere (ürün nemi arttıkça otomatik kayar) sürükleyin, ardından 'SAVE PROFILE' düğmesine tıklayın (isteğe bağlı not/etiket ekleyin) ve kayıtlı ayarlarınızı kaydırılabilir 'PROFILES' sekmesinden istediğiniz zaman yönetin.&#10;- Seviye 3, canlı Motor Yükü, Verimlilik ve Tahmini Kayıp kartlarını ekler." />
+        <text name="rhm_help_calibration_presets_sub" text="Seviye 4 Otomatik Optimizasyon Pro: tek tıkla ayar" />
+        <text name="rhm_help_calibration_presets_text" text="Seviye 4, 'OTO-AYAR' düğmesini ve hareket halinde otomatik ince ayarı açar.&#10;&#10;Hasat sırasında her 2 saniyede bir rotor ve fan hızlarını dengeler." />
+        <text name="rhm_help_calibration_nav_sub" text="Sürükleme, Sabitleme ve Esc ile Temiz Kapatma" />
+        <text name="rhm_help_calibration_nav_text" text="HUD gibi Kalibrasyon Terminali de üst çubuğundan sürüklenebilir ve sağ üst saatin altına manyetik olarak sabitlenebilir.&#10;&#10;Tableti temiz bir şekilde kapatmak için tekrar Sağ Shift + K (RShift+K) veya Esc tuşuna basın — Esc yalnızca Profil Kaydet açılır penceresini veya tabletin kendisini kapatır, altta FS25 duraklatma menüsünü açmaz." />
         <text name="rhm_help_presets_title" text="4. Ürün Kalibrasyon Kılavuzu (RPM ve mm)" />
         <text name="rhm_help_presets_sub1" text="Evrensel Ayarlar: RPM ve mm değerleri neden tüm biçerdöverlerde aynıdır" />
         <text name="rhm_help_presets_1" text="Kabindeki kalibrasyon tabletinde (Sağ Shift + K) tüm parametreler gerçek fiziksel birimlerle gösterilir: dakikadaki devir sayısı (RPM) ve milimetre cinsinden boşluklar (mm). Temel tarımsal kural: herhangi bir ürün için temel optimum ayarlar, motor gücünden (300 ila 800 BG) veya tabla genişliğinden bağımsız olarak TÜM biçerdöver modellerinde AYNIDIR! Buğday başağının veya mısır koçanının biyolojik özellikleri değişmez: buğday her zaman ~800 RPM tambur ve ~960 RPM fan devri gerektirir, aksi halde tane başakta kalır veya samanla dışarı atılır. Motor gücü ve tabla genişliği yalnızca çalışma hızını (km/s) ve debiyi (t/sa) belirler; bunlar RHM tarafından aşırı yüklenmeyi önlemek için otomatik ayarlanır." />
@@ -176,88 +169,91 @@
         <text name="rhm_help_presets_2" text="Yeşil optimum göstergesi olmayan giriş seviyesi (Tier 1) biçerdöverlerde bu fabrika değerlerini uygulayın:&#10;&#10;- Buğday: Rotor Devri 780–820 RPM | Kontrbatör Boşluğu 5–7 mm | Fan Hızı 940–980 RPM | Üst Elek 14–15 mm | Alt Elek 6–8 mm.&#10;&#10;- Arpa: Rotor 780–820 RPM | Kontrbatör 6–8 mm | Fan 980–1020 RPM | Üst Elek 14–15 mm | Alt Elek 7–9 mm (sert kılçıklar güçlü rüzgar ister).&#10;&#10;- Yulaf: Rotor 680–720 RPM | Kontrbatör 5–7 mm | Fan 730–770 RPM | Üst Elek 14–16 mm | Alt Elek 6–8 mm (hafif kavuz; &gt;850 RPM fan taneyi savurur).&#10;&#10;- Dane Mısır: Rotor 310–350 RPM | Kontrbatör 28–32 mm | Fan 930–970 RPM | Üst Elek 19–21 mm | Alt Elek 11–13 mm (DİKKAT: koçanları kırmamak için minimum rotor devri!).&#10;&#10;- Ayçiçeği: Rotor 340–380 RPM | Kontrbatör 23–27 mm | Fan 730–770 RPM | Üst Elek 17–19 mm | Alt Elek 9–11 mm (hassas harman kuru tablaları korur).&#10;&#10;- Kanola: Rotor 480–520 RPM | Kontrbatör 16–19 mm | Fan 680–720 RPM | Üst Elek 8–10 mm | Alt Elek 3–5 mm (ince tohum; &gt;750 RPM fan ürünü uçurur).&#10;&#10;- Soya Fasulyesi: Rotor 540–580 RPM | Kontrbatör 17–19 mm | Fan 960–1000 RPM | Üst Elek 15–17 mm | Alt Elek 8–10 mm.&#10;&#10;- Bezelye, Bakla: Rotor 410–450 RPM | Kontrbatör 14–16 mm | Fan 980–1020 RPM | Üst Elek 17–19 mm | Alt Elek 8–10 mm.&#10;&#10;- Pirinç ve Uzun Taneli Pirinç: Rotor 700–740 RPM | Batör Boşluğu 6–8 mm | Fan 1030–1070 RPM | Üst Elek 15–17 mm | Alt Elek 6–8 mm (aşındırıcı nemli saman).&#10;&#10;- Sorgum: Rotor 580–620 RPM | Batör Boşluğu 17–19 mm | Fan 1080–1120 RPM | Üst Elek 14–16 mm | Alt Elek 7–8 mm (yoğun salkımlar yüksek hava akışı gerektirir).&#10;&#10;- Çim Tohumu (Haşhaş, Yonca): Rotor 780–820 RPM | Kontrbatör 4–6 mm | Fan 430–470 RPM | Üst Elek 6–8 mm | Alt Elek 2–4 mm (minimum rüzgar!)." />
         <text name="rhm_help_presets_sub3" text="Silaj makineleri, kök ürün hasat makineleri ve özel araçlar" />
         <text name="rhm_help_presets_3" text="Özel makineler için Shift+K ilgili çalışma parçalarını etkinleştirir:&#10;&#10;- Kendi Yürür Silaj Makineleri: Tane kaybı sıfırdır (%0). Mısır silajı — Hızlandırıcı 1300–1350 RPM, Kıyıcı Tambur 1150–1170 RPM, Besleme Merdaneleri 470–500 RPM. Namlu toplama (kuru ot/saman) — Hızlandırıcı 1150–1200 RPM, Tambur 1070–1100 RPM, Merdaneler 450–470 RPM. Doğrudan ot biçme — Hızlandırıcı 1230–1270 RPM, Tambur 1120–1140 RPM, Merdaneler 410–430 RPM. Kavak (odun talaşı) — Üfleyici 1350–1400 RPM, Kıyıcı Tambur 1180–1200 RPM, Besleme Silindirleri 380–400 RPM.&#10;&#10;- Kök Ürün Sökücüler: Patates — Türbin 600–620 RPM, Temizleme Merdaneleri 190–210 RPM, Elek Bandı 300–320 RPM (yumruları korur). Şeker Pancarı ve Kırmızı Pancar — Fan 630–650 RPM, Makaralar 230–250 RPM, Asansör Bandı 290–310 RPM. Havuç — Türbin 620–640 RPM, Merdaneler 200–220 RPM, Bant 300–310 RPM. Soğan — Türbin 840–860 RPM, Merdaneler 200–220 RPM, Bant 260–270 RPM.&#10;&#10;- Sebze Hasat Makineleri: Yeşil Fasulye (Green Beans) — Temizleme Fanı 700–720 RPM, Toplama Rotoru 170–190 RPM, Asansör 280–300 RPM. Ispanak (Spinach) — Fan 550–580 RPM, Kesici Dolap 140–160 RPM, Asansör 270–290 RPM (hassas yaprak hasadı).&#10;&#10;- Pamuk: Fan 3600–3800 RPM, Miller 210–230 RPM, Besleyiciler 210–230 RPM.&#10;&#10;- Şeker Kamışı (Sugar Cane): Ana Emiş Fanı 1150–1200 RPM, Doğrayıcı Tamburlar 180–200 RPM, Asansör Konveyörü 280–300 RPM.&#10;&#10;- Üzüm: Sarsıcı Çubuklar 450–470 RPM, Konveyör 110–120 RPM, Emiş Fanları 1250–1300 RPM.&#10;&#10;- Zeytin: Sarsıcı Çubuklar 540–560 RPM, Konveyör 105–115 RPM, Emiş Fanları 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Ürün Nemi: Fiziksel Etkiler ve Canlı Kalibrasyon Düzeltmesi" />
-        <text name="rhm_help_presets_4" text="RHM harici nem modlarını destekler ve dahili bir günlük hava simülatörü içerir (sabah çiyi %16–18, kuru öğleden sonra penceresi %11–13.5, yağmur &gt;%22). Güvenli nem eşiği %14.0'tür (kanola: %9.0). Eşik üzerindeki her %1 nem, +%2 motor direnci ve ıslak samana yapışan taneler nedeniyle +%0.35 kaçınılmaz kayıp yaratır.&#10;&#10;Nem %14'ü aştığında kalibrasyon kuralı:&#10;&#10;1. Rotor devrini +50...80 RPM artırın (örneğin buğday için 800 yerine 860 RPM) — ıslak samanın akışını rahatlatır.&#10;&#10;2. Fan devrini +30...50 RPM artırın (950 yerine 990 RPM) — ağır ıslak kavuzları elekten kaldırır.&#10;&#10;3. Üst eleği +1...2 mm daha fazla açın.&#10;&#10;Tier 2–3 makinelerde yeşil bölge otomatik yukarı kayar; Tier 4'te Opti-Harvest AI her şeyi anlık dengeler." />
+        <text name="rhm_help_presets_sub4" text="Ürün Nem Bölgeleri ve Nemli Ürün Kalibrasyonu" />
+        <text name="rhm_help_presets_4" text="Nem, her ürünün güvenli eşiğine göre (örn. buğdayda %14.0, kanolada %9.0, mısırda %15.0) üç net bölgede harmanlama direncini ve tane kayıplarını etkiler:&#10;- Yeşil Bölge (eşiğe kadar): ideal kuru ürün; sıfır nem cezası ve tam verimlilik.&#10;- Sarı Bölge (eşiğin +%0.1 ila +%4.0 üzeri): nemli sap yükü artırır; kaydırıcıları kaymış yeşil hedeflere ayarlamak daha yüksek motor yükü pahasına kayıpları büyük ölçüde azaltır.&#10;- Kırmızı Bölge (eşiğin &gt; +%4.0 üzeri veya yağmur): çok ıslak ürün; en ideal ayarlar bile tüm nem kaybını önleyemez ve motor direnci hızla yükselir.&#10;&#10;Nemli tahıl (%14–16 aralığı) hasadında pratik kural: rotor devrini artırın (+50–80 RPM), fan devrini yükseltin (+30–50 RPM) ve üst eleği hafifçe açın (+1–2 mm). Seviye 2–4 tabletler yeşil bantları otomatik olarak kaydırır." />
         <text name="rhm_help_presets_sub5" text="Mod Ürünleri ve Özel Haritalar: Ön Ayarlar ve Otomatik Algılama" />
         <text name="rhm_help_presets_5" text="1. RHM Veritabanındaki Modlu Ürünler:&#10;&#10;- Çavdar, Tritikale, Siyez: buğday gibi ayarlayın (Rotor 780–820 RPM, Kontrbatör 5–7 mm, Fan 940–980 RPM, Elekler 14/7 mm).&#10;&#10;- Karabuğday: Rotor 530–570 RPM, Kontrbatör 12–14 mm, Fan 730–770 RPM, Elekler 12/6 mm.&#10;&#10;- Darı: Rotor 780–820 RPM, Kontrbatör 5–7 mm, Fan 850–890 RPM, Elekler 14/7 mm.&#10;&#10;- Keten, Hardal: Rotor 830–870 RPM, Kontrbatör 14–16 mm, Fan 780–820 RPM, Elekler 9/4 mm.&#10;&#10;- Haşhaş: Rotor 430–470 RPM, Kontrbatör 12–14 mm, Fan 430–470 RPM, Elekler 7/3 mm (mikro tohumlar!).&#10;&#10;- Kenevir: Rotor 630–670 RPM, Kontrbatör 12–14 mm, Fan 830–870 RPM, Elekler 14/7 mm.&#10;&#10;- Aspir: ayçiçeği gibi (Rotor 340–380 RPM, Fan 730–770 RPM, Elekler 18/10 mm).&#10;&#10;- Yonca Tohumu: Rotor 780–820 RPM, Kontrbatör 4–6 mm, Fan 430–470 RPM, Elekler 7/3 mm.&#10;&#10;- Yonca (Silaj): Silaj Makinesi — Hızlandırıcı ~1250, Tambur ~1130, Merdaneler ~420 RPM.&#10;&#10;2. Otomatik Ürün Algılama: RHM haritadan tohum litre ağırlığını ve saman durumunu okur. 4 Aile Kuralı (Tier 1): samanlı tahıllar = buğday; küçük yağlı tohumlar = kanola; baklagiller = bezelye; çimler = minimum rüzgar. Tier 2–4'te yeşil hedef otomatik hesaplanır." />
-
-        <text name="rhm_help_trip_title" text="5. Tarla Sayacı ve Filo Analizi (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Mevcut tarlanın seyir defteri: hassas hasat kaydı" />
-        <text name="rhm_help_trip_1" text="Dört sekmeli analiz merkezini açmak için kabinde Sağ Shift + J tuşlarına basın. İlk sekme, mevcut tarlanın dijital sayacıdır: biçilen alanı (hektar), hasat edilen ürünün tonajını ve hacmini (litre), biçerdöverin net çalışma süresini (boşaltma ve dönüş duraklamaları hariç), ortalama parsel verimini ve saatlik iş verimini (t/sa ve ha/sa) kaydeder. Böylece mahsulü depoya veya tüccara teslim etmeden önce tarlanın gerçek verimini tam olarak bilirsiniz." />
-        <text name="rhm_help_trip_sub2" text="Maddi kayıp hesabı, operatör puanı ve kayıp analizi" />
-        <text name="rhm_help_trip_2" text="Sayaç yalnızca kaybedilen tonajı kaydetmekle kalmaz, ürünün anlık pazar değerine göre oluşan maddi zararı oyun para biriminde (€, $ veya £) hesaplar. Özel bir algoritma operatörün sürüşünü [A] (kusursuz sürüş, %1 altı kayıp) ile [E] (yüksek kayıplı yetersiz sürüş) arasında puanlar. Puanın altındaki dört tanı çubuğu kayıp nedenlerinin kesin dağılımını gösterir: aşırı hız, nemli ekin, aşınmış biçak kiti veya eğimli arazide elek eğimi." />
-        <text name="rhm_help_trip_sub3" text="Kabinde sayacı hızlı sıfırlama (Sağ Shift + R)" />
-        <text name="rhm_help_trip_3" text="Yeni bir parsele geçtiğinizde menüyü açmanıza gerek yoktur: direksiyon başındayken Sağ Shift + R tuşlarını 1 saniye basılı tutun. Sayaç sesli uyarı ve ekrandaki bildirimle derhal sıfırlanır. Ayrıca oyun ayarlarında, tarla numarası değiştiğinde veya depodaki ürün türü farklılaştığında sayacı otomatik sıfırlayan bir akıllı özellik (Smart) bulunur." />
-        <text name="rhm_help_trip_sub4" text="Tarla kütüğü, sezon geçmişi ve filo takibi" />
-        <text name="rhm_help_trip_4" text="«Çiftlik Tarlaları» sekmesi sahip olunan tüm parselleri alan ve hasat geçmişiyle listeler. «Sezon Analizi» sekmesi aylara ve yıllara göre hasat eğilimlerini gösterir. «Biçerdöver Filosu» sekmesi işletmedeki tüm hasat makinelerini canlı izlemenizi sağlar: direksiyondaki sürücü (oyuncu veya işçi), mevcut mahsul, hız, motor yükü, verimlilik (t/sa), tabla bıçaklarının aşınma durumu ve takılı elektronik donanım paketi görüntülenir." />
-
-        <!-- PAGE 5: GRAIN LOSS & DIAGNOSTICS -->
+        <text name="rhm_help_trip_title" text="5. Tarla Dosyası, Sefer ve Filo Analitiği (Shift+J)" />
+        <text name="rhm_help_trip_sub1" text="5 Sekmeli Analitik Merkezi (Kabinde ve Yaya)" />
+        <text name="rhm_help_trip_1" text="Analitik Merkezini açmak için istediğiniz zaman — hem biçerdöver içindeyken hem de yaya iken — Sağ Shift + J (RShift+J) tuşlarına basın (kapatmak için tekrar RShift+J veya Esc tuşuna basın). Biçerdöver içinde 5 sekme (yaya iken 4 çiftlik sekmesi) gösterilir:&#10;1. Mevcut Sefer (biçerdöver içi sayaç)&#10;2. Çiftlik Tarlaları ve Tarla Dosyası&#10;3. Biçerdöver Filosu (tüm çiftlik hasat makineleri için canlı telemetri)&#10;4. Sezon Analizi (yıllık ve ürün bazlı dökümler)&#10;5. 'RH Map' (etkileşimli nem ve taranmış tarla sınırları haritası)." />
+        <text name="rhm_help_trip_sub2" text="Mevcut Sefer, 5 Kayıp Nedeni ve Hızlı Sıfırlama (RShift+R)" />
+        <text name="rhm_help_trip_2" text="Biçerdöver içinde Mevcut Sefer; hasat edilen alanı (ha), net ağırlığı (t), harcanan yakıtı (L), çalışma süresini, verimi (t/ha), mali kaybı ve [A] (en iyi) ile [D] arasındaki operatör verimlilik notunu takip eder. Beş tanı çubuğu kayıp nedenlerini kesin olarak ayırır: Hız/Aşırı Yük, Kalibrasyon Ayarları, Nem, Tabla Aşınması ve Tarla Eğimi.&#10;&#10;Sefer sayacını sıfırlayıp işi arşivlemek için kabinde Sağ Shift + R (RShift+R) tuşlarını 1 saniye basılı tutun veya ESC ayarlarından 'Otomatik Sefer Sıfırlama'yı (Akıllı / Ürün Değişimi / Manuel) kullanın." />
+        <text name="rhm_help_trip_sub3" text="Yeniden Tasarlanan Çiftlik Tarlaları ve Yerinde Tarla Dosyası" />
+        <text name="rhm_help_trip_3" text="Çiftlik Tarlaları sekmesi; Mülkiyet (Tümü / Sahip Olunan / Sözleşmeler), Durum (Devam Ediyor / Hazır / Büyüyor / Hasat Edildi) ve Sezon/Tüm Zamanlar filtreleriyle her tarla veya birleşik tarla kümesi için tek bir temiz özet satırı gösterir (yinelenen ürün veya sap satırları olmadan).&#10;&#10;Ayrıntılı Tarla Dosyasını açmak için herhangi bir satırda X tuşuna (veya 'Tarlayı Aç') basın: gerçek taranmış tarla alanını, birleşik parselde birden fazla ürün varsa ürün sekmelerini, özel Sap kartını (durum, marj, toplanan kütle), 5 kayıp nedeni çubuğunu, parsel bileşimini ve makine bazlı İşlem Günlüğünü görüntüleyin." />
+        <text name="rhm_help_trip_sub4" text="Biçerdöver Filosu ve Çok Yıllı Sezon Analizi" />
+        <text name="rhm_help_trip_4" text="Biçerdöver Filosu, çiftliğinizdeki her hasat makinesini her yerden gerçek zamanlı incelemenizi sağlar — aktif konum (Tarla # veya Üste Park Halinde), hız, motor yükü, kapasite (t/sa), tahıl deposu seviyesi, tabla aşınması ve elektronik seviyesi.&#10;&#10;Sezon Analizi; çok yıllık çiftlik performansını, en çok hasat edilen ürünleri ve sezonlar arası toplam kayıp istatistiklerini bir araya getirir." />
         <text name="rhm_help_croploss_title" text="6. Mahsul Kaybı ve Nedenleri" />
-        <text name="rhm_help_croploss_sub1" text="Dane kaybının doğrudan biçerdöver deposundan düşülmesi" />
-        <text name="rhm_help_croploss_1" text="Realistic Harvesting'de dane kayıpları ekrandaki basit istatistiki rakamlardan ibaret değildir. Yeterince ayrıştırılamayan veya kavuzla birlikte eleklerden dışarı atılan daneler gerçek zamanlı olarak doğrudan biçerdöverin deposundan eksiltilir! Fazla hızlı giderseniz depodaki ürün belirgin şekilde azalır ve her hektardan depoya götüreceğiniz hasat %5 ila %15 oranında fire verir. Namlu modu devredeyken dane kayıpları saman namlusuna karışır. Silaj makinelerinde ve pamuk toplayıcılarda tüm biyokütle kıyıldığı veya balyalandığı için dane kaybı oluşmaz." />
-        <text name="rhm_help_croploss_sub2" text="Dört temel kayıp faktörü ve çözüm yolları" />
-        <text name="rhm_help_croploss_2" text="Toplam kayıp dört bağımsız faktörden meydana gelir: 1. Hız ve aşırı yük: ISO 8210 standartlarına göre kayıplar %80 yükün üzerinde artmaya başlar, %95 yükte yasal %1 sınırını aşar ve %110 üzerinde elekler tıkanarak daneler çığ gibi tarlaya dökülür. Çözüm: Motor yükünü %85–90 aralığında tutun. 2. Nem ve çiğ: %14 üzeri nem samanın yapışmasına neden olur ve her ilave %1 nem için kayba +%0,35 eklenir. Çözüm: Güneşli öğleden sonra hasat yapın. 3. Bıçak aşınması: Körleşmiş bıçaklar (%15 üzeri aşınma) sapları kesmek yerine başakları döverek daneleri tarlaya döker (%3'e kadar kayıp). Çözüm: Tablayı atölyede onarın. 4. Eğim: Eleklerin 4°'den fazla eğilmesi daneleri tek tarafa yığarak %5'e kadar kayba yol açar." />
-        <text name="rhm_help_croploss_sub3" text="Kabin sesli uyarıcısı (Smart Buzzer): aşırı yük alarmı" />
-        <text name="rhm_help_croploss_3" text="Motor yükü %95'i geçerse veya dane kaybı %5 sınırını aşarsa, kabindeki terminal sesli uyarı verir. Önerilen Smart Buzzer modunda uyarıcı üç kısa sinyal (0,3 sn) verir ve ardından 18 saniyelik sessizliğe geçerek sürücüyü rahatsız etmeden ikaz eder. Alarm mı duydunuz? Bu sinyal, hızınızı düşürmeniz, Shift+K ekranından elek açıklıklarını kontrol etmeniz veya saman kıyıcıyı kapatmanız gerektiği anlamına gelir. Uyarıcı ses düzeyi oyun ayarlarından %0 ile %100 arasında ayarlanabilir." />
-
-        <!-- PAGE 7: ELECTRONICS UPGRADE TIERS -->
+        <text name="rhm_help_croploss_sub1" text="Fiziksel Tahıl Deposu Kesintileri ve Sap Namlu Davranışı" />
+        <text name="rhm_help_croploss_1" text="Realistic Harvesting'deki ürün kayıpları tamamen fizikseldir: harmanlanmamış veya savrulmuş tahıl, sahte sayılar olarak görünmek yerine doğrudan depoya giren verimden düşülür. İdeal yükü aşmak veya kötü ayarlarla biçmek hasat edilen tonajı gözle görülür şekilde azaltır.&#10;&#10;Sap namlusu modu etkinken ayrılmamış tahıl arkadan namlu üzerine dökülür; silaj makinelerinde ve pamuk toplama makinelerinde ise tüm biyokütle toplandığı için tane harmanlama kaybı %0'dır." />
+        <text name="rhm_help_croploss_sub2" text="Beş Temel Kayıp Faktörü ve Bunları En Aza İndirme" />
+        <text name="rhm_help_croploss_2" text="Tüm kayıplar Shift+J içinde gösterilen 5 neden üzerinden izlenir:&#10;1. Hız ve Aşırı Yük: motor yükünü %85–95 üzerine zorlamak ayırma ve elekleri boğar.&#10;2. Kalibrasyon Ayarları: yeşil bölgenin dışındaki rotor, kontrbatör, fan veya elek ayarları taneleri kırar ya da temiz taneleri arkadan dışarı üfler.&#10;3. Ürün Nemi: Sarı veya Kırmızı bölgede güvenli nem sınırının üzerinde hasat yapmak ıslak sapın taneyi tutmasına yol açar.&#10;4. Tabla Aşınması: aşınmış bıçaklar başakları daha tablada döker — tablaları düzenli onarın.&#10;5. Tarla Eğimi: yan eğim (&gt;4°) malzemeyi elek kasasının bir tarafına kaydırarak ayırmayı azaltır." />
+        <text name="rhm_help_croploss_sub3" text="Kabin Aşırı Yük Alarmı ve Ekran İçi Tanılama" />
+        <text name="rhm_help_croploss_3" text="Motor yükü %95'i aştığında veya kayıplar hızla yükseldiğinde kabin terminali aşırı yük alarmı çalar. Önerilen 'Akıllı Bip' modunda, sürekli gürültü yapmadan sizi uyarmak için 18 saniyelik bekleme süresiyle üç kısa uyarı sesi verir.&#10;&#10;Alarmı duyduğunuzda ilerleme hızını düşürün, Shift+K kalibrasyon bölgelerinizi (özellikle SEP/CLN) kontrol edin, tıkanma % oranına bakın veya güç rezervi kazanmak için sap kıyıcıyı kapatın." />
         <text name="rhm_help_upgrades_title" text="7. Biçerdöver Donanım Paketleri (Tier 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Atölyede donanım yükseltme: her bütçeye uygun 4 seviye" />
-        <text name="rhm_help_upgrades_1" text="Oyundaki herhangi bir biçerdöver (mağazadan sıfır alınırken veya filonuzdaki mevcut araçlar) özel RHM elektronik donanım paketiyle güçlendirilebilir. Atölyenin servis alanına girin, özelleştirme menüsünü açın ve «RHM Elektronik Paketi» seçeneğini seçin. Dört seviye mevcuttur: Tier 1 «Standart» (0 €, temel fabrika çıkışı), Tier 2 «Sensör Kiti» (3.500 €), Tier 3 «Verim Monitörü» (8.500 €) ve Tier 4 «Opti-Harvest AI» (15.000 €). Takılı seviye, Shift+K terminalinin üst kısmında ve filo listesinde gösterilir." />
-        <text name="rhm_help_upgrades_sub2" text="Tier 1 (Mekanik) ile Tier 2 (Sensör Kiti) karşılaştırması" />
-        <text name="rhm_help_upgrades_2" text="Tier 1 makineler sensörsüz sade mekanik kontrollere sahiptir: ekranda kayıp yerine tire işaretleri görünür, tablette kılavuz bölgeler yer almaz, sürücü motorun sesine kulak verir ve yardımcı işçiler ayarlarda yüksek yanılma payıyla (±%18'e kadar) çalışır. Tier 2 paketi (3.500 €) en önemli başlangıç yükseltmesidir: elek kayıp sensörlerini ekler (HUD'da canlı kayıp % görünür) ve Shift+K terminalinde ayar yapmayı kolaylaştıran yeşil optimum bölgeleri açar. İşçilerin hata payı ±%10'a düşer." />
-        <text name="rhm_help_upgrades_sub3" text="Tier 3 (Monitör ve Profiller) ve Tier 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="Tier 3 paketi (8.500 €) optik nem ölçer ekler (HUD'da nem oranı %), Shift+K terminalinde canlı motor yükü ve verimlilik kartlarını açar, makine hafızasına profil kaydetmeyi ve Shift+J ekranında filo takibini etkinleştirir (işçi yanılması ±%4'e iner). Zirve donanım Tier 4 (15.000 €) tam otopilot sunar: «AI OTO-KALİBRASYON» düğmesi tek dokunuşla biçerdöveri ayarlar, sistem her 2 saniyede bir tambur ve fan devrini tarladaki neme göre optimize eder, nem direnci cezası %50 hafifler ve işçiler %0 hata payıyla hasat yapar." />
-
-        <!-- PAGE 8: AI WORKERS & FLEET AUTOMATION -->
+        <text name="rhm_help_upgrades_sub1" text="Bayi ve Atölyede Dört Elektronik Seviyesi" />
+        <text name="rhm_help_upgrades_1" text="Her biçerdöver mağazada veya atölyede yükseltilebilir:&#10;- Seviye 1 'Mekanik' (€0)&#10;- Seviye 2 'Kayıp Sensörleri' (€3.500)&#10;- Seviye 3 'Telemetri' (€8.500)&#10;- Seviye 4 'Otomatik Optimizasyon Pro' (€15.000)" />
+        <text name="rhm_help_upgrades_sub2" text="Seviye 1 (Mekanik) vs Seviye 2 (Kayıp Sensörleri)" />
+        <text name="rhm_help_upgrades_2" text="Seviye 1 biçerdöverlerde elektronik sensör yoktur: HUD kayıp ve nem için '--%' gösterir, Shift+K kaydırıcılarındaki yeşil bölgeler gizlidir ve kiralanan yapay zeka işçileri büyük ayar hataları (±%18'e kadar) yapar.&#10;&#10;Seviye 2 (€3,500) piezoelektrik elek kayıp sensörleri ekler (HUD'da canlı Kayıp %), tüm Shift+K kaydırıcılarında yeşil ideal bölgeleri açar, 'SAVE PROFILE' / 'PROFILES' ürün belleğini etkinleştirir ve yapay zeka işçi kalibrasyon hatasını ±%10'a düşürür." />
+        <text name="rhm_help_upgrades_sub3" text="Seviye 3 (Telemetri) &amp; Seviye 4 (Otomatik Optimizasyon Pro)" />
+        <text name="rhm_help_upgrades_3" text="Seviye 3 (€8.500): nem sensörü, canlı kartlar, filo ve ±%4 YZ hatası.&#10;&#10;Seviye 4 (€15.000): 'OTO-AYAR', 2 sn'de bir dengeleme ve %0 hata." />
         <text name="rhm_help_ai_workers_title" text="8. Yardımcı İşçiler ve Otopilotlar" />
-        <text name="rhm_help_ai_workers_sub1" text="Otomatik hız kontrolü ve yardımcı işçilerin frenlenmesi" />
-        <text name="rhm_help_ai_workers_1" text="Oyunun standart yapay zekalı işçileri ve otomatik yardımcılar artık tablanın azami hızında ilerleyip mahsulün üçte birini tarlaya dökmez. RHM modu, işçinin hızını motor kontrol ünitesi üzerinden doğrudan sınırlandırarak makineyi %85–95 güvenli yük aralığında tutar. Engebeli arazide dane kaybı çiftliğin belirlediği sınır değeri (%2,0) aşarsa, biçerdöver işçiyi otomatik olarak yavaşlatarak mahsulün samana karışmasını engeller." />
+        <text name="rhm_help_ai_workers_sub1" text="Motor Hızı Yönetimi ve Yapay Zeka Tıkanma Bağışıklığı" />
+        <text name="rhm_help_ai_workers_1" text="Kiralanan yapay zeka işçileri ve tarla otopilotları, artık büyük kayıplarla tarlaları gerçek dışı hızlarda geçmemeleri için biçerdöverin motor yükü denetleyicisi üzerinden otomatik olarak yönetilir. Regülatör, yardımcıları verimli %85–95 yük bandında tutar ve kayıplar çiftliğinizin hedef sınırının üzerine çıkarsa hızlarını otomatik olarak düşürür.&#10;&#10;Otomatik yardımcıların başıboşken güvenilir kalması için yapay zeka işçileri boğaz tıkanmasına karşı bağışıktır." />
         <text name="rhm_help_ai_workers_sub2" text="İşçi uzmanlığı: donanım seviyesinin hasat kalitesine etkisi" />
-        <text name="rhm_help_ai_workers_2" text="Yardımcı işçi direksiyona geçtiğinde biçerdöver ayarlarını kendisi yapar. Çalışma kalitesi doğrudan makinenin donanım seviyesine bağlıdır: Tier 1 makinelerde acemi bir stajyer gibi çalışır ve ±%18'e varan ayar hataları yapar (bu da ürün kaybına veya yüksek yakıt tüketimine yol açar). Tier 2'de hata payı ±%10'a, Tier 3'te ±%4'e iner; Opti-Harvest otopilotlu Tier 4 makinelerde ise sıfır hata (%0) ile uzman bir operatör gibi çalışır." />
+        <text name="rhm_help_ai_workers_2" text="İşçi doğruluğu seviyeye bağlıdır: Sev. 1 ±%18, Sev. 2 ±%10, Sev. 3 ±%4, Sev. 4 (Otomatik Optimizasyon Pro) %0." />
         <text name="rhm_help_ai_workers_sub3" text="Oyuncunun manuel ayarlarının korunması ve tahliye lojistiği" />
         <text name="rhm_help_ai_workers_3" text="Biçerdöveri Shift+K ekranında bizzat ayarladıysanız veya bir profil kaydettiyseniz ayarları kontrol edin: «İşçi Tarafından Ayarlama» seçeneği varsayılan olarak «Benimkini Koru» modundadır. Bu modda işçi sizin ayarlarınızı asla değiştirmez ve kalibrasyonunuza sadık kalır. «Otomatik Ayarla» modu parametreleri makine seviyesine göre yeniden belirler; «Kapalı» seçeneği ise işçinin ayar yapmasını tamamen engeller. Yanında seyreden römorklara hareket halindeyken boşaltım yapılması duraksama olmaksızın desteklenir." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
-        <text name="rhm_help_moisture_title" text="9. Mahsul Nemi ve Günlük Hava Döngüsü" />
-        <text name="rhm_help_moisture_sub1" text="Günlük nem döngüsü: hasat için en uygun saat seçimi" />
-        <text name="rhm_help_moisture_1" text="Mod bağımsız bir günlük nem döngüsü hesaplar; harici hava durumu sistemleri varsa verilerini entegre eder. Bitki nemi gün boyunca doğal olarak dalgalanır: sabah 03:00 ile 08:00 arasında yoğun çiğ tane nemini %16–18 seviyesine yükseltir; yüksek direnç nedeniyle bu saatlerde hasat tavsiye edilmez. 08:00 ile 11:30 arasında güneş yükselerek nemi buharlaştırır. Hasat için en verimli zaman aralığı 11:30 ile 18:30 arasıdır: güneş ekinleri ideal %11–13 seviyesine kurutur, saman gevrekleşir, biçerdöver rahat ilerler ve kayıplar en aza iner. 19:30'dan sonra akşam çiği sapları yeniden nemlendirerek harmanlama direncini artırır." />
-        <text name="rhm_help_moisture_sub2" text="Yağmurda neden hasat yapılmamalıdır" />
-        <text name="rhm_help_moisture_2" text="Yağış sırasında bitki nemi hızla %22'nin üzerine çıkar. Islak saman akıcılığını kaybeder, keçe tabakası oluşturarak boğazı ve elekleri tıkar. Daneler ıslak samana yapışarak tarlaya savrulur; bu durum %10'a varan doğrudan ürün kaybına yol açarken biçerdöver motoru üç kat fazla direnç altında zorlanır. Pratik tavsiye: Yağmur başladığında hasadı durdurun ve havanın düzelmesini bekleyin. Yağmurda çalışmak sadece ürün ve para kaybı getirir." />
-        <text name="rhm_help_moisture_sub3" text="Nemli ekinlerde biçerdöver ayarları (%14–16)" />
-        <text name="rhm_help_moisture_3" text="Hasadı yüksek nemde (%14–16) yapmak zorundaysanız kaydırıcıları rastgele sonuna kadar açmayın! Shift+K terminalini açın: nem sebebiyle tambur ve fanın yeşil optimum bölgeleri («sweet-spot») kendiliğinden bir miktar yukarı kayar. Kaydırıcıları kaydırılan bu yeşil bölgenin içinde tutun: yeşil bölgedeki daha yüksek tambur devri nemli samanı güç kaybı yaşamadan açar; yeşil bölgedeki fan ağır nemli kavuzu savurur. Dikkat: fanı yeşil bölgenin üzerine kırmızıya çıkarırsanız güçlü hava akımı daneleri makineden dışarı üfler! Yeşil bölgede kalın; ayar kaynaklı kayıp yaşanmaz (%0). Tier 4 (Opti-Harvest) makinelerde ise otomasyon bu ayarları sizin yerinize yönetir." />
-
-        <!-- PAGE 10: FORAGE & SPECIALTY HARVESTERS -->
-        <text name="rhm_help_special_title" text="10. Özel Hasat Makineleri" />
-        <text name="rhm_help_special_sub1" text="Kendi yürür silaj makineleri: güç dağılımı ve namlu toplama" />
-        <text name="rhm_help_special_1" text="Kendi yürür silaj makineleri tüm bitki kütlesini tamamen silaja dönüştürdüğü için dane kaybı her zaman sıfırdır (%0). Motor gücü üç ana mekanizmaya dağıtılır: besleme ve baskı silindirleri (%18), kıyma tamburu (%62) ve boşaltım hızlandırıcısı (%20). Ot veya saman namlularını toplarken namlu kalınlığına dikkat edin: fazla kalın ve kuru namlularda besleme silindirleri azami kapasitesine ulaşır («darboğaz»); bu durum ani güç direncine ve silaj makinesinin çalışma hızının düşmesine yol açar." />
-        <text name="rhm_help_special_sub2" text="Kök ürün makineleri: sökücüler neden 5–8 km/s hızla ilerler" />
-        <text name="rhm_help_special_2" text="Toprak altı kök ürünler (patates, şeker pancarı, havuç, yaban havucu, soğan) toprağı yarmak için muazzam bir güç gerektirir: sökücü bıçaklar derin toprak tabakasını keserken tabla genişliğinin her bir metresi için yaklaşık 7 beygir gücü çeker; ağır hidrostatik yürüyüş ise motor gücünün %10'unu tüketir. Bu nedenle pancar ve patates sökücüler 600 bg üzerindeki motorlarla dahi 5–8 km/s'den daha hızlı ilerleyemez. Toprak üstü sebzeler (taze fasulye, bezelye, ıspanak) toprağı kazmaz; ancak tarama tamburları taneleri ayırmak için belirgin enerji çeker." />
+        <text name="rhm_help_moisture_title" text="9. 3 Katmanlı Nem Sistemi ve Hava Durumu" />
+        <text name="rhm_help_moisture_sub1" text="Üç Bağımsız Fiziksel Nem Katmanı" />
+        <text name="rhm_help_moisture_1" text="Realistic Harvesting üç farklı nem kanalını aynı anda modeller:&#10;1. Tane / Ürün İç Nemi (%): gün içinde ve hava durumuna göre yavaş değişen, güvenli depolama kuruluğunu ve harmanlama enerjisini belirleyen iç tohum nemi.&#10;2. Yüzey Islaklığı (Çiy, Sap ve Namlular): sabah/akşam çiyine ve yağmura hızlı tepki verir — nemli sap kolayca dolanır ve tane neredeyse kuru olsa bile ayırmayı düşürür.&#10;3. Toprak Altı Nemi (Kuru / İdeal / Yapışkan / Çamurlu): kök bitki hasat makinelerinin çeki direncini belirler ve tarla kuruma hızını izler." />
+        <text name="rhm_help_moisture_sub2" text="Günlük Kuruma Döngüsü, Yağmur ve Tarla Mikroiklimi" />
+        <text name="rhm_help_moisture_2" text="Nem 24 saat boyunca ve arazi yapısına göre akıcı biçimde değişir:&#10;- Gece ve Erken Sabah (03:00–08:30): çiy, yüzey ıslaklığını ve ürün nemini yükseltir.&#10;- Gündüz Güneş Penceresi (11:30–18:30): rüzgar ve güneş ışığı taneyi ve sapı ideal Yeşil Bölgeye kurutur.&#10;- Arazi ve Toprak Türü: gölgeli kuzey yamaçları, çukur alanlar ve ağır killi topraklar nemi güneşli tepelerden veya kumlu parsellerden daha uzun süre tutar.&#10;- Yağmur: nem %22'nin üzerine fırlar; bu da tahıl hasadını ağır, yüksek kayıplı ve boğaz tıkanmasına yatkın hale getirir." />
+        <text name="rhm_help_moisture_sub3" text="Yeşil, Sarı ve Kırmızı Nem Fiziği" />
+        <text name="rhm_help_moisture_3" text="Ürün neminin güvenli eşiğin ne kadar üzerinde olduğuna bağlı olarak:&#10;- Yeşil Bölge (güvenli sınıra kadar): normal güç ihtiyacı ve sıfır nem kaybı.&#10;- Sarı Bölge (sınırın +%0.1 ila +%4.0 üzeri): artan güç direnci; Shift+K kaydırıcılarınızı kaydırılmış yeşil hedeflere ayarlamak motor yükü artsa da kayıpları çok düşük tutar.&#10;- Kırmızı Bölge (sınırın &gt; +%4.0 üzeri veya yağmur): ıslanmış sap harmanlamaya şiddetle direnir, ilerleme hızı düşer ve ideal kalibrasyonla bile bir miktar nem kaybı kaçınılmaz kalır." />
+        <text name="rhm_help_moisture_sub4" text="Dahili Simülasyon vs. Harici Nem Senkronizasyonu" />
+        <text name="rhm_help_moisture_4" text="ESC → Oyun Ayarları → Nem Kaynağı bölümünden sunucu yöneticileri şunları seçebilir:&#10;- Dahili (RHM): her yerde (tarlalar, HUD, harita, ölçüm probları ve fizik) yerel 3 katmanlı nem motorunu kullanır.&#10;- Harici Senkronizasyon: yerel toprak ve yem katmanlarını korurken desteklenen harici bir nem modundan tahıl/namlu nem ölçümlerini biçerdöver fiziğine, Shift+K'ya, problara ve HUD'a aktarır.&#10;&#10;Desteklenmeyen bir nem modu kullanıyorsanız veya nem cezalarını atlamak istiyorsanız ESC ayarlarından Nem Simülasyonunu KAPALI konuma da getirebilirsiniz." />
+        <text name="rhm_help_probes_title" text="10. Nem Probları ve Tarla Nem Haritası" />
+        <text name="rhm_help_probes_sub1" text="Tahıl Nem Ölçer (€450 — Mağaza → El Aletleri)" />
+        <text name="rhm_help_probes_1" text="Biçerdöveri çıkarmadan önce ürünleri yaya olarak incelemek için FS25 Mağazasından El Aletleri altında el tipi Tahıl Nem Ölçer satın alın:&#10;- Ayakta duran, hasat edilebilir herhangi bir ürünün içine yürüyün ve tarama tuşunu basılı tutun (1.5 sn tarama).&#10;- Cihazın canlı LCD ekranında ve bilgi kutusunda kesin Tahıl Nemi % değerini, ürünün güvenli eşiğini, Bölge durumunu (İdeal / Nemli / Çok Islak) ve saatlik Kuruma Penceresi tahminini okuyun.&#10;- Not: Tahıl Ölçer yalnızca ayaktaki hasat edilebilir ürünleri tarar (biçilmiş anızı, boş toprağı ve namluları yok sayar)." />
+        <text name="rhm_help_probes_sub2" text="Toprak ve Namlu Nem Probu (€320 — Mağaza → El Aletleri)" />
+        <text name="rhm_help_probes_2" text="Zemin ve namlu koşullarını kontrol etmek için El Aletleri altından Toprak ve Namlu Nem Probu satın alın:&#10;- Açık toprakta veya kök bitki tarlalarında: Toprak Altı Nemi % ve Toprak Durumunu (Kuru / İdeal / Yapışkan / Çamurlu) gösteren 1.35 sn'lik prob testi yapar — patates veya pancar sökmeden önce vazgeçilmezdir.&#10;- Saman, kuru ot veya çim namluları ve balyalarında: balyalama ya da toplama zamanını bilmeniz için Namlu / Yüzey Islaklığı % değerini ve kuruma eğilimini doğrudan LCD ekranda ölçer." />
+        <text name="rhm_help_probes_sub3" text="Etkileşimli Nem ve Taranmış Tarla Haritası (Shift+J → Sekme 5)" />
+        <text name="rhm_help_probes_3" text="Tüm çiftliğinizi kuşbakışı incelemek için Shift+J'yi açın ve Sekme 5'e ('RH Map') geçin:&#10;- Yüzey Islaklığı Katmanı: canlı tarla ıslaklığını, çiy ceplerini, gölgeli kuzey yamaçlarını ve kuruma pencerelerini görselleştirir.&#10;- Toprak Nemi Katmanı: kök bitkiler ve tarla kuruması için toprak altı nemini ve toprak türü etkilerini gösterir.&#10;- Tarlalarım Katmanı: otomatik taranan gerçek sürülmüş sınırları (birleşik kümeler, özel sürülmüş parseller ve aktif sözleşmeler dahil) gösterir. Gerçek alanı (ha) ve ayaktaki ürünleri görmek için imleci herhangi bir tarlanın üzerine getirin." />
+        <text name="rhm_help_clog_title" text="11. Boğaz ve Batör Tıkanma Sistemi" />
+        <text name="rhm_help_clog_sub1" text="Üç Şiddet Aşaması ve Dengeye Dayalı Kendi Kendini Temizleme" />
+        <text name="rhm_help_clog_1" text="Nemli, yabani otlu veya yanlış kalibre edilmiş ürünlerde biçerdöveri fazla zorlamak boğaz ve batörde ürün birikmesine yol açar:&#10;- %0–34 (Normal): temiz akış.&#10;- %35–64 (Uyarı): kabinde zorlanma sesi ve HUD uyarı çubuğu.&#10;- %65–99 (Emniyet Kavraması): isteğe bağlı otomatik yavaşlama ve aralıklı giriş rahatlatması ile koruyucu kavrama devreye girer.&#10;- %100 (Tam Tıkanma): harmanlayıcı kapanır ve ileri hasat durur.&#10;&#10;Tıkanma kesin bir geri sayım değil, denge temellidir: yavaşlamak (düşük yük) batörün kendini dengeye doğru temizlemesini sağlar; tarla sonlarında hem biçerdöveri hem de tablayı boşta çalıştırmak birikimi hızla boşaltır." />
+        <text name="rhm_help_clog_sub2" text="Tıkanmaları Açma: Boğaz Geri Çevirme (RShift+B) ve Elle Temizleme (RShift+C)" />
+        <text name="rhm_help_clog_2" text="Sunucunuzun Tıkanma Moduna bağlı olarak iki gerçekçi temizleme yöntemi desteklenir:&#10;1. Kabin İçi Boğaz Geri Çevirme (Sağ Shift + B / RShift+B Basılı Tutun): tamamen durun (&lt; 1.2 km/sa) ve boğazı ters yöne çevirip tıkanan yığını dışarı atmak için RShift+B tuşlarını basılı tutun. Tüm modlarda %35–99 emniyet kavraması tıkanmalarını, 'Sadece Geri Çevirme' modunda ise %100 tıkanmaları açar.&#10;2. Yaya Elle Temizleme (Sağ Shift + C / RShift+C Basılı Tutun): 'Gerçekçi' modda %100 tam tıkanma tahriki kilitler — kabinden inin, tablanın/boğazın yanına yürüyün ve sıkışan yığını çekip çıkarmak için RShift+C tuşlarını 10 saniye basılı tutun." />
+        <text name="rhm_help_clog_sub3" text="Nedenler, Desteklenen Makineler ve Mod Uyumluluğu" />
+        <text name="rhm_help_clog_3" text="Tıkanma; akut motor aşırı yükünden (&gt;=%95), ani kütle sıçramalarından (yüksek yükte topaklar/kalın namlular), aşırı ürün nemi/çiyinden, yeşil yabani otlardan ve ciddi Shift+K kalibrasyon hatalarından kaynaklanır.&#10;- Desteklenenler: tahıl biçerdöverleri, silaj (yem doğrama) makineleri ve kök bitki hasat makineleri (pamuk, şeker kamışı, üzüm ve zeytin muaftır).&#10;- Yapay Zeka İşçileri: otomatik yardımcıların gözetimsiz durmaması için tıkanmaya karşı bağışıktır.&#10;- Uyumluluk: harici bir tıkanma eklentisi algılanırsa RHM çift tıkanmayı önlemek için tıkanma kontrolünü otomatik olarak devreder." />
+        <text name="rhm_help_special_title" text="12. Silaj Makineleri, Kök Bitkiler ve Özel Makineler" />
+        <text name="rhm_help_special_sub1" text="Kendi Yürür Silaj Makineleri: Güç Dağılımı ve Namlular" />
+        <text name="rhm_help_special_1" text="Silaj makineleri tüm bitkiyi silaj olarak doğradığı için tane harmanlama kaybı her zaman %0'dır. Mevcut motor gücü besleme merdaneleri (%18), doğrama tamburu (%62) ve boşaltma hızlandırıcısı (%20) arasında bölünür.&#10;&#10;Toplama tablasıyla kuru ot, saman veya çim namlusu toplarken sık veya nemli namlular besleme merdanesi direncini ve tıkanma riskini artırır — önce el tipi Toprak ve Namlu Probu ile namlu nemini kontrol edin." />
+        <text name="rhm_help_special_sub2" text="Kök Bitki Hasat Makineleri: Toprak Nemi ve Söküm Direnci" />
+        <text name="rhm_help_special_2" text="Kök hasat makineleri (patates, şeker pancarı, havuç, yaban havucu, soğan) toprak altındaki bıçakları toprağın içinden çekerek ağır çeki gücü tüketir (çalışma genişliğinin her metresi için ~7 HP artı %10 şasi sürtünmesi) ve hızı doğal olarak 5–8 km/sa ile sınırlar.&#10;&#10;Toprak Altı Nemi (Toprak Probu veya 'RH Map' ile kontrol edilebilir) direnci güçlü biçimde etkiler: İdeal toprak akıcı şekilde hasat edilirken Yapışkan veya Çamurlu toprak yuvarlanma/çeki direncini ve boğaz tıkanma riskini artırır." />
         <text name="rhm_help_special_sub3" text="Pamuk, bağ, zeytin ve sistem taşıyıcı platformlar (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Pamuk toplama makineleri yüksek devirli iğ tamburları ve hidrolik balya presleme sistemi sebebiyle toplanan her ton kütlü pamuk için 55 bg'ye kadar güç talep eder. Üzüm ve zeytin hasat makineleri titreşimli çırpıcıların ve temizleme fanlarının direncini hesaba katar. NEXCO hasat modülüyle donatılmış geniş izli NEXAT sistem taşıyıcısı (1.100 bg) kullanıyorsanız, RHM sistemi çekici ünitenin tüm gücünü bağlantı hiyerarşisi üzerinden kayıpsız aktararak kararlı çalışma sağlar." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
-        <text name="rhm_help_difficulty_title" text="11. Zorluk Seviyeleri ve Ayarlar" />
-        <text name="rhm_help_difficulty_sub1" text="Oyun modları: Arcade, Dengeli ve Gerçekçi tarz arasında seçim" />
-        <text name="rhm_help_difficulty_1" text="Beygir gücü hesaplamak veya tambur devirlerini ayarlamak istemiyorsanız duraklatma menüsünden (Escape -> Oyun Ayarları) basitleştirilmiş modu seçebilirsiniz: «Arcade» motor zorluğu (Seviye 1) motorun fiziksel yükünü tamamen devre dışı bırakır ve hız sınırlarını kaldırır. «Arcade» kayıp zorluğu tüm dane kayıplarını sıfırlar; biçerdöver temel oyundaki gibi tablanın son hızında hasat yapar. Seviye 2 («Dengeli») hataların etkisini hafifletir, Seviye 3 («Gerçekçi») ise depodan kayıp düşümünü içeren tam fizik modelini etkinleştirir." />
-        <text name="rhm_help_difficulty_sub2" text="Bireysel fizik anahtarları: oyunu tercihlerinize göre uyarlama" />
-        <text name="rhm_help_difficulty_2" text="Tüm fiziği tek seferde kapatmak zorunda değilsiniz; yalnızca istemediğiniz mekanikleri devre dışı bırakabilirsiniz: Bıçak aşınmasını takip etmek istemiyorsanız «Aşınma Kayıpları»nı kapatın. Eğimli dağ haritalarında oynuyorsanız «Eğim Kayıpları»nı devre dışı bırakın. Gece veya yağmurda cezasız hasat yapmak istiyorsanız «Nem Simülasyonu»nu kapatın. «Motor Gücü Artışı» seçeneği özellikle engebeli arazilerde biçerdöverinize +%5 ile +%50 arasında ek güç rezervi kazandırır." />
-        <text name="rhm_help_difficulty_sub3" text="Sesli uyarılar, ölçü birimleri ve çok oyunculu mod" />
-        <text name="rhm_help_difficulty_3" text="Ses ayarlarından «Akıllı» aşırı yük uyarıcısını (üç kısa sinyal), sürekli tonu seçebilir veya alarmı kapatabilirsiniz; ses şiddetini de %0 ile %100 arasında ayarlayabilirsiniz (kaydırıcı hareket ettirildiğinde test tonu çalar). Ölçü birimleri metrik (t/ha, t/sa), emperyal ve buşel arasında değiştirilebilir. Çok oyunculu (multiplayer) oyunda genel fizik kurallarını yalnızca sunucu yöneticisi değiştirebilir; HUD konumu, uyarı ses seviyesi ve ölçü birimleri her oyuncu tarafından kişisel olarak ayarlanır." />
+        <text name="rhm_help_difficulty_title" text="13. Zorluk Modları ve Ayarlar" />
+        <text name="rhm_help_difficulty_sub1" text="Zorluk Önayarları ve Fizik Seçenekleri (ESC → Oyun Ayarları)" />
+        <text name="rhm_help_difficulty_1" text="ESC → Oyun Ayarları bölümünden düzenleyin:&#10;- Zorluk: Arcade, Normal veya Gerçekçi.&#10;- Hız Regülatörü: Uyarlanabilir, Makine Seviyesine Göre veya Klasik.&#10;- Nem, kayıp, yabani ot, eğim ve aşınma için ayrı anahtarlar." />
+        <text name="rhm_help_difficulty_sub2" text="Tıkanma, Yapay Zeka Ayarı ve Sefer Sıfırlama Seçenekleri" />
+        <text name="rhm_help_difficulty_2" text="Otomasyon ve mekanik güvenilirliği Oyun Ayarlarından ince ayarlayın:&#10;- Boğaz Tıkanması (6 seçenek): Mod (Kapalı / Sadece Geri Çevirme / Gerçekçi), Hassasiyet (Düşük / Standart / Yüksek), Faktörler (Sadece Aşırı Yük / Tüm Faktörler) ve Emniyet Kavramasında Otomatik Yavaşlama.&#10;- Yapay Zeka İşçi Kalibrasyonu: Oyuncu Ayarlarını Koru (önerilen), Her Zaman Otomatik Ayarla veya Devre Dışı.&#10;- Otomatik Sefer Sıfırlama: Akıllı (Tarla/Ürün değişimi), Sadece Ürün Değişimi veya Manuel (RShift+R)." />
+        <text name="rhm_help_difficulty_sub3" text="HUD Görünümü, Sesli Uyarılar, Birimler ve Çok Oyunculu Kuralları" />
+        <text name="rhm_help_difficulty_3" text="Arayüzünüzü Genel Ayarlar altından kişiselleştirin (oyuncu başına kaydedilir):&#10;- HUD Görünürlüğü, HUD Düzeni (Kompakt 4 hücre vs. Verim Monitörü 8 hücre), HUD Stili, tekil hücre anahtarları ve Eğitim Açılır Pencereleri.&#10;- Ölçü Birimleri: Metrik (t/ha, t/sa), Emperyal veya Kile (Bushels).&#10;- Aşırı Yük Alarmı: Akıllı Bip (3 sinyal + bekleme), Sürekli veya Kapalı, ayrıca Ses Düzeyi (%0–100).&#10;&#10;Çok Oyunculuda tüm oynanış fizik ayarları yalnızca sunucu yöneticisi tarafından kontrol edilir." />
         <text name="rhm_ui_section_separation" text="AYIRMA" />
         <text name="rhm_ui_section_cleaning" text="TEMİZLEME" />
         <text name="rhm_ui_section_discharge" text="BOŞALTMA" />
         <text name="rhm_ui_section_performance" text="PERFORMANS" />
-        <text name="rhm_ui_tier1_manual" text="TIER 1 - MEKANIK" />
-        <text name="rhm_ui_tier2_sensors" text="TIER 2 - SENSORLER" />
-        <text name="rhm_ui_tier3_monitor" text="TIER 3 - TELEMETRI" />
-        <text name="rhm_ui_tier4_opti" text="TIER 4 - AI OPTI" />
+        <text name="rhm_ui_tier1_manual" text="SEV. 1 - MANUEL" />
+        <text name="rhm_ui_tier2_sensors" text="SEV. 2 - SENSÖR" />
+        <text name="rhm_ui_tier3_monitor" text="SEV. 3 - TELEMETRİ" />
+        <text name="rhm_ui_tier4_opti" text="SEV. 4 - OTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="MOTOR YÜKÜ" />
         <text name="rhm_ui_card_efficiency" text="VERİMLİLİK" />
         <text name="rhm_ui_card_predicted_loss" text="TAHMİNİ KAYIP" />
-        <text name="rhm_ui_btn_ai_auto" text="YAPAY ZEKA OTO-KALİBRASYON" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (LOCKED)" />
+        <text name="rhm_ui_btn_ai_auto" text="OTO-AYAR" />
+        <text name="rhm_ui_btn_auto_locked" text="OTO (KİLİT)" />
         <text name="rhm_ui_btn_load_preset" text="PROFİL YÜKLE" />
         <text name="rhm_ui_btn_save_profile" text="PROFİL KAYDET" />
         <text name="rhm_ui_btn_load_locked" text="LOAD (LOCKED)" />
@@ -270,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="YÜKSEK NEM" />
         <text name="rhm_ui_env_weeds" text="YABANCI OT İSTİLASI" />
         <text name="rhm_ui_env_damp_weeds" text="NEMLİ VE OTLU" />
-        <text name="rhm_msg_req_tier4" text="Requires Opti-Harvest AI (Tier 4)" />
-        <text name="rhm_msg_req_tier3" text="Profiles require Telemetry Monitor (Tier 3)" />
-        <text name="rhm_msg_req_tier2" text="Profiller Sensör Paketi gerektirir (Tier 2 veya üzeri)" />
+        <text name="rhm_msg_req_tier4" text="Otomatik Optimizasyon Pro (Seviye 4) gerektirir" />
+        <text name="rhm_msg_req_tier3" text="Verim ve Nem Telemetrisi (Seviye 3) gerektirir" />
+        <text name="rhm_msg_req_tier2" text="Profiller için Kayıp Sensörleri (Seviye 2 veya üzeri) gerekir" />
         <text name="rhm_msg_profile_saved" text="Saved Profile: %s" />
         <text name="rhm_msg_profile_loaded" text="Loaded Profile: %s" />
         <text name="rhm_msg_profile_not_found" text="No saved profile found for this crop" />
@@ -280,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="Yardımcı Ayarlaması" />
-        <text name="rhm_setting_ai_tuning_long" text="Yapay zeka işçilerinin ve Courseplay'in biçerdöver kalibrasyonunu nasıl yönettiğini belirler. 'Ayarlarımı Koru' manuel ayarlarınızı ve profillerinizi kesin olarak korur. 'Daima Otomatik' elektronik seviyesine göre ayarlar. 'Devre Dışı' yardımcıların ayar değiştirmesini engeller." />
+        <text name="rhm_setting_ai_tuning_long" text="İşçilerin ve Courseplay'in kalibrasyonu nasıl yöneteceğini belirler. 'Ayarlarımı Koru' manuel değerleri saklar. 'Her Zaman Oto-Ayar' seviyeye göre hesaplar. 'Kapalı' değişiklikleri engeller." />
         <text name="rhm_setting_ai_tuning_keep" text="Ayarlarımı Koru" />
         <text name="rhm_setting_ai_tuning_auto" text="Daima Otomatik" />
         <text name="rhm_setting_ai_tuning_disabled" text="Devre Dışı" />
@@ -305,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Tarla Sonu Hız Hafızası" />
         <text name="rhm_tut_headland_msg" text="Tarla sonunda tablayı kaldırdığınızda biçerdöver çalışma hızını hatırlar. Yeni sıraya girerken sarsıntısız bir şekilde aynı hıza ulaşır." />
         <text name="rhm_tut_upgrade_title" text="Biçerdöver Yükseltmeleri" />
-        <text name="rhm_tut_upgrade_msg" text="Temel biçerdöverler manuel ayar gerektirir. Atölyeden Sensör Kiti (Aşama 2), Verim Monitörü (Aşama 3) veya Opti-Harvest AI Otopilot (Aşama 4) taktırabilirsiniz." />
+        <text name="rhm_tut_upgrade_msg" text="Temel biçerdöverler manuel ayar gerektirir. Atölyede geliştirin: Kayıp Sensörleri (Sev. 2), Telemetri (Sev. 3) veya Otomatik Optimizasyon Pro (Sev. 4)." />
         <text name="rhm_tut_hud_drag_title" text="Etkileşimli HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="Panel üzerinde sol fare düğmesini (LMB) basılı tutarak HUD'u ekranın herhangi bir yerine taşıyabilir veya F1 menüsünün altına ve ekran kenarlarına manyetik olarak sabitleyebilirsiniz." />
+        <text name="rhm_tut_hud_drag_msg" text="İmleci açmak için Orta Fare Tuşuna basın, ardından HUD'u Sol Tık ile sürükleyip yerleştirin." />
         <text name="rhm_tut_trip_title" text="Tarla Sayacı ve Kayıt Defteri" />
-        <text name="rhm_tut_trip_msg" text="Tarla verimi özetini, mali kayıp analizini ve filo durumunu incelemek için Shift+J tuşlarına basın. Yeni bir tarla için sayacı hızlıca sıfırlamak için kabinde 1 saniye boyunca Shift+R tuşunu basılı tutun!" />
+        <text name="rhm_tut_trip_msg" text="Özet ve filo durumu için Sağ Shift + J basın. Sayacı sıfırlamak için kabinde Sağ Shift + R tuşunu 1 sn basılı tutun!" />
         <text name="rhm_tut_chopper_title" text="Saman Kıyıcı Güç Yükü" />
         <text name="rhm_tut_chopper_msg" text="Saman kıymak, namlu bırakmaya kıyasla motor gücünden %15-20 daha fazla harcar. Yoğun ekinlerde daha fazla çalışma hızına ihtiyacınız varsa namlu bırakma moduna geçin." />
         <text name="rhm_setting_wear_loss_short" text="Mekanik Aşınma Kayıpları" />
@@ -317,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Aşınma Kaybı" />
         <text name="rhm_ui_cutter_wear" text="Tabla Aşınması" />
         <text name="rhm_ui_combine_wear" text="Biçerdöver Aşınması" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Hasat Kayıtları ve Tarla Sayacı" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Tarla Sayacını Sıfırla (Basılı Tut)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Hasat Kayıtları ve Harita" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Tarla Sayacını Sıfırla (Basılı)" />
         <text name="rhm_trip_reset_done" text="Tarla sayacı sıfırlandı!" />
         <text name="rhm_tab_trip" text="Mevcut Tarla / Sayaç" />
         <text name="rhm_tab_trip_desc" text="Mevcut tarla çalışması için hasat edilen miktar, işlenen alan, ortalama verim ve kayıpların canlı telemetrisi." />
@@ -406,7 +401,7 @@
         <text name="rhm_advice_wear" text="Aşınmış bıçaklar veya batör çıtaları nedeniyle kayıp yüksek. Atölyede bakım yaptırın." />
         <text name="rhm_advice_slope" text="Eğimli arazide yan yatma elek yükünü dengesizleştiriyor. Eğimli yerlerde hızı düşürün." />
         <text name="rhm_col_machine" text="Makine" />
-        <text name="rhm_col_hours" text="Çalışma Saati" />
+        <text name="rhm_col_hours" text="Aktif Hasat Süresi" />
         <text name="rhm_col_harvested" text="Hasat Edilen" />
         <text name="rhm_col_lost" text="Kayıplar" />
         <text name="rhm_col_rank" text="Derece" />
@@ -415,7 +410,7 @@
         <text name="rhm_setting_ai_limiter_desc" text="Kayıplar belirlenen eşiği aştığında yapay zeka işçilerinin hızını otomatik olarak sınırlar." />
         <text name="rhm_setting_ai_threshold_title" text="YZ KAYIP EŞİĞİ" />
         <text name="rhm_setting_ai_threshold_desc" text="YZ işçisinin otomatik olarak fren yapmaya başlayacağı maksimum kabul edilebilir kayıp yüzdesi." />
-        <text name="rhm_setting_volunteer_title" text="DÖKÜLEN TOHUM VE YABANCI OT" />
+        <text name="rhm_setting_volunteer_title" text="DÖKÜLME BİTKİLER" />
         <text name="rhm_setting_volunteer_desc" text="Yüksek kayıplı alanlarda (&gt;%3) biçerdöverin arkasında yabancı ot ve dökülen tohum filizleri oluşturur." />
         <text name="rhm_setting_autoreset_title" text="TARLA DEĞİŞİNCE OTO-SIFIRLA" />
         <text name="rhm_setting_autoreset_desc" text="Farklı bir tarlaya geçildiğinde mevcut çalışmayı otomatik arşivler ve tarla sayacını sıfırlar." />
@@ -498,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="4° üzerindeki eğimlerde eleklerin bir tarafında ürün birikmesini simüle eder (%5'e kadar kayıp). Eğim cezalarını kaldırmak için kapatın." />
         <text name="rhm_weedload_short" text="Yabancı Ot Direnci" />
         <text name="rhm_weedload_long" text="Lifli ve sulu yabancı otlar batöre sarılarak mekanik direnci ve motor yükünü artırır (+%25'e kadar). Otların gücü etkilemesini önlemek için kapatın." />
-            <text name="rhm_fleet_badge_mission" text="[Sözleşme]" />
+        <text name="rhm_fleet_badge_mission" text="[Sözleşme]" />
         <text name="rhm_fleet_badge_leased" text="[Kiralık]" />
         <text name="rhm_cause_settings" text="Makine Ayarları ve Kalibrasyon" />
         <text name="rhm_advice_settings" text="Optimum olmayan kalibrasyondan kaynaklanan kayıp. Mevcut ürün için batör açıklığını, tambur hızını ve elekleri ayarlayın." />
@@ -510,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Yakıt Gideri" />
         <text name="rhm_net_margin" text="Net Faaliyet Marjı" />
         <text name="rhm_tut_calib_warn_title" text="BİÇERDÖVER KALİBRASYONU" />
-        <text name="rhm_tut_calib_warn_msg" text="Biçerdöver henüz %s için kalibre edilmedi! Yanlış batur açıklığı, devir veya elek ayarları motor yükünü ve dane kaybını artırır. Fabrika ayarlarını yüklemek için Shift+K tuşuna basın." />
+        <text name="rhm_tut_calib_warn_msg" text="Biçerdöver henüz %s için kalibre edilmedi! Ayarlamak için Sağ Shift + K tuşlarına basın." />
         <text name="rhm_tut_calib_warn_params_msg" text="%s için uygun olmayan ayarlar tespit edildi (%s tolerans dışı)! Bu durum verimi düşürür ve dane kaybını artırır. Kalibre etmek için Shift+K tuşuna basın." />
         <text name="rhm_tut_calib_ok_title" text="OPTİMAL AYARLAR DOĞRULANDI" />
         <text name="rhm_tut_calib_ok_msg" text="Tüm harmanlama ve elek mekanizmaları %s için en uygun toleransta ayarlandı. Biçerdöver maksimum verimle çalışıyor!" />
@@ -527,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Kompakt tek satırlı telemetri çubuğu (4 hücre) ile genişletilmiş verim monitörü (kütle akışı, ortalama verim, alan tamamlama ve sayaç içeren 8 hücre) arasında seçim yapın." />
         <text name="rhm_hud_style_compact" text="Kompakt (4 Hücre)" />
         <text name="rhm_hud_style_expanded" text="Verim Monitörü (8 Hücre)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
         <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
@@ -550,14 +544,12 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Straw Walker" />
         <text name="rhm_threshing_rotor" text="Axial Rotor" />
         <text name="rhm_threshing_hybrid" text="Hybrid APS" />
         <text name="rhm_threshing_forage" text="Forage Chopper" />
         <text name="rhm_threshing_root" text="Root Harvester" />
         <text name="rhm_threshing_specialty" text="Specialty" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
         <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
         <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
         <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
@@ -582,23 +574,23 @@
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Oto-Ayar Uygula (Seviye 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Rotor Devri (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Rotor Devri (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Kontrbatör / besleme (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Kontrbatör / besleme (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Fan Devri (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Fan Devri (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Üst Elek (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Üst Elek (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Alt Elek (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Alt Elek (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Hedef Motor Yükü (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Hedef Motor Yükü (-)" />
         <text name="rhm_warn_external_physics_override" text="Uyarı: Harici bir mod, Realistic Harvesting'in dahili fizik işlevlerini resmi API dışında değiştirmiştir. Bu durum hatalı motor yüküne, hız sınırlayıcının takılı kalmasına veya yanlış ürün kayıplarına yol açabilir. Lütfen resmi olmayan üçüncü taraf eklentilerini devre dışı bırakın." />
         <text name="rhm_warn_conflicting_combine_mod" text="Uyarı: Realistic Harvesting ile birlikte başka bir biçerdöver gerçekçiliği veya hız ve yük kontrol modu daha yüklü. Aynı anda iki biçerdöver fizik denetleyicisinin çalışması hız sınırı, motor yükü ve ürün kaybı çakışmalarına yol açabilir. Lütfen bu kayıtlı oyunda yalnızca birini etkin bırakın." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Besleyiciyi Ters Çevir / Aç (Basılı Tut)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Tıkanıklığı Elle Temizle (Yaya)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Besleyici Geri (Basılı Tut)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Tıkanıklığı Aç (Yaya)" />
         <text name="rhm_setting_clog_mode_title" text="Biçerdöver Tıkanması" />
         <text name="rhm_setting_clog_mode_desc" text="Aşırı yük, nem veya yabani ot kaynaklı tıkanmayı simüle eder. Sadece Geri: kabinden; Gerçekçi: tam tıkanmada inip temizleme." />
         <text name="rhm_clog_mode_off" text="Kapalı" />
@@ -613,13 +605,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Tıkanmanın sadece aşırı yükten mi yoksa nem, ot ve yanlış ayardan da mı oluşacağını seçin." />
         <text name="rhm_clog_factors_overload" text="Sadece Aşırı Yük" />
         <text name="rhm_clog_factors_all" text="Tümü (Yük + Nem ve Ot)" />
-        <text name="rhm_setting_clog_ai_title" text="Yapay Zeka Tıkanması" />
-        <text name="rhm_setting_clog_ai_desc" text="Oto-Kurtarma işçiyi yavaşlatıp açar; Manuel Yardım durdurur; Kapalı bağışıklık sağlar." />
-        <text name="rhm_clog_ai_auto" text="Oto-Kurtarma" />
-        <text name="rhm_clog_ai_manual" text="Manuel Yardım" />
-        <text name="rhm_clog_ai_off" text="Kapalı (YZ Muaf)" />
-        <text name="rhm_setting_clog_pile_title" text="Temizlerken Yığın Bırak" />
-        <text name="rhm_setting_clog_pile_desc" text="Tıkanıklık açıldığında tablanın önüne küçük bir saman/ot yığını bırakır." />
         <text name="rhm_clog_warn_slip" text="Kaymalı kavrama aktif! Durun ve RShift+B tuşuna basılı tutun!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Besleyici tıkandı! Tamamen durun ve RShift+B basılı tutun!" />
         <text name="rhm_clog_warn_blocked_foot" text="Besleyici tıkandı! İnin ve tabla önünde temizleyin (RShift+C)!" />
@@ -632,25 +617,216 @@
         <text name="rhm_clog_cause_weeds" text="Yabani Ot" />
         <text name="rhm_clog_cause_settings" text="Kalibrasyon" />
         <text name="rhm_clog_cause_surge" text="Ani Yığılma" />
-        <text name="rhm_hud_clog_slug" text="SIKIŞ" />
+        <text name="rhm_hud_clog_slug" text="TIK." />
         <text name="rhm_hud_clog_slip" text="KAYMA" />
-        <text name="rhm_hud_clog_jam" text="TIKALI" />
+        <text name="rhm_hud_clog_jam" text="KİLİTLİ" />
         <text name="rhm_hud_clog_clear" text="TEMİZ" />
         <text name="rhm_ui_clog_risk" text="Tıkanma Riski" />
         <text name="rhm_tut_clog_title" text="BESLEYİCİ TIKANMASI" />
-        <text name="rhm_tut_clog_msg" text="Uzun süreli aşırı yük veya nemli/otlu ürün kavramayı kaydırabilir veya tamburu tıkayabilir. Durup RShift+B basılı tutun (Gerçekçi modda inip RShift+C ile açın)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Tıkanmada Otomatik Yavaşlama (>65%)" />
+        <text name="rhm_tut_clog_msg" text="Aşırı yük veya nem tıkanmaya yol açabilir. Durun ve Sağ Shift + B basılı tutun (Gerçekçi modda yaya olarak Sağ Shift + C ile açın)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Tıkanmada Otomatik Yavaşlama (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Tıkanma %65'i aştığında %100 tam sıkışmayı önlemek için sürüş hızını otomatik olarak düşürür." />
         <text name="rhm_speed_governor_mode_short" text="Hız Regülatörü Modu" />
-        <text name="rhm_speed_governor_mode_long" text="Hız sınırlayıcının nasıl çalışacağını seçer: Predictive PI (ileri algılama + yük sabitleyici), Seviye Tabanlı (Tier 1-2&apos;de fiziksel bayılma, Tier 3-4 ve YZ&apos;de Predictive PI) veya Klasik." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Seviye Tabanlı" />
+        <text name="rhm_speed_governor_mode_long" text="Hız sınırlayıcı modunu seçer: Uyarlanabilir (9 m önünü tarar), Makine Seviyesine Göre (1-2'de fiziksel düşüş, 3-4/YZ'de uyarlanabilir) veya Klasik." />
+        <text name="rhm_speed_governor_predictive" text="Uyarlanabilir (Öngörülü)" />
+        <text name="rhm_speed_governor_tier_based" text="Makine Seviyesine Göre" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
-        <text name="rhm_setting_weed_slowdown_title" text="Yabani Ot Yük Azaltma &amp; Erken AI Yavaşlatma" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Yoğun yabani otlarda hedef motor yükünü yumuşakça düşürür ve tıkanma uyarısında (35-65%) AI işçileri erken yavaşlatır. Tam hız kontrolü için kapatın." />
+        <text name="rhm_setting_weed_slowdown_title" text="Yabani Ot Hız Koruması" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Yoğun yabani otlarda hedef yükü hafifçe düşürür ve tıkanma uyarısında (%35-65) yapay zekayı erken yavaşlatır." />
         <text name="rhm_clog_cab_prompt" text="Besleyiciyi geri almak icin RShift+B basili tut" />
         <text name="rhm_clog_reversing_title" text="Besleyici geri aliniyor..." />
         <text name="rhm_warn_detected_mod" text="Algılanan mod(lar): %s" />
         <text name="rhm_warn_modified_functions" text="Değiştirilen işlev(ler): %s" />
+        <text name="rhm_moisture_source_title" text="Nem Kaynağı" />
+        <text name="rhm_moisture_source_desc" text="Hasat fiziğini yöneten nem motorunu seçer. Dahili (RHM), tarla mikroiklimiyle 3 katmanlı (tane, sap/çiğ, toprak) modelini kullanır. Harici Senkronizasyon, uyumlu harici sağlayıcıdan tane nemini okur." />
+        <text name="rhm_moisture_source_native" text="Dahili (RHM)" />
+        <text name="rhm_moisture_source_external" text="Harici Senkronizasyon" />
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rhm_probe_fc_dry_at" text="Safe at" />
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rhm_probe_fc_raining" text="Raining" />
+        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
+        <text name="rhm_probe_field_prefix" text="Field" />
+        <text name="rhm_probe_forecast_na" text="Yok" />
+        <text name="rhm_probe_grain_function" text="Dikili ürünler, biçerdöverler ve römorklar için dijital tahıl nem ölçer." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rhm_probe_hint_grain" text="Ürün, biçerdöver veya römork ölçmek için Sol Tık basın" />
+        <text name="rhm_probe_hint_soil" text="Toprak, namlu veya balya ölçmek için Sol Tık basın" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (TOPRAK / NAMLU)" />
+        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rhm_probe_lbl_drag" text="Share Drag" />
+        <text name="rhm_probe_lbl_limit" text="Güvenli &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microclimate" />
+        <text name="rhm_probe_lbl_soil" text="Toprak" />
+        <text name="rhm_probe_lbl_soiltype" text="Toprak" />
+        <text name="rhm_probe_lbl_window" text="Window" />
+        <text name="rhm_probe_micro_edge" text="Field Edge" />
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rhm_probe_micro_north" text="North Slope" />
+        <text name="rhm_probe_micro_open" text="Open Field" />
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rhm_probe_micro_south" text="South Slope" />
+        <text name="rhm_probe_no_crop" text="No crop detected" />
+        <text name="rhm_probe_scanning" text="Sampling..." />
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rhm_probe_soil_function" text="Toprak nemi (kök bitkileri) ile namlu ve balya nemi için el probu." />
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Toprak ve Namlu Probu)" />
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rhm_probe_soiltype_loam" text="Loam" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
+        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rhm_probe_dew_damp" text="Damp" />
+        <text name="rhm_probe_dew_dry" text="Dry" />
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rhm_probe_lbl_aim" text="Target" />
+        <text name="rhm_probe_lbl_crop" text="Crop" />
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rhm_probe_lbl_location" text="Location" />
+        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rhm_diag_optimal" text="OPTIMAL" />
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rhm_probe_badge_damp" text="DAMP" />
+        <text name="rhm_probe_badge_dry" text="DRY" />
+        <text name="rhm_probe_badge_grain" text="GRAIN" />
+        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rhm_probe_badge_muddy" text="MUDDY" />
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rhm_probe_badge_soil" text="SOIL" />
+        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rhm_probe_badge_sticky" text="STICKY" />
+        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
+        <text name="rhm_probe_lcd_ready" text="READY" />
+        <text name="rhm_probe_src_bale" text="Bale" />
+        <text name="rhm_probe_src_combine" text="COMBINE" />
+        <text name="rhm_probe_src_trailer" text="TRAILER" />
+        <text name="rhm_probe_src_windrow" text="Windrow" />
+        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
+        <text name="rhm_probe_empty_container" text="Depo boş" />
+        <text name="rhm_probe_empty_hint" text="İçeride ölçülecek hasat edilmiş tahıl yok" />
+        <text name="rhm_probe_no_stored_data" text="Bu yük için nem kaydı yok" />
+        <text name="rhm_tut_ext_moisture_title" text="HARİCİ NEM MODU ALGILANDI" />
+        <text name="rhm_tut_ext_moisture_msg" text="Bu kayıtta harici bir nem modu etkin. Realistic Harvesting varsayılan olarak kendi nem sistemini kullanır; tahıl nemini harici modla eşitlemek için Oyun Ayarlarından Nem Kaynağını 'Harici Eşitleme' yapın." />
+        <text name="rhm_indep_launch_short" text="Bağımsız Tabla Başlatma" />
+        <text name="rhm_indep_launch_long" text="Biçerdöver harman ünitesi ile tabla çalıştırmayı ayırarak tablanın bağımsız kontrol edilmesini sağlar." />
+        <text name="rhm_probe_disabled_title" text="Nem sistemi devre dışı" />
+        <text name="rhm_probe_disabled_badge" text="KAPALI" />
+        <text name="rhm_probe_disabled_hint" text="Oyun Ayarlarından Nem Simülasyonunu etkinleştirin" />
+        <text name="rhm_tab_moisture_map" text="RH Haritası" />
+        <text name="rhm_tab_moisture_map_desc" text="Yüzey nemi, toprak nemi ve gerçek tarla sınırları için etkileşimli harita görünümü." />
+        <text name="rhm_map_layer_crop" text="Yüzey Nemi" />
+        <text name="rhm_map_layer_soil" text="Toprak Nemi" />
+        <text name="rhm_map_legend_title" text="Nem Bölgeleri" />
+        <text name="rhm_map_crop_tier_1" text="Kuru / Uygun" />
+        <text name="rhm_map_crop_tier_2" text="Orta" />
+        <text name="rhm_map_crop_tier_3" text="Nemli / Çiy" />
+        <text name="rhm_map_crop_tier_4" text="Islak" />
+        <text name="rhm_map_crop_tier_5" text="Doymuş" />
+        <text name="rhm_map_soil_tier_1" text="Kuru Toprak" />
+        <text name="rhm_map_soil_tier_2" text="İdeal Toprak" />
+        <text name="rhm_map_soil_tier_3" text="Nemli Toprak" />
+        <text name="rhm_map_soil_tier_4" text="Yapışkan Toprak" />
+        <text name="rhm_map_soil_tier_5" text="Çamurlu / Doygun" />
+        <text name="rhm_map_crop_hint" text="Çiy, yağmur, arazi yapısı ve eğimlere göre tarla yüzey nemini gösterir." />
+        <text name="rhm_map_soil_hint" text="Çukur, yamaç ve toprak türlerine göre işlenen toprak nemini gösterir." />
+        <text name="rhm_map_status_ready" text="Harita güncel" />
+        <text name="rhm_map_status_updating" text="Harita güncelleniyor... %d%%" />
+        <text name="rhm_map_status_disabled" text="Nem simülasyonu oyun ayarlarında devre dışı." />
+        <text name="rhm_map_status_external" text="Harici nem kaynağı aktif; ekin haritası dahili hava modelini gösterir." />
+        <text name="rhm_map_btn_refresh" text="Haritayı Yenile" />
+        <text name="rhm_map_probe_tip" text="Kesin yüzde değerleri için tarlada el tipi ölçüm cihazlarını kullanın." />
+        <text name="rhm_map_cond_dry" text="Koşullar: Kuru ve Elverişli" />
+        <text name="rhm_map_cond_drying" text="Koşullar: Aktif Kuruma" />
+        <text name="rhm_map_cond_dew" text="Koşullar: Yüzey Çiyi Var" />
+        <text name="rhm_map_cond_rain" text="Koşullar: Yağış / Islanma" />
+        <text name="rhm_map_status_no_fields" text="Tarla verisi algılanmadı" />
+        <text name="rhm_map_layer_fields" text="Tarlalarım" />
+        <text name="rhm_map_fields_hint" text="Tarlalarınızın gerçek sürülmüş sınırlarını, birleştirilmiş alanları, yeni parselleri ve sözleşmeleri gösterir." />
+        <text name="rhm_map_fields_tip" text="Gerçek alan, tarla numaraları ve ekili ürünler için vurgulanmış bir tarlanın üzerine gelin." />
+        <text name="rhm_map_field_cat_single" text="Sahip olunan tarla" />
+        <text name="rhm_map_field_cat_merged" text="Birleşik tarlalar" />
+        <text name="rhm_map_field_cat_custom" text="Sürülmüş yeni parsel" />
+        <text name="rhm_map_field_cat_contract" text="Aktif sözleşme" />
+        <text name="rhm_map_inspector_title" text="TARLA DENETÇİSİ" />
+        <text name="rhm_map_field_summary_title" text="Çiftlik özeti" />
+        <text name="rhm_map_fields_scanning" text="Tarlalar taranıyor... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d tarla (%d birleşik) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Alan ve ürünleri görmek için vurgulu bir tarlanın üzerine gelin." />
+        <text name="rhm_map_field_custom_fmt" text="Özel Tarla #%d" />
+        <text name="rhm_map_crop_state_ready" text="Hazır" />
+        <text name="rhm_map_crop_state_growing" text="Büyüyor" />
+        <text name="rhm_map_crop_state_cut" text="Hasat edildi" />
+        <text name="rhm_map_crop_state_withered" text="Solmuş" />
+        <text name="rhm_map_crop_state_bare" text="İşlenmiş / Boş" />
+        <text name="rhm_map_status_initializing" text="Harita başlatılıyor..." />
+        <text name="rhm_fields_contract_past" text="Geçmiş Sözleşme" />
+        <text name="rhm_status_ended" text="Sonlandı" />
+        <text name="rhm_col_type" text="Type" />
+        <text name="rhm_fields_open_details" text="Open Details" />
+        <text name="rhm_fields_back_to_list" text="Back to List" />
+        <text name="rhm_fields_crops_switcher" text="Crops:" />
+        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rhm_fields_straw_status" text="Straw Status" />
+        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
+        <text name="rhm_fields_straw_collected" text="Collected Mass" />
+        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
+        <text name="rhm_fields_straw_state_collected" text="Collected" />
+        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rhm_fields_straw_state_expected" text="Expected" />
+        <text name="rhm_fields_straw_state_none" text="No Straw" />
+        <text name="rhm_fields_straw_inline" text="+Straw %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Straw" />
+        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rhm_fields_comp_type" text="Geometry Type" />
+        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rhm_fields_comp_single" text="Single Parcel" />
+        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rhm_fields_comp_members" text="Included Map Fields" />
+        <text name="rhm_fields_comp_owner" text="Ownership" />
+        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rhm_fields_op_harvest" text="Harvest" />
+        <text name="rhm_fields_op_straw" text="Straw" />
+        <text name="rhm_fields_op_active" text="Live" />
+        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Speed" />
+        <text name="rhm_fields_loss_short_settings" text="Settings" />
+        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
+        <text name="rhm_fields_loss_short_wear" text="Wear" />
+        <text name="rhm_fields_loss_short_slope" text="Slope" />
+        <text name="rhm_fields_all_crops" text="All Crops" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Archived" />
+        <text name="rhm_fields_no_season_data" text="No data in this season" />
+        <text name="rhm_hud_clog_rev" text="GERİ" />
+        <text name="rhm_status_parked_offbase" text="Park Halinde" />
+        <text name="rhm_status_idle_offbase" text="Rölantide" />
     </texts>
 </l10n>

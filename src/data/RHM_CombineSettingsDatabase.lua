@@ -176,19 +176,19 @@ RHM_CombineSettingsDatabase.crops = {
     ["BARLEY"]  = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.BARLEY) },
     ["OAT"]     = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.OAT) },
     ["SORGHUM"] = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.SORGHUM) },
-    
+
     -- Рис
     ["RICE"]            = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE) },
-    ["RICE_LONG_GRAIN"] = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICE_LONG_GRAIN) },
-    
+    ["RICE_LONG_GRAIN"] = { machineType = "grain", group = "rice", fillType = safeFillType(FillType.RICELONGGRAIN or FillType.RICE_LONG_GRAIN) },
+
     -- Олійні
     ["CANOLA"]    = { machineType = "grain", group = "oilseed", fillType = safeFillType(FillType.CANOLA) },
     ["SUNFLOWER"] = { machineType = "grain", group = "oilseed", fillType = safeFillType(FillType.SUNFLOWER) },
-    
+
     -- Кукурудза
     ["CORN"]  = { machineType = "grain", group = "corn", fillType = safeFillType(FillType.MAIZE) },
     ["MAIZE"] = { machineType = "grain", group = "corn", fillType = safeFillType(FillType.MAIZE) },
-    
+
     -- Бобові
     ["SOYBEAN"]  = { machineType = "grain", group = "legume", fillType = safeFillType(FillType.SOYBEAN) },
     ["PEA"]      = { machineType = "grain", group = "legume", fillType = safeFillType(FillType.PEA) },
@@ -205,21 +205,21 @@ RHM_CombineSettingsDatabase.crops = {
     ["OATS"]      = { machineType = "grain", group = "grain", fillType = nil },
     ["MILLET"]    = { machineType = "grain", group = "grain", fillType = nil },
     ["BUCKWHEAT"] = { machineType = "grain", group = "grain", fillType = nil },
-    
+
     -- Додаткові олійні (Mod crops)
     ["LINSEED"]   = { machineType = "grain", group = "oilseed", fillType = nil },
     ["FLAX"]      = { machineType = "grain", group = "oilseed", fillType = nil },
     ["MUSTARD"]   = { machineType = "grain", group = "oilseed", fillType = nil },
     ["SAFFLOWER"] = { machineType = "grain", group = "oilseed", fillType = nil },
     ["POPPY"]     = { machineType = "grain", group = "oilseed", fillType = nil },
-    
+
     -- Трави
     ["GRASS_SEED"] = { machineType = "grain", group = "grain", fillType = nil },
     ["CLOVER"]     = { machineType = "grain", group = "grain", fillType = nil },
-    
+
     -- Волокнисті (Mod crops)
     ["HEMP"] = { machineType = "grain", group = "oilseed", fillType = nil },
-    
+
     -- Root & Veg (machineType = "root")
     ["POTATO"]    = { machineType = "root", group = "root",      fillType = safeFillType(FillType.POTATO) },
     ["SUGARBEET"] = { machineType = "root", group = "root",      fillType = safeFillType(FillType.SUGARBEET) },
@@ -275,10 +275,11 @@ RHM_CombineSettingsDatabase.crops["WOODCHIPS"] = RHM_CombineSettingsDatabase.cro
 function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context)
     cropName = self:getCanonicalCropName(cropName) or cropName
     context = context or {}
-    local machineType = context.machineType or "grain"
-    if self.crops[cropName] and self.crops[cropName].machineType then
+    local machineType = context.machineType
+    if not machineType and self.crops[cropName] and self.crops[cropName].machineType then
         machineType = self.crops[cropName].machineType
     end
+    machineType = machineType or "grain"
 
     -- 1. Query GIANTS managers for physical characteristics
     local fillTypeDesc = nil
@@ -347,31 +348,45 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 75, min = 55, max = 95, tolerance = 8},
                 rotor  = {optimal = 80, min = 60, max = 100, tolerance = 8},
                 feeder = {optimal = 70, min = 50, max = 90, tolerance = 8},
-                moistureLimit = 65,
+                moistureLimit = 70,
             }
         elseif isPickup then
             -- Windrow pickup (pre-wilted/dry grass, hay, or straw): moderate drum, swift feeder
+            local pickupLim = 42
+            if cropName:find("DRYGRASS") or cropName:find("HAY") then
+                pickupLim = 22
+            elseif cropName:find("STRAW") then
+                pickupLim = 20
+            end
             template = {
                 fan    = {optimal = 55, min = 35, max = 75, tolerance = 8},
                 rotor  = {optimal = 60, min = 40, max = 80, tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-                moistureLimit = 40,
+                moistureLimit = pickupLim,
             }
         elseif cropName:find("POPLAR") or cropName:find("WOOD") then
-            -- Poplar woodchips: heavy chipper drum (85%), discharge accelerator blower (85%), feed rolls (50%)
+            -- Poplar woodchips: heavy chipper drum (78%), discharge accelerator blower (78%), feed rolls (50%)
             template = {
-                fan    = {optimal = 85, min = 65, max = 100, tolerance = 8},
-                rotor  = {optimal = 85, min = 65, max = 100, tolerance = 8},
+                fan    = {optimal = 78, min = 58, max = 98, tolerance = 8},
+                rotor  = {optimal = 78, min = 58, max = 98, tolerance = 8},
                 feeder = {optimal = 50, min = 30, max = 70,  tolerance = 8},
-                moistureLimit = 50,
+                moistureLimit = 54,
             }
-        else
-            -- Direct-cut standing grass/lucerne/clover: juicy long stems, high cut resistance
+        elseif cropName:find("ALFALFA") or cropName:find("LUCERNE") then
+            -- Direct-cut lucerne/alfalfa
             template = {
                 fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
                 rotor  = {optimal = 65, min = 45, max = 85, tolerance = 8},
                 feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
-                moistureLimit = 75,
+                moistureLimit = 74,
+            }
+        else
+            -- Direct-cut standing grass/clover: juicy long stems, high cut resistance
+            template = {
+                fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
+                rotor  = {optimal = 65, min = 45, max = 85, tolerance = 8},
+                feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
+                moistureLimit = 76,
             }
         end
 
@@ -382,21 +397,21 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 80, min = 60, max = 100, tolerance = 8},
                 rotor  = {optimal = 70, min = 50, max = 90,  tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85,  tolerance = 8},
-                moistureLimit = 75,
+                moistureLimit = 24,
             }
         elseif cropName:find("SPINACH") or cropName:find("LEAF") or cropName:find("HERB") then
             template = {
                 fan    = {optimal = 20, min = 5,  max = 40, tolerance = 5},
                 rotor  = {optimal = 25, min = 10, max = 45, tolerance = 5},
                 feeder = {optimal = 60, min = 40, max = 80, tolerance = 8},
-                moistureLimit = 25,
+                moistureLimit = 19,
             }
         elseif cropName:find("ONION") or cropName:find("GARLIC") then
             template = {
                 fan    = {optimal = 75, min = 55, max = 95, tolerance = 8},
                 rotor  = {optimal = 45, min = 25, max = 65, tolerance = 8},
                 feeder = {optimal = 55, min = 35, max = 75, tolerance = 8},
-                moistureLimit = 18,
+                moistureLimit = 18.5,
             }
         elseif cropName:find("POTATO") then
             template = {
@@ -417,7 +432,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
                 fan    = {optimal = 45, min = 25, max = 65, tolerance = 8},
                 rotor  = {optimal = 35, min = 15, max = 55, tolerance = 8},
                 feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-                moistureLimit = 18,
+                moistureLimit = 18.5,
             }
         else
             -- General Root / Carrot / Parsnip
@@ -442,7 +457,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             fan    = {optimal = 60, min = 40, max = 80, tolerance = 8},
             rotor  = {optimal = 55, min = 35, max = 75, tolerance = 8},
             feeder = {optimal = 65, min = 45, max = 85, tolerance = 8},
-            moistureLimit = 75,
+            moistureLimit = 19,
         }
 
     elseif machineType == "olive" then
@@ -450,14 +465,14 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             fan    = {optimal = 65, min = 45, max = 85, tolerance = 8},
             rotor  = {optimal = 60, min = 40, max = 80, tolerance = 8},
             feeder = {optimal = 60, min = 40, max = 80, tolerance = 8},
-            moistureLimit = 60,
+            moistureLimit = 19,
         }
 
     else
         -- GRAIN COMBINE HARVESTER (Aerodynamic & Threshing Physics Engine)
         -- A. Fan Speed: Aerodynamic terminal velocity directly related to bulk density
         local fanOpt = math.floor(math.max(15, math.min(90, 15 + (densityKgPerL * 75) + 0.5)))
-        
+
         -- Specific aerodynamic corrections for seed geometry, chaff drag & grain density:
         if cropName == "CANOLA" then
             fanOpt = 44 -- ~700 RPM (gentle airflow to prevent loss of light seeds)
@@ -476,7 +491,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
         elseif cropName == "BARLEY" then
             fanOpt = 78 -- ~1000 RPM (strong airflow for chaff & awn separation)
         elseif cropName == "SORGHUM" then
-            fanOpt = 89 -- ~1100 RPM (dense seedhead)
+            fanOpt = 76 -- ~980 RPM (dense seedhead, headroom for wet/dew shifts)
         elseif cropName == "RICE" or cropName == "RICE_LONG_GRAIN" then
             fanOpt = 83 -- ~1050 RPM
         elseif cropName == "SOYBEAN" then
@@ -502,60 +517,66 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
 
         if cropName == "BARLEY" then
             -- Tough awns: high drum speed (800 RPM / 67%) to de-awn, concave 12 mm (24%), sieves 14/8 mm
-            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 14; moistLimit = 14
-        elseif cropName == "WHEAT" or cropName == "RYE" or cropName == "TRITICALE" or cropName == "SPELT" or cropName == "MILLET" then
+            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 14; moistLimit = 14.5
+        elseif cropName == "WHEAT" or cropName == "RYE" or cropName == "TRITICALE" or cropName == "SPELT" then
             -- Standard cereal grain: rotor 800 RPM (67%), concave 10 mm (20%), sieves 14/7 mm
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
+        elseif cropName == "MILLET" then
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.0
         elseif cropName == "OAT" or cropName == "OATS" then
             -- Loose hulls: gentle rotor 700 RPM (55%), concave 15 mm (30%), sieves 15/7 mm
-            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 12; moistLimit = 14
+            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
         elseif cropName == "CANOLA" then
             -- Fragile pods: gentle rotor 500 RPM (33%), concave 20 mm (40%), narrow sieves 9/4 mm
-            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 9
+            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 9.5
         elseif cropName == "MUSTARD" or cropName == "LINSEED" or cropName == "FLAX" then
             -- Tough fibrous flax/mustard straw: high drum 850 RPM (72%), tight concave 10 mm (20%), sieves 9/4 mm
-            rotorOpt = 72; concaveOpt = 20; upperOpt = 30; lowerOpt = 16; feederOpt = 30; moistLimit = 9
+            rotorOpt = 72; concaveOpt = 20; upperOpt = 30; lowerOpt = 16; feederOpt = 30; moistLimit = 9.5
         elseif cropName == "POPPY" then
             -- Fragile heads, ultra-fine seeds: low drum 450 RPM (28%), sieves 7/3 mm
-            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 25; moistLimit = 9
+            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 25; moistLimit = 9.5
         elseif cropName == "CORN" or cropName == "MAIZE" then
             -- Big cobs, cracking prevention: ultra-low drum 330 RPM (14%), wide concave 30 mm (60%), large sieves 20/12 mm (67/48)
-            rotorOpt = 14; concaveOpt = 60; upperOpt = 67; lowerOpt = 48; feederOpt = 60; moistLimit = 15
-        elseif cropName == "SUNFLOWER" or cropName == "SAFFLOWER" then
+            rotorOpt = 14; concaveOpt = 60; upperOpt = 67; lowerOpt = 48; feederOpt = 60; moistLimit = 22.0
+        elseif cropName == "SUNFLOWER" then
             -- Fragile hulls: low drum 350 RPM (17%), wide concave 35 mm (70%), sieves 18/10 mm (60/40)
-            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 9
+            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.5
+        elseif cropName == "SAFFLOWER" then
+            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.0
         elseif cropName == "SOYBEAN" then
             -- Brittle embryo: gentle rotor 560 RPM (40%), medium concave 18 mm (36%), sieves 16/9 mm (53/36)
-            rotorOpt = 40; concaveOpt = 36; upperOpt = 53; lowerOpt = 36; feederOpt = 36; moistLimit = 13
-        elseif cropName == "PEA" or cropName == "PEAS" or cropName == "LENTIL" or cropName == "CHICKPEA"
+            rotorOpt = 40; concaveOpt = 36; upperOpt = 53; lowerOpt = 36; feederOpt = 36; moistLimit = 13.5
+        elseif cropName == "PEA" or cropName == "PEAS"
             or cropName == "BEANS" or cropName == "BEAN" or cropName == "FABABEAN" then
             -- Large pulses: slow drum 430 RPM (26%), wide concave 22 mm (45%), sieves 18/9 mm (60/36)
-            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.5
+        elseif cropName == "LENTIL" or cropName == "CHICKPEA" then
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.0
         elseif cropName == "SORGHUM" then
             -- Dense head: rotor 600 RPM (44%), concave 18 mm (36%), sieves 15/7.5 mm (50/30)
-            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 20; moistLimit = 14
+            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 20; moistLimit = 14.5
         elseif cropName == "RICE" or cropName == "RICE_LONG_GRAIN" then
             -- Tough abrasive rice straw: rotor 720 RPM (58%), concave 15 mm (30%), sieves 16/7 mm (53/28)
-            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 15; moistLimit = 18
+            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 15; moistLimit = 19.5
         elseif cropName == "GRASS_SEED" or cropName == "CLOVER" then
             -- Rubbing tiny heads: high rotor 800 RPM (67%), tight concave 10 mm (20%), sieves 7/3 mm (23/12)
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 10; moistLimit = 12
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 10; moistLimit = 12.0
         elseif cropName == "BUCKWHEAT" then
             -- Fragile hulls: gentle rotor 550 RPM (39%), concave 18 mm (36%), sieves 12/6 mm (40/24)
-            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 25; moistLimit = 13
+            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 25; moistLimit = 14.5
         elseif cropName == "HEMP" then
             -- Tough fiber: rotor 650 RPM (50%), concave 18 mm (36%), sieves 14/7 mm (47/28)
-            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 25; moistLimit = 12
+            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 25; moistLimit = 11.0
         else
             -- Dynamic calculation for unlisted custom mod crop
             if hasStraw then
-                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 14; moistLimit = 14
+                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 14; moistLimit = 14.5
             elseif densityKgPerL < 0.50 then
-                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 10
+                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 10.0
             elseif densityKgPerL >= 0.70 then
-                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 50; moistLimit = 14
+                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 50; moistLimit = 14.5
             else
-                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 25; moistLimit = 14
+                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 25; moistLimit = 14.5
             end
         end
 
@@ -595,20 +616,36 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
 
     local moisture = context.moisture or 0
     local yield = context.yield or 0
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local strawWetnessRatio = isMoistureEnabled and context.strawWetnessRatio or nil
+    local moistureMode = isMoistureEnabled and (context.moistureMode or "") or ""
+    local soilMoisturePct = isMoistureEnabled and (context.soilMoisturePct or 0) or 0
+    if not isMoistureEnabled then
+        moisture = 0
+        isRaining = false
+    end
 
     -- EN: High-performance bucketed caching (Rule 7: zero allocations in hot onDraw/onUpdate loops)
     -- UA: Високопродуктивне кешування за бакетами (нуль алокацій таблиць у гарячих циклах)
+    local moistEnabledKey = isMoistureEnabled and 1 or 0
     local rainKey = isRaining and 1 or 0
     local weedRatio = context.weedRatio or 0
     local timeBucket = math.floor(dayTimeHours * 30) -- 2 in-game minutes granularity
     local moistBucket = math.floor(moisture * 5)     -- 0.2% moisture granularity
+    local limitBucket = math.floor((context.moistureLimit or 0) * 10)
     local yieldBucket = math.floor(yield * 5)        -- 0.2 t/ha yield granularity
     local weedBucket = math.floor(weedRatio * 10)    -- 10% weed granularity
+    local strawBucket = (strawWetnessRatio ~= nil) and math.floor(strawWetnessRatio * 20) or -1
+    local soilBucket = math.floor(soilMoisturePct * 5)
 
     self._envCache = self._envCache or {}
     local cKey = tostring(cropName or "GENERIC") .. "_" .. tostring(machineType)
     local cached = self._envCache[cKey]
-    if cached and cached.timeBucket == timeBucket and cached.moistBucket == moistBucket and cached.yieldBucket == yieldBucket and cached.rainKey == rainKey and cached.weedBucket == weedBucket then
+    if cached and cached.moistEnabledKey == moistEnabledKey and cached.timeBucket == timeBucket and cached.moistBucket == moistBucket
+        and cached.limitBucket == limitBucket and cached.yieldBucket == yieldBucket
+        and cached.rainKey == rainKey and cached.weedBucket == weedBucket
+        and cached.strawBucket == strawBucket and cached.soilBucket == soilBucket and cached.moistureMode == moistureMode then
         return cached.template
     end
 
@@ -638,45 +675,61 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     local feederOffset = 0
 
     if machineType == "grain" then
-        -- A. Diurnal Dew & Atmospheric Humidity
-        if diurnalFactor > 0 then
-            -- Night & morning dew: damp, tougher straw requires higher thresher and fan RPM
-            rotorOffset = rotorOffset + (diurnalFactor * 4.5)
-            fanOffset = fanOffset + (diurnalFactor * 2.5)
-            upperOffset = upperOffset - (diurnalFactor * 1.5)
-        else
-            -- Hot afternoon sun: dry, brittle straw threshes easily; lower RPM preserves straw & grain integrity
-            rotorOffset = rotorOffset + (diurnalFactor * 3.0) -- negative
-            fanOffset = fanOffset + (diurnalFactor * 1.5)   -- negative
-            upperOffset = upperOffset - (diurnalFactor * 2.0) -- positive (wider sieve prevents fine chaff choking)
-        end
+        -- A. Surface Dew / Stalk Wetness (prefer physical 3-layer strawWetnessRatio; fallback to diurnal curve)
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                -- Dry brittle afternoon straw (< 0.15) allows gentler RPM; damp morning dew / rain (> 0.25) toughens stalks
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 5.0)
+                    fanOffset = fanOffset + (dewNorm * 3.0)
+                    upperOffset = upperOffset - (dewNorm * 1.5)
+                elseif strawWetnessRatio < 0.15 then
+                    local dryNorm = (0.15 - strawWetnessRatio) / 0.15
+                    rotorOffset = rotorOffset - (dryNorm * 2.5)
+                    fanOffset = fanOffset - (dryNorm * 1.5)
+                    upperOffset = upperOffset + (dryNorm * 1.5)
+                end
+            else
+                if diurnalFactor > 0 then
+                    rotorOffset = rotorOffset + (diurnalFactor * 4.5)
+                    fanOffset = fanOffset + (diurnalFactor * 2.5)
+                    upperOffset = upperOffset - (diurnalFactor * 1.5)
+                else
+                    rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                    fanOffset = fanOffset + (diurnalFactor * 1.5)
+                    upperOffset = upperOffset - (diurnalFactor * 2.0)
+                end
+            end
 
-        -- B. Precipitation / Rain
-        if isRaining then
-            rotorOffset = rotorOffset + 4.0
-            fanOffset = fanOffset + 3.0
-            feederOffset = feederOffset + 3.0
-        end
+            -- B. Precipitation / Rain
+            if isRaining then
+                rotorOffset = rotorOffset + 4.0
+                fanOffset = fanOffset + 3.0
+                feederOffset = feederOffset + 3.0
+            end
 
-        -- C. Physical Crop Moisture (from provider or simulated)
-        -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain dryer):
-        -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
-        -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
-        if moisture > 0 then
-            local refMoisture = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-                and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType))
-                or baseTemplate.moistureLimit or 14.0
-            local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
-            if deltaM > 0 then
-                rotorOffset = rotorOffset + (deltaM * 1.15)
-                fanOffset = fanOffset + (deltaM * 0.85)
-                upperOffset = upperOffset + (deltaM * 0.60)
-                lowerOffset = lowerOffset + (deltaM * 0.35)
-                feederOffset = feederOffset + (deltaM * 0.40)
-            elseif deltaM < -1.5 then
-                local dryDelta = math.abs(deltaM + 1.5)
-                rotorOffset = rotorOffset - (dryDelta * 0.8)
-                fanOffset = fanOffset - (dryDelta * 0.5)
+            -- C. Physical Crop Moisture (native 3-layer or external sync)
+            -- High-moisture harvesting (up to +10..15% above dry limit, e.g. 18-25% corn for grain drying):
+            -- Shifts the Green Zone toward higher rotor RPM, stronger fan airflow, and wider chaffer/concave
+            -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
+            if moisture > 0 then
+                local refMoisture = context.moistureLimit
+                    or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
+                        and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType, machineType, context.isPickup))
+                    or baseTemplate.moistureLimit or 14.0
+                local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
+                if deltaM > 0 then
+                    rotorOffset = rotorOffset + (deltaM * 1.15)
+                    fanOffset = fanOffset + (deltaM * 0.85)
+                    upperOffset = upperOffset + (deltaM * 0.60)
+                    lowerOffset = lowerOffset + (deltaM * 0.35)
+                    feederOffset = feederOffset + (deltaM * 0.40)
+                elseif deltaM < -1.5 then
+                    local dryDelta = math.abs(deltaM + 1.5)
+                    rotorOffset = rotorOffset - (dryDelta * 0.8)
+                    fanOffset = fanOffset - (dryDelta * 0.5)
+                end
             end
         end
 
@@ -704,16 +757,38 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "forage" then
-        if diurnalFactor > 0 then
-            rotorOffset = rotorOffset + (diurnalFactor * 3.0)
-            fanOffset = fanOffset + (diurnalFactor * 2.0)
-        else
-            rotorOffset = rotorOffset + (diurnalFactor * 2.0)
-            fanOffset = fanOffset + (diurnalFactor * 1.0)
-        end
-        if isRaining then
-            rotorOffset = rotorOffset + 3.0
-            fanOffset = fanOffset + 2.0
+        -- Wet windrow / rain-soaked biomass demands faster accelerator blower & chopping drum speed
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 5.0)
+                    fanOffset = fanOffset + (dewNorm * 6.0)
+                elseif strawWetnessRatio < 0.15 then
+                    rotorOffset = rotorOffset - 1.5
+                    fanOffset = fanOffset - 1.0
+                end
+            else
+                if diurnalFactor > 0 then
+                    rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                    fanOffset = fanOffset + (diurnalFactor * 2.0)
+                else
+                    rotorOffset = rotorOffset + (diurnalFactor * 2.0)
+                    fanOffset = fanOffset + (diurnalFactor * 1.0)
+                end
+            end
+            if moisture > 0 then
+                local refForage = context.moistureLimit or baseTemplate.moistureLimit or 68.0
+                local deltaF = math.max(-6.0, math.min(12.0, moisture - refForage))
+                if deltaF > 0 then
+                    rotorOffset = rotorOffset + math.min(4.0, deltaF * 0.45)
+                    fanOffset = fanOffset + math.min(6.0, deltaF * 0.65)
+                end
+            end
+            if isRaining then
+                rotorOffset = rotorOffset + 2.5
+                fanOffset = fanOffset + 3.0
+            end
         end
         if yield > 0 then
             local refYield = 25.0
@@ -722,9 +797,46 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "root" then
-        if isRaining then
-            rotorOffset = rotorOffset + 3.0
-            fanOffset = fanOffset + 2.0
+        if isMoistureEnabled then
+            if moistureMode == "surface" then
+                -- Surface vegetables (spinach, green beans, cabbage): driven by surface dew & foliage wetness, NOT underground soil
+                if strawWetnessRatio ~= nil and strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 3.5)
+                    fanOffset = fanOffset + (dewNorm * 4.0)
+                end
+                if moisture > 0 then
+                    local refSurf = context.moistureLimit or baseTemplate.moistureLimit or 19.0
+                    local deltaSurf = math.max(0.0, math.min(12.0, moisture - refSurf))
+                    if deltaSurf > 0 then
+                        rotorOffset = rotorOffset + (deltaSurf * 0.45)
+                        fanOffset = fanOffset + (deltaSurf * 0.55)
+                    end
+                end
+                if isRaining then
+                    rotorOffset = rotorOffset + 2.5
+                    fanOffset = fanOffset + 2.0
+                end
+            elseif moistureMode == "soil" or soilMoisturePct > 0 then
+                -- Subterranean root crops: sticky/muddy topsoil shifts cleaning turbines (rotor) & blower (fan) up
+                -- and slightly eases intake elevator speed (feeder) to shake off clinging mud clods cleanly.
+                -- Driven strictly by subsurface soil moisture (no double-counted rain penalty when ground is still dry).
+                local activeSoil = (moistureMode == "soil" and moisture > 0) and moisture or soilMoisturePct
+                local refSoil = context.moistureLimit or baseTemplate.moistureLimit or 22.0
+                local deltaS = math.max(-8.0, math.min(16.0, activeSoil - refSoil))
+                if deltaS > 0 then
+                    rotorOffset = rotorOffset + math.min(14.0, deltaS * 1.10)
+                    fanOffset = fanOffset + math.min(10.0, deltaS * 0.75)
+                    feederOffset = feederOffset - math.min(5.0, deltaS * 0.35)
+                elseif deltaS < -4.0 then
+                    -- Very dry friable soil: lower turbine speed gently to avoid skin bruising
+                    local dryS = math.abs(deltaS + 4.0)
+                    rotorOffset = rotorOffset - math.min(4.0, dryS * 0.65)
+                end
+            elseif isRaining then
+                rotorOffset = rotorOffset + 2.5
+                fanOffset = fanOffset + 2.0
+            end
         end
         if yield > 0 then
             local refYield = 40.0
@@ -733,20 +845,43 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         end
 
     elseif machineType == "cotton" then
-        if diurnalFactor > 0 then
-            rotorOffset = rotorOffset + (diurnalFactor * 3.0)
-            fanOffset = fanOffset + (diurnalFactor * 2.0)
-        end
-        if isRaining then
-            rotorOffset = rotorOffset + 4.0
-            fanOffset = fanOffset + 3.0
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.25 then
+                    local dewNorm = math.min(1.0, (strawWetnessRatio - 0.25) / 0.75)
+                    rotorOffset = rotorOffset + (dewNorm * 4.0)
+                    fanOffset = fanOffset + (dewNorm * 3.5)
+                end
+            elseif diurnalFactor > 0 then
+                rotorOffset = rotorOffset + (diurnalFactor * 3.0)
+                fanOffset = fanOffset + (diurnalFactor * 2.0)
+            end
+            if moisture > 0 then
+                local refCotton = context.moistureLimit or baseTemplate.moistureLimit or 12.0
+                if moisture > refCotton then
+                    local deltaC = math.min(10.0, moisture - refCotton)
+                    rotorOffset = rotorOffset + (deltaC * 0.55)
+                    fanOffset = fanOffset + (deltaC * 0.45)
+                end
+            end
+            if isRaining then
+                rotorOffset = rotorOffset + 4.0
+                fanOffset = fanOffset + 3.0
+            end
         end
 
     else
         -- Grape / Olive / Special machinery
-        if diurnalFactor > 0 or isRaining then
-            rotorOffset = rotorOffset + 2.0
-            fanOffset = fanOffset + 2.0
+        if isMoistureEnabled then
+            if strawWetnessRatio ~= nil then
+                if strawWetnessRatio > 0.35 or isRaining then
+                    rotorOffset = rotorOffset + 2.0
+                    fanOffset = fanOffset + 2.0
+                end
+            elseif diurnalFactor > 0 or isRaining then
+                rotorOffset = rotorOffset + 2.0
+                fanOffset = fanOffset + 2.0
+            end
         end
     end
 
@@ -792,11 +927,16 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     -- Store in cache
     self._envCache[cKey] = {
         template = adjusted,
+        moistEnabledKey = moistEnabledKey,
         timeBucket = timeBucket,
         moistBucket = moistBucket,
+        limitBucket = limitBucket,
         yieldBucket = yieldBucket,
         rainKey = rainKey,
         weedBucket = weedBucket,
+        strawBucket = strawBucket,
+        soilBucket = soilBucket,
+        moistureMode = moistureMode,
     }
 
     return adjusted
@@ -821,10 +961,19 @@ function RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
     local baseTemplate = nil
 
     if crop then
-        if not crop.template then
-            crop.template = self:calculatePhysicalOptimalSettings(canonical, context)
+        local reqMachineType = context and context.machineType
+        if reqMachineType and reqMachineType ~= crop.machineType then
+            crop.templatesByMachineType = crop.templatesByMachineType or {}
+            if not crop.templatesByMachineType[reqMachineType] then
+                crop.templatesByMachineType[reqMachineType] = self:calculatePhysicalOptimalSettings(canonical, context)
+            end
+            baseTemplate = crop.templatesByMachineType[reqMachineType]
+        else
+            if not crop.template then
+                crop.template = self:calculatePhysicalOptimalSettings(canonical, context)
+            end
+            baseTemplate = crop.template
         end
-        baseTemplate = crop.template
     else
         -- Completely unknown or custom mod crop: dynamically derive physical template
         baseTemplate = self:calculatePhysicalOptimalSettings(canonical, context)
@@ -1813,10 +1962,10 @@ end
 function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings, context)
     local template = self:getSettingsForCrop(cropName, context)
     if not template then return 0, {} end
-    
+
     local totalPenalty = 0
     local warnings = {}
-    
+
     for paramName, paramData in pairs(template) do
         local val = settings[paramName]
         if val and paramData.optimal then
@@ -1835,7 +1984,7 @@ function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings,
             end
         end
     end
-    
+
     return math.min(totalPenalty, 25.0), warnings  -- cap at 25%
 end
 
@@ -1848,10 +1997,9 @@ function RHM_CombineSettingsDatabase:isValueValid(cropName, paramName, value, co
     if not settings or not settings[paramName] then
         return false
     end
-    
+
     local param = settings[paramName]
     return value >= param.min and value <= param.max
 end
 
 rhm_log("[OK] RHM_CombineSettingsDatabase loaded with " .. #RHM_CombineSettingsDatabase:getAllCropNames() .. " crops")
-

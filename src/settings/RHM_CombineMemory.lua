@@ -66,16 +66,14 @@ function RHM_CombineMemory:saveCurrentProfile(cropName)
         pm:saveProfile(cropName, self.currentSettings)
         self.aiTunedCrop = nil
         self.isCalibrated = true
+        self.hasManualTuning = true
         if cropName and cropName ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
             self.calibratedCrops[cropName] = true
         end
         if not wasCalibrated and cropName == self.currentCrop and self.combine then
-            if g_server then
-                local spec = self.combine.spec_rhm_Combine
-                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+            if g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
                 g_client:getServerConnection():sendEvent(event)
@@ -98,16 +96,14 @@ function RHM_CombineMemory:saveCurrentProfileNamed(name, cropName)
         pm:saveNamedProfile(name, cropName, self.currentSettings)
         self.aiTunedCrop = nil
         self.isCalibrated = true
+        self.hasManualTuning = true
         if cropName and cropName ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
             self.calibratedCrops[cropName] = true
         end
         if not wasCalibrated and cropName == self.currentCrop and self.combine then
-            if g_server then
-                local spec = self.combine.spec_rhm_Combine
-                if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                    self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-                end
+            if g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
                 g_client:getServerConnection():sendEvent(event)
@@ -176,6 +172,10 @@ function RHM_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
         context = {
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
+            moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
             yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
@@ -277,6 +277,52 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         return true
     end
 
+    if aiTuningMode == 1 then
+        local hasPlayerSettings = (self.hasManualTuning == true)
+            or (self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+            or (self.calibratedCrops ~= nil and self.calibratedCrops[cropName] == true and self.aiTunedCrop ~= cropName)
+            or (self.combine ~= nil and self.combine._rhmSettingsLoadedFromSavegame == true and self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+
+        if hasPlayerSettings then
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            if self.combine and self.combine.spec_rhm_Combine and self.combine.spec_rhm_Combine.loadCalculator then
+                self.combine.spec_rhm_Combine.loadCalculator.currentCrop = cropName
+            end
+            rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] Keep Player Settings retained manual/profile settings for %s", tostring(cropName)))
+            return true
+        end
+
+        -- Machine is uncalibrated: check if the player has a saved preset for this crop before falling back to AI tier tuning
+        local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+        local savedProfile = suppliedProfile or (pm and pm:getProfile(cropName))
+        if savedProfile then
+            local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+            for _, pName in ipairs(activeParams) do
+                if savedProfile[pName] ~= nil then
+                    self.currentSettings[pName] = math.max(0, math.min(100, savedProfile[pName]))
+                end
+            end
+            if savedProfile.targetEngineLoad ~= nil then
+                self.currentSettings.targetEngineLoad = math.max(70, math.min(100, savedProfile.targetEngineLoad))
+            end
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            self.isCalibrated = true
+            self.hasManualTuning = true
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+            if self.combine and self.combine.spec_rhm_Combine and self.combine.spec_rhm_Combine.loadCalculator then
+                self.combine.spec_rhm_Combine.loadCalculator.currentCrop = cropName
+            end
+            if self.combine and g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                rhm_Combine.raiseSettingsDirty(self.combine)
+            end
+            rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [AI WORKER] Keep Player Settings loaded saved user profile for %s", tostring(cropName)))
+            return true
+        end
+    end
+
     -- EN: All AI workers calibrate combine on entry according to their electronics tier.
     -- UA: Усі наймити калібрують комбайн при посадці відповідно до свого рівня електроніки.
     self.currentCrop = cropName
@@ -302,6 +348,10 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         context = {
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
+            moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
             yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
@@ -386,7 +436,7 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
         local title = "RHM [AI]"
         local msg = ""
         if pkgLevel >= 4 then
-            local t4Text = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_ui_btn_ai_auto")) and g_i18n:getText("rhm_ui_btn_ai_auto") or "Opti-Harvest AI"
+            local t4Text = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_ui_btn_ai_auto")) and g_i18n:getText("rhm_ui_btn_ai_auto") or "Auto-Optimize Pro"
             msg = string.format("%s (%s)", t4Text, tostring(cropTitle))
         elseif adjustedCount == 0 then
             title = string.format("RHM [AI Tier %d]", pkgLevel)
@@ -415,11 +465,8 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
     end
 
     -- In multiplayer, notify clients of updated helper settings
-    if self.combine and g_server then
-        local spec = self.combine.spec_rhm_Combine
-        if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-        end
+    if self.combine and g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+        rhm_Combine.raiseSettingsDirty(self.combine)
     end
 
     return true
@@ -555,6 +602,10 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         local dayTimeHours, isRaining = getEnvironmentContext()
         ctx.machineType = self.machineType
         ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+        ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
         ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
         ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
         ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
@@ -575,7 +626,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
     local efficiencyScore = 0  -- EN: Impacts throughput/speed / UA: Впливає на пропускну здатність/швидкість
     local lossScore = 0        -- EN: Impacts direct crop loss / UA: Впливає на прямі втрати врожаю
     local clogRiskSum = 0      -- EN: Proportional green-zone exit clogging risk / UA: Пропорційний ризик забивання при виході з зеленої зони
-    
+
     local effParamCount = 0
     local lossParamCount = 0
     local activeParamsList = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
@@ -642,18 +693,9 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
             local isGrapeOrOlive = (self.machineType == "grape" or self.machineType == "olive")
 
             if isForage then
-                -- EN: FORAGE: drum/feeder govern chopping power efficiency; accelerator blower & drum over-deviation can cause light blowout/shredding loss
-                if param == "fan" then
-                    efficiencyScore = efficiencyScore + (score * 0.65)
-                    lossScore = lossScore + (score * 0.35)
-                    effParamCount = effParamCount + 0.65
-                    lossParamCount = lossParamCount + 0.35
-                else
-                    efficiencyScore = efficiencyScore + (score * 0.80)
-                    lossScore = lossScore + (score * 0.20)
-                    effParamCount = effParamCount + 0.80
-                    lossParamCount = lossParamCount + 0.20
-                end
+                -- EN: FORAGE: drum/feeder/blower govern chopping & discharge efficiency; silage choppers have 0% grain loss
+                efficiencyScore = efficiencyScore + score
+                effParamCount = effParamCount + 1
             elseif isRoot then
                 -- EN: ROOT: cleaning turbines (rotor) and shaker webs (fan) govern both soil drag efficiency and root bruising/drop loss
                 if param == "feeder" then
@@ -713,7 +755,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         -- Grain combines have 2 efficiency params (feeder, rotor). We scale to 2.
         efficiencyScore = efficiencyScore * (2.0 / effParamCount)
     end
-    
+
     if lossParamCount > 0 then
         -- Grain combines have 3 loss params (fan, upperSieve, lowerSieve). We scale to 3.
         lossScore = lossScore * (3.0 / lossParamCount)
@@ -739,14 +781,25 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
     cropName = cropName or self.currentCrop
     if not cropName then return nil end
 
-    if not context and self.combine then
-        local spec = self.combine.spec_rhm_Combine
-        context = {
-            moisture    = (spec and spec.data and spec.data.moisture) or 14,
-            yield       = (spec and spec.data and spec.data.yield) or 8,
-            weedRatio   = (spec and spec.data and spec.data.weedRatio) or 0,
-            machineType = self.machineType,
-        }
+    if not context and self.combine and self.combine.spec_rhm_Combine then
+        local rhmSpec = self.combine.spec_rhm_Combine
+        self._cachedContext = self._cachedContext or {}
+        local ctx = self._cachedContext
+        local dayTimeHours, isRaining = getEnvironmentContext()
+        ctx.machineType = self.machineType
+        ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+        ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
+        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+        ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+        ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+        ctx.fruitType = rhmSpec.lastFruitType
+        ctx.dayTime = dayTimeHours
+        ctx.isRaining = isRaining
+        context = ctx
     end
 
     local optimalSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
@@ -754,8 +807,15 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
 
     local cur = self.currentSettings or {}
 
+    local function diagText(key, fallback)
+        if g_i18n ~= nil and g_i18n.hasText ~= nil and g_i18n:hasText(key) then
+            return g_i18n:getText(key)
+        end
+        return fallback
+    end
+
     -- 1. SEPARATION Subsystem (Rotor + Concave/Feeder)
-    local sepStatus = "OPTIMAL"
+    local sepStatus = diagText("rhm_diag_optimal", "OPTIMAL")
     local sepSeverity = 0 -- 0=Optimal, 1=Mild, 2=Critical
     local rOpt = optimalSettings.rotor and optimalSettings.rotor.optimal
     local rTol = (optimalSettings.rotor and optimalSettings.rotor.tolerance) or 6
@@ -773,21 +833,21 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         sepSeverity = (maxExc > 10) and 2 or 1
         if rExcess >= cExcess and rOpt then
             if rVal < rOpt then
-                sepStatus = "UNDER-THRESH / SLUG RISK"
+                sepStatus = diagText("rhm_diag_sep_under", "UNDER-THRESH / SLUG RISK")
             else
-                sepStatus = "OVER-SPEED / GRAIN CRACK"
+                sepStatus = diagText("rhm_diag_sep_over", "OVER-SPEED / GRAIN CRACK")
             end
         elseif cOpt then
             if cVal < cOpt then
-                sepStatus = "TIGHT CONCAVE / HIGH DRAG"
+                sepStatus = diagText("rhm_diag_sep_tight", "TIGHT CONCAVE / HIGH DRAG")
             else
-                sepStatus = "WIDE CLEARANCE / UNTHRESHED"
+                sepStatus = diagText("rhm_diag_sep_wide", "WIDE CLEARANCE / UNTHRESHED")
             end
         end
     end
 
     -- 2. CLEANING Subsystem (Fan + Upper/Lower Sieves)
-    local clnStatus = "OPTIMAL"
+    local clnStatus = diagText("rhm_diag_optimal", "OPTIMAL")
     local clnSeverity = 0
     local fOpt = optimalSettings.fan and optimalSettings.fan.optimal
     local fTol = (optimalSettings.fan and optimalSettings.fan.tolerance) or 6
@@ -809,26 +869,27 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         clnSeverity = (maxExc > 10) and 2 or 1
         if fExcess >= uExcess and fExcess >= lExcess and fOpt then
             if fVal > fOpt then
-                clnStatus = "HIGH AIRFLOW / BLOWOUT LOSS"
+                clnStatus = diagText("rhm_diag_cln_high_air", "HIGH AIRFLOW / BLOWOUT LOSS")
             else
-                clnStatus = "LOW AIRFLOW / CHAFF MAT"
+                clnStatus = diagText("rhm_diag_cln_low_air", "LOW AIRFLOW / CHAFF MAT")
             end
         else
             local isSieveTight = (uExcess >= lExcess and uOpt and uVal < uOpt) or (lExcess > uExcess and lOpt and lVal < lOpt)
             if isSieveTight then
-                clnStatus = "SIEVES TIGHT / TAILINGS OVERFLOW"
+                clnStatus = diagText("rhm_diag_cln_tight", "SIEVES TIGHT / TAILINGS OVERFLOW")
             else
-                clnStatus = "SIEVES WIDE / TRASH IN TANK"
+                clnStatus = diagText("rhm_diag_cln_wide", "SIEVES WIDE / TRASH IN TANK")
             end
         end
     end
 
-    return {
-        sepStatus = sepStatus,
-        sepSeverity = sepSeverity,
-        clnStatus = clnStatus,
-        clnSeverity = clnSeverity
-    }
+    self._cachedDiagResult = self._cachedDiagResult or {}
+    local res = self._cachedDiagResult
+    res.sepStatus = sepStatus
+    res.sepSeverity = sepSeverity
+    res.clnStatus = clnStatus
+    res.clnSeverity = clnSeverity
+    return res
 end
 
 -- EN: Sets a single parameter value (0-100) and switches to MANUAL mode.
@@ -855,6 +916,7 @@ function RHM_CombineMemory:setParameter(paramName, value)
         if altParam and self.currentSettings[altParam] ~= nil then
             self.currentSettings[altParam] = clamped
         end
+        self.aiTunedCrop = nil
         self.hasManualTuning = true
         self.manualTunedCrop = self.currentCrop
         self.isCalibrated = true
@@ -897,7 +959,6 @@ function RHM_CombineMemory:updateStatistics(harvestedLiters, cropLoss, cropName)
         -- EN: Get density from fill type manager, fallback to 0.75 kg/L if not available.
         -- UA: Отримуємо густину з менеджера типів врожаю, запасний варіант 0.75 кг/л.
         local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter and RHM_UnitConverter.getCropDensityKgPerLiter(cropName)) or 0.75
-
 
         local tons = harvestedLiters * density / 1000
         profile.stats.totalHarvested = profile.stats.totalHarvested + tons
@@ -976,11 +1037,8 @@ function RHM_CombineMemory:switchCrop(newCropName)
         if g_client and not g_server then
             local event = RHM_CombineSettingsEvent.new(self.combine, "CROP", 0, false, nil, newCropName)
             g_client:getServerConnection():sendEvent(event)
-        elseif g_server then
-            local spec = self.combine.spec_rhm_Combine
-            if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-                self.combine:raiseDirtyFlags(spec.settingsDirtyFlag)
-            end
+        elseif g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+            rhm_Combine.raiseSettingsDirty(self.combine)
         end
     end
 
@@ -1033,6 +1091,19 @@ function RHM_CombineMemory:updateAutoTrim(dt)
         return
     end
 
+    local aiTuningMode = 1
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+        aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
+    end
+    -- Never auto-trim when AI helper tuning is Disabled (3)
+    if aiTuningMode == 3 then
+        return
+    end
+    -- Under Keep Player Settings (1), never overwrite player-adjusted or loaded profile settings
+    if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
+        return
+    end
+
     local rhmSpec = self.combine and self.combine.spec_rhm_Combine
     if not rhmSpec or (rhmSpec.packageLevel or 1) < 4 then
         return
@@ -1054,17 +1125,21 @@ function RHM_CombineMemory:updateAutoTrim(dt)
     self.autoTrimTimer = 0
 
     local dayTimeHours, isRaining = getEnvironmentContext()
-    local context = {
-        machineType = self.machineType,
-        moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
-        yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
-        weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
-        isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
-        fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
-        fruitType = rhmSpec.lastFruitType,
-        dayTime = dayTimeHours,
-        isRaining = isRaining,
-    }
+    self._cachedContext = self._cachedContext or {}
+    local context = self._cachedContext
+    context.machineType = self.machineType
+    context.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
+    context.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+    context.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+    context.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+    context.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
+    context.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+    context.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+    context.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+    context.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+    context.fruitType = rhmSpec.lastFruitType
+    context.dayTime = dayTimeHours
+    context.isRaining = isRaining
 
     local optimalSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop, context)
     if not optimalSettings then return end
@@ -1093,10 +1168,9 @@ function RHM_CombineMemory:updateAutoTrim(dt)
         end
     end
 
-    if changed and self.combine and rhmSpec and rhmSpec.settingsDirtyFlag and type(rhmSpec.settingsDirtyFlag) == "number" then
-        self.combine:raiseDirtyFlags(rhmSpec.settingsDirtyFlag)
+    if changed and self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+        rhm_Combine.raiseSettingsDirty(self.combine)
     end
 end
 
 rhm_log("RHM [RHM_CombineMemory]: [OK] RHM_CombineMemory class loaded")
-

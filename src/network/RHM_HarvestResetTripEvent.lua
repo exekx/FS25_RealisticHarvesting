@@ -165,6 +165,9 @@ function RHM_HarvestResetTripEvent:run(connection)
         table.insert(farm.seasonHistory, 1, self.record)
         if #farm.seasonHistory > 50 then table.remove(farm.seasonHistory) end
     end
+    if tracker.markDataDirty then
+        tracker:markDataDirty()
+    end
     if g_realisticHarvestManager.harvestHistoryGUI and g_realisticHarvestManager.harvestHistoryGUI.isOpen then
         g_realisticHarvestManager.harvestHistoryGUI:refreshCurrentPage()
     end

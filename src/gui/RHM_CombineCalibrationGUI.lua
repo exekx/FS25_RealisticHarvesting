@@ -602,7 +602,8 @@ local function getEffectiveTheme(packageLevel, vehicle)
     for k, v in pairs(baseTheme) do theme[k] = v end
 
     theme.brandCfg = brandCfg
-    theme.terminalName = brandCfg.terminalName or "FIELD OPERATOR TERMINAL"
+    local defaultTerminal = (g_i18n and g_i18n:hasText("rhm_ui_terminal_default")) and g_i18n:getText("rhm_ui_terminal_default") or "FIELD OPERATOR TERMINAL"
+    theme.terminalName = (brandCfg == BRAND_CONFIGS.DEFAULT) and defaultTerminal or (brandCfg.terminalName or defaultTerminal)
 
     if not theme.badgeLabel or theme._lastLang ~= (g_i18n and g_i18n.currentLanguage) then
         theme.badgeLabel = (g_i18n and g_i18n:hasText(theme.badgeKey)) and g_i18n:getText(theme.badgeKey) or theme.defaultBadge
@@ -1552,6 +1553,8 @@ function RHMCombineCalibrationGUI:draw()
     if not self.isOpen then return end
     if not (g_currentMission and g_currentMission.hud) then return end
 
+    self:_resetTextState()
+
     self.buttons = {}
     self.sliders = {}
     self.hoveredParameter = nil
@@ -1872,14 +1875,38 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     renderText(hpX + hpW * 0.5, hpY + (hpH - 9.5 * fScale * 0.72) * 0.5, 9.5 * fScale, hpStr)
 
     -- Moisture Pill at (368, 20, 90, 21)
-    local liveMoisture = (spec and spec.data and spec.data.moisture) or 0
-    if liveMoisture <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
-        local fillType = spec and (spec.lastFillType or (memory and memory.currentCrop))
-        liveMoisture = RHM_MoistureAdapter.getStandingCropMoisture(self.activeVehicle, fillType) or 0
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local liveMoisture = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
+    local mMode = (spec and spec.data and spec.data.moistureMode) or nil
+    local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.5
+    if (mMode == nil or mMode == "") and memory and memory.currentCrop then
+        local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+        if mSys and mSys.resolveCropProfile then
+            local prof = mSys:resolveCropProfile(memory.currentCrop, machineType, spec and spec.data and spec.data.isPickup)
+            if prof then
+                mMode = prof.mode
+                if prof.limit then mLimit = prof.limit end
+            end
+        end
     end
-    local moistureStr = (liveMoisture > 0) and string.format("%.1f%% H2O", liveMoisture) or "14.0% H2O"
+    mMode = mMode or ((machineType == "root") and "soil" or "grain")
+    local mSuffix = (mMode == "soil") and "SOIL" or "H2O"
+    local moistureStr
+    local mCol
+    if not isMoistureEnabled then
+        moistureStr = (g_i18n and g_i18n:hasText("rhm_probe_disabled_badge") and g_i18n:getText("rhm_probe_disabled_badge")) or "OFF"
+        mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
+    elseif liveMoisture <= 0.1 then
+        moistureStr = "-- " .. mSuffix
+        mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
+    else
+        moistureStr = string.format("%.1f%% %s", liveMoisture, mSuffix)
+        local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
+        mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
+            or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
+    end
     local mX, mY, mW, mH = self:figmaToScreen(UI_CONFIG.layout.moistureX, UI_CONFIG.layout.headerY, UI_CONFIG.layout.moistureW, UI_CONFIG.layout.headerH)
-    local mCol = (liveMoisture > 14.5) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent)
     if self.uiUVs and self.uiUVs["pill_moisture"] then
         self:drawUITexture("pill_moisture", mX, mY, mW, mH, {1.0, 1.0, 1.0, 1.0})
     else
@@ -2209,6 +2236,8 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
     local efficiencyVal = math.max(0, 100.0 - math.max(0, effPenalty))
 
     local isCotton = (machineType == "cotton")
+    local isForage = (machineType == "forage")
+    local isLossNA = isCotton or isForage
     local isCropLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     local cards = {
@@ -2243,24 +2272,42 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
             fW         = UI_CONFIG.layout.cardW,
             fH         = UI_CONFIG.layout.cardH,
             title      = (g_i18n and g_i18n:hasText("rhm_ui_card_predicted_loss")) and g_i18n:getText("rhm_ui_card_predicted_loss") or "PREDICTED LOSS",
-            valStr     = (isCotton or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
+            valStr     = (isLossNA or (not isCropLossEnabled)) and ((not isCropLossEnabled) and "OFF" or "N/A") or "",
             ratio      = 0.15,
             color      = UI_CONFIG.colors.activeGreen,
             icon       = "loss",
         }
     }
 
-    if not (isCotton or (not isCropLossEnabled)) then
+    if not (isLossNA or (not isCropLossEnabled)) then
         local settingsLoss = math.max(0, lossPenalty)
         local wearLoss = 0
+        local moistureLoss = 0
+        local isRealisticLoss = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.difficultyLoss == 3) == true
+        local envLossMult = isRealisticLoss and 1.35 or 1.0
         if spec.loadCalculator and self.activeVehicle then
             wearLoss = spec.loadCalculator:calculateWearLoss(self.activeVehicle) or 0
+            if spec.loadCalculator.computeMoistureLossPct then
+                local liveClogRisk = (memory and memory.settingsClogRisk) or 0.0
+                moistureLoss = spec.loadCalculator:computeMoistureLossPct(
+                    self.activeVehicle, settingsLoss, liveClogRisk, harvestContext
+                ) or 0
+            end
         end
-        local isWearEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWearLoss ~= false)
+        local isWearEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.enableWearLoss ~= false)
         if not isWearEnabled or isArcadeLoss then
             wearLoss = 0
         end
-        local displayLoss = settingsLoss + wearLoss
+        if isArcadeLoss then
+            moistureLoss = 0
+        end
+        if envLossMult ~= 1.0 then
+            settingsLoss = math.min(30.0, settingsLoss * envLossMult)
+            moistureLoss = math.min(13.5, moistureLoss * envLossMult)
+        end
+        local displayLoss = settingsLoss + wearLoss + moistureLoss
         cards[3].valStr = string.format("%.1f%%", displayLoss)
         cards[3].ratio = math.max(0, math.min(1, displayLoss / 3.0))
         cards[3].color = (displayLoss <= 0.05) and UI_CONFIG.colors.activeGreen
@@ -2367,7 +2414,8 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
         end
     end
 
-    local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop)) or nil
+    local diagCtx = self.getHarvestContext and self:getHarvestContext(machineType) or nil
+    local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop, diagCtx)) or nil
     local curFigmaY = UI_CONFIG.layout.sec1NotchY
 
     -- 1. SEPARATION Category Header & Rows
@@ -2421,19 +2469,22 @@ function RHMCombineCalibrationGUI:openSaveProfileDialog(memory)
 
     local v = self.activeVehicle
     local spec = v and v.spec_rhm_Combine
-    local moist = (spec and spec.data and spec.data.moisture) or 0
-    if moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local moist = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
+    if isMoistureEnabled and moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
         local fillType = (spec and spec.lastFillType) or cropName
         moist = RHM_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
     end
-    local mLimit = 14.0
-    if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType) or 14.0
+    local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.0
+    local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
+    if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType, spec and spec.machineType, spec and spec.data and spec.data.isPickup) or 14.0
     end
 
     local condTag = ""
     if moist > (mLimit + 1.5) then
-        condTag = string.format("Wet %.0f%%", moist)
+        condTag = (mMode == "soil") and string.format("Mud %.0f%%", moist) or string.format("Wet %.0f%%", moist)
     elseif moist > 0 then
         condTag = string.format("Dry %.0f%%", moist)
     end
@@ -2742,14 +2793,14 @@ function RHMCombineCalibrationGUI:drawActionFooter(memory, theme, packageLevel)
     -- 4. AI AUTO-CALIBRATION at (590, 518, 188, 34)
     local aX, aY, aW, aH = self:figmaToScreen(UI_CONFIG.layout.footerBtn4X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn4W, UI_CONFIG.layout.footerH)
     if packageLevel >= 4 then
-        local btnAutoText = g_i18n:hasText("rhm_ui_btn_ai_auto") and string.upper(g_i18n:getText("rhm_ui_btn_ai_auto")) or "AI AUTO-CALIB"
+        local btnAutoText = g_i18n:hasText("rhm_ui_btn_ai_auto") and string.upper(g_i18n:getText("rhm_ui_btn_ai_auto")) or "AUTO-TUNE"
         self:drawButton(aX, aY, aW, aH, btnAutoText, function()
             if memory and memory.requestAutoSettings then memory:requestAutoSettings() end
         end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, UI_CONFIG.colors.tabActiveText, 5, "btn_footer_ai")
     else
         local btnLockedText = g_i18n:hasText("rhm_ui_btn_auto_locked") and string.upper(g_i18n:getText("rhm_ui_btn_auto_locked")) or "AI LOCKED"
         self:drawButton(aX, aY, aW, aH, btnLockedText, function()
-            local msg = g_i18n:hasText("rhm_msg_req_tier4") and g_i18n:getText("rhm_msg_req_tier4") or "Requires Opti-Harvest AI (Tier 4)"
+            local msg = g_i18n:hasText("rhm_msg_req_tier4") and g_i18n:getText("rhm_msg_req_tier4") or "Requires Auto-Optimize Pro (Tier 4)"
             if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
                 RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
             end
@@ -2915,8 +2966,10 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             local rStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("rotor", s.rotor or 50, "grain")) or string.format("%d%%", s.rotor or 50)
             local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, "grain")) or string.format("%d%%", s.feeder or 50)
             local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, "grain")) or string.format("%d%%", s.fan or 50)
-            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
-            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
+            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
+            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
             local summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
                 rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
             setTextBold(isSelected)
@@ -3371,8 +3424,6 @@ function RHMCombineCalibrationGUI:drawParameterRow(x, y, w, param, label, memory
     self:drawParameterRowFigma(165, param, label, memory, machineType, packageLevel, cachedCropSettings, theme, param == "targetEngineLoad")
 end
 
-
-
 function RHMCombineCalibrationGUI:drawPanelBackground(x, y, w, h, color, cornerSizePx)
     if not self.roundedOverlay or not self.roundedUVs then
         self:drawRect(x, y, w, h, color)
@@ -3550,6 +3601,24 @@ function RHMCombineCalibrationGUI:_resetTextState()
     setTextBold(false)
     setTextColor(1, 1, 1, 1)
     setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
 end
 
 function RHMCombineCalibrationGUI:checkHover(x, y, w, h)
@@ -3851,31 +3920,51 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
         dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
     end
 
+    self._cachedHarvestContext = self._cachedHarvestContext or {}
+    local ctx = self._cachedHarvestContext
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
     if self.activeVehicle and self.activeVehicle.spec_rhm_Combine then
         local rhmSpec = self.activeVehicle.spec_rhm_Combine
-        local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
-        if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
-            local fillType = rhmSpec.lastFillType or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
-            m = RHM_MoistureAdapter.getStandingCropMoisture(self.activeVehicle, fillType) or 0
+        local m = isMoistureEnabled and ((rhmSpec.data and rhmSpec.data.moisture) or 0) or 0
+        local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
+        local mMode = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+        local hasMeasured = isMoistureEnabled and m > 0.1
+        local strawRatio = hasMeasured and (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
+        local soilPct = hasMeasured and (rhmSpec.data and rhmSpec.data.soilMoisturePct) or 0
+        if not hasMeasured then
+            m = 0
         end
 
-        return {
-            machineType = machineType or rhmSpec.machineType or "grain",
-            moisture = m,
-            weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
-            yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
-            isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
-            fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
-            fruitType = rhmSpec.lastFruitType,
-            dayTime = dayTimeHours,
-            isRaining = isRaining,
-        }
+        ctx.machineType = machineType or rhmSpec.machineType or "grain"
+        ctx.moisture = m
+        ctx.moistureLimit = mLimit
+        ctx.moistureMode = mMode
+        ctx.strawWetnessRatio = strawRatio
+        ctx.soilMoisturePct = soilPct
+        ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
+        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
+        ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
+        ctx.fruitType = rhmSpec.lastFruitType
+        ctx.dayTime = dayTimeHours
+        ctx.isRaining = isRaining
+        return ctx
     end
-    return {
-        machineType = machineType or "grain",
-        dayTime = dayTimeHours,
-        isRaining = isRaining,
-    }
+    ctx.machineType = machineType or "grain"
+    ctx.moisture = 0
+    ctx.moistureLimit = nil
+    ctx.moistureMode = nil
+    ctx.strawWetnessRatio = nil
+    ctx.soilMoisturePct = nil
+    ctx.weedRatio = 0
+    ctx.yield = 0
+    ctx.isPickup = false
+    ctx.fillType = nil
+    ctx.fruitType = nil
+    ctx.dayTime = dayTimeHours
+    ctx.isRaining = isRaining
+    return ctx
 end
 
 rhm_log("RHM [UI]: [OK] RHMCombineCalibrationGUI (Tactile Field Terminal) loaded")

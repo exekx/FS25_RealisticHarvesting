@@ -33,7 +33,12 @@ source(modDirectory .. "src/network/RHM_SettingsSync.lua")
 source(modDirectory .. "src/utils/RHM_InputUtil.lua")
 source(modDirectory .. "src/utils/RHM_UnitConverter.lua")
 source(modDirectory .. "src/utils/RHM_UIColors.lua")
+source(modDirectory .. "src/network/RHM_MoistureSyncEvent.lua")
+source(modDirectory .. "src/network/RHM_ContainerMoistureEvent.lua")
+source(modDirectory .. "src/logic/RHM_MoistureSystem.lua")
 source(modDirectory .. "src/integration/RHM_MoistureAdapter.lua")
+source(modDirectory .. "src/logic/RHM_FieldScanner.lua")
+source(modDirectory .. "src/logic/RHM_MoistureMap.lua")
 source(modDirectory .. "src/settings/RHM_SettingsUI.lua")
 source(modDirectory .. "src/hud/RHM_NotificationManager.lua")
 source(modDirectory .. "src/hud/RHM_DraggableHUD.lua")
@@ -52,6 +57,7 @@ source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryTrip.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryFields.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryAnalytics.lua")
 source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryFleet.lua")
+source(modDirectory .. "src/gui/frames/RHM_HarvestHistoryMoistureMap.lua")
 source(modDirectory .. "src/gui/RHM_HarvestHistoryGUI.lua")
 source(modDirectory .. "src/integration/RHM_ModCompatibility.lua")
 source(modDirectory .. "src/integration/RHM_Api.lua")
@@ -139,7 +145,7 @@ local function loadedMission(mission)
     if mission.cancelLoading then
         return
     end
-    
+
     -- EN: Initialize bushel coefficients safely (FruitType is only available after mission load).
     -- UA: Безпечно ініціалізуємо коефіцієнти бушелів (FruitType доступний тільки після завантаження місії).
     if RHM_UnitConverter and RHM_UnitConverter.initBushelCoefficients then
@@ -166,10 +172,11 @@ local function loadedMission(mission)
 
     rhm:onMissionLoaded()
 
-    -- EN: Load persistent harvest trip and fleet statistics on the server
-    -- UA: Завантажуємо збережені дані одометра та парку техніки на сервері
+    -- EN: Load persistent harvest trip, fleet statistics, and 3-layer moisture state on the server
+    -- UA: Завантажуємо збережені дані одометра, парку техніки та 3-шарової вологості на сервері
     local isServer = (mission and mission.getIsServer and mission:getIsServer()) or (g_server ~= nil)
     local saveDir = resolveSavegameDirectory(mission)
+    local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
     if isServer and saveDir then
         local xmlPath = getSavegameFilePath(saveDir, "realisticHarvestingData.xml")
         local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
@@ -177,6 +184,9 @@ local function loadedMission(mission)
             local xmlFile = loadXMLFile("RHM_Data", xmlPath)
             if xmlFile ~= 0 then
                 tracker:loadFromXMLFile(xmlFile, "realisticHarvesting")
+                if moistureSys and moistureSys.loadFromXMLFile then
+                    moistureSys:loadFromXMLFile(xmlFile, "realisticHarvesting")
+                end
                 delete(xmlFile)
                 rhm_log(string.format("RHM: [LOAD] Successfully restored harvest tracker data from %s", xmlPath))
             end
@@ -184,9 +194,16 @@ local function loadedMission(mission)
             rhm_log(string.format("RHM: [LOAD] No existing realisticHarvestingData.xml found at %s (fresh start or first run)", tostring(xmlPath)))
         end
     end
+    if isServer and moistureSys and moistureSys.onMissionLoaded then
+        moistureSys:onMissionLoaded()
+    end
 
     if RHM_ModCompatibility and RHM_ModCompatibility.init then
         RHM_ModCompatibility.init()
+    end
+
+    if mission ~= nil and mission:getIsClient() and rhm ~= nil and rhm.moistureMap ~= nil and rhm.moistureMap.prewarmOnMissionLoad ~= nil then
+        rhm.moistureMap:prewarmOnMissionLoad()
     end
 end
 
@@ -259,23 +276,32 @@ local function validateTypes(manager)
                         end
                     end
 
-                    -- 3. Check specializationsByName / specializationNames
-                    if not isExcludedNonCombine and typeEntry.specializationsByName then
-                        for sName, _ in pairs(typeEntry.specializationsByName) do
+                    -- 3. Check specializationsByName / specializationNames using short spec names so auxiliary drivable helper specs never trigger false exclusion
+                    if not isExcludedNonCombine then
+                        local function isExcludedSpecName(sName)
                             local sLower = tostring(sName):lower()
-                            if sLower:find("baler") or sLower:find("pelletizer") or sLower:find("baleshredder") then
-                                isExcludedNonCombine = true
-                                break
+                            local shortName = sLower:match("([^%.]+)$") or sLower
+                            return shortName == "baler"
+                                or shortName:sub(-5) == "baler"
+                                or shortName:find("pelletizer") ~= nil
+                                or shortName:find("baleshredder") ~= nil
+                        end
+
+                        if typeEntry.specializationsByName then
+                            for sName, _ in pairs(typeEntry.specializationsByName) do
+                                if isExcludedSpecName(sName) then
+                                    isExcludedNonCombine = true
+                                    break
+                                end
                             end
                         end
-                    end
 
-                    if not isExcludedNonCombine and typeEntry.specializationNames then
-                        for _, sName in ipairs(typeEntry.specializationNames) do
-                            local sLower = tostring(sName):lower()
-                            if sLower:find("baler") or sLower:find("pelletizer") or sLower:find("baleshredder") then
-                                isExcludedNonCombine = true
-                                break
+                        if not isExcludedNonCombine and typeEntry.specializationNames then
+                            for _, sName in ipairs(typeEntry.specializationNames) do
+                                if isExcludedSpecName(sName) then
+                                    isExcludedNonCombine = true
+                                    break
+                                end
                             end
                         end
                     end
@@ -313,11 +339,15 @@ local function saveRealisticHarvestingData(savegameDirectory)
     local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
     if not tracker then return end
 
-    local now = (g_currentMission and g_currentMission.time) or g_time or 0
-    -- EN: Prevent duplicate saves within the same save cycle (e.g. FSCareerMissionInfo and FSBaseMission hooks firing together)
-    -- UA: Запобігаємо подвійному запису протягом одного сейв-циклу
-    if lastSavedDir == savegameDirectory and math.abs(now - lastSavedTime) < 5000 then
+    local now = g_time or 0
+    -- EN: Prevent duplicate saves within the same save cycle (uses real unpaused g_time so paused ESC saves never collide)
+    -- UA: Запобігаємо подвійному запису протягом одного сейв-циклу (через g_time, бо mission.time стоїть на паузі в меню)
+    if lastSavedDir == savegameDirectory and math.abs(now - lastSavedTime) < 1500 then
         return
+    end
+
+    if tracker.flushActiveCombineBuffers then
+        tracker:flushActiveCombineBuffers()
     end
 
     local xmlPath = getSavegameFilePath(savegameDirectory, "realisticHarvestingData.xml")
@@ -325,7 +355,21 @@ local function saveRealisticHarvestingData(savegameDirectory)
 
     local xmlFile = createXMLFile("RHM_Data", xmlPath, "realisticHarvesting")
     if xmlFile ~= 0 then
+        local env = g_currentMission and g_currentMission.environment
+        local missionInfo = g_currentMission and g_currentMission.missionInfo
+        if env then
+            setXMLInt(xmlFile, "realisticHarvesting#savedYear", env.currentYear or 1)
+            setXMLInt(xmlFile, "realisticHarvesting#savedDay", env.currentDay or 1)
+            setXMLInt(xmlFile, "realisticHarvesting#savedPeriod", env.currentPeriod or 1)
+        end
+        if missionInfo and missionInfo.playTime ~= nil then
+            setXMLFloat(xmlFile, "realisticHarvesting#savedPlayTime", missionInfo.playTime or 0)
+        end
         tracker:saveToXMLFile(xmlFile, "realisticHarvesting")
+        local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
+        if moistureSys and moistureSys.saveToXMLFile then
+            moistureSys:saveToXMLFile(xmlFile, "realisticHarvesting")
+        end
         saveXMLFile(xmlFile)
         delete(xmlFile)
         lastSavedDir = savegameDirectory
@@ -379,6 +423,10 @@ local function onSendInitialClientState(mission, connection)
         -- Sync active global physics & farm settings
         if manager.settings and RHM_SettingsSyncEvent then
             connection:sendEvent(RHM_SettingsSyncEvent.new(manager.settings))
+        end
+        -- Sync authoritative 3-layer moisture state
+        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
+            manager.moistureSystem:sendInitialStateToClient(connection)
         end
         -- Sync all farm statistics, combine trips, and season history
         if tracker.farms then
@@ -517,8 +565,34 @@ elseif FSBaseMission ~= nil then
     FSBaseMission.keyEvent = Utils.overwrittenFunction(FSBaseMission.keyEvent, onMissionKeyEvent)
 end
 
+-- EN: Suppress pause-menu toggle at load time before FSBaseMission:registerActionEvents captures the reference.
+-- UA: Блокуємо відкриття меню паузи на рівні завантаження скрипту до того, як FSBaseMission:registerActionEvents зафіксує посилання.
+if FSBaseMission ~= nil and FSBaseMission.onToggleMenu ~= nil then
+    FSBaseMission.onToggleMenu = Utils.overwrittenFunction(
+        FSBaseMission.onToggleMenu,
+        function(mission, superFunc, ...)
+            if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+                return
+            end
+            return superFunc(mission, ...)
+        end
+    )
+end
+
+if Gui ~= nil and Gui.changeScreen ~= nil then
+    Gui.changeScreen = Utils.overwrittenFunction(
+        Gui.changeScreen,
+        function(gui, superFunc, sourceScreen, screenClass, returnScreenClass)
+            if sourceScreen == nil and gui.currentGui == nil and InGameMenu ~= nil and screenClass == InGameMenu then
+                if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+                    return nil
+                end
+            end
+            return superFunc(gui, sourceScreen, screenClass, returnScreenClass)
+        end
+    )
+end
+
 -- EN: Register the specialization before vehicle types are validated.
 -- UA: Реєструємо спеціалізацію до валідації типів транспортних засобів.
 TypeManager.validateTypes = Utils.prependedFunction(TypeManager.validateTypes, validateTypes)
-
-

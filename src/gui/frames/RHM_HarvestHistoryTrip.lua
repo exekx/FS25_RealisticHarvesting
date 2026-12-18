@@ -30,6 +30,7 @@ end
 function RHM_HarvestHistoryTrip:onFrameOpen()
     RHM_HarvestHistoryTrip:superClass().onFrameOpen(self)
     self.refreshTimer = 0
+    self._lastDataVersion = -1
     self:updateData()
 end
 
@@ -40,8 +41,13 @@ end
 
 function RHM_HarvestHistoryTrip:update(dt)
     RHM_HarvestHistoryTrip:superClass().update(self, dt)
+    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    local ver = (tracker and tracker.dataVersion) or 0
+    if ver == (self._lastDataVersion or -1) then
+        return
+    end
     self.refreshTimer = (self.refreshTimer or 0) + dt
-    if self.refreshTimer >= 250 then
+    if self.refreshTimer >= 500 then
         self.refreshTimer = 0
         self:updateData()
     end
@@ -49,7 +55,6 @@ end
 
 function RHM_HarvestHistoryTrip:getActiveTrip()
     local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
-
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local farm = tracker and tracker:getFarmData(farmId)
@@ -112,7 +117,7 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
                 avgLoadSum = 0,
                 avgLoadCount = 0,
                 efficiencyRank = RHM_HarvestTracker.RANK_A,
-                reasons = { speed = 0, moisture = 0, wear = 0, slope = 0 },
+                reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 isActive = false
             }
             if farm then
@@ -146,6 +151,8 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
 end
 
 function RHM_HarvestHistoryTrip:updateData()
+    local trackerRef = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    self._lastDataVersion = (trackerRef and trackerRef.dataVersion) or 0
     local trip, activeCombine, farmId = self:getActiveTrip()
     if not trip then return end
 
@@ -158,7 +165,7 @@ function RHM_HarvestHistoryTrip:updateData()
         if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
             _, fId, fmlId = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, activeCombine)
         end
-        if fId and fId > 0 then
+        if fId and fId ~= 0 then
             fieldId = fId
         elseif fmlId and fmlId > 0 and g_farmlandManager and g_farmlandManager.getFarmlandOwner then
             if g_farmlandManager:getFarmlandOwner(fmlId) == farmId then
@@ -179,6 +186,11 @@ function RHM_HarvestHistoryTrip:updateData()
     if not isContract and fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.isContractField then
         isContract = RHM_HarvestTracker.isContractField(fieldId, farmId)
     end
+    if not isContract and fieldId ~= 0 and RHM_HarvestTracker and RHM_HarvestTracker.isFieldOwnedByFarm then
+        if RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId) == false then
+            isContract = true
+        end
+    end
 
     local contractTag = ""
     if isContract then
@@ -193,6 +205,9 @@ function RHM_HarvestHistoryTrip:updateData()
         else
             fieldStr = tostring(fieldId) .. contractTag
         end
+    elseif fieldId < 0 then
+        local customFmt = (g_i18n and g_i18n:hasText("rhm_map_field_custom_fmt") and g_i18n:getText("rhm_map_field_custom_fmt")) or "Custom Field #%d"
+        fieldStr = string.format(customFmt, math.abs(fieldId)) .. contractTag
     elseif isAtYard then
         fieldStr = (g_i18n and g_i18n:getText("rhm_field_yard")) or "Yard / Base"
     else
@@ -275,7 +290,15 @@ function RHM_HarvestHistoryTrip:updateData()
     local harvestedL = trip.harvestedLiters or 0
     local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
     local harvestedTons = (trip.harvestedMassKg and trip.harvestedMassKg > 0) and (trip.harvestedMassKg / 1000.0) or (harvestedL * cDensity)
-    local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId)) or 0
+    local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, trip.cropName)) or 0
+    local progressPct = (nominalArea > 0.01) and math.min(100.0, (areaHa / nominalArea) * 100.0) or 0
+    if fieldId ~= 0 and tracker and tracker.getFieldHarvestProgress then
+        local livePct, effArea = tracker:getFieldHarvestProgress(farmId, masterId, trip.cropName, areaHa)
+        if effArea and effArea > 0.01 then
+            nominalArea = effArea
+            progressPct = livePct or progressPct
+        end
+    end
     if self.harvestedAreaText then
         self.harvestedAreaText:setText(RHM_UnitConverter.formatArea(areaHa, sys))
     end
@@ -288,7 +311,6 @@ function RHM_HarvestHistoryTrip:updateData()
     end
     if self.harvestedAreaSubText then
         if nominalArea > 0.01 then
-            local progressPct = math.min(100.0, (areaHa / nominalArea) * 100.0)
             local nominalLabel = (g_i18n and g_i18n:hasText("rhm_fields_nominal_area")) and g_i18n:getText("rhm_fields_nominal_area") or "Nominal Area"
             self.harvestedAreaSubText:setText(string.format("%s: %s (%.1f%%)%s", nominalLabel, RHM_UnitConverter.formatArea(nominalArea, sys), progressPct, rateStr))
         else
@@ -373,7 +395,6 @@ function RHM_HarvestHistoryTrip:updateData()
         self.lossBarFill:setSize(fillW, nil)
         self.lossBarFill:setImageColor(nil, lossBarCol[1], lossBarCol[2], lossBarCol[3], lossBarCol[4] or 1.0)
     end
-
 
     local moneyVal = isCropLossEnabled and (trip.lossMoney or 0) or 0
     local moneyStr = "-$0"
@@ -565,5 +586,6 @@ function RHM_HarvestHistoryTrip:onClickResetTrip()
     end
 
     -- 4. Force immediate redraw of frame
+    self._lastDataVersion = -1
     self:updateData()
 end

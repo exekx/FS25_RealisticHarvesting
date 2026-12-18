@@ -6,7 +6,7 @@ local modDirectory = g_currentModDirectory
 -- EN: Helper to add store configurations from our custom XML
 local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, customEnvironment, isMod, storeItem)
     local configurations, defaultConfigurationIds = superFunc(manager, xmlFile, key, baseDir, customEnvironment, isMod, storeItem)
-    
+
     -- 1. Check if the vehicle is a genuine combine by inspecting its XML root nodes
     local isCombine = false
     if xmlFile ~= nil then
@@ -66,7 +66,7 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
 
             if configurationDesc ~= nil then
                 configurations["rhmPackage"] = {}
-                
+
                 local packages = {
                     {name = "rhm_package_standard", price = 0, isDefault = true},
                     {name = "rhm_package_sensor", price = 3500, isDefault = false},
@@ -91,7 +91,7 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
             end
         end
     end
-    
+
     return configurations, defaultConfigurationIds
 end
 

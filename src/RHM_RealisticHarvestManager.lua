@@ -40,6 +40,7 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
     self.api = RHM_Api
 
     self.savedCameraRotatableInfo = {} -- EN: Stores camera rotatability before cursor mode / UA: Зберігає стан камери до режиму курсора
+    self.blockedCombines = {} -- Event-driven registry of combines currently in clogState == 3
 
     -- EN: Multi-layer settings hooking to guarantee reliable injection into the game settings menu.
     -- UA: Багаторівневе підключення до налаштувань для надійної ін'єкції в меню гри.
@@ -60,9 +61,25 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         self.harvestTracker = RHM_HarvestTracker.new()
     end
 
+    -- EN: Initialize unified ground-truth field scanner (server active combine + client RH Map)
+    -- UA: Ініціалізуємо єдиний сканер реальних меж та площі полів (сервер + карта RH клієнта)
+    if RHM_FieldScanner then
+        self.fieldScanner = RHM_FieldScanner.new()
+    end
+
+    -- EN: Initialize native 3-layer harvesting moisture simulation engine
+    -- UA: Ініціалізуємо вбудовану 3-шарову систему симуляції вологості для жнив
+    if RHM_MoistureSystem then
+        self.moistureSystem = RHM_MoistureSystem.new()
+    end
+
     -- EN: Create the draggable HUD overlay (client only, handles display of live data).
     -- UA: Створюємо перетягуваний HUD (тільки клієнт, відображає живі дані).
     if mission:getIsClient() then
+        if RHM_MoistureMap then
+            self.moistureMap = RHM_MoistureMap.new()
+        end
+
         if RHM_NotificationManager then
             self.notificationManager = RHM_NotificationManager.new(modDirectory, self.settings)
             RHM_NotificationManager.INSTANCE = self.notificationManager
@@ -160,6 +177,9 @@ function RHM_RealisticHarvestManager:showHarvestHistoryGUI(targetVehicle)
     end
     if g_gui then
         if g_gui.currentGui == nil then
+            if self.calibrationGUI and self.calibrationGUI.isOpen then
+                self.calibrationGUI:close()
+            end
             g_gui:showGui("RHM_HarvestHistoryGUI")
         elseif g_gui.currentGuiName == "RHM_HarvestHistoryGUI" then
             g_gui:showGui("")
@@ -330,6 +350,9 @@ function RHM_RealisticHarvestManager:loadHarvestHistoryGUI()
     local analyticsFrame = RHM_HarvestHistoryAnalytics.new(g_i18n)
     g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryAnalytics.xml", "RHM_HarvestHistoryAnalytics", analyticsFrame, true)
 
+    local moistureMapFrame = RHM_HarvestHistoryMoistureMap.new(g_i18n)
+    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryMoistureMap.xml", "RHM_HarvestHistoryMoistureMap", moistureMapFrame, true)
+
     self.harvestHistoryGUI = RHM_HarvestHistoryGUI.new(g_messageCenter, g_i18n, g_inputBinding)
     g_gui:loadGui(self.modDirectory .. "src/gui/RHM_HarvestHistoryGUI.xml", "RHM_HarvestHistoryGUI", self.harvestHistoryGUI)
 end
@@ -447,7 +470,6 @@ local function findCombineInHierarchy(vehicle)
     return vehicle
 end
 
-
 -- EN: Returns the vehicle currently controlled by the local player.
 --     Falls back through multiple methods to handle various FS25 versions/states.
 -- UA: Повертає транспортний засіб, яким зараз керує локальний гравець.
@@ -498,6 +520,23 @@ local function showWarningModal(l10nKey, fallbackText, extraDetails)
 end
 
 function RHM_RealisticHarvestManager:update(dt)
+    if self.moistureSystem and self.moistureSystem.update then
+        local diag = RHM_DiagnosticTool
+        if diag and diag.isPerfEnabled == true and getTimeSec ~= nil then
+            local t0 = getTimeSec()
+            self.moistureSystem:update(dt)
+            diag.perfSample("moistureSys", (getTimeSec() - t0) * 1000.0)
+        else
+            self.moistureSystem:update(dt)
+        end
+    end
+    if self.fieldScanner and self.fieldScanner.update then
+        self.fieldScanner:update(dt)
+    end
+    if self.moistureMap and self.moistureMap.update then
+        self.moistureMap:update(dt)
+    end
+
     -- EN: Detect unofficial external runtime patches and mutually exclusive combine physics controllers
     -- UA: Виявляємо сторонні модифікації внутрішніх функцій у рантаймі та конфліктуючі контролери фізики комбайна
     if RHM_ModCompatibility and (not self._integrityWarned or not self._conflictWarned) then
@@ -664,7 +703,7 @@ function RHM_RealisticHarvestManager:update(dt)
             local searchRoot = vehicle.rootVehicle or vehicle
             local now = g_time
             local throttleMs = 250
-            
+
             -- EN: Cache optimization: only search hierarchy if vehicle changed or timeout expired (works for both combines and non-combines)
             -- UA: Оптимізація кешу: шукаємо ієрархію тільки якщо транспорт змінився або таймаут минув (працює як для комбайнів, так і для не-комбайнів)
             if vehicle == self._rhmHudVehicleRef and searchRoot == self._rhmHudSearchRootRef
@@ -703,6 +742,7 @@ function RHM_RealisticHarvestManager:update(dt)
         self:updateOnFootClogClearing(dt)
     else
         self.nearbyBlockedCombine = nil
+        self._clogProximityTimer = 250
         self.isHoldingClearClog = false
         self:setClearClogPromptVisible(false)
         self:stopManualClearSample()
@@ -736,7 +776,30 @@ function RHM_RealisticHarvestManager:onGlobalActionClearClog(actionName, inputVa
     self.isHoldingClearClog = isDown
 end
 
+function RHM_RealisticHarvestManager:setCombineBlocked(vehicle, isBlocked)
+    if vehicle == nil then
+        return
+    end
+    self.blockedCombines = self.blockedCombines or {}
+    if isBlocked == true then
+        self.blockedCombines[vehicle] = true
+        if self.nearbyBlockedCombine == nil then
+            self._clogProximityTimer = 250
+        end
+    else
+        self.blockedCombines[vehicle] = nil
+        if self.nearbyBlockedCombine == vehicle then
+            self.nearbyBlockedCombine = nil
+            self:setClearClogPromptVisible(false)
+        end
+    end
+end
+
 function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
+    if self.blockedCombines == nil or next(self.blockedCombines) == nil then
+        return nil
+    end
+
     local player = g_localPlayer or (g_currentMission and g_currentMission.player)
     local px, _, pz = nil, nil, nil
     if player and player.getPosition then
@@ -746,15 +809,13 @@ function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
     end
     if px == nil then return nil end
 
-    local vehicleList = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
-        or (g_currentMission and g_currentMission.vehicles)
-    if vehicleList == nil then return nil end
-
     local bestVehicle = nil
     local bestDistSq = 18.0 -- ~4.25m proximity around header/feederhouse
-    for _, v in ipairs(vehicleList) do
+    for v, _ in pairs(self.blockedCombines) do
         local spec = v and v.spec_rhm_Combine
-        if spec and spec.isRhmCombine == true and spec.data and spec.data.clogState == 3 then
+        if v == nil or v.isDeleted or not spec or spec.isRhmCombine ~= true or not spec.data or spec.data.clogState ~= 3 then
+            self.blockedCombines[v] = nil
+        else
             local refNode = v.rootNode or (v.components and v.components[1] and v.components[1].node)
             local offZ = 2.4
             if spec.currentCutter and spec.currentCutter.rootNode and entityExists(spec.currentCutter.rootNode) then
@@ -777,8 +838,16 @@ function RHM_RealisticHarvestManager:findNearbyBlockedCombine()
 end
 
 function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
-    self._clogProximityTimer = (self._clogProximityTimer or 0) + (dt or 0)
-    if self._clogProximityTimer >= 180 or self.nearbyBlockedCombine == nil then
+    if self.blockedCombines == nil or next(self.blockedCombines) == nil then
+        self.nearbyBlockedCombine = nil
+        self.isHoldingClearClog = false
+        self:setClearClogPromptVisible(false)
+        self:stopManualClearSample()
+        return
+    end
+
+    self._clogProximityTimer = (self._clogProximityTimer or 250) + (dt or 0)
+    if self._clogProximityTimer >= 250 then
         self._clogProximityTimer = 0
         if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
             RHM_DiagnosticTool.perfCount("nearbyScan", 1)
@@ -833,11 +902,10 @@ function RHM_RealisticHarvestManager:updateOnFootClogClearing(dt)
             g_soundManager:stopSample(spec.samples.manualClear)
         end
         if g_server ~= nil then
-            local dropPile = (self.settings ~= nil and self.settings.clogDropPile == true) or false
-            sys:clearBlockage(target, dropPile)
+            sys:clearBlockage(target)
             rhm_Combine.syncCloggingData(target, spec)
-            if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-                target:raiseDirtyFlags(spec.dataDirtyFlag)
+            if rhm_Combine and rhm_Combine.raiseDataDirty then
+                rhm_Combine.raiseDataDirty(target)
             end
         elseif g_client and g_client:getServerConnection() then
             g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(target, RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE, true))
@@ -877,6 +945,30 @@ function RHM_RealisticHarvestManager:initClearIndicatorOverlay()
     }
 end
 
+local function resetIndicatorTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptText, subLine, statusLbl, isClearing, prog)
     if self.clearIndicatorOverlay == nil then
         self:initClearIndicatorOverlay()
@@ -886,6 +978,8 @@ function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptTex
     if overlay == nil or uvs == nil then
         return
     end
+
+    resetIndicatorTextState()
 
     prog = math.max(0.0, math.min(1.0, prog or 0.0))
 
@@ -1017,9 +1111,7 @@ function RHM_RealisticHarvestManager:renderClearIndicatorBox(boxYNorm, promptTex
         end
     end
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
+    resetIndicatorTextState()
 end
 
 function RHM_RealisticHarvestManager:drawManualClearIndicator(combine)
@@ -1219,7 +1311,21 @@ end
 -- EN: Cleans up all HUD and GUI resources on mission end.
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
+    self.blockedCombines = {}
+    self.nearbyBlockedCombine = nil
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end
+    if self.fieldScanner then
+        self.fieldScanner:delete()
+        self.fieldScanner = nil
+    end
+    if self.moistureMap then
+        self.moistureMap:delete()
+        self.moistureMap = nil
+    end
+    if self.moistureSystem then
+        self.moistureSystem:delete()
+        self.moistureSystem = nil
+    end
     if self.notificationManager then
         self.notificationManager:delete()
         self.notificationManager = nil
@@ -1301,13 +1407,52 @@ function RHM_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button
     return false
 end
 
-
+function RHM_RealisticHarvestManager:shouldSuppressPauseMenu()
+    local now = g_time or 0
+    if self._escBlockActive == true then
+        if now <= (self._escConsumedUntilMs or 0) then
+            return true
+        end
+        self._escBlockActive = false
+    end
+    if now <= (self._escConsumedUntilMs or 0) then
+        return true
+    end
+    if g_gui == nil or not g_gui:getIsGuiVisible() then
+        local calGui = self.calibrationGUI
+        if calGui and calGui.isOpen then
+            if calGui.isSaveModalOpen and calGui.closeSaveProfileModal then
+                calGui:closeSaveProfileModal()
+            else
+                calGui:close()
+            end
+            self._escConsumedUntilMs = now + 200
+            return true
+        end
+        if self.isCursorVisible then
+            self:setMouseCursorVisible(false)
+            self._escConsumedUntilMs = now + 200
+            return true
+        end
+    end
+    return false
+end
 
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.
 function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
+    if sym == Input.KEY_esc and not isDown and self._escBlockActive == true then
+        self._escBlockActive = false
+        self._escConsumedUntilMs = (g_time or 0) + 120
+        return true
+    end
+
     if self.calibrationGUI and self.calibrationGUI.isOpen and self.calibrationGUI.isSaveModalOpen and self.calibrationGUI.keyEvent then
         if self.calibrationGUI:keyEvent(unicode, sym, modifier, isDown) then
+            if isDown and sym == Input.KEY_esc then
+                self._escBlockActive = true
+                self._escConsumedUntilMs = (g_time or 0) + 2000
+            end
             return true
         end
     end
@@ -1319,10 +1464,14 @@ function RHM_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
     if isDown and sym == Input.KEY_esc then
         if self.calibrationGUI and self.calibrationGUI.isOpen then
             self.calibrationGUI:close()
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
             return true
         end
         if self.isCursorVisible then
             self:setMouseCursorVisible(false)
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
             return true
         end
     end

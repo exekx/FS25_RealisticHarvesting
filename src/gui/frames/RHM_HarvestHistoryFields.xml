@@ -9,132 +9,294 @@
             <Text profile="fs25_menuHeaderTitle" text="$l10n_rhm_tab_fields" />
         </GuiElement>
 
-        <Text profile="rhmDescriptiveText" text="$l10n_rhm_tab_fields_desc" position="20px -46px" width="1400px" />
+        <Text profile="rhmDescriptiveText" text="$l10n_rhm_tab_fields_desc" position="20px -46px" width="1360px" />
 
-        <!-- Fields Filter Bar (All / Owned / Contracts) -->
-        <GuiElement id="fieldsFilterBar" profile="rhmTopNavContainer" position="20px -70px" size="1360px 38px">
-            <Button id="btnFilterAll" profile="rhmSubTabFilterActive" position="0px 0px" size="140px 34px" text="$l10n_rhm_filter_all" onClick="onClickFilterAll" />
-            <Button id="btnFilterOwned" profile="rhmSubTabFilter" position="148px 0px" size="140px 34px" text="$l10n_rhm_filter_owned" onClick="onClickFilterOwned" />
-            <Button id="btnFilterContract" profile="rhmSubTabFilter" position="296px 0px" size="140px 34px" text="$l10n_rhm_filter_contracts" onClick="onClickFilterContract" />
-        </GuiElement>
+        <!-- ================================================================== -->
+        <!-- LIST VIEW PANEL                                                    -->
+        <!-- ================================================================== -->
+        <GuiElement id="fieldsListPanel" profile="rhmSubPanel" position="0px 0px" size="1400px 700px">
+            <!-- Dual Filter Bar: Ownership (All / Owned / Contracts) + Status -->
+            <GuiElement id="fieldsFilterBar" profile="rhmTopNavContainer" position="20px -70px" size="1360px 34px">
+                <Button id="btnFilterAll" profile="rhmPillFilterActive" position="0px 0px" size="112px 32px" text="$l10n_rhm_filter_all" onClick="onClickFilterAll" />
+                <Button id="btnFilterOwned" profile="rhmPillFilter" position="120px 0px" size="164px 32px" text="$l10n_rhm_filter_owned" onClick="onClickFilterOwned" />
+                <Button id="btnFilterContract" profile="rhmPillFilter" position="292px 0px" size="164px 32px" text="$l10n_rhm_filter_contracts" onClick="onClickFilterContract" />
 
-        <!-- Fields Overview Panel -->
-        <GuiElement id="fieldsPanel" profile="rhmSubPanel" position="0px 0px" size="1400px 700px">
-            <!-- Fields & Season Switcher Header Box -->
-            <GuiElement profile="rhmStatusBandContainer" position="20px -110px" size="1360px 38px">
+                <Bitmap profile="rhmDividerLine" position="472px -4px" size="2px 24px" />
+
+                <Button id="btnStatusAll" profile="rhmPillFilterActive" position="488px 0px" size="96px 32px" text="$l10n_rhm_filter_all" onClick="onClickStatusAll" />
+                <Button id="btnStatusActive" profile="rhmPillFilter" position="592px 0px" size="146px 32px" text="$l10n_rhm_status_in_progress" onClick="onClickStatusActive" />
+                <Button id="btnStatusReady" profile="rhmPillFilter" position="746px 0px" size="126px 32px" text="$l10n_rhm_map_crop_state_ready" onClick="onClickStatusReady" />
+                <Button id="btnStatusGrowing" profile="rhmPillFilter" position="880px 0px" size="126px 32px" text="$l10n_rhm_map_crop_state_growing" onClick="onClickStatusGrowing" />
+                <Button id="btnStatusHarvested" profile="rhmPillFilter" position="1014px 0px" size="134px 32px" text="$l10n_rhm_status_completed" onClick="onClickStatusHarvested" />
+            </GuiElement>
+
+            <!-- Season Switcher & Selected Action Header Box -->
+            <GuiElement profile="rhmStatusBandContainer" position="20px -108px" size="1360px 38px">
                 <RoundCorner profile="rhmMachineHeaderBox" />
                 <Button id="btnPrevSeason" profile="rhmSelectorButton" position="8px -4px" size="32px 30px" text="&lt;" onClick="onClickPrevSeason" />
                 <Button id="btnNextSeason" profile="rhmSelectorButton" position="44px -4px" size="32px 30px" text="&gt;" onClick="onClickNextSeason" />
-                <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_field" position="88px -7px" size="24px 24px" />
-                <Text profile="rhmStatusText" id="fieldsSummaryTitle" position="122px -8px" size="780px 22px" text="--" />
-                <Text profile="rhmCardHeaderVehicle" id="fieldsSummaryCountText" position="910px -8px" size="430px 22px" text="--" textAlignment="right" />
+                <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_field" position="86px -7px" size="24px 24px" />
+                <Text profile="rhmStatusText" id="fieldsSummaryTitle" position="118px -8px" size="560px 22px" text="--" />
+                <Text profile="rhmCardHeaderVehicle" id="fieldsSummaryCountText" position="684px -8px" size="476px 22px" text="--" textAlignment="right" />
+                <Button id="btnOpenDetails" profile="rhmActionButton" position="1172px -4px" size="180px 30px" text="$l10n_rhm_fields_open_details" onClick="onClickOpenDetails" />
             </GuiElement>
 
-            <!-- CARD 1: Farmland & Status -->
-            <GuiElement profile="rhmCardContainer" position="20px -156px" size="440px 214px">
+            <!-- Compact 4-Card KPI Strip with Accent Bars -->
+            <GuiElement profile="rhmCardContainer" position="20px -154px" size="328px 84px">
                 <RoundCorner profile="rhmCardSurface" />
-                <Text profile="rhmCardTitle" id="fieldSummaryCard1Title" position="20px -16px" size="400px 20px" text="$l10n_rhm_card_field_land" />
-
-                <!-- Row 1: Owned Fields & Total Area -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel1_1" position="20px -44px" size="190px 13px" text="$l10n_rhm_fields_total_owned" />
-                <Text profile="rhmCardValue" id="fieldSummaryOwnedCount" position="20px -60px" size="190px 28px" text="0" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel1_2" position="220px -44px" size="195px 13px" text="$l10n_rhm_col_area" />
-                <Text profile="rhmCardValue" id="fieldSummaryTotalArea" position="220px -60px" size="195px 28px" text="0.00 ha" />
-
-                <!-- Row 2: Harvested Area & Contract Fields -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel1_3" position="20px -98px" size="190px 13px" text="$l10n_rhm_hist_total_area" />
-                <Text profile="rhmCardValue" id="fieldSummaryHarvestedArea" position="20px -114px" size="190px 28px" text="0.00 ha" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel1_4" position="220px -98px" size="195px 13px" text="$l10n_rhm_contract_tag" />
-                <Text profile="rhmCardValue" id="fieldSummaryContractCount" position="220px -114px" size="195px 28px" text="0" />
-
-                <!-- Row 3: Progress Status Banner (Full Width) -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel1_5" position="20px -152px" size="400px 13px" text="$l10n_rhm_col_status" />
-                <Text profile="rhmCardValue" id="fieldSummaryProgressText" position="20px -168px" size="400px 26px" text="--" textSize="20px" />
+                <RoundCorner profile="rhmAccentLime" position="0px -10px" size="4px 64px" />
+                <Text profile="rhmCardSubValue" id="kpi1Label" position="18px -11px" size="294px 14px" text="$l10n_rhm_fields_harvested_area" />
+                <Text profile="rhmKpiValueCompact" id="kpi1Value" position="18px -28px" size="294px 28px" text="0.00 ha" />
+                <Text profile="rhmCardDetailText" id="kpi1Sub" position="18px -59px" size="294px 16px" text="--" />
             </GuiElement>
 
-            <!-- CARD 2: Production & Yield -->
-            <GuiElement profile="rhmCardContainer" position="480px -156px" size="440px 214px">
+            <GuiElement profile="rhmCardContainer" position="364px -154px" size="328px 84px">
                 <RoundCorner profile="rhmCardSurface" />
-                <Text profile="rhmCardTitle" id="fieldSummaryCard2Title" position="20px -16px" size="400px 20px" text="$l10n_rhm_card_field_yield" />
-
-                <!-- Row 1: Clean Harvest & Farm Yield -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel2_1" position="20px -44px" size="190px 13px" text="$l10n_rhm_clean_harvest" />
-                <Text profile="rhmCardValue" id="fieldSummaryTotalHarvest" position="20px -60px" size="190px 28px" text="0.0 t" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel2_2" position="220px -44px" size="195px 13px" text="$l10n_rhm_col_yield" />
-                <Text profile="rhmCardValue" id="fieldSummaryAvgYield" position="220px -60px" size="195px 28px" text="0.00 t/ha" />
-
-                <!-- Row 2: Best Field & Top Crop -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel2_3" position="20px -98px" size="190px 13px" text="$l10n_rhm_fields_best_yield" />
-                <Text profile="rhmCardValue" id="fieldSummaryBestField" position="20px -114px" size="190px 28px" text="--" textSize="18px" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel2_4" position="220px -98px" size="195px 13px" text="$l10n_rhm_kpi_crop" />
-                <Text profile="rhmCardValue" id="fieldSummaryTopCrop" position="220px -114px" size="195px 28px" text="--" textSize="18px" />
-
-                <!-- Row 3: Operating Work Time (Full Width) -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel2_5" position="20px -152px" size="400px 13px" text="$l10n_rhm_session_duration" />
-                <Text profile="rhmCardValue" id="fieldSummaryWorkDuration" position="20px -168px" size="400px 26px" text="00:00" textSize="20px" />
+                <RoundCorner profile="rhmAccentCyan" position="0px -10px" size="4px 64px" />
+                <Text profile="rhmCardSubValue" id="kpi2Label" position="18px -11px" size="294px 14px" text="$l10n_rhm_clean_harvest" />
+                <Text profile="rhmKpiValueCompact" id="kpi2Value" position="18px -28px" size="294px 28px" text="0.0 t" />
+                <Text profile="rhmCardDetailText" id="kpi2Sub" position="18px -59px" size="294px 16px" text="--" />
             </GuiElement>
 
-            <!-- CARD 3: Losses & Economic Ledger -->
-            <GuiElement profile="rhmCardContainer" position="940px -156px" size="440px 214px">
+            <GuiElement profile="rhmCardContainer" position="708px -154px" size="328px 84px">
                 <RoundCorner profile="rhmCardSurface" />
-                <Text profile="rhmCardTitle" id="fieldSummaryCard3Title" position="20px -16px" size="400px 20px" text="$l10n_rhm_card_field_losses" />
-
-                <!-- Row 1: Loss Volume & Loss Share -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel3_1" position="20px -44px" size="190px 13px" text="$l10n_rhm_loss_volume" />
-                <Text profile="rhmCardValue" id="fieldSummaryTotalLost" position="20px -60px" size="190px 28px" text="0.0 t" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel3_2" position="220px -44px" size="195px 13px" text="$l10n_rhm_loss_share" />
-                <Text profile="rhmCardValue" id="fieldSummaryAvgLossPct" position="220px -60px" size="195px 28px" text="0.00%" />
-
-                <!-- Row 2: Net Operating Margin & Efficiency Class -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel3_3" position="20px -98px" size="190px 13px" text="$l10n_rhm_net_margin" />
-                <Text profile="rhmCardValue" id="fieldSummaryTotalMoney" position="20px -114px" size="190px 28px" text="$0" textSize="20px" />
-
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel3_4" position="220px -98px" size="195px 13px" text="$l10n_rhm_efficiency_index" />
-                <Text profile="rhmCardValue" id="fieldSummaryEfficiencyRank" position="220px -114px" size="195px 28px" text="[A]" textSize="20px" />
-
-                <!-- Row 3: Dominant Cause Banner (Full Width) -->
-                <Text profile="rhmCardSubValue" id="fieldSummaryLabel3_5" position="20px -152px" size="400px 13px" text="$l10n_rhm_causes_title" />
-                <Text profile="rhmCardValue" id="fieldSummaryDominantCause" position="20px -168px" size="400px 26px" text="--" textSize="18px" />
+                <RoundCorner profile="rhmAccentOrange" position="0px -10px" size="4px 64px" />
+                <Text profile="rhmCardSubValue" id="kpi3Label" position="18px -11px" size="294px 14px" text="$l10n_rhm_card_field_losses" />
+                <Text profile="rhmKpiValueCompact" id="kpi3Value" position="18px -28px" size="294px 28px" text="0.00%" />
+                <Text profile="rhmCardDetailText" id="kpi3Sub" position="18px -59px" size="294px 16px" text="--" />
             </GuiElement>
 
-            <!-- Table Header Box -->
-            <GuiElement profile="rhmTableHeaderContainer" position="20px -376px" size="1360px 26px">
+            <GuiElement profile="rhmCardContainer" position="1052px -154px" size="328px 84px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentLime" position="0px -10px" size="4px 64px" />
+                <Text profile="rhmCardSubValue" id="kpi4Label" position="18px -11px" size="294px 14px" text="$l10n_rhm_net_margin" />
+                <Text profile="rhmKpiValueCompact" id="kpi4Value" position="18px -28px" size="294px 28px" text="$0" />
+                <Text profile="rhmCardDetailText" id="kpi4Sub" position="18px -59px" size="294px 16px" text="--" />
+            </GuiElement>
+
+            <!-- Table Header Box (10 Non-Overlapping Columns) -->
+            <GuiElement profile="rhmTableHeaderContainer" position="20px -246px" size="1360px 28px">
                 <RoundCorner profile="rhmTableHeaderBox" />
-                <Button profile="rhmTableHeader" position="10px -3px" size="180px 20px" text="$l10n_rhm_col_field" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="200px -3px" size="100px 20px" text="$l10n_rhm_col_status" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="310px -3px" size="100px 20px" text="$l10n_rhm_col_area" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="420px -3px" size="180px 20px" text="$l10n_rhm_crop_type" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="610px -3px" size="210px 20px" text="$l10n_rhm_col_harvested" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="830px -3px" size="140px 20px" text="$l10n_rhm_col_yield" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="980px -3px" size="130px 20px" text="$l10n_rhm_col_loss" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="1120px -3px" size="170px 20px" text="$l10n_rhm_net_margin" handleFocus="false" />
-                <Button profile="rhmTableHeader" position="1300px -3px" size="50px 20px" text="$l10n_rhm_col_rank" handleFocus="false" />
+                <Button profile="rhmTableHeader" position="12px -4px" size="210px 20px" text="$l10n_rhm_col_field" handleFocus="false" />
+                <Button profile="rhmTableHeader" position="228px -4px" size="104px 20px" text="$l10n_rhm_col_type" handleFocus="false" />
+                <Button profile="rhmTableHeader" position="338px -4px" size="134px 20px" text="$l10n_rhm_col_status" handleFocus="false" />
+                <Button profile="rhmTableHeaderRight" position="478px -4px" size="92px 20px" text="$l10n_rhm_col_area" handleFocus="false" />
+                <Button profile="rhmTableHeader" position="582px -4px" size="206px 20px" text="$l10n_rhm_crop_type" handleFocus="false" />
+                <Button profile="rhmTableHeaderRight" position="794px -4px" size="120px 20px" text="$l10n_rhm_col_harvested" handleFocus="false" />
+                <Button profile="rhmTableHeaderRight" position="920px -4px" size="124px 20px" text="$l10n_rhm_col_yield" handleFocus="false" />
+                <Button profile="rhmTableHeaderRight" position="1050px -4px" size="82px 20px" text="$l10n_rhm_col_loss" handleFocus="false" />
+                <Button profile="rhmTableHeaderRight" position="1138px -4px" size="154px 20px" text="$l10n_rhm_net_margin" handleFocus="false" />
+                <Button profile="rhmTableHeaderCenter" position="1298px -4px" size="52px 20px" text="$l10n_rhm_col_rank" handleFocus="false" />
             </GuiElement>
 
-            <!-- Fields Table Content -->
-            <SmoothList id="fieldsTable" profile="rhmTable" position="20px -404px" size="1360px 250px" onClick="onClickListItem" onSelectionChanged="onListSelectionChanged">
+            <!-- Spacious Fields Table Content -->
+            <SmoothList id="fieldsTable" profile="rhmTable" position="20px -276px" size="1360px 378px" onClick="onClickListItem" onSelectionChanged="onListSelectionChanged">
                 <ListItem profile="rhmListItem">
-                    <Text profile="rhmRowCellLeft" name="colField" position="10px 0px" size="180px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colStatus" position="200px 0px" size="100px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colArea" position="310px 0px" size="100px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colCrop" position="420px 0px" size="180px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colHarvested" position="610px 0px" size="210px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colYield" position="830px 0px" size="140px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colLoss" position="980px 0px" size="130px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colMoney" position="1120px 0px" size="170px 38px" />
-                    <Text profile="rhmRowCellLeft" name="colRank" position="1300px 0px" size="50px 38px" />
+                    <Text profile="rhmRowCellLeft" name="colField" position="12px 0px" size="210px 38px" />
+                    <Text profile="rhmRowCellLeft" name="colType" position="228px 0px" size="104px 38px" />
+                    <Text profile="rhmRowCellLeft" name="colStatus" position="338px 0px" size="134px 38px" />
+                    <Text profile="rhmRowCellRight" name="colArea" position="478px 0px" size="92px 38px" />
+                    <Text profile="rhmRowCellLeft" name="colCrop" position="582px 0px" size="206px 38px" />
+                    <Text profile="rhmRowCellRight" name="colHarvested" position="794px 0px" size="120px 38px" />
+                    <Text profile="rhmRowCellRight" name="colYield" position="920px 0px" size="124px 38px" />
+                    <Text profile="rhmRowCellRight" name="colLoss" position="1050px 0px" size="82px 38px" />
+                    <Text profile="rhmRowCellRight" name="colMoney" position="1138px 0px" size="154px 38px" />
+                    <Text profile="rhmRowCellCenter" name="colRank" position="1298px 0px" size="52px 38px" />
                 </ListItem>
             </SmoothList>
 
             <!-- Scrollbar Slider -->
-            <ThreePartBitmap profile="rhmSliderBox" position="1385px -404px" size="6px 250px">
+            <ThreePartBitmap profile="rhmSliderBox" position="1385px -276px" size="6px 378px">
                 <Slider profile="fs25_listSlider" dataElementId="fieldsTable" />
             </ThreePartBitmap>
+        </GuiElement>
+
+        <!-- ================================================================== -->
+        <!-- IN-PLACE FIELD DOSSIER PANEL (DRILL-DOWN VIEW)                     -->
+        <!-- ================================================================== -->
+        <GuiElement id="fieldDetailPanel" profile="rhmSubPanel" position="0px 0px" size="1400px 700px" visible="false">
+            <!-- Dossier Header Band -->
+            <GuiElement profile="rhmStatusBandContainer" position="20px -70px" size="1360px 44px">
+                <RoundCorner profile="rhmMachineHeaderBox" />
+                <Button id="btnBackToList" profile="rhmActionButton" position="8px -6px" size="164px 32px" text="$l10n_rhm_fields_back_to_list" onClick="onClickBackToList" />
+                <Text profile="rhmStatusText" id="detailTitleText" position="182px -10px" size="446px 24px" text="--" textSize="18px" />
+                <Text profile="rhmStatusText" id="detailTypeBadge" position="634px -10px" size="122px 24px" text="--" textAlignment="center" />
+                <Text profile="rhmStatusText" id="detailStatusBadge" position="762px -10px" size="166px 24px" text="--" textAlignment="center" />
+                <Text profile="rhmCardHeaderVehicle" id="detailAreaBadge" position="934px -10px" size="114px 24px" text="--" textAlignment="right" />
+                <Button id="btnDetailPrevSeason" profile="rhmSelectorButton" position="1058px -7px" size="28px 30px" text="&lt;" onClick="onClickDetailPrevSeason" />
+                <Text profile="rhmCardHeaderVehicle" id="detailSeasonText" position="1090px -10px" size="232px 24px" text="--" textAlignment="center" />
+                <Button id="btnDetailNextSeason" profile="rhmSelectorButton" position="1326px -7px" size="28px 30px" text="&gt;" onClick="onClickDetailNextSeason" />
+            </GuiElement>
+
+            <!-- Multi-Crop Switcher Bar -->
+            <GuiElement id="detailCropBar" profile="rhmTopNavContainer" position="20px -120px" size="1360px 32px">
+                <Text profile="rhmCardSubValue" id="detailCropBarLabel" position="4px -7px" size="92px 18px" text="$l10n_rhm_fields_crops_switcher" />
+                <Text profile="rhmCardDetailText" id="detailSingleCropInfo" position="104px -7px" size="1240px 18px" text="--" textSize="13px" />
+                <Button id="btnDetailAllCrops" profile="rhmPillFilterActive" position="104px 0px" size="228px 30px" text="$l10n_rhm_fields_all_crops" onClick="onClickDetailAllCrops" visible="false" />
+                <Button id="btnDetailCrop1" profile="rhmPillFilter" position="340px 0px" size="248px 30px" text="--" onClick="onClickDetailCrop1" visible="false" />
+                <Button id="btnDetailCrop2" profile="rhmPillFilter" position="596px 0px" size="248px 30px" text="--" onClick="onClickDetailCrop2" visible="false" />
+                <Button id="btnDetailCrop3" profile="rhmPillFilter" position="852px 0px" size="248px 30px" text="--" onClick="onClickDetailCrop3" visible="false" />
+                <Button id="btnDetailCrop4" profile="rhmPillFilter" position="1108px 0px" size="248px 30px" text="--" onClick="onClickDetailCrop4" visible="false" />
+            </GuiElement>
+
+            <!-- ROW 1, CARD A: Main Harvest -->
+            <GuiElement profile="rhmCardContainer" position="20px -158px" size="440px 252px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentLime" position="0px -12px" size="4px 228px" />
+                <Text profile="rhmCardTitle" id="detailHarvCardTitle" position="18px -13px" size="406px 20px" text="$l10n_rhm_card_field_yield" />
+
+                <RoundCorner profile="rhmInnerPanel" position="16px -40px" size="408px 66px" />
+                <Text profile="rhmCardSubValue" position="26px -47px" size="230px 13px" text="$l10n_rhm_fields_harvested_area" />
+                <Text profile="rhmDetailMetricValue" id="detailHarvAreaVal" position="26px -63px" size="230px 22px" text="--" />
+                <Text profile="rhmCardSubValue" position="264px -47px" size="150px 13px" text="$l10n_rhm_field_progress" textAlignment="right" />
+                <Text profile="rhmDetailMetricValue" id="detailHarvProgressVal" position="264px -63px" size="150px 22px" text="--" textAlignment="right" />
+                <Bitmap id="detailHarvBarBg" profile="rhmGaugeTrack" position="26px -92px" size="388px 7px" />
+                <Bitmap id="detailHarvBarFill" profile="rhmGaugeFill" position="26px -92px" size="10px 7px" />
+
+                <Text profile="rhmCardSubValue" position="20px -118px" size="195px 13px" text="$l10n_rhm_clean_harvest" />
+                <Text profile="rhmDetailMetricValueLg" id="detailHarvMassVal" position="20px -134px" size="195px 24px" text="--" />
+                <Text profile="rhmCardDetailText" id="detailHarvLitersVal" position="20px -160px" size="195px 16px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="225px -118px" size="195px 13px" text="$l10n_rhm_col_yield" />
+                <Text profile="rhmDetailMetricValueLg" id="detailHarvYieldVal" position="225px -134px" size="195px 24px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="20px -188px" size="195px 13px" text="$l10n_rhm_session_duration" />
+                <Text profile="rhmDetailMetricValue" id="detailHarvDurVal" position="20px -204px" size="195px 24px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="225px -188px" size="195px 13px" text="$l10n_rhm_fuel_used" />
+                <Text profile="rhmDetailMetricValue" id="detailHarvFuelVal" position="225px -204px" size="195px 24px" text="--" />
+            </GuiElement>
+
+            <!-- ROW 1, CARD B: Straw & Byproducts -->
+            <GuiElement profile="rhmCardContainer" position="480px -158px" size="440px 252px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentCyan" position="0px -12px" size="4px 228px" />
+                <Text profile="rhmCardTitle" position="18px -13px" size="406px 20px" text="$l10n_rhm_fields_card_straw" />
+
+                <RoundCorner profile="rhmInnerPanel" position="16px -40px" size="408px 66px" />
+                <Text profile="rhmCardSubValue" position="26px -47px" size="220px 13px" text="$l10n_rhm_fields_straw_status" />
+                <Text profile="rhmDetailMetricValue" id="detailStrawStatusVal" position="26px -63px" size="220px 22px" text="--" />
+                <Text profile="rhmCardSubValue" position="252px -47px" size="162px 13px" text="$l10n_rhm_fields_straw_revenue" textAlignment="right" />
+                <Text profile="rhmDetailMetricValue" id="detailStrawRevVal" position="252px -63px" size="162px 22px" text="--" textAlignment="right" />
+                <Bitmap id="detailStrawBarBg" profile="rhmGaugeTrack" position="26px -92px" size="388px 7px" />
+                <Bitmap id="detailStrawBarFill" profile="rhmGaugeFill" position="26px -92px" size="10px 7px" />
+
+                <Text profile="rhmCardSubValue" position="20px -118px" size="195px 13px" text="$l10n_rhm_fields_straw_collected" />
+                <Text profile="rhmDetailMetricValueLg" id="detailStrawMassVal" position="20px -134px" size="195px 24px" text="--" />
+                <Text profile="rhmCardDetailText" id="detailStrawLitersVal" position="20px -160px" size="195px 16px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="225px -118px" size="195px 13px" text="$l10n_rhm_fields_straw_pickup_area" />
+                <Text profile="rhmDetailMetricValueLg" id="detailStrawAreaVal" position="225px -134px" size="195px 24px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="20px -188px" size="195px 13px" text="$l10n_rhm_fields_straw_pickup_loss" />
+                <Text profile="rhmDetailMetricValue" id="detailStrawLossVal" position="20px -204px" size="195px 24px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="225px -188px" size="195px 13px" text="$l10n_rhm_field_operations" />
+                <Text profile="rhmDetailMetricValue" id="detailStrawOpsVal" position="225px -204px" size="195px 24px" text="--" />
+            </GuiElement>
+
+            <!-- ROW 1, CARD C: Losses & Economics + 5 Cause Bars -->
+            <GuiElement profile="rhmCardContainer" position="940px -158px" size="440px 252px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentOrange" position="0px -12px" size="4px 228px" />
+                <Text profile="rhmCardTitle" position="18px -13px" size="406px 20px" text="$l10n_rhm_card_field_losses" />
+
+                <RoundCorner profile="rhmInnerPanel" position="16px -38px" size="408px 64px" />
+                <Text profile="rhmCardSubValue" position="24px -43px" size="108px 13px" text="$l10n_rhm_loss_share" />
+                <Text profile="rhmDetailMetricValue" id="detailLossRateVal" position="24px -57px" size="108px 22px" text="--" />
+                <Text profile="rhmCardDetailText" id="detailLossMassSub" position="24px -81px" size="108px 14px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="138px -43px" size="214px 13px" text="$l10n_rhm_net_margin" />
+                <Text profile="rhmDetailMetricValue" id="detailNetMarginVal" position="138px -57px" size="214px 22px" text="--" />
+                <Text profile="rhmCardDetailText" id="detailMarginSplitSub" position="138px -81px" size="276px 14px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="358px -43px" size="56px 13px" text="$l10n_rhm_col_rank" textAlignment="right" />
+                <Text profile="rhmDetailMetricValue" id="detailRankVal" position="358px -57px" size="56px 22px" text="[A]" textAlignment="right" />
+
+                <!-- 5 Loss Root Cause Bars -->
+                <Text profile="rhmCauseLabel" position="20px -112px" size="148px 18px" text="$l10n_rhm_fields_loss_short_speed" />
+                <Bitmap id="detailCauseSpeedBg" profile="rhmGaugeTrack" position="174px -118px" size="188px 7px" />
+                <Bitmap id="detailCauseSpeedFill" profile="rhmGaugeFill" position="174px -118px" size="6px 7px" />
+                <Text profile="rhmCausePct" id="detailCauseSpeedPct" position="368px -112px" size="52px 18px" text="0%" />
+
+                <Text profile="rhmCauseLabel" position="20px -138px" size="148px 18px" text="$l10n_rhm_fields_loss_short_settings" />
+                <Bitmap id="detailCauseSettingsBg" profile="rhmGaugeTrack" position="174px -144px" size="188px 7px" />
+                <Bitmap id="detailCauseSettingsFill" profile="rhmGaugeFill" position="174px -144px" size="6px 7px" />
+                <Text profile="rhmCausePct" id="detailCauseSettingsPct" position="368px -138px" size="52px 18px" text="0%" />
+
+                <Text profile="rhmCauseLabel" position="20px -164px" size="148px 18px" text="$l10n_rhm_fields_loss_short_moisture" />
+                <Bitmap id="detailCauseMoistureBg" profile="rhmGaugeTrack" position="174px -170px" size="188px 7px" />
+                <Bitmap id="detailCauseMoistureFill" profile="rhmGaugeFill" position="174px -170px" size="6px 7px" />
+                <Text profile="rhmCausePct" id="detailCauseMoisturePct" position="368px -164px" size="52px 18px" text="0%" />
+
+                <Text profile="rhmCauseLabel" position="20px -190px" size="148px 18px" text="$l10n_rhm_fields_loss_short_wear" />
+                <Bitmap id="detailCauseWearBg" profile="rhmGaugeTrack" position="174px -196px" size="188px 7px" />
+                <Bitmap id="detailCauseWearFill" profile="rhmGaugeFill" position="174px -196px" size="6px 7px" />
+                <Text profile="rhmCausePct" id="detailCauseWearPct" position="368px -190px" size="52px 18px" text="0%" />
+
+                <Text profile="rhmCauseLabel" position="20px -216px" size="148px 18px" text="$l10n_rhm_fields_loss_short_slope" />
+                <Bitmap id="detailCauseSlopeBg" profile="rhmGaugeTrack" position="174px -222px" size="188px 7px" />
+                <Bitmap id="detailCauseSlopeFill" profile="rhmGaugeFill" position="174px -222px" size="6px 7px" />
+                <Text profile="rhmCausePct" id="detailCauseSlopePct" position="368px -216px" size="52px 18px" text="0%" />
+            </GuiElement>
+
+            <!-- ROW 2, LEFT PANEL: Field / Cluster Composition -->
+            <GuiElement profile="rhmCardContainer" position="20px -422px" size="440px 232px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentCyan" position="0px -12px" size="4px 208px" />
+                <Text profile="rhmCardTitle" position="18px -13px" size="406px 20px" text="$l10n_rhm_fields_card_composition" />
+
+                <Text profile="rhmCardSubValue" position="20px -42px" size="400px 13px" text="$l10n_rhm_fields_comp_type" />
+                <Text profile="rhmDetailMetricValue" id="detailCompTypeVal" position="20px -58px" size="400px 22px" text="--" />
+
+                <RoundCorner profile="rhmInnerPanel" position="16px -88px" size="408px 74px" />
+                <Text profile="rhmCardSubValue" position="26px -94px" size="388px 13px" text="$l10n_rhm_fields_comp_members" />
+                <Text profile="rhmCompositionBody" id="detailCompMembersVal" position="26px -110px" size="388px 46px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="20px -174px" size="195px 13px" text="$l10n_rhm_fields_nominal_area" />
+                <Text profile="rhmDetailMetricValue" id="detailCompAreaVal" position="20px -190px" size="195px 24px" text="--" />
+
+                <Text profile="rhmCardSubValue" position="225px -174px" size="195px 13px" text="$l10n_rhm_fields_comp_owner" />
+                <Text profile="rhmDetailMetricValue" id="detailCompOwnerVal" position="225px -190px" size="195px 24px" text="--" />
+            </GuiElement>
+
+            <!-- ROW 2, RIGHT PANEL: Field Operations Log -->
+            <GuiElement profile="rhmCardContainer" position="480px -422px" size="900px 232px">
+                <RoundCorner profile="rhmCardSurface" />
+                <RoundCorner profile="rhmAccentLime" position="0px -12px" size="4px 208px" />
+                <Text profile="rhmCardTitle" position="18px -13px" size="272px 20px" text="$l10n_rhm_fields_ops_log_title" />
+                <Button id="btnOpsFilterAll" profile="rhmPillSmallActive" position="300px -10px" size="82px 24px" text="$l10n_rhm_filter_all" onClick="onClickOpsFilterAll" />
+                <Button id="btnOpsFilterHarvest" profile="rhmPillSmall" position="390px -10px" size="108px 24px" text="$l10n_rhm_fields_op_harvest" onClick="onClickOpsFilterHarvest" />
+                <Button id="btnOpsFilterStraw" profile="rhmPillSmall" position="506px -10px" size="108px 24px" text="$l10n_rhm_fields_op_straw" onClick="onClickOpsFilterStraw" />
+                <Text profile="rhmCardHeaderVehicle" id="detailOpsCountText" position="626px -13px" size="254px 20px" text="--" textAlignment="right" />
+
+                <GuiElement profile="rhmTableHeaderContainer" position="16px -42px" size="868px 22px">
+                    <RoundCorner profile="rhmTableHeaderBox" />
+                    <Button profile="rhmTableHeader" position="10px -2px" size="96px 18px" text="$l10n_rhm_col_type" handleFocus="false" />
+                    <Button profile="rhmTableHeader" position="112px -2px" size="240px 18px" text="$l10n_rhm_col_machine" handleFocus="false" />
+                    <Button profile="rhmTableHeaderRight" position="358px -2px" size="92px 18px" text="$l10n_rhm_col_area" handleFocus="false" />
+                    <Button profile="rhmTableHeaderRight" position="456px -2px" size="182px 18px" text="$l10n_rhm_col_harvested" handleFocus="false" />
+                    <Button profile="rhmTableHeaderRight" position="644px -2px" size="136px 18px" text="$l10n_rhm_col_lost" handleFocus="false" />
+                    <Button profile="rhmTableHeaderCenter" position="786px -2px" size="70px 18px" text="$l10n_rhm_col_rank" handleFocus="false" />
+                </GuiElement>
+
+                <SmoothList id="detailOpsTable" profile="rhmTable" position="16px -66px" size="868px 152px">
+                    <ListItem profile="rhmCompactListItem">
+                        <Text profile="rhmCompactRowCellLeft" name="opType" position="10px 0px" size="96px 30px" />
+                        <Text profile="rhmCompactRowCellLeft" name="opMachine" position="112px 0px" size="240px 30px" />
+                        <Text profile="rhmCompactRowCellRight" name="opArea" position="358px 0px" size="92px 30px" />
+                        <Text profile="rhmCompactRowCellRight" name="opHarvest" position="456px 0px" size="182px 30px" />
+                        <Text profile="rhmCompactRowCellRight" name="opLoss" position="644px 0px" size="136px 30px" />
+                        <Text profile="rhmCompactRowCellCenter" name="opRank" position="786px 0px" size="70px 30px" />
+                    </ListItem>
+                </SmoothList>
+
+                <Text profile="rhmCardDetailText" id="detailOpsEmptyText" position="24px -122px" size="852px 26px" text="--" textSize="14px" textAlignment="center" visible="false" />
+
+                <ThreePartBitmap profile="rhmSliderBox" position="886px -66px" size="6px 152px">
+                    <Slider profile="fs25_listSlider" dataElementId="detailOpsTable" />
+                </ThreePartBitmap>
+            </GuiElement>
         </GuiElement>
     </GuiElement>
 </GUI>

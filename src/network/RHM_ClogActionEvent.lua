@@ -47,12 +47,13 @@ end
 
 ---EN: Validates server authority, farm access, and proximity before applying clog state changes.
 function RHM_ClogActionEvent:run(connection)
-    if g_server == nil then
+    if g_server == nil or (connection ~= nil and connection:getIsServer()) then
         return
     end
 
     local vehicle = self.vehicle
-    if vehicle == nil or vehicle.spec_rhm_Combine == nil or vehicle.spec_rhm_Combine.cloggingSystem == nil then
+    if vehicle == nil or (vehicle.getIsSynchronized ~= nil and not vehicle:getIsSynchronized())
+        or vehicle.spec_rhm_Combine == nil or vehicle.spec_rhm_Combine.cloggingSystem == nil then
         return
     end
 
@@ -76,7 +77,6 @@ function RHM_ClogActionEvent:run(connection)
     end
 
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-    local dropPile = (settings ~= nil and settings.clogDropPile == true) or false
     if self.actionType == RHM_ClogActionEvent.ACTION_SET_REVERSING then
         clogSys:setPlayerReversing(vehicle, self.flagValue == true)
     elseif self.actionType == RHM_ClogActionEvent.ACTION_REVERSE_COMPLETE then
@@ -85,13 +85,13 @@ function RHM_ClogActionEvent:run(connection)
         if clogSys.clogState == RHM_CloggingSystem.STATE_BLOCKED and cloggingMode == 3 then
             return
         end
-        clogSys:clearBlockage(vehicle, dropPile)
+        clogSys:clearBlockage(vehicle)
     elseif self.actionType == RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE then
-        clogSys:clearBlockage(vehicle, dropPile)
+        clogSys:clearBlockage(vehicle)
     end
 
     rhm_Combine.syncCloggingData(vehicle, spec)
-    if spec.dataDirtyFlag and type(spec.dataDirtyFlag) == "number" then
-        vehicle:raiseDirtyFlags(spec.dataDirtyFlag)
+    if rhm_Combine and rhm_Combine.raiseDataDirty then
+        rhm_Combine.raiseDataDirty(vehicle)
     end
 end

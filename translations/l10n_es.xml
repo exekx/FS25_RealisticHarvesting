@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulación" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD y Visualización" />
-        <text name="input_RHM_OPEN_MENU" text="Menú Cosechadora" />
-        <text name="input_RHM_TOGGLE_HUD" text="Alternar HUD de cosecha" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Alternar cursor del ratón" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Cerrar notificación" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Menú de calibración" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Mostrar/ocultar HUD" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Activar/desactivar cursor" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Cerrar notificación" />
         <text name="rhm_hud_load" text="CARGA" />
         <text name="rhm_hud_loss" text="PÉRDIDA" />
         <text name="rhm_hud_moist" text="HUMED" />
         <text name="rhm_ai_settings_retained" text="Ajustes manuales conservados" />
-        <text name="rhm_ai_auto_tuned" text="Calibrado automáticamente" />
+        <text name="rhm_ai_auto_tuned" text="Autoajustado" />
         <text name="rhm_difficulty" text="Dificultad" />
         <text name="rhm_difficulty_motor" text="Potencia del motor" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
@@ -25,14 +24,12 @@
         <text name="rhm_diff_3" text="Realista" />
         <text name="rhm_show_yield" text="Mostrar monitor de rendimiento" />
         <text name="rhm_show_yield_short" text="Mostrar rendimiento" />
-        <text name="rhm_show_yield_long" text="Mostrar rendimiento en tiempo real en HUD (t/ha o bu/ac)" />
+        <text name="rhm_show_yield_long" text="Mostrar el rendimiento en tiempo real en el HUD (t/ha o bu/ac)." />
         <text name="rhm_yield_label" text="Rendimiento" />
         <text name="rhm_hud_short" text="Mostrar HUD" />
         <text name="rhm_hud_long" text="Mostrar información de cosecha" />
         <text name="rhm_speedlimit_short" text="Limitador de velocidad" />
-        <text name="rhm_speedlimit_long"><![CDATA[
-            Limitar automáticamente la velocidad de la cosechadora según la carga del motor
-        ]]></text>
+        <text name="rhm_speedlimit_long" text="Regula automáticamente la velocidad de cosecha según la carga del motor, la densidad del cultivo y el ancho del cabezal." />
         <text name="rhm_croploss_short" text="Activar pérdida de cosecha" />
         <text name="rhm_croploss_long" text="Calcular pérdida de cosecha al sobrecargar" />
         <text name="rhm_show_speed_short" text="Mostrar velocidad" />
@@ -59,7 +56,7 @@
         <text name="rhm_ui_feeder_speed" text="Holgura del cóncavo" />
         <text name="rhm_ui_mode_auto" text="AUTO" />
         <text name="rhm_ui_mode_manual" text="MANUAL" />
-        <text name="rhm_ui_btn_reset" text="REINICIAR" />
+        <text name="rhm_ui_btn_reset" text="RESTABLECER" />
         <text name="rhm_ui_profile_create" text="NUEVO PERFIL" />
         <text name="rhm_ui_profile_save" text="GUARDAR" />
         <text name="rhm_ui_profile_load" text="CARGAR" />
@@ -73,12 +70,15 @@
         <text name="rhm_loss_level_high" text="ALTO" />
         <text name="rhm_show_croploss_long" text="Mostrar porcentaje de pérdida en HUD" />
         <text name="rhm_show_load_warn_short" text="Mostrar avisos de carga" />
-        <text name="rhm_show_load_warn_long"><![CDATA[
-            Mostrar avisos intermitentes en caso de sobrecarga (Alta/Crítica)
-        ]]></text>
+        <text name="rhm_show_load_warn_long" text="Mostrar avisos en pantalla cuando la carga del motor sea alta o crítica." />
         <text name="rhm_overload_sounds_short" text="Sonido de sobrecarga y esfuerzo" />
-        <text name="rhm_overload_sounds_long"><![CDATA[Reproducir alarmas de cabina y sonidos de esfuerzo de la trilladora cuando la cosechadora se sobrecarga o pierde grano.]]></text>
+        <text name="rhm_overload_sounds_long" text="Reproducir sonidos de esfuerzo, embrague, atasco e inversión del alimentador." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Audio de cabina" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Física y Velocidad" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Entorno y Campo" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Atascos" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Controles, IA y Viaje" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Unidades y Consejos" />
         <text name="rhm_alarm_sounds_short" text="Zumbador de sobrecarga" />
         <text name="rhm_alarm_sounds_long" text="Modo del zumbador en cabina ante sobrecarga severa (105%+) o pérdidas elevadas (&gt;5%)." />
         <text name="rhm_alarm_mode_smart" text="Inteligente (3 pitidos)" />
@@ -126,50 +126,42 @@
         <text name="rhm_warn_overload_high" text="Cosechadora sobrecargada! Reduce la velocidad." />
         <text name="rhm_warn_overload_critical" text="COSECHADORA CRÍTICAMENTE SOBRECARGADA! Graves pérdidas!" />
         <text name="rhm_configuration_title" text="Sistemas Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Tier 1: Mecanica basica" />
-        <text name="rhm_package_sensor" text="Tier 2: Paquete de sensores" />
-        <text name="rhm_package_yield" text="Tier 3: Telemetria y monitor" />
-        <text name="rhm_package_opti" text="Tier 4: Piloto automatico AI Opti-Harvest" />
-        <text name="rhm_msg_req_level_4" text="Requiere paquete Opti-Harvest AI (Nivel 4)." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: ¡Coseche unos metros para iniciar la autocalibración!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: ¡Autocalibrado con éxito para %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Nivel 1: Mecánico" />
+        <text name="rhm_package_sensor" text="Nivel 2: Sensores de pérdidas" />
+        <text name="rhm_package_yield" text="Nivel 3: Telemetría y humedad" />
+        <text name="rhm_package_opti" text="Nivel 4: Auto-Optimización Pro" />
+        <text name="rhm_msg_req_level_4" text="Requiere el paquete Auto-Optimización Pro (Nivel 4) en la tienda." />
+        <text name="rhm_msg_auto_need_crop" text="Auto-Optimización: ¡coseche unos metros para iniciar el autoajuste!" />
+        <text name="rhm_msg_auto_calibrated" text="Auto-Optimización: ¡ajustes calibrados para %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Guía de Realistic Harvesting" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Física de carga del motor &amp; Velocidad" />
-        <text name="rhm_help_overview_sub1" text="Balance de potencia: resistencia mecánica &amp; trilla" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting sustituye la velocidad arcade fija por un modelo físico de balance de potencia del motor basado en los estándares ASABE y DLG. En el juego base, la cosechadora siempre avanza a la velocidad máxima del cabezal sin importar la densidad del cultivo. En este mod, toda la potencia útil del motor se reparte dinámicamente entre cuatro exigencias reales: el arrastre base de la transmisión y la hidrostática (8% para cosechadoras de grano y 10% para cosechadoras pesadas de raíces), el accionamiento mecánico de la barra de corte y el molinete, la energía necesaria para desgranar y tragar la biomasa vegetal a través del cilindro o rotor, y las resistencias añadidas por humedad o malas hierbas. El porcentaje de carga en pantalla indica la fracción exacta de caballos utilizados en cada segundo." />
-        <text name="rhm_help_overview_sub2" text="Control automático de velocidad &amp; Protección antiatascos" />
-        <text name="rhm_help_overview_2" text="Ya no necesita adivinar ni modificar constantemente la velocidad en el control de crucero. Baje el cabezal, conecte la trilla y entre en el cultivo: la máquina comenzará a cosechar a una velocidad segura de entrada de 5,5 km/h, permitiendo que la masa vegetal llene de manera uniforme la garganta sin sacudir el cilindro desgranador. A continuación, el controlador hidrostático inteligente ajusta la velocidad según la carga del motor, manteniéndolo en su zona de máxima eficiencia (alrededor del 80–90%). Si la máquina entra en una zona muy densa o sube una pendiente pronunciada, la automática frena suavemente (tiempo de respuesta de 0,45 s) para evitar que el motor se cale o el cilindro se atasque. En cultivos ralos, acelera de forma progresiva. La velocidad máxima siempre queda limitada por el tope de fábrica del cabezal." />
-        <text name="rhm_help_overview_sub3" text="Picador de paja &amp; Ganancia de velocidad al hilerar" />
-        <text name="rhm_help_overview_3" text="El modo de procesado de la paja determina directamente cuántos caballos quedan libres para el avance de la máquina. El picador de paja es un rotor pesado con cuchillas que gira a más de 3.000 rpm. Picar y esparcir la paja absorbe entre el 15% y el 20% de la potencia total del motor (sobre todo en cultivos fibrosos como avena, cebada o centeno). Si su cosechadora avanza con lentitud debido a la alta carga, cambie la paja a modo hilera con la tecla habitual del juego. El rotor del picador se desacopla, liberando decenas de caballos para la trilladora, y la velocidad de trabajo aumenta de inmediato entre 1,5 y 3 km/h con la misma carga de motor." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
+        <text name="rhm_help_overview_sub1" text="Balance de potencia: arrastre de la máquina y procesado del cultivo" />
+        <text name="rhm_help_overview_1" text="Realistic Harvesting sustituye las velocidades de cosecha fijas de estilo arcade por un modelo físico de balance de potencia del motor en tiempo real. La potencia disponible del motor se reparte dinámicamente entre cuatro cargas: pérdidas hidrostáticas de la transmisión (8% en cosechadoras de cereal, 10% en cosechadoras de tubérculos), accionamiento mecánico del cabezal, energía de trilla o picado del cultivo (afectada por la humedad y la densidad) y resistencia adicional por maleza o suelo húmedo. El porcentaje de Carga del motor en el HUD muestra la proporción exacta de potencia utilizada en cada momento." />
+        <text name="rhm_help_overview_sub2" text="Regulador de velocidad inteligente y tres modos de control" />
+        <text name="rhm_help_overview_2" text="Al entrar en el cultivo, la máquina mantiene una velocidad segura. Luego el regulador ajusta el avance para sostener la carga objetivo (85-90%) sin superar el límite del cabezal.&#10;&#10;Tres modos disponibles:&#10;- Adaptativo (Anticipación) (Recomendado): escanea hasta 9 m adelante y mantiene estabilidad en huellas.&#10;- Según nivel: caída física en niveles 1-2, Adaptativo en niveles 3-4 e IA.&#10;- Clásico: limitación reactiva." />
+        <text name="rhm_help_overview_sub3" text="Picador de paja frente a hilerado" />
+        <text name="rhm_help_overview_3" text="Picar y esparcir la paja consume una cantidad considerable de caballos del motor, sobre todo en cereales densos o húmedos. Si la cosechadora pierde velocidad bajo carga elevada, desactiva el picador de paja con la tecla estándar del juego para dejar la paja en hilera. Desacoplar el picador libera mucha potencia para la trilla y suele aumentar la velocidad de trabajo en 1.5–3.0 km/h." />
+        <text name="rhm_help_overview_sub4" text="Arranque independiente del cabezal y resistencia por maleza" />
+        <text name="rhm_help_overview_4" text="Cuando 'Arranque independiente del cabezal' está activado en los ajustes, encender la cosechadora solo arranca el cilindro/rotor de trilla: el cabezal permanece apagado hasta que lo conectes por separado (al contratar un trabajador IA, ambos se activan juntos). Esto permite acelerar el cilindro en vacío o vaciar restos de cultivo sin segar por accidente.&#10;&#10;Si 'Carga por maleza' está activada, las malas hierbas densas se enredan en la barra de corte y el cilindro, aumentando la carga del motor y el riesgo de atasco hasta que los campos se traten adecuadamente." />
         <text name="rhm_help_hud_title" text="2. HUD interactivo &amp; Controles" />
-        <text name="rhm_help_hud_sub1" text="Panel de telemetría: descripción de las 4 celdas" />
-        <text name="rhm_help_hud_1" text="Al subir a la cosechadora, aparece en la parte inferior de la pantalla un panel compacto de cristal oscuro. Muestra cuatro indicadores esenciales: la Celda 1 indica la carga del motor en porcentaje con aviso por colores (verde hasta el 85% para trabajo holgado; amarillo del 85% al 95% señalando la zona óptima de rendimiento; rojo por encima del 95% advirtiendo de sobrecarga). La Celda 2 muestra el nivel real de pérdidas de grano en porcentaje o la velocidad recomendada. La Celda 3 indica la humedad actual del cultivo en porcentaje o el ritmo de trabajo en hectáreas por hora. La Celda 4 presenta el rendimiento instantáneo del campo (t/ha o bu/ac) o la capacidad de trilla horaria (t/h o l/h)." />
-        <text name="rhm_help_hud_sub2" text="Arrastre con ratón (LMB), imantación &amp; Modos" />
-        <text name="rhm_help_hud_2" text="El panel HUD se puede colocar donde prefiera de su monitor. Mantenga pulsado el botón izquierdo del ratón (LMB) sobre el HUD y arrástrelo donde no tape la visibilidad desde la cabina. Al acercarlo a los bordes de la pantalla o a la parte inferior del menú de ayuda F1, una imantación magnética ajusta y fija el panel con precisión. Además, el panel responde a los clics: un solo clic izquierdo sobre las celdas 2, 3 o 4 conmuta de inmediato los datos alternativos (por ejemplo, cambiar de toneladas por hora a hectáreas por hora, o alternar entre porcentaje de pérdidas y velocidad aconsejada)." />
-        <text name="rhm_help_hud_sub3" text="Disponibilidad de sensores &amp; Rayas (--%) en máquinas antiguas" />
-        <text name="rhm_help_hud_3" text="Si se sienta en una cosechadora básica o antigua y ve rayas (--%) en vez de pérdidas o humedad, es el comportamiento realista previsto por el mod y no un fallo. Las máquinas básicas (Tier 1) carecen de fábrica de sensores piezoeléctricos de pérdidas y de higrómetros ópticos; el maquinista trabaja guiándose por el sonido del motor y la limpieza del grano en la tolva. Los sensores de las cribas se activan al instalar el paquete electrónico Tier 2 en el taller, y la lectura digital de humedad a partir del Tier 3. Al detenerse a descargar o levantar el cabezal en las cabeceras, el HUD retiene los últimos valores estables para evitar parpadeos a cero." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_sub1" text="Modo Compacto (4 celdas) frente a Monitor de rendimiento (8 celdas)" />
+        <text name="rhm_help_hud_1" text="Dentro de una cosechadora, el panel del HUD se puede usar en dos formatos (cambiables en ESC → Ajustes generales → Diseño del HUD):&#10;- Compacto (4 celdas): Carga del motor %, Pérdidas % (o Velocidad sugerida), Humedad % (o ritmo ha/h) y Rendimiento (o Caudal).&#10;- Monitor de rendimiento (8 celdas): muestra simultáneamente Carga del motor, Velocidad de trabajo, Rendimiento, Caudal, Humedad %, Pérdidas %, Ritmo de superficie (ha/h) y Densidad / Resistencia de maleza, además de indicadores en vivo de Atasco % y Estado del suelo cuando corresponde." />
+        <text name="rhm_help_hud_sub2" text="Desplazamiento, acoplamiento y celdas interactivas (MMB + LMB)" />
+        <text name="rhm_help_hud_2" text="Puedes recolocar e interactuar libremente con el HUD desde la cabina:&#10;- Pulsa el botón central del ratón (MMB) para desbloquear el cursor interactivo sin pausar la partida (pulsa MMB o Esc para volver al control de cámara).&#10;- Arrastra el HUD con el botón izquierdo del ratón (LMB) a cualquier punto de la pantalla; al acercarlo al cuadro de ayuda F1, al reloj superior derecho o a los bordes, encaja magnéticamente.&#10;- Haz clic en cada celda para alternar subvistas (p. ej., t/h frente a l/h, o Maleza % frente a Resistencia %)." />
+        <text name="rhm_help_hud_sub3" text="Telemetría de atascos, humedad y suelo en el HUD" />
+        <text name="rhm_help_hud_3" text="Durante la cosecha, el HUD te avisa antes de que un problema detenga la máquina:&#10;- Aparece un indicador de Atasco del alimentador conforme se acumula material (se vuelve amarillo al 35% Aviso, naranja/rojo al 65% Embrague de seguridad y alerta al 100% Bloqueo).&#10;- Humedad muestra el % de humedad del grano, la humedad superficial de la hilera o el estado del subsuelo (Seco / Óptimo / Pegajoso / Embarrado) en cosechadoras de tubérculos.&#10;- Al levantar el cabezal en cabeceras se retiene brevemente la última lectura estable de rendimiento para evitar parpadeos." />
+        <text name="rhm_help_hud_sub4" text="Por qué las máquinas antiguas muestran guiones (--%) en vez de cifras" />
+        <text name="rhm_help_hud_4" text="Si una máquina básica muestra '--%', es realismo intencionado:&#10;- Nivel 1 (Mecánico): sin sensores electrónicos.&#10;- Nivel 2 (Sensores de pérdidas): activa el % de pérdidas.&#10;- Nivel 3 (Telemetría) y Nivel 4 (Auto-Optimización Pro): añaden sensor de humedad." />
         <text name="rhm_help_calibration_title" text="3. Terminal de calibración en cabina (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Ajustes en cosechadoras básicas (Tier 1): reglaje manual" />
-        <text name="rhm_help_calibration_main_text" text="Pulse Mayús derecha + K en la cabina para abrir la pantalla táctil de ajustes. En máquinas básicas (Tier 1) no hay memoria digital: los botones de guardar perfiles, cargar y el piloto automático están bloqueados con candados, y las marcas de guía óptima están ocultas. Cómo poner a punto la máquina: el botón de reinicio inferior devuelve todos los mandos al 50% neutro. A partir de ahí, regule según las reglas de la trilla: en cereales finos (trigo, cebada), mantenga el cilindro al 60–70%, el ventilador de limpieza al 65–75% y las cribas al 50–60%. En semillas grandes (maíz, girasol), las revoluciones del cilindro deben bajarse forzosamente al 35–45% para evitar que los batidores partan el grano." />
-        <text name="rhm_help_calibration_rotor_sub" text="Calibración en Tier 2–3: franjas verdes &amp; Guardado" />
-        <text name="rhm_help_calibration_rotor_text" text="Al mejorar la cosechadora al nivel Tier 2, aparece en cada barra una franja verde de ajuste óptimo («sweet-spot»), calculada para el cultivo que entra por la garganta. Instrucciones de puesta en marcha: avance unos metros en el cultivo para que la máquina lo identifique, abra el terminal (Shift+K) y desplace cada deslizador con los botones [-] y [+] hasta la zona verde. ¡Pulse enseguida «GUARDAR»! La máquina guardará estos valores en su memoria de perfil. Solo tras guardar por primera vez se activará el botón «CARGAR»: cuando vuelva a cosechar este cultivo más adelante, un toque en «CARGAR» restaurará sus ajustes. En Tier 3, aparecen además tarjetas dinámicas de carga, rendimiento y pérdidas estimadas." />
-        <text name="rhm_help_calibration_presets_sub" text="Calibración automática en un toque en máquinas Tier 4" />
-        <text name="rhm_help_calibration_presets_text" text="Los propietarios de cosechadoras con el paquete superior Tier 4 (Opti-Harvest AI) no necesitan mover mandos ni guardar perfiles manualmente. En la esquina superior derecha se desbloquea el botón «AI AUTO-CALIB»: una pulsación lee la humedad, la densidad vegetal y en un segundo aplica los ajustes ideales de trilla directamente desde la base de datos agronómica. Además, el piloto automático activo corrige sobre la marcha cada 2 segundos el cilindro y el ventilador si encuentra hondonadas húmedas o manchones de malas hierbas." />
-
-                        <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
+        <text name="rhm_help_calibration_main_sub" text="Ajuste de cosechadoras Nivel 1 y asignaciones de teclas" />
+        <text name="rhm_help_calibration_main_text" text="Pulsa Mayús derecha + K (RShift+K) dentro de una cosechadora para abrir el Terminal de Calibración. Las máquinas de Nivel 1 son puramente mecánicas: las bandas verdes óptimas, los perfiles guardados y los botones de IA están bloqueados, por lo que el operario ajusta los parámetros manualmente según el cultivo y la carga del motor.&#10;&#10;Todos los controles principales (RPM de rotor/cilindro, cóncavo mm, RPM del ventilador de limpieza, cribas superior e inferior mm y Carga objetivo %) también pueden asignarse a teclas del teclado, volantes o joysticks en el menú Controles de FS25." />
+        <text name="rhm_help_calibration_rotor_sub" text="Nivel 2–3: Zonas verdes óptimas, indicadores SEP / CLN y perfiles guardados" />
+        <text name="rhm_help_calibration_rotor_text" text="Mejorar al Nivel 2 desbloquea zonas óptimas de color verde brillante en cada deslizador y el guardado de perfiles por cultivo:&#10;- Los indicadores en vivo SEP (Separación) y CLN (Limpieza) en la tableta muestran al instante si las pérdidas provienen del cilindro/cóncavo o del ventilador/cribas.&#10;- Usa [-] / [+] o arrastra los deslizadores a las zonas verdes (que se desplazan automáticamente cuando sube la humedad), luego haz clic en 'SAVE PROFILE' (añade notas o etiquetas opcionales) y gestiona tus ajustes guardados cuando quieras en la pestaña desplazable 'PROFILES'.&#10;- El Nivel 3 añade tarjetas en vivo de Carga del motor, Eficiencia y Pérdida prevista." />
+        <text name="rhm_help_calibration_presets_sub" text="Nivel 4 Auto-Optimización Pro: ajuste en un clic" />
+        <text name="rhm_help_calibration_presets_text" text="El nivel 4 desbloquea el botón 'AUTO-AJUSTE' y el ajuste continuo en marcha según cultivo y humedad.&#10;&#10;Al cosechar, optimiza rotor y ventilador cada 2 segundos." />
+        <text name="rhm_help_calibration_nav_sub" text="Arrastre, acoplamiento y cierre limpio con Esc" />
+        <text name="rhm_help_calibration_nav_text" text="Al igual que el HUD, el Terminal de Calibración puede arrastrarse desde su barra superior y acoplarse magnéticamente bajo el reloj superior derecho.&#10;&#10;Pulsa Mayús derecha + K (RShift+K) de nuevo o Esc para cerrar la tableta limpiamente: Esc cierra únicamente la ventana emergente de guardar perfil o la propia tableta sin abrir debajo el menú de pausa de FS25." />
         <text name="rhm_help_presets_title" text="4. Manual de calibración de cultivos (RPM y mm)" />
         <text name="rhm_help_presets_sub1" text="Ajustes universales: Por qué RPM y mm son idénticos en todas las cosechadoras" />
         <text name="rhm_help_presets_1" text="En la tableta de cabina (Shift Derecho + K), todos los parámetros se muestran en unidades físicas reales: revoluciones por minuto (RPM) y holguras (mm). Regla agronómica fundamental: los ajustes óptimos base para cualquier cultivo son IDÉNTICOS en cualquier modelo de cosechadora, sin importar su potencia (de 300 a 800 CV) o el ancho del cabezal. Las propiedades de la espiga de trigo o la mazorca de maíz no cambian: el trigo siempre requiere ~800 RPM de rotor y ~960 RPM de ventilador, o el grano no se trillará o saldrá expulsado con el tamo. La potencia y el ancho determinan únicamente la velocidad de avance (km/h) y el caudal (t/h), regulados automáticamente por RHM para evitar sobrecargas." />
@@ -177,89 +169,91 @@
         <text name="rhm_help_presets_2" text="Para cosechadoras estándar (Tier 1) sin zonas verdes iluminadas, aplique estos valores de fábrica:&#10;&#10;- Trigo: Velocidad Rotor 780–820 RPM | Holgura del cóncavo 5–7 mm | Velocidad Ventilador 940–980 RPM | Criba Superior 14–15 mm | Criba Inferior 6–8 mm.&#10;&#10;- Cebada: Rotor 780–820 RPM | Cóncavo 6–8 mm | Ventilador 980–1020 RPM | Criba Sup. 14–15 mm | Criba Inf. 7–9 mm (las aristas duras exigen aire potente).&#10;&#10;- Avena: Rotor 680–720 RPM | Cóncavo 5–7 mm | Ventilador 730–770 RPM | Criba Sup. 14–16 mm | Criba Inf. 6–8 mm (glumas ligeras; ventilador &gt;850 RPM expulsa grano).&#10;&#10;- Maíz grano: Rotor 310–350 RPM | Cóncavo 28–32 mm | Ventilador 930–970 RPM | Criba Sup. 19–21 mm | Criba Inf. 11–13 mm (ATENCIÓN: velocidad mínima para no destrozar mazorcas).&#10;&#10;- Girasol: Rotor 340–380 RPM | Cóncavo 23–27 mm | Ventilador 730–770 RPM | Criba Sup. 17–19 mm | Criba Inf. 9–11 mm (trilla suave protege capítulos secos).&#10;&#10;- Colza: Rotor 480–520 RPM | Cóncavo 16–19 mm | Ventilador 680–720 RPM | Criba Sup. 8–10 mm | Criba Inf. 3–5 mm (semilla fina; ventilador &gt;750 RPM expulsa cosecha).&#10;&#10;- Soja: Rotor 540–580 RPM | Cóncavo 17–19 mm | Ventilador 960–1000 RPM | Criba Sup. 15–17 mm | Criba Inf. 8–10 mm.&#10;&#10;- Guisantes, Habas: Rotor 410–450 RPM | Cóncavo 14–16 mm | Ventilador 980–1020 RPM | Criba Sup. 17–19 mm | Criba Inf. 8–10 mm.&#10;&#10;- Arroz y Arroz de grano largo: Rotor 700–740 RPM | Cóncavo 6–8 mm | Ventilador 1030–1070 RPM | Criba superior 15–17 mm | Criba inferior 6–8 mm (paja abrasiva y húmeda).&#10;&#10;- Sorgo: Rotor 580–620 RPM | Cóncavo 17–19 mm | Ventilador 1080–1120 RPM | Criba superior 14–16 mm | Criba inferior 7–8 mm (las panículas densas requieren alto caudal de aire).&#10;&#10;- Semillas de hierba (Amapola, Trébol): Rotor 780–820 RPM | Cóncavo 4–6 mm | Ventilador 430–470 RPM | Criba Sup. 6–8 mm | Criba Inf. 2–4 mm (¡ventilación mínima!)." />
         <text name="rhm_help_presets_sub3" text="Picadoras de forraje, cosechadoras de raíces y maquinaria especial" />
         <text name="rhm_help_presets_3" text="Para maquinaria especializada, Shift+K gestiona sus órganos de trabajo específicos:&#10;&#10;- Picadoras de forraje: Las pérdidas de grano son cero (0%). Ensilado de maíz — Acelerador 1300–1350 RPM, Tambor picador 1150–1170 RPM, Rodillos de alimentación 470–500 RPM. Recogida de hileras (heno/paja) — Acelerador 1150–1200 RPM, Tambor 1070–1100 RPM, Rodillos 450–470 RPM. Corte directo de hierba — Acelerador 1230–1270 RPM, Tambor 1120–1140 RPM, Rodillos 410–430 RPM. Álamo (astillas) — Acelerador 1350–1400 RPM, Tambor picador 1180–1200 RPM, Rodillos de alimentación 380–400 RPM.&#10;&#10;- Cosechadoras de raíces: Patatas — Turbina 600–620 RPM, Rodillos de limpieza 190–210 RPM, Cinta elevadora 300–320 RPM (protege tubérculos). Remolacha azucarera, Remolacha roja — Turbina 630–650 RPM, Rodillos 230–250 RPM, Elevador 290–310 RPM. Zanahorias — Turbina 620–640 RPM, Rodillos 200–220 RPM, Cinta 300–310 RPM. Cebollas — Turbina 840–860 RPM, Rodillos 200–220 RPM, Cinta 260–270 RPM.&#10;&#10;- Cosechadoras de verduras: Judías verdes (Green Beans) — Turbina de limpieza 700–720 RPM, Rotor desvainador 170–190 RPM, Elevador 280–300 RPM. Espinacas (Spinach) — Turbina 550–580 RPM, Molinete de corte 140–160 RPM, Elevador 270–290 RPM (cosecha suave para hojas delicadas).&#10;&#10;- Algodón: Ventilador 3600–3800 RPM, Husillos 210–230 RPM, Tambores 210–230 RPM.&#10;&#10;- Caña de azúcar (Sugar Cane): Extractor primario 1150–1200 RPM, Tambores picadores 180–200 RPM, Cinta elevadora 280–300 RPM.&#10;&#10;- Uva: Sacudidores 450–470 RPM, Cinta 110–120 RPM, Ventiladores 1250–1300 RPM.&#10;&#10;- Aceituna: Sacudidores 540–560 RPM, Cinta 105–115 RPM, Ventiladores 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Humedad del cultivo: Efectos físicos y ajuste en directo" />
-        <text name="rhm_help_presets_4" text="RHM es compatible con mods externos de humedad e incorpora un simulador climático diurno (rocío matutino 16–18%, ventana seca de la tarde 11–13.5%, lluvia &gt;22%). El umbral de seguridad base es 14.0% (colza: 9.0%). Cada 1% de humedad por encima añade +2% de resistencia al motor y +0.35% de pérdidas inevitables por adherencia del grano a la paja mojada.&#10;&#10;Regla de corrección con humedad superior al 14%:&#10;&#10;1. Aumente el rotor en +50...80 RPM (ej. trigo a 860 en vez de 800 RPM) para tragar mejor la paja dura.&#10;&#10;2. Aumente el ventilador en +30...50 RPM (990 en vez de 950 RPM) para elevar la paja húmeda y pesada.&#10;&#10;3. Abra la criba superior +1...2 mm más.&#10;&#10;En Tier 2–3, la franja verde se desplaza automáticamente; en Tier 4, el piloto automático ajusta todo en tiempo real." />
+        <text name="rhm_help_presets_sub4" text="Zonas de humedad del cultivo y calibración en cultivo húmedo" />
+        <text name="rhm_help_presets_4" text="La humedad afecta a la resistencia de trilla y a las pérdidas de grano en tres zonas claras respecto al límite seguro de cada cultivo (p. ej., 14.0% en trigo, 9.0% en colza, 15.0% en maíz):&#10;- Zona Verde (hasta el límite): cultivo seco óptimo; sin penalización por humedad y con eficiencia total.&#10;- Zona Amarilla (+0.1% a +4.0% sobre el límite): la paja húmeda aumenta la carga; llevar los deslizadores a las zonas verdes desplazadas reduce drásticamente las pérdidas a costa de mayor carga de motor.&#10;- Zona Roja (&gt; +4.0% sobre el límite o lluvia): cultivo muy mojado; ni siquiera un ajuste óptimo evita toda pérdida por humedad y el arrastre del motor sube bruscamente.&#10;&#10;Regla práctica para grano algo húmedo (14–16%): sube las RPM del rotor (+50–80 RPM), aumenta el ventilador (+30–50 RPM) y abre ligeramente la criba superior (+1–2 mm). Las tabletas de Nivel 2–4 desplazan automáticamente las franjas verdes." />
         <text name="rhm_help_presets_sub5" text="Cultivos moddeados y mapas personalizados: Ajustes y autodetección" />
         <text name="rhm_help_presets_5" text="1. Cultivos moddeados integrados en RHM:&#10;&#10;- Centeno, Triticale, Espelta: ajustar como trigo (Rotor 780–820 RPM, Cóncavo 5–7 mm, Ventilador 940–980 RPM, Cribas 14/7 mm).&#10;&#10;- Trigo sarraceno: Rotor 530–570 RPM, Cóncavo 12–14 mm, Ventilador 730–770 RPM, Cribas 12/6 mm.&#10;&#10;- Mijo: Rotor 780–820 RPM, Cóncavo 5–7 mm, Ventilador 850–890 RPM, Cribas 14/7 mm.&#10;&#10;- Lino, Mostaza: Rotor 830–870 RPM, Cóncavo 14–16 mm, Ventilador 780–820 RPM, Cribas 9/4 mm.&#10;&#10;- Amapola: Rotor 430–470 RPM, Cóncavo 12–14 mm, Ventilador 430–470 RPM, Cribas 7/3 mm (¡microsemillas!).&#10;&#10;- Cáñamo: Rotor 630–670 RPM, Cóncavo 12–14 mm, Ventilador 830–870 RPM, Cribas 14/7 mm.&#10;&#10;- Cártamo: como girasol (Rotor 340–380 RPM, Ventilador 730–770 RPM, Cribas 18/10 mm).&#10;&#10;- Trébol / Semillas forrajeras: Rotor 780–820 RPM, Cóncavo 4–6 mm, Ventilador 430–470 RPM, Cribas 7/3 mm.&#10;&#10;- Alfalfa (ensilado): Ventilador ~1250, Tambor ~1130, Rodillos ~420 RPM.&#10;&#10;2. Autodetección de cultivos desconocidos: RHM lee la densidad por litro y la presencia de hilera de paja en el mapa. Regla de las 4 familias (Tier 1): cereales con paja = como trigo; semillas oleaginosas = como colza; legumbres = como guisantes; hierbas = ventilación mínima. En Tier 2–4, la franja verde se calcula automáticamente." />
-
-        <!-- PAGE 5: FIELD JOB COUNTER & FLEET RECORDS (SHIFT+J / SHIFT+R) -->
-        <text name="rhm_help_trip_title" text="5. Contador de campo &amp; Gestión de flota (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Libro de registro del campo actual: balance exacto" />
-        <text name="rhm_help_trip_1" text="Pulse Mayús derecha + J en la cabina para abrir el centro de análisis con 4 pestañas. La primera pestaña es un odómetro digital de la parcela actual que lleva una contabilidad estricta: suma la superficie segada en hectáreas, pesa el grano recolectado en toneladas y litros, cronometra el tiempo neto de siega (descontando paradas de descarga y giros en cabecera) y calcula el rendimiento medio junto con el ritmo de trabajo en toneladas y hectáreas por hora. Así sabrá la productividad real de la tierra mucho antes de llevar el grano al silo." />
-        <text name="rhm_help_trip_sub2" text="Pérdidas económicas, nota del operario &amp; Diagnóstico" />
-        <text name="rhm_help_trip_2" text="El odómetro no solo anota los kilos perdidos, sino que calcula el quebranto económico en dinero del juego (€, $ o £) según las cotizaciones actuales de mercado. Un algoritmo califica la conducción con notas de la [A] (conducción impecable, pérdidas inferiores al 1%) a la [E] (conducción deficiente, pérdidas cuantiosas). Bajo la nota, cuatro barras de diagnóstico desglosan las causas exactas: exceso de velocidad, humedad del cultivo, desgaste de cuchillas o inclinación lateral en laderas." />
-        <text name="rhm_help_trip_sub3" text="Puesta a cero rápida en cabina (Mayús derecha + R)" />
-        <text name="rhm_help_trip_3" text="Al entrar a un campo nuevo o para iniciar una medición de control, no hace falta abrir ningún menú: mantenga pulsado Mayús derecha + R durante 1 segundo al volante. El contador volverá a cero al instante con un aviso sonoro y notificación en pantalla. Además, en los ajustes del juego existe una función de reinicio inteligente (Smart) que pone a cero el contador al cambiar de número de campo o de cultivo en tolva." />
-        <text name="rhm_help_trip_sub4" text="Registro de fincas, historial de cosechas &amp; Flota" />
-        <text name="rhm_help_trip_4" text="La pestaña «Campos de la finca» registra todas las parcelas en propiedad con su superficie y cosechas anteriores. «Análisis de campaña» muestra la evolución mensual y anual de la producción. La pestaña «Flota de cosechadoras» permite al encargado controlar todas las máquinas en tiempo real: ver quién conduce (jugador o contratado), cultivo, velocidad, carga del motor, rendimiento t/h, desgaste de cuchillas y nivel electrónico instalado." />
-
-        <!-- PAGE 6: CROP LOSSES & ROOT CAUSES -->
+        <text name="rhm_help_trip_title" text="5. Dossier de campo, viaje y análisis de flota (Shift+J)" />
+        <text name="rhm_help_trip_sub1" text="Centro analítico de 5 pestañas (en cabina y a pie)" />
+        <text name="rhm_help_trip_1" text="Pulsa Mayús derecha + J (RShift+J) en cualquier momento —tanto dentro de la cosechadora como a pie— para abrir el Centro Analítico (pulsa de nuevo RShift+J o Esc para cerrar). En cabina se muestran 5 pestañas (y 4 pestañas de granja a pie):&#10;1. Viaje actual (odómetro dentro de la cosechadora)&#10;2. Campos de la granja y Dossier de campo&#10;3. Flota de cosechadoras (telemetría en vivo de toda la maquinaria)&#10;4. Análisis de campaña (desglose anual y por cultivo)&#10;5. 'RH Map' (mapa interactivo de humedad y límites escaneados)." />
+        <text name="rhm_help_trip_sub2" text="Viaje actual, 5 causas de pérdida y reinicio rápido (RShift+R)" />
+        <text name="rhm_help_trip_2" text="Dentro de una cosechadora, Viaje actual registra la superficie cosechada (ha), peso neto (t), combustible usado (L), tiempo de trabajo, rendimiento (t/ha), pérdida económica y nota de eficiencia del operario de [A] (mejor) a [D]. Cinco barras de diagnóstico desglosan las causas exactas de pérdida: Velocidad/Sobrecarga, Ajustes de calibración, Humedad, Desgaste del cabezal e Inclinación del campo.&#10;&#10;Mantén pulsado Mayús derecha + R (RShift+R) durante 1 segundo en cabina para reiniciar el contador y archivar la pasada, o usa 'Reinicio automático del viaje' (Inteligente / Cambio de cultivo / Manual) en los ajustes de ESC." />
+        <text name="rhm_help_trip_sub3" text="Campos de la granja rediseñado y Dossier de campo integrado" />
+        <text name="rhm_help_trip_3" text="La pestaña Campos de la granja muestra una fila resumida por campo o conjunto de campos fusionados (sin filas duplicadas de cultivos o paja), con filtros de Propiedad (Todos / Propios / Contratos), Estado (En curso / Listo / Creciendo / Cosechado) y Campaña/Histórico.&#10;&#10;Pulsa X (o 'Abrir campo') en cualquier fila para abrir el Dossier de campo detallado: consulta la superficie real escaneada, pestañas de cultivo si varias especies comparten parcela fusionada, una tarjeta dedicada de Paja (estado, margen, masa recogida), 5 barras de causas de pérdida, composición de la parcela y un Registro de operaciones máquina por máquina." />
+        <text name="rhm_help_trip_sub4" text="Flota de cosechadoras y análisis plurianual de campañas" />
+        <text name="rhm_help_trip_4" text="Flota de cosechadoras te permite supervisar cada máquina de tu granja en tiempo real desde cualquier lugar: ubicación activa (Campo # o Estacionada en base), velocidad, carga del motor, caudal (t/h), nivel de tolva, desgaste del cabezal y nivel de electrónica.&#10;&#10;Análisis de campaña agrupa el rendimiento plurianual de la granja, los cultivos más cosechados y las estadísticas totales de pérdidas entre campañas." />
         <text name="rhm_help_croploss_title" text="6. Pérdidas de grano &amp; Diagnóstico de causas" />
-        <text name="rhm_help_croploss_sub1" text="Descuento físico del grano directamente de la tolva" />
-        <text name="rhm_help_croploss_1" text="En Realistic Harvesting las pérdidas no son cifras abstractas. El grano que no llega a separarse o que sale expulsado por las cribas con el tamo se descuenta físicamente en tiempo real directamente de la tolva de la cosechadora. Si corre demasiado, verá menguar la cosecha ante sus ojos, llevando al almacén entre un 5% y un 15% menos de producto por hectárea del que debiera. Si tiene activado el hilerado, el grano perdido queda depositado en el cordón de paja. En picadoras de forraje y cosechadoras de algodón las pérdidas de grano están anuladas, ya que se recolecta la biomasa completa." />
-        <text name="rhm_help_croploss_sub2" text="Cuatro factores de pérdida &amp; Cómo solucionarlos" />
-        <text name="rhm_help_croploss_2" text="Las pérdidas totales proceden de cuatro causas: 1. Velocidad y sobrecarga: según la norma ISO 8210, las pérdidas se inician a partir del 80% de carga de motor, rebasan el 1% admisible al 95% de carga y saturan por completo las cribas por encima del 110% con expulsión masiva de grano al suelo. Solución: mantener la carga entre el 85% y el 90%. 2. Humedad y rocío: por encima del 14% de humedad, la paja mojada se apelmaza y retiene grano (+0,35% de pérdida por cada 1% de exceso de agua). Solución: segar con sol en las horas centrales. 3. Desgaste de cuchillas: cuchillas desafiladas (> 15% de desgaste) desgranan las espigas antes de entrar a la máquina (hasta 3% de pérdida). Solución: reparar la barra de corte a tiempo. 4. Inclinación: desniveles de más de 4° desvían el grano hacia un costado de las cribas (hasta 5% de pérdida)." />
-        <text name="rhm_help_croploss_sub3" text="Zumbador acústico de cabina (Smart Buzzer): alarma" />
-        <text name="rhm_help_croploss_3" text="Cuando la carga del motor supera el 95% o las pérdidas rebasan el 5%, el terminal de la cabina emite un aviso sonoro de alarma agrícola. En el modo recomendado Smart Buzzer, el zumbador emite tres toques suaves de 0,3 segundos y hace una pausa de 18 segundos, avisando al maquinista sin resultar molesto. ¿Suena la alarma? Reduzca el avance, compruebe la apertura de cribas en Shift+K o desconecte el picador de paja: las pérdidas se detendrán en el acto. El volumen se regula del 0% al 100% en las opciones del juego." />
-
-        <!-- PAGE 7: ELECTRONICS PROGRESSION PACKAGES (TIERS 1-4) -->
+        <text name="rhm_help_croploss_sub1" text="Descuentos físicos en tolva y comportamiento del hilerado de paja" />
+        <text name="rhm_help_croploss_1" text="Las pérdidas en Realistic Harvesting son totalmente físicas: el grano sin trillar o aventado se descuenta directamente del rendimiento que entra en la tolva en lugar de ser cifras ficticias. Superar la carga óptima o segar con mala calibración reduce visiblemente el tonelaje cosechado.&#10;&#10;Con el hilerado de paja activo, el grano no separado cae por detrás sobre la hilera; en picadoras de forraje y cosechadoras de algodón, la pérdida de trilla es del 0% porque se aprovecha toda la biomasa." />
+        <text name="rhm_help_croploss_sub2" text="Cinco factores principales de pérdida y cómo minimizarlos" />
+        <text name="rhm_help_croploss_2" text="Todas las pérdidas se registran en 5 causas visibles en Shift+J:&#10;1. Velocidad y sobrecarga: forzar la carga del motor por encima del 85–95% satura la separación y las cribas.&#10;2. Ajustes de calibración: rotor, cóncavo, ventilador o cribas fuera de la zona verde parten grano o lo expulsan por detrás.&#10;3. Humedad del cultivo: cosechar por encima del límite seguro en zona Amarilla o Roja hace que la paja húmeda atrape grano.&#10;4. Desgaste del cabezal: las cuchillas gastadas desgranan espigas en el corte; repara los cabezales con regularidad.&#10;5. Inclinación del campo: la pendiente lateral (&gt;4°) desplaza el material hacia un lado de la caja de cribas, reduciendo la separación." />
+        <text name="rhm_help_croploss_sub3" text="Alarma de sobrecarga en cabina y diagnóstico en pantalla" />
+        <text name="rhm_help_croploss_3" text="Cuando la carga del motor supera el 95% o las pérdidas suben bruscamente, el terminal de cabina emite una alarma de sobrecarga. En el modo recomendado 'Zumbador inteligente', emite tres pitidos breves con 18 segundos de pausa para avisarte sin ruido constante.&#10;&#10;Cuando oigas la alarma, reduce la velocidad, revisa tus zonas de calibración en Shift+K (especialmente SEP/CLN), comprueba el % de atasco o desconecta el picador de paja para recuperar reserva de potencia." />
         <text name="rhm_help_upgrades_title" text="7. Paquetes electrónicos (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Mejoras en el taller: 4 niveles para cada presupuesto" />
-        <text name="rhm_help_upgrades_1" text="Cualquier cosechadora del juego (al comprarla en la tienda o ya aparcada en la nave de la finca) puede equiparse con un paquete electrónico RHM. Entre en la zona de taller, pulse la tecla de configuración y elija «RHM Paquete electrónico». Hay cuatro niveles: Tier 1 «Estándar» (0 €, base mecánica de fábrica), Tier 2 «Kit de sensores» (3.500 €), Tier 3 «Monitor de rendimiento» (8.500 €) y Tier 4 «Opti-Harvest AI» (15.000 €). El nivel montado se visualiza en la cabecera de Shift+K y en el registro de flota." />
-        <text name="rhm_help_upgrades_sub2" text="Tier 1 (Mecánica básica) frente a Tier 2 (Kit de sensores)" />
-        <text name="rhm_help_upgrades_2" text="Las cosechadoras Tier 1 disponen de un manejo mecánico clásico sin electrónica: el HUD muestra rayas en lugar de pérdidas, la pantalla carece de ayudas visuales, el operario se guía por el rugido del motor y los trabajadores contratados cometen desvíos de ajuste notables (hasta ±18%). El paquete Tier 2 (3.500 €) es la mejora inicial clave: añade sensores piezoeléctricos de pérdidas en las cribas (porcentaje de pérdidas en el HUD) y desbloquea las franjas verdes en Shift+K. El error de los ayudantes baja a ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Tier 3 (Telemetría &amp; Perfiles) y Tier 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="El paquete Tier 3 (8.500 €) incorpora un higrómetro óptico (% humedad en HUD), abre las tarjetas de carga y rendimiento mecánico en Shift+K, permite guardar perfiles propios y supervisar la flota en Shift+J (el error de los empleados baja a ±4%). El paquete tope de gama Tier 4 (15.000 €) desbloquea el piloto automático completo: «AI AUTO-CALIB» ajusta la máquina en un toque, el control dinámico rectifica cada 2 segundos cilindro y viento según la humedad, la penalización por humedad se rebaja un 50% y los trabajadores cosechan con 0% de error." />
-
-        <!-- PAGE 8: AI WORKERS & AUTOPILOTS -->
+        <text name="rhm_help_upgrades_sub1" text="Cuatro niveles de electrónica en concesionario y taller" />
+        <text name="rhm_help_upgrades_1" text="Cada cosechadora puede mejorarse en tienda o taller:&#10;- Nivel 1 'Mecánico' (0 €)&#10;- Nivel 2 'Sensores de pérdidas' (3.500 €)&#10;- Nivel 3 'Telemetría y humedad' (8.500 €)&#10;- Nivel 4 'Auto-Optimización Pro' (15.000 €)" />
+        <text name="rhm_help_upgrades_sub2" text="Nivel 1 (Mecánico) vs Nivel 2 (Sensores de pérdidas)" />
+        <text name="rhm_help_upgrades_2" text="Las cosechadoras de Nivel 1 carecen de sensores electrónicos: el HUD muestra '--%' en pérdidas y humedad, las zonas verdes en los deslizadores de Shift+K están ocultas y los trabajadores IA cometen grandes errores de ajuste (hasta ±18%).&#10;&#10;El Nivel 2 (€3,500) instala sensores piezoeléctricos de pérdidas en cribas (Pérdidas % en vivo en el HUD), muestra zonas verdes óptimas en todos los deslizadores de Shift+K, desbloquea memoria de cultivos 'SAVE PROFILE' / 'PROFILES' y reduce el error de calibración de la IA a ±10%." />
+        <text name="rhm_help_upgrades_sub3" text="Nivel 3 (Telemetría) y Nivel 4 (Auto-Optimización Pro)" />
+        <text name="rhm_help_upgrades_3" text="Nivel 3 (8.500 €): sensor de humedad, tarjetas en vivo, flota y error IA ±4%.&#10;&#10;Nivel 4 (15.000 €): 'AUTO-AJUSTE', ajuste continuo cada 2 s y 0% error IA." />
         <text name="rhm_help_ai_workers_title" text="8. Trabajadores contratados &amp; Pilotos automáticos" />
-        <text name="rhm_help_ai_workers_sub1" text="Control automático de velocidad &amp; Frenado de ayudantes" />
-        <text name="rhm_help_ai_workers_1" text="Los operarios de la IA estándar y los sistemas automáticos ya no cosechan a la velocidad máxima teórica del cabezal tirando grano al campo. RHM toma el control de la velocidad a través del motor, manteniendo al ayudante en el margen seguro del 85–95% de carga. Si en laderas o zonas difíciles las pérdidas superan el límite de la explotación (2,0%), la máquina frena sola al ayudante para evitar que el grano termine esparcido en la paja." />
+        <text name="rhm_help_ai_workers_sub1" text="Control de velocidad del motor e inmunidad a atascos de la IA" />
+        <text name="rhm_help_ai_workers_1" text="Los trabajadores contratados de la IA y pilotos automáticos de campo se gobiernan automáticamente mediante el controlador de carga del motor de la cosechadora para que ya no crucen los campos a velocidades irreales con pérdidas masivas. El regulador mantiene a los ayudantes en una franja productiva de 85–95% de carga y los frena automáticamente si las pérdidas superan el límite objetivo de tu granja.&#10;&#10;Para garantizar que los ayudantes trabajen sin supervisión con fiabilidad, los trabajadores de IA son inmunes al atasco del alimentador." />
         <text name="rhm_help_ai_workers_sub2" text="Cualificación del personal: efecto del equipamiento" />
-        <text name="rhm_help_ai_workers_2" text="Cuando un trabajador contratado se pone al volante, ajusta la cosechadora por su cuenta. La finura de su trabajo depende directamente del paquete electrónico montado: en máquinas Tier 1 actúa como un aprendiz novato, equivocándose en los reglajes hasta en un ±18% (provocando pérdidas o gasto extra de gasóleo). En Tier 2 el margen de error baja a ±10%, en Tier 3 a ±4%, y en Tier 4 con Opti-Harvest cosecha con un 0% de error con precisión de maestro cosechador." />
+        <text name="rhm_help_ai_workers_2" text="La precisión del trabajador depende del nivel: Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimización Pro) 0%." />
         <text name="rhm_help_ai_workers_sub3" text="Mantener ajustes del jugador &amp; Descarga en marcha" />
         <text name="rhm_help_ai_workers_3" text="Si calibró personalmente la máquina en Shift+K o guardó un perfil, revise los ajustes del juego: la opción «Ajustes de ayudantes» viene por defecto en «Mantener los míos». En este modo, el ayudante respetará escrupulosamente sus parámetros sin cambiarlos. «Ajuste automático» le permite recalcular según el nivel de la máquina y «Desactivado» veta cualquier modificación. La descarga en marcha en bañeras y remolques se realiza limpiamente sin frenar el avance." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
-        <text name="rhm_help_moisture_title" text="9. Humedad del cultivo &amp; Ciclo meteorológico diario" />
-        <text name="rhm_help_moisture_sub1" text="Ciclo diurno de humedad: elección de las horas de siega" />
-        <text name="rhm_help_moisture_1" text="El mod recrea un ciclo armónico diario de humedad ambiental y conecta con sistemas meteorológicos externos. La humedad de la vegetación oscila a lo largo del día: entre las 03:00 y las 08:00 de la mañana, el abundante rocío eleva la humedad del grano al 16–18%, siendo desaconsejable cosechar por la gran resistencia que opone la trilla. De 08:00 a 11:30 el sol evapora el agua. Las mejores horas de siega transcurren entre las 11:30 y las 18:30: el sol seca el cultivo hasta un óptimo del 11–13%, la paja se vuelve quebradiza, la cosechadora va ligera y las pérdidas bajan al mínimo. Pasadas las 19:30, el relente vespertino vuelve a humedecer las cañas." />
-        <text name="rhm_help_moisture_sub2" text="Por qué no se debe cosechar bajo la lluvia" />
-        <text name="rhm_help_moisture_2" text="Bajo la lluvia, la humedad vegetal supera enseguida el 22%. La paja empapada pierde soltura, se transforma en una masa apelmazada y embota la garganta y las cribas. El grano se pega a la paja húmeda y sale despedido fuera (hasta un 10% de pérdida directa), mientras el motor se ahoga bajo un esfuerzo mecánico que se triplica. Consejo: si empieza a llover, pare la máquina y espere a que aclare. Cosechar lloviendo solo acarrea pérdida de grano y de dinero." />
-        <text name="rhm_help_moisture_sub3" text="Cómo graduar la máquina para cosechar en húmedo (14–16%)" />
-        <text name="rhm_help_moisture_3" text="Si es imprescindible recolectar con grano húmedo (14–16%), ¡no ponga los mandos al máximo sin ton ni son! Abra Shift+K: con la humedad, las franjas verdes de referencia para el cilindro y el ventilador suben solas unos puntos. Lleve los mandos exactamente a esa franja verde desplazada: un cilindro más alegre dentro de lo verde desmenuza mejor la caña húmeda sin ahogar el motor, y más aire aventa con soltura el tamo pesado. Cuidado: si sube el aire a la zona roja, ¡el vendaval expulsará el grano limpio al suelo causando pérdidas inmediatas! Manténgase en la zona verde para tener 0% de pérdidas por reglaje. En Tier 4, Opti-Harvest lo hace todo automáticamente." />
-
-        <!-- PAGE 10: FORAGE, ROOT CROPS & SPECIAL MACHINERY -->
-        <text name="rhm_help_special_title" text="10. Picadoras de forraje, raíces &amp; Maquinaria especial" />
-        <text name="rhm_help_special_sub1" text="Picadoras autopropulsadas: reparto de potencia &amp; hileras" />
-        <text name="rhm_help_special_1" text="Las picadoras de forraje trituran toda la planta para ensilado, por lo que las pérdidas de grano son nulas (0%). El esfuerzo del motor se distribuye entre tres órganos: rodillos de alimentación (18%), tambor picador (62%) y acelerador de expulsión hacia la tolva o remolque (20%). Al trabajar con cabezal recogedor de hileras de hierba o paja, vigile el volumen del cordón: hileras demasiado gruesas o apelmazadas saturan los rodillos (cuello de botella), provocando tirones en la transmisión y caídas de velocidad." />
-        <text name="rhm_help_special_sub2" text="Cosechadoras de raíces: por qué avanzan a 5–8 km/h" />
-        <text name="rhm_help_special_2" text="Los tubérculos y raíces (patatas, remolacha azucarera, zanahorias, chirivías, cebollas) demandan una tracción descomunal: las rejas cortan la tierra a gran profundidad, consumiendo 7 caballos extra por metro de labor además del 10% de arrastre del pesado chasis hidrostático. Por eso, las cosechadoras de remolacha y patata no pasan de 5 a 8 km/h incluso con motores de más de 600 CV. Las hortalizas de superficie (judías verdes, guisantes, espinacas) no aran el suelo, pero sus molinetes de desvainado exigen notable potencia mecánica." />
+        <text name="rhm_help_moisture_title" text="9. Sistema de humedad de 3 capas y climatología" />
+        <text name="rhm_help_moisture_sub1" text="Tres capas físicas de humedad independientes" />
+        <text name="rhm_help_moisture_1" text="Realistic Harvesting simula tres canales de humedad distintos a la vez:&#10;1. Humedad interna del grano / cultivo (%): humedad interna de la semilla que varía lentamente durante el día y según el tiempo, determinando la sequedad segura y la energía de trilla.&#10;2. Humedad superficial (rocío, paja e hileras): reacciona rápido al rocío de mañana/tarde y a la lluvia; la paja húmeda se enrolla fácilmente y reduce la separación aunque el grano esté casi seco.&#10;3. Humedad del subsuelo (Seco / Óptimo / Pegajoso / Embarrado): regula la resistencia de tracción en cosechadoras de tubérculos y la velocidad de secado del campo." />
+        <text name="rhm_help_moisture_sub2" text="Ciclo diurno de secado, lluvia y microclima del campo" />
+        <text name="rhm_help_moisture_2" text="La humedad evoluciona suavemente durante las 24 horas y según el terreno:&#10;- Noche y madrugada (03:00–08:30): el rocío eleva la humedad superficial y la del cultivo.&#10;- Ventana solar diurna (11:30–18:30): el viento y el sol secan el grano y la paja hasta la Zona Verde óptima.&#10;- Relieve y tipo de suelo: laderas norte sombreadas, hondonadas bajas y suelos arcillosos pesados retienen la humedad más tiempo que lomas soleadas o parcelas arenosas.&#10;- Lluvia: la humedad supera el 22%, volviendo la cosecha pesada, con altas pérdidas y propensa a atascos." />
+        <text name="rhm_help_moisture_sub3" text="Física de humedad en zonas Verde, Amarilla y Roja" />
+        <text name="rhm_help_moisture_3" text="Según cuánto supere la humedad el umbral seguro de cada cultivo:&#10;- Zona Verde (hasta el límite seguro): demanda normal de potencia y sin pérdidas por humedad.&#10;- Zona Amarilla (+0.1% a +4.0% sobre el límite): mayor esfuerzo mecánico; ajustar los deslizadores de Shift+K a las metas verdes desplazadas mantiene las pérdidas muy bajas, aunque sube la carga del motor.&#10;- Zona Roja (&gt; +4.0% sobre el límite o lluvia): la paja empapada opone gran resistencia a la trilla, la velocidad cae y parte de las pérdidas por humedad son inevitables incluso con calibración óptima." />
+        <text name="rhm_help_moisture_sub4" text="Simulación integrada frente a sincronización externa de humedad" />
+        <text name="rhm_help_moisture_4" text="En ESC → Ajustes del juego → Fuente de humedad, los administradores del servidor pueden elegir:&#10;- Integrada (RHM): utiliza el motor nativo de humedad de 3 capas en todas partes (campos, HUD, mapa, sondas y física).&#10;- Sincronización externa: importa lecturas de humedad de grano/hilera desde un mod externo de humedad compatible hacia la física, Shift+K, sondas y HUD manteniendo las capas nativas de suelo y forraje.&#10;&#10;Si usas un mod de humedad no compatible o prefieres omitir penalizaciones por humedad, también puedes desactivar la Simulación de humedad en los ajustes de ESC." />
+        <text name="rhm_help_probes_title" text="10. Sondas de humedad y mapa de humedad del campo" />
+        <text name="rhm_help_probes_sub1" text="Medidor de humedad de grano (€450 — Tienda → Herramientas de mano)" />
+        <text name="rhm_help_probes_1" text="Compra el Medidor de humedad de grano portátil en la Tienda de FS25 bajo Herramientas de mano para inspeccionar cultivos a pie antes de sacar la cosechadora:&#10;- Entra en cualquier cultivo en pie cosechable y mantén la tecla de escaneo (1.5 s).&#10;- Consulta el % exacto de humedad del grano, el umbral seguro del cultivo, el estado de zona (Óptimo / Húmedo / Demasiado húmedo) y una previsión horaria de ventana de secado en la pantalla LCD y cuadro informativo.&#10;- Nota: el medidor de grano solo escanea cultivos en pie cosechables (ignora rastrojo cortado, suelo vacío e hileras)." />
+        <text name="rhm_help_probes_sub2" text="Sonda de humedad de suelo e hileras (€320 — Tienda → Herramientas de mano)" />
+        <text name="rhm_help_probes_2" text="Compra la Sonda de humedad de suelo e hileras en Herramientas de mano para comprobar el terreno y los cordones:&#10;- En suelo descubierto o campos de tubérculos: realiza una prueba de 1.35 s que muestra la Humedad del subsuelo % y el Estado del suelo (Seco / Óptimo / Pegajoso / Embarrado), esencial antes de arrancar patatas o remolachas.&#10;- En hileras y pacas de paja, heno o hierba: mide la Humedad superficial / de hilera % y la tendencia de secado directamente en la pantalla LCD para saber cuándo empacar o recoger." />
+        <text name="rhm_help_probes_sub3" text="Mapa interactivo de humedad y campos escaneados (Shift+J → Pestaña 5)" />
+        <text name="rhm_help_probes_3" text="Abre Shift+J y cambia a la Pestaña 5 ('RH Map') para inspeccionar toda tu granja desde arriba:&#10;- Capa de humedad superficial: muestra la humedad en vivo del campo, bolsas de rocío, laderas norte sombreadas y ventanas de secado.&#10;- Capa de humedad del suelo: muestra la humedad del subsuelo y efectos del tipo de suelo para tubérculos y secado.&#10;- Capa Mis campos: muestra la geometría real arada y autoescaneada (incluyendo conjuntos fusionados, parcelas aradas personalizadas y contratos activos). Pasa el cursor sobre cualquier campo para ver su superficie real (ha) y cultivos en pie." />
+        <text name="rhm_help_clog_title" text="11. Sistema de atascos del alimentador y cilindro" />
+        <text name="rhm_help_clog_sub1" text="Tres etapas de gravedad y autolimpieza en equilibrio" />
+        <text name="rhm_help_clog_1" text="Exprimir demasiado la cosechadora en cultivos húmedos, con maleza o mal calibrados acumula material en el alimentador y el cilindro:&#10;- 0–34% (Normal): flujo limpio.&#10;- 35–64% (Aviso): sonido de esfuerzo en cabina y barra de aviso en el HUD.&#10;- 65–99% (Embrague de seguridad): actúa el embrague protector con desaceleración automática opcional y alivio intermitente de entrada.&#10;- 100% (Bloqueo total): la trilla se detiene y se frena la cosecha en avance.&#10;&#10;El atasco funciona por equilibrio, no por cuenta atrás fija: bajar el ritmo (menor carga) permite que el cilindro se despeje hacia el equilibrio, y hacer girar en vacío tanto la cosechadora como el cabezal en cabeceras purga el atasco rápidamente." />
+        <text name="rhm_help_clog_sub2" text="Desatasco: Inversión del alimentador (RShift+B) y limpieza manual (RShift+C)" />
+        <text name="rhm_help_clog_2" text="Hay dos métodos auténticos de desatasco según el Modo de atascos del servidor:&#10;1. Inversión del alimentador en cabina (Mantener Mayús derecha + B / RShift+B): detén la marcha por completo (&lt; 1.2 km/h) y mantén RShift+B para invertir el alimentador y expulsar el tapón. Despeja atascos de embrague (35–99%) en todos los modos y bloqueos del 100% en modo 'Solo reversa'.&#10;2. Limpieza manual a pie (Mantener Mayús derecha + C / RShift+C): en modo 'Realista', un bloqueo total del 100% bloquea la transmisión; baja de la cabina, acércate al cabezal/alimentador y mantén RShift+C durante 10 segundos para retirar el tapón a mano." />
+        <text name="rhm_help_clog_sub3" text="Causas, máquinas compatibles y compatibilidad con mods" />
+        <text name="rhm_help_clog_3" text="Los atascos se producen por sobrecarga aguda del motor (&gt;=95%), picos repentinos de masa (montones/hileras gruesas a alta carga), exceso de humedad o rocío, maleza verde y graves desajustes en Shift+K.&#10;- Compatible con: cosechadoras de cereal, picadoras de forraje y cosechadoras de tubérculos (algodón, caña de azúcar, uvas y olivos están exentos).&#10;- Trabajadores IA: inmunes al atasco para que los ayudantes automáticos no queden parados sin vigilancia.&#10;- Compatibilidad: si se detecta un complemento externo de atascos, RHM cede automáticamente el control de atascos para evitar bloqueos dobles." />
+        <text name="rhm_help_special_title" text="12. Picadoras de forraje, tubérculos y maquinaria especial" />
+        <text name="rhm_help_special_sub1" text="Picadoras de forraje autopropulsadas: reparto de potencia e hileras" />
+        <text name="rhm_help_special_1" text="Las picadoras de forraje pican la planta entera para ensilado, por lo que la pérdida de trilla de grano es siempre 0%. La potencia disponible del motor se reparte entre los rodillos alimentadores (18%), el tambor picador (62%) y el acelerador de descarga (20%).&#10;&#10;Al recoger hileras de heno, paja o hierba con un pick-up, los cordones densos o húmedos aumentan la resistencia de los rodillos y el riesgo de atasco: comprueba antes la humedad de la hilera con la Sonda de suelo e hileras." />
+        <text name="rhm_help_special_sub2" text="Cosechadoras de tubérculos: humedad del suelo y resistencia al arranque" />
+        <text name="rhm_help_special_2" text="Las cosechadoras de tubérculos (patatas, remolacha azucarera, zanahorias, chirivías, cebollas) arrastran rejas subterráneas por el terreno, exigiendo gran potencia de tiro (~7 CV por metro de ancho de trabajo más 10% de arrastre de chasis), lo que limita de forma natural la velocidad a 5–8 km/h.&#10;&#10;La humedad del subsuelo (comprobable con la Sonda de suelo o en 'RH Map') influye decisivamente en la resistencia: un suelo Óptimo cosecha con suavidad, mientras que un suelo Pegajoso o Embarrado dispara la resistencia de rodadura/arrastre y el riesgo de atasco." />
         <text name="rhm_help_special_sub3" text="Algodón, viña, olivar &amp; Plataformas modulares (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Las cosechadoras de algodón absorben hasta 55 CV por tonelada de fibra en mover los husillos y prensar las balas redondas. Las vendimiadoras y cosechadoras de olivar computan el esfuerzo de los sacudidores y ventiladores de limpieza. Si utiliza el tractor de vía ancha NEXAT de 1.100 CV con el módulo de cosecha NEXCO, RHM transmite toda la potencia a través de las articulaciones acopladas sin merma de empuje." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
-        <text name="rhm_help_difficulty_title" text="11. Modos de dificultad &amp; Ajustes" />
-        <text name="rhm_help_difficulty_sub1" text="Estilos de juego: elección entre Arcade, Moderado y Realista" />
-        <text name="rhm_help_difficulty_1" text="Si no quiere calcular potencias ni afinar órganos de trilla, elija un estilo simplificado en el menú de pausa (Escape → Ajustes del juego): Dificultad del motor en «Arcade» (Nivel 1) anula la física de carga y elimina los límites de velocidad. Dificultad de pérdidas en «Arcade» suprime cualquier merma de grano, cosechando a tope de velocidad de cabezal como en el juego base. El Nivel 2 («Moderado») suaviza los errores, y el Nivel 3 («Realista») conecta la simulación DLG completa con descuento real en tolva." />
-        <text name="rhm_help_difficulty_sub2" text="Interruptores de física a la carta: juego personalizado" />
-        <text name="rhm_help_difficulty_2" text="No necesita quitar toda la física: desactive únicamente lo que no le convenza: desconecte «Pérdidas por desgaste» para no vigilar las cuchillas; desactive «Pérdidas en pendientes» si juega en mapas de montaña; desconecte «Simulación de humedad» para segar de noche o con lluvia sin penalización. La opción «Aumento de potencia» añade entre un +5% y un +50% de reserva al motor, ideal para terrenos muy quebrados." />
-        <text name="rhm_help_difficulty_sub3" text="Señales acústicas, unidades de medida &amp; Multijugador" />
-        <text name="rhm_help_difficulty_3" text="En los ajustes de sonido puede elegir el avisador de sobrecarga en modo «Smart Buzzer» (tres pitidos discretos), sonido continuo o silenciado, y ajustar el volumen (del 0% al 100%) con prueba de sonido inmediata. Las unidades de medida se pueden alternar entre Métricas (t/ha, t/h), Imperiales y Bushels. En partidas multijugador, la física la determina únicamente el anfitrión del servidor, mientras que la posición del HUD, el volumen y las unidades las configura cada jugador a su gusto." />
+        <text name="rhm_help_difficulty_title" text="13. Modos de dificultad y ajustes" />
+        <text name="rhm_help_difficulty_sub1" text="Preajustes de dificultad y opciones de física (ESC → Ajustes del juego)" />
+        <text name="rhm_help_difficulty_1" text="Configura en Escape → Ajustes del juego:&#10;- Dificultad: Arcade, Normal o Realista.&#10;- Regulador: Adaptativo (Anticipación), Según nivel o Clásico.&#10;- Opciones individuales: limitador, humedad, pérdidas, maleza, pendiente, desgaste y arranque independiente." />
+        <text name="rhm_help_difficulty_sub2" text="Atascos, ajuste de la IA y opciones de reinicio del viaje" />
+        <text name="rhm_help_difficulty_2" text="Ajusta con precisión la automatización y la fiabilidad mecánica en Ajustes del juego:&#10;- Atasco del alimentador (6 opciones): Modo (Desactivado / Solo reversa / Realista), Sensibilidad (Baja / Estándar / Alta), Factores (Solo sobrecarga / Todos los factores) y Desaceleración automática en embrague de seguridad.&#10;- Calibración de trabajador IA: Mantener ajustes del jugador (recomendado), Autoajustar siempre o Desactivado.&#10;- Reinicio automático del viaje: Inteligente (cambio de campo/cultivo), Solo cambio de cultivo o Manual (RShift+R)." />
+        <text name="rhm_help_difficulty_sub3" text="Visualización del HUD, alertas sonoras, unidades y reglas multijugador" />
+        <text name="rhm_help_difficulty_3" text="Personaliza tu interfaz en Ajustes generales (guardados por jugador):&#10;- Visibilidad del HUD, Diseño del HUD (Compacto 4 celdas frente a Monitor de rendimiento 8 celdas), Estilo del HUD, interruptores de celdas individuales y Avisos tutoriales.&#10;- Unidades de medida: Métrico (t/ha, t/h), Imperial o Bushels.&#10;- Alarma de sobrecarga: Zumbador inteligente (3 pitidos + enfriamiento), Continuo o Desactivado, además de Volumen (0–100%).&#10;&#10;En Multijugador, todos los ajustes físicos de partida son controlados exclusivamente por el administrador del servidor." />
         <text name="rhm_ui_section_separation" text="Separación" />
         <text name="rhm_ui_section_cleaning" text="Limpieza" />
         <text name="rhm_ui_section_discharge" text="Descarga" />
         <text name="rhm_ui_section_performance" text="Rendimiento" />
-        <text name="rhm_ui_tier1_manual" text="TIER 1 - MECANICA" />
-        <text name="rhm_ui_tier2_sensors" text="TIER 2 - SENSORES" />
-        <text name="rhm_ui_tier3_monitor" text="TIER 3 - TELEMETRIA" />
-        <text name="rhm_ui_tier4_opti" text="TIER 4 - AI OPTI" />
+        <text name="rhm_ui_tier1_manual" text="NIVEL 1 - MANUAL" />
+        <text name="rhm_ui_tier2_sensors" text="NIVEL 2 - SENSORES" />
+        <text name="rhm_ui_tier3_monitor" text="NIVEL 3 - TELEMETRÍA" />
+        <text name="rhm_ui_tier4_opti" text="NIVEL 4 - AUTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="CARGA MOTOR" />
         <text name="rhm_ui_card_efficiency" text="EFICIENCIA" />
         <text name="rhm_ui_card_predicted_loss" text="PÉRDIDA ESTIMADA" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-CALIB IA" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (BLOQUEADO)" />
+        <text name="rhm_ui_btn_ai_auto" text="AUTO-AJUSTE" />
+        <text name="rhm_ui_btn_auto_locked" text="AUTO (BLOQ.)" />
         <text name="rhm_ui_btn_load_preset" text="CARGAR PERFIL" />
         <text name="rhm_ui_btn_save_profile" text="GUARDAR PERFIL" />
         <text name="rhm_ui_btn_load_locked" text="CARGAR (BLOQ.)" />
@@ -272,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="HUMEDAD ELEVADA" />
         <text name="rhm_ui_env_weeds" text="INFESTACIÓN DE MALAS HIERBAS" />
         <text name="rhm_ui_env_damp_weeds" text="HÚMEDO Y CON MALEZA" />
-        <text name="rhm_msg_req_tier4" text="Requiere IA Opti-Harvest (Nivel 4)" />
-        <text name="rhm_msg_req_tier3" text="Los perfiles requieren Monitor de Telemetría (Nivel 3)" />
-        <text name="rhm_msg_req_tier2" text="Los perfiles requieren el Paquete de Sensores (Tier 2 o superior)" />
+        <text name="rhm_msg_req_tier4" text="Requiere Auto-Optimización Pro (Nivel 4)" />
+        <text name="rhm_msg_req_tier3" text="Requiere Telemetría y humedad (Nivel 3)" />
+        <text name="rhm_msg_req_tier2" text="Los perfiles requieren Sensores de pérdidas (Nivel 2 o superior)" />
         <text name="rhm_msg_profile_saved" text="Perfil guardado: %s" />
         <text name="rhm_msg_profile_loaded" text="Perfil cargado: %s" />
         <text name="rhm_msg_profile_not_found" text="No se encontró ningún perfil para este cultivo" />
@@ -282,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="Ajuste de ayudantes IA" />
-        <text name="rhm_setting_ai_tuning_long" text="Controla cómo los trabajadores IA y Courseplay manejan la calibración. 'Mantener mis ajustes' respeta tus ajustes manuales y perfiles guardados. 'Siempre autoajustar' recalcula según el nivel electrónico. 'Desactivado' prohíbe cambios por ayudantes." />
+        <text name="rhm_setting_ai_tuning_long" text="Controla cómo los trabajadores y Courseplay calibran la cosechadora. 'Mantener mis ajustes' conserva tus valores y perfiles. 'Siempre autoajustar' recalcula según el nivel. 'Desactivado' impide cambios." />
         <text name="rhm_setting_ai_tuning_keep" text="Mantener mis ajustes" />
         <text name="rhm_setting_ai_tuning_auto" text="Siempre autoajustar" />
         <text name="rhm_setting_ai_tuning_disabled" text="Desactivado" />
@@ -307,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Memoria de Velocidad" />
         <text name="rhm_tut_headland_msg" text="Al levantar el cabezal en la cabecera, la cosechadora recuerda tu velocidad de trabajo para volver a acelerar de manera suave en la siguiente pasada." />
         <text name="rhm_tut_upgrade_title" text="Mejoras de Cosechadora" />
-        <text name="rhm_tut_upgrade_msg" text="Las máquinas básicas requieren ajuste manual. Equipa Sensores (Nivel 2), Monitor de Rendimiento (Nivel 3) o IA Opti-Harvest (Nivel 4) en el taller." />
+        <text name="rhm_tut_upgrade_msg" text="Las cosechadoras básicas requieren ajuste manual. Mejora la electrónica en el taller: Sensores (Niv. 2), Telemetría (Niv. 3) o Auto-Optimización Pro (Niv. 4)." />
         <text name="rhm_tut_hud_drag_title" text="HUD Interactivo" />
-        <text name="rhm_tut_hud_drag_msg" text="Puedes reposicionar el HUD en cualquier lugar de la pantalla manteniendo pulsado el botón izquierdo del ratón (LMB) sobre el panel, o acoplarlo magnéticamente debajo del menú F1 y en los bordes de la pantalla." />
+        <text name="rhm_tut_hud_drag_msg" text="Pulsa el botón central del ratón para activar el cursor y mantén el clic izquierdo para arrastrar o acoplar el HUD." />
         <text name="rhm_tut_trip_title" text="Contador y Registro de Campo" />
-        <text name="rhm_tut_trip_msg" text="Pulsa Shift+J para revisar el resumen de rendimiento del campo, las pérdidas económicas y el estado de la flota. ¡Para reiniciar rápidamente el contador en un campo nuevo, mantén pulsado Shift+R durante 1 segundo en la cabina!" />
+        <text name="rhm_tut_trip_msg" text="Pulsa Mayús Der. + J para ver resumen de cosecha, pérdidas y flota. ¡Mantén Mayús Der. + R 1 segundo para reiniciar el contador!" />
         <text name="rhm_tut_chopper_title" text="Carga del Picador de Paja" />
         <text name="rhm_tut_chopper_msg" text="Picar la paja consume un 15-20% adicional de potencia del motor en comparación con hilerar. Si necesitas más velocidad de avance en cultivos densos, cambia a hilerado de paja." />
         <text name="rhm_setting_wear_loss_short" text="Pérdidas por desgaste mecánico" />
@@ -319,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Pérdida por desgaste" />
         <text name="rhm_ui_cutter_wear" text="Desgaste del cabezal" />
         <text name="rhm_ui_combine_wear" text="Desgaste de la trilladora" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Historial de cosecha y Contador de campo" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Reiniciar contador de campo (Mantener)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Registro de cosecha y mapa" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Reiniciar contador (mantener)" />
         <text name="rhm_trip_reset_done" text="¡Contador de campo reiniciado!" />
         <text name="rhm_tab_trip" text="Campo actual / Contador" />
         <text name="rhm_tab_trip_desc" text="Telemetría en tiempo real de volumen cosechado, área trabajada, rendimiento promedio y pérdidas." />
@@ -408,7 +401,7 @@
         <text name="rhm_advice_wear" text="Pérdidas elevadas por desgaste en cuchillas o barras del cilindro. Realice mantenimiento en taller." />
         <text name="rhm_advice_slope" text="La inclinación lateral en pendientes desequilibra la carga de las cribas. Reduzca la velocidad en laderas." />
         <text name="rhm_col_machine" text="Máquina" />
-        <text name="rhm_col_hours" text="Horas de trabajo" />
+        <text name="rhm_col_hours" text="Tiempo activo de cosecha" />
         <text name="rhm_col_harvested" text="Cosechado" />
         <text name="rhm_col_lost" text="Pérdidas" />
         <text name="rhm_col_rank" text="Grado" />
@@ -417,7 +410,7 @@
         <text name="rhm_setting_ai_limiter_desc" text="Limita automáticamente la velocidad de crucero de los trabajadores contratados cuando las pérdidas superan el límite." />
         <text name="rhm_setting_ai_threshold_title" text="UMBRAL DE PÉRDIDAS IA" />
         <text name="rhm_setting_ai_threshold_desc" text="Porcentaje máximo de pérdidas tolerable antes de que el ayudante IA frene automáticamente." />
-        <text name="rhm_setting_volunteer_title" text="REBROTES ESPONTÁNEOS / MALAS HIERBAS" />
+        <text name="rhm_setting_volunteer_title" text="CULTIVOS ESPONTÁNEOS" />
         <text name="rhm_setting_volunteer_desc" text="Genera brotes de maleza y rebrotes tras la cosechadora en zonas con pérdidas elevadas (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="REINICIO AUTOMÁTICO AL CAMBIAR DE CAMPO" />
         <text name="rhm_setting_autoreset_desc" text="Archiva y reinicia automáticamente el contador de campo al desplazarse a otro campo." />
@@ -500,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="Simula el desplazamiento del grano hacia un lado de las cribas en laderas y pendientes mayores a 4° (hasta 5% de pérdida). Desactiva para evitar penalizaciones por inclinación." />
         <text name="rhm_weedload_short" text="Resistencia de malezas" />
         <text name="rhm_weedload_long" text="Las malezas verdes y fibrosas se enrollan en los cilindros y aumentan la resistencia mecánica y la carga del motor (hasta +25%). Desactiva para anular el impacto de la maleza." />
-            <text name="rhm_fleet_badge_mission" text="[Contrato]" />
+        <text name="rhm_fleet_badge_mission" text="[Contrato]" />
         <text name="rhm_fleet_badge_leased" text="[Alquilada]" />
         <text name="rhm_cause_settings" text="Ajustes y calibración de la máquina" />
         <text name="rhm_advice_settings" text="Pérdida dominante por calibración no optimizada. Ajuste la holgura del cóncavo, la velocidad del cilindro y las cribas para el cultivo actual." />
@@ -512,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Gasto de combustible" />
         <text name="rhm_net_margin" text="Margen operativo neto" />
         <text name="rhm_tut_calib_warn_title" text="CALIBRACIÓN DE LA COSECHADORA" />
-        <text name="rhm_tut_calib_warn_msg" text="¡La cosechadora aún no está calibrada para %s! Trabajar con holguras, rotor o cribas desajustadas genera sobrecarga del motor y graves pérdidas de grano. Presione Shift+K para cargar un ajuste óptimo de fábrica." />
+        <text name="rhm_tut_calib_warn_msg" text="¡La cosechadora aún no está calibrada para %s! Pulsa Mayús Der. + K para ajustar los parámetros y reducir pérdidas." />
         <text name="rhm_tut_calib_warn_params_msg" text="¡Ajustes no óptimos detectados para %s (%s fuera de tolerancia)! Esto limita el rendimiento y aumenta pérdidas. Presione Shift+K para calibrar." />
         <text name="rhm_tut_calib_ok_title" text="CALIBRACIÓN ÓPTIMA VERIFICADA" />
         <text name="rhm_tut_calib_ok_msg" text="Todos los sistemas de trilla y limpieza están calibrados dentro de la tolerancia óptima para %s. ¡Trabajando con máxima eficiencia!" />
@@ -529,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Seleccione entre la barra de telemetría compacta de una fila (4 celdas) y el monitor de rendimiento ampliado (8 celdas con caudal másico, rendimiento medio, avance de superficie y odómetro)." />
         <text name="rhm_hud_style_compact" text="Compacto (4 celdas)" />
         <text name="rhm_hud_style_expanded" text="Monitor de rendimiento (8 celdas)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="Variante de diseño del HUD" />
         <text name="rhm_hud_layout_desc" text="Elija la disposición de las celdas: OEM Moderno (unidades en línea), Tarjeta de precisión (encabezados arriba), Minimalista limpio (solo iconos y valores) o Clásico apilado (dos niveles)." />
         <text name="rhm_hud_layout_oem" text="OEM Moderno (En línea)" />
@@ -552,55 +544,53 @@
         <text name="rhm_hud_hdr_throughput" text="RENDIMIENTO HORA" />
         <text name="rhm_hud_hdr_avg_yield" text="RENDIMIENTO MEDIO" />
         <text name="rhm_hud_hdr_volume" text="VOLUMEN" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Sacudidores" />
         <text name="rhm_threshing_rotor" text="Rotor axial" />
         <text name="rhm_threshing_hybrid" text="Híbrido APS" />
         <text name="rhm_threshing_forage" text="Picadora de forraje" />
         <text name="rhm_threshing_root" text="Cosechadora de raíces" />
         <text name="rhm_threshing_specialty" text="Cosechadora especial" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
+        <text name="rhm_ui_profiles_subtitle" text="CONFIGURACIONES GUARDADAS" />
+        <text name="rhm_ui_profiles_col_name" text="NOMBRE PERFIL" />
+        <text name="rhm_ui_profiles_col_breakdown" text="AJUSTES (ROTOR / CÓNCAVO / VENT. / CRIBAS / CARGA)" />
+        <text name="rhm_ui_profiles_col_crop" text="CULTIVO" />
+        <text name="rhm_ui_profiles_empty_sub" text="Configura los ajustes en AJUSTES y pulsa [GUARDAR PERFIL] para crear preajustes." />
+        <text name="rhm_ui_btn_load_combine" text="CARGAR EN COSECHADORA" />
+        <text name="rhm_ui_card_speed_efficiency" text="EFICIENCIA VEL." />
         <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="rhm_ui_sub_rotor_rpm" text="Consigna RPM del rotor" />
+        <text name="rhm_ui_sub_threshing_clearance" text="Holgura de trilla mm" />
+        <text name="rhm_ui_sub_fan_airflow" text="Flujo de aire limpieza RPM" />
+        <text name="rhm_ui_sub_chaffer_opening" text="Abertura criba superior mm" />
+        <text name="rhm_ui_sub_shoe_opening" text="Abertura criba inferior mm" />
+        <text name="rhm_ui_sub_governor_cruise" text="Consigna carga motor %" />
+        <text name="rhm_ui_sub_chop_length" text="Longitud de picado mm" />
+        <text name="rhm_ui_sub_kernel_processor" text="Holgura procesador grano mm" />
+        <text name="rhm_ui_sub_forage_drum" text="RPM tambor picador" />
+        <text name="rhm_ui_sub_forage_feeder" text="Velocidad rodillos entrada" />
+        <text name="rhm_ui_sub_forage_blower" text="RPM acelerador descarga" />
+        <text name="rhm_ui_sub_root_roller" text="RPM rodillos de limpieza" />
+        <text name="rhm_ui_sub_root_feeder" text="Velocidad cinta de entrada" />
+        <text name="rhm_ui_sub_root_blower" text="Velocidad soplador limpieza" />
+        <text name="rhm_ui_sub_shaking_intensity" text="Frecuencia agitación %" />
+        <text name="rhm_ui_sub_mechanical_calib" text="Calibración mecánica" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Aplicar autoajuste (Nivel 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Velocidad rotor (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Velocidad rotor (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Cóncavo / alim. (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Cóncavo / alim. (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Velocidad ventilador (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Velocidad ventilador (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Criba superior (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Criba superior (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Criba inferior (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Criba inferior (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Carga objetivo motor (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Carga objetivo motor (-)" />
         <text name="rhm_warn_external_physics_override" text="Advertencia: un mod externo ha modificado funciones internas de física de Realistic Harvesting fuera de la API oficial. Esto puede causar carga de motor incorrecta, bloqueo del limitador de velocidad o pérdidas erróneas. Desactiva los complementos no oficiales de terceros." />
         <text name="rhm_warn_conflicting_combine_mod" text="Advertencia: se ha cargado otro mod de realismo o control de velocidad y carga de cosechadoras junto con Realistic Harvesting. Ejecutar dos controladores de física de cosechadora a la vez puede provocar conflictos en el límite de velocidad, la carga del motor y las pérdidas de cultivo. Por favor, deja solo uno activado en esta partida." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Invertir alimentador / Desatascar (Mantener)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Limpiar atasco manualmente (A pie)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Invertir alimentador (mant.)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Desatascar (a pie)" />
         <text name="rhm_setting_clog_mode_title" text="Atasco de cosechadora" />
         <text name="rhm_setting_clog_mode_desc" text="Simula atascos por sobrecarga, humedad o malas hierbas. Solo reversa: en cabina; Realista: bajar a limpiar bloqueos graves." />
         <text name="rhm_clog_mode_off" text="Desactivado" />
@@ -615,13 +605,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Elige si el atasco ocurre solo por sobrecarga extrema o también por humedad, maleza y mala calibración." />
         <text name="rhm_clog_factors_overload" text="Solo sobrecarga" />
         <text name="rhm_clog_factors_all" text="Todos (Carga + Humedad y Maleza)" />
-        <text name="rhm_setting_clog_ai_title" text="Atasco de trabajadores IA" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Recuperación frena y revierte brevemente la IA; Manual detiene la IA; Desactivado hace inmune a la IA." />
-        <text name="rhm_clog_ai_auto" text="Auto-Recuperación" />
-        <text name="rhm_clog_ai_manual" text="Asistencia manual" />
-        <text name="rhm_clog_ai_off" text="Desactivado (IA inmune)" />
-        <text name="rhm_setting_clog_pile_title" text="Soltar montón al desatascar" />
-        <text name="rhm_setting_clog_pile_desc" text="Deposita un pequeño montón de paja/forraje delante del cabezal al despejar el atasco." />
         <text name="rhm_clog_warn_slip" text="¡Embrague de seguridad activo! ¡Detente y mantén RShift+B para revertir!" />
         <text name="rhm_clog_warn_blocked_reverse" text="¡Alimentador atascado! ¡Detente por completo y mantén RShift+B!" />
         <text name="rhm_clog_warn_blocked_foot" text="¡Alimentador atascado! ¡Baja de la cabina y limpia el cabezal (RShift+C)!" />
@@ -634,25 +617,216 @@
         <text name="rhm_clog_cause_weeds" text="Mucha maleza" />
         <text name="rhm_clog_cause_settings" text="Calibración" />
         <text name="rhm_clog_cause_surge" text="Pico de masa" />
-        <text name="rhm_hud_clog_slug" text="CARGA" />
+        <text name="rhm_hud_clog_slug" text="ATASCO" />
         <text name="rhm_hud_clog_slip" text="EMBRG" />
-        <text name="rhm_hud_clog_jam" text="ATASC" />
+        <text name="rhm_hud_clog_jam" text="TRABADO" />
         <text name="rhm_hud_clog_clear" text="LIMPIAR" />
         <text name="rhm_ui_clog_risk" text="Riesgo atasco" />
         <text name="rhm_tut_clog_title" text="ATASCO DEL ALIMENTADOR" />
-        <text name="rhm_tut_clog_msg" text="La sobrecarga prolongada o cultivos húmedos con maleza pueden activar el embrague de seguridad o atascar la trilla. Detente y mantén RShift+B (en modo Realista, limpia a pie junto al cabezal con RShift+C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Reducción auto de velocidad (>65%)" />
+        <text name="rhm_tut_clog_msg" text="La sobrecarga o cultivos húmedos pueden atascar el alimentador. Detente y mantén Mayús Der. + B para invertir (en modo Realista, limpia a pie con Mayús Der. + C)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Reducción auto de velocidad (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduce automáticamente la velocidad de avance cuando el atasco supera el 65% para evitar un bloqueo total al 100%." />
         <text name="rhm_speed_governor_mode_short" text="Modo de regulador de velocidad" />
-        <text name="rhm_speed_governor_mode_long" text="Elige cómo funciona el limitador de velocidad: Predictive PI (lectura previa + crucero de carga), Por nivel (caída física en Nivel 1-2, Predictive PI en Nivel 3-4 e IA) o Clásico." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Por nivel (Tier)" />
+        <text name="rhm_speed_governor_mode_long" text="Elige cómo se regula la velocidad: Adaptativo (Anticipación) escanea hasta 9 m adelante, Según nivel aplica caída física en niveles 1-2 y Adaptativo en niveles 3-4/IA, o Clásico." />
+        <text name="rhm_speed_governor_predictive" text="Adaptativo (Anticipación)" />
+        <text name="rhm_speed_governor_tier_based" text="Según nivel de máquina" />
         <text name="rhm_speed_governor_classic" text="Clásico" />
-        <text name="rhm_setting_weed_slowdown_title" text="Alivio en malezas y frenado IA temprano" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Reduce suavemente la carga objetivo del motor en maleza densa y frena al trabajador IA antes del atascamiento (35-65 %). Desactivar para control total de velocidad." />
+        <text name="rhm_setting_weed_slowdown_title" text="Protección de velocidad en maleza" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Reduce suavemente la carga objetivo en maleza densa y frena a la IA antes ante alertas de atasco (35-65%)." />
         <text name="rhm_clog_cab_prompt" text="Manten RShift+B para revertir alimentador" />
         <text name="rhm_clog_reversing_title" text="Revirtiendo alimentador..." />
         <text name="rhm_warn_detected_mod" text="Mod(s) detectado(s): %s" />
         <text name="rhm_warn_modified_functions" text="Función(es) modificada(s): %s" />
+        <text name="rhm_moisture_source_title" text="Fuente de humedad" />
+        <text name="rhm_moisture_source_desc" text="Elige el motor de humedad para la física de cosecha. Integrado (RHM) usa el modelo de 3 capas (grano, tallo/rocío, suelo) con microclima. Sincronización externa lee la humedad del grano de un proveedor compatible." />
+        <text name="rhm_moisture_source_native" text="Integrado (RHM)" />
+        <text name="rhm_moisture_source_external" text="Sincronización externa" />
+        <text name="rhm_probe_action_grain" text="Medir humedad del grano" />
+        <text name="rhm_probe_action_soil" text="Medir humedad del suelo" />
+        <text name="rhm_probe_adv_dew" text="Mucho rocío en paja - evitar picador" />
+        <text name="rhm_probe_adv_optimal" text="Humedad óptima de cosecha" />
+        <text name="rhm_probe_adv_tune" text="Húmedo - ajustar zona verde / bajar vel." />
+        <text name="rhm_probe_adv_wait" text="Demasiado húmedo - esperar secado" />
+        <text name="rhm_probe_aim_crop" text="Apunta a un cultivo, cosechadora o remolque" />
+        <text name="rhm_probe_fc_dry_at" text="Seco" />
+        <text name="rhm_probe_fc_rain_soon" text="Lluvia pronto" />
+        <text name="rhm_probe_fc_raining" text="Lloviendo" />
+        <text name="rhm_probe_fc_ready" text="Listo para cosechar" />
+        <text name="rhm_probe_fc_slow_dry" text="Secado &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Humedad subiendo" />
+        <text name="rhm_probe_field_prefix" text="Campo" />
+        <text name="rhm_probe_forecast_na" text="N/D" />
+        <text name="rhm_probe_grain_function" text="Medidor digital de humedad de grano para cultivos en pie, cosechadoras y remolques." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Medidor de grano)" />
+        <text name="rhm_probe_hint_grain" text="Pulse BI para medir cultivo, cosechadora o remolque" />
+        <text name="rhm_probe_hint_soil" text="Pulse BI para medir suelo, hilera o paca" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRANO)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SUELO / HILERA)" />
+        <text name="rhm_probe_lbl_dew" text="Paja / Rocío" />
+        <text name="rhm_probe_lbl_drag" text="Arrastre rejas" />
+        <text name="rhm_probe_lbl_limit" text="Límite &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microclima" />
+        <text name="rhm_probe_lbl_soil" text="Suelo" />
+        <text name="rhm_probe_lbl_soiltype" text="Suelo" />
+        <text name="rhm_probe_lbl_window" text="Ventana" />
+        <text name="rhm_probe_micro_edge" text="Borde del campo" />
+        <text name="rhm_probe_micro_hollow" text="Hondonada (húmeda)" />
+        <text name="rhm_probe_micro_north" text="Ladera norte" />
+        <text name="rhm_probe_micro_open" text="Campo abierto" />
+        <text name="rhm_probe_micro_ridge" text="Loma (seca)" />
+        <text name="rhm_probe_micro_south" text="Ladera sur" />
+        <text name="rhm_probe_no_crop" text="No se detecta cultivo" />
+        <text name="rhm_probe_scanning" text="Midiendo..." />
+        <text name="rhm_probe_soil_dry" text="Suelo firme y seco - arranque fácil" />
+        <text name="rhm_probe_soil_function" text="Sonda manual para humedad del suelo (tubérculos) y humedad superficial de hileras y pacas." />
+        <text name="rhm_probe_soil_muddy" text="¡Barro! Alto arrastre y riesgo de atasco" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonda de suelo e hileras)" />
+        <text name="rhm_probe_soil_optimal" text="Humedad óptima del suelo para tubérculos" />
+        <text name="rhm_probe_soil_sticky" text="Suelo pegajoso - abrir turbinas de limpieza" />
+        <text name="rhm_probe_soiltype_loam" text="Franco" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Arena franca" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Franco arenoso" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Arcilla limosa" />
+        <text name="rhm_probe_topsoil" text="Suelo superficial" />
+        <text name="rhm_probe_use_soil_probe" text="Tubérculo: usar Sonda de Suelo TerraProbe S1" />
+        <text name="rhm_probe_dew_damp" text="Húmedo" />
+        <text name="rhm_probe_dew_dry" text="Seco" />
+        <text name="rhm_probe_dew_heavy" text="Rocío intenso" />
+        <text name="rhm_probe_lbl_aim" text="Objetivo" />
+        <text name="rhm_probe_lbl_crop" text="Cultivo" />
+        <text name="rhm_probe_lbl_limit_trend" text="Seguro / Tend." />
+        <text name="rhm_probe_lbl_location" text="Ubicación" />
+        <text name="rhm_probe_unit_grain" text="HUMEDAD GRANO" />
+        <text name="rhm_probe_unit_soil" text="HUMEDAD SUELO" />
+        <text name="rhm_diag_cln_high_air" text="AIRE ALTO / PÉRDIDA POR SOPLADO" />
+        <text name="rhm_diag_cln_low_air" text="AIRE BAJO / PAJA EN CRIBAS" />
+        <text name="rhm_diag_cln_tight" text="CRIBAS CERRADAS / RETORNO ALTO" />
+        <text name="rhm_diag_cln_wide" text="CRIBAS ABIERTAS / GRANO SUCIO" />
+        <text name="rhm_diag_optimal" text="ÓPTIMO" />
+        <text name="rhm_diag_sep_over" text="SOBREVELOCIDAD / GRANO PARTIDO" />
+        <text name="rhm_diag_sep_tight" text="CÓNCAVO CERRADO / ALTA CARGA" />
+        <text name="rhm_diag_sep_under" text="TRILLA BAJA / RIESGO ATASCO" />
+        <text name="rhm_diag_sep_wide" text="HOLGURA ALTA / SIN TRILLAR" />
+        <text name="rhm_probe_badge_damp" text="HÚMEDO" />
+        <text name="rhm_probe_badge_dry" text="SECO" />
+        <text name="rhm_probe_badge_grain" text="GRANO" />
+        <text name="rhm_probe_badge_heavy_dew" text="ROCÍO ALTO" />
+        <text name="rhm_probe_badge_muddy" text="BARROSO" />
+        <text name="rhm_probe_badge_optimal" text="ÓPTIMO" />
+        <text name="rhm_probe_badge_soil" text="SUELO" />
+        <text name="rhm_probe_badge_soil_only" text="SOLO SUELO" />
+        <text name="rhm_probe_badge_sticky" text="PEGAJOSO" />
+        <text name="rhm_probe_badge_too_wet" text="MUY HÚMEDO" />
+        <text name="rhm_probe_lcd_ready" text="LISTO" />
+        <text name="rhm_probe_src_bale" text="Paca" />
+        <text name="rhm_probe_src_combine" text="COSECHADORA" />
+        <text name="rhm_probe_src_trailer" text="REMOLQUE" />
+        <text name="rhm_probe_src_windrow" text="Hilera" />
+        <text name="rhm_probe_unit_crop" text="HUMEDAD CULTIVO" />
+        <text name="rhm_probe_unit_forage" text="HUMEDAD FORRAJE" />
+        <text name="rhm_probe_unit_windrow" text="HUMEDAD HILERA" />
+        <text name="rhm_probe_unit_bale" text="HUMEDAD PACA" />
+        <text name="rhm_ui_terminal_default" text="TERMINAL DEL OPERADOR" />
+        <text name="rhm_probe_empty_container" text="El depósito está vacío" />
+        <text name="rhm_probe_empty_hint" text="No hay grano cosechado dentro para analizar" />
+        <text name="rhm_probe_no_stored_data" text="Sin registro de humedad para esta carga" />
+        <text name="rhm_tut_ext_moisture_title" text="MOD DE HUMEDAD EXTERNO DETECTADO" />
+        <text name="rhm_tut_ext_moisture_msg" text="Hay un mod de humedad externo activo en esta partida. Realistic Harvesting usa su propio sistema por defecto; para sincronizar la humedad del grano con el mod externo, cambia Fuente de humedad a 'Sincronización externa' en los ajustes del juego." />
+        <text name="rhm_indep_launch_short" text="Encendido independiente del cabezal" />
+        <text name="rhm_indep_launch_long" text="Separa la activación del cabezal de la trilla de la cosechadora para poder encenderlo y apagarlo por separado." />
+        <text name="rhm_probe_disabled_title" text="Sistema de humedad desactivado" />
+        <text name="rhm_probe_disabled_badge" text="DESACT." />
+        <text name="rhm_probe_disabled_hint" text="Activa la simulación de humedad en los ajustes del juego" />
+        <text name="rhm_tab_moisture_map" text="Mapa RH" />
+        <text name="rhm_tab_moisture_map_desc" text="Vista interactiva de humedad superficial, del suelo y límites reales de los campos." />
+        <text name="rhm_map_layer_crop" text="Humedad superficial" />
+        <text name="rhm_map_layer_soil" text="Humedad del suelo" />
+        <text name="rhm_map_legend_title" text="Zonas de humedad" />
+        <text name="rhm_map_crop_tier_1" text="Seco / Favorable" />
+        <text name="rhm_map_crop_tier_2" text="Moderado" />
+        <text name="rhm_map_crop_tier_3" text="Húmedo / Rocío" />
+        <text name="rhm_map_crop_tier_4" text="Mojado" />
+        <text name="rhm_map_crop_tier_5" text="Saturado" />
+        <text name="rhm_map_soil_tier_1" text="Suelo seco" />
+        <text name="rhm_map_soil_tier_2" text="Suelo óptimo" />
+        <text name="rhm_map_soil_tier_3" text="Suelo húmedo" />
+        <text name="rhm_map_soil_tier_4" text="Suelo pegajoso" />
+        <text name="rhm_map_soil_tier_5" text="Barro / Saturado" />
+        <text name="rhm_map_crop_hint" text="Muestra la humedad superficial del campo por rocío, lluvia, relieve y laderas." />
+        <text name="rhm_map_soil_hint" text="Muestra la humedad del suelo cultivable según hondonadas, laderas y suelo." />
+        <text name="rhm_map_status_ready" text="Mapa actualizado" />
+        <text name="rhm_map_status_updating" text="Actualizando mapa... %d%%" />
+        <text name="rhm_map_status_disabled" text="La simulación de humedad está desactivada en los ajustes." />
+        <text name="rhm_map_status_external" text="Fuente externa activa para grano; el mapa muestra la previsión nativa." />
+        <text name="rhm_map_btn_refresh" text="Actualizar mapa" />
+        <text name="rhm_map_probe_tip" text="Usa los medidores portátiles en el campo para obtener porcentajes exactos." />
+        <text name="rhm_map_cond_dry" text="Condiciones: Seco y Favorable" />
+        <text name="rhm_map_cond_drying" text="Condiciones: Secando activamente" />
+        <text name="rhm_map_cond_dew" text="Condiciones: Rocío superficial" />
+        <text name="rhm_map_cond_rain" text="Condiciones: Lluvia / Humedeciendo" />
+        <text name="rhm_map_status_no_fields" text="No se detectaron datos de campos" />
+        <text name="rhm_map_layer_fields" text="Mis campos" />
+        <text name="rhm_map_fields_hint" text="Muestra los límites reales arados, campos unidos, parcelas creadas y contratos activos." />
+        <text name="rhm_map_fields_tip" text="Pasa el cursor sobre un campo resaltado para ver su área real, números y cultivos." />
+        <text name="rhm_map_field_cat_single" text="Campo propio" />
+        <text name="rhm_map_field_cat_merged" text="Campos unidos" />
+        <text name="rhm_map_field_cat_custom" text="Campo arado" />
+        <text name="rhm_map_field_cat_contract" text="Contrato activo" />
+        <text name="rhm_map_inspector_title" text="INSPECTOR DE CAMPO" />
+        <text name="rhm_map_field_summary_title" text="Resumen de granja" />
+        <text name="rhm_map_fields_scanning" text="Escaneando campos... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d campos (%d unidos) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Pasa el cursor sobre un campo resaltado para ver área y cultivos." />
+        <text name="rhm_map_field_custom_fmt" text="Campo propio #%d" />
+        <text name="rhm_map_crop_state_ready" text="Listo" />
+        <text name="rhm_map_crop_state_growing" text="Creciendo" />
+        <text name="rhm_map_crop_state_cut" text="Cosechado" />
+        <text name="rhm_map_crop_state_withered" text="Marchito" />
+        <text name="rhm_map_crop_state_bare" text="Labrado / Sin cultivo" />
+        <text name="rhm_map_status_initializing" text="Inicializando mapa..." />
+        <text name="rhm_fields_contract_past" text="Contrato anterior" />
+        <text name="rhm_status_ended" text="Finalizado" />
+        <text name="rhm_col_type" text="Tipo" />
+        <text name="rhm_fields_open_details" text="Ver detalles" />
+        <text name="rhm_fields_back_to_list" text="Volver a la lista" />
+        <text name="rhm_fields_crops_switcher" text="Cultivos:" />
+        <text name="rhm_fields_card_straw" text="PAJA Y SUBPRODUCTOS" />
+        <text name="rhm_fields_straw_status" text="Estado de paja" />
+        <text name="rhm_fields_straw_revenue" text="Margen paja" />
+        <text name="rhm_fields_straw_collected" text="Masa recogida" />
+        <text name="rhm_fields_straw_pickup_area" text="Área recogida" />
+        <text name="rhm_fields_straw_pickup_loss" text="Pérdida recogida" />
+        <text name="rhm_fields_straw_state_collecting" text="Recogiendo" />
+        <text name="rhm_fields_straw_state_collected" text="Recogida" />
+        <text name="rhm_fields_straw_state_not_collected" text="Sin recoger" />
+        <text name="rhm_fields_straw_state_expected" text="Esperada" />
+        <text name="rhm_fields_straw_state_none" text="Sin paja" />
+        <text name="rhm_fields_straw_inline" text="+Paja %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Paja" />
+        <text name="rhm_fields_card_composition" text="COMPOSICIÓN DEL CAMPO" />
+        <text name="rhm_fields_comp_type" text="Tipo de parcela" />
+        <text name="rhm_fields_comp_merged" text="Grupo fusionado (%d campos)" />
+        <text name="rhm_fields_comp_single" text="Parcela única" />
+        <text name="rhm_fields_comp_custom" text="Parcela arada" />
+        <text name="rhm_fields_comp_members" text="Campos incluidos" />
+        <text name="rhm_fields_comp_owner" text="Propiedad" />
+        <text name="rhm_fields_ops_log_title" text="REGISTRO DE OPERACIONES" />
+        <text name="rhm_fields_op_harvest" text="Cosecha" />
+        <text name="rhm_fields_op_straw" text="Paja" />
+        <text name="rhm_fields_op_active" text="Activo" />
+        <text name="rhm_fields_no_ops" text="Sin operaciones registradas para este cultivo" />
+        <text name="rhm_fields_margin_split" text="Cultivo: %s  |  Paja: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Velocidad" />
+        <text name="rhm_fields_loss_short_settings" text="Ajustes" />
+        <text name="rhm_fields_loss_short_moisture" text="Humedad" />
+        <text name="rhm_fields_loss_short_wear" text="Desgaste" />
+        <text name="rhm_fields_loss_short_slope" text="Pendiente" />
+        <text name="rhm_fields_all_crops" text="Todos los cultivos" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Archivado" />
+        <text name="rhm_fields_no_season_data" text="Sin datos en esta temporada" />
+        <text name="rhm_hud_clog_rev" text="REV" />
+        <text name="rhm_status_parked_offbase" text="Estacionado" />
+        <text name="rhm_status_idle_offbase" text="En ralentí" />
     </texts>
 </l10n>

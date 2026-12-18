@@ -38,9 +38,9 @@ function RHMSettingsGUI:registerConsoleCommands()
     addConsoleCommand("rhm_load", "Load combine profile (usage: rhm_load <profile>)", "consoleCommandCombineLoad", self)
     addConsoleCommand("rhm_save", "Save combine profile (usage: rhm_save <name>)", "consoleCommandCombineSave", self)
     addConsoleCommand("rhm_profiles", "List all saved profiles", "consoleCommandCombineProfiles", self)
+    addConsoleCommand("rhmMoisture", "Inspect native 3-layer moisture status and harvest window forecast", "consoleCommandMoistureStatus", self)
+    addConsoleCommand("rhmSetMoisture", "Override 3-layer moisture (usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1])", "consoleCommandSetMoisture", self)
 end
-
-
 
 -- EN: Sets engine load (motor) difficulty independently. Admin only.
 -- UA: Встановлює складність навантаження двигуна незалежно. Тільки для адміністратора.
@@ -141,6 +141,11 @@ function RHMSettingsGUI:consoleCommandShowSettings()
     local settings = g_realisticHarvestManager.settings
     local userRole = settings:isAdmin() and "Administrator" or "User"
 
+    local diffNames = {"Arcade", "Normal", "Realistic"}
+    local motorName = diffNames[settings.difficultyMotor] or tostring(settings.difficultyMotor)
+    local lossName = diffNames[settings.difficultyLoss] or tostring(settings.difficultyLoss)
+    local moistSourceName = (settings.moistureSource == 2) and "External Sync" or "Built-in (RHM)"
+
     local info = string.format(
         "=== Realistic Harvesting Settings ===\n" ..
         "Role: %s\n" ..
@@ -150,23 +155,25 @@ function RHMSettingsGUI:consoleCommandShowSettings()
         "Speed Limiting: %s\n" ..
         "Crop Loss: %s\n" ..
         "Wear Loss: %s\n" ..
-        "Moisture System: %s\n" ..
+        "Moisture System: %s (%s)\n" ..
+        "Independent Header Launch: %s\n" ..
         "\n[Client Settings]\n" ..
         "Show HUD: %s\n" ..
         "Unit System: %s",
         userRole,
-        settings.getDifficultyMotorName and settings:getDifficultyMotorName() or tostring(settings.difficultyMotor),
-        settings.getDifficultyLossName and settings:getDifficultyLossName() or tostring(settings.difficultyLoss),
+        motorName,
+        lossName,
         settings.enableSpeedLimit and "ON" or "OFF",
         settings.enableCropLoss and "ON" or "OFF",
         settings.enableWearLoss and "ON" or "OFF",
         settings.enableMoisture and "ON" or "OFF",
+        moistSourceName,
+        (settings.enableIndependentLaunch ~= false) and "ON" or "OFF",
         settings.showHUD and "ON" or "OFF",
         settings.unitSystem == 1 and "Metric" or (settings.unitSystem == 2 and "Imperial" or "Bushels")
     )
     return info
 end
-
 
 -- EN: Resets all settings to factory defaults and refreshes the UI and HUD position.
 -- UA: Скидає всі налаштування до заводських значень та оновлює UI і позицію HUD.
@@ -174,8 +181,8 @@ function RHMSettingsGUI:consoleCommandResetSettings()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:resetToDefaults()
 
-        if g_realisticHarvestManager.settingsUI then
-            g_realisticHarvestManager.settingsUI:refreshUI()
+        if RHMSettingsUI and RHMSettingsUI.refreshUI then
+            RHMSettingsUI.refreshUI(g_realisticHarvestManager.settings)
         end
 
         return "RHM: RHMSettings reset to defaults! UI refreshed. HUD position reset."
@@ -396,3 +403,83 @@ function RHMSettingsGUI:consoleCommandCombineProfiles()
     return info
 end
 
+-- EN: Prints live 3-layer moisture state, spatial microclimate, and forecast at current vehicle or player position.
+-- UA: Виводить стан 3-шарової вологості, мікрокліматику поля та прогноз у поточній позиції.
+function RHMSettingsGUI:consoleCommandMoistureStatus()
+    local manager = g_realisticHarvestManager
+    local ms = manager and manager.moistureSystem
+    if not ms then
+        return "[X] RHM_MoistureSystem is not initialized"
+    end
+
+    local x, z = nil, nil
+    local cropName = "WHEAT"
+    local machineType = "grain"
+    local isPickup = false
+
+    local vehicle = self:getCurrentCombine()
+    if vehicle then
+        if RHM_MoistureAdapter and RHM_MoistureAdapter.resolveSamplingPosition then
+            x, z = RHM_MoistureAdapter.resolveSamplingPosition(vehicle)
+        end
+        local spec = vehicle.spec_rhm_Combine
+        if spec then
+            machineType = spec.machineType or "grain"
+            isPickup = (spec.data and spec.data.isPickup == true)
+            cropName = (spec.combineMemory and spec.combineMemory.currentCrop) or "WHEAT"
+        end
+    elseif g_localPlayer and g_localPlayer.getPosition then
+        local px, _, pz = g_localPlayer:getPosition()
+        x, z = px, pz
+    end
+
+    local sample = (RHM_MoistureAdapter and RHM_MoistureAdapter.samplePositionInto)
+        and RHM_MoistureAdapter.samplePositionInto({}, x, z, cropName, machineType, isPickup)
+        or ms:sampleInto({}, x, z, cropName, machineType, isPickup)
+    local extOverride = (sample and sample.source == "external") and sample.primaryMoisturePct or nil
+    local extLimit = (sample and sample.source == "external") and sample.moistureLimitPct or nil
+    local forecast = ms:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, extOverride, extLimit)
+    local dryStr = forecast.dryAtHour and string.format("%02d:%02d (+%.1fh)", math.floor(forecast.dryAtHour), math.floor((forecast.dryAtHour % 1) * 60), forecast.hoursUntilDry or 0) or "--"
+    local rainStr = forecast.nextRainInHours and string.format("in %.1fh", forecast.nextRainInHours) or "none (18h)"
+
+    return string.format(
+        "RHM Moisture [cfg=%s | active=%s | crop=%s | mode=%s]\n"
+        .. "  Global layers: straw=%.2f | grainRain=%.2f | soil=%.2f | temp=%.1fC | wind=%.1fm/s\n"
+        .. "  Local sample:  primary=%.1f%% (limit=%.1f%%) | grain=%.1f%% | straw=%.0f%% | soil=%.1f%% (%s, pfSoil=%d)\n"
+        .. "  Microclimate:  tag=%s | trend=%+.2f%%/h | status=%s | dryAt=%s | nextRain=%s",
+        tostring((manager.settings and manager.settings.moistureSource == 2) and "ExternalSync" or "RHM_Native"),
+        tostring(sample.source or "rhm"),
+        tostring(cropName), tostring(sample.moistureMode),
+        ms.strawWetness, ms.cropRainRetention, ms.soilWetness, ms.lastTempC or 0, ms.lastWindSpeed or 0,
+        sample.primaryMoisturePct, sample.moistureLimitPct, sample.grainMoisturePct, sample.strawWetnessPct,
+        sample.soilMoisturePct, tostring(sample.soilState), sample.soilTypeIdx or 0,
+        tostring(sample.microTag), sample.trendPerHour or 0, tostring(forecast.status), dryStr, rainStr
+    )
+end
+
+-- EN: Admin/server testing command to set all three native moisture layers directly (0.0 to 1.0).
+-- UA: Тестова команда адміна/сервера для прямого встановлення 3 шарів вологості (0.0 .. 1.0).
+function RHMSettingsGUI:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
+    local manager = g_realisticHarvestManager
+    local ms = manager and manager.moistureSystem
+    if not ms or not manager.settings then
+        return "[X] RHM_MoistureSystem is not initialized"
+    end
+    if not manager.settings:canChangeServerSettings() then
+        return "[X] Admin/server only"
+    end
+    local straw = tonumber(strawStr)
+    local grain = tonumber(grainStr)
+    local soil = tonumber(soilStr)
+    if straw == nil then
+        return "Usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1]"
+    end
+    ms:applySyncedState(
+        straw,
+        (grain ~= nil) and grain or ms.cropRainRetention,
+        (soil ~= nil) and soil or ms.soilWetness
+    )
+    ms:broadcastState()
+    return string.format("[OK] Moisture layers set: straw=%.2f, grainRain=%.2f, soil=%.2f",
+        ms.strawWetness, ms.cropRainRetention, ms.soilWetness)
+end

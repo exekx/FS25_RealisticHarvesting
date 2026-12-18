@@ -1,0 +1,7 @@
+-- ============================================================================
+-- RHM_HandToolBase.lua
+-- Realistic Harvesting Mod - HandTool Base Type Stub
+-- ============================================================================
+-- Required by FS25 <handToolTypes> so the engine reuses basegame HandTool
+-- without reloading HandTool.lua inside the mod sandbox.
+-- ============================================================================

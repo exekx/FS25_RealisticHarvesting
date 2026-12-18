@@ -371,5 +371,3 @@ function RHM_ProfileManager:saveProfile(cropName, settings)
     self:saveProfiles()
     return true
 end
-
-

@@ -51,6 +51,7 @@ local PERF_BUCKET_NAMES = {
     "mgrUpdate", "mgrDraw", "hudDraw", "diagDraw",
     "combineClient", "combineServer", "cutterTick",
     "loadCalc", "lookAhead", "trackerUpdate",
+    "fieldScanner", "moistureMap", "moistureSys", "fieldsGui", "mapGui",
     "netRead", "netWrite"
 }
 local PERF_BUCKETS = {}
@@ -140,10 +141,15 @@ function RHM_DiagnosticTool:flushPerfReport()
     local bLoad = PERF_BUCKETS.loadCalc
     local bLook = PERF_BUCKETS.lookAhead
     local bTrk = PERF_BUCKETS.trackerUpdate
+    local bFScan = PERF_BUCKETS.fieldScanner
+    local bMMap = PERF_BUCKETS.moistureMap
+    local bMSys = PERF_BUCKETS.moistureSys
+    local bFGui = PERF_BUCKETS.fieldsGui
+    local bMGui = PERF_BUCKETS.mapGui
     local bNetR = PERF_BUCKETS.netRead
     local bNetW = PERF_BUCKETS.netWrite
 
-    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs
+    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs + bFGui.totalMs + bMGui.totalMs
     local rhmFrameMs = rhmTotalMs / frames
     local rhmPct = (avgFrameMs > 0.01) and ((rhmFrameMs / avgFrameMs) * 100.0) or 0
 
@@ -168,7 +174,8 @@ function RHM_DiagnosticTool:flushPerfReport()
         bTrk.totalMs / frames, bTrk.calls / elapsedSec
     )
     local l4 = string.format(
-        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
+        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | "
+        .. "ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
         PERF_COUNTERS.netReadPkts / elapsedSec, bNetR.totalMs / frames, bNetR.maxMs,
         PERF_COUNTERS.netWritePkts / elapsedSec, bNetW.totalMs / frames, bNetW.maxMs,
         PERF_COUNTERS.actionVis / elapsedSec,
@@ -180,11 +187,24 @@ function RHM_DiagnosticTool:flushPerfReport()
         PERF_COUNTERS.nearbyScan / elapsedSec
     )
 
+    local l5 = string.format(
+        "Info: RHM_Perf   [Scanner/Map/GUI ms/f] FieldScan:%.2f(pk %.2f) | MoistMap:%.2f(pk %.2f) | MoistSys:%.2f(pk %.2f) | FieldsGUI:%.2f(%.1f/s,pk %.2f) | MapGUI:%.2f(pk %.2f)",
+        bFScan.totalMs / frames, bFScan.maxMs,
+        bMMap.totalMs / frames, bMMap.maxMs,
+        bMSys.totalMs / frames, bMSys.maxMs,
+        bFGui.totalMs / frames, bFGui.calls / elapsedSec, bFGui.maxMs,
+        bMGui.totalMs / frames, bMGui.maxMs
+    )
+
     local diagHint = nil
     if (PERF_COUNTERS.actionVis / elapsedSec) > 5.0 then
         diagHint = string.format("Info: RHM_Perf   [DIAG] High InputBinding visibility churn (%.1f/s) -> check F1 prompt state caching.", PERF_COUNTERS.actionVis / elapsedSec)
     elseif (bHudDrw.totalMs / frames) > 1.5 or (bMgrDrw.totalMs / frames) > 1.5 then
         diagHint = "Info: RHM_Perf   [DIAG] Elevated UI/HUD draw time -> check RHM_DraggableHUD or diagnostic overlay rendering."
+    elseif (bFScan.totalMs / frames) > 2.0 or (bMMap.totalMs / frames) > 2.0 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated FieldScanner/MoistureMap time -> check active map scan or bake budget."
+    elseif (bFGui.totalMs / frames) > 1.5 or (bMGui.totalMs / frames) > 1.5 then
+        diagHint = "Info: RHM_Perf   [DIAG] Elevated Shift+J menu time -> check Farm Fields or RH Map refresh rate."
     elseif (bCli.totalMs / frames) > 1.0 then
         diagHint = "Info: RHM_Perf   [DIAG] Elevated client combine tick -> check non-entered combine gating or dashboard sync."
     elseif (bLoad.totalMs / frames) > 1.5 or (bLook.totalMs / frames) > 1.0 then
@@ -197,11 +217,12 @@ function RHM_DiagnosticTool:flushPerfReport()
     print(l2)
     print(l3)
     print(l4)
+    print(l5)
     if diagHint then
         print(diagHint)
     end
 
-    local outLines = { l1, l2, l3, l4 }
+    local outLines = { l1, l2, l3, l4, l5 }
     if diagHint then
         table.insert(outLines, diagHint)
     end
@@ -260,12 +281,6 @@ local CLOG_SENS_NAMES = {
 local CLOG_FACTORS_NAMES = {
     [1] = "OverloadOnly",
     [2] = "AllFactors"
-}
-
-local AI_CLOG_NAMES = {
-    [1] = "AutoRecover",
-    [2] = "ManualAssist",
-    [3] = "Immune"
 }
 
 local AI_TUNING_NAMES = {
@@ -385,7 +400,7 @@ function RHM_DiagnosticTool:flushSessionFile()
     local header = string.format(
         "=== FS25_RealisticHarvesting Diagnostic Session (v%s) | Snapshots: %d ===\n" ..
         "File: %s\n\n",
-        tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"),
+        tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.4"),
         #self.sessionSnapshots,
         path
     )
@@ -553,7 +568,6 @@ function RHM_DiagnosticTool:collectHarvesters()
             local cState = (spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState) or 0
             local cCause = (spec.cloggingSystem and spec.cloggingSystem.clogCause) or (spec.data and spec.data.clogCause) or 0
             local isClogRev = (spec.data and spec.data.isClogReversing == true) or (spec.cloggingSystem and spec.cloggingSystem.isPlayerReversing == true)
-            local isAiRec = (spec.data and spec.data.clogAiRecover == true) or (spec.cloggingSystem and spec.cloggingSystem.aiRecoverActive == true)
 
             local engineLoad = (spec.data and spec.data.load) or (calc and calc:getEngineLoad()) or 0
             local tph = (spec.data and spec.data.tonPerHour) or (calc and calc:getTonPerHour()) or 0.0
@@ -586,10 +600,16 @@ function RHM_DiagnosticTool:collectHarvesters()
                 end
             end
 
-            local mLimit = 14.0
-            if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-                mLimit = RHM_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx) or mLimit
+            local mLimit = (spec.data and spec.data.moistureLimit) or 14.0
+            if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
+                mLimit = RHM_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx, machineType, spec.data and spec.data.isPickup) or 14.0
             end
+            local mMode = (spec.data and spec.data.moistureMode) or ((machineType == "root") and "soil" or "grain")
+            local strawWetPct = (spec.data and spec.data.strawWetnessPct) or 0
+            local soilMoistPct = (spec.data and spec.data.soilMoisturePct) or 18.0
+            local moistTrend = (spec.data and spec.data.moistureTrend) or 0
+            local microTag = (spec.data and spec.data.microTag) or "flat"
+            local moistSrc = (spec.data and spec.data.moistureSource) or "rhm"
             local mMult = 1.0
             local wetReliefPct = 0.0
             local tier = spec.packageLevel or 1
@@ -614,10 +634,8 @@ function RHM_DiagnosticTool:collectHarvesters()
             local lossMult = (settings and settings.getLossMultiplier and settings:getLossMultiplier()) or 1.0
             local clogSensIdx = (settings and settings.clogSensitivity) or 2
             local clogFactorsIdx = (settings and settings.clogFactors) or 2
-            local aiClogIdx = (settings and settings.aiCloggingMode) or 1
             local clogAutoSlow = (settings and settings.clogAutoSlowdown == true)
-            local clogDropPile = (settings and settings.clogDropPile == true)
-            local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, aiClogIdx, clogAutoSlow)) or 1.0
+            local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, clogAutoSlow)) or 1.0
 
             local motorLim = nil
             if carrier and carrier.spec_motorized and carrier.spec_motorized.motor and carrier.spec_motorized.motor.getSpeedLimit then
@@ -671,7 +689,8 @@ function RHM_DiagnosticTool:collectHarvesters()
                 fruitName = fruitName,
                 fillName = fillName,
                 fieldId = (spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or spec._lastDetectedFieldId or 0,
-                isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
+                isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField
+                    and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
                 speedKmh = speedKmh,
                 speedLimit = (spec.data and spec.data.recommendedSpeed) or (calc and calc.speedLimit) or 0,
                 calcLimit = (calc and calc.speedLimit) or 0,
@@ -726,12 +745,25 @@ function RHM_DiagnosticTool:collectHarvesters()
                 haph = haph,
                 moisture = moisture,
                 mLimit = mLimit,
+                mMode = mMode,
+                strawWetPct = strawWetPct,
+                soilMoistPct = soilMoistPct,
+                moistTrend = moistTrend,
+                microTag = microTag,
+                moistSrc = moistSrc,
+                strawHdrBoostPct = ((calc and calc.lastStrawHeaderMult) and (calc.lastStrawHeaderMult - 1.0) * 100) or 0,
+                strawChopBoostPct = ((calc and calc.lastStrawChopperMult) and (calc.lastStrawChopperMult - 1.0) * 100) or 0,
                 mMult = (calc and calc.lastMoistureFactor) or mMult,
                 wetReliefPct = wetReliefPct,
                 isRaining = isRaining,
                 weedPct = ((spec.data and spec.data.weedRatio) or (spec.currentWeedRatio or 0)) * 100,
                 rawWeedPct = (spec.rawWeedRatio or 0) * 100,
-                slopeAngle = (calc and calc.smoothedSlopeAngle) or 0,
+                slopeAngle = (calc and calc.smoothedSlopeAngle) or (spec.data and spec.data.slopeAngle) or 0,
+                slopeRoll = (calc and calc.smoothedBodyRollDeg) or 0,
+                slopePitch = (calc and calc.smoothedBodyPitchDeg) or 0,
+                terrainSlope = (calc and calc.smoothedTerrainSlopeDeg) or 0,
+                slopeLeveling = (calc and calc.isSlopeLevelingActive == true) or false,
+                slopeSrc = (calc and calc.slopeBodySource) or "root",
                 cutterDmg = ((calc and calc.lastCutterDamage) or (spec.data and spec.data.cutterDamage) or 0) * 100,
                 combineDmg = ((calc and calc.lastCombineDamage) or (spec.data and spec.data.combineDamage) or 0) * 100,
                 cutterWearLoss = (calc and calc.cutterWearLoss) or (spec.data and spec.data.cutterWearLoss) or 0,
@@ -748,17 +780,12 @@ function RHM_DiagnosticTool:collectHarvesters()
                 clogState = cState,
                 clogCause = cCause,
                 isClogRev = isClogRev,
-                isAiRec = isAiRec,
                 clogModeName = CLOG_MODE_NAMES[(settings and settings.cloggingMode) or 2] or "REVERSE",
                 clogSensName = CLOG_SENS_NAMES[clogSensIdx] or "Std(1.0x)",
                 clogFactorsName = CLOG_FACTORS_NAMES[clogFactorsIdx] or "AllFactors",
-                clogAiName = AI_CLOG_NAMES[aiClogIdx] or "AutoRecover",
                 clogAutoSlow = clogAutoSlow,
-                clogDropPile = clogDropPile,
                 clogSpeedMult = clogSpeedMult,
-                clogSlipPushT = (sys and sys.slipPushTimer) or 0,
                 clogReingestCD = (sys and sys.reingestCooldownTimer) or 0,
-                clogAccumL = (sys and sys.clearedMassAccumLiters) or 0,
                 clogRevProg = ((sys and sys.reverseProgress) or 0) * 100,
                 clogManProg = ((sys and sys.manualClearProgress) or 0) * 100,
                 totalLossPct = (spec.data and spec.data.cropLoss) or 0,
@@ -832,7 +859,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         tonumber(c.tier) or 1, driver, fmtBool(c.isEntered), tostring(c.profileName), fmtBool(c.isCalibrated)))
 
     -- 2. Gates
-    table.insert(outLines, string.format("Info: RHM_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | Rev=%s | HelperTurn=%s | ActHarv=%s | SinceCut=%.2fs | ActTime=%.1fs | RawFlow=%.2f kg/s",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | "
+        .. "Rev=%s | HelperTurn=%s | ActHarv=%s | SinceCut=%.2fs | ActTime=%.1fs | RawFlow=%.2f kg/s",
         fmtBool(c.combineOn), fmtBool(c.isThreshing), fmtBool(c.cutterWorking), fmtBool(c.cutterLowered),
         fmtBool(c.cutterTurnedOn), fmtBool(c.cutterFolded), c.foldAnimTimeStr, fmtBool(c.isReversing),
         fmtBool(c.isHelperTurning), fmtBool(c.isActivelyHarvesting), c.timeSinceCut, c.harvActiveSec, c.rawFlowKgS))
@@ -844,7 +873,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 3. Field & Crop
     local headerLabel = (c.cutterNames ~= "" and c.cutterNames) or "Header"
     local contractText = c.isContract and "CONTRACT" or "OWNED"
-    table.insert(outLines, string.format("Info: RHM_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | E_spec=%.2f HP/(t/h) | Yield=%.1f t/ha (yRef=%.1f) | Flow=%.1f t/h (%.0f L/h, %.2f ha/h)",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | "
+        .. "E_spec=%.2f HP/(t/h) | Yield=%.1f t/ha (yRef=%.1f) | Flow=%.1f t/h (%.0f L/h, %.2f ha/h)",
         tonumber(c.fieldId) or 0, contractText, tostring(c.currentCrop), tostring(c.fruitName), tostring(c.fillName),
         headerLabel, tonumber(c.cutterWidth) or 0, c.cutterLowered and "DOWN" or "UP", c.cutterTurnedOn and "ON" or "OFF",
         tonumber(c.eSpec) or 0, tonumber(c.actualYield) or 0, tonumber(c.yRef) or 0,
@@ -852,7 +883,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
 
     -- 4. Engine & Power Balance & Governor Internals
     if v.isServer then
-        table.insert(outLines, string.format("Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | "
+            .. "Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.genLimit) or 0, tonumber(c.vEq) or 0,
             tonumber(c.engineLoad) or 0, tonumber(c.targetLoadPct) or 90,
             tonumber(c.fuelUsageLh) or 0, tonumber(c.effHp) or 0, c.diffMode, tonumber(c.powerBoostPct) or 0))
@@ -866,7 +899,9 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
             tonumber(c.pProcess) or 0, tonumber(c.pChopper) or 0, tonumber(c.pSoil) or 0, forageExtra))
         local motStr = (c.motorLim == nil and "--") or (c.motorLim == math.huge and "INF") or string.format("%.1f", tonumber(c.motorLim) or 0)
         local smthStr = (c.smoothedLim == nil and "--") or string.format("%.1f", tonumber(c.smoothedLim) or 0)
-        table.insert(outLines, string.format("Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | "
+            .. "MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
             c.govModeName or "Predictive", tostring(c.govAction or "IDLE"), tostring(c.lookStatus or "OFF"), tostring(c.lookCrop or "--"),
             tonumber(c.vPred) or 0, tonumber(c.calcLimit) or 0, smthStr, motStr,
             tonumber(c.entrySpd) or 0, tonumber(c.entryPeakLoad) or 0, tonumber(c.entryPeakT) or 0,
@@ -881,10 +916,18 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     end
 
     -- 5. Conditions, Weeds & Wear Breakdown
-    table.insert(outLines, string.format("Info: RHM_Diag:    Conditions: Moisture=%.1f%% (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, Rain=%s) | WetSoilDrag=+%.1f%% | Slope=%.1f deg",
-        tonumber(c.moisture) or 0, tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, fmtBool(c.isRaining),
-        tonumber(c.wetSoilBoostPct) or 0, tonumber(c.slopeAngle) or 0))
-    table.insert(outLines, string.format("Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Lim=%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, "
+        .. "Trend=%+.2f%%/h, Tag=%s, Rain=%s) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
+        tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
+        tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
+        fmtBool(c.isRaining), tonumber(c.strawWetPct) or 0, tonumber(c.strawHdrBoostPct) or 0, tonumber(c.strawChopBoostPct) or 0,
+        tonumber(c.soilMoistPct) or 18, tonumber(c.wetSoilBoostPct) or 0,
+        tonumber(c.slopeAngle) or 0, tonumber(c.slopeRoll) or 0, tonumber(c.slopePitch) or 0,
+        tonumber(c.terrainSlope) or 0, c.slopeLeveling and " AL" or "", tostring(c.slopeSrc or "root")))
+    table.insert(outLines, string.format(
+        "Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, "
+        .. "DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
         tonumber(c.weedPct) or 0, tonumber(c.rawWeedPct) or 0, fmtBool(c.enableWeedLoad),
         tonumber(c.weedHdrBoostPct) or 0, tonumber(c.weedDrumBoostPct) or 0,
         tonumber(c.cutterDmg) or 0, tonumber(c.cutterWearLoss) or 0,
@@ -905,20 +948,22 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         strawMode, c.effPct, c.setLossVal, c.clogRisk, tostring(c.sepStatus), tostring(c.clnStatus)))
 
     -- 7. Clogging (Full State, Config & Timers)
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%% | AIRec=%s",
+    table.insert(outLines, string.format("Info: RHM_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%%",
         tonumber(c.clogLevel) or 0, CLOG_STATE_NAMES[c.clogState] or "UNK", c.clogState,
         CLOG_CAUSE_NAMES[c.clogCause] or "UNK", c.clogCause, tonumber(c.clogDragPct) or 0, tonumber(c.clogLossPct) or 0,
         tonumber(c.clogSpeedMult) or 1, fmtBool(c.isClogRev), tonumber(c.clogRevProg) or 0,
-        tonumber(c.clogManProg) or 0, fmtBool(c.isAiRec)))
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=%s | AutoSlow=%s | DropPile=%s | SlipPush=%.1fs | ReingestCD=%.1fs | Accum=%.1fL",
-        c.clogModeName, c.clogSensName, c.clogFactorsName, c.clogAiName,
-        fmtBool(c.clogAutoSlow), fmtBool(c.clogDropPile),
-        tonumber(c.clogSlipPushT) or 0, tonumber(c.clogReingestCD) or 0, tonumber(c.clogAccumL) or 0))
+        tonumber(c.clogManProg) or 0))
+    table.insert(outLines, string.format("Info: RHM_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=Immune | AutoSlow=%s | ReingestCD=%.1fs",
+        c.clogModeName, c.clogSensName, c.clogFactorsName,
+        fmtBool(c.clogAutoSlow),
+        tonumber(c.clogReingestCD) or 0))
 
     -- 8. Loss Breakdown & Server Settings Summary
     if c.lossBreakdown then
         local lb = c.lossBreakdown
-        table.insert(outLines, string.format("Info: RHM_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | Settings=%.2f%% | Moisture=%.2f%% | Wear=%.2f%% | Slope=%.2f%%]",
+        table.insert(outLines, string.format(
+            "Info: RHM_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | "
+            .. "Settings=%.2f%% | Moisture=%.2f%% | Wear=%.2f%% | Slope=%.2f%%]",
             tonumber(c.totalLossPct) or 0, tonumber(c.lossBioL) or 0,
             tonumber(lb.speedPct) or 0, tonumber(c.clogLossPct) or 0, tonumber(lb.settingsPct) or 0,
             tonumber(lb.moisturePct) or 0, tonumber(lb.wearPct) or 0, tonumber(lb.slopePct) or 0))
@@ -1011,10 +1056,10 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     if focusedOnly and not includeAllYard then
         local focusedIdx = activeList[1] and activeList[1].idx or 1
         table.insert(lines, string.format("Info: RHM_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
     else
         table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
     end
     table.insert(lines, "================================================================================")
 
@@ -1165,6 +1210,30 @@ function RHM_DiagnosticTool:resolveTargetHarvester(list)
     return list[1], 1
 end
 
+local function resetDiagTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHM_DiagnosticTool:draw()
     if not self.isWindowOpen or not g_currentMission then
         return
@@ -1172,6 +1241,8 @@ function RHM_DiagnosticTool:draw()
     if g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible() then
         return
     end
+
+    resetDiagTextState()
 
     local pxX = 1 / 1920
     local pxY = 1 / 1080
@@ -1196,15 +1267,17 @@ function RHM_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    renderText(x + padX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize,
-        string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.2")))
+    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.4"))
+    local titleX = x + padX
+    local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
+    renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)
 
     local recStr = self.isPeriodicLoggingEnabled
         and string.format("[REC %.0fs]", self.logIntervalMs * 0.001)
         or "[LIVE]"
     local recCol = self.isPeriodicLoggingEnabled and COL.green or COL.textCyan
     setTextColor(recCol[1], recCol[2], recCol[3], 1)
-    renderText(x + 215 * pxX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize * 0.9, recStr)
+    renderText(titleX + titleW + 10 * pxX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize * 0.9, recStr)
 
     -- Header Buttons (Right-aligned)
     local list = self.cachedHarvesters or {}
@@ -1296,8 +1369,7 @@ function RHM_DiagnosticTool:draw()
         setTextBold(true)
         setTextColor(COL.yellow[1], COL.yellow[2], COL.yellow[3], 1)
         renderText(x + w * 0.5, y + h * 0.5, 15 * pxY, "No RHM harvesters detected on map.")
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        setTextBold(false)
+        resetDiagTextState()
         return
     end
 
@@ -1579,10 +1651,13 @@ function RHM_DiagnosticTool:draw()
 
     setTextBold(false)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    renderText(innerX + 8 * pxX, curTop + calH - 34 * pxY, txtS * 0.95,
-        string.format("Moist: %.1f%% (Lim %.1f%%, %.2fx, Relief %.0f%%, Rain:%s) | WetSoil:+%.1f%% | Slope:%.1f deg",
-            tonumber(cData.moisture) or 0, tonumber(cData.mLimit) or 14, cData.mMult, cData.wetReliefPct,
-            fmtBool(cData.isRaining), tonumber(cData.wetSoilBoostPct) or 0, tonumber(cData.slopeAngle) or 0))
+    renderText(innerX + 8 * pxX, curTop + calH - 34 * pxY, txtS * 0.92,
+        string.format("Moist: %.1f%% [%s] Lim %.1f%% (%.2fx, %+.1f/h, %s) | Dew:%.0f%% Soil:%.1f%%(+%.0f%%) | Slp:%.1f(R%.1f/P%.1f G%.1f%s)",
+            tonumber(cData.moisture) or 0, tostring(cData.mMode or "grain"), tonumber(cData.mLimit) or 14,
+            cData.mMult, tonumber(cData.moistTrend) or 0, tostring(cData.microTag or "flat"),
+            tonumber(cData.strawWetPct) or 0, tonumber(cData.soilMoistPct) or 18, tonumber(cData.wetSoilBoostPct) or 0,
+            tonumber(cData.slopeAngle) or 0, tonumber(cData.slopeRoll) or 0, tonumber(cData.slopePitch) or 0,
+            tonumber(cData.terrainSlope) or 0, cData.slopeLeveling and " AL" or ""))
     setTextColor((cData.weedPct > 2 and COL.yellow or COL.textWhite)[1], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[2], (cData.weedPct > 2 and COL.yellow or COL.textWhite)[3], 1)
     renderText(innerX + 8 * pxX, curTop + calH - 51 * pxY, txtS * 0.95,
         string.format("Weeds: %.1f%% (Raw %.1f%%, En:%s) -> HdrDrag:+%.1f%% DrumDrag:+%.1f%% | Wear: Cut %.0f%% / Comb %.0f%%",
@@ -1653,12 +1728,13 @@ function RHM_DiagnosticTool:draw()
     setTextBold(false)
     setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
     renderText(leftX + 8 * pxX, curTop + 37 * pxY, txtS * 0.88,
-        string.format("Cfg: %s | %s | AI:%s | Slow:%s | Pile:%s",
-            cData.clogModeName, cData.clogSensName, cData.clogAiName, fmtBool(cData.clogAutoSlow), fmtBool(cData.clogDropPile)))
+        string.format("Cfg: %s | %s | AI:Immune | Slow:%s",
+            cData.clogModeName, cData.clogSensName, fmtBool(cData.clogAutoSlow)))
     renderText(leftX + 8 * pxX, curTop + 22 * pxY, txtS * 0.88,
-        string.format("Tmr: Slip %.1fs | CD %.1fs | Acc %.0fL | Rev:%s(%.0f%%) AIRec:%s",
-            tonumber(cData.clogSlipPushT) or 0, tonumber(cData.clogReingestCD) or 0, tonumber(cData.clogAccumL) or 0,
-            fmtBool(cData.isClogRev), tonumber(cData.clogRevProg) or 0, fmtBool(cData.isAiRec)))
+        string.format("Tmr: CD %.1fs | Rev:%s(%.0f%%) | ManClr:%.0f%%",
+            tonumber(cData.clogReingestCD) or 0,
+            fmtBool(cData.isClogRev), tonumber(cData.clogRevProg) or 0,
+            tonumber(cData.clogManProg) or 0))
     self:drawProgressBar(leftX + 8 * pxX, curTop + 7 * pxY, halfW - 16 * pxX, 10 * pxY, (cData.clogLevel or 0) / 100.0, clogCol, pxX, pxY)
 
     -- Right: Trip Odometer & Active Physics Config
@@ -1696,9 +1772,7 @@ function RHM_DiagnosticTool:draw()
                 fmtBool(cData.enableWeedLoad), fmtBool(cData.enableMoisture), fmtBool(cData.enableIndepLaunch), cData.aiTuningName))
     end
 
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
+    resetDiagTextState()
 end
 
 function RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)

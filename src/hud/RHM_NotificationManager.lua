@@ -21,6 +21,38 @@ local COLOR_OK = (RHM_UIColors and RHM_UIColors.WHITE) or {1.00, 1.00, 1.00, 1.0
 local COLOR_BUTTON_BG = {0.0, 0.0, 0.0, 0.40}        -- Action button badge
 local COLOR_BUTTON_BORDER = {1.00, 1.00, 1.00, 0.12} -- Action button border
 
+local FALLBACK_PROBE_BG    = { 0.0097, 0.0097, 0.0097, 0.84 }
+local FALLBACK_PROBE_GREEN = { 0.24, 0.46, 0.00, 1.0 }
+local FALLBACK_PROBE_AMBER = { 1.00, 0.43, 0.00, 1.0 }
+
+local function getProbeL10n(key, fallback)
+    if g_i18n ~= nil and g_i18n.hasText ~= nil and g_i18n:hasText(key) then
+        return g_i18n:getText(key)
+    end
+    return fallback or key
+end
+
+local function getProbeNativePalette()
+    local active = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.ACTIVE)
+    local avail  = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.AVAILABLE)
+    local bg     = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.BACKGROUND)
+    return bg or FALLBACK_PROBE_BG,
+           active or FALLBACK_PROBE_GREEN,
+           avail or FALLBACK_PROBE_AMBER
+end
+
+local function getProbeSeverityColor(severity)
+    local _, green, amber = getProbeNativePalette()
+    if severity == 3 then
+        return 0.78, 0.06, 0.06
+    elseif severity == 2 then
+        return 0.95, 0.28, 0.02
+    elseif severity == 1 then
+        return amber[1], amber[2], amber[3]
+    end
+    return green[1], green[2], green[3]
+end
+
 function RHM_NotificationManager.new(modDirectory, settings)
     local self = setmetatable({}, NotificationManager_mt)
 
@@ -45,6 +77,14 @@ function RHM_NotificationManager.new(modDirectory, settings)
 
     self.mouseButtonDownLast = false
     self.gamepadButtonDownLast = false
+
+    self._probeBgColor = { 0.0097, 0.0097, 0.0097, 0.84 }
+    self.probeGrainIconOverlay = nil
+    self.probeSoilIconOverlay = nil
+    self.probeCloseGlyph = nil
+    self.probeCloseGlyphWidth = nil
+    self.probeCloseGlyphHeight = nil
+    self.probeCloseGlyphInputMode = nil
 
     return self
 end
@@ -80,6 +120,18 @@ function RHM_NotificationManager:load()
         end
     end
 
+    if not self.probeGrainIconOverlay then
+        local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        self.probeGrainIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
+        self.probeGrainIconOverlay:setUVs(GuiUtils.getUVs({192, 256, 64, 64}, {1024, 1024}))
+    end
+
+    if not self.probeSoilIconOverlay then
+        local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        self.probeSoilIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
+        self.probeSoilIconOverlay:setUVs(GuiUtils.getUVs({64, 320, 64, 64}, {1024, 1024}))
+    end
+
     addConsoleCommand("rhm_hint", "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade]", "consoleCommandShowHint", self)
     addConsoleCommand("rhm_reset_hints", "Reset seen tutorial hints so they appear again", "consoleCommandResetHints", self)
 end
@@ -103,6 +155,21 @@ function RHM_NotificationManager:delete()
         self.notificationCloseGlyphWidth = nil
         self.notificationCloseGlyphHeight = nil
         self.notificationCloseGlyphInputMode = nil
+    end
+    if self.probeGrainIconOverlay then
+        self.probeGrainIconOverlay:delete()
+        self.probeGrainIconOverlay = nil
+    end
+    if self.probeSoilIconOverlay then
+        self.probeSoilIconOverlay:delete()
+        self.probeSoilIconOverlay = nil
+    end
+    if self.probeCloseGlyph then
+        self.probeCloseGlyph:delete()
+        self.probeCloseGlyph = nil
+        self.probeCloseGlyphWidth = nil
+        self.probeCloseGlyphHeight = nil
+        self.probeCloseGlyphInputMode = nil
     end
 
     self.activeNotification = nil
@@ -133,7 +200,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     if name == "" or name == "WELCOME" or name == "1" then
         local title = "REALISTIC HARVESTING"
         local msg = g_i18n:hasText("rhm_tut_welcome_msg") and g_i18n:getText("rhm_tut_welcome_msg") or
-            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Shift+K to open " .. "the combine calibration terminal."
+            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Right Shift + K to open " .. "the combine calibration terminal."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: WELCOME"
     elseif name == "OVERLOAD" or name == "2" then
@@ -146,7 +213,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     elseif name == "LOSS" or name == "3" then
         local title = g_i18n:hasText("rhm_tut_loss_title") and g_i18n:getText("rhm_tut_loss_title") or "CROP LOSS"
         local msg = g_i18n:hasText("rhm_tut_loss_msg") and g_i18n:getText("rhm_tut_loss_msg") or
-            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Shift+K to load an optimal factory preset."
+            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Right Shift + K to adjust your calibration settings."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: LOSS"
     elseif name == "MOISTURE" or name == "4" then
@@ -166,21 +233,21 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     elseif name == "UPGRADE" or name == "UPGRADE_TIERS" or name == "6" then
         local title = g_i18n:hasText("rhm_tut_upgrade_title") and g_i18n:getText("rhm_tut_upgrade_title") or "UPGRADE PACKAGES"
         local msg = g_i18n:hasText("rhm_tut_upgrade_msg") and g_i18n:getText("rhm_tut_upgrade_msg") or
-            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Sensors & Profiles), Tier 3 (Telemetry & Loss " ..
-            "Monitor), and Tier 4 (Opti-Harvest AI autopilot)."
+            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Loss Sensors), Tier 3 (Yield & Moisture " ..
+            "Telemetry), and Tier 4 (Auto-Optimize Pro)."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: UPGRADE"
     elseif name == "HUD" or name == "HUD_DRAG" or name == "7" then
         local title = g_i18n:hasText("rhm_tut_hud_drag_title") and g_i18n:getText("rhm_tut_hud_drag_title") or "INTERACTIVE HUD"
         local msg = g_i18n:hasText("rhm_tut_hud_drag_msg") and g_i18n:getText("rhm_tut_hud_drag_msg") or
-            "You can reposition the HUD anywhere by holding the Left Mouse Button (LMB) on the panel, or snap it cleanly beneath " .. "the F1 menu and screen edges."
+            "Press Middle Mouse Button (MMB) to unlock the cursor, then hold Left Mouse Button (LMB) to drag the HUD or snap it " .. "beneath the F1 menu and screen edges."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: HUD_DRAG"
     elseif name == "TRIP" or name == "TRIP_COUNTER" or name == "8" then
         local title = g_i18n:hasText("rhm_tut_trip_title") and g_i18n:getText("rhm_tut_trip_title") or "FIELD JOB COUNTER"
         local msg = g_i18n:hasText("rhm_tut_trip_msg") and g_i18n:getText("rhm_tut_trip_msg") or
-            "Press Shift+J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
-            "counter for a new field, hold Shift+R for 1 second in the cab!"
+            "Press Right Shift + J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
+            "counter for a new field, hold Right Shift + R for 1 second in the cab!"
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: TRIP_COUNTER"
     elseif name == "CHOPPER" or name == "STRAW_CHOPPER" or name == "9" then
@@ -193,7 +260,7 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
         local title = g_i18n:hasText("rhm_tut_calib_warn_title") and g_i18n:getText("rhm_tut_calib_warn_title") or "COMBINE CALIBRATION"
         local msg = string.format(g_i18n:hasText("rhm_tut_calib_warn_msg") and g_i18n:getText("rhm_tut_calib_warn_msg") or
             "The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra " ..
-            "engine load and severe grain losses. Press Shift+K to load an optimal factory preset.", "WHEAT")
+            "engine load and severe grain losses. Press Right Shift + K to adjust your settings.", "WHEAT")
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: CALIBRATION_WARN"
     elseif name == "CALIB_OK" or name == "CALIBRATION_OK" or name == "11" then
@@ -401,6 +468,82 @@ function RHM_NotificationManager:closeActiveNotification()
     self:dismissNotification()
 end
 
+---EN: Displays an optically centered moisture probe result popup that auto-fades cleanly
+---UA: Відображає оптично центроване спливаюче вікно результату вимірювання вологоміра з автозникненням
+function RHM_NotificationManager:showProbeReport(reading, durationMs)
+    if reading == nil then
+        return
+    end
+
+    local isValid = (reading.valid == true)
+    local isSoil = (reading.mode == "soil")
+    local isSoilTool = ((reading.instrumentMode or reading.mode) == "soil")
+    local parsedDuration = tonumber(durationMs)
+    local displayDuration = math.max(1500, parsedDuration or (isValid and 8000 or 4500))
+
+    local primaryPct = reading.primaryPct or 0.0
+    local limitPct = reading.limitPct or 14.5
+    local trendPerHour = reading.trendPerHour or 0.0
+    local dragPct = reading.dragPct or 0.0
+    local trSign = (trendPerHour >= 0) and "+" or ""
+
+    local instrumentTitle = isSoilTool
+        and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
+        or getProbeL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
+    local sourceTag = tostring(reading.sourceTag or "")
+    if sourceTag == "" then
+        sourceTag = isSoil
+            and getProbeL10n("rhm_probe_badge_soil", "SOIL")
+            or getProbeL10n("rhm_probe_badge_grain", "GRAIN")
+    end
+
+    self.activeNotification = {
+        isProbeReport = true,
+        isPersistent = false,
+        durationMs = displayDuration,
+        timer = 0,
+        mode = isSoil and "soil" or "grain",
+        isSoil = isSoil,
+        isContainer = (reading.isContainer == true),
+        valid = isValid,
+        instrumentTitle = instrumentTitle,
+        sourceTag = sourceTag,
+        targetTitle = tostring(reading.title or ""),
+        primaryLabel = tostring(reading.primaryLabel or "GRAIN MOISTURE"),
+        primaryPct = primaryPct,
+        limitPct = limitPct,
+        heroStr = string.format("%.1f%%", primaryPct),
+        limitAndTrend = string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour),
+        limitOnlyStr = string.format("<= %.1f%%", limitPct),
+        strawText = tostring(reading.strawText or "--"),
+        dragPct = dragPct,
+        dragStr = string.format("+%.0f%%", dragPct),
+        microText = tostring(reading.microText or "--"),
+        forecastText = tostring(reading.forecastText or ""),
+        adviceText = tostring(reading.adviceText or ""),
+        statusBadge = tostring(reading.statusBadge or ""),
+        severity = reading.severity or 0,
+        lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
+        lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
+        lblSafeLimit = getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
+        lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
+        lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
+        lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
+        lblMicro = getProbeL10n("rhm_probe_lbl_micro", "Microclimate"),
+        lblWindow = getProbeL10n("rhm_probe_lbl_window", "Drying Window"),
+    }
+
+    rhm_log(string.format("RHM [NotificationManager]: Displaying probe report (mode=%s, valid=%s, duration=%dms)",
+        tostring(reading.mode), tostring(isValid), displayDuration))
+end
+
+---EN: Dismisses the current notification only if it is an active moisture probe report
+function RHM_NotificationManager:dismissProbeReport()
+    if self.activeNotification ~= nil and self.activeNotification.isProbeReport == true then
+        self:dismissNotification()
+    end
+end
+
 ---EN: Draws authentic FS25 9-slice rounded translucent panel
 ---UA: Малює автентичну 9-секційну заокруглену напівпрозору панель FS25
 function RHM_NotificationManager:drawPanelBackground(x, y, w, h, color)
@@ -509,6 +652,39 @@ function RHM_NotificationManager:getNotificationCloseGlyph(glyphWidth, glyphHeig
     end
 
     return self.notificationCloseGlyph
+end
+
+---EN: Gets or caches the Enter/Gamepad-A close glyph for probe result popups (avoids LMB confusion with scan trigger)
+function RHM_NotificationManager:getProbeCloseGlyph(glyphWidth, glyphHeight)
+    if g_inputDisplayManager == nil or InputGlyphElement == nil or InputAction == nil then
+        return nil
+    end
+
+    local closeAction = InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
+
+    if self.probeCloseGlyph == nil then
+        self.probeCloseGlyph = InputGlyphElement.new(g_inputDisplayManager, glyphWidth, glyphHeight)
+        self.probeCloseGlyph:setKeyboardGlyphColor(COLOR_ACCENT, {0.0, 0.0, 0.0, 0.72})
+        self.probeCloseGlyph:setButtonGlyphColor(COLOR_ACCENT)
+        self.probeCloseGlyphWidth = glyphWidth
+        self.probeCloseGlyphHeight = glyphHeight
+    elseif self.probeCloseGlyphWidth ~= glyphWidth or self.probeCloseGlyphHeight ~= glyphHeight then
+        self.probeCloseGlyph:delete()
+        self.probeCloseGlyph = InputGlyphElement.new(g_inputDisplayManager, glyphWidth, glyphHeight)
+        self.probeCloseGlyph:setKeyboardGlyphColor(COLOR_ACCENT, {0.0, 0.0, 0.0, 0.72})
+        self.probeCloseGlyph:setButtonGlyphColor(COLOR_ACCENT)
+        self.probeCloseGlyphWidth = glyphWidth
+        self.probeCloseGlyphHeight = glyphHeight
+        self.probeCloseGlyphInputMode = nil
+    end
+
+    local inputMode = g_inputBinding ~= nil and g_inputBinding:getInputHelpMode() or nil
+    if self.probeCloseGlyphInputMode ~= inputMode then
+        self.probeCloseGlyph:setAction(closeAction, nil, nil, true)
+        self.probeCloseGlyphInputMode = inputMode
+    end
+
+    return self.probeCloseGlyph
 end
 
 function RHM_NotificationManager:getNotificationGamepadState()
@@ -625,8 +801,23 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["WELCOME"] then
         local title = "REALISTIC HARVESTING"
         local msg = g_i18n:hasText("rhm_tut_welcome_msg") and g_i18n:getText("rhm_tut_welcome_msg") or
-            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Shift+K to open " .. "the combine calibration terminal."
+            "Harvesting speed is now dynamically controlled by crop density, engine power, and moisture. Press Right Shift + K to open " .. "the combine calibration terminal."
         self:showNotification(title, msg, 0, true, "WELCOME")
+        return
+    end
+
+    -- TRIGGER 1B: External Environmental Moisture Mod Detected while Built-in Mode is Active
+    if not self.seenTutorials["EXT_MOISTURE_DETECTED"]
+        and RHM_MoistureAdapter ~= nil
+        and RHM_MoistureAdapter.getMoistureSourceMode ~= nil
+        and RHM_MoistureAdapter.getMoistureSourceMode() == 1
+        and RHM_MoistureAdapter.getProvider ~= nil
+        and RHM_MoistureAdapter.getProvider() ~= nil then
+        local title = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_title")) and g_i18n:getText("rhm_tut_ext_moisture_title") or "EXTERNAL MOISTURE MOD DETECTED"
+        local msg = (g_i18n and g_i18n:hasText("rhm_tut_ext_moisture_msg")) and g_i18n:getText("rhm_tut_ext_moisture_msg") or
+            ("An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; "
+            .. "to synchronize grain moisture readings with your external mod, switch Moisture Source to 'External Sync' in Game Settings.")
+        self:showNotification(title, msg, 0, true, "EXT_MOISTURE_DETECTED")
         return
     end
 
@@ -663,12 +854,12 @@ function RHM_NotificationManager:update(dt, combineVehicle)
                     local paramStr = table.concat(badParams, ", ")
                     local template = g_i18n:hasText("rhm_tut_calib_warn_params_msg") and g_i18n:getText("rhm_tut_calib_warn_params_msg") or
                         "Suboptimal settings detected for %s (%s out of tolerance)! Operating with misaligned components causes high power " ..
-                        "drag and crop losses. Press Shift+K to calibrate."
+                        "drag and crop losses. Press Right Shift + K to calibrate."
                     msg = string.format(template, cropTitle, paramStr)
                 else
                     local template = g_i18n:hasText("rhm_tut_calib_warn_msg") and g_i18n:getText("rhm_tut_calib_warn_msg") or
                         "The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra " ..
-                        "engine load and severe grain losses. Press Shift+K to load an optimal factory preset."
+                        "engine load and severe grain losses. Press Right Shift + K to adjust your settings."
                     msg = string.format(template, cropTitle)
                 end
                 self:showNotification(title, msg, 0, true, calTutKey)
@@ -698,20 +889,34 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not isArcadeLoss and not self.seenTutorials["LOSS"] and isHarvesting and cropLoss > 1.5 then
         local title = g_i18n:hasText("rhm_tut_loss_title") and g_i18n:getText("rhm_tut_loss_title") or "CROP LOSS"
         local msg = g_i18n:hasText("rhm_tut_loss_msg") and g_i18n:getText("rhm_tut_loss_msg") or
-            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Shift+K to load an optimal factory preset."
+            "Excessive crop loss detected! Rotor speed, fan airflow, or sieve openings are misaligned for this crop. Press " .. "Right Shift + K to adjust your calibration settings."
         self:showNotification(title, msg, 0, true, "LOSS")
         return
     end
 
-    -- TRIGGER 5: High Moisture (> 15% or Rain)
+    -- TRIGGER 5: High Moisture / Muddy Soil (respects per-crop limits and enableMoisture)
+    local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
     local isRaining = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather and g_currentMission.environment.weather:getIsRaining()
-    if not self.seenTutorials["MOISTURE"] and isHarvesting and (moisture > 15.0 or isRaining) then
-        local title = g_i18n:hasText("rhm_tut_moisture_title") and g_i18n:getText("rhm_tut_moisture_title") or "HIGH MOISTURE"
-        local msg = g_i18n:hasText("rhm_tut_moisture_msg") and g_i18n:getText("rhm_tut_moisture_msg") or
-            "Damp straw and grain require significantly more horsepower to thresh, reducing your harvesting speed and increasing " ..
-            "loss risk. Harvest during dry conditions for optimal efficiency."
-        self:showNotification(title, msg, 0, true, "MOISTURE")
-        return
+    local mType = spec.machineType or (spec.combineMemory and spec.combineMemory.machineType) or "grain"
+    if isMoistureEnabled and mType ~= "forage" and mType ~= "cotton" and not self.seenTutorials["MOISTURE"] and isHarvesting then
+        local mLimit = (spec.data and spec.data.moistureLimit) or 14.5
+        local mMode = (spec.data and spec.data.moistureMode) or ((mType == "root") and "soil" or "grain")
+        local strawRatio = (spec.data and spec.data.strawWetnessRatio) or 0.0
+        local isHighMoisture = false
+        if mMode == "soil" then
+            isHighMoisture = (moisture > (mLimit + 1.5))
+        else
+            isHighMoisture = (moisture > (mLimit + 0.5)) or (strawRatio > 0.55) or isRaining
+        end
+        if isHighMoisture then
+            local title = g_i18n:hasText("rhm_tut_moisture_title") and g_i18n:getText("rhm_tut_moisture_title") or "HIGH MOISTURE"
+            local msg = g_i18n:hasText("rhm_tut_moisture_msg") and g_i18n:getText("rhm_tut_moisture_msg") or
+                "Damp straw and grain require significantly more horsepower to thresh, reducing your harvesting speed and increasing " ..
+                "loss risk. Harvest during dry conditions for optimal efficiency."
+            self:showNotification(title, msg, 0, true, "MOISTURE")
+            return
+        end
     end
 
     -- TRIGGER 6: Weed Resistance (dense weed biomass >= 20%)
@@ -772,8 +977,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["UPGRADE_TIERS"] and spec.packageLevel == 1 and self.cumulativeTier1HarvestTime >= 120000 then
         local title = g_i18n:hasText("rhm_tut_upgrade_title") and g_i18n:getText("rhm_tut_upgrade_title") or "UPGRADE PACKAGES"
         local msg = g_i18n:hasText("rhm_tut_upgrade_msg") and g_i18n:getText("rhm_tut_upgrade_msg") or
-            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Sensors & Profiles), Tier 3 (Telemetry & Loss " ..
-            "Monitor), and Tier 4 (Opti-Harvest AI autopilot)."
+            "Harvester upgrade packages are available at the vehicle shop: Tier 2 (Loss Sensors), Tier 3 (Yield & Moisture " ..
+            "Telemetry), and Tier 4 (Auto-Optimize Pro)."
         self:showNotification(title, msg, 0, true, "UPGRADE_TIERS")
         return
     end
@@ -782,7 +987,7 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["HUD_DRAG"] and self.harvestActiveRunTime >= 25000 then
         local title = g_i18n:hasText("rhm_tut_hud_drag_title") and g_i18n:getText("rhm_tut_hud_drag_title") or "INTERACTIVE HUD"
         local msg = g_i18n:hasText("rhm_tut_hud_drag_msg") and g_i18n:getText("rhm_tut_hud_drag_msg") or
-            "You can reposition the HUD anywhere by holding the Left Mouse Button (LMB) on the panel, or snap it cleanly beneath " .. "the F1 menu and screen edges."
+            "Press Middle Mouse Button (MMB) to unlock the cursor, then hold Left Mouse Button (LMB) to drag the HUD or snap it " .. "beneath the F1 menu and screen edges."
         self:showNotification(title, msg, 0, true, "HUD_DRAG")
         return
     end
@@ -792,8 +997,8 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     if not self.seenTutorials["TRIP_COUNTER"] and tripArea >= 0.15 then
         local title = g_i18n:hasText("rhm_tut_trip_title") and g_i18n:getText("rhm_tut_trip_title") or "FIELD JOB COUNTER"
         local msg = g_i18n:hasText("rhm_tut_trip_msg") and g_i18n:getText("rhm_tut_trip_msg") or
-            "Press Shift+J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
-            "counter for a new field, hold Shift+R for 1 second in the cab!"
+            "Press Right Shift + J to view your field yield summary, financial loss analysis, and fleet status. To quickly reset the " ..
+            "counter for a new field, hold Right Shift + R for 1 second in the cab!"
         self:showNotification(title, msg, 0, true, "TRIP_COUNTER")
         return
     end
@@ -814,22 +1019,288 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         local title = (g_i18n and g_i18n:hasText("rhm_tut_clog_title")) and g_i18n:getText("rhm_tut_clog_title") or "FEEDER CLOGGING"
         local msg = (g_i18n and g_i18n:hasText("rhm_tut_clog_msg")) and g_i18n:getText("rhm_tut_clog_msg") or
             "Prolonged overload or wet/weedy crops can trigger the slip clutch or jam the feeder. "
-                .. "Stop completely and hold RShift+B to reverse and clear it "
-                .. "(in Realistic mode, full jams must be cleared on foot near the header with RShift+C)."
+                .. "Stop completely and hold Right Shift + B to reverse and clear it "
+                .. "(in Realistic mode, full jams must be cleared on foot near the header with Right Shift + C)."
         self:showNotification(title, msg, 0, true, "CLOGGING_INTRO")
         return
     end
+end
+
+local function resetNotificationTextState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
+local function drawProbeShadowedText(x, y, fs, text, r, g, b, a, align, bold)
+    local pxX = g_pixelSizeX or (1 / 1920)
+    local pxY = g_pixelSizeY or (1 / 1080)
+    setTextAlignment(align or RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    setTextBold(bold == true)
+    setTextColor(0.0, 0.0, 0.0, 0.85 * (a or 1.0))
+    renderText(x + pxX, y - pxY, fs, text)
+    setTextColor(r, g, b, a or 1.0)
+    renderText(x, y, fs, text)
+end
+
+function RHM_NotificationManager:drawProbeRectOutline(x, y, w, h, r, g, b, a)
+    local pxW = g_pixelSizeX or (1 / 1920)
+    local pxH = g_pixelSizeY or (1 / 1080)
+    self:drawRect(x, y, w, pxH, r, g, b, a)
+    self:drawRect(x, y + h - pxH, w, pxH, r, g, b, a)
+    self:drawRect(x, y, pxW, h, r, g, b, a)
+    self:drawRect(x + w - pxW, y, pxW, h, r, g, b, a)
+end
+
+function RHM_NotificationManager:drawProbeKeyValueRow(padX, rightX, y, fs, label, value, vr, vg, vb, alpha, drawSep, rowW)
+    if drawSep then
+        local pxH = g_pixelSizeY or (1 / 1080)
+        self:drawRect(padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.07 * alpha)
+    end
+    drawProbeShadowedText(padX, y, fs, label, 0.80, 0.81, 0.82, alpha, RenderText.ALIGN_LEFT, false)
+    drawProbeShadowedText(rightX, y, fs, value, vr or 1.0, vg or 1.0, vb or 1.0, alpha, RenderText.ALIGN_RIGHT, true)
+end
+
+function RHM_NotificationManager:drawProbeReport(n)
+    local uiScale = (g_gameSettings ~= nil and g_gameSettings:getValue("uiScale")) or 1.0
+    local isSoil = (n.isSoil == true)
+    local isValid = (n.valid == true)
+    local isContainer = (n.isContainer == true)
+
+    local timer = n.timer or 0
+    local durationMs = math.max(1, n.durationMs or 8000)
+    local fadeIn = math.min(1.0, timer / 160.0)
+    local remaining = math.max(0.0, durationMs - timer)
+    local fadeOut = math.min(1.0, remaining / 450.0)
+    local alpha = math.max(0.0, math.min(1.0, math.min(fadeIn, fadeOut)))
+    if alpha <= 0.005 then
+        return
+    end
+
+    local cardW = (isValid and 0.258 or 0.244) * uiScale
+    local cardH = (isValid and (isContainer and 0.238 or 0.304) or 0.162) * uiScale
+    local cardX = (1.0 - cardW) * 0.5
+    local cardY = (1.0 - cardH) * 0.55
+
+    local pxW = g_pixelSizeX or (1 / 1920)
+    local pxH = g_pixelSizeY or (1 / 1080)
+
+    local nativeBg, nativeGreen, nativeAmber = getProbeNativePalette()
+    local bgR = nativeBg[1] or 0.0097
+    local bgG = nativeBg[2] or 0.0097
+    local bgB = nativeBg[3] or 0.0097
+    local bgA = (nativeBg[4] or 0.84) * alpha
+    self._probeBgColor[1] = bgR
+    self._probeBgColor[2] = bgG
+    self._probeBgColor[3] = bgB
+    self._probeBgColor[4] = bgA
+
+    resetNotificationTextState()
+
+    -- 1. Rounded dark glass background + subtle outer glass border
+    self:drawPanelBackground(cardX, cardY, cardW, cardH, self._probeBgColor)
+    self:drawProbeRectOutline(cardX, cardY, cardW, cardH, 1.0, 1.0, 1.0, 0.12 * alpha)
+
+    -- 2. Top instrument accent stripe (amber for Grain, green for Soil)
+    local accentR, accentG, accentB = nativeAmber[1], nativeAmber[2], nativeAmber[3]
+    if isSoil then
+        accentR, accentG, accentB = nativeGreen[1], nativeGreen[2], nativeGreen[3]
+    end
+    self:drawRect(cardX + 4 * pxW, cardY + cardH - 2 * pxH, cardW - 8 * pxW, 2 * pxH, accentR, accentG, accentB, 0.94 * alpha)
+
+    local padX = cardX + 0.013 * uiScale
+    local rightX = cardX + cardW - 0.013 * uiScale
+    local innerW = cardW - 0.026 * uiScale
+    local topY = cardY + cardH - 0.028 * uiScale
+    local centerX = cardX + cardW * 0.5
+
+    -- 3. Header: instrument icon + bold title + source badge + 1px divider
+    local iconH = 0.019 * uiScale
+    local iconW = iconH / (g_screenAspectRatio or (16 / 9))
+    local iconOv = isSoil and self.probeSoilIconOverlay or self.probeGrainIconOverlay
+    if iconOv ~= nil then
+        iconOv:setPosition(padX, topY - 0.003 * uiScale)
+        iconOv:setDimension(iconW, iconH)
+        iconOv:setColor(accentR, accentG, accentB, alpha)
+        iconOv:render()
+    end
+
+    drawProbeShadowedText(padX + iconW + 0.006 * uiScale, topY, 0.0140 * uiScale, n.instrumentTitle, 1.0, 1.0, 1.0, alpha, RenderText.ALIGN_LEFT, true)
+    drawProbeShadowedText(rightX, topY + 0.001 * uiScale, 0.0114 * uiScale, n.sourceTag, accentR, accentG, accentB, alpha, RenderText.ALIGN_RIGHT, true)
+
+    local divY = topY - 0.010 * uiScale
+    self:drawRect(padX, divY, innerW, pxH, 1.0, 1.0, 1.0, 0.12 * alpha)
+
+    local fsRow   = 0.0126 * uiScale
+    local fsSmall = 0.0116 * uiScale
+
+    if not isValid then
+        -- Invalid / Soil-Only target feedback
+        drawProbeShadowedText(padX, divY - 0.027 * uiScale, fsRow, n.targetTitle, nativeAmber[1], nativeAmber[2], nativeAmber[3], alpha, RenderText.ALIGN_LEFT, true)
+
+        if n.statusBadge ~= "" and n.statusBadge ~= "--" then
+            local bW = 0.072 * uiScale
+            local bH = 0.020 * uiScale
+            local bX = rightX - bW
+            local bY = divY - 0.032 * uiScale
+            self:drawRect(bX, bY, bW, bH, bgR, bgG, bgB, 0.48 * alpha)
+            self:drawProbeRectOutline(bX, bY, bW, bH, nativeAmber[1], nativeAmber[2], nativeAmber[3], 0.88 * alpha)
+            drawProbeShadowedText(bX + bW * 0.5, bY + 0.005 * uiScale, 0.0106 * uiScale, n.statusBadge, nativeAmber[1], nativeAmber[2], nativeAmber[3], alpha, RenderText.ALIGN_CENTER, true)
+        end
+
+        drawProbeShadowedText(padX, divY - 0.056 * uiScale, fsSmall, n.forecastText, 0.88, 0.89, 0.90, alpha, RenderText.ALIGN_LEFT, false)
+    else
+        -- Full structured telemetry report
+        local sr, sg, sb = getProbeSeverityColor(n.severity)
+        local heroY = divY - 0.037 * uiScale
+        drawProbeShadowedText(padX, heroY, 0.028 * uiScale, n.heroStr, sr, sg, sb, alpha, RenderText.ALIGN_LEFT, true)
+        drawProbeShadowedText(padX + 0.084 * uiScale, heroY + 0.005 * uiScale, 0.0112 * uiScale, n.primaryLabel, 0.84, 0.85, 0.86, alpha, RenderText.ALIGN_LEFT, true)
+
+        local badgeW = 0.068 * uiScale
+        local badgeH = 0.021 * uiScale
+        local badgeX = rightX - badgeW
+        local badgeY = heroY + 0.001 * uiScale
+        self:drawRect(badgeX, badgeY, badgeW, badgeH, bgR, bgG, bgB, 0.48 * alpha)
+        self:drawProbeRectOutline(badgeX, badgeY, badgeW, badgeH, sr, sg, sb, 0.88 * alpha)
+        local btr, btg, btb = sr, sg, sb
+        if n.severity == 3 then
+            btr, btg, btb = 1.0, 0.36, 0.36
+        end
+        drawProbeShadowedText(badgeX + badgeW * 0.5, heroY + 0.006 * uiScale, 0.0110 * uiScale, n.statusBadge, btr, btg, btb, alpha, RenderText.ALIGN_CENTER, true)
+
+        -- Visual moisture gauge bar + white safe limit tick
+        local gaugeH = 0.0068 * uiScale
+        local gaugeY = heroY - 0.016 * uiScale
+        local minScale, maxScale = 5.0, 32.0
+        if n.limitPct > 45.0 then
+            minScale, maxScale = 30.0, 88.0
+        elseif isSoil or n.limitPct > 25.0 then
+            minScale, maxScale = 10.0, 48.0
+        end
+        local valFrac = math.max(0.0, math.min(1.0, (n.primaryPct - minScale) / (maxScale - minScale)))
+        local limFrac = math.max(0.0, math.min(1.0, (n.limitPct - minScale) / (maxScale - minScale)))
+
+        self:drawRect(padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.14 * alpha)
+        self:drawRect(padX, gaugeY, innerW * valFrac, gaugeH, sr, sg, sb, 0.95 * alpha)
+        self:drawRect(padX + innerW * limFrac - 0.0011 * uiScale, gaugeY - 0.0025 * uiScale, 0.0022 * uiScale, gaugeH + 0.005 * uiScale, 1.0, 1.0, 1.0, 0.95 * alpha)
+
+        local rowStep = 0.0216 * uiScale
+        local rowY = gaugeY - 0.025 * uiScale
+
+        if isSoil then
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblLocation, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblLimitTrend, n.limitAndTrend, 0.94, 0.94, 0.94, alpha, true, innerW)
+            rowY = rowY - rowStep
+            local dr, dg, db = 1.0, 1.0, 1.0
+            if n.dragPct > 15 then
+                dr, dg, db = 0.95, 0.28, 0.02
+            end
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblDrag, n.dragStr, dr, dg, db, alpha, true, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblMicro, n.microText, 0.94, 0.94, 0.94, alpha, true, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblWindow, n.forecastText, 0.06, 0.56, 0.88, alpha, true, innerW)
+        elseif isContainer then
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblSafeLimit, n.limitOnlyStr, 0.94, 0.94, 0.94, alpha, true, innerW)
+        else
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblLimitTrend, n.limitAndTrend, 0.94, 0.94, 0.94, alpha, true, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblDew, n.strawText, 1.0, 1.0, 1.0, alpha, true, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblMicro, n.microText, 0.94, 0.94, 0.94, alpha, true, innerW)
+            rowY = rowY - rowStep
+            self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblWindow, n.forecastText, 0.06, 0.56, 0.88, alpha, true, innerW)
+        end
+
+        -- Advice strip with left severity bar
+        local pillY = cardY + 0.044 * uiScale
+        local pillH = 0.025 * uiScale
+        self:drawRect(padX, pillY, innerW, pillH, bgR, bgG, bgB, 0.42 * alpha)
+        self:drawRect(padX, pillY, 0.0025 * uiScale, pillH, sr, sg, sb, 0.98 * alpha)
+        drawProbeShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, n.adviceText, 0.98, 0.98, 0.98, alpha, RenderText.ALIGN_LEFT, true)
+    end
+
+    -- 4. Footer: subtle divider + [Enter]/[A] OK dismiss prompt + smooth auto-fade progress bar
+    local botDivY = cardY + 0.036 * uiScale
+    self:drawRect(padX, botDivY, innerW, pxH, COLOR_DIVIDER[1], COLOR_DIVIDER[2], COLOR_DIVIDER[3], COLOR_DIVIDER[4] * alpha)
+
+    local glyphH = 0.015 * uiScale
+    local glyphW = glyphH / (g_screenAspectRatio or (16 / 9))
+    local glyph = self:getProbeCloseGlyph(glyphW, glyphH)
+    local okText = "OK"
+    local okSize = 0.0116 * uiScale
+    local textSpacing = self:scalePixelToScreenWidth(6)
+    local okTextW = getTextWidth ~= nil and getTextWidth(okSize, okText) or (#okText * okSize * 0.5)
+    local footerY = cardY + 0.013 * uiScale
+
+    if glyph ~= nil then
+        local gw = glyph:getGlyphWidth()
+        local totalW = gw + textSpacing + okTextW
+        local gx = centerX - totalW * 0.5
+        glyph:setPosition(gx, footerY)
+        glyph:draw()
+        drawProbeShadowedText(gx + gw + textSpacing, footerY + glyphH * 0.20, okSize, okText, 0.96, 0.96, 0.96, alpha, RenderText.ALIGN_LEFT, true)
+    else
+        local mW = self:scalePixelToScreenWidth(16)
+        local mH = glyphH
+        local totalW = mW + textSpacing + okTextW
+        local mX = centerX - totalW * 0.5
+        self:drawBorderedRect(mX, footerY, mW, mH, COLOR_BUTTON_BG[1], COLOR_BUTTON_BG[2], COLOR_BUTTON_BG[3], COLOR_BUTTON_BG[4] * alpha,
+            COLOR_BUTTON_BORDER[1], COLOR_BUTTON_BORDER[2], COLOR_BUTTON_BORDER[3], COLOR_BUTTON_BORDER[4] * alpha)
+        drawProbeShadowedText(mX + mW + textSpacing, footerY + mH * 0.20, okSize, okText, 0.96, 0.96, 0.96, alpha, RenderText.ALIGN_LEFT, true)
+    end
+
+    -- Sleek 2px bottom countdown progress bar
+    local remFrac = math.max(0.0, math.min(1.0, remaining / durationMs))
+    self:drawRect(padX, cardY + 0.005 * uiScale, innerW * remFrac, 2 * pxH, accentR, accentG, accentB, 0.85 * alpha)
+
+    resetNotificationTextState()
 end
 
 ---EN: Draws the notification panel on screen
 ---UA: Малює панель сповіщень на екрані
 function RHM_NotificationManager:draw()
     local notification = self.activeNotification
-    if not notification or notification.text == nil then return end
+    if not notification then return end
 
-    if not self.roundedOverlay or not self.rectOverlay then
+    if not self.roundedOverlay or not self.rectOverlay or not self.probeGrainIconOverlay or not self.probeSoilIconOverlay then
         self:load()
     end
+
+    if notification.isProbeReport == true then
+        self:drawProbeReport(notification)
+        return
+    end
+
+    if notification.text == nil then return end
+
+    resetNotificationTextState()
 
     local panelX = notification.panelX
     local panelY = notification.panelY
@@ -945,14 +1416,23 @@ function RHM_NotificationManager:draw()
     end
 
     -- Reset engine render states
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
-    setTextAlignment(RenderText.ALIGN_LEFT)
-    setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BOTTOM)
+    resetNotificationTextState()
 end
 
 function RHM_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.activeNotification then return false end
+
+    if self.activeNotification.isProbeReport == true then
+        if isDown and button == Input.MOUSE_BUTTON_RIGHT then
+            self:dismissNotification()
+            return true
+        end
+        if isDown and button == Input.MOUSE_BUTTON_LEFT then
+            self:dismissNotification()
+            return false
+        end
+        return false
+    end
 
     -- Close on any left or right mouse click down
     if isDown and (button == Input.MOUSE_BUTTON_LEFT or button == Input.MOUSE_BUTTON_RIGHT) then

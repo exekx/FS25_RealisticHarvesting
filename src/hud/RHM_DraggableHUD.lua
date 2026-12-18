@@ -796,6 +796,20 @@ function RHMDraggableHUD:setVehicle(vehicle)
     end
 end
 
+local function smoothField(curr, target, dtSec, isStationary, tauHarvest, tauStop)
+    curr = curr or 0
+    target = target or 0
+    if isStationary and target <= 0.01 then
+        local tau = tauStop or 0.15
+        local b = 1.0 - math.exp(-dtSec / tau)
+        local res = curr + (0 - curr) * b
+        return (res < 0.02) and 0 or res
+    end
+    local tau = tauHarvest or 0.60
+    local b = 1.0 - math.exp(-dtSec / tau)
+    return curr + (target - curr) * b
+end
+
 function RHMDraggableHUD:update(dt)
     local vehicle = self.vehicle
     if not vehicle then return end
@@ -841,32 +855,18 @@ function RHMDraggableHUD:update(dt)
         self.data.hectaresPerHour = 0
     end
 
-    local function smoothField(curr, target, tauHarvest, tauStop)
-        curr = curr or 0
-        target = target or 0
-        if isStationary and target <= 0.01 then
-            local tau = tauStop or 0.15
-            local b = 1.0 - math.exp(-dtSec / tau)
-            local res = curr + (0 - curr) * b
-            return (res < 0.02) and 0 or res
-        end
-        local tau = tauHarvest or 0.60
-        local b = 1.0 - math.exp(-dtSec / tau)
-        return curr + (target - curr) * b
-    end
-
-    self.displayData.load            = smoothField(self.displayData.load, self.data.load, 0.45, 0.20)
-    self.displayData.cropLoss        = smoothField(self.displayData.cropLoss, self.data.cropLoss, 0.60, 0.15)
-    self.displayData.tonPerHour      = smoothField(self.displayData.tonPerHour, self.data.tonPerHour, 0.70, 0.15)
-    self.displayData.litersPerHour   = smoothField(self.displayData.litersPerHour, self.data.litersPerHour, 0.70, 0.15)
-    self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, 0.70, 0.15)
-    self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, 0.70, 0.25)
-    self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, 0.60, 0.20)
+    self.displayData.load            = smoothField(self.displayData.load, self.data.load, dtSec, isStationary, 0.45, 0.20)
+    self.displayData.cropLoss        = smoothField(self.displayData.cropLoss, self.data.cropLoss, dtSec, isStationary, 0.60, 0.15)
+    self.displayData.tonPerHour      = smoothField(self.displayData.tonPerHour, self.data.tonPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.litersPerHour   = smoothField(self.displayData.litersPerHour, self.data.litersPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, dtSec, isStationary, 0.70, 0.15)
+    self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, dtSec, isStationary, 0.70, 0.25)
+    self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, dtSec, isStationary, 0.60, 0.20)
     self.displayData.clogLevel       = self.data.clogLevel
     self.displayData.clogState       = self.data.clogState
     self.displayData.clogCause       = self.data.clogCause
     self.displayData.isClogReversing = self.data.isClogReversing
-    
+
     -- EN: Moisture should not decay to 0 simply because combine stopped at headland or paused.
     -- UA: Вологість не повинна зникати до 0 тільки через те, що комбайн зупинився або очікує.
     if (self.data.moisture or 0) > 0 then
@@ -998,6 +998,30 @@ function RHMDraggableHUD:isVisible()
     return true
 end
 
+local function resetHudTextRenderState()
+    setTextBold(false)
+    setTextColor(1, 1, 1, 1)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    if setTextVerticalAlignment ~= nil and RenderText ~= nil and RenderText.VERTICAL_ALIGN_BASELINE ~= nil then
+        setTextVerticalAlignment(RenderText.VERTICAL_ALIGN_BASELINE)
+    end
+    if setTextWrapWidth ~= nil then
+        setTextWrapWidth(0)
+    end
+    if setTextLineHeightScale ~= nil and RenderText ~= nil and RenderText.DEFAULT_LINE_HEIGHT_SCALE ~= nil then
+        setTextLineHeightScale(RenderText.DEFAULT_LINE_HEIGHT_SCALE)
+    end
+    if setTextLineBounds ~= nil then
+        setTextLineBounds(0, 0)
+    end
+    if setTextFirstLineIndentation ~= nil then
+        setTextFirstLineIndentation(0)
+    end
+    if setTextClipArea ~= nil then
+        setTextClipArea(0, 0, 1, 1)
+    end
+end
+
 function RHMDraggableHUD:draw()
     if not self:isVisible() then return end
 
@@ -1005,6 +1029,8 @@ function RHMDraggableHUD:draw()
         self:load()
     end
     if not self.roundedOverlay then return end
+
+    resetHudTextRenderState()
 
     self.lastDrawFrame = rhm_currentDrawFrame
 
@@ -1121,9 +1147,7 @@ function RHMDraggableHUD:draw()
         self:drawRect(x, barY, barW * spec.resetHoldProgress, barH, 0.55, 0.72, 0.0, 0.95)
     end
 
-    setTextBold(false)
-    setTextColor(1, 1, 1, 1)
-    setTextAlignment(RenderText.ALIGN_LEFT)
+    resetHudTextRenderState()
 end
 
 ---EN: Returns short uppercase header title for a given HUD cell icon or mode.
@@ -1352,7 +1376,6 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
     end
 end
 
-
 function RHMDraggableHUD:buildActiveCells()
     local cells = {}
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
@@ -1519,11 +1542,12 @@ function RHMDraggableHUD:buildActiveCells()
         local clogSubStr = nil
 
         if isClogRev and cLevel > 0 then
-            clogBadge = string.format("REV %.0f%%", cLevel)
+            local revTxt = rhm_getText("rhm_hud_clog_rev", "REV")
+            clogBadge = string.format("%s %.0f%%", revTxt, cLevel)
             clogBadgeColor = {0.98, 0.80, 0.20, 1.0}
             clogSubStr = clogBadge
         elseif cState == 3 then
-            clogBadge = rhm_getText("rhm_hud_clog_jam", "CLOG")
+            clogBadge = rhm_getText("rhm_hud_clog_jam", "JAMMED")
             clogBadgeColor = {0.96, 0.24, 0.24, 1.0}
             loadColor = clogBadgeColor
             indColor = clogBadgeColor
@@ -1537,7 +1561,7 @@ function RHMDraggableHUD:buildActiveCells()
             indColor = clogBadgeColor
             clogSubStr = clogBadge
         elseif (cState == 1 or cLevel >= 15) and packageLevel >= 2 then
-            local slugTxt = rhm_getText("rhm_hud_clog_slug", "SLUG")
+            local slugTxt = rhm_getText("rhm_hud_clog_slug", "CLOG")
             clogBadge = string.format("%s %.0f%%", slugTxt, cLevel)
             clogBadgeColor = {0.98, 0.72, 0.18, 1.0}
             clogSubStr = clogBadge
@@ -1658,7 +1682,7 @@ function RHMDraggableHUD:buildActiveCells()
     local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
     local areWeedsInGame = (g_currentMission and g_currentMission.missionInfo and g_currentMission.missionInfo.weedsEnabled ~= false)
     local canShowWeeds = isWeedLoadEnabled and areWeedsInGame and (self.settings and self.settings.showWeeds ~= false)
-    local canShowMoisture = (self.settings and self.settings.showMoisture ~= false)
+    local canShowMoisture = (self.settings and self.settings.showMoisture ~= false and self.settings.enableMoisture ~= false)
 
     if hudStyle == 1 then
         -- Compact Mode: Cell 3 toggles between moisture and weed
@@ -1695,27 +1719,49 @@ function RHMDraggableHUD:buildActiveCells()
                 indicatorColor = indColor
             })
         else
+            local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
+            local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMode = (vData and vData.moistureMode) or "grain"
+            local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
+            local mUnit = ""
             local mColor = {0.98, 0.98, 0.98, 1.0}
             local indColor = nil
             if mVal > 0.1 then
-                if mVal > 20 then
-                    mColor = {0.95, 0.28, 0.28, 1.0}
-                    indColor = {0.95, 0.28, 0.28, 1.0}
-                elseif mVal > 14 then
-                    mColor = {0.98, 0.75, 0.20, 1.0}
-                    indColor = {0.95, 0.80, 0.20, 0.95}
+                if mMode == "soil" then
+                    mUnit = "SOIL"
+                    if mVal > (mLimit + 6.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                    end
                 else
-                    mColor = {0.45, 0.80, 0.98, 1.0}
-                    indColor = {0.35, 0.75, 0.98, 0.95}
+                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
+                        mUnit = "DEW"
+                    end
+                    if mVal > (mLimit + 4.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                    elseif mVal > mLimit or strawRatio >= 0.45 then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                    end
                 end
             end
             table.insert(cells, {
                 iconName = "moisture",
                 headerStr = rhm_getText("rhm_hud_hdr_moisture", "MOISTURE"),
                 numStr = valStr,
-                unitStr = "",
+                unitStr = mUnit,
                 color = mColor,
                 indicatorColor = indColor
             })
@@ -1732,24 +1778,53 @@ function RHMDraggableHUD:buildActiveCells()
                 color = grayCol
             })
         else
+            local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
+            local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMode = (vData and vData.moistureMode) or "grain"
+            local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
+            local mUnit = ""
             local mColor = {0.98, 0.98, 0.98, 1.0}
             local indColor = nil
             local statusStr = ""
             if mVal > 0.1 then
-                if mVal > 20 then
-                    mColor = {0.95, 0.28, 0.28, 1.0}
-                    indColor = {0.95, 0.28, 0.28, 1.0}
-                    statusStr = "WET"
-                elseif mVal > 14 then
-                    mColor = {0.98, 0.75, 0.20, 1.0}
-                    indColor = {0.95, 0.80, 0.20, 0.95}
-                    statusStr = "DAMP"
+                if mMode == "soil" then
+                    mUnit = "SOIL"
+                    if mVal > (mLimit + 6.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                        statusStr = "MUD"
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "STICKY"
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                        statusStr = "OPT"
+                    end
                 else
-                    mColor = {0.45, 0.80, 0.98, 1.0}
-                    indColor = {0.35, 0.75, 0.98, 0.95}
-                    statusStr = "OPT"
+                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
+                        mUnit = "DEW"
+                    end
+                    if mVal > (mLimit + 4.0) then
+                        mColor = {0.95, 0.28, 0.28, 1.0}
+                        indColor = {0.95, 0.28, 0.28, 1.0}
+                        statusStr = "WET"
+                    elseif mVal > mLimit then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "DAMP"
+                    elseif strawRatio >= 0.45 then
+                        mColor = {0.98, 0.75, 0.20, 1.0}
+                        indColor = {0.95, 0.80, 0.20, 0.95}
+                        statusStr = "DEW"
+                    else
+                        mColor = {0.45, 0.80, 0.98, 1.0}
+                        indColor = {0.35, 0.75, 0.98, 0.95}
+                        statusStr = "OPT"
+                    end
                 end
             end
             local isStatusMode = (self.displayModes.cell3 == "moistureStatus" and mVal > 0.1)
@@ -1760,7 +1835,7 @@ function RHMDraggableHUD:buildActiveCells()
                 headerBadge = badgeStr,
                 headerBadgeColor = mColor,
                 numStr = valStr,
-                unitStr = "",
+                unitStr = mUnit,
                 subStr = badgeStr,
                 subColor = mColor,
                 color = mColor,
@@ -2070,8 +2145,14 @@ function RHMDraggableHUD:buildActiveCells()
 
         local badgePct = nil
         local fid = (trip and (trip.masterFieldId or trip.fieldId)) or 0
-        if fid > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa then
-            local nomHa = RHM_HarvestTracker.getFieldNominalAreaHa(fid, nil, nil, farmId)
+        local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+        if fid ~= 0 and tracker and tracker.getFieldHarvestProgress and tripAreaHa > 0.005 then
+            local pct, effArea = tracker:getFieldHarvestProgress(farmId, fid, trip and trip.cropName, tripAreaHa)
+            if effArea and effArea > 0.05 then
+                badgePct = string.format("(%.0f%%)", math.min(100.0, pct or 0))
+            end
+        elseif fid > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa then
+            local nomHa = RHM_HarvestTracker.getFieldNominalAreaHa(fid, nil, nil, farmId, trip and trip.cropName)
             if nomHa and nomHa > 0.05 and tripAreaHa > 0.005 then
                 local pct = math.min(100.0, (tripAreaHa / nomHa) * 100.0)
                 badgePct = string.format("(%.0f%%)", pct)
@@ -2090,7 +2171,6 @@ function RHMDraggableHUD:buildActiveCells()
             color = {0.98, 0.98, 0.98, 1.0}
         })
     end
-
 
     -- ── 8. Cell 8: Clean Harvested Mass (t <-> Volume kL <-> Time) ──
     local mode8 = self.displayModes.cell8 or "mass"
@@ -2147,7 +2227,6 @@ function RHMDraggableHUD:buildActiveCells()
 
     return cells
 end
-
 
 function RHMDraggableHUD:getLoadColors(load)
     local redCol = (RHM_UIColors and RHM_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}
@@ -2240,7 +2319,7 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
         local isWeedLoadEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false)
         local areWeedsInGame = (g_currentMission and g_currentMission.missionInfo and g_currentMission.missionInfo.weedsEnabled ~= false)
         local canShowWeeds = isWeedLoadEnabled and areWeedsInGame and (self.settings and self.settings.showWeeds ~= false)
-        local canShowMoisture = (self.settings and self.settings.showMoisture ~= false)
+        local canShowMoisture = (self.settings and self.settings.showMoisture ~= false and self.settings.enableMoisture ~= false)
 
         local curMode = self.displayModes.cell3 or "moisture"
         if curMode == "moisture" then

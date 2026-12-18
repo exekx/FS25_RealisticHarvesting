@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulation" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Visuals" />
-        <text name="input_RHM_OPEN_MENU" text="Combine Settings Menu" />
-        <text name="input_RHM_TOGGLE_HUD" text="Toggle Harvesting HUD" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Toggle Mouse Cursor" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Close Notification" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Combine Calibration Menu" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Toggle Harvesting HUD" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Toggle Mouse Cursor" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Close Notification" />
         <text name="rhm_hud_load" text="LOAD" />
         <text name="rhm_hud_loss" text="LOSS" />
         <text name="rhm_hud_moist" text="MOIST" />
         <text name="rhm_ai_settings_retained" text="Manual Settings Retained" />
-        <text name="rhm_ai_auto_tuned" text="Auto-Calibrated" />
+        <text name="rhm_ai_auto_tuned" text="Auto-Tuned" />
         <text name="rhm_difficulty" text="Difficulty" />
         <text name="rhm_difficulty_motor" text="Engine Power Limit" />
         <text name="rhm_difficulty_motor_short" text="Engine Limit" />
@@ -25,14 +24,12 @@
         <text name="rhm_diff_3" text="Realistic" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />
         <text name="rhm_show_yield_short" text="Show Yield" />
-        <text name="rhm_show_yield_long" text="Display real-time yield in HUD (t/ha or bu/ac)" />
+        <text name="rhm_show_yield_long" text="Display real-time crop yield in the HUD (t/ha or bu/ac)." />
         <text name="rhm_yield_label" text="Yield" />
         <text name="rhm_hud_short" text="Show HUD" />
         <text name="rhm_hud_long" text="Display harvest info" />
         <text name="rhm_speedlimit_short" text="Enable Speed Limiter" />
-        <text name="rhm_speedlimit_long"><![CDATA[
-            Automatically limit combine speed based on engine load
-            ]]></text>
+        <text name="rhm_speedlimit_long" text="Automatically regulates combine ground speed based on real-time engine load, crop density, and header width." />
         <text name="rhm_croploss_short" text="Enable Crop Loss" />
         <text name="rhm_croploss_long" text="Calculate crop loss when overloaded" />
         <text name="rhm_show_speed_short" text="Show Speed" />
@@ -73,12 +70,15 @@
         <text name="rhm_loss_level_high" text="HIGH" />
         <text name="rhm_show_croploss_long" text="Display crop loss percentage in HUD" />
         <text name="rhm_show_load_warn_short" text="Show Load Warnings" />
-        <text name="rhm_show_load_warn_long"><![CDATA[
-            Display blinking warnings when combine is overloaded (High/Critical)
-        ]]></text>
+        <text name="rhm_show_load_warn_long" text="Show on-screen warnings when engine load reaches overload or critical levels." />
         <text name="rhm_overload_sounds_short" text="Overload &amp; Strain Audio" />
-        <text name="rhm_overload_sounds_long"><![CDATA[Play realistic cabin alarm and thresher strain sounds when the combine is overloaded or exceeding crop loss limits.]]></text>
+        <text name="rhm_overload_sounds_long" text="Play cabin strain, slip-clutch, jamming, and feeder reversing sound effects." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Audio" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Physics &amp; Speed" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Environment &amp; Field" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Clogging" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Controls, AI &amp; Trip" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Units &amp; Hints" />
         <text name="rhm_alarm_sounds_short" text="Overload Alarm Buzzer" />
         <text name="rhm_alarm_sounds_long" text="Cabin buzzer mode when engine load reaches severe overload (105%+) or crop loss exceeds 5%." />
         <text name="rhm_alarm_mode_smart" text="Smart (3 Beeps)" />
@@ -126,50 +126,42 @@
         <text name="rhm_warn_overload_high" text="Combine overloaded! Reduce speed to minimize crop losses." />
         <text name="rhm_warn_overload_critical" text="COMBINE CRITICALLY OVERLOADED! Severe crop losses occurring!" />
         <text name="rhm_configuration_title" text="Realistic Harvesting Systems" />
-        <text name="rhm_package_standard" text="Tier 1: Basic Mechanical" />
-        <text name="rhm_package_sensor" text="Tier 2: Sensor Package" />
-        <text name="rhm_package_yield" text="Tier 3: Telemetry &amp; Monitoring" />
-        <text name="rhm_package_opti" text="Tier 4: Opti-Harvest AI Autopilot" />
-        <text name="rhm_msg_req_level_4" text="Requires Opti-Harvest AI Autopilot (Tier 4) package in store." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: Harvest a few meters of crop to begin auto-calibration!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: Auto-calibrated successfully for %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Tier 1: Mechanical" />
+        <text name="rhm_package_sensor" text="Tier 2: Loss Sensors" />
+        <text name="rhm_package_yield" text="Tier 3: Yield &amp; Moisture Telemetry" />
+        <text name="rhm_package_opti" text="Tier 4: Auto-Optimize Pro" />
+        <text name="rhm_msg_req_level_4" text="Requires Auto-Optimize Pro (Tier 4) package in store." />
+        <text name="rhm_msg_auto_need_crop" text="Auto-Optimize: Harvest a few meters of crop to begin auto-tuning!" />
+        <text name="rhm_msg_auto_calibrated" text="Auto-Optimize: Settings tuned for %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Realistic Harvesting Guide" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Engine Load Physics &amp; Speed" />
-        <text name="rhm_help_overview_sub1" text="Power Balance: Machine Drag &amp; Crop Threshing" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting completely replaces arcade fixed harvesting speeds with a physical engine power balance model based on ASABE and DLG standards. In vanilla gameplay, a combine always travels at maximum header speed regardless of crop density. In this mod, all available engine horsepower is dynamically divided among four real tasks: base drivetrain and hydrostatic drag (8% of rated power for grain combines, 10% for heavy root harvesters), mechanical header cutterbar and reel drive, the energy required to thresh and pull plant biomass through the cylinder or rotor, and additional resistance from crop moisture or weed infestation. The engine load percentage on your display indicates the exact share of available horsepower in use at any given second." />
-        <text name="rhm_help_overview_sub2" text="Automatic Speed Control &amp; Anti-Choke Protection" />
-        <text name="rhm_help_overview_2" text="You no longer need to constantly guess and adjust cruise control speed on the fly. Lower your header, engage the thresher, and enter the crop: the combine begins harvesting at a safe entry speed of 5.5 km/h, allowing crop material to evenly fill the feederhouse without shocking the threshing drum. From there, the intelligent hydrostatic controller automatically modulates ground speed to maintain engine load in its sweet spot (around 80–90%). If the machine encounters an unusually dense crop stand or climbs a steep hill, the system smoothly decelerates (0.45 s response time) to prevent drum slugging or engine stall. In lighter stands, it gently accelerates back up. Ground speed is always strictly capped by the factory header limit." />
-        <text name="rhm_help_overview_sub3" text="Straw Chopper &amp; Windrow Speed Advantage" />
-        <text name="rhm_help_overview_3" text="Your straw management setting directly dictates how much horsepower remains for machine propulsion. The straw chopper is a high-inertia rotor spinning at over 3,000 RPM. Chopping and spreading straw demands 15% to 20% of total engine power, particularly in fibrous crops like oats, barley, or rye. If your combine is struggling to maintain forward speed under heavy load, switch straw processing to windrow/swath mode using the standard game control. The chopper rotor disengages, releasing dozens of horsepower back to the threshing mechanism and immediately boosting forward working speed by 1.5–3 km/h under identical engine load." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
+        <text name="rhm_help_overview_sub1" text="Power Balance: Machine Drag &amp; Crop Processing" />
+        <text name="rhm_help_overview_1" text="Realistic Harvesting replaces fixed arcade harvesting speeds with a real-time engine power balance model. Available engine horsepower is dynamically split between four loads: hydrostatic drivetrain losses (8% for grain combines, 10% for root harvesters), mechanical header drive, crop threshing or chopping energy (affected by moisture and crop density), and extra resistance from weeds or wet soil. The Engine Load percentage on your HUD shows the exact share of power being used right now." />
+        <text name="rhm_help_overview_sub2" text="Smart Speed Governor &amp; Three Control Modes" />
+        <text name="rhm_help_overview_2" text="When you enter a crop, the combine starts at a safe entry speed so material fills the feeder smoothly. Then the speed governor adjusts ground speed to keep engine load around its target (typically 85-90%), never exceeding the header's factory speed limit.&#10;&#10;In ESC settings you can choose one of three governor modes:&#10;- Adaptive (Look-Ahead) (Recommended): scans up to 9 m ahead and holds steady across tramlines and short gaps.&#10;- By Machine Tier: physical engine bogging on Tier 1-2 machines, Adaptive control on Tier 3-4 and AI.&#10;- Classic: legacy reactive load limiting with entry ramp." />
+        <text name="rhm_help_overview_sub3" text="Straw Chopper vs. Swath Windrow Power" />
+        <text name="rhm_help_overview_3" text="Chopping and spreading straw consumes significant horsepower from the engine, especially in dense or damp cereal crops. If the combine slows down under heavy load, turn off the straw chopper using the standard game keybind to drop a swath instead. Disengaging the chopper frees up substantial power for threshing and typically boosts working speed by 1.5–3.0 km/h." />
+        <text name="rhm_help_overview_sub4" text="Independent Header Launch &amp; Weed Resistance" />
+        <text name="rhm_help_overview_4" text="When 'Independent Header Launch' is enabled in settings, turning on the combine starts only the threshing drum/rotor — the header stays off until you start it separately (or both engage together when hiring an AI worker). This lets you spin up the drum cleanly or empty residual crop without accidentally cutting.&#10;&#10;If 'Weed Load' is enabled, heavy weeds wrap around the cutterbar and drum, increasing engine drag and clogging risk until fields are properly sprayed or weeded." />
         <text name="rhm_help_hud_title" text="2. Interactive HUD &amp; Controls" />
-        <text name="rhm_help_hud_sub1" text="Telemetry Panel: 4 Information Cells Explained" />
-        <text name="rhm_help_hud_1" text="When you board a combine, a sleek dark-glass telemetry capsule appears at the bottom of your screen. It features four primary indicators: Cell 1 displays engine load percentage with dynamic color coding (green up to 85% for comfortable operation; yellow from 85% to 95% indicating the optimal efficiency zone; red above 95% warning of overload). Cell 2 displays real-time grain loss percentage or recommended ground speed. Cell 3 shows current crop moisture percentage or field working pace in hectares per hour. Cell 4 presents instantaneous crop yield (t/ha or bu/ac) or total combine throughput (t/h or l/h)." />
-        <text name="rhm_help_hud_sub2" text="Mouse Dragging (LMB), Snapping &amp; Display Modes" />
-        <text name="rhm_help_hud_2" text="The telemetry HUD can be positioned anywhere on your monitor. Click and hold the Left Mouse Button (LMB) on the panel and drag it to your preferred position so it never obstructs your cabin visibility. Moving near screen borders or the bottom edge of the F1 help menu triggers magnetic snapping, locking the HUD cleanly into alignment. Furthermore, the panel is fully interactive: a single left-click on Cells 2, 3, or 4 instantly toggles alternate telemetry views (for example, switching from tons per hour to hectares per hour, or between grain loss percentage and suggested speed)." />
-        <text name="rhm_help_hud_sub3" text="Sensor Availability &amp; Dashes (--%) on Older Machines" />
-        <text name="rhm_help_hud_3" text="If you board an entry-level or vintage harvester and see dashes (--%) instead of grain loss or crop moisture readings, this is realistic intended behavior rather than a bug. Entry-level combines (Tier 1) lack physical piezoelectric loss sensors and optical moisture meters; the operator must monitor engine tone and tank grain sample cleanliness. Sieve loss sensors become functional upon purchasing the Tier 2 electronics upgrade in the workshop, while digital moisture sensing unlocks with Tier 3 and above. When pausing for a grain trailer or lifting the header on headlands, the HUD latches the last stable yield reading, preventing erratic zero-flickering." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_sub1" text="Compact Mode (4 Cells) vs. Yield Monitor (8 Cells)" />
+        <text name="rhm_help_hud_1" text="Inside a combine, the HUD panel can be used in two layouts (switchable in ESC → General Settings → HUD Layout):&#10;- Compact (4 Cells): Engine Load %, Crop Loss % (or Suggested Speed), Moisture % (or ha/h pace), and Yield (or Throughput).&#10;- Yield Monitor (8 Cells): shows Engine Load, Working Speed, Yield, Throughput, Moisture %, Crop Loss %, Area Rate (ha/h), and Weed Density / Weed Drag simultaneously — plus live feeder Clog % and Soil State indicators when applicable." />
+        <text name="rhm_help_hud_sub2" text="Moving, Docking &amp; Interactive Cells (MMB + LMB)" />
+        <text name="rhm_help_hud_2" text="You can freely reposition and interact with the HUD from the cab:&#10;- Press Middle Mouse Button (MMB) to unlock the interactive cursor without pausing the game (press MMB or Esc to return to camera control).&#10;- Drag the HUD with Left Mouse Button (LMB) anywhere on screen; dragging near the F1 help box, top-right clock, or screen edges snaps it magnetically into place.&#10;- Click individual cells to switch sub-views (e.g. t/h vs. l/h, or Weed % vs. Weed Drag %)." />
+        <text name="rhm_help_hud_sub3" text="Clogging, Moisture &amp; Soil Telemetry on HUD" />
+        <text name="rhm_help_hud_3" text="During operation, the HUD warns you before a problem halts the machine:&#10;- A feeder Clog indicator appears as material builds up (turns yellow at 35% Warning, orange/red at 65% Slip-Clutch, and alerts at 100% Blockage).&#10;- Moisture shows grain wetness %, windrow surface wetness, or subsurface soil state (Dry / Optimal / Sticky / Muddy) for root harvesters.&#10;- Lifting the header on headlands briefly latches the last stable yield reading so numbers don't flicker." />
+        <text name="rhm_help_hud_sub4" text="Why Old Machines Show Dashes (--%) Instead of Numbers" />
+        <text name="rhm_help_hud_4" text="If a base combine displays '--%' for Crop Loss or Moisture, this is intentional realism rather than a bug:&#10;- Tier 1 (Mechanical): pure mechanical machine with no electronic loss or moisture sensors.&#10;- Tier 2 (Loss Sensors): adds sieve grain-loss sensors (Loss % becomes live on HUD).&#10;- Tier 3 (Yield &amp; Moisture Telemetry) &amp; Tier 4 (Auto-Optimize Pro): add digital crop moisture sensors so both Loss % and Moisture % appear live." />
         <text name="rhm_help_calibration_title" text="3. In-Cab Calibration Terminal (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Calibrating Base Combines (Tier 1): Manual Tuning" />
-        <text name="rhm_help_calibration_main_text" text="Press Right Shift + K inside the cabin to open the touch calibration terminal. Base combines (Tier 1) feature purely mechanical controls: profile save, load, and autopilot buttons are padlocked, and optimal guide bars are hidden. To tune a base machine: use the reset button at the bottom to return all controls to neutral 50%. Adjust sliders according to standard harvesting practices: for small grains (wheat, barley), set the drum to 60–70%, cleaning fan to 65–75%, and sieve clearances to 50–60%. For large, fragile seeds (corn, sunflower), drum speed must be reduced to 35–45% to prevent rasp bars from cracking grain into dockage." />
-        <text name="rhm_help_calibration_rotor_sub" text="Calibrating Tier 2–3: Green Sweet-Spots &amp; Profile Memory" />
-        <text name="rhm_help_calibration_rotor_text" text="Upgrading your combine to Tier 2 reveals bright green sweet-spot target zones on every slider, computed specifically for the crop in the feederhouse. First-time setup: harvest a few meters into the field so the combine detects crop type, open the terminal (Shift+K), and adjust each slider using the [-] and [+] buttons into the green zone. Immediately click 'SAVE'! The machine stores these parameters into its profile memory. Once saved, the 'LOAD' button becomes active: whenever you return to this crop later, clicking 'LOAD' instantly restores your custom tuning. On Tier 3 machines, dynamic cards for engine load, mechanical efficiency, and predicted loss appear." />
-        <text name="rhm_help_calibration_presets_sub" text="One-Touch Automatic Calibration on Tier 4 Combines" />
-        <text name="rhm_help_calibration_presets_text" text="Owners of flagship combines equipped with the Tier 4 electronics package (Opti-Harvest AI) never need to adjust sliders or manage save files manually. An 'AI AUTO-CALIB' button unlocks in the top-right corner: a single touch reads crop moisture and stand density, configuring optimal threshing settings in one second directly from the factory agronomic database. Furthermore, active cruise autopilot automatically trims drum RPM and fan speed every 2 seconds on the go whenever you encounter weedy patches or damp lowlands." />
-
-                                <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
+        <text name="rhm_help_calibration_main_sub" text="Tuning Tier 1 Combines &amp; Hardware Keybinds" />
+        <text name="rhm_help_calibration_main_text" text="Press Right Shift + K inside a combine to open the Calibration Terminal. Tier 1 machines are purely mechanical: green optimal bands, saved profiles, and AI buttons are locked, so the operator sets parameters manually by crop type and engine load.&#10;&#10;All core controls (Rotor/Drum RPM, Concave mm, Cleaning Fan RPM, Upper &amp; Lower Sieves mm, and Target Load %) can also be mapped to physical keyboard keys, steering wheels, or joysticks in the FS25 Controls menu." />
+        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Green Sweet-Spots, SEP / CLN Gauges &amp; Saved Profiles" />
+        <text name="rhm_help_calibration_rotor_text" text="Upgrading to Tier 2 unlocks bright green optimal zones on every slider plus custom crop profile saving:&#10;- Live SEP (Separation) and CLN (Cleaning) gauges on the tablet show immediately whether your cylinder/concave or fan/sieves are causing losses.&#10;- Use [-] / [+] or drag sliders into the green zones (which automatically shift when crop moisture rises), then click 'SAVE PROFILE' (add optional notes/tags) and manage saved configs anytime in the scrollable 'PROFILES' tab.&#10;- Tier 3 adds live Engine Load, Efficiency, and Predicted Loss cards." />
+        <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: One-Click Auto-Tuning" />
+        <text name="rhm_help_calibration_presets_text" text="Tier 4 combines unlock the 'AUTO-TUNE' button and active automatic trimming. Pressing 'AUTO-TUNE' reads the active crop and current moisture conditions to set every drum, concave, fan, and sieve slider into its optimal target zone in one click.&#10;&#10;While harvesting, Tier 4 cruise trims rotor and fan speeds every 2 seconds on the move as moisture or weed density changes across the field." />
+        <text name="rhm_help_calibration_nav_sub" text="Dragging, Docking &amp; Clean Esc Closing" />
+        <text name="rhm_help_calibration_nav_text" text="Like the HUD, the Calibration Terminal can be dragged by its top bar and magnetically docked below the top-right clock.&#10;&#10;Press Right Shift + K again or press Esc to close the tablet cleanly — Esc closes only the Save Profile popup or the tablet itself without opening the FS25 pause menu underneath." />
         <text name="rhm_help_presets_title" text="4. Crop Calibration Handbook (RPM &amp; mm)" />
         <text name="rhm_help_presets_sub1" text="Universal Settings: Why RPM and mm are identical across all combines" />
         <text name="rhm_help_presets_1" text="On the in-cab calibration tablet (Right Shift + K), all parameters are displayed in real physical units: revolutions per minute (RPM) and clearance gap (mm). Fundamental agronomic rule: base optimal settings for any crop are IDENTICAL across all combine models, regardless of engine power (from 300 to 800 hp) or header width! Biological properties of wheat ears or corn cobs do not change: wheat always requires cylinder peripheral speed around ~800 RPM and air flow around ~960 RPM, otherwise grain remains unthreshed or is blown out with chaff. Engine horsepower and header width determine only working speed (km/h) and throughput (t/h), which the RHM system regulates automatically to prevent overload." />
@@ -177,88 +169,90 @@
         <text name="rhm_help_presets_2" text="For entry-level harvesters (Tier 1) without sweet-spot illumination, use these factory baseline values:&#10;&#10;- Wheat: Rotor Speed 780–820 RPM | Concave Clearance 5–7 mm | Fan Speed 940–980 RPM | Upper Sieve 14–15 mm | Lower Sieve 6–8 mm.&#10;&#10;- Barley: Rotor 780–820 RPM | Concave 6–8 mm | Fan 980–1020 RPM | Upper Sieve 14–15 mm | Lower Sieve 7–9 mm (tough awns require aggressive separation air).&#10;&#10;- Oat: Rotor 680–720 RPM | Concave 5–7 mm | Fan 730–770 RPM | Upper Sieve 14–16 mm | Lower Sieve 6–8 mm (light hulls; fan &gt;850 RPM blows grain out).&#10;&#10;- Corn (Maize): Rotor 310–350 RPM | Concave 28–32 mm | Fan 930–970 RPM | Upper Sieve 19–21 mm | Lower Sieve 11–13 mm (CAUTION: minimum rotor speed to avoid cob shattering!).&#10;&#10;- Sunflower: Rotor 340–380 RPM | Concave 23–27 mm | Fan 730–770 RPM | Upper Sieve 17–19 mm | Lower Sieve 9–11 mm (gentle threshing protects brittle heads).&#10;&#10;- Canola (Rapeseed): Rotor 480–520 RPM | Concave 16–19 mm | Fan 680–720 RPM | Upper Sieve 8–10 mm | Lower Sieve 3–5 mm (fine seeds; fan &gt;750 RPM blows crop out).&#10;&#10;- Soybean: Rotor 540–580 RPM | Concave 17–19 mm | Fan 960–1000 RPM | Upper Sieve 15–17 mm | Lower Sieve 8–10 mm (moderate rotor protects delicate embryos).&#10;&#10;- Peas, Beans, Pulses: Rotor 410–450 RPM | Concave 14–16 mm | Fan 980–1020 RPM | Upper Sieve 17–19 mm | Lower Sieve 8–10 mm.&#10;&#10;- Rice &amp; Long Grain Rice: Rotor 700–740 RPM | Concave 6–8 mm | Fan 1030–1070 RPM | Upper Sieve 15–17 mm | Lower Sieve 6–8 mm (abrasive damp straw).&#10;&#10;- Sorghum: Rotor Speed 580–620 RPM | Concave Clearance 17–19 mm | Fan Speed 1080–1120 RPM | Upper Sieve 14–16 mm | Lower Sieve 7–8 mm (dense seedheads require high airflow to clear heavy chaff).&#10;&#10;- Grass Seed (Poppy, Clover): Rotor 780–820 RPM | Concave 4–6 mm | Fan 430–470 RPM | Upper Sieve 6–8 mm | Lower Sieve 2–4 mm (minimum airflow!)." />
         <text name="rhm_help_presets_sub3" text="Forage, Root Crops, and Specialized Harvesters" />
         <text name="rhm_help_presets_3" text="For specialized machinery, Shift+K activates respective machine units:&#10;&#10;- Forage Harvesters: Grain losses are zero (0%). Corn silage — Blower Speed 1300–1350 RPM, Chopping Drum 1150–1170 RPM, Feed Rolls 470–500 RPM. Swath pickup (hay/straw) — Blower 1150–1200 RPM, Drum 1070–1100 RPM, Feed Rolls 450–470 RPM. Direct grass cut — Blower 1230–1270 RPM, Drum 1120–1140 RPM, Feed Rolls 410–430 RPM. Poplar (woodchips) — Blower 1350–1400 RPM, Chopping Drum 1180–1200 RPM, Feed Rolls 380–400 RPM.&#10;&#10;- Root Harvesters: Potato — Separation Blower 600–620 RPM, Cleaning Rollers 190–210 RPM, Elevator Web 300–320 RPM (cushions tubers against bruising). Sugar Beet, Beetroot (Red Beet) — Blower 630–650 RPM, Rollers 230–250 RPM, Elevator Web 290–310 RPM. Carrots, Parsnips — Blower 620–640 RPM, Rollers 200–220 RPM, Elevator Web 300–310 RPM. Onions — Blower 840–860 RPM, Rollers 200–220 RPM, Elevator Web 260–270 RPM.&#10;&#10;- Vegetables: Green Beans — Cleaning Blower 700–720 RPM, Stripper Drum 170–190 RPM, Elevator Web 280–300 RPM. Spinach — Blower 550–580 RPM, Cutting Reel 140–160 RPM, Elevator Web 270–290 RPM (gentle leaf intake).&#10;&#10;- Cotton: Blower Fan 3600–3800 RPM, Picker Speed (Spindles) 210–230 RPM, Feeder Drums 210–230 RPM.&#10;&#10;- Sugar Cane: Primary Extractor Fan 1150–1200 RPM, Billet Chopper Drums 180–200 RPM, Elevator Conveyor 280–300 RPM.&#10;&#10;- Grapes: Shaker Speed 450–470 RPM, Conveyor Speed 110–120 RPM, Extractor Fans 1250–1300 RPM.&#10;&#10;- Olives: Beater Speed 540–560 RPM, Conveyor Speed 105–115 RPM, Extractor Fans 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Crop Moisture: Physical Effects and Live Calibration Offsets" />
-        <text name="rhm_help_presets_4" text="RHM supports external moisture mods (mapping live field wetness) and includes an internal diurnal weather simulator (16–18% morning dew, 11–13.5% dry afternoon golden window, &gt;22% rain). Safe moisture threshold is 14.0% (canola: 9.0%). Each 1% moisture above limit adds +2% engine power drag and +0.35% unavoidable grain loss as damp kernels adhere to wet straw.&#10;&#10;Calibration rule when moisture exceeds 14%:&#10;&#10;1. Add +50...80 RPM to rotor speed (e.g. 860 RPM instead of 800 RPM for wheat) — relieves drag by pulling wet straw through the cylinder.&#10;&#10;2. Add +30...50 RPM to fan speed (990 RPM instead of 950 RPM) — lifts heavy wet chaff off the shoe.&#10;&#10;3. Open upper sieve +1...2 mm wider.&#10;&#10;On Tier 2–3 harvesters, the green sweet-spot automatically shifts higher; on Tier 4 Opti-Harvest AI auto-trims settings continuously." />
+        <text name="rhm_help_presets_sub4" text="Crop Moisture Zones &amp; Damp-Crop Calibration" />
+        <text name="rhm_help_presets_4" text="Moisture affects threshing resistance and grain losses across three clear zones relative to each crop's safe limit (e.g. 14.0% for wheat, 9.0% for canola, 15.0% for corn):&#10;- Green Zone (up to limit): optimal dry crop; zero moisture penalty and full efficiency.&#10;- Yellow Zone (+0.1% to +4.0% above limit): damp straw increases load; adjusting sliders to the shifted green targets cuts losses dramatically at the cost of higher engine load.&#10;- Red Zone (&gt; +4.0% above limit or rain): very wet crop; even optimal settings cannot eliminate all moisture loss and engine drag rises steeply.&#10;&#10;Rule of thumb when harvesting damp grain (within 14–16%): raise rotor speed (+50–80 RPM), increase fan speed (+30–50 RPM), and open the upper sieve slightly (+1–2 mm). Tier 2–4 tablets shift the green bands automatically." />
         <text name="rhm_help_presets_sub5" text="Modded Crops and Custom Maps: Integrated Presets &amp; Auto-Discovery" />
         <text name="rhm_help_presets_5" text="1. Supported Mod Crops in RHM Database:&#10;&#10;- Rye, Triticale, Spelt: adjust as wheat (Rotor 780–820 RPM, Concave 5–7 mm, Fan 940–980 RPM, Sieves 14/7 mm).&#10;&#10;- Buckwheat: Rotor 530–570 RPM, Concave 12–14 mm, Fan 730–770 RPM, Sieves 12/6 mm (fragile hulls).&#10;&#10;- Millet: Rotor 780–820 RPM, Concave 5–7 mm, Fan 850–890 RPM, Sieves 14/7 mm.&#10;&#10;- Flax/Linseed, Mustard: Rotor 830–870 RPM, Concave 14–16 mm, Fan 780–820 RPM, Sieves 9/4 mm.&#10;&#10;- Poppy: Rotor 430–470 RPM, Concave 12–14 mm, Fan 430–470 RPM, Sieves 7/3 mm (micro seeds!).&#10;&#10;- Hemp: Rotor 630–670 RPM, Concave 12–14 mm, Fan 830–870 RPM, Sieves 14/7 mm.&#10;&#10;- Safflower: adjust as sunflower (Rotor 340–380 RPM, Fan 730–770 RPM, Sieves 18/10 mm).&#10;&#10;- Clover / Grass Seed: Rotor 780–820 RPM, Concave 4–6 mm, Fan 430–470 RPM, Sieves 7/3 mm.&#10;&#10;- Alfalfa (Forage): Silage — Blower ~1250, Drum ~1130, Feed Rolls ~420 RPM.&#10;&#10;2. Auto-Discovery Engine for Custom Map Crops: RHM parses seed liter mass and straw presence directly from the map. 4-Family Rule for Tier 1: cereals with straw — tune as wheat; small oilseeds — tune as canola; large pulses — tune as peas/beans; tiny grasses — minimum air. On Tier 2–4, green sweet-spots calculate automatically." />
-
-        <!-- PAGE 5: FIELD JOB COUNTER & FLEET RECORDS (SHIFT+J / SHIFT+R) -->
-        <text name="rhm_help_trip_title" text="5. Field Job Counter &amp; Fleet Analytics (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Current Field Logbook: Precision Harvest Accounting" />
-        <text name="rhm_help_trip_1" text="Press Right Shift + J inside the cabin to open the comprehensive four-tab analytical hub. The first tab is a digital field job odometer providing rigorous operational telemetry: it tallies harvested area in hectares, measures total harvested grain weight in metric tons and liters, records net harvesting time (excluding unloading halts and headland turns), and calculates average field yield along with real working productivity in tons and hectares per hour. You always know true field output long before hauling grain to the elevator." />
-        <text name="rhm_help_trip_sub2" text="Financial Crop Loss, Driver Score &amp; Cause Diagnostics" />
-        <text name="rhm_help_trip_2" text="The odometer not only logs lost grain tonnage, but also calculates financial revenue loss in game currency (€, $, or £) based on current crop market prices. A specialized agronomic scoring algorithm grades operator performance from [A] (exemplary driving, loss below 1%) down to [E] (poor driving, high losses). Beneath the letter grade, four diagnostic bars break down exact loss sources: excessive forward speed, crop moisture, sickle bar wear, or cross-slope chassis tilt on hillsides." />
-        <text name="rhm_help_trip_sub3" text="Quick In-Cab Odometer Reset (Right Shift + R)" />
-        <text name="rhm_help_trip_3" text="When entering a new field or starting a benchmark run, you don't need to open menus: press and hold Right Shift + R for 1 second directly behind the steering wheel. The trip counter immediately resets to zero, accompanied by an audible chime and on-screen notification. Additionally, the game settings menu provides an automatic reset feature (Smart) that resets the odometer automatically whenever you cross into a new field number or switch crops in the grain tank." />
-        <text name="rhm_help_trip_sub4" text="Field Registry, Seasonal Records &amp; Fleet Monitoring" />
-        <text name="rhm_help_trip_4" text="The 'Farm Fields' tab tracks all owned parcels, preserving acreage and historical yields. The 'Season Analytics' tab charts monthly and yearly harvest trends. The 'Combine Fleet' tab allows farm managers to monitor all harvesting machinery in real time from anywhere: view active operators (player or hired worker), current crop, ground speed, engine load, throughput in tons per hour, cutterbar wear percentage, and installed electronics tier." />
-
-        <!-- PAGE 6: CROP LOSSES & ROOT CAUSES -->
+        <text name="rhm_help_trip_title" text="5. Field Dossier, Trip &amp; Fleet Analytics (Shift+J)" />
+        <text name="rhm_help_trip_sub1" text="5-Tab Analytics Hub (In-Cab &amp; On-Foot)" />
+        <text name="rhm_help_trip_1" text="Press Right Shift + J at any time — both inside a combine and on foot — to open the Analytics Hub (press Right Shift + J again or Esc to close). When inside a combine, 5 tabs are shown (or 4 farm tabs when on foot):&#10;1. Current Trip (odometer inside a combine)&#10;2. Farm Fields &amp; Field Dossier&#10;3. Combine Fleet (live telemetry for all farm harvesters)&#10;4. Season Analytics (yearly &amp; crop breakdowns)&#10;5. RH Map (interactive moisture &amp; scanned field boundaries)." />
+        <text name="rhm_help_trip_sub2" text="Current Trip, 5 Loss Causes &amp; Quick Reset (RShift+R)" />
+        <text name="rhm_help_trip_2" text="Inside a combine, Current Trip tracks live harvested area (ha), net weight (t), fuel used (L), work time, yield (t/ha), financial loss, and operator efficiency grade from [A] (best) down to [D]. Five diagnostic bars break down exact loss causes: Speed/Overload, Calibration Settings, Moisture, Cutterbar Wear, and Field Slope.&#10;&#10;Hold Right Shift + R for 1 second in the cab to reset the trip counter and archive the pass, or use 'Auto-Reset Trip' (Smart / Crop Change / Manual) in ESC settings." />
+        <text name="rhm_help_trip_sub3" text="Redesigned Farm Fields &amp; In-Place Field Dossier" />
+        <text name="rhm_help_trip_3" text="The Farm Fields tab displays one clean summary row per field or merged field cluster (no duplicate crop or straw rows), with filters for Ownership (All / Owned / Contracts), Status (In Progress / Ready / Growing / Harvested), and Season/All-Time.&#10;&#10;Press X (or 'Open Field') on any row to open the detailed Field Dossier: view real scanned field acreage, crop tabs if multiple crops share a merged parcel, a dedicated Straw card (status, margin, picked mass), 5 loss cause bars, parcel composition, and a machine-by-machine Operations Log." />
+        <text name="rhm_help_trip_sub4" text="Combine Fleet &amp; Multi-Year Season Analytics" />
+        <text name="rhm_help_trip_4" text="Combine Fleet lets you inspect every harvester on your farm in real time from anywhere — active location (Field # or Parked at Base), speed, engine load, throughput (t/h), grain tank level, header wear, and electronics tier.&#10;&#10;Season Analytics aggregates multi-year farm performance, top harvested crops, and total loss statistics across seasons." />
         <text name="rhm_help_croploss_title" text="6. Crop Losses &amp; Diagnostic Root Causes" />
-        <text name="rhm_help_croploss_sub1" text="Physical Grain Deduction Directly from Grain Tank" />
-        <text name="rhm_help_croploss_1" text="In Realistic Harvesting, losses are not cosmetic visual effects. Grain that fails to separate or gets blown over the sieves with chaff is physically deducted in real time directly from the combine's grain tank! Driving too fast visibly reduces grain volume, causing 5% to 15% lower yields hauled to storage compared to clean harvesting. When windrowing straw, lost grain is deposited into the straw swath. On forage harvesters and cotton pickers, grain loss is disabled since biomass is harvested in its entirety." />
-        <text name="rhm_help_croploss_sub2" text="Four Primary Loss Factors &amp; How to Eliminate Them" />
-        <text name="rhm_help_croploss_2" text="Total crop losses stem from four distinct factors: 1. Speed &amp; Overload: under ISO 8210 standards, separation losses start emerging above 80% engine load, exceed 1% allowable threshold at 95% load, and cause severe shoe drowning above 110% with grain spewing onto the ground. Keep engine load between 85–90%. 2. Moisture &amp; Dew: crop moisture above 14% causes damp straw to mats together, adding +0.35% loss per 1% excess moisture. Harvest grains during sunny daylight hours. 3. Cutterbar Wear: dull sickle sections (above 15% wear) shatter seed heads before entering the feederhouse (up to 3% loss). Repair headers promptly in the workshop. 4. Field Slope: chassis tilt above 4° shifts grain to one side of the sieves, causing up to 5% loss." />
-        <text name="rhm_help_croploss_sub3" text="Acoustic Overload Alert (Smart Buzzer)" />
-        <text name="rhm_help_croploss_3" text="When engine load exceeds 95% or real-time grain loss surpasses 5%, the in-cab terminal emits an authentic acoustic agricultural alert. In recommended Smart Buzzer mode, it sounds three discreet 0.3-second pulses followed by an 18-second grace period, keeping the operator alert without irritating continuous beeping. Hearing the alert is your signal to ease back ground speed, verify sieve settings in Shift+K, or switch off the straw chopper to immediately stem grain losses. Buzzer volume can be adjusted from 0% to 100% in game settings." />
-
-        <!-- PAGE 7: ELECTRONICS PROGRESSION PACKAGES (TIERS 1-4) -->
+        <text name="rhm_help_croploss_sub1" text="Physical Grain Tank Deductions &amp; Straw Swath Behavior" />
+        <text name="rhm_help_croploss_1" text="Crop losses in Realistic Harvesting are fully physical: unthreshed or blown-over grain is deducted directly from yield entering the tank instead of appearing as fake numbers. Exceeding optimal load or cutting with poor settings visibly lowers harvested tonnage.&#10;&#10;When straw swath mode is active, unseparated grain passes out the rear onto the windrow; on forage harvesters and cotton pickers, grain threshing loss is 0% because whole biomass is harvested." />
+        <text name="rhm_help_croploss_sub2" text="Five Root Loss Factors &amp; How to Minimize Them" />
+        <text name="rhm_help_croploss_2" text="All losses are tracked across 5 causes shown in Shift+J:&#10;1. Speed &amp; Overload: pushing engine load above 85–95% overwhelms separation and sieves.&#10;2. Calibration Settings: rotor, concave, fan, or sieve settings outside the green zone crack grain or blow clean kernels out the back.&#10;3. Crop Moisture: harvesting above a crop's safe moisture limit in the Yellow or Red zone makes wet straw trap grain.&#10;4. Cutterbar Wear: worn knives shatter heads at the header — repair headers regularly.&#10;5. Field Slope: side-hill tilt (&gt;4°) shifts material to one side of the cleaning shoe, reducing separation." />
+        <text name="rhm_help_croploss_sub3" text="Cabin Overload Alarm &amp; On-Screen Diagnostics" />
+        <text name="rhm_help_croploss_3" text="When engine load exceeds 95% or losses climb sharply, the cabin terminal sounds an overload alarm. In the recommended 'Smart Buzzer' mode, it emits three brief pulses with an 18-second cooldown so it alerts you without constant noise.&#10;&#10;When you hear the alarm, ease off ground speed, check your Shift+K calibration zones (especially SEP/CLN), check clogging %, or switch off the straw chopper to restore power reserve." />
         <text name="rhm_help_upgrades_title" text="7. Combine Electronics Packages (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Machinery Upgrades in Workshop: 4 Budgets &amp; Tiers" />
-        <text name="rhm_help_upgrades_1" text="Any combine in the game (at initial dealership purchase or retrofitted in the farm workshop) can be equipped with an RHM electronics package. Park in the repair zone, press the configure key, and select 'RHM Electronics Package'. Four tiers are available: Tier 1 'Standard' (0 €, factory mechanical base), Tier 2 'Sensor Suite' (3,500 €), Tier 3 'Yield Monitor' (8,500 €), and Tier 4 'Opti-Harvest AI' (15,000 €). The active tier is displayed in the header of Shift+K and the fleet log." />
-        <text name="rhm_help_upgrades_sub2" text="Tier 1 (Base Mechanical) vs Tier 2 (Sensor Suite)" />
-        <text name="rhm_help_upgrades_2" text="Tier 1 combines feature pure mechanical controls without sensors: the HUD displays dashes instead of loss readings, the calibration tablet lacks guidance aids, the driver relies on engine pitch, and hired AI workers make substantial calibration errors (up to ±18%). Tier 2 (3,500 €) is the primary starting upgrade for operators: it installs piezoelectric sieve loss sensors (live loss % on HUD) and unlocks bright green sweet-spot targets in Shift+K. Hired worker calibration error drops to ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Tier 3 (Monitor &amp; Profiles) &amp; Tier 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="Tier 3 (8,500 €) adds an optical crop moisture sensor (moisture % on HUD), displays live engine load and efficiency telemetry in Shift+K, enables custom machine profile saving, and unlocks fleet monitoring in Shift+J (worker error drops to ±4%). Flagship Tier 4 (15,000 €) unlocks full autopilot capability: 'AI AUTO-CALIB' tunes the combine in one touch, dynamic trimming adjusts drum RPM and fan speed every 2 seconds to match field dampness, crop moisture penalty is reduced by 50%, and hired helpers harvest with 0% error." />
-
-        <!-- PAGE 8: AI WORKERS & AUTOPILOTS -->
+        <text name="rhm_help_upgrades_sub1" text="Four Electronics Tiers in Dealership &amp; Workshop" />
+        <text name="rhm_help_upgrades_1" text="Every combine can be configured with an RHM Electronics Package at purchase or in the farm workshop:&#10;- Tier 1 'Mechanical' (€0): basic factory mechanical controls.&#10;- Tier 2 'Loss Sensors' (€3,500): grain-loss sensors, green sweet-spots &amp; profile saving.&#10;- Tier 3 'Yield &amp; Moisture Telemetry' (€8,500): moisture sensor, live load/efficiency telemetry &amp; fleet tracking.&#10;- Tier 4 'Auto-Optimize Pro' (€15,000): 1-click Auto-Tune &amp; active on-the-go auto-trimming." />
+        <text name="rhm_help_upgrades_sub2" text="Tier 1 (Mechanical) vs. Tier 2 (Loss Sensors)" />
+        <text name="rhm_help_upgrades_2" text="Tier 1 combines have no electronic sensors: the HUD shows '--%' for loss and moisture, green zones on Shift+K sliders are hidden, and hired AI workers make large tuning mistakes (up to ±18%).&#10;&#10;Tier 2 (€3,500) installs piezoelectric sieve loss sensors (live Loss % on HUD), reveals green optimal zones on all Shift+K sliders, unlocks 'SAVE PROFILE' / 'PROFILES' crop memory, and cuts AI worker calibration error to ±10%." />
+        <text name="rhm_help_upgrades_sub3" text="Tier 3 (Telemetry) &amp; Tier 4 (Auto-Optimize Pro)" />
+        <text name="rhm_help_upgrades_3" text="Tier 3 (€8,500) adds an optical moisture sensor (live Moisture % on HUD), unlocks live Load / Efficiency / Predicted Loss cards in Shift+K, full Fleet Telemetry in Shift+J, and cuts AI worker tuning error to ±4%.&#10;&#10;Tier 4 (€15,000) unlocks 'AUTO-TUNE' plus dynamic on-the-go trimming every 2 seconds to keep settings locked in the wet-crop green zone, and gives AI workers 0% calibration error." />
         <text name="rhm_help_ai_workers_title" text="8. AI Workers &amp; Autopilots" />
-        <text name="rhm_help_ai_workers_sub1" text="Automatic Speed Control &amp; Helper Braking" />
-        <text name="rhm_help_ai_workers_1" text="Standard game AI helpers and automated workers no longer harvest at artificial full header speeds while dumping grain onto the ground. RHM enforces speed governance directly through the engine motor unit, keeping hired helpers strictly within a safe 85–95% load range. On rolling terrain or heavy stands, if harvest losses exceed your farm threshold (2.0%), the combine smoothly decelerates the worker automatically to safeguard grain yield from spilling into straw." />
+        <text name="rhm_help_ai_workers_sub1" text="Motor Speed Governance &amp; AI Clogging Immunity" />
+        <text name="rhm_help_ai_workers_1" text="Hired AI workers and field autopilots are automatically governed through the combine's engine load controller so they no longer blast across fields at unrealistic speeds with massive losses. The governor keeps helpers in a productive 85–95% load band and decelerates them automatically if losses rise above your farm's target limit.&#10;&#10;To keep automated helpers reliable when unattended, AI workers are immune to feeder clogging." />
         <text name="rhm_help_ai_workers_sub2" text="Worker Competence: Machine Tier Impact on Quality" />
-        <text name="rhm_help_ai_workers_2" text="When a hired worker takes the wheel, they calibrate combine operating parameters independently. The quality of their work directly reflects the combine's installed electronic package: on Tier 1 machines, workers operate like inexperienced trainees, miscalibrating settings by up to ±18% (causing elevated losses or fuel waste). On Tier 2, error decreases to ±10%; on Tier 3, error drops to ±4%; and on Tier 4 with Opti-Harvest, workers operate with 0% error, delivering showroom-grade harvest efficiency." />
+        <text name="rhm_help_ai_workers_2" text="When a hired worker takes the wheel, their calibration accuracy reflects the combine's installed electronics tier: Tier 1 has up to ±18% error, Tier 2 drops to ±10%, Tier 3 to ±4%, and Tier 4 (Auto-Optimize Pro) delivers 0% calibration error." />
         <text name="rhm_help_ai_workers_sub3" text="Retaining Player Calibrations &amp; Unloading Logistics" />
         <text name="rhm_help_ai_workers_3" text="If you manually calibrate the combine in Shift+K or save a crop profile, check game settings: the 'AI Worker Settings' option defaults to 'Retain Mine'. In this mode, hired workers respect your precise tuning and never override it. 'Auto-Tune' lets helpers recalculate parameters based on machine tier, while 'Disabled' forbids helper adjustments entirely. On-the-go grain trailer unloading is fully supported without interrupting combine progress." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
-        <text name="rhm_help_moisture_title" text="9. Crop Moisture &amp; Diurnal Weather Cycle" />
-        <text name="rhm_help_moisture_sub1" text="Diurnal Humidity Cycle: Selecting Optimal Field Hours" />
-        <text name="rhm_help_moisture_1" text="The mod computes an autonomous harmonic diurnal humidity cycle and interfaces with external weather systems when present. Crop vegetation moisture fluctuates predictably throughout the 24-hour cycle: between 03:00 and 08:00 AM, heavy dew raises grain moisture to 16–18% — harvesting is inadvisable due to heavy threshing resistance. From 08:00 to 11:30 AM, morning sun evaporates moisture. The golden harvesting window runs from 11:30 AM to 18:30 PM: solar heat dries crops to optimal 11–13%, straw becomes brittle, the combine glides smoothly, and losses drop to zero. After 19:30 PM, evening dew returns, increasing threshing drag." />
-        <text name="rhm_help_moisture_sub2" text="Why Harvesting in Rain is Prohibited" />
-        <text name="rhm_help_moisture_2" text="During rain showers, crop moisture rapidly exceeds 22%. Soaked straw loses fluidity, forming dense tangled mats that plug feederhouses and blind cleaning sieves. Grain sticks to damp straw and is carried straight out the rear, generating up to 10% direct crop loss while the engine struggles under tripled mechanical resistance. Beginner advice: if rain begins, shut down the combine and wait out the weather. Harvesting in the rain only forfeits crop yield and farm revenue." />
-        <text name="rhm_help_moisture_sub3" text="How to Tune Your Combine for Damp Crops (14–16%)" />
-        <text name="rhm_help_moisture_3" text="When damp crops (14–16%) must be harvested, never max out sliders blindly! Open the Shift+K tablet: elevated moisture automatically shifts the green sweet-spot target zones upward for both the drum and cleaning fan. Adjust sliders to stay strictly inside the shifted green band: higher drum speed within the green zone tears tough damp straw easily, while higher fan speed keeps heavy wet chaff airborne. Caution: cranking the fan too high into the red zone will blow clean grain right out onto the field, causing instant losses! Stay inside the green zone for 0% tuning loss. On Tier 4 machines, Opti-Harvest manages these adjustments automatically." />
-
-        <!-- PAGE 10: FORAGE, ROOT CROPS & SPECIAL MACHINERY -->
-        <text name="rhm_help_special_title" text="10. Forage Harvesters, Root Crops &amp; Special Machinery" />
+        <text name="rhm_help_moisture_title" text="9. 3-Layer Moisture System &amp; Weather" />
+        <text name="rhm_help_moisture_sub1" text="Three Independent Physical Moisture Layers" />
+        <text name="rhm_help_moisture_1" text="Realistic Harvesting models three distinct moisture channels simultaneously:&#10;1. Grain / Crop Core Moisture (%): internal seed moisture that shifts slowly across the day and weather, determining safe storage dryness and threshing energy.&#10;2. Surface Wetness (Dew, Straw &amp; Windrows): reacts quickly to morning/evening dew and rain — damp straw wraps easily and reduces separation even when grain is nearly dry.&#10;3. Subsurface Soil Moisture (Dry / Optimal / Sticky / Muddy): controls draft resistance for root crop harvesters and tracks field drying speed." />
+        <text name="rhm_help_moisture_sub2" text="Diurnal Drying Cycle, Rain &amp; Field Microclimate" />
+        <text name="rhm_help_moisture_2" text="Moisture changes smoothly over 24 hours and across terrain:&#10;- Night &amp; Early Morning (03:00–08:30): dew raises surface wetness and crop moisture.&#10;- Daytime Sun Window (11:30–18:30): wind and sunlight dry grain and straw down into the optimal Green Zone.&#10;- Terrain &amp; Soil Type: shaded north slopes, low-lying basins, and heavy clay soils retain moisture longer than sunny hilltops or sandy parcels.&#10;- Rain: moisture spikes above 22%, making grain harvesting heavy, lossy, and prone to feeder jams." />
+        <text name="rhm_help_moisture_sub3" text="Green, Yellow &amp; Red Moisture Physics" />
+        <text name="rhm_help_moisture_3" text="Depending on how far crop moisture sits above the crop's safe threshold:&#10;- Green Zone (up to safe limit): normal power demand and no moisture loss.&#10;- Yellow Zone (+0.1% to +4.0% above limit): increased power drag; tuning your Shift+K sliders into the shifted green targets keeps losses very low, though engine load rises.&#10;- Red Zone (&gt; +4.0% above limit or rain): soaked straw resists threshing heavily, ground speed drops, and some moisture loss remains unavoidable even with optimal calibration." />
+        <text name="rhm_help_moisture_sub4" text="Built-in Simulation vs. External Moisture Sync" />
+        <text name="rhm_help_moisture_4" text="In ESC → Game Settings → Moisture Source, server admins can choose:&#10;- Built-in (RHM): uses the native 3-layer moisture engine everywhere (fields, HUD, map, probes, and physics).&#10;- External Sync: pulls grain/windrow moisture readings from a supported external moisture mod into combine physics, Shift+K, probes, and HUD while keeping native soil &amp; forage layers.&#10;&#10;If you run an unsupported moisture mod or prefer to skip moisture penalties, you can also toggle Moisture Simulation OFF in ESC settings." />
+        <text name="rhm_help_probes_title" text="10. Moisture Probes &amp; Field Moisture Map" />
+        <text name="rhm_help_probes_sub1" text="Grain Moisture Meter (€450 — Store → Hand Tools)" />
+        <text name="rhm_help_probes_1" text="Buy the handheld Grain Moisture Meter in the FS25 Store under Hand Tools to inspect crops on foot before bringing the combine out:&#10;- Walk into any standing, harvestable crop and hold the scan key (1.5 s scan).&#10;- Read exact Grain Moisture %, the crop's safe threshold, Zone status (Optimal / Damp / Too Wet), and an hourly Drying Window forecast right on the tool's live LCD screen and info box.&#10;- Note: the Grain Meter scans standing harvestable crops only (ignoring cut stubble, empty ground, and windrows)." />
+        <text name="rhm_help_probes_sub2" text="Soil &amp; Windrow Moisture Probe (€320 — Store → Hand Tools)" />
+        <text name="rhm_help_probes_2" text="Buy the Soil &amp; Windrow Moisture Probe under Hand Tools to check ground and swath conditions:&#10;- On open soil or root-crop fields: performs a 1.35 s probe test showing Subsurface Soil Moisture % and Soil State (Dry / Optimal / Sticky / Muddy) — essential before lifting potatoes or beets.&#10;- On straw, hay, or grass windrows and bales: measures Windrow / Surface Wetness % and drying trend directly on the LCD display so you know when swaths are ready for baling or pickup." />
+        <text name="rhm_help_probes_sub3" text="Interactive Moisture &amp; Scanned Field Map (Shift+J → Tab 5)" />
+        <text name="rhm_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: visualizes live field wetness, dew pockets, north-facing shaded slopes, and drying windows.&#10;- Soil Moisture Layer: shows subsurface moisture and soil type effects for root crops and field drying.&#10;- My Fields Layer: displays auto-scanned true plowed geometry (including merged clusters, custom-plowed plots, and active contracts). Hover any field to see real area (ha) and standing crops." />
+        <text name="rhm_help_clog_title" text="11. Feeder &amp; Drum Clogging System" />
+        <text name="rhm_help_clog_sub1" text="Three Severity Stages &amp; Equilibrium Self-Clearing" />
+        <text name="rhm_help_clog_1" text="Pushing a combine too hard in damp, weedy, or miscalibrated crops builds up crop blockage in the feederhouse and drum:&#10;- 0–34% (Normal): clean flow.&#10;- 35–64% (Warning): cabin strain audio and HUD warning bar.&#10;- 65–99% (Slip-Clutch): protective clutch engages with optional auto-slowdown and intermittent intake relief.&#10;- 100% (Hard Blockage): thresher shuts off and forward harvesting halts.&#10;&#10;Clogging is equilibrium-based, not a guaranteed countdown: slowing down (lower load) lets the drum clear itself back down toward equilibrium, and running both combine and header empty on headlands purges buildup rapidly." />
+        <text name="rhm_help_clog_sub2" text="Clearing Blockages: Feeder Reverse (RShift+B) &amp; Manual Clear (RShift+C)" />
+        <text name="rhm_help_clog_2" text="Two authentic clearing methods are supported depending on your server Clogging Mode:&#10;1. In-Cab Feeder Reverse (Hold Right Shift + B): stop moving completely (&lt; 1.2 km/h) and hold RShift + B to spin the feeder backwards and spit out the slug. Clears 35–99% slip-clutch jams in all modes, and clears 100% jams in 'Reverse-Only' mode.&#10;2. On-Foot Manual Clearing (Hold Right Shift + C): in 'Realistic' mode, a 100% hard blockage locks the drive — step out of the cab, walk up to the header/feederhouse, and hold RShift + C for 10 seconds to pull the jammed wad free." />
+        <text name="rhm_help_clog_sub3" text="Causes, Supported Machines &amp; Mod Compatibility" />
+        <text name="rhm_help_clog_3" text="Clogging is driven by acute engine overload (&gt;=95%), sudden mass surges (lumps/thick windrows at high load), excess crop moisture/dew, green weeds, and severe Shift+K miscalibration.&#10;- Supported: grain combines, forage harvesters (choppers), and root crop harvesters (cotton, sugarcane, grapes, and olives are exempt).&#10;- AI Workers: immune to clogging so automated helpers never stall unattended.&#10;- Compatibility: if an external clogging addon is detected, RHM automatically yields clogging control to prevent double-jamming." />
+        <text name="rhm_help_special_title" text="12. Forage Harvesters, Root Crops &amp; Special Machinery" />
         <text name="rhm_help_special_sub1" text="Self-Propelled Forage Harvesters: Power Split &amp; Windrows" />
-        <text name="rhm_help_special_1" text="Forage harvesters chop entire crop plants into silage, so grain loss is inherently zero (0%). Engine power demand is split between three distinct mechanisms: feed rolls (18%), chopping drum (62%), and discharge accelerator blower (20%). When gathering grass haylage or straw windrows with a pickup header, monitor windrow thickness: oversized or lumpy windrows bottleneck the feed rolls, creating sharp driveline resistance and slowing forward speed." />
-        <text name="rhm_help_special_sub2" text="Root Crop Harvesters: Why Lifters Run at 5–8 km/h" />
-        <text name="rhm_help_special_2" text="Underground root crops (potatoes, sugar beets, carrots, parsnips, onions) demand enormous draft power: subterranean share blades slice dense soil beds, drawing 7 horsepower per meter of working width in addition to 10% base hydrostatic chassis drag. Consequently, self-propelled beet and potato harvesters cannot travel faster than 5–8 km/h even with engines rated over 600 HP. Top-harvested vegetables (green beans, peas, spinach) avoid soil lifting, but stripping reels draw substantial mechanical energy to pluck pods." />
+        <text name="rhm_help_special_1" text="Forage harvesters chop entire plants into silage, so grain threshing loss is always 0%. Available engine power is divided across feed rolls (18%), chopping drum (62%), and discharge accelerator (20%).&#10;&#10;When picking up hay, straw, or grass windrows with a pickup header, dense or damp swaths increase feed-roll resistance and clogging risk — check windrow moisture with the handheld Soil &amp; Windrow Probe first." />
+        <text name="rhm_help_special_sub2" text="Root Crop Harvesters: Soil Moisture &amp; Lifting Resistance" />
+        <text name="rhm_help_special_2" text="Root harvesters (potatoes, sugar beets, carrots, parsnips, onions) pull subterranean shares through soil, drawing heavy draft power (~7 HP per meter of working width plus 10% chassis drag), naturally limiting speed to 5–8 km/h.&#10;&#10;Subsurface Soil Moisture (checked with the Soil Probe or RH Map) strongly affects resistance: Optimal soil harvests smoothly, while Sticky or Muddy soil increases rolling/draft drag and feeder clogging risk." />
         <text name="rhm_help_special_sub3" text="Cotton, Grapes, Olives &amp; Modular Carriers (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Cotton harvesters draw up to 55 HP per ton of seed cotton to spin picking drums and hydraulically compress round modules. Grape and olive harvesters account for the power draw of vibrating shaker rods and suction cleaning fans. If you operate the wide-span 1,100 HP NEXAT system tractor paired with the NEXCO combine module, RHM automatically propagates carrier engine horsepower through attached implement hierarchies, guaranteeing seamless operation without power loss." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
-        <text name="rhm_help_difficulty_title" text="11. Difficulty Modes &amp; Settings" />
-        <text name="rhm_help_difficulty_sub1" text="Game Styles: Choosing Between Arcade, Moderate &amp; Realistic" />
-        <text name="rhm_help_difficulty_1" text="If you prefer not to calculate horsepower or tune threshing drums, select a streamlined playstyle in the pause menu (Escape → Game Settings): Motor Difficulty set to 'Arcade' (Level 1) disables engine load physics and removes speed caps. Loss Difficulty set to 'Arcade' eliminates grain loss entirely, allowing combines to harvest at maximum header speed like vanilla. Level 2 ('Moderate') cushions errors, while Level 3 ('Realistic') engages full physical simulation with authentic grain tank deductions." />
-        <text name="rhm_help_difficulty_sub2" text="Physics Feature Toggles: Tailoring Your Experience" />
-        <text name="rhm_help_difficulty_2" text="You don't need to disable all physics at once — toggle individual mechanics to suit your preferences: disable 'Wear Losses' if you prefer not to track sickle sharpness; disable 'Slope Losses' when farming mountainous terrain; disable 'Moisture Simulation' to harvest at night or in rain without penalties. The 'Power Boost' setting adds +5% to +50% reserve engine horsepower, ideal for challenging steep hillside maps." />
-        <text name="rhm_help_difficulty_sub3" text="Audio Alerts, Measurement Units &amp; Multiplayer Rules" />
-        <text name="rhm_help_difficulty_3" text="In audio settings, configure the overload alert to 'Smart Buzzer' (three gentle pulses), 'Continuous', or 'Disabled', and adjust the volume slider (0% to 100%) with instant audio test playback. Telemetry units can be toggled between Metric (t/ha, t/h), Imperial, and Bushels. In multiplayer, physics rules are governed exclusively by the server administrator, while HUD positioning, audio alerts, and display units are customized individually by each player." />
+        <text name="rhm_help_difficulty_title" text="13. Difficulty Modes &amp; Settings" />
+        <text name="rhm_help_difficulty_sub1" text="Difficulty Presets &amp; Physics Toggles (ESC → Game Settings)" />
+        <text name="rhm_help_difficulty_1" text="Customize realism in Escape → Game Settings → Realistic Harvesting:&#10;- Engine Limit &amp; Loss Penalty: choose Arcade (vanilla / 0% loss), Normal, or Realistic.&#10;- Speed Governor Mode: Adaptive (Look-Ahead) (recommended), By Machine Tier, or Classic.&#10;- Individual Toggles: Enable Speed Limiter, Moisture Impact (+ Source: Built-in / External Sync), Crop Losses, Weed Resistance &amp; Protection, Slope Losses, Wear Losses, Independent Header Start, and Power Boost." />
+        <text name="rhm_help_difficulty_sub2" text="Clogging, AI Tuning &amp; Trip Reset Options" />
+        <text name="rhm_help_difficulty_2" text="Fine-tune automation and mechanical reliability in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch.&#10;- AI Worker Calibration: Keep Player Settings (recommended), Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R)." />
+        <text name="rhm_help_difficulty_sub3" text="HUD Display, Audio Alerts, Units &amp; Multiplayer Rules" />
+        <text name="rhm_help_difficulty_3" text="Personalize your interface under General Settings (saved per player):&#10;- HUD Visibility, HUD Layout (Compact 4-cell vs. Yield Monitor 8-cell), HUD Style, individual cell toggles, and Tutorial Popups.&#10;- Measurement Units: Metric (t/ha, t/h), Imperial, or Bushels.&#10;- Overload Alarm: Smart Buzzer (3 pulses + cooldown), Continuous, or Disabled, plus Volume (0–100%).&#10;&#10;In Multiplayer, all gameplay physics settings are controlled exclusively by the server admin." />
         <text name="rhm_ui_section_separation" text="SEPARATION" />
         <text name="rhm_ui_section_cleaning" text="CLEANING" />
         <text name="rhm_ui_section_discharge" text="DISCHARGE" />
         <text name="rhm_ui_section_performance" text="PERFORMANCE" />
-        <text name="rhm_ui_tier1_manual" text="TIER 1 - MECHANICAL" />
+        <text name="rhm_ui_tier1_manual" text="TIER 1 - MANUAL" />
         <text name="rhm_ui_tier2_sensors" text="TIER 2 - SENSORS" />
         <text name="rhm_ui_tier3_monitor" text="TIER 3 - TELEMETRY" />
-        <text name="rhm_ui_tier4_opti" text="TIER 4 - AI OPTI" />
+        <text name="rhm_ui_tier4_opti" text="TIER 4 - AUTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="ENGINE LOAD" />
         <text name="rhm_ui_card_efficiency" text="EFFICIENCY" />
         <text name="rhm_ui_card_predicted_loss" text="PREDICTED LOSS" />
-        <text name="rhm_ui_btn_ai_auto" text="AI AUTO-CALIB" />
+        <text name="rhm_ui_btn_ai_auto" text="AUTO-TUNE" />
         <text name="rhm_ui_btn_auto_locked" text="AUTO (LOCKED)" />
         <text name="rhm_ui_btn_load_preset" text="LOAD PRESET" />
         <text name="rhm_ui_btn_save_profile" text="SAVE PROFILE" />
@@ -272,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="HIGH MOISTURE" />
         <text name="rhm_ui_env_weeds" text="WEED INFESTATION" />
         <text name="rhm_ui_env_damp_weeds" text="DAMP &amp; WEEDY" />
-        <text name="rhm_msg_req_tier4" text="Requires Opti-Harvest AI Autopilot (Tier 4)" />
-        <text name="rhm_msg_req_tier3" text="Profiles require Telemetry &amp; Monitoring (Tier 3)" />
-        <text name="rhm_msg_req_tier2" text="Profiles require Sensors Package (Tier 2 or higher)" />
+        <text name="rhm_msg_req_tier4" text="Requires Auto-Optimize Pro (Tier 4)" />
+        <text name="rhm_msg_req_tier3" text="Requires Yield &amp; Moisture Telemetry (Tier 3)" />
+        <text name="rhm_msg_req_tier2" text="Profiles require Loss Sensors (Tier 2 or higher)" />
         <text name="rhm_msg_profile_saved" text="Saved Profile: %s" />
         <text name="rhm_msg_profile_loaded" text="Loaded Profile: %s" />
         <text name="rhm_msg_profile_not_found" text="No saved profile found for this crop" />
@@ -282,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="AI Helper Tuning" />
-        <text name="rhm_setting_ai_tuning_long" text="Controls how hired workers and Courseplay handle combine calibration. 'Keep Player Settings' strictly respects and retains your adjustments or loaded profiles. 'Always Auto-Tune' recalculates settings based on electronics tier. 'Disabled' prevents helpers from ever changing combine settings." />
+        <text name="rhm_setting_ai_tuning_long" text="Controls how hired workers and Courseplay handle combine calibration. 'Keep Player Settings' preserves your manual tuning or loaded profiles. 'Always Auto-Tune' recalculates settings based on electronics tier. 'Disabled' forbids helpers from changing settings." />
         <text name="rhm_setting_ai_tuning_keep" text="Keep Player Settings" />
         <text name="rhm_setting_ai_tuning_auto" text="Always Auto-Tune" />
         <text name="rhm_setting_ai_tuning_disabled" text="Disabled" />
@@ -307,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Headland Speed Retention" />
         <text name="rhm_tut_headland_msg" text="When lifting the cutter at headlands, the combine remembers your active harvesting speed. You will seamlessly re-enter rows without sudden braking." />
         <text name="rhm_tut_upgrade_title" text="Combine Upgrades" />
-        <text name="rhm_tut_upgrade_msg" text="Basic combines require manual tuning. Upgrade electronics at the workshop to unlock Sensor Kits (Tier 2), Yield Monitors (Tier 3), or Opti-Harvest AI Autopilot (Tier 4)." />
+        <text name="rhm_tut_upgrade_msg" text="Basic combines require manual tuning. Upgrade electronics in the shop or workshop to unlock Loss Sensors (Tier 2), Yield &amp; Moisture Telemetry (Tier 3), or Auto-Optimize Pro (Tier 4)." />
         <text name="rhm_tut_hud_drag_title" text="Interactive HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="You can reposition the HUD anywhere across your screen by holding Left Mouse Button (LMB) on the panel, or magnetically dock it cleanly beneath the F1 menu and screen edges." />
+        <text name="rhm_tut_hud_drag_msg" text="Press Middle Mouse Button (MMB) to unlock the cursor, then hold Left Mouse Button (LMB) to drag the HUD anywhere or dock it beneath the F1 menu and screen edges." />
         <text name="rhm_tut_trip_title" text="Field Job Counter &amp; Log" />
-        <text name="rhm_tut_trip_msg" text="Press Shift+J to review your field yield summary, financial loss analysis, and fleet status. To quickly reset the counter for a new field, hold Shift+R for 1 second in the cab!" />
+        <text name="rhm_tut_trip_msg" text="Press Right Shift + J to review your field yield summary, financial loss analysis, and fleet status. Hold Right Shift + R for 1 second in the cab to reset the counter!" />
         <text name="rhm_tut_chopper_title" text="Straw Chopper Power Load" />
         <text name="rhm_tut_chopper_msg" text="Chopping straw consumes an extra 15–20% of engine power compared to laying a swath. If you need more harvesting speed on dense crops, switch to laying a swath." />
         <text name="rhm_setting_wear_loss_short" text="Mechanical Wear Losses" />
@@ -319,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Wear Loss" />
         <text name="rhm_ui_cutter_wear" text="Cutter Wear" />
         <text name="rhm_ui_combine_wear" text="Thresher Wear" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Harvest Records &amp; Field Counter" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Reset Field Counter (Hold)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Harvest Records &amp; Field Map" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Reset Field Counter (Hold)" />
         <text name="rhm_trip_reset_done" text="Field Counter Reset!" />
         <text name="rhm_tab_trip" text="Current Field / Job Counter" />
         <text name="rhm_tab_trip_desc" text="Live telemetry for harvested volume, worked area, average yield, and financial losses for the active field operation." />
@@ -432,16 +425,16 @@
         <text name="rhm_advice_wear" text="Elevated losses due to worn cutter knives or rasp bars. Service equipment at the workshop." />
         <text name="rhm_advice_slope" text="Lateral tilt on slopes causing uneven shoe loading. Reduce speed along side hills." />
         <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Work Hours" />
+        <text name="rhm_col_hours" text="Active Harvest Time" />
         <text name="rhm_col_harvested" text="Harvested" />
         <text name="rhm_col_lost" text="Losses" />
         <text name="rhm_col_rank" text="Grade" />
         <text name="rhm_fleet_no_combines" text="No Harvesters Found" />
-        <text name="rhm_setting_ai_limiter_title" text="AI SPEED LIMITER" />
+        <text name="rhm_setting_ai_limiter_title" text="AI Speed Limiter" />
         <text name="rhm_setting_ai_limiter_desc" text="Automatically caps cruise speed for hired workers when loss exceeds threshold." />
         <text name="rhm_setting_ai_threshold_title" text="AI LOSS THRESHOLD" />
         <text name="rhm_setting_ai_threshold_desc" text="Maximum acceptable loss percentage before AI helper automatically brakes." />
-        <text name="rhm_setting_volunteer_title" text="VOLUNTEER CROPS" />
+        <text name="rhm_setting_volunteer_title" text="Volunteer Crops" />
         <text name="rhm_setting_volunteer_desc" text="Generates weed and volunteer sprouts behind combines in heavy loss zones (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="AUTO-RESET ON FIELD CHANGE" />
         <text name="rhm_setting_autoreset_desc" text="Automatically archive the current operation and reset the field counter when moving to a different field." />
@@ -500,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="Simulates grain pooling on one side of cleaning shoe sieves on hillsides and slopes exceeding 4° (up to 5% loss). Turn off to eliminate terrain tilt penalties." />
         <text name="rhm_weedload_short" text="Weed Resistance" />
         <text name="rhm_weedload_long" text="Juicy and fibrous weeds wrap around threshing cylinders and increase mechanical resistance and engine load (up to +25%). Turn off to prevent weeds from affecting engine power." />
-            <text name="rhm_fleet_badge_mission" text="[Contract]" />
+        <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Leased]" />
         <text name="rhm_cause_settings" text="Machine Settings &amp; Calibration" />
         <text name="rhm_advice_settings" text="Dominant loss caused by unoptimized machine calibration. Adjust concave clearance, drum speed, and sieves for the current crop." />
@@ -512,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Fuel Expense" />
         <text name="rhm_net_margin" text="Net Operating Margin" />
         <text name="rhm_tut_calib_warn_title" text="COMBINE CALIBRATION" />
-        <text name="rhm_tut_calib_warn_msg" text="The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra engine load and severe grain losses. Press Shift+K to load an optimal factory preset." />
+        <text name="rhm_tut_calib_warn_msg" text="The combine is not yet calibrated for %s! Operating with unadjusted clearance, rotor speed, or sieves causes extra engine load and severe grain losses. Press Right Shift + K to adjust your settings." />
         <text name="rhm_tut_calib_warn_params_msg" text="Suboptimal settings detected for %s (%s out of tolerance)! Operating with misaligned components causes high power drag and crop losses. Press Shift+K to calibrate." />
         <text name="rhm_tut_calib_ok_title" text="OPTIMAL CALIBRATION VERIFIED" />
         <text name="rhm_tut_calib_ok_msg" text="All combine threshing and cleaning mechanisms are calibrated within optimal tolerance for %s. Operating at maximum efficiency!" />
@@ -529,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Select between the compact single-row telemetry bar (4 cells) and the expanded in-cab Yield Monitor (8 cells with mass flow, session yield, area completion, and odometer)." />
         <text name="rhm_hud_style_compact" text="Compact (4 Cells)" />
         <text name="rhm_hud_style_expanded" text="Yield Monitor (8 Cells)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
         <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
@@ -552,14 +544,12 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Straw Walker" />
         <text name="rhm_threshing_rotor" text="Axial Rotor" />
         <text name="rhm_threshing_hybrid" text="Hybrid APS" />
         <text name="rhm_threshing_forage" text="Forage Chopper" />
         <text name="rhm_threshing_root" text="Root Harvester" />
         <text name="rhm_threshing_specialty" text="Specialty" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
         <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
         <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
         <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
@@ -584,23 +574,23 @@
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Apply Auto-Tune (Tier 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Rotor Speed (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Rotor Speed (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Concave / Feed (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Concave / Feed (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Fan Speed (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Fan Speed (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Upper Sieve (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Upper Sieve (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Lower Sieve (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Lower Sieve (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Target Engine Load (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Target Engine Load (-)" />
         <text name="rhm_warn_external_physics_override" text="Warning: An external mod has modified internal Realistic Harvesting physics functions outside the official API. This may cause inaccurate engine load, stuck speed limits, or incorrect crop losses. Please disable unofficial third-party addons that patch this mod." />
         <text name="rhm_warn_conflicting_combine_mod" text="Warning: Another combine realism or speed/load controller mod is loaded alongside Realistic Harvesting. Running two combine physics controllers at the same time may cause conflicting speed limits, engine loads, and crop losses. Please keep only one enabled in this savegame." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Reverse Feeder / Clear Clog (Hold)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Clear Feeder Blockage (On Foot)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Reverse Feeder / Clear Clog (Hold)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Clear Blockage (On Foot)" />
         <text name="rhm_setting_clog_mode_title" text="Combine Clogging" />
         <text name="rhm_setting_clog_mode_desc" text="Controls feeder &amp; drum clogging from severe overload, moisture, or weeds. Reverse Only clears in cab; Realistic requires exiting cab for hard jams." />
         <text name="rhm_clog_mode_off" text="Off" />
@@ -615,13 +605,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Choose whether clogging is triggered strictly by extreme engine overload or also by wet crops, heavy weeds, and poor calibration." />
         <text name="rhm_clog_factors_overload" text="Overload Only" />
         <text name="rhm_clog_factors_all" text="All (Load + Moisture &amp; Weeds)" />
-        <text name="rhm_setting_clog_ai_title" text="AI Worker Clogging" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Recover slows AI workers early and automatically reverses brief clogs; Manual Assist stops AI and calls the player; Off makes AI immune." />
-        <text name="rhm_clog_ai_auto" text="Auto-Recover" />
-        <text name="rhm_clog_ai_manual" text="Manual Assist" />
-        <text name="rhm_clog_ai_off" text="Off (AI Immune)" />
-        <text name="rhm_setting_clog_pile_title" text="Drop Cleared Crop Pile" />
-        <text name="rhm_setting_clog_pile_desc" text="Deposits a small straw/chaff pile ahead of the header when clearing a feeder blockage." />
         <text name="rhm_clog_warn_slip" text="Slip clutch active! Stop completely and hold RShift+B to reverse feeder!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Feeder jammed! Stop completely and hold RShift+B to clear!" />
         <text name="rhm_clog_warn_blocked_foot" text="Feeder jammed! Exit cab and clear near the header (RShift+C)!" />
@@ -634,25 +617,216 @@
         <text name="rhm_clog_cause_weeds" text="Heavy Weeds" />
         <text name="rhm_clog_cause_settings" text="Calibration" />
         <text name="rhm_clog_cause_surge" text="Mass Surge" />
-        <text name="rhm_hud_clog_slug" text="SLUG" />
+        <text name="rhm_hud_clog_slug" text="CLOG" />
         <text name="rhm_hud_clog_slip" text="SLIP" />
-        <text name="rhm_hud_clog_jam" text="CLOG" />
+        <text name="rhm_hud_clog_jam" text="JAMMED" />
         <text name="rhm_hud_clog_clear" text="CLEAR" />
         <text name="rhm_ui_clog_risk" text="Clog Risk" />
         <text name="rhm_tut_clog_title" text="FEEDER CLOGGING" />
-        <text name="rhm_tut_clog_msg" text="Prolonged overload or wet, weedy crops can trip the slip clutch or jam the feeder. Stop completely and hold RShift+B to reverse and clear it (in Realistic mode, hard jams must be cleared on foot near the header with RShift+C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Clog Auto-Slowdown (>65%)" />
+        <text name="rhm_tut_clog_msg" text="Prolonged overload or wet, weedy crops can trip the slip clutch or jam the feeder. Stop completely and hold Right Shift + B to reverse and clear it (in Realistic mode, hard jams must be cleared on foot near the header with Right Shift + C)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Clog Auto-Slowdown (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatically reduces ground speed when feeder strain exceeds 65% to help prevent a 100% hard jam. Turn Off if you prefer full manual speed control until the slip clutch trips." />
         <text name="rhm_speed_governor_mode_short" text="Speed Governor Mode" />
-        <text name="rhm_speed_governor_mode_long" text="Selects how the speed limiter controls ground speed: Predictive PI (look-ahead + single-loop load cruise), Tier-Based (physical bogging on Tier 1-2, Predictive PI on Tier 3-4 and AI), or Classic (legacy entry ramp)." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Tier-Based" />
+        <text name="rhm_speed_governor_mode_long" text="Selects how speed limiting controls your combine: Adaptive (Look-Ahead) scans up to 9 m ahead for smooth load cruise, By Machine Tier uses physical engine bogging on Tier 1-2 and Adaptive on Tier 3-4/AI, or Classic reactive limiting." />
+        <text name="rhm_speed_governor_predictive" text="Adaptive (Look-Ahead)" />
+        <text name="rhm_speed_governor_tier_based" text="By Machine Tier" />
         <text name="rhm_speed_governor_classic" text="Classic" />
-        <text name="rhm_setting_weed_slowdown_title" text="Weed Speed Relief &amp; Early AI Slowdown" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Gently lowers target engine load in dense weeds and slows AI workers earlier during SLUG warnings (35-65%) to prevent jamming. Turn Off if you prefer full speed control." />
+        <text name="rhm_setting_weed_slowdown_title" text="Weed Speed Protection" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Gently lowers target engine load in dense weeds and slows AI workers early during clog warnings (35-65%) to help prevent jamming." />
         <text name="rhm_clog_cab_prompt" text="Hold RShift+B to reverse feeder" />
         <text name="rhm_clog_reversing_title" text="Reversing feeder..." />
         <text name="rhm_warn_detected_mod" text="Detected mod(s): %s" />
         <text name="rhm_warn_modified_functions" text="Modified function(s): %s" />
+        <text name="rhm_moisture_source_title" text="Moisture Source" />
+        <text name="rhm_moisture_source_desc" text="Selects which moisture engine drives harvesting physics. Built-in (RHM) uses the 3-layer crop, stalk/dew, and soil microclimate engine. External Sync reads grain moisture from a compatible external provider when installed." />
+        <text name="rhm_moisture_source_native" text="Built-in (RHM)" />
+        <text name="rhm_moisture_source_external" text="External Sync" />
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rhm_probe_fc_dry_at" text="Safe at" />
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rhm_probe_fc_raining" text="Raining" />
+        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
+        <text name="rhm_probe_field_prefix" text="Field" />
+        <text name="rhm_probe_forecast_na" text="N/A" />
+        <text name="rhm_probe_grain_function" text="Handheld digital grain moisture meter for standing harvestable crops, combines, and trailers." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rhm_probe_hint_grain" text="Press LMB to sample standing crop, combine, or trailer" />
+        <text name="rhm_probe_hint_soil" text="Press LMB to sample soil, windrow, or bale" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOIL / WINDROW)" />
+        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rhm_probe_lbl_drag" text="Share Drag" />
+        <text name="rhm_probe_lbl_limit" text="Safe &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microclimate" />
+        <text name="rhm_probe_lbl_soil" text="Soil" />
+        <text name="rhm_probe_lbl_soiltype" text="Soil" />
+        <text name="rhm_probe_lbl_window" text="Window" />
+        <text name="rhm_probe_micro_edge" text="Field Edge" />
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rhm_probe_micro_north" text="North Slope" />
+        <text name="rhm_probe_micro_open" text="Open Field" />
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rhm_probe_micro_south" text="South Slope" />
+        <text name="rhm_probe_no_crop" text="No crop detected" />
+        <text name="rhm_probe_scanning" text="Sampling..." />
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rhm_probe_soil_function" text="Handheld probe for topsoil moisture (root crops and digging drag), plus surface wetness of windrows and bales." />
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Soil &amp; Windrow Probe)" />
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rhm_probe_soiltype_loam" text="Loam" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
+        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rhm_probe_dew_damp" text="Damp" />
+        <text name="rhm_probe_dew_dry" text="Dry" />
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rhm_probe_lbl_aim" text="Target" />
+        <text name="rhm_probe_lbl_crop" text="Crop" />
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rhm_probe_lbl_location" text="Location" />
+        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rhm_diag_optimal" text="OPTIMAL" />
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rhm_probe_badge_damp" text="DAMP" />
+        <text name="rhm_probe_badge_dry" text="DRY" />
+        <text name="rhm_probe_badge_grain" text="GRAIN" />
+        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rhm_probe_badge_muddy" text="MUDDY" />
+        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rhm_probe_badge_soil" text="SOIL" />
+        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rhm_probe_badge_sticky" text="STICKY" />
+        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
+        <text name="rhm_probe_lcd_ready" text="READY" />
+        <text name="rhm_probe_src_bale" text="Bale" />
+        <text name="rhm_probe_src_combine" text="COMBINE" />
+        <text name="rhm_probe_src_trailer" text="TRAILER" />
+        <text name="rhm_probe_src_windrow" text="Windrow" />
+        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
+        <text name="rhm_probe_empty_container" text="Container is empty" />
+        <text name="rhm_probe_empty_hint" text="No harvested grain inside to sample" />
+        <text name="rhm_probe_no_stored_data" text="No moisture record for this load" />
+        <text name="rhm_tut_ext_moisture_title" text="EXTERNAL MOISTURE MOD DETECTED" />
+        <text name="rhm_tut_ext_moisture_msg" text="An external moisture mod is active in this savegame. Realistic Harvesting uses its own built-in moisture engine by default; to synchronize grain moisture readings with your external mod, switch Moisture Source to 'External Sync' in Game Settings." />
+        <text name="rhm_indep_launch_short" text="Independent Header Start" />
+        <text name="rhm_indep_launch_long" text="Separates header engagement from combine threshing activation so the cutterbar can be started and stopped independently." />
+        <text name="rhm_probe_disabled_title" text="Moisture system disabled" />
+        <text name="rhm_probe_disabled_badge" text="OFF" />
+        <text name="rhm_probe_disabled_hint" text="Enable Moisture Simulation in Game Settings" />
+        <text name="rhm_tab_moisture_map" text="RH Map" />
+        <text name="rhm_tab_moisture_map_desc" text="Interactive map overview for surface wetness, soil moisture, and real field boundaries." />
+        <text name="rhm_map_layer_crop" text="Surface Moisture" />
+        <text name="rhm_map_layer_soil" text="Soil Moisture" />
+        <text name="rhm_map_legend_title" text="Moisture Zones" />
+        <text name="rhm_map_crop_tier_1" text="Dry / Favorable" />
+        <text name="rhm_map_crop_tier_2" text="Moderate" />
+        <text name="rhm_map_crop_tier_3" text="Damp / Dew" />
+        <text name="rhm_map_crop_tier_4" text="Wet" />
+        <text name="rhm_map_crop_tier_5" text="Saturated" />
+        <text name="rhm_map_soil_tier_1" text="Dry Soil" />
+        <text name="rhm_map_soil_tier_2" text="Optimal Soil" />
+        <text name="rhm_map_soil_tier_3" text="Moist Soil" />
+        <text name="rhm_map_soil_tier_4" text="Sticky Soil" />
+        <text name="rhm_map_soil_tier_5" text="Muddy / Saturated" />
+        <text name="rhm_map_crop_hint" text="Shows field surface wetness from dew, rain retention, relief, and slopes." />
+        <text name="rhm_map_soil_hint" text="Shows arable soil wetness across hollows, slopes, and field soil zones." />
+        <text name="rhm_map_status_ready" text="Heatmap up to date" />
+        <text name="rhm_map_status_updating" text="Updating heatmap... %d%%" />
+        <text name="rhm_map_status_disabled" text="Moisture simulation is disabled in Game Settings." />
+        <text name="rhm_map_status_external" text="External moisture sync active for grain; crop map shows native weather preview." />
+        <text name="rhm_map_btn_refresh" text="Refresh Map" />
+        <text name="rhm_map_probe_tip" text="Use handheld grain or soil meters on site for exact percentage readings." />
+        <text name="rhm_map_cond_dry" text="Conditions: Dry &amp; Favorable" />
+        <text name="rhm_map_cond_drying" text="Conditions: Actively Drying" />
+        <text name="rhm_map_cond_dew" text="Conditions: Surface Dew Present" />
+        <text name="rhm_map_cond_rain" text="Conditions: Rain / Wetting" />
+        <text name="rhm_map_status_no_fields" text="No field data detected" />
+        <text name="rhm_map_layer_fields" text="My Fields" />
+        <text name="rhm_map_fields_hint" text="Shows real plowed boundaries of your fields, merged clusters, custom plots, and active contracts." />
+        <text name="rhm_map_fields_tip" text="Hover any highlighted field to inspect real plowed area, merged field numbers, and planted crops." />
+        <text name="rhm_map_field_cat_single" text="Owned Field" />
+        <text name="rhm_map_field_cat_merged" text="Merged Fields" />
+        <text name="rhm_map_field_cat_custom" text="Custom Plowed Field" />
+        <text name="rhm_map_field_cat_contract" text="Active Contract" />
+        <text name="rhm_map_inspector_title" text="FIELD INSPECTOR" />
+        <text name="rhm_map_field_summary_title" text="Farm Overview" />
+        <text name="rhm_map_fields_scanning" text="Scanning fields... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d Fields (%d Merged) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Hover any highlighted field to inspect real area and planted crops." />
+        <text name="rhm_map_field_custom_fmt" text="Custom Field #%d" />
+        <text name="rhm_map_crop_state_ready" text="Ready" />
+        <text name="rhm_map_crop_state_growing" text="Growing" />
+        <text name="rhm_map_crop_state_cut" text="Harvested" />
+        <text name="rhm_map_crop_state_withered" text="Withered" />
+        <text name="rhm_map_crop_state_bare" text="Tilled / Bare" />
+        <text name="rhm_map_status_initializing" text="Initializing map..." />
+        <text name="rhm_fields_contract_past" text="Past Contract" />
+        <text name="rhm_status_ended" text="Ended" />
+        <text name="rhm_col_type" text="Type" />
+        <text name="rhm_fields_open_details" text="Open Details" />
+        <text name="rhm_fields_back_to_list" text="Back to List" />
+        <text name="rhm_fields_crops_switcher" text="Crops:" />
+        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rhm_fields_straw_status" text="Straw Status" />
+        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
+        <text name="rhm_fields_straw_collected" text="Collected Mass" />
+        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
+        <text name="rhm_fields_straw_state_collected" text="Collected" />
+        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rhm_fields_straw_state_expected" text="Expected" />
+        <text name="rhm_fields_straw_state_none" text="No Straw" />
+        <text name="rhm_fields_straw_inline" text="+Straw %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Straw" />
+        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rhm_fields_comp_type" text="Geometry Type" />
+        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rhm_fields_comp_single" text="Single Parcel" />
+        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rhm_fields_comp_members" text="Included Map Fields" />
+        <text name="rhm_fields_comp_owner" text="Ownership" />
+        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rhm_fields_op_harvest" text="Harvest" />
+        <text name="rhm_fields_op_straw" text="Straw" />
+        <text name="rhm_fields_op_active" text="Live" />
+        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Speed" />
+        <text name="rhm_fields_loss_short_settings" text="Settings" />
+        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
+        <text name="rhm_fields_loss_short_wear" text="Wear" />
+        <text name="rhm_fields_loss_short_slope" text="Slope" />
+        <text name="rhm_fields_all_crops" text="All Crops" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Archived" />
+        <text name="rhm_fields_no_season_data" text="No data in this season" />
+        <text name="rhm_hud_clog_rev" text="REV" />
+        <text name="rhm_status_parked_offbase" text="Parked" />
+        <text name="rhm_status_idle_offbase" text="Idling" />
     </texts>
 </l10n>

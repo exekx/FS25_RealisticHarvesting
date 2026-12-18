@@ -153,8 +153,8 @@ function RHMSettingsUI.inject(settings)
         generalLayout = gameLayout
     end
 
-    -- === SECTION: Simulation ===
-    addSection(settingsPage, "rhm_section_simulation", gameLayout)
+    -- === GAME SETTINGS SECTION 1: Physics & Speed ===
+    addSection(settingsPage, "rhm_section_physics_speed", gameLayout)
 
     local diffOptions = {
         g_i18n:hasText("rhm_diff_1") and g_i18n:getText("rhm_diff_1") or "1",
@@ -169,18 +169,7 @@ function RHMSettingsUI.inject(settings)
             settings.difficultyMotor = val
             settings:saveAndSync("difficultyMotor")
         end)
-    if motorOpt and motorOpt.setDisabled then motorOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.difficultyMotorOption = motorOpt
-
-    local lossOpt = addMultiRow(settingsPage, gameLayout, "diff_loss", "rhm_difficulty_loss", "rhm_difficulty_loss_long",
-        diffOptions, settings.difficultyLoss,
-        function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.difficultyLoss = val
-            settings:saveAndSync("difficultyLoss")
-        end)
-    if lossOpt and lossOpt.setDisabled then lossOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.difficultyLossOption = lossOpt
 
     local speedOpt = addBinaryRow(settingsPage, gameLayout, "speedlimit", "rhm_speedlimit_short", "rhm_speedlimit_long",
         settings.enableSpeedLimit,
@@ -188,8 +177,8 @@ function RHMSettingsUI.inject(settings)
             if not settings:canChangeServerSettings() then return end
             settings.enableSpeedLimit = val
             settings:saveAndSync("enableSpeedLimit")
+            RHMSettingsUI.refreshUI(settings)
         end)
-    if speedOpt and speedOpt.setDisabled then speedOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.speedLimitOption = speedOpt
 
     local govModeOptions = {
@@ -204,7 +193,6 @@ function RHMSettingsUI.inject(settings)
             settings.speedGovernorMode = val
             settings:saveAndSync("speedGovernorMode")
         end)
-    if govModeOpt and govModeOpt.setDisabled then govModeOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.speedGovernorModeOption = govModeOpt
 
     local cropLossOpt = addBinaryRow(settingsPage, gameLayout, "croploss", "rhm_croploss_short", "rhm_croploss_long",
@@ -213,45 +201,44 @@ function RHMSettingsUI.inject(settings)
             if not settings:canChangeServerSettings() then return end
             settings.enableCropLoss = val
             settings:saveAndSync("enableCropLoss")
+            RHMSettingsUI.refreshUI(settings)
         end)
-    if cropLossOpt and cropLossOpt.setDisabled then cropLossOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.cropLossOption = cropLossOpt
 
-    local aiTuningOptions = {
-        g_i18n:hasText("rhm_setting_ai_tuning_keep") and g_i18n:getText("rhm_setting_ai_tuning_keep") or "Keep Player Settings",
-        g_i18n:hasText("rhm_setting_ai_tuning_auto") and g_i18n:getText("rhm_setting_ai_tuning_auto") or "Always Auto-Tune",
-        g_i18n:hasText("rhm_setting_ai_tuning_disabled") and g_i18n:getText("rhm_setting_ai_tuning_disabled") or "Disabled",
+    local lossOpt = addMultiRow(settingsPage, gameLayout, "diff_loss", "rhm_difficulty_loss", "rhm_difficulty_loss_long",
+        diffOptions, settings.difficultyLoss,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.difficultyLoss = val
+            settings:saveAndSync("difficultyLoss")
+        end)
+    RHMSettingsUI.difficultyLossOption = lossOpt
+
+    -- === GAME SETTINGS SECTION 2: Environment & Field Factors ===
+    addSection(settingsPage, "rhm_section_environment", gameLayout)
+
+    local moistureEnableOpt = addBinaryRow(settingsPage, gameLayout, "moisture_enable", "rhm_moisture_enable_short", "rhm_moisture_enable_long",
+        settings.enableMoisture,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.enableMoisture = val
+            settings:saveAndSync("enableMoisture")
+            RHMSettingsUI.refreshUI(settings)
+        end)
+    RHMSettingsUI.moistureEnableOption = moistureEnableOpt
+
+    local moistureSourceOptions = {
+        g_i18n:hasText("rhm_moisture_source_native") and g_i18n:getText("rhm_moisture_source_native") or "Built-in (RHM)",
+        g_i18n:hasText("rhm_moisture_source_external") and g_i18n:getText("rhm_moisture_source_external") or "External Sync",
     }
-
-    local aiTuningOpt = addMultiRow(settingsPage, gameLayout, "ai_tuning", "rhm_setting_ai_tuning", "rhm_setting_ai_tuning_long",
-        aiTuningOptions, settings.aiHelperTuning or 1,
+    local moistureSourceOpt = addMultiRow(settingsPage, gameLayout, "moisture_source", "rhm_moisture_source_title", "rhm_moisture_source_desc",
+        moistureSourceOptions, (settings.moistureSource == 2) and 2 or 1,
         function(val)
             if not settings:canChangeServerSettings() then return end
-            settings.aiHelperTuning = val
-            settings:saveAndSync("aiHelperTuning")
+            settings.moistureSource = val
+            settings:saveAndSync("moistureSource")
         end)
-    if aiTuningOpt and aiTuningOpt.setDisabled then aiTuningOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.aiTuningOption = aiTuningOpt
-
-    local wearLossOpt = addBinaryRow(settingsPage, gameLayout, "wear_loss", "rhm_setting_wear_loss_short", "rhm_setting_wear_loss_long",
-        settings.enableWearLoss ~= false,
-        function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableWearLoss = val
-            settings:saveAndSync("enableWearLoss")
-        end)
-    if wearLossOpt and wearLossOpt.setDisabled then wearLossOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.wearLossOption = wearLossOpt
-
-    local slopeLossOpt = addBinaryRow(settingsPage, gameLayout, "slope_loss", "rhm_slopeloss_short", "rhm_slopeloss_long",
-        settings.enableSlopeLoss ~= false,
-        function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableSlopeLoss = val
-            settings:saveAndSync("enableSlopeLoss")
-        end)
-    if slopeLossOpt and slopeLossOpt.setDisabled then slopeLossOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.slopeLossOption = slopeLossOpt
+    RHMSettingsUI.moistureSourceOption = moistureSourceOpt
 
     local weedLoadOpt = addBinaryRow(settingsPage, gameLayout, "weed_load", "rhm_weedload_short", "rhm_weedload_long",
         settings.enableWeedLoad ~= false,
@@ -259,8 +246,8 @@ function RHMSettingsUI.inject(settings)
             if not settings:canChangeServerSettings() then return end
             settings.enableWeedLoad = val
             settings:saveAndSync("enableWeedLoad")
+            RHMSettingsUI.refreshUI(settings)
         end)
-    if weedLoadOpt and weedLoadOpt.setDisabled then weedLoadOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.weedLoadOption = weedLoadOpt
 
     local weedSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "weed_slowdown", "rhm_setting_weed_slowdown_title", "rhm_setting_weed_slowdown_desc",
@@ -270,33 +257,28 @@ function RHMSettingsUI.inject(settings)
             settings.enableWeedSlowdown = val
             settings:saveAndSync("enableWeedSlowdown")
         end)
-    if weedSlowdownOpt and weedSlowdownOpt.setDisabled then weedSlowdownOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.weedSlowdownOption = weedSlowdownOpt
 
-    local moistureEnableOpt = addBinaryRow(settingsPage, gameLayout, "moisture_enable", "rhm_moisture_enable_short", "rhm_moisture_enable_long",
-        settings.enableMoisture,
+    local slopeLossOpt = addBinaryRow(settingsPage, gameLayout, "slope_loss", "rhm_slopeloss_short", "rhm_slopeloss_long",
+        settings.enableSlopeLoss ~= false,
         function(val)
             if not settings:canChangeServerSettings() then return end
-            settings.enableMoisture = val
-            settings:saveAndSync("enableMoisture")
+            settings.enableSlopeLoss = val
+            settings:saveAndSync("enableSlopeLoss")
         end)
-    if moistureEnableOpt and moistureEnableOpt.setDisabled then moistureEnableOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.moistureEnableOption = moistureEnableOpt
+    RHMSettingsUI.slopeLossOption = slopeLossOpt
 
-    local autoResetOptions = {
-        g_i18n:hasText("rhm_setting_autoreset_smart") and g_i18n:getText("rhm_setting_autoreset_smart") or "Smart (Field/Crop)",
-        g_i18n:hasText("rhm_setting_autoreset_crop") and g_i18n:getText("rhm_setting_autoreset_crop") or "Crop Change Only",
-        g_i18n:hasText("rhm_setting_autoreset_disabled") and g_i18n:getText("rhm_setting_autoreset_disabled") or "Disabled (Manual)",
-    }
-    local autoResetOpt = addMultiRow(settingsPage, gameLayout, "autoreset_mode", "rhm_setting_autoreset_title", "rhm_setting_autoreset_desc",
-        autoResetOptions, settings.autoResetTripMode or 1,
+    local wearLossOpt = addBinaryRow(settingsPage, gameLayout, "wear_loss", "rhm_setting_wear_loss_short", "rhm_setting_wear_loss_long",
+        settings.enableWearLoss ~= false,
         function(val)
             if not settings:canChangeServerSettings() then return end
-            settings.autoResetTripMode = val
-            settings:saveAndSync("autoResetTripMode")
+            settings.enableWearLoss = val
+            settings:saveAndSync("enableWearLoss")
         end)
-    if autoResetOpt and autoResetOpt.setDisabled then autoResetOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.autoResetOption = autoResetOpt
+    RHMSettingsUI.wearLossOption = wearLossOpt
+
+    -- === GAME SETTINGS SECTION 3: Clogging ===
+    addSection(settingsPage, "rhm_section_clogging", gameLayout)
 
     local clogModeOptions = {
         g_i18n:hasText("rhm_clog_mode_off") and g_i18n:getText("rhm_clog_mode_off") or "Off",
@@ -309,8 +291,8 @@ function RHMSettingsUI.inject(settings)
             if not settings:canChangeServerSettings() then return end
             settings.cloggingMode = val
             settings:saveAndSync("cloggingMode")
+            RHMSettingsUI.refreshUI(settings)
         end)
-    if clogModeOpt and clogModeOpt.setDisabled then clogModeOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.cloggingModeOption = clogModeOpt
 
     local clogSensOptions = {
@@ -325,7 +307,6 @@ function RHMSettingsUI.inject(settings)
             settings.clogSensitivity = val
             settings:saveAndSync("clogSensitivity")
         end)
-    if clogSensOpt and clogSensOpt.setDisabled then clogSensOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.clogSensitivityOption = clogSensOpt
 
     local clogFactorsOptions = {
@@ -339,33 +320,7 @@ function RHMSettingsUI.inject(settings)
             settings.clogFactors = val
             settings:saveAndSync("clogFactors")
         end)
-    if clogFactorsOpt and clogFactorsOpt.setDisabled then clogFactorsOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.clogFactorsOption = clogFactorsOpt
-
-    local aiClogOptions = {
-        g_i18n:hasText("rhm_clog_ai_auto") and g_i18n:getText("rhm_clog_ai_auto") or "Auto-Recover",
-        g_i18n:hasText("rhm_clog_ai_manual") and g_i18n:getText("rhm_clog_ai_manual") or "Manual Assist",
-        g_i18n:hasText("rhm_clog_ai_off") and g_i18n:getText("rhm_clog_ai_off") or "Off (AI Immune)",
-    }
-    local aiClogOpt = addMultiRow(settingsPage, gameLayout, "clog_ai", "rhm_setting_clog_ai_title", "rhm_setting_clog_ai_desc",
-        aiClogOptions, settings.aiCloggingMode or 1,
-        function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.aiCloggingMode = val
-            settings:saveAndSync("aiCloggingMode")
-        end)
-    if aiClogOpt and aiClogOpt.setDisabled then aiClogOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.aiCloggingModeOption = aiClogOpt
-
-    local clogPileOpt = addBinaryRow(settingsPage, gameLayout, "clog_pile", "rhm_setting_clog_pile_title", "rhm_setting_clog_pile_desc",
-        settings.clogDropPile == true,
-        function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.clogDropPile = val
-            settings:saveAndSync("clogDropPile")
-        end)
-    if clogPileOpt and clogPileOpt.setDisabled then clogPileOpt:setDisabled(not isAdmin) end
-    RHMSettingsUI.clogDropPileOption = clogPileOpt
 
     local clogSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "clog_slowdown", "rhm_setting_clog_slowdown_title", "rhm_setting_clog_slowdown_desc",
         settings.clogAutoSlowdown == true,
@@ -374,14 +329,57 @@ function RHMSettingsUI.inject(settings)
             settings.clogAutoSlowdown = val
             settings:saveAndSync("clogAutoSlowdown")
         end)
-    if clogSlowdownOpt and clogSlowdownOpt.setDisabled then clogSlowdownOpt:setDisabled(not isAdmin) end
     RHMSettingsUI.clogAutoSlowdownOption = clogSlowdownOpt
 
-    -- === SECTION: Visuals / HUD ===
+    -- === GAME SETTINGS SECTION 4: Controls, AI & Trip ===
+    addSection(settingsPage, "rhm_section_controls_ai", gameLayout)
+
+    local aiTuningOptions = {
+        g_i18n:hasText("rhm_setting_ai_tuning_keep") and g_i18n:getText("rhm_setting_ai_tuning_keep") or "Keep Player Settings",
+        g_i18n:hasText("rhm_setting_ai_tuning_auto") and g_i18n:getText("rhm_setting_ai_tuning_auto") or "Always Auto-Tune",
+        g_i18n:hasText("rhm_setting_ai_tuning_disabled") and g_i18n:getText("rhm_setting_ai_tuning_disabled") or "Disabled",
+    }
+    local aiTuningOpt = addMultiRow(settingsPage, gameLayout, "ai_tuning", "rhm_setting_ai_tuning", "rhm_setting_ai_tuning_long",
+        aiTuningOptions, settings.aiHelperTuning or 1,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.aiHelperTuning = val
+            settings:saveAndSync("aiHelperTuning")
+        end)
+    RHMSettingsUI.aiTuningOption = aiTuningOpt
+
+    local indepLaunchOpt = addBinaryRow(settingsPage, gameLayout, "indep_launch", "rhm_indep_launch_short", "rhm_indep_launch_long",
+        settings.enableIndependentLaunch ~= false,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.enableIndependentLaunch = val
+            settings:saveAndSync("enableIndependentLaunch")
+        end)
+    RHMSettingsUI.independentLaunchOption = indepLaunchOpt
+
+    local autoResetOptions = {
+        g_i18n:hasText("rhm_setting_autoreset_smart") and g_i18n:getText("rhm_setting_autoreset_smart") or "Smart (Field/Crop)",
+        g_i18n:hasText("rhm_setting_autoreset_crop") and g_i18n:getText("rhm_setting_autoreset_crop") or "Crop Change Only",
+        g_i18n:hasText("rhm_setting_autoreset_disabled") and g_i18n:getText("rhm_setting_autoreset_disabled") or "Disabled (Manual)",
+    }
+    local autoResetOpt = addMultiRow(settingsPage, gameLayout, "autoreset_mode", "rhm_setting_autoreset_title", "rhm_setting_autoreset_desc",
+        autoResetOptions, settings.autoResetTripMode or 1,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.autoResetTripMode = val
+            settings:saveAndSync("autoResetTripMode")
+        end)
+    RHMSettingsUI.autoResetOption = autoResetOpt
+
+    -- === GENERAL SETTINGS SECTION 1: HUD & Visuals ===
     addSection(settingsPage, "rhm_section_visuals", generalLayout)
 
     RHMSettingsUI.hudOption = addBinaryRow(settingsPage, generalLayout, "show_hud", "rhm_hud_short", "rhm_hud_long",
-        settings.showHUD, function(val) settings.showHUD = val; settings:save() end)
+        settings.showHUD, function(val)
+            settings.showHUD = val
+            settings:save()
+            RHMSettingsUI.refreshUI(settings)
+        end)
 
     local hudStyleOptions = {
         g_i18n:hasText("rhm_hud_style_compact") and g_i18n:getText("rhm_hud_style_compact") or "Compact (4 Cells)",
@@ -407,18 +405,11 @@ function RHMSettingsUI.inject(settings)
             settings:setHudLayout(val)
         end)
 
-
-    RHMSettingsUI.yieldOption = addBinaryRow(settingsPage, generalLayout, "show_yield", "rhm_show_yield_short", "rhm_show_yield_long",
-        settings.showYield, function(val) settings.showYield = val; settings:save() end)
-
     RHMSettingsUI.loadOption = addBinaryRow(settingsPage, generalLayout, "show_load", "rhm_show_load_short", "rhm_show_load_long",
         settings.showLoad, function(val) settings.showLoad = val; settings:save() end)
 
     RHMSettingsUI.speedDisplayOption = addBinaryRow(settingsPage, generalLayout, "show_speed", "rhm_show_speed_short", "rhm_show_speed_long",
         settings.showSpeed, function(val) settings.showSpeed = val; settings:save() end)
-
-    RHMSettingsUI.prodOption = addBinaryRow(settingsPage, generalLayout, "show_prod", "rhm_show_productivity_short", "rhm_show_productivity_long",
-        settings.showProductivity, function(val) settings.showProductivity = val; settings:save() end)
 
     RHMSettingsUI.cropLossVisOption = addBinaryRow(settingsPage, generalLayout, "show_croploss", "rhm_show_croploss_short", "rhm_show_croploss_long",
         settings.showCropLoss, function(val) settings.showCropLoss = val; settings:save() end)
@@ -426,10 +417,14 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.moistureVisOption = addBinaryRow(settingsPage, generalLayout, "show_moisture", "rhm_show_moisture_short", "rhm_show_moisture_long",
         settings.showMoisture, function(val) settings.showMoisture = val; settings:save() end)
 
+    RHMSettingsUI.yieldOption = addBinaryRow(settingsPage, generalLayout, "show_yield", "rhm_show_yield_short", "rhm_show_yield_long",
+        settings.showYield, function(val) settings.showYield = val; settings:save() end)
 
+    RHMSettingsUI.prodOption = addBinaryRow(settingsPage, generalLayout, "show_prod", "rhm_show_productivity_short", "rhm_show_productivity_long",
+        settings.showProductivity, function(val) settings.showProductivity = val; settings:save() end)
 
-    RHMSettingsUI.tutorialsOption = addBinaryRow(settingsPage, generalLayout, "enable_tutorials", "rhm_setting_enableTutorials", "rhm_setting_enableTutorials_long",
-        settings.enableTutorials, function(val) settings.enableTutorials = val; settings:save() end)
+    -- === GENERAL SETTINGS SECTION 2: Units & Hints ===
+    addSection(settingsPage, "rhm_section_units_hints", generalLayout)
 
     local unitOptions = {
         g_i18n:hasText("rhm_unit_metric")   and g_i18n:getText("rhm_unit_metric")   or "Metric",
@@ -440,7 +435,10 @@ function RHMSettingsUI.inject(settings)
         unitOptions, settings.unitSystem,
         function(val) settings.unitSystem = val; settings:save() end)
 
-    -- === SECTION: Audio / Звук ===
+    RHMSettingsUI.tutorialsOption = addBinaryRow(settingsPage, generalLayout, "enable_tutorials", "rhm_setting_enableTutorials", "rhm_setting_enableTutorials_long",
+        settings.enableTutorials, function(val) settings.enableTutorials = val; settings:save() end)
+
+    -- === GENERAL SETTINGS SECTION 3: Audio ===
     addSection(settingsPage, "rhm_section_audio", generalLayout)
 
     local alarmModeOptions = {
@@ -502,20 +500,22 @@ function RHMSettingsUI.inject(settings)
             end
         end)
 
+    RHMSettingsUI.injected = true
+    RHMSettingsUI._settings = settings
+    RHMSettingsUI.refreshUI(settings)
+
     if settingsPage.gameSettingsLayout then
         settingsPage.gameSettingsLayout:invalidateLayout()
     end
     if generalLayout and generalLayout ~= settingsPage.gameSettingsLayout and generalLayout.invalidateLayout then
         generalLayout:invalidateLayout()
     end
-    RHMSettingsUI.injected = true
-    RHMSettingsUI._settings = settings
 
     rhm_log("RHM [UI]: RHM: Settings injected successfully")
 end
 
--- EN: Refreshes all controls to reflect the current settings state (called on menu open).
--- UA: Оновлює всі елементи відповідно до поточного стану налаштувань (викликається при відкритті меню).
+-- EN: Refreshes all controls to reflect the current settings state (called on menu open & parent toggle).
+-- UA: Оновлює всі елементи відповідно до поточного стану налаштувань (викликається при відкритті меню та зміні залежних опцій).
 function RHMSettingsUI.refreshUI(settings)
     if not RHMSettingsUI.injected then return end
     settings = settings or RHMSettingsUI._settings
@@ -528,38 +528,55 @@ function RHMSettingsUI.refreshUI(settings)
         if opt and opt.setDisabled then opt:setDisabled(disabled == true) end
     end
 
-    setOpt(RHMSettingsUI.difficultyMotorOption, settings.difficultyMotor, not isAdmin)
-    setOpt(RHMSettingsUI.difficultyLossOption,  settings.difficultyLoss,  not isAdmin)
-    setOpt(RHMSettingsUI.speedLimitOption,        settings.enableSpeedLimit and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.speedGovernorModeOption, settings.speedGovernorMode or 1,        not isAdmin)
-    setOpt(RHMSettingsUI.cropLossOption,        settings.enableCropLoss   and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.wearLossOption,        (settings.enableWearLoss ~= false) and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.slopeLossOption,       (settings.enableSlopeLoss ~= false) and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.weedLoadOption,        (settings.enableWeedLoad ~= false) and 2 or 1,  not isAdmin)
-    setOpt(RHMSettingsUI.weedSlowdownOption,    (settings.enableWeedSlowdown ~= false) and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.aiTuningOption,        settings.aiHelperTuning or 1,        not isAdmin)
-    setOpt(RHMSettingsUI.autoResetOption,       settings.autoResetTripMode or 1,     not isAdmin)
-    setOpt(RHMSettingsUI.moistureEnableOption,  settings.enableMoisture   and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.cloggingModeOption,    settings.cloggingMode or 2,          not isAdmin)
-    setOpt(RHMSettingsUI.clogSensitivityOption, settings.clogSensitivity or 2,       not isAdmin)
-    setOpt(RHMSettingsUI.clogFactorsOption,     settings.clogFactors or 2,           not isAdmin)
-    setOpt(RHMSettingsUI.aiCloggingModeOption,  settings.aiCloggingMode or 1,        not isAdmin)
-    setOpt(RHMSettingsUI.clogDropPileOption,    (settings.clogDropPile == true) and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.clogAutoSlowdownOption,(settings.clogAutoSlowdown == true) and 2 or 1, not isAdmin)
+    local speedOn = (settings.enableSpeedLimit == true)
+    local lossOn = (settings.enableCropLoss == true)
+    local moistOn = (settings.enableMoisture == true)
+    local weedOn = (settings.enableWeedLoad ~= false)
+    local clogOn = ((settings.cloggingMode or 2) ~= 1)
+    local hudOn = (settings.showHUD == true)
 
-    setOpt(RHMSettingsUI.hudOption,         settings.showHUD           and 2 or 1, false)
-    setOpt(RHMSettingsUI.hudStyleOption,    settings.hudStyle or 2,                false)
-    setOpt(RHMSettingsUI.hudLayoutOption,   (settings.hudLayout == 2) and 2 or 1,  false)
-    setOpt(RHMSettingsUI.yieldOption,       settings.showYield         and 2 or 1, false)
-    setOpt(RHMSettingsUI.loadOption,        settings.showLoad          and 2 or 1, false)
-    setOpt(RHMSettingsUI.speedDisplayOption,settings.showSpeed         and 2 or 1, false)
-    setOpt(RHMSettingsUI.prodOption,        settings.showProductivity  and 2 or 1, false)
-    setOpt(RHMSettingsUI.cropLossVisOption, settings.showCropLoss      and 2 or 1, false)
-    setOpt(RHMSettingsUI.moistureVisOption, settings.showMoisture      and 2 or 1, false)
+    -- Game Settings: Physics & Speed
+    setOpt(RHMSettingsUI.difficultyMotorOption,   settings.difficultyMotor, not isAdmin)
+    setOpt(RHMSettingsUI.speedLimitOption,        speedOn and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.speedGovernorModeOption, settings.speedGovernorMode or 1, (not isAdmin) or (not speedOn))
+    setOpt(RHMSettingsUI.cropLossOption,          lossOn and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.difficultyLossOption,    settings.difficultyLoss, (not isAdmin) or (not lossOn))
 
-    setOpt(RHMSettingsUI.tutorialsOption,      (settings.enableTutorials ~= false) and 2 or 1, false)
-    setOpt(RHMSettingsUI.unitOption,           settings.unitSystem,                               false)
+    -- Game Settings: Environment & Field
+    setOpt(RHMSettingsUI.moistureEnableOption,    moistOn and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.moistureSourceOption,    (settings.moistureSource == 2) and 2 or 1, (not isAdmin) or (not moistOn))
+    setOpt(RHMSettingsUI.weedLoadOption,          weedOn and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.weedSlowdownOption,      (settings.enableWeedSlowdown ~= false) and 2 or 1, (not isAdmin) or (not weedOn))
+    setOpt(RHMSettingsUI.slopeLossOption,         (settings.enableSlopeLoss ~= false) and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.wearLossOption,          (settings.enableWearLoss ~= false) and 2 or 1, not isAdmin)
 
+    -- Game Settings: Clogging
+    setOpt(RHMSettingsUI.cloggingModeOption,      settings.cloggingMode or 2, not isAdmin)
+    setOpt(RHMSettingsUI.clogSensitivityOption,   settings.clogSensitivity or 2, (not isAdmin) or (not clogOn))
+    setOpt(RHMSettingsUI.clogFactorsOption,       settings.clogFactors or 2, (not isAdmin) or (not clogOn))
+    setOpt(RHMSettingsUI.clogAutoSlowdownOption,  (settings.clogAutoSlowdown == true) and 2 or 1, (not isAdmin) or (not clogOn))
+
+    -- Game Settings: Controls, AI & Trip
+    setOpt(RHMSettingsUI.aiTuningOption,          settings.aiHelperTuning or 1, not isAdmin)
+    setOpt(RHMSettingsUI.independentLaunchOption, (settings.enableIndependentLaunch ~= false) and 2 or 1, not isAdmin)
+    setOpt(RHMSettingsUI.autoResetOption,         settings.autoResetTripMode or 1, not isAdmin)
+
+    -- General Settings: HUD & Visuals
+    setOpt(RHMSettingsUI.hudOption,               hudOn and 2 or 1, false)
+    setOpt(RHMSettingsUI.hudStyleOption,          settings.hudStyle or 2, not hudOn)
+    setOpt(RHMSettingsUI.hudLayoutOption,         (settings.hudLayout == 2) and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.loadOption,              settings.showLoad and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.speedDisplayOption,      settings.showSpeed and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.cropLossVisOption,       settings.showCropLoss and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.moistureVisOption,       settings.showMoisture and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.yieldOption,             settings.showYield and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.prodOption,              settings.showProductivity and 2 or 1, not hudOn)
+
+    -- General Settings: Units & Hints
+    setOpt(RHMSettingsUI.unitOption,              settings.unitSystem, false)
+    setOpt(RHMSettingsUI.tutorialsOption,         (settings.enableTutorials ~= false) and 2 or 1, false)
+
+    -- General Settings: Audio
     local currentAlarmMode = settings.alarmMode or (settings.enableAlarmSound == false and 3 or 1)
     if currentAlarmMode < 1 or currentAlarmMode > 3 then currentAlarmMode = 1 end
     setOpt(RHMSettingsUI.alarmSoundOption, currentAlarmMode, false)

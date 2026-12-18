@@ -69,80 +69,19 @@ local function extractModNameFromEnv(env)
     return nil
 end
 
-local function resolveDebugSourceMod(fn)
-    if type(debug) ~= "table" or type(debug.getinfo) ~= "function" then
-        return nil, nil
-    end
-    local info = debug.getinfo(fn, "S")
-    if type(info) ~= "table" or type(info.source) ~= "string" or info.source == "" then
+local function inspectCallableSource(targetFn, baselineFn)
+    if type(targetFn) ~= "function" or targetFn == baselineFn then
         return nil, nil
     end
 
-    local src = info.source:gsub("^@", "")
-    if src:sub(1, 6) == "dataS/" or src:sub(1, 1) == "=" then
-        return nil, nil
-    end
-
-    if Utils ~= nil and type(Utils.getModNameAndBaseDirectory) == "function" then
-        local parsedMod = Utils.getModNameAndBaseDirectory(src)
-        if type(parsedMod) == "string" and parsedMod ~= "" and parsedMod ~= "FS25_RealisticHarvesting" then
-            return parsedMod, src
-        end
-    end
-
-    local dirMod = src:match("[/\\]mods[/\\]([^/\\]+)[/\\]")
-    if type(dirMod) == "string" and dirMod ~= "" and dirMod ~= "FS25_RealisticHarvesting" then
-        return dirMod, src
-    end
-
-    return nil, src
-end
-
-local function inspectCallableSource(targetFn, baselineFn, depth, visited)
-    if type(targetFn) ~= "function" or targetFn == baselineFn or visited[targetFn] then
-        return nil, nil
-    end
-    visited[targetFn] = true
-
-    local fallbackSrc = nil
     if type(getfenv) == "function" then
         local envMod = extractModNameFromEnv(getfenv(targetFn))
         if envMod ~= nil then
-            local _, src = resolveDebugSourceMod(targetFn)
-            return envMod, src
+            return envMod, nil
         end
     end
 
-    local dbgMod, dbgSrc = resolveDebugSourceMod(targetFn)
-    if dbgMod ~= nil then
-        return dbgMod, dbgSrc
-    end
-    if dbgSrc ~= nil then
-        fallbackSrc = dbgSrc
-    end
-
-    -- Walk upvalues so wrapped hooks (e.g. Utils.overwrittenFunction) reveal the caller mod when debug.getupvalue exists.
-    if depth < 4 and type(debug) == "table" and type(debug.getupvalue) == "function" then
-        local idx = 1
-        while true do
-            local upName, upVal = debug.getupvalue(targetFn, idx)
-            if upName == nil then
-                break
-            end
-            if type(upVal) == "function" then
-                local foundMod, foundSrc = inspectCallableSource(upVal, baselineFn, depth + 1, visited)
-                if foundMod ~= nil then
-                    return foundMod, foundSrc
-                end
-                if fallbackSrc == nil and foundSrc ~= nil then
-                    fallbackSrc = foundSrc
-                end
-            end
-            idx = idx + 1
-        end
-    end
-
-    return nil, fallbackSrc
+    return nil, nil
 end
 
 function RHM_ModCompatibility.checkRuntimeIntegrity()
@@ -168,7 +107,7 @@ function RHM_ModCompatibility.checkRuntimeIntegrity()
     for _, entry in ipairs(_integrityBaseline) do
         if entry.tbl ~= nil and entry.fn ~= nil and entry.tbl[entry.key] ~= entry.fn then
             modified = modified or {}
-            local modName, srcPath = inspectCallableSource(entry.tbl[entry.key], entry.fn, 0, {})
+            local modName, srcPath = inspectCallableSource(entry.tbl[entry.key], entry.fn)
             local culpritLabel = modName and RHM_ModCompatibility.formatModLabel(modName) or nil
             if culpritLabel ~= nil then
                 addCulprit(culpritLabel)

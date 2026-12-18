@@ -47,6 +47,11 @@ RHMSettings.AUTO_RESET_SMART = 1       -- EN: Smart (Field or Crop change, merge
 RHMSettings.AUTO_RESET_CROP_ONLY = 2  -- EN: Crop Change Only / UA: Лише зміна культури
 RHMSettings.AUTO_RESET_DISABLED = 3   -- EN: Disabled (Manual Only) / UA: Вимкнено (Вручну)
 
+-- EN: Moisture simulation data source constants.
+-- UA: Константи джерела даних симуляції вологості.
+RHMSettings.MOISTURE_SOURCE_NATIVE = 1   -- EN: Built-in RHM 3-layer engine / UA: Вбудована 3-шарова система RHM
+RHMSettings.MOISTURE_SOURCE_EXTERNAL = 2 -- EN: Sync grain from external provider when installed / UA: Синхронізація із зовнішнім провайдером
+
 -- EN: Speed governor algorithm modes.
 -- UA: Режими роботи регулятора швидкості.
 RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
@@ -62,8 +67,6 @@ RHMSettings.HUD_STYLE_EXPANDED = 2    -- EN: Yield Monitor (2 rows, 8 cells) / U
 -- UA: Константи варіантів розмітки комірок HUD (стиль відображення чисел, підписів та одиниць у комірці).
 RHMSettings.HUD_LAYOUT_OEM = 1        -- EN: OEM Modern Terminal (inline units, unified baseline) / UA: Сучасний OEM (в один рядок)
 RHMSettings.HUD_LAYOUT_CARD = 2       -- EN: Precision Farming Card (micro-header on top, value below) / UA: Картка точного землеробства (підпис зверху)
-RHMSettings.HUD_LAYOUT_CLEAN = 3      -- EN: Minimalist Clean (icons + values only, zero clutter) / UA: Чистий мінімалізм (іконки та числа)
-RHMSettings.HUD_LAYOUT_STACKED = 4    -- EN: Classic Stacked (2-floor stacked layout) / UA: Двоповерховий класичний (підписи знизу)
 
 -- EN: Creates and initializes a new RHMSettings instance with default values.
 -- UA: Створює та ініціалізує новий екземпляр RHMSettings зі значеннями за замовчуванням.
@@ -88,12 +91,11 @@ function RHMSettings.new(manager)
     self.enableWeedLoad = true         -- EN: Weed resistance and motor load / UA: Опір та навантаження на двигун від бур'янів
     self.enableWeedSlowdown = true     -- EN: Preventive target-load relief in weeds & early AI slowdown / UA: Профілактичне зниження навантаження у бур'янах та раннє пригальмування ШІ
     self.enableMoisture = true
+    self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
     self.enableIndependentLaunch = true -- EN: Separate header start enabled by default / UA: Окремий запуск жатки увімкнено за замовчуванням
     self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
     self.clogSensitivity = 2            -- EN: 1=Low (0.6x), 2=Standard (1.0x), 3=High (1.5x) / UA: 1=Низька, 2=Стандартна, 3=Висока
     self.clogFactors = 2                -- EN: 1=Overload Only, 2=All (Overload + Moisture & Weeds) / UA: 1=Тільки перевантаження, 2=Всі фактори
-    self.aiCloggingMode = 1             -- EN: 1=Auto-Recover, 2=Manual Assist, 3=Off (AI Immune) / UA: 1=Авто-очистка, 2=Ручна, 3=Вимкнено для ШІ
-    self.clogDropPile = false           -- EN: Drop cleared straw/chaff pile ahead of cutter on reverse / UA: Скидати купу соломи при реверсі жатки
     self.clogAutoSlowdown = false       -- EN: Automatic speed reduction when clogging >= 65% to prevent hard jam / UA: Авто-зменшення швидкості при забиванні >= 65%
     self.alarmMode = RHMSettings.ALARM_MODE_SMART -- EN: Alarm mode (1=Smart, 2=Continuous, 3=Off) / UA: Режим зумера
     self.enableAlarmSound = true        -- EN: Cabin overload buzzer alarm / UA: Кабінний зумер перевантаження
@@ -103,13 +105,15 @@ function RHMSettings.new(manager)
     -- EN: HUD visibility toggles (client-side, per-player).
     -- UA: Перемикачі видимості HUD (клієнтські, для кожного гравця).
     self.showHUD = true
+    self.showYield = true
     self.showLoad = true
     self.showProductivity = true
     self.showCropLoss = true
     self.showSpeed = true
     self.showMoisture = true
+    self.hudDocked = true
     self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED -- EN: 1=Compact (4 cells), 2=Yield Monitor (8 cells)
-    self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card, 3=Clean, 4=Stacked
+    self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card
 
     -- EN: HUD position and per-cell display modes (client-side). nil = automatic positioning / default modes.
     -- UA: Позиція HUD та режими відображення комірок (клієнтські). nil = автоматичне позиціонування / дефолтні режими.
@@ -186,8 +190,6 @@ function RHMSettings:setDifficultyMotor(difficulty)
     end
 end
 
-
-
 -- EN: Returns a human-readable string showing the current difficulty settings (for console output).
 -- UA: Повертає зрозумілий рядок з поточними налаштуваннями складності (для виводу в консоль).
 function RHMSettings:getDifficultyName()
@@ -243,6 +245,52 @@ function RHMSettings:load()
     -- UA: Гарантуємо, що числові типи дійсні після завантаження XML (захист від пошкоджених збережень).
     if type(self.difficultyLoss) ~= "number" then self.difficultyLoss = RHMSettings.DIFFICULTY_NORMAL end
     if type(self.difficultyMotor) ~= "number" then self.difficultyMotor = RHMSettings.DIFFICULTY_NORMAL end
+    if type(self.moistureSource) ~= "number" or (self.moistureSource ~= 1 and self.moistureSource ~= 2) then
+        self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
+    end
+end
+
+-- EN: Propagates live independent header launch setting to all currently loaded cutters.
+-- UA: Оновлює налаштування роздільного запуску жатки для всіх поточних жаток у світі.
+function RHMSettings.refreshAllCutterLaunchStates()
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles ~= nil then
+        for _, v in ipairs(vehicles) do
+            if v ~= nil and v.spec_rhm_Cutter ~= nil and v.updateIndependentLaunchState ~= nil then
+                v:updateIndependentLaunchState()
+            end
+        end
+    end
+end
+
+-- EN: Invalidates database environmental cache and refreshes telemetry on active combines when moisture settings change.
+-- UA: Скидає кеш середовища та оновлює телеметрію на всіх комбайнах при зміні налаштувань вологості.
+function RHMSettings.refreshAllCombineMoistureTelemetry()
+    if RHM_CombineSettingsDatabase ~= nil then
+        RHM_CombineSettingsDatabase._envCache = {}
+    end
+    local isEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles ~= nil and rhm_Combine ~= nil then
+        for _, v in ipairs(vehicles) do
+            if v ~= nil and v.spec_rhm_Combine ~= nil and v.spec_rhm_Combine.isRhmCombine == true then
+                local rhmSpec = v.spec_rhm_Combine
+                if not isEnabled then
+                    if rhm_Combine.clearMoistureTelemetry ~= nil then
+                        rhm_Combine.clearMoistureTelemetry(rhmSpec)
+                    end
+                elseif rhmSpec.isActivelyHarvesting == true and rhm_Combine.refreshMoistureTelemetry ~= nil then
+                    rhm_Combine.refreshMoistureTelemetry(v, rhmSpec, nil, true, false)
+                end
+                if rhm_Combine.syncDashboardBridge ~= nil then
+                    rhm_Combine.syncDashboardBridge(v, rhmSpec, true)
+                end
+            end
+        end
+    end
 end
 
 -- EN: Saves settings to XML files via the RHMSettingsManager.
@@ -261,6 +309,14 @@ function RHMSettings:saveAndSync(settingName)
                 farm.farmSettings.autoResetMode = self.autoResetTripMode
                 farm.farmSettings.autoResetOnFieldChange = self.autoResetTripMode ~= 3
             end
+        end
+    end
+    if self:isAdmin() then
+        if settingName == nil or settingName == "enableIndependentLaunch" then
+            RHMSettings.refreshAllCutterLaunchStates()
+        end
+        if settingName == nil or settingName == "moistureSource" or settingName == "enableMoisture" then
+            RHMSettings.refreshAllCombineMoistureTelemetry()
         end
     end
     self:save()
@@ -287,15 +343,15 @@ function RHMSettings:resetToDefaults()
         self.enableWeedLoad = true
         self.enableWeedSlowdown = true
         self.enableMoisture = true
+        self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
         self.enableIndependentLaunch = true
         self.cloggingMode = 2
         self.clogSensitivity = 2
         self.clogFactors = 2
-        self.aiCloggingMode = 1
-        self.clogDropPile = false
         self.clogAutoSlowdown = false
     end
     self.showHUD = true
+    self.showYield = true
     self.showLoad = true
     self.showProductivity = true
     self.showCropLoss = true
@@ -389,6 +445,23 @@ function RHMSettings:setEnableWeedSlowdown(enabled)
     self:saveAndSync("enableWeedSlowdown")
 end
 
+---EN: Gets active moisture source mode (1=Built-in RHM, 2=External Sync)
+---UA: Повертає активне джерело вологості (1=Вбудована RHM, 2=Зовнішній провайдер)
+function RHMSettings:getMoistureSource()
+    return self.moistureSource or RHMSettings.MOISTURE_SOURCE_NATIVE
+end
+
+---EN: Sets active moisture source mode (1=Built-in RHM, 2=External Sync). Admin only.
+---UA: Встановлює активне джерело вологості (1=Вбудована RHM, 2=Зовнішній провайдер). Тільки адмін.
+function RHMSettings:setMoistureSource(mode)
+    if not self:canChangeServerSettings() then return end
+    local val = (mode == RHMSettings.MOISTURE_SOURCE_EXTERNAL)
+        and RHMSettings.MOISTURE_SOURCE_EXTERNAL
+        or RHMSettings.MOISTURE_SOURCE_NATIVE
+    self.moistureSource = val
+    self:saveAndSync("moistureSource")
+end
+
 ---EN: Gets HUD layout style (1=Compact, 2=Yield Monitor)
 ---UA: Повертає стиль HUD (1=Компактний, 2=Монітор врожайності)
 function RHMSettings:getHudStyle()
@@ -421,7 +494,3 @@ function RHMSettings:setHudLayout(layout)
         g_realisticHarvestManager.hud:updateLayout()
     end
 end
-
-
-
-

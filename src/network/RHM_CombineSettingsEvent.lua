@@ -105,11 +105,11 @@ function RHM_CombineSettingsEvent:run(connection)
     if not self.vehicle or (self.vehicle.getIsSynchronized and not self.vehicle:getIsSynchronized()) or self.vehicle.isDeleted then
         return
     end
-    
+
     if not self.vehicle.spec_rhm_Combine or not self.vehicle.spec_rhm_Combine.combineMemory then
         return
     end
-    
+
     local mem = self.vehicle.spec_rhm_Combine.combineMemory
 
     if g_server ~= nil then
@@ -184,9 +184,10 @@ function RHM_CombineSettingsEvent:run(connection)
                 end
             elseif self.parameter == "CALIBRATE" then
                 -- Saving a local preset must not reapply a stale copy of the machine settings.
-                if self.cropName ~= "" and self.cropName == mem.currentCrop then
+                if self.cropName ~= nil and self.cropName ~= "" and self.cropName == mem.currentCrop then
                     mem.aiTunedCrop = nil
                     mem.isCalibrated = true
+                    mem.hasManualTuning = true
                     mem.calibratedCrops = mem.calibratedCrops or {}
                     mem.calibratedCrops[mem.currentCrop] = true
                 end
@@ -240,9 +241,8 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem:showAutoSettingsApplied()
             end
         end
-        local spec = self.vehicle.spec_rhm_Combine
-        if spec and spec.settingsDirtyFlag and type(spec.settingsDirtyFlag) == "number" then
-            self.vehicle:raiseDirtyFlags(spec.settingsDirtyFlag)
+        if rhm_Combine and rhm_Combine.raiseSettingsDirty then
+            rhm_Combine.raiseSettingsDirty(self.vehicle)
         end
 
     else
@@ -260,7 +260,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem.currentSettings.concave = fVal
                 mem.currentSettings.targetEngineLoad = self.fullSettings.targetEngineLoad or mem.currentSettings.targetEngineLoad
             end
-            mem.currentCrop = self.cropName ~= "" and self.cropName or nil
+            mem.currentCrop = (self.cropName ~= nil and self.cropName ~= "" and self.cropName) or nil
             if self.vehicle.spec_rhm_Combine.loadCalculator then
                 self.vehicle.spec_rhm_Combine.loadCalculator.currentCrop = mem.currentCrop
             end
@@ -285,10 +285,11 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem.calibratedCrops[mem.currentCrop] = nil
             end
         elseif self.parameter ~= "AUTO_SET" then
-            if mem.currentSettings[self.parameter] ~= nil then
+            if self.parameter ~= nil and mem.currentSettings[self.parameter] ~= nil then
                 local minVal = self.parameter == "targetEngineLoad" and 70 or 0
                 local maxVal = 100
                 mem.currentSettings[self.parameter] = math.max(minVal, math.min(maxVal, self.value))
+                mem.aiTunedCrop = nil
                 mem.isCalibrated = true
                 mem.hasManualTuning = true
                 if mem.currentCrop and mem.currentCrop ~= "" then
@@ -299,4 +300,3 @@ function RHM_CombineSettingsEvent:run(connection)
         end
     end
 end
-

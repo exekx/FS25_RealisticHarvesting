@@ -1,6 +1,6 @@
 # Realistic Harvesting — Farming Simulator 25
 
-[![Version](https://img.shields.io/badge/version-1.6.5.3-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Version](https://img.shields.io/badge/version-1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![FS25](https://img.shields.io/badge/FS25-Compatible-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-Supported-brightgreen?style=for-the-badge&logo=users)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge&logo=gnu)](LICENSE)
@@ -42,16 +42,18 @@ When engine demand climbs toward capacity, the speed governor smoothly regulates
 
 ---
 
-### 🌟 Key Feature Highlights (v1.6.5.2)
+### 🌟 Key Feature Highlights (v1.6.5.4)
 
-- **3-Mode Speed Governor (`Predictive PI`, `Tier-Based`, `Classic`):** Choose between **Predictive PI** (scans standing crop ahead of the header including pre-topped root crops, learns real field yield, and uses a `dLoad/dt` Lead Damper + raw-flow feedforward for overshoot-free landing on any target load `70–100%`), **Tier-Based** (authentic physical bogging `>=94%` on player Tier 1–2 machines; Predictive PI on Tier 3–4 & AI), or **Classic**.
-- **Feederhouse & Drum Clogging System (`Right Shift + B` / `Right Shift + C`):** Sustained overload (`>=95%`), damp crops, heavy weeds, mass surges, and tight calibration risk progressively jam the feederhouse through **Warning (`35%`)**, **Slip Clutch (`65%`)**, and **Hard Blockage (`100%`)**, complete with hydraulic reverse clearing, on-foot manual clearing, optional ground straw piles, and AI auto-recovery.
-- **Redesigned Touchscreen Calibration Tablet (`Right Shift + K`):** High-res tablet frame with radial telemetry gauges, live `SEP` / `CLN` diagnostic banners (`TIGHT CONCAVE / HIGH DRAG`, `HIGH AIRFLOW / BLOWOUT LOSS`, etc.), custom-named saved profiles (`PROFILES` tab with quick tags), and **13 bindable vehicle inputs** for button boxes.
-- **Dual-Mode & Dual-Layout Telemetry HUD (`Right Shift + H`):** Switch between **Compact (4-Cell)** and **Yield Monitor (8-Cell)** with **OEM Modern** or **Precision Card** styles, click-to-cycle metrics, MMB in-cab cursor dragging, and seamless magnetic docking under F1 / Precision Farming.
-- **Harvest Records & Fleet Analytics (`Right Shift + J`):** Fullscreen 4-tab journal with resettable Trip Odometer (`Right Shift + R`), Farm Fields ledger (`All` / `Owned` / `Contracts` filters, fuel burn & net margin, merged-field clustering), Active Fleet & Seasonal/Sold Archives, and Loss Root Cause Scorecard.
-- **4-Tier Shop Electronics Progression:** Progress from Tier 1 (Basic Mechanical) through Tier 4 (Opti-Harvest AI with one-click `AI AUTO-CALIB` and live moisture auto-trim).
-- **3D Cab Dashboard Bridge (`rhm.*`) & Public Integration API (`RHM_Api`):** Native dashboard channels and read-only telemetry / wear provider hooks (`RHM_Api.registerWearProvider`) for seamless cross-mod integration.
-- **Comprehensive 11-Chapter Handbook (`ESC → In-Game Help`) & 27 Languages:** Full in-game guide and UI localized across all 27 FS25 languages.
+- **3-Layer Moisture, Microclimate & Handheld Probes:** Built-in diurnal & terrain-microclimate moisture engine (`Grain`, `Straw/Dew`, `Soil`) with a unified `+4.0%` 3-zone Yellow -> Red balance, combine hopper & trailer moisture tracking, selectable **`Built-in (RHM)` / `External Sync`** source, and two 3D handheld probes (**`RHM ProGrain M1`** & **`RHM TerraProbe S1`**).
+- **3-Mode Speed Governor (`Adaptive (Look-Ahead)`, `By Machine Tier`, `Classic`):** Choose between **Adaptive (Look-Ahead)** (scans up to `9.0 m` ahead including pre-topped root crops, tramline hysteresis with `2.4s` clear-space confirmation, `dLoad/dt` Lead Damper & raw-flow feedforward), **By Machine Tier** (physical bogging `>=94%` on player Tier 1–2; Adaptive on Tier 3–4 & AI), or **Classic**.
+- **Equilibrium Feederhouse & Drum Clogging (`Right Shift + B` / `Right Shift + C`):** Sustained overload (`>=95%`), damp crops, heavy weeds, mass surges, and tight calibration progress through **Warning (`35%`)**, **Slip Clutch (`65%`)**, and **Hard Blockage (`100%`)** on a balanced equilibrium curve with hydraulic reverse, on-foot clearing, and custom 2D audio, while AI workers remain immune to clogging.
+- **Universal 3D Body Gyroscope (Hillside Leveling):** Tracks real world-space threshing-body `Roll` (`4.0°`) and `Pitch` (`6.5°`) independently of terrain slope — natively supporting auto-leveling, axle-lifting, manual leveling, and rigid combines without wheel lock-in.
+- **Redesigned Touchscreen Calibration Tablet (`Right Shift + K`):** High-res tablet frame with radial telemetry gauges, live `SEP` / `CLN` diagnostic banners, `PREDICTED LOSS` with live moisture impact, custom-named saved profiles (`PROFILES` tab with quick tags), and **13 mappable calibration inputs** (`21` total actions) for button boxes.
+- **Dual-Mode & Dual-Layout Telemetry HUD (`Right Shift + H`):** Switch between **Compact (4 Cells)** and **Yield Monitor (8 Cells)** with **OEM Modern** or **Precision Card** styles, click-to-cycle metrics, localized `CLOG`/`SLIP`/`JAMMED`/`REV` badges, MMB cursor dragging, and magnetic docking under F1 / Precision Farming.
+- **5-Tab Harvest Records & RH Map (`Right Shift + J`):** Fullscreen suite with **Current Trip** (`Right Shift + R`), redesigned **Farm Fields** with in-place **Field Dossier** (straw nesting, contract ownership, lifecycle statuses), **Combine Fleet** (with off-base parked/idle statuses), **Season Analytics** (Loss Root Causes & Scorecard), and the 3-layer **RH Map** (`Surface Moisture`, `Soil Moisture`, `My Fields` with two-phase load-screen prewarming).
+- **4-Tier Shop Electronics Progression:** Progress from **Tier 1: Mechanical** through **Tier 4: Auto-Optimize Pro** (one-click **`AUTO-TUNE`** button and live moisture auto-trim).
+- **3D Cab Dashboard Bridge (`rhm.*`) & Public Integration API (`RHM_Api`):** Native dashboard channels and read-only telemetry / slope / wear provider hooks (`RHM_Api.registerWearProvider`).
+- **Comprehensive 13-Chapter Handbook (`ESC → In-Game Help`) & 27 Languages:** Full in-game guide and UI localized across all 27 FS25 languages (`827` keys per file).
 
 ---
 
@@ -84,7 +86,7 @@ The HUD supports **Compact (4-Cell)** mode and an expanded **Yield Monitor (8-Ce
 |:---:|:---:|:---:|
 | <img src="docs/images/hud_yield_monitor.png" width="320" alt="8-Cell Yield Monitor HUD" /> | <img src="docs/images/hud_yield_monitor_clog.png" width="320" alt="8-Cell HUD Clogging Warning" /> | <img src="docs/images/hud_docked.png" width="240" alt="HUD Docked Under Control Group" /> |
 
-- **Top Row:** Engine Load (`%`) with dynamic `SLUG` / `SLIP` clogging percentage badge, Grain Loss (`%`) with live operator grade (`[A]`–`[D]`) & target threshold, Crop Moisture (`%`), and Weed Density (`%`).
+- **Top Row:** Engine Load (`%`) with dynamic `CLOG` / `SLIP` / `JAMMED` / `REV` clogging percentage badge, Grain Loss (`%`) with live operator grade (`[A]`–`[D]`) & target threshold, Crop Moisture (`%`), and Weed Density (`%`).
 - **Bottom Row (Yield Monitor 8-Cell):** Real-time throughput (`kg/s`), running yield (`t/ha`), current field worked area & `%` complete, and net harvested crop mass (`t`).
 - **Moveable:** Hold/click **Middle Mouse Button (`MMB`)** to drag the HUD anywhere on screen, or enable magnetic auto-docking in **HUD & Visuals** settings.
 
@@ -103,15 +105,15 @@ The HUD supports **Compact (4-Cell)** mode and an expanded **Yield Monitor (8-Ce
 ### Step 3: Speed Governor Modes & Crop Loss Physics
 
 #### 3 Selectable Speed Governor Algorithms (`ESC → Game Settings`)
-1. **Predictive PI *(Default)*:** Releases artificial empty-ground speed caps, scans 5.5m / 2.5m ahead of the header for standing crop (including un-topped sugarbeet/potatoes), predicts working speed using learned field yield, and uses an unlagged raw-flow feedforward + `dLoad/dt` Lead Damper so speed finishes settling smoothly right as load reaches your `Target Engine Load` setpoint (`70–100%`).
-2. **Tier-Based:** Gives old/basic player combines (**Tier 1–2**) pure mechanical character — no automatic cruise cap below `94%` load, only physical engine bogging at `>=94%`; **Tier 3–4** and **AI workers** use **Predictive PI**.
+1. **Adaptive (Look-Ahead) *(Default)*:** Releases artificial empty-ground speed caps, scans up to **`9.0 m`** ahead of the header for standing crop (including un-topped sugarbeet/potatoes), uses **tramline hysteresis** (`2.4s` clear-space confirmation so brief tramline gaps don't trigger surging/braking), predicts working speed using learned field yield, and applies unlagged raw-flow feedforward + `dLoad/dt` Lead Damper so load settles smoothly onto your `Target Engine Load` setpoint (`70–100%`).
+2. **By Machine Tier:** Gives old/basic player combines (**Tier 1–2**) pure mechanical character — no automatic cruise cap below `94%` load, only physical engine bogging at `>=94%`; **Tier 3–4** and **AI workers** use **Adaptive (Look-Ahead)**.
 3. **Classic:** Preserves the legacy `5.5 / 3.5 km/h` entry ramp and dual-loop smoothing.
 
-#### Crop Loss & Alert Physics
+#### Crop Loss, Gyroscope Slope & Alert Physics
 1. **Overload Losses:** Safe under `80%` load (`0.0%`), progressive from `80–100%`, steep exponential spill above `100–110%+`.
 2. **Calibration & Subsystem Losses:** Misaligned rotor, concave, fan speed, or sieves hurt efficiency (`EFFICIENCY -%`) and increase losses (`PREDICTED LOSS`). Optimal tuning grants up to a **+5.0% speed/efficiency bonus**.
-3. **Environmental & Mechanical Drag:** Heavy weeds add up to **+15% header** and **+25% drum** resistance; damp crops add moisture drag & separation loss (with up to **92% moisture loss relief** when tuned into the moisture-adapted Green Zone); hillsides induce sieve cascade loss; knife & rotor wear degrade output and raise fuel draw.
-4. **In-Cabin Warning Buzzer:** Terminal chimes trigger inside the cab when **Engine Load > 95%** or **Crop Loss > 4.0%** (`Smart 3 Beeps` with 18s grace or `Continuous`).
+3. **Environmental, Moisture & Mechanical Drag:** Heavy weeds add up to **+15% header** and **+25% drum** resistance; damp crops follow a unified **3-zone `+4.0%` Yellow -> Red** curve (`0.012 / 0.024` drag capped at `+32%`), with moisture-adapted Green Zone tuning mitigating crop loss (`82%` Yellow / `55%` Red) and clogging buildup (`-65%`); the **Universal 3D Body Gyroscope** splits hillside cascade losses into lateral **`Roll` (`4.0°`)** and longitudinal **`Pitch` (`6.5°`, `0.45x`)** while respecting active hillside leveling; knife & rotor wear degrade output and raise fuel draw.
+4. **In-Cabin Warning Buzzer:** Terminal chimes trigger inside the cab when **Engine Load > 95%** or **Crop Loss > 4.0%** (`Smart (3 Beeps)` with 18s grace or `Continuous`).
 
 ---
 
@@ -125,9 +127,9 @@ Overworking a harvester can now choke the feederhouse and threshing drum:
   2. **Slip Clutch (`65%–99%`):** Safety slip clutch ratchets (`slipClutch` audio), cutting intake and stopping crop feed (`RShift+B` reverse recommended; optional `Clog Auto-Slowdown (>65%)` setting).
   3. **Hard Blockage (`100%`):** Thresher shuts down immediately and cannot restart until cleared.
 - **Clearing Methods:**
-  - **Hydraulic Reverse (`Right Shift + B`):** Come to a complete stop inside the cab and hold `Right Shift + B` to reverse the feederhouse and header reels/augers (`Reverse Only` or `Realistic` modes; optionally drops a small cleared straw/biomass pile in front of the cutterbar).
+  - **Hydraulic Reverse (`Right Shift + B`):** Come to a complete stop inside the cab and hold `Right Shift + B` to reverse the feederhouse and header reels/augers (`Reverse Only` or `Realistic` modes).
   - **On-Foot Manual Clearing (`Right Shift + C`):** In `Realistic` mode, a 100% hard blockage (or severe jam) requires stepping out near the front of the header and holding `Right Shift + C` until cleared.
-  - **AI Workers:** Configurable between `Auto-Recover`, `Manual Assist`, or `Off (AI Immune)`.
+  - **AI Workers:** AI workers are immune to clogging so hired helpers do not jam or stall mid-field.
 
 | 100% Hard Blockage Alert | On-Foot Header Straw Jam (`RShift+C`) |
 |:---:|:---:|
@@ -145,12 +147,12 @@ When buying or leasing harvesters, select an **RHM Electronics** package:
 
 | Tier | Package Name | Price | Player Manual Driving | AI Worker & Autopilot Behavior |
 |:---:|:---|:---:|:---|:---|
-| **1** | **Basic Mechanical** | Free | Base physics & factory baseline variance (~50% ± 8%). Manual calibration only. | **±18% setting variance** (inexperienced helper; higher losses and lower throughput). |
-| **2** | **Sensor Kit** | $3,500 | Adds live Yield (`t/ha`), Productivity (`t/h`), and green optimal target guides on sliders. | **±10% setting variance** (moderate competence). |
-| **3** | **Yield & Loss Monitor** | $8,500 | Adds live Crop Loss %, Moisture telemetry, and **custom crop profile saving**. | **±4% setting variance** (experienced operator; near zero loss). |
-| **4** | **Opti-Harvest AI** | $15,000 | Unlocks one-click **`AI AUTO-CALIB`** button + continuous live moisture auto-trimming (`2.5s` cadence). | **0% flawless factory settings** + live micro-trimming during harvest! |
+| **1** | **Tier 1: Mechanical** | Free | Base physics & factory baseline variance (~50% ± 8%). Manual calibration only. | **±18% setting variance** (inexperienced helper; higher losses and lower throughput). |
+| **2** | **Tier 2: Loss Sensors** | $3,500 | Adds live Yield (`t/ha`), Productivity (`t/h`), and green optimal target guides on sliders. | **±10% setting variance** (moderate competence). |
+| **3** | **Tier 3: Yield & Moisture Telemetry** | $8,500 | Adds live Crop Loss %, Moisture telemetry, and **custom crop profile saving**. | **±4% setting variance** (experienced operator; near zero loss). |
+| **4** | **Tier 4: Auto-Optimize Pro** | $15,000 | Unlocks one-click **`AUTO-TUNE`** button + continuous live moisture auto-trimming (`2.5s` cadence). | **0% flawless factory settings** + live micro-trimming during harvest! |
 
-> 📌 **Contract Machinery:** Leased contract machines spawn in **Tier 1 (Basic Mechanical)**.
+> 📌 **Contract Machinery:** Leased contract machines spawn in **Tier 1: Mechanical**.
 
 ---
 
@@ -168,17 +170,17 @@ Open the redesigned touchscreen tablet at any time (even while an AI worker or C
 #### Terminal Tabs, Parameters & Hardware Controls:
 - **Top Telemetry Gauges & Banners:** Live `ENGINE LOAD`, `EFFICIENCY`, `PREDICTED LOSS`, active threshing architecture badge (`WALKER` / `AXIAL ROTOR` / `HYBRID` / `FORAGE` / `ROOT`), and live `SEP` / `CLN` diagnostic banners (e.g. `TIGHT CONCAVE / HIGH DRAG`, `HIGH AIRFLOW / BLOWOUT LOSS`).
 - **ALL Tab Sliders (Grain 5-Param / Root, Forage, Veg, Specialty 3-Param):**
-  - `Rotor Speed`, `Concave Clearance`, `Fan Speed`, `Upper Sieve`, `Lower Sieve`, and `Target Engine Load` (`70%–100%`, default `85–88%`).
+  - `Rotor Speed`, `Concave Clearance`, `Fan Speed`, `Upper Sieve`, `Lower Sieve`, and `Target Engine Load` (`70%–100%`, default `90%`).
   - Smooth 1% slider drag or stepped physical clicks (`RPM`, `mm`, `%`).
 - **PROFILES Tab & Custom Save Modal:**
   - Click **`SAVE PROFILE`** to open the custom modal with keyboard naming and one-click contextual quick tags (`+ Dry`, `+ Wet`, `+ Combine`, `+ Field`, `+ Load`), stored in `profiles.xml` and synced in MP.
-  - **`LOAD PRESET`**, **`RESET TO FACTORY DEFAULTS`**, and **`AI AUTO-CALIB`** (Tier 4).
+  - **`LOAD PRESET`**, **`RESET TO FACTORY DEFAULTS`**, and **`AUTO-TUNE`** (Tier 4).
 
 | Saved Presets Browser (`PROFILES` Tab) | Custom Save Profile Modal & Quick Tags |
 |:---:|:---:|
 | <img src="docs/images/calibration_profiles.png" width="440" alt="Calibration Tablet Profiles Tab" /> | <img src="docs/images/calibration_save_modal.png" width="440" alt="Save Profile Modal with Quick Tags" /> |
 
-- **13 External Control Actions:** Map `±5%` adjustments for rotor, concave, fan, upper/lower sieves, target engine load, and Tier 4 auto-calib directly to Stream Decks, joysticks, or button boxes!
+- **13 Mappable Calibration Inputs (`21` Total Actions):** Bind `±5%` adjustments for rotor, concave, fan, upper/lower sieves, target engine load, and Tier 4 `AUTO-TUNE` directly to Stream Decks, joysticks, or button boxes! (All actions carry the `RH:` prefix in Controls.)
 
 ---
 
@@ -189,27 +191,35 @@ Open the redesigned touchscreen tablet at any time (even while an AI worker or C
 - Tracks field area (`ha`), clean harvested mass (`t`), average yield (`t/ha`), live & session average throughput (`t/h`, `ha/h`), fuel burn (`L`, `L/ha`, `L/t`), engine load, machine wear %, and financial loss value.
 - **Quick Reset:** Click **RESET FIELD COUNTER** or hold **Right Shift + R** in the cab for 1.5 seconds.
 
-#### Tab 2: Farm Fields Production Overview
+#### Tab 2: Farm Fields & In-Place Field Dossier
 ![Farm Fields Overview](docs/images/harvest_history_fields.png)
-- **Filter Bar (`All` / `Owned` / `Contracts`)** with farm KPI cards: total acreage, clean tonnage, average yield, field progress %, fuel costs, and net operating margin.
-- Automatically groups merged fields into clusters without breaking field totals.
+- **Clean Deduplicated Field List (`All` / `Owned` / `Contracts` filters)** with lifecycle statuses (`Ready`, `Growing`, `Withered`, `Tilled / Bare`, `In Progress`, `Harvested`, `Ended`), distinct `[Active Contract]` vs `[Past Contract]` tags, and farm KPI cards.
+- **In-Place Field Dossier:** Click any field or merged cluster to inspect nested straw production/collection, operation logs, fuel burn, and net margin without cluttering the main list.
 
 #### Tab 3: Combine Fleet & Seasonal Archive
 | Active Fleet Telemetry | Seasonal Historical Operations | Sold Harvesters Archive |
 |:---:|:---:|:---:|
 | ![Combine Fleet](docs/images/harvest_history_fleet.png) | ![Season History](docs/images/harvest_history_season.png) | ![Sold Harvesters](docs/images/harvest_history_sold.png) |
-| *Live wear %, active driver/MP nickname, tank level* | *Seasonal acreage and crop totals archive* | *Historical record of sold/decommissioned units* |
+| *Live wear %, active driver/MP nickname, tank level, parked/idle off-base status* | *Seasonal acreage and crop totals archive* | *Historical record of sold/decommissioned units* |
 
 #### Tab 4: Loss Root Causes & Operator Scorecard
 ![Loss Root Causes & Scorecard](docs/images/harvest_history_root_causes.png)
 - Segregates losses across **Speed & Clogging**, **Calibration Settings**, **Moisture & Dew**, **Mechanical Wear**, and **Field Slopes**, assigning an official operator grade (**[A] Optimal**, **[B] Acceptable**, **[C] Deficient**).
 
+#### Tab 5: RH Map (3-Layer Moisture & Field Inspector)
+- Fullscreen interactive map with three switchable layers prewarmed on mission load:
+  1. **Surface Moisture:** Dew, rain retention, relief, and slope surface wetness.
+  2. **Soil Moisture:** Topsoil wetness gradient across hollows, slopes, and arable zones.
+  3. **My Fields:** Ground-truth plowed boundaries of owned parcels, merged clusters, custom plowed plots, and active contracts with hover inspector.
+
+> 💡 **Consistent Closing:** Both **`Right Shift + K`** and **`Right Shift + J`** close cleanly with either their own keybind (toggle) or **`Esc`** (without opening the FS25 pause menu).
+
 ---
 
 ### Step 8: AI Workers & Autopilot Integration
 
-- **Protect Your Settings (`AI Helper Tuning`):** Set to **`Keep Player Settings`** in `ESC → Game Settings` so hired helpers never overwrite your custom tuning or profiles; or choose **`Always Auto-Tune`** to let helpers apply Tier 1–4 presets automatically.
-- **Clogging Safety (`Clogging for AI Helpers`):** Choose `Auto-Recover` (pre-slows and reverses minor jams), `Manual Assist`, or `Off (AI Immune)`.
+- **Protect Your Settings (`AI Helper Tuning`):** Set to **`Keep Player Settings`** in `ESC → Game Settings` so hired helpers never overwrite your custom tuning or profiles (and Tier 4 auto-trim respects player-owned settings); or choose **`Always Auto-Tune`** to let helpers apply Tier 1–4 presets automatically, or **`Disabled`**.
+- **Weed & Clog Safety:** Toggle **`Weed Speed Protection`** so harvesters gently lower target engine load (up to `-14%`) in dense weeds, while AI workers remain immune to clogging.
 - **Live Inspection:** Open `Right Shift + K` anytime while an AI worker or Courseplay is harvesting without stopping work.
 
 ---
@@ -221,48 +231,53 @@ Open the redesigned touchscreen tablet at any time (even while an AI worker or C
 | ![Simulation Settings](docs/images/settings_simulation.png) | ![HUD & Visuals Settings](docs/images/settings_visuals.png) | ![Audio Settings](docs/images/settings_audio.png) |
 | *Server/Admin physics, governor & clogging rules* | *Personal HUD mode, layout, toggles & units* | *In-cab alert buzzer mode & volume* |
 
-#### ⚙️ Simulation Settings (Server & Host Controlled)
-| Setting | Options | Description |
-|:---|:---:|:---|
-| **Engine Power Limit** | Arcade (200%) / Light (120%) / Realistic (100%) / Hardcore | Scales engine working load demand while keeping authentic horsepower ratings |
-| **Crop Loss Penalty** | Off / Normal (100%) / Realistic (200%) | Scales overload and calibration crop losses |
-| **Enable Speed Limiter** | ON / OFF | Enables dynamic cruise speed regulation |
-| **Speed Governor Mode** | Predictive PI / Tier-Based / Classic | Selects speed governor algorithm (default: **Predictive PI**) |
-| **Enable Crop Loss** | ON / OFF | Toggles physical grain loss deductions |
-| **AI Helper Tuning** | Keep Player Settings / Always Auto-Tune / Disabled | Controls helper calibration behavior |
-| **Mechanical Wear Losses** | ON / OFF | Enables cutterbar knife & rotor wear losses/drag |
-| **Slope Losses** | ON / OFF | Enables hillside cascade losses on slopes |
-| **Weed Resistance** | ON / OFF | Enables cutterbar and drum weed drag |
-| **Moisture Impact** | ON / OFF | Enables moisture drag and separation penalties |
-| **Auto-Reset on Field Change** | Smart (Field/Crop) / Crop Change Only / Manual | Controls trip odometer auto-reset behavior |
-| **Feeder Clogging Mode** | Off / Reverse Only / Realistic (Reverse + On-Foot) | Controls clogging mechanics and clearing requirements |
-| **Clogging Sensitivity** | Low (0.6x) / Standard (1.0x) / High (1.5x) | Scales how quickly feeder blockage accumulates |
-| **Clogging Triggers** | Overload Only / All (Load + Moisture & Weeds) | Selects which factors can induce clogging |
-| **Clogging for AI Helpers** | Auto-Recover / Manual Assist / Off (AI Immune) | Controls how hired workers handle feeder jams |
-| **Drop Pile on Reverse** | ON / OFF | Deposits a small crop swath in front of the header when clearing a jam |
-| **Clog Auto-Slowdown (>65%)** | ON / OFF | Automatically reduces speed above 65% clog strain to help prevent a 100% jam |
+#### ⚙️ Game Settings (18 Server & Host Controlled Options)
+*Grouped into 4 thematic sections: **Physics & Speed**, **Environment & Field Factors**, **Clogging**, and **Controls, AI & Trip**.*
 
-#### 📊 HUD & Visuals Settings (Personal per Player)
 | Setting | Options | Description |
 |:---|:---:|:---|
-| **Show HUD** | ON / OFF | Master toggle for the telemetry HUD overlay |
+| **Engine Power Limit** | Arcade / Normal / Realistic | Scales engine working load demand while keeping authentic horsepower ratings |
+| **Enable Speed Limiter** | Off / On | Enables dynamic cruise speed regulation |
+| **Speed Governor Mode** | Adaptive (Look-Ahead) / By Machine Tier / Classic | Selects speed governor algorithm (default: **Adaptive (Look-Ahead)**) |
+| **Enable Crop Loss** | Off / On | Toggles physical grain loss deductions |
+| **Crop Loss Penalty** | Arcade / Normal / Realistic | Scales overload, moisture, slope, and calibration crop losses (`Realistic` `1.35x` env / `2.0x` overload) |
+| **Moisture Impact** | Off / On | Enables 3-layer moisture drag, separation penalties, probes & hopper tracking |
+| **Moisture Source** | Built-in (RHM) / External Sync | Uses RHM's built-in microclimate engine or syncs from an external moisture provider |
+| **Weed Resistance** | Off / On | Enables cutterbar and drum weed drag |
+| **Weed Speed Protection** | Off / On | Gently lowers target engine load (up to -14%) in dense weeds |
+| **Slope Losses** | Off / On | Enables 3D body gyroscope hillside cascade losses (`Roll`/`Pitch`) |
+| **Mechanical Wear Losses** | Off / On | Enables cutterbar knife & rotor wear losses/drag |
+| **Combine Clogging** | Off / Reverse Only / Realistic (Reverse + On-Foot) | Controls clogging mechanics and clearing requirements |
+| **Clog Sensitivity** | Low (0.6x) / Standard (1.0x) / High (1.5x) | Scales how quickly feeder blockage accumulates |
+| **Clogging Causes** | Overload Only / All (Load + Moisture & Weeds) | Selects which factors can induce clogging |
+| **Clog Auto-Slowdown (>65%)** | Off / On | Automatically reduces speed above 65% clog strain to help prevent a 100% jam |
+| **AI Helper Tuning** | Keep Player Settings / Always Auto-Tune / Disabled | Controls helper calibration and Tier 4 auto-trim behavior |
+| **Independent Header Start** | Off / On | Separates header engagement from combine threshing activation |
+| **Auto-Reset on Field Change** | Smart (Field / Crop) / Crop Change Only / Disabled (Manual) | Controls trip odometer auto-reset behavior |
+
+#### 📊 HUD & Visuals Settings (13 Personal Options in General Settings)
+*Grouped into 3 thematic sections: **HUD & Visuals**, **Units & Hints**, and **Audio**.*
+| Setting | Options | Description |
+|:---|:---:|:---|
+| **Show HUD** | Off / On | Master toggle for the telemetry HUD overlay |
 | **HUD Display Mode** | Compact (4 Cells) / Yield Monitor (8 Cells) | Chooses compact strip or full 2-row yield monitor |
-| **HUD Layout Style** | OEM Modern (Inline) / Precision Card (Header Top) | Selects visual HUD frame style |
-| **HUD Metric Toggles** | ON / OFF | Individual toggles for Yield, Load, Speed, Productivity, Loss, and Moisture |
-| **Tutorial Hints** | ON / OFF | Contextual onboarding banners and tips |
+| **HUD Layout Variant** | OEM Modern (Inline) / Precision Card (Header Top) | Selects visual HUD frame style |
+| **Show Engine Load** | Off / On | Display engine load percentage in HUD |
+| **Show Speed** | Off / On | Display current speed and dynamic governor limit in HUD |
+| **Show Crop Loss** | Off / On | Display crop loss percentage in HUD |
+| **Show Moisture** | Off / On | Display crop moisture percentage in HUD |
+| **Show Yield** | Off / On | Display real-time crop yield (`t/ha` or `bu/ac`) in HUD |
+| **Show Productivity** | Off / On | Display throughput (`t/h`) in HUD |
 | **Units** | Metric / Imperial / Bushels | Metric (`km/h, t/ha, t/h`), Imperial (`mph, ton/ac, ton/h`), Bushels (`mph, bu/ac, bu/h`) |
-
-#### 🔊 Audio Settings (Personal per Player)
-| Setting | Options | Description |
-|:---|:---:|:---|
-| **Overload Alarm Buzzer** | Smart (3 Beeps) / Continuous / OFF | In-cab terminal chime when load >95% or loss >4% |
+| **Tutorial Hints** | Off / On | Contextual onboarding banners and tips |
+| **Overload Alarm Buzzer** | Smart (3 Beeps) / Continuous / Off | In-cab terminal chime when load reaches severe overload or high loss |
 | **Sound Volume** | 0% – 100% | Adjusts warning and clogging sound volume (with live preview beep) |
 
 ---
 
 ## 🌾 Part III: Supported Machine Types & In-Game Handbook
 
-Realistic Harvesting includes an interactive 11-chapter handbook under `ESC → In-Game Help → Realistic Harvesting`:
+Realistic Harvesting includes an interactive **13-chapter handbook** under `ESC → In-Game Help → Realistic Harvesting`:
 
 ![Handbook Categories](docs/images/handbook_categories.png)
 
@@ -303,17 +318,21 @@ Realistic Harvesting includes an interactive 11-chapter handbook under `ESC → 
 
 ---
 
-### 4. Crop Moisture & Diurnal Weather Cycle
+### 4. 3-Layer Moisture, Microclimate & Handheld Field Probes
 ![Moisture Rules Handbook](docs/images/handbook_moisture_rules.png)
-- Includes diurnal moisture simulation anchored per crop's safe equilibrium threshold (e.g. **14.0%** cereals, **9.0%** canola), or syncs live from external moisture mods.
-- Tuning into the **moisture-adapted Green Zone** relieves up to **92%** of wet grain loss and allows harvesting up to **+10%** moisture above baseline without moisture clogging.
+- Built-in **3-layer moisture simulation** (`Grain`, `Straw/Dew`, `Soil`) anchored to each crop's equilibrium limit (e.g. **14.0%** cereals, **9.0%** canola) with elevation/slope/edge microclimate adjustments, or switchable to **`External Sync`**.
+- **Two Custom 3D Handheld Probes** (with backlit 3D LCD readouts & custom 2D audio):
+  - **`RHM ProGrain M1`:** Grain & standing-crop analyzer (ignores harvested stubble and root crops).
+  - **`RHM TerraProbe S1`:** Topsoil probe for root crops/digging drag, plus surface wetness of windrows and bales (filters out non-crop heaps).
+- **Hopper & Trailer Tracking:** Grain moisture transfers from combine hoppers into trailers, persists across savegames, and syncs in multiplayer.
+- **3-Zone `+4.0%` Balance:** Moisture-adapted Green Zone tuning mitigates wet crop loss (`82%` Yellow / `55%` Red) and slows moisture clogging (`-65%`). Combine moisture sensors update strictly during active crop intake.
 
 ---
 
 ## 🔗 Part IV: Ecosystem, Mod Compatibility & Diagnostics
 
 - **[Precision Farming (PF)](https://www.farming-simulator.com/mod.php?mod_id=318936):** Native yield scaling across soil/nitrogen zones + zero-gap magnetic HUD docking.
-- **[Moisture System](https://www.farming-simulator.com/mod.php?mod_id=354130&title=fs2025):** Live per-crop moisture thresholds, wet biomass drag, and separation penalties.
+- **[Moisture System](https://www.farming-simulator.com/mod.php?mod_id=354130&title=fs2025):** Optional external moisture source via `Moisture Source = External Sync` (protects `SOIL` and `FORAGE` crop limits from grain-only overrides).
 - **[Realistic Mechanical Systems](https://github.com/Squallqt/FS25_RealisticMechanicalSystems):** Integrates via `RHM_Api.registerWearProvider` so engine condition, thresher wear loss, and dull cutterbars dynamically feed into RHM power and yield calculations.
 - **3D Cab Dashboard Bridge (`RHM_DashboardBridge`):** Exposes live `rhm.*` dashboard channels (`load`, `targetLoad`, `moisture`, `flow`, `losses`, `clogging`, etc.) for custom 3D cab displays.
 - **Modular Platforms (NEXAT) & Windrow Pickups:** Hierarchy-aware power resolution and zero-cutter-drag swath intake.
@@ -324,7 +343,7 @@ Realistic Harvesting includes an interactive 11-chapter handbook under `ESC → 
 ## ❓ Frequently Asked Questions (FAQ)
 
 **Q: Why does my combine slow down before or right after entering the crop?**  
-With **Predictive PI** *(default)*, the look-ahead scanner and lead damper smoothly match ground speed to crop density so load settles onto your Target Engine Load (`Shift+K`) without stalling or spilling grain.
+With **Adaptive (Look-Ahead)** *(default)*, the look-ahead scanner (up to `9.0 m`) and lead damper smoothly match ground speed to crop density so load settles onto your Target Engine Load (`Shift+K`) without stalling or spilling grain. Brief tramline gaps are buffered by tramline hysteresis.
 
 **Q: My header stopped feeding and a buzzer/ratchet sound is playing — what happened?**  
 The feederhouse slip clutch (`65%`) tripped or jammed (`100%`). Come to a complete stop and hold **`Right Shift + B`** to reverse the feeder. In `Realistic` clogging mode, a 100% hard jam requires stepping out near the header and holding **`Right Shift + C`**.
@@ -338,8 +357,14 @@ Open **Right Shift + J** and click **RESET FIELD COUNTER**, or hold **Right Shif
 **Q: How do I prevent AI helpers from overwriting my calibration settings?**  
 Set **AI Helper Tuning** to **`Keep Player Settings`** in `ESC → Game Settings → Realistic Harvesting`.
 
+**Q: Can I use an external moisture mod alongside Realistic Harvesting?**  
+Yes. Set **Moisture Source** in `ESC → Game Settings → Realistic Harvesting` to **`External Sync`** to pull grain moisture from an external provider while keeping RHM's built-in `SOIL` and `FORAGE` moisture limits intact. Otherwise leave it on **`Built-in (RHM)`**.
+
+**Q: Which handheld moisture probe should I use?**  
+Use **`RHM ProGrain M1`** for grain and standing crops (ignores harvested stubble and root crops). Use **`RHM TerraProbe S1`** for topsoil moisture on root-crop fields as well as surface wetness of windrows and bales.
+
 **Q: Where can I find the in-game manual?**  
-Open `ESC → In-Game Help → Realistic Harvesting` (available in all 27 languages).
+Open `ESC → In-Game Help → Realistic Harvesting` (13 chapters, available in all 27 languages).
 
 ---
 

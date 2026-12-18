@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<i3D name="soilMoistureProbe.i3d" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="GIANTS Editor 64bit" version="10.0.14"/>
+  </Asset>
+
+  <Files>
+    <File fileId="12" filename="$data/shaders/glowShader.xml"/>
+    <File fileId="4" filename="$data/shaders/vehicleShader.xml"/>
+    <File fileId="6" filename="$data/shared/detailLibrary/flat_normal.dds"/>
+    <File fileId="14" filename="$data/shared/detailLibrary/metallic/clear_diffuse.dds"/>
+    <File fileId="13" filename="$data/shared/detailLibrary/metallic/clear_specular.dds"/>
+    <File fileId="7" filename="$data/shared/detailLibrary/nonMetallic/plastic/plasticPainted_diffuse.dds"/>
+    <File fileId="5" filename="$data/shared/detailLibrary/nonMetallic/plastic/plasticPainted_specular.dds"/>
+    <File fileId="1" filename="textures/soilProbe_diffuse.dds"/>
+    <File fileId="2" filename="textures/soilProbe_normal.dds"/>
+    <File fileId="3" filename="textures/soilProbe_vmask.dds"/>
+  </Files>
+
+
+  <Materials>
+    <Material name="rhmLcdInkMat" materialId="5" diffuseColor="0.0196078 0.0431373 0.0196078 1" emissiveColor="0.0117647 0.027451 0.0117647 1">
+    </Material>
+    <Material name="rhmSoilLcdMat" materialId="6" customShaderId="12">
+      <Emissivemap fileId="1"/>
+      <CustomParameter name="lightControl" value="0.72"/>
+    </Material>
+    <Material name="rhmSoilPolymerMat" materialId="7" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="5"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="7"/>
+      <CustomParameter name="smoothnessScale" value="0.55"/>
+    </Material>
+    <Material name="rhmSoilSteelMat" materialId="8" customShaderId="4">
+      <Texture fileId="1"/>
+      <Normalmap fileId="2"/>
+      <Glossmap fileId="3"/>
+      <Custommap name="detailSpecular" fileId="13"/>
+      <Custommap name="detailNormal" fileId="6"/>
+      <Custommap name="detailDiffuse" fileId="14"/>
+      <CustomParameter name="smoothnessScale" value="0.74"/>
+    </Material>
+  </Materials>
+
+
+  <Shapes externalShapesFile="soilMoistureProbe.i3d.shapes">
+  </Shapes>
+
+  <Scene>
+    <TransformGroup name="soilMoistureProbe" nodeId="51">
+      <TransformGroup name="graphics" nodeId="52">
+        <Shape name="orangeBumper" shapeId="1" clipDistance="120" nodeId="53" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="testerBody" shapeId="2" clipDistance="120" nodeId="54" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="frontBezel" shapeId="3" clipDistance="120" nodeId="55" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="tactileButtons" shapeId="4" clipDistance="120" nodeId="56" castsShadows="true" receiveShadows="true" materialIds="7"/>
+        <Shape name="soilLcdScreen" shapeId="5" clipDistance="120" nodeId="57" castsShadows="false" receiveShadows="false" materialIds="6"/>
+        <Shape name="probeShaft" shapeId="6" clipDistance="120" nodeId="58" castsShadows="true" receiveShadows="true" materialIds="8"/>
+        <TransformGroup name="lcdTextNode" translation="0 0.0125 0.0208" nodeId="59">
+          <TransformGroup name="digit0" nodeId="60">
+            <Shape name="d0_s0" shapeId="7" visibility="false" clipDistance="30" nodeId="61" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s1" shapeId="8" visibility="false" clipDistance="30" nodeId="62" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s2" shapeId="9" visibility="false" clipDistance="30" nodeId="63" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s3" shapeId="10" visibility="false" clipDistance="30" nodeId="64" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s4" shapeId="11" visibility="false" clipDistance="30" nodeId="65" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s5" shapeId="12" visibility="false" clipDistance="30" nodeId="66" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d0_s6" shapeId="13" clipDistance="30" nodeId="67" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          </TransformGroup>
+          <TransformGroup name="digit1" nodeId="68">
+            <Shape name="d1_s0" shapeId="14" visibility="false" clipDistance="30" nodeId="69" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s1" shapeId="15" visibility="false" clipDistance="30" nodeId="70" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s2" shapeId="16" visibility="false" clipDistance="30" nodeId="71" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s3" shapeId="17" visibility="false" clipDistance="30" nodeId="72" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s4" shapeId="18" visibility="false" clipDistance="30" nodeId="73" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s5" shapeId="19" visibility="false" clipDistance="30" nodeId="74" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d1_s6" shapeId="20" clipDistance="30" nodeId="75" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          </TransformGroup>
+          <TransformGroup name="digit2" nodeId="76">
+            <Shape name="d2_s0" shapeId="21" visibility="false" clipDistance="30" nodeId="77" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s1" shapeId="22" visibility="false" clipDistance="30" nodeId="78" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s2" shapeId="23" visibility="false" clipDistance="30" nodeId="79" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s3" shapeId="24" visibility="false" clipDistance="30" nodeId="80" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s4" shapeId="25" visibility="false" clipDistance="30" nodeId="81" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s5" shapeId="26" visibility="false" clipDistance="30" nodeId="82" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="d2_s6" shapeId="27" clipDistance="30" nodeId="83" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          </TransformGroup>
+          <Shape name="lcdDot" shapeId="28" clipDistance="30" nodeId="84" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          <Shape name="lcdPct" shapeId="29" clipDistance="30" nodeId="85" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          <TransformGroup name="lcdBars" nodeId="86">
+            <Shape name="lcdBar0" shapeId="30" visibility="false" clipDistance="30" nodeId="87" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar1" shapeId="31" visibility="false" clipDistance="30" nodeId="88" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar2" shapeId="32" visibility="false" clipDistance="30" nodeId="89" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar3" shapeId="33" visibility="false" clipDistance="30" nodeId="90" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar4" shapeId="34" visibility="false" clipDistance="30" nodeId="91" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar5" shapeId="35" visibility="false" clipDistance="30" nodeId="92" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar6" shapeId="36" visibility="false" clipDistance="30" nodeId="93" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdBar7" shapeId="37" visibility="false" clipDistance="30" nodeId="94" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          </TransformGroup>
+          <TransformGroup name="lcdStatus" nodeId="95">
+            <Shape name="lcdStatus0" shapeId="38" visibility="false" clipDistance="30" nodeId="96" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdStatus1" shapeId="39" visibility="false" clipDistance="30" nodeId="97" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdStatus2" shapeId="40" visibility="false" clipDistance="30" nodeId="98" castsShadows="false" receiveShadows="false" materialIds="5"/>
+            <Shape name="lcdStatus3" shapeId="41" visibility="false" clipDistance="30" nodeId="99" castsShadows="false" receiveShadows="false" materialIds="5"/>
+          </TransformGroup>
+        </TransformGroup>
+      </TransformGroup>
+      <TransformGroup name="handNode" translation="0 0.068 0.005" rotation="0 0 84" nodeId="100"/>
+      <TransformGroup name="firstPersonNode" translation="-0.0169 -0.0156 0.4568" rotation="170.69 -14.46 178.41" nodeId="101"/>
+    </TransformGroup>
+  </Scene>
+
+</i3D>

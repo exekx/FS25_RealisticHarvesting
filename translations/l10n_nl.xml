@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_simulation" text="Realistic Harvesting - Simulatie" />
         <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Weergave" />
-        <text name="input_RHM_OPEN_MENU" text="Menu Maaidorser-instellingen" />
-        <text name="input_RHM_TOGGLE_HUD" text="Oogst-HUD in-/uitschakelen" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="Muiscursor in-/uitschakelen" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="Melding sluiten" />
+        <text name="input_RHM_OPEN_MENU" text="RH: Kalibratiemenu maaidorser" />
+        <text name="input_RHM_TOGGLE_HUD" text="RH: Oogst-HUD tonen/verbergen" />
+        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Muiscursor aan/uit" />
+        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Melding sluiten" />
         <text name="rhm_hud_load" text="BELAST" />
         <text name="rhm_hud_loss" text="VERLIES" />
         <text name="rhm_hud_moist" text="VOCHT" />
         <text name="rhm_ai_settings_retained" text="Handmatige instellingen behouden" />
-        <text name="rhm_ai_auto_tuned" text="Automatisch gekalibreerd" />
+        <text name="rhm_ai_auto_tuned" text="Automatisch afgesteld" />
         <text name="rhm_difficulty" text="Moeilijkheidsgraad" />
         <text name="rhm_difficulty_motor" text="Motorvermogen Limiet" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
@@ -25,14 +24,12 @@
         <text name="rhm_diff_3" text="Realistisch" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />
         <text name="rhm_show_yield_short" text="Opbrengst Weergeven" />
-        <text name="rhm_show_yield_long" text="Toont actuele veldopbrengst (t/ha of bu/ac) op de HUD." />
+        <text name="rhm_show_yield_long" text="Toon de actuele opbrengst in de HUD (t/ha of bu/ac)." />
         <text name="rhm_yield_label" text="Yield" />
         <text name="rhm_hud_short" text="Show HUD" />
         <text name="rhm_hud_long" text="Display harvest info" />
         <text name="rhm_speedlimit_short" text="Enable Speed Limiter" />
-        <text name="rhm_speedlimit_long"><![CDATA[
-            Automatically limit combine speed based on engine load
-            ]]></text>
+        <text name="rhm_speedlimit_long" text="Regelt de oogstsnelheid automatisch op basis van motorbelasting, gewasdichtheid en maaibordbreedte." />
         <text name="rhm_croploss_short" text="Enable Crop Loss" />
         <text name="rhm_croploss_long" text="Calculate crop loss when overloaded" />
         <text name="rhm_show_speed_short" text="Snelheid Weergeven" />
@@ -59,7 +56,7 @@
         <text name="rhm_ui_feeder_speed" text="Concave Clearance" />
         <text name="rhm_ui_mode_auto" text="AUTO" />
         <text name="rhm_ui_mode_manual" text="MANUAL" />
-        <text name="rhm_ui_btn_reset" text="RESET DEFAULT" />
+        <text name="rhm_ui_btn_reset" text="RESETTEN" />
         <text name="rhm_ui_profile_create" text="NEW PROFILE" />
         <text name="rhm_ui_profile_save" text="SAVE" />
         <text name="rhm_ui_profile_load" text="LOAD" />
@@ -73,10 +70,15 @@
         <text name="rhm_loss_level_high" text="HIGH" />
         <text name="rhm_show_croploss_long" text="Display crop loss percentage in HUD" />
         <text name="rhm_show_load_warn_short" text="Belastingswaarschuwingen" />
-        <text name="rhm_show_load_warn_long" text="Knipperende waarschuwingen bij hoge of kritieke dorserbelasting." />
+        <text name="rhm_show_load_warn_long" text="Toon waarschuwingen op het scherm bij hoge of kritieke motorbelasting." />
         <text name="rhm_overload_sounds_short" text="Overload &amp; Strain Audio" />
-        <text name="rhm_overload_sounds_long"><![CDATA[Play realistic cabin alarm and thresher strain sounds when the combine is overloaded or exceeding crop loss limits.]]></text>
+        <text name="rhm_overload_sounds_long" text="Speel geluiden af voor overbelasting, slipkoppeling, verstopping en omkeren." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Cabinegeluid" />
+        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fysica &amp; Snelheid" />
+        <text name="rhm_section_environment" text="Realistic Harvesting - Omgeving &amp; Veld" />
+        <text name="rhm_section_clogging" text="Realistic Harvesting - Verstopping" />
+        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Besturing, AI &amp; Teller" />
+        <text name="rhm_section_units_hints" text="Realistic Harvesting - Eenheden &amp; Tips" />
         <text name="rhm_alarm_sounds_short" text="Overbelastingsalarm" />
         <text name="rhm_alarm_sounds_long" text="Modus van de zoemer in de cabine bij zware overbelasting (105%+) of hoog verlies (&gt;5%)." />
         <text name="rhm_alarm_mode_smart" text="Slim (3 pieptonen)" />
@@ -124,50 +126,42 @@
         <text name="rhm_warn_overload_high" text="Combine overloaded! Reduce speed to minimize crop losses." />
         <text name="rhm_warn_overload_critical" text="COMBINE CRITICALLY OVERLOADED! Severe crop losses occurring!" />
         <text name="rhm_configuration_title" text="Realistic Harvesting Systemen" />
-        <text name="rhm_package_standard" text="Tier 1: Basis mechanica" />
-        <text name="rhm_package_sensor" text="Tier 2: Sensorpakket" />
-        <text name="rhm_package_yield" text="Tier 3: Telemetrie &amp; monitoring" />
-        <text name="rhm_package_opti" text="Tier 4: AI Opti-Harvest stuurautomaat" />
-        <text name="rhm_msg_req_level_4" text="Requires Opti-Harvest AI package (Level 4)." />
-        <text name="rhm_msg_auto_need_crop" text="Opti-Harvest AI: Harvest a few meters of crop to begin auto-calibration!" />
-        <text name="rhm_msg_auto_calibrated" text="Opti-Harvest AI: Auto-calibrated successfully for %s!" />
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-9)                       -->
-        <!-- ================================================================= -->
-        <!-- ================================================================= -->
-        <!-- REALISTIC HARVESTING HELP PAGES (PAGES 1-10)                      -->
-        <!-- ================================================================= -->
+        <text name="rhm_package_standard" text="Niveau 1: Mechanisch" />
+        <text name="rhm_package_sensor" text="Niveau 2: Verliessensoren" />
+        <text name="rhm_package_yield" text="Niveau 3: Opbrengst- &amp; vochttelemetrie" />
+        <text name="rhm_package_opti" text="Niveau 4: Auto-Optimalisatie Pro" />
+        <text name="rhm_msg_req_level_4" text="Vereist het pakket Auto-Optimalisatie Pro (Niveau 4) in de winkel." />
+        <text name="rhm_msg_auto_need_crop" text="Auto-Optimalisatie: oogst enkele meters om het afstellen te starten!" />
+        <text name="rhm_msg_auto_calibrated" text="Auto-Optimalisatie: instellingen afgesteld voor %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
         <text name="rhm_help_title" text="Realistic Harvesting Handleiding" />
-
-        <!-- PAGE 1: ENGINE LOAD PHYSICS & SPEED -->
         <text name="rhm_help_overview_title" text="1. Motorbelastingfysica &amp; Snelheid" />
-        <text name="rhm_help_overview_sub1" text="Vermogensbalans: machine-weerstand &amp; gewasdorst" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting vervangt de vaste arcadesnelheid door een realistisch vermogensbalansmodel van de motor volgens ASABE- en DLG-normen. In het basisspel rijdt de maaidorser altijd op de maximale maaibordsnelheid, ongeacht de gewasdichtheid. In deze mod wordt al het nuttige motorvermogen continu verdeeld over vier reële taken: basisweerstand van aandrijflijn en hydrostaat (8% van nominaal vermogen voor graandorsers, 10% voor zware wortelrooiers), mechanische aandrijving van maaibalk en haspel, benodigde energie om plantmassa door de dorstrommel of rotor te wrijven en trekken, en extra weerstand door vocht of onkruid. Het belastingpercentage op het scherm toont exact welk deel van de beschikbare pk's op elke seconde wordt aangesproken." />
-        <text name="rhm_help_overview_sub2" text="Automatische snelheidsregeling &amp; Verstoppingbeveiliging" />
-        <text name="rhm_help_overview_2" text="U hoeft de cruisecontrolsnelheid niet langer op het gevoel bij te stellen. Laat het maaibord zakken, schakel het dorsmechanisme in en rijd het gewas in: de maaidorser start de oogst met een veilige intreesnelheid van 5,5 km/u, zodat het gewas de invoer rustig en gelijkmatig vult zonder klappen op de trommel. Vervolgens stemt de hydrostatische regelaar de rijsnelheid automatisch af op de motorbelasting om de machine in het ideale werkgebied (ca. 80–90%) te houden. Bij zware gewasplekken of steile hellingen remt het systeem geleidelijk af (reactietijd 0,45 s) om motoruitval en trommelblokkades te voorkomen. In lichtere stukken accelereert hij soepel. De topsnelheid blijft altijd begrensd door de fabriekslimiet van het maaibord." />
-        <text name="rhm_help_overview_sub3" text="Strohakselaar &amp; Snelheidswinst bij zwadafleg" />
-        <text name="rhm_help_overview_3" text="De gekozen stroverwerking bepaalt direct hoeveel pk's er resteren voor de wielaandrijving. De strohakselaar is een zware rotor met messen die met meer dan 3.000 tpm draait. Het hakselen en verspreiden van stro vergt 15% tot 20% van het totale motorvermogen (vooral bij stugge gewassen als haver, gerst of rogge). Als uw maaidorser onder zware belasting te traag wordt, schakelt u met de standaardtoets over naar zwadafleg. De hakselaarrotor ontkoppelt, waardoor tientallen pk's vrijkomen voor het dorsen, en de werksnelheid stijgt direct met 1,5–3 km/u bij gelijke motorbelasting." />
-
-        <!-- PAGE 2: INTERACTIVE HUD & TELEMETRY -->
+        <text name="rhm_help_overview_sub1" text="Vermogensbalans: machineweerstand &amp; gewasverwerking" />
+        <text name="rhm_help_overview_1" text="Realistic Harvesting vervangt vaste arcade-oogstsnelheden door een realtime fysieke vermogensbalans van de motor. Het beschikbare motorvermogen wordt dynamisch verdeeld over vier belastingen: hydrostatische aandrijfverliezen (8% voor maaidorsers, 10% voor rooimachines), mechanische maaibordaandrijving, dors- of hakselenergie (beïnvloed door vocht en gewasdichtheid) en extra weerstand door onkruid of natte grond. Het motorbelastingspercentage op uw HUD toont exact welk deel van het vermogen op dat moment wordt benut." />
+        <text name="rhm_help_overview_sub2" text="Slimme snelheidsregelaar &amp; drie regelmodi" />
+        <text name="rhm_help_overview_2" text="Bij het inrijden houdt de combine een veilige snelheid, daarna regelt hij op de doelbelasting (85-90%) onder de fabriekslimiet.&#10;&#10;Drie modi in ESC:&#10;- Adaptief (Aanbevolen): kijkt tot 9 m vooruit en blijft stabiel over spuitsporen.&#10;- Per machineniveau: fysiek inzakken bij 1-2, Adaptief bij 3-4 en AI.&#10;- Klassiek: reactieve begrenzing." />
+        <text name="rhm_help_overview_sub3" text="Strohakselaar vs. zwadaflegvermogen" />
+        <text name="rhm_help_overview_3" text="Het hakselen en verspreiden van stro kost aanzienlijk veel motorvermogen, vooral in dichte of vochtige graangewassen. Vertraagt de maaidorser merkbaar onder zware belasting, schakel dan de strohakselaar uit met de standaard speltoets om een zwad neer te leggen. Het uitschakelen van de hakselaar maakt flink wat vermogen vrij voor het dorsen en verhoogt de werksnelheid doorgaans met 1.5–3.0 km/h." />
+        <text name="rhm_help_overview_sub4" text="Onafhankelijke maaibordstart &amp; onkruidweerstand" />
+        <text name="rhm_help_overview_4" text="Wanneer 'Onafhankelijke maaibordstart' is ingeschakeld, start het aanzetten van de maaidorser alleen de dorstrommel/rotor — het maaibord blijft uit totdat u het apart inschakelt (of beide schakelen samen in bij een AI-helper). Zo kunt u de trommel rustig op toeren brengen of restgewas uitdorsen zonder per ongeluk te maaien.&#10;&#10;Als 'Onkruidbelasting' actief is, wikkelt zwaar onkruid zich om messen en trommel, wat motorweerstand en verstoppingsrisico verhoogt tot het veld goed is gespoten of gewied." />
         <text name="rhm_help_hud_title" text="2. Interactieve HUD &amp; Bediening" />
-        <text name="rhm_help_hud_sub1" text="Telemetrie-venster: toelichting op de 4 cellen" />
-        <text name="rhm_help_hud_1" text="Zodra u instapt, verschijnt onderaan het scherm een moderne donkerglazen capsule met telemetrie. Deze toont vier kernwaarden: Cel 1 toont het motorbelastingspercentage met dynamische kleurcodering (groen tot 85% voor soepele werking; geel van 85% tot 95% voor het optimale rendementsgebied; rood boven 95% waarschuwt voor overbelasting). Cel 2 toont het actuele graanverliespercentage of de aanbevolen snelheid. Cel 3 geeft het vochtpercentage van het gewas weer of het bewerkingstempo in hectares per uur. Cel 4 toont de momentane hectareopbrengst (t/ha of bu/ac) of de totale dorscapaciteit (t/u of l/u)." />
-        <text name="rhm_help_hud_sub2" text="Vrij verslepen met muis (LMB), magnetisch docken &amp; Modi" />
-        <text name="rhm_help_hud_2" text="U kunt het HUD-paneel overal op uw beeldscherm plaatsen. Houd de linkermuisknop (LMB) ingedrukt op de HUD en versleep deze naar een handige plek waar het cabinezicht vrij blijft. Bij de schermranden of de onderkant van het F1-helpmenu zorgt een magnetische uitlijning voor een strakke vergrendeling. Bovendien is het paneel interactief: een enkele klik met de linkermuisknop op cellen 2, 3 of 4 wisselt direct tussen secundaire gegevens (zoals wisselen van ton per uur naar hectare per uur, of tussen verliespercentage en doelsnelheid)." />
-        <text name="rhm_help_hud_sub3" text="Sensorbeschikbaarheid &amp; Streepjes (--%) op oudere machines" />
-        <text name="rhm_help_hud_3" text="Als u op een basis- of oudere maaidorser stapt en streepjes (--%) ziet in plaats van verlies of vocht, is dat bedoeld realistisch gedrag en geen fout. Eenvoudige machines (Tier 1) hebben af fabriek geen piëzo-elektrische verliessensoren of optische vochtmeters; de chauffeur stuurt op het motorgeluid en de reinheid van het graan in de bunker. Zeefverliessensoren worden actief na aanschaf van de Tier 2-elektronica in de werkplaats, en digitale vochtmeting vanaf Tier 3. Bij het stoppen om te lossen of keren op de wendakker bevriest de HUD de laatste stabiele waarden om knipperende nullen te voorkomen." />
-
-        <!-- PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) -->
+        <text name="rhm_help_hud_sub1" text="Compacte modus (4 cellen) vs. Opbrengstmonitor (8 cellen)" />
+        <text name="rhm_help_hud_1" text="In een maaidorser kunt u het HUD-paneel in twee indelingen gebruiken (omschakelbaar via ESC → Algemene instellingen → HUD-weergavemodus):&#10;- Compact (4 cellen): Motorbelasting %, Gewasverlies % (of geadviseerde snelheid), Vocht % (of ha/h tempo) en Opbrengst (of Doorvoer).&#10;- Opbrengstmonitor (8 cellen): toont tegelijk Motorbelasting, Werksnelheid, Opbrengst, Doorvoer, Vocht %, Gewasverlies %, Oppervlaktesnelheid (ha/h) en Onkruiddichtheid / Onkruidweerstand — plus live indicatoren voor Verstopping % en Bodemtoestand indien van toepassing." />
+        <text name="rhm_help_hud_sub2" text="Verplaatsen, dokken &amp; interactieve cellen (MMB + LMB)" />
+        <text name="rhm_help_hud_2" text="U kunt het HUD vrij vanuit de cabine verplaatsen en bedienen:&#10;- Druk op de middelste muisknop (MMB) om de interactieve cursor te ontgrendelen zonder het spel te pauzeren (druk opnieuw op MMB of Esc voor camerabesturing).&#10;- Sleep het HUD met de linkermuisknop (LMB) naar elke plek op het scherm; nabij het F1-hulpvenster, de klok rechtsboven of schermranden klikt het magnetisch vast.&#10;- Klik op afzonderlijke cellen om subweergaven te wisselen (bijv. t/h vs. l/h, of Onkruid % vs. Onkruidweerstand %)." />
+        <text name="rhm_help_hud_sub3" text="Verstoppings-, vocht- &amp; bodemtelemetrie op het HUD" />
+        <text name="rhm_help_hud_3" text="Tijdens het werk waarschuwt het HUD u tijdig voordat een probleem de machine stilzet:&#10;- Een Verstoppings-indicator verschijnt zodra materiaal zich ophoopt (geel bij 35% Waarschuwing, oranje/rood bij 65% Slipkoppeling en alarm bij 100% Blokkade).&#10;- Vocht toont graanvocht %, zwad-oppervlaktevocht of de ondergrondtoestand (Droog / Optimaal / Kleverig / Modderig) bij rooimachines.&#10;- Bij het heffen van het maaibord op kopakkers blijft de laatste stabiele opbrengstwaarde even vaststaan zodat cijfers niet flikkeren." />
+        <text name="rhm_help_hud_sub4" text="Waarom oude machines streepjes (--%) tonen i.p.v. cijfers" />
+        <text name="rhm_help_hud_4" text="Toont een basiscombine '--%', dan is dat opzettelijk realisme:&#10;- Niveau 1 (Mechanisch): geen sensoren.&#10;- Niveau 2 (Verliessensoren): toont verlies %.&#10;- Niveau 3 (Telemetrie) &amp; Niveau 4 (Auto-Optimalisatie Pro): voegen vochtsensor toe." />
         <text name="rhm_help_calibration_title" text="3. Afstellingsterminal in de cabine (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Instellingen op basismachines (Tier 1): handmatige afstelling" />
-        <text name="rhm_help_calibration_main_text" text="Druk op Rechter Shift + K in de cabine om de touchscreen-terminal te openen. Op eenvoudige maaidorsers (Tier 1) ontbreekt digitaal geheugen: profiel opslaan, inladen en automatische piloot zijn vergrendeld met hangsloten, en richtmarkeringen zijn verborgen. Zo stelt u de machine af: de resetknop onderaan zet alle schuiven terug op neutraal 50%. Regel vervolgens volgens de dorsregels: bij granen (tarwe, gerst) houdt u de trommel op 60–70%, de reinigingsventilator op 65–75% en de zeefopeningen op 50–60%. Bij grofzadig gewas (maïs, zonnebloemen) moeten de trommeltoeren omlaag naar 35–45% om te voorkomen dat de slaglijsten de korrels breken." />
-        <text name="rhm_help_calibration_rotor_sub" text="Kalibratie op Tier 2–3: groene richtzones &amp; Profielen" />
-        <text name="rhm_help_calibration_rotor_text" text="Na het upgraden van de maaidorser naar Tier 2 verschijnt op elke schuifbalk een heldergroene richtzone («sweet-spot»), berekend voor het gewas in de invoer. Eerste afstelling: oogst enkele meters zodat het systeem het gewas herkent, open de terminal (Shift+K) en verplaats elke schuif met [-] en [+] naar de groene zone. Druk meteen op «OPSLAAN»! De machine bewaart de waarden in een profiel. Pas daarna werkt de knop «LADEN»: wanneer u later ditzelfde gewas oogst, herstelt een klik op «LADEN» direct uw instellingen. Op Tier 3 verschijnen extra live-kaarten voor motorbelasting, efficiëntie en verwachte verliezen." />
-        <text name="rhm_help_calibration_presets_sub" text="Automatische één-toets-kalibratie op Tier 4" />
-        <text name="rhm_help_calibration_presets_text" text="Eigenaars van vlaggenschepen met het Tier 4-pakket (Opti-Harvest AI) hoeven schuifbalken noch bestanden handmatig te beheren. Rechtsboven ontgrendelt de knop «AI AUTO-CALIB»: één druk leest vocht en gewasdichtheid uit en stelt binnen een seconde de optimale parameters in vanuit de agronomische database. Tijdens het rijden past de actieve stuurautomaat elke 2 seconden de trommel en wind zelfstandig aan zodra er vochtige laagtes of onkruidplekken opduiken." />
-
-                        <!-- PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) -->
+        <text name="rhm_help_calibration_main_sub" text="Tier 1 maaidorsers afstellen &amp; hardware-toetsen" />
+        <text name="rhm_help_calibration_main_text" text="Druk op RShift+K in een maaidorser om de Kalibratieterminal te openen. Tier 1-machines zijn puur mechanisch: groene optimale zones, opgeslagen profielen en AI-knoppen zijn vergrendeld, zodat de bestuurder alles handmatig instelt op gewastype en motorbelasting.&#10;&#10;Alle kernregelingen (Rotor/Trommel TPM, Dorskorf mm, Reinigingsventilator TPM, Boven- &amp; Onderzeef mm en Doelbelasting %) kunnen ook worden gekoppeld aan toetsen, stuurwielen of joysticks in het FS25-besturingsmenu." />
+        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Groene zones, SEP / CLN-meters &amp; Profielen" />
+        <text name="rhm_help_calibration_rotor_text" text="Upgraden naar Tier 2 ontgrendelt felgroene optimale zones op elke schuifregelaar plus het opslaan van gewasprofielen:&#10;- Live SEP (Scheiding) en CLN (Reiniging) meters op de tablet tonen direct of dorstrommel/dorskorf of ventilator/zeven verliezen veroorzaken.&#10;- Gebruik [-] / [+] of sleep de regelaars in de groene zones (die automatisch meeschuiven bij stijgend vocht), klik op 'SAVE PROFILE' (voeg optioneel notities/tags toe) en beheer opgeslagen instellingen altijd via het schuifbare tabblad 'PROFILES'.&#10;- Tier 3 voegt live kaarten voor Motorbelasting, Efficiëntie en Verwacht Verlies toe." />
+        <text name="rhm_help_calibration_presets_sub" text="Niveau 4 Auto-Optimalisatie Pro: afstellen met één klik" />
+        <text name="rhm_help_calibration_presets_text" text="Niveau 4 ontgrendelt 'AUTO-AFSTELLEN' en actieve bijregeling tijdens het rijden.&#10;&#10;Elke 2 seconden worden rotor en ventilator aangepast aan vocht en onkruid." />
+        <text name="rhm_help_calibration_nav_sub" text="Slepen, dokken &amp; netjes sluiten met Esc" />
+        <text name="rhm_help_calibration_nav_text" text="Net als het HUD kan de Kalibratieterminal aan de bovenbalk worden versleept en magnetisch onder de klok rechtsboven worden vastgezet.&#10;&#10;Druk nogmaals op RShift+K of op Esc om de tablet netjes te sluiten — Esc sluit alleen het pop-upvenster Profiel opslaan of de tablet zelf zonder het FS25-pauzemenu erachter te openen." />
         <text name="rhm_help_presets_title" text="4. Handboek gewasinstellingen (RPM &amp; mm)" />
         <text name="rhm_help_presets_sub1" text="Universele instellingen: Waarom RPM en mm gelijk zijn voor alle combines" />
         <text name="rhm_help_presets_1" text="Op de cabine-kalibratietablet (Rechter Shift + K) worden alle parameters weergegeven in echte fysieke eenheden: omwentelingen per minuut (RPM) en spelingen in millimeter (mm). Fundamentele agronomische wet: de optimale basisinstellingen voor elk gewas zijn IDENTIEK voor alle maaidorsers, ongeacht motorvermogen (van 300 tot 800 pk) of maaibreedte! De biologische eigenschappen van een tarwe-aar of maïskolf veranderen niet: tarwe vereist altijd ~800 RPM trommelsnelheid en ~960 RPM ventilatorlucht, anders blijft het graan ongedorst of wordt het met het kaf uitgeblazen. Motorvermogen en maaibord bepalen enkel de werksnelheid (km/u) en capaciteit (t/u), geregeld door RHM." />
@@ -175,89 +169,91 @@
         <text name="rhm_help_presets_2" text="Voor basiscombines (Tier 1) zonder groene doelzones gelden deze fabriekswaarden:&#10;&#10;- Tarwe: Rotor Speed 780–820 RPM | Concave Clearance 5–7 mm | Fan Speed 940–980 RPM | Upper Sieve 14–15 mm | Lower Sieve 6–8 mm.&#10;&#10;- Gerst: Rotor 780–820 RPM | Dorskorf 6–8 mm | Ventilator 980–1020 RPM | Bovenzeef 14–15 mm | Onderzeef 7–9 mm (stugge kafnaalden eisen krachtige wind).&#10;&#10;- Haver: Rotor 680–720 RPM | Dorskorf 5–7 mm | Ventilator 730–770 RPM | Bovenzeef 14–16 mm | Onderzeef 6–8 mm (licht kaf; wind &gt;850 RPM blaast graan weg).&#10;&#10;- Korrelmaïs: Rotor 310–350 RPM | Dorskorf 28–32 mm | Ventilator 930–970 RPM | Bovenzeef 19–21 mm | Onderzeef 11–13 mm (LET OP: minimaal rotortoerental tegen kolfbreuk!).&#10;&#10;- Zonnebloem: Rotor 340–380 RPM | Dorskorf 23–27 mm | Ventilator 730–770 RPM | Bovenzeef 17–19 mm | Onderzeef 9–11 mm (zacht dorsen spaart droge bloembodems).&#10;&#10;- Koolzaad: Rotor 480–520 RPM | Dorskorf 16–19 mm | Ventilator 680–720 RPM | Bovenzeef 8–10 mm | Onderzeef 3–5 mm (fijn zaad; ventilator &gt;750 RPM verliest oogst).&#10;&#10;- Soja: Rotor 540–580 RPM | Dorskorf 17–19 mm | Ventilator 960–1000 RPM | Bovenzeef 15–17 mm | Onderzeef 8–10 mm.&#10;&#10;- Erwten, Bonen: Rotor 410–450 RPM | Dorskorf 14–16 mm | Ventilator 980–1020 RPM | Bovenzeef 17–19 mm | Onderzeef 8–10 mm.&#10;&#10;- Rijst &amp; Langkorrelige rijst: Rotor 700–740 RPM | Dorskorf 6–8 mm | Ventilator 1030–1070 RPM | Bovenzeef 15–17 mm | Onderzeef 6–8 mm (schurend nat stro).&#10;&#10;- Sorghum: Rotor 580–620 RPM | Dorskorf 17–19 mm | Ventilator 1080–1120 RPM | Bovenzeef 14–16 mm | Onderzeef 7–8 mm (dichte pluimen vereisen een sterke luchtstroom).&#10;&#10;- Graszaad (Papaver, Klaver): Rotor 780–820 RPM | Dorskorf 4–6 mm | Ventilator 430–470 RPM | Bovenzeef 6–8 mm | Onderzeef 2–4 mm (minimale luchtstroom!)." />
         <text name="rhm_help_presets_sub3" text="Hakselaars, rooiers en speciale machines" />
         <text name="rhm_help_presets_3" text="Bij gespecialiseerde machines stuurt Shift+K de specifieke machine-organen aan:&#10;&#10;- Hakselaars: Graanverliezen zijn nul (0%). Maïssilage — Blaasmond 1300–1350 RPM, Hakseltrommel 1150–1170 RPM, Invoerrollen 470–500 RPM. Zwadopraper (hooi/stro) — Blaasmond 1150–1200 RPM, Trommel 1070–1100 RPM, Rollen 450–470 RPM. Direct maaien gras — Blaasmond 1230–1270 RPM, Trommel 1120–1140 RPM, Rollen 410–430 RPM. Populier (houtsnippers) — Blazer 1350–1400 RPM, Hakseltrommel 1180–1200 RPM, Invoerrollen 380–400 RPM.&#10;&#10;- Wortel- en knolrooiers: Aardappelen — Turbine 600–620 RPM, Reinigingsrollen 190–210 RPM, Zeefband 300–320 RPM (spaart knollen). Suikerbieten, Rode bieten (Beetroot) — Blazer 630–650 RPM, Rollen 230–250 RPM, Zeefband 290–310 RPM. Wortels — Turbine 620–640 RPM, Rollen 200–220 RPM, Band 300–310 RPM. Uien — Turbine 840–860 RPM, Rollen 200–220 RPM, Band 260–270 RPM.&#10;&#10;- Groenteoogstmachines: Sperziebonen (Green Beans) — Reinigingsventilator 700–720 RPM, Plukrotor 170–190 RPM, Elevator 280–300 RPM. Spinazie (Spinach) — Ventilator 550–580 RPM, Snijhaspel 140–160 RPM, Elevator 270–290 RPM (zachte bladopname).&#10;&#10;- Katoen: Ventilator 3600–3800 RPM, Spindels 210–230 RPM, Trommels 210–230 RPM.&#10;&#10;- Suikerriet (Sugar Cane): Primaire afzuiger 1150–1200 RPM, Hakseltrommels 180–200 RPM, Elevator 280–300 RPM.&#10;&#10;- Druiven: Schudders 450–470 RPM, Transportband 110–120 RPM, Ventilatoren 1250–1300 RPM.&#10;&#10;- Olijven: Schudders 540–560 RPM, Transportband 105–115 RPM, Ventilatoren 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Gewasvochtigheid: Fysieke effecten en bijsturing" />
-        <text name="rhm_help_presets_4" text="RHM ondersteunt externe vochtigheidsmods en bevat een dagcyclus-weersimulatie (ochtenddauw 16–18%, droog middagvenster 11–13.5%, regen &gt;22%). Veilige vochtdrempel: 14.0% (koolzaad: 9.0%). Elke 1% vocht boven de norm brengt +2% extra motorbelasting en +0.35% onvermijdelijk verlies doordat nat stro graankorrels meesleurt.&#10;&#10;Bijsturing bij vocht boven 14%:&#10;&#10;1. Verhoog het rotortoerental met +50...80 RPM (bijv. tarwe naar 860 ipv 800 RPM) om nat stro door te voeren.&#10;&#10;2. Verhoog de ventilator met +30...50 RPM (990 ipv 950 RPM) om zwaar nat kaf op te lichten.&#10;&#10;3. Zet de bovenzeef +1...2 mm wijder open.&#10;&#10;Op Tier 2–3 verschuift de groene zone vanzelf; op Tier 4 regelt de automatische piloot alles realtime." />
+        <text name="rhm_help_presets_sub4" text="Vochtzones &amp; kalibratie bij vochtig gewas" />
+        <text name="rhm_help_presets_4" text="Vocht beïnvloedt dorsweerstand en graanverliezen in drie duidelijke zones ten opzichte van de veilige grens van elk gewas (bijv. 14.0% voor tarwe, 9.0% voor koolzaad, 15.0% voor maïs):&#10;- Groene Zone (tot grenswaarde): optimaal droog gewas; geen vochtstraf en volledige efficiëntie.&#10;- Gele Zone (+0.1% tot +4.0% boven grens): vochtig stro verhoogt belasting; regelaars naar de verschoven groene doelen bijstellen beperkt verlies sterk, tegen een hogere motorbelasting.&#10;- Rode Zone (&gt; +4.0% boven grens of regen): erg nat gewas; zelfs optimale instellingen voorkomen niet alle vochtverlies en de motorweerstand stijgt sterk.&#10;&#10;Vuistregel bij vochtig graan (14–16%): verhoog rotortoerental (+50–80 TPM), verhoog ventilatortoerental (+30–50 TPM) en open de bovenzeef iets (+1–2 mm). Tier 2–4 tablets verschuiven de groene banden automatisch." />
         <text name="rhm_help_presets_sub5" text="Modgewassen en aangepaste kaarten: Automatische herkenning" />
         <text name="rhm_help_presets_5" text="1. Ingebouwde modgewassen in de RHM-database:&#10;&#10;- Rogge, Triticale, Spelt: instellen als tarwe (Rotor 780–820 RPM, Dorkorf 5–7 mm, Ventilator 940–980 RPM, Zeven 14/7 mm).&#10;&#10;- Boekweit: Rotor 530–570 RPM, Dorskorf 12–14 mm, Ventilator 730–770 RPM, Zeven 12/6 mm.&#10;&#10;- Gierst: Rotor 780–820 RPM, Dorskorf 5–7 mm, Ventilator 850–890 RPM, Zeven 14/7 mm.&#10;&#10;- Lijnzaad, Mosterd: Rotor 830–870 RPM, Dorskorf 14–16 mm, Ventilator 780–820 RPM, Zeven 9/4 mm.&#10;&#10;- Papaver: Rotor 430–470 RPM, Dorskorf 12–14 mm, Ventilator 430–470 RPM, Zeven 7/3 mm (microzaad!).&#10;&#10;- Hennep: Rotor 630–670 RPM, Dorskorf 12–14 mm, Ventilator 830–870 RPM, Zeven 14/7 mm.&#10;&#10;- Saffloer: als zonnebloem (Rotor 340–380 RPM, Ventilator 730–770 RPM, Zeven 18/10 mm).&#10;&#10;- Klaverzaad: Rotor 780–820 RPM, Dorskorf 4–6 mm, Ventilator 430–470 RPM, Zeven 7/3 mm.&#10;&#10;- Luzerne (kuilvoer): Hakselaar — Blaasmond ~1250, Trommel ~1130, Rollen ~420 RPM.&#10;&#10;2. Automatische herkenning van onbekende gewassen: RHM leest hectolitergewicht en stro uit de kaart. 4-familie-regel (Tier 1): granen met stro = tarwe; fijne oliezaden = koolzaad; peulvruchten = erwten; grassen = minimale wind. Op Tier 2–4 licht de groene zone vanzelf op." />
-
-        <!-- PAGE 5: FIELD JOB COUNTER & FLEET RECORDS (SHIFT+J / SHIFT+R) -->
-        <text name="rhm_help_trip_title" text="5. Perceelteller &amp; Vlootbeheer (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Logboek van het huidige perceel: nauwkeurige registratie" />
-        <text name="rhm_help_trip_1" text="Druk op Rechter Shift + J in de cabine om de centrale met 4 tabbladen te openen. Het eerste tabblad fungeert als digitale veldteller: het telt de gemaaide oppervlakte in hectaren, weegt de opbrengst in tonnen en liters, meet de zuivere maaitijd (zonder lostijden en keren) en berekent de gemiddelde perceelopbrengst en het werktempo in tonnen en hectaren per uur. Zo kent u de werkelijke opbrengst lang voordat het graan naar de silo gaat." />
-        <text name="rhm_help_trip_sub2" text="Financieel opbrengstverlies, chauffeursbeoordeling &amp; Diagnose" />
-        <text name="rhm_help_trip_2" text="De teller registreert niet alleen verloren tonnen, maar berekent ook de financiële schade in spelvaluta (€, $ of £) aan de hand van actuele marktprijzen. Een algoritme beoordeelt het rijgedrag van [A] (uitmuntend, minder dan 1% verlies) tot [E] (ondermaats, zware verliezen). Onder de score tonen vier diagnosebalken de oorzaken: te hoge rijsnelheid, vochtig gewas, slijtage van maaimesjes of dwarshelling op heuvels." />
-        <text name="rhm_help_trip_sub3" text="Snelle reset van de teller in de cabine (Rechter Shift + R)" />
-        <text name="rhm_help_trip_3" text="Bij het oprijden van een nieuw veld of voor een proefmeting hoeft u geen menu's te openen: houd Rechter Shift + R 1 seconde ingedrukt achter het stuur. De teller springt direct op nul met een geluidssignaal en schermmelding. In de spelinstellingen is er bovendien een slimme autoreset-functie (Smart) die de teller vanzelf leegt bij het wisselen van veldnummer of gewassoort in de tank." />
-        <text name="rhm_help_trip_sub4" text="Perceelregister, seizoenhistorie &amp; Vlootoverzicht" />
-        <text name="rhm_help_trip_4" text="Het tabblad «Bedrijfspercelen» houdt alle eigen percelen bij met oppervlakte en eerdere oogsten. «Seizoensanalyse» toont de dynamiek over maanden en jaren. In «Machinepark» houdt de bedrijfsleider live toezicht op alle maaidorsers: actieve bestuurder (speler of knecht), gewas, snelheid, motorbelasting, capaciteit t/u, messenslijtage en elektronicapakket." />
-
-        <!-- PAGE 6: CROP LOSSES & ROOT CAUSES -->
+        <text name="rhm_help_trip_title" text="5. Velddossier, Rit- &amp; Vlootanalyse (RShift+J)" />
+        <text name="rhm_help_trip_sub1" text="Analysecentrum met 5 tabbladen (in cabine &amp; te voet)" />
+        <text name="rhm_help_trip_1" text="Druk op elk moment op RShift+J — zowel in een maaidorser als te voet — om het Analysecentrum te openen (druk opnieuw op RShift+J of Esc om te sluiten). In een maaidorser ziet u 5 tabbladen (te voet 4 bedrijfstabbladen):&#10;1. Huidige rit (dagteller in een maaidorser)&#10;2. Boerderijvelden &amp; Velddossier&#10;3. Maaidorser-vloot (live telemetrie van alle oogstmachines)&#10;4. Seizoensanalyse (jaar- &amp; gewasoverzichten)&#10;5. 'RH Map' (interactieve vochtkaart &amp; gescande perceelgrenzen)." />
+        <text name="rhm_help_trip_sub2" text="Huidige rit, 5 verliesoorzaken &amp; snelle reset (RShift+R)" />
+        <text name="rhm_help_trip_2" text="In een maaidorser houdt Huidige rit live het geoogste oppervlak (ha), nettogewicht (t), brandstofverbruik (L), werktijd, opbrengst (t/ha), financieel verlies en efficiëntiecijfer van [A] (beste) tot [D] bij. Vijf diagnosebalken tonen exacte verliesoorzaken: Snelheid/Overbelasting, Kalibratie-instellingen, Vocht, Maaibordslijtage en Veldhelling.&#10;&#10;Houd RShift+R 1 seconde in de cabine ingedrukt om de teller te resetten en de werkgang te archiveren, of gebruik 'Rit auto-resetten' (Slim / Gewaswissel / Handmatig) in ESC-instellingen." />
+        <text name="rhm_help_trip_sub3" text="Vernieuwde Boerderijvelden &amp; geïntegreerd Velddossier" />
+        <text name="rhm_help_trip_3" text="Het tabblad Boerderijvelden toont één overzichtelijke rij per veld of samengevoegd perceelcluster (geen dubbele gewas- of strorijen), met filters voor Eigendom (Alle / Eigen / Contracten), Status (Bezig / Klaar / Groeiend / Geoogst) en Seizoen/Totaal.&#10;&#10;Druk op X (of 'Veld openen') op een rij om het gedetailleerde Velddossier te openen: echte gescande oppervlakte, gewastabbladen als meerdere gewassen een samengevoegd perceel delen, een eigen Stro-kaart (status, marge, geraapte massa), 5 verliesoorzaakbalken, perceelsamenstelling en een logboek per machine." />
+        <text name="rhm_help_trip_sub4" text="Maaidorser-vloot &amp; meerjarige Seizoensanalyse" />
+        <text name="rhm_help_trip_4" text="Met Maaidorser-vloot inspecteert u elke oogstmachine op uw boerderij overal in realtime — actuele locatie (Veld # of Geparkeerd op erf), snelheid, motorbelasting, doorvoer (t/h), graantankniveau, maaibordslijtage en elektronicaniveau.&#10;&#10;Seizoensanalyse bundelt meerjarige bedrijfsprestaties, topgewassen en totale verliesstatistieken over seizoenen heen." />
         <text name="rhm_help_croploss_title" text="6. Oogstverliezen &amp; Oorzakenanalyse" />
-        <text name="rhm_help_croploss_sub1" text="Fysieke aftrek van graan direct uit de graantank" />
-        <text name="rhm_help_croploss_1" text="In Realistic Harvesting zijn verliezen geen cosmetische getallen. Graan dat niet tijdig wordt afgescheiden of over de zeven waait met het kaf, wordt in realtime fysiek afgetrokken van de inhoud van de graantank! Wie te hard rijdt, ziet de tankinhoud trager stijgen en levert 5% tot 15% minder graan af per hectare dan mogelijk was. Bij zwadafleg komt het verloren graan in het strozwad terecht. Bij hakselaars en katoenplukkers zijn graanverliezen uitgeschakeld, omdat de totale biomassa wordt geoogst." />
-        <text name="rhm_help_croploss_sub2" text="Vier verliesfactoren &amp; Hoe ze te verhelpen" />
-        <text name="rhm_help_croploss_2" text="Totale verliezen ontstaan door vier oorzaken: 1. Snelheid en overbelasting: volgens ISO 8210 ontstaan afscheidingsverliezen boven 80% motorbelasting, overschrijden ze de toelaatbare 1% bij 95% belasting en lopen de zeven boven 110% over met massaal graanverlies op het veld. Oplossing: houd de motorbelasting tussen 85–90%. 2. Vocht en dauw: boven 14% vocht gaat nat stro klitten en houdt het graan vast (+0,35% verlies per 1% extra vocht). Oplossing: dors overdag in de zon. 3. Messenslijtage: botte mesjes (> 15% slijtage) slaan aren stuk vóór de invoer (tot 3% verlies). Oplossing: maaibalk op tijd slijpen. 4. Helling: scheefstand van meer dan 4° schuift de massa naar één kant van de zeven (tot 5% verlies)." />
-        <text name="rhm_help_croploss_sub3" text="Akoestische cabine-zoemer (Smart Buzzer): overbelasting" />
-        <text name="rhm_help_croploss_3" text="Wanneer de motorbelasting boven 95% stijgt of de verliezen boven 5% uitkomen, klinkt een landbouwalarm in de cabine. In de aanbevolen Smart Buzzer-modus klinken drie vriendelijke tonen van 0,3 seconde, gevolgd door 18 seconden pauze, zodat de bestuurder alert blijft zonder aanhoudend gepiep. Alarm gehoord? Vaart minderen, zeefstanden controleren in Shift+K of de hakselaar uitschakelen: de verliezen stoppen meteen. Het volume is instelbaar van 0% tot 100% in de spelopties." />
-
-        <!-- PAGE 7: ELECTRONICS PROGRESSION PACKAGES (TIERS 1-4) -->
+        <text name="rhm_help_croploss_sub1" text="Fysieke graantank-aftrek &amp; gedrag bij strozwad" />
+        <text name="rhm_help_croploss_1" text="Oogstverliezen in Realistic Harvesting zijn volledig fysiek: niet-gedorst of over de zeven geblazen graan wordt direct afgetrokken van de opbrengst die de graantank ingaat in plaats van nepgetallen te tonen. Te zware belasting of slechte afstelling verlaagt merkbaar het geoogste tonnage.&#10;&#10;Bij actief strozwad belandt niet-gescheiden graan achteruit in het zwad; bij veldhakselaars en katoenplukkers is dorsverlies 0% omdat de hele biomassa wordt geoogst." />
+        <text name="rhm_help_croploss_sub2" text="Vijf hoofd-verliesoorzaken &amp; hoe u ze minimaliseert" />
+        <text name="rhm_help_croploss_2" text="Alle verliezen worden in RShift+J over 5 oorzaken bijgehouden:&#10;1. Snelheid &amp; Overbelasting: motorbelasting boven 85–95% duwen overbelast scheiding en zeven.&#10;2. Kalibratie-instellingen: rotor, dorskorf, ventilator of zeven buiten de groene zone breken graan of blazen schone korrels naar buiten.&#10;3. Gewasvocht: oogsten boven de veilige vochtgrens in de Gele of Rode zone laat nat stro graan vasthouden.&#10;4. Maaibordslijtage: botte messen slaan aren los bij het maaibord — repareer maaiborden tijdig.&#10;5. Veldhelling: zijhelling (&gt;4°) schuift materiaal naar één kant van de zeefkast en verlaagt scheiding." />
+        <text name="rhm_help_croploss_sub3" text="Cabine-overbelastingsalarm &amp; schermdiagnose" />
+        <text name="rhm_help_croploss_3" text="Wanneer de motorbelasting boven 95% komt of verliezen sterk stijgen, geeft de cabineterminal een overbelastingsalarm. In de aanbevolen modus 'Smart Buzzer' klinken drie korte piepjes met 18 seconden pauze om te waarschuwen zonder constant gepiep.&#10;&#10;Hoort u het alarm, minder dan vaart, controleer uw RShift+K-kalibratiezones (vooral SEP/CLN), check Verstopping % of zet de strohakselaar uit voor extra vermogensreserve." />
         <text name="rhm_help_upgrades_title" text="7. Elektronicapakketten (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Upgrades in de werkplaats: 4 niveaus voor elk budget" />
-        <text name="rhm_help_upgrades_1" text="Elke maaidorser in het spel (bij aankoop bij de dealer of al aanwezig op het erf) kan worden uitgerust met een RHM-elektronicapakket. Rijd de werkplaatszone in, druk op configureren en kies «RHM Elektronicapakket». Er zijn vier niveaus: Tier 1 «Standaard» (0 €, mechanische fabrieksbasis), Tier 2 «Sensorset» (3.500 €), Tier 3 «Opbrengstmonitor» (8.500 €) en Tier 4 «Opti-Harvest AI» (15.000 €). Het actieve niveau staat vermeld in de titelbalk van Shift+K en in het vlootregister." />
-        <text name="rhm_help_upgrades_sub2" text="Tier 1 (Basismechaniek) versus Tier 2 (Sensorset)" />
-        <text name="rhm_help_upgrades_2" text="Tier 1-dorsers bieden een eenvoudige mechanische bediening zonder elektronica: het HUD toont streepjes in plaats van verliezen, de terminal heeft geen hulprichtingen, de chauffeur stuurt op het gehoor en ingehuurde knechten maken forse afstelfouten (tot ±18%). Het Tier 2-pakket (3.500 €) is de essentiële basisupgrade: het installeert piëzo-elektrische verliessensoren (verliespercentage op de HUD) en ontgrendelt groene richtzones in Shift+K. De foutmarge van knechten daalt naar ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Tier 3 (Telemetrie &amp; Profielen) en Tier 4 (Opti-Harvest AI)" />
-        <text name="rhm_help_upgrades_3" text="Pakket Tier 3 (8.500 €) voegt een optische vochtmeter toe (% vocht op HUD), opent live-kaarten voor belasting en efficiëntie in Shift+K, maakt het opslaan van eigen profielen mogelijk en opent vlootmonitoring in Shift+J (knechtenfout daalt naar ±4%). Het vlaggenschippakket Tier 4 (15.000 €) activeert de volledige stuurautomaat: «AI AUTO-CALIB» stelt de machine met één klik in, actieve bijsturing corrigeert elke 2 seconden trommel en wind bij wisselend gewas, vochtstraf wordt met 50% gedempt en knechten dorsen met 0% fout." />
-
-        <!-- PAGE 8: AI WORKERS & AUTOPILOTS -->
+        <text name="rhm_help_upgrades_sub1" text="Vier elektronica-niveaus bij dealer &amp; werkplaats" />
+        <text name="rhm_help_upgrades_1" text="Elke combine is uit te breiden in winkel of werkplaats:&#10;- Niveau 1 'Mechanisch' (€0)&#10;- Niveau 2 'Verliessensoren' (€3.500)&#10;- Niveau 3 'Telemetrie' (€8.500)&#10;- Niveau 4 'Auto-Optimalisatie Pro' (€15.000)" />
+        <text name="rhm_help_upgrades_sub2" text="Niveau 1 (Mechanisch) vs Niveau 2 (Verliessensoren)" />
+        <text name="rhm_help_upgrades_2" text="Tier 1 maaidorsers hebben geen elektronische sensoren: het HUD toont '--%' voor verlies en vocht, groene zones op RShift+K-schuiven zijn verborgen en ingehuurde AI-helpers maken grote afstelfouten (tot ±18%).&#10;&#10;Tier 2 (€3.500) plaatst piëzo-elektrische zeefverliessensoren (live Verlies % op HUD), toont groene optimale zones op alle RShift+K-regelaars, ontgrendelt 'SAVE PROFILE' / 'PROFILES' gewasgeheugen en verlaagt de AI-afstelfout naar ±10%." />
+        <text name="rhm_help_upgrades_sub3" text="Niveau 3 (Telemetrie) &amp; Niveau 4 (Auto-Optimalisatie Pro)" />
+        <text name="rhm_help_upgrades_3" text="Niveau 3 (€8.500): vochtsensor, live kaarten, vloot en ±4% AI-fout.&#10;&#10;Niveau 4 (€15.000): 'AUTO-AFSTELLEN', elke 2 s bijregelen en 0% AI-fout." />
         <text name="rhm_help_ai_workers_title" text="8. Inhuurknechten &amp; Autopiloten" />
-        <text name="rhm_help_ai_workers_sub1" text="Automatische snelheidsregeling &amp; Knecht-afremming" />
-        <text name="rhm_help_ai_workers_1" text="Ingehuurde AI-helpers en automatische assistenten rijden niet langer blindelings op topsnelheid terwijl ze graan verliezen. RHM controleert hun snelheid rechtstreeks via het motormanagement en houdt knechten veilig binnen 85–95% motorbelasting. Als op oneffen terrein de verliezen boven de ingestelde boerderijdrempel (2,0%) komen, remt de machine de knecht automatisch af om graanverlies in het stro te vermijden." />
+        <text name="rhm_help_ai_workers_sub1" text="Motorsnelheidsregeling &amp; AI-immuniteit voor verstopping" />
+        <text name="rhm_help_ai_workers_1" text="Ingehuurde AI-helpers en veld-autopiloten worden automatisch geregeld via de motorbelastingsregelaar van de maaidorser zodat ze niet langer onrealistisch hard door velden jagen met enorme verliezen. De regelaar houdt helpers in een productieve band van 85–95% belasting en remt automatisch af als verliezen boven de doellimiet van uw bedrijf stijgen.&#10;&#10;Om onbeheerde helpers betrouwbaar te houden, zijn AI-helpers immuun voor verstopping van het opvoerkanaal." />
         <text name="rhm_help_ai_workers_sub2" text="Vakmanschap van knechten: invloed van machine-uitrusting" />
-        <text name="rhm_help_ai_workers_2" text="Wanneer een knecht achter het stuur kruipt, stelt hij de machine zelf af. De kwaliteit van zijn werk hangt direct af van het aanwezige elektronicapakket: op Tier 1-machines werkt de knecht als een onervaren leerling met afstelfouten tot ±18% (wat leidt tot graanverlies of overmatig brandstofverbruik). Op Tier 2 zakt de afwijking naar ±10%, op Tier 3 naar ±4%, en op Tier 4 met Opti-Harvest levert de knecht vlekkeloos werk met 0% foutmarge." />
+        <text name="rhm_help_ai_workers_2" text="De nauwkeurigheid van helpers hangt af van het niveau: Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimalisatie Pro) 0%." />
         <text name="rhm_help_ai_workers_sub3" text="Behoud van eigen afstellingen &amp; Rijdend lossen" />
         <text name="rhm_help_ai_workers_3" text="Als u de maaidorser zelf in Shift+K heeft afgesteld of een profiel hebt opgeslagen, controleer dan de spelopties: de optie «Knechtinstellingen» staat standaard op «Mijne behouden». In deze stand raakt de knecht uw instellingen nooit aan. «Automatisch bijstellen» herberekent op basis van machineniveau en «Uitgeschakeld» verbiedt elke wijziging. Rijdend lossen in overlaadwagens wordt volledig ondersteund zonder dat de maaidorser stopt." />
-
-        <!-- PAGE 9: CROP MOISTURE & DIURNAL WEATHER -->
-        <text name="rhm_help_moisture_title" text="9. Gewasvochtigheid &amp; Dagelijkse weercyclus" />
-        <text name="rhm_help_moisture_sub1" text="Dagelijkse vochtigheidscyclus: optimale uren benutten" />
-        <text name="rhm_help_moisture_1" text="De mod berekent een harmonische dagelijkse vochtigheidscyclus en leest externe weersystemen uit. De vochtigheid van het gewas fluctueert door de dag heen: tussen 03:00 en 08:00 uur 's ochtends zorgt zware dauw voor 16–18% graanvocht — dorsen wordt afgeraden vanwege zware belasting op het mechaniek. Van 08:00 tot 11:30 uur verdampt de ochtendzon het vocht. Het gouden oogstvenster loopt van 11:30 tot 18:30 uur: de zon droogt het gewas naar ideale 11–13%, het stro wordt breekbaar, de machine draait soepel en verliezen zijn minimaal. Na 19:30 uur maakt avonddauw het stro weer vochtig." />
-        <text name="rhm_help_moisture_sub2" text="Waarom oogsten in de regen uit den boze is" />
-        <text name="rhm_help_moisture_2" text="Tijdens regenbuien stijgt de vochtigheid razendsnel boven 22%. Kletsnat stro verliest zijn doorstroming, vormt een taaie mat en verstopt de invoer en zevenkast. Graan kleeft aan het natte stro en waait naar buiten (tot 10% direct verlies op het veld), terwijl de motor zwoegt onder drievoudige weerstand. Praktijktip: zet de maaidorser stil zodra het regent en wacht op droog weer. Dorsen in de regen leidt uitsluitend tot opbrengstderving en kosten." />
-        <text name="rhm_help_moisture_sub3" text="De maaidorser afstellen voor vochtig graan (14–16%)" />
-        <text name="rhm_help_moisture_3" text="Als vochtig graan (14–16%) toch binnengehaald moet worden, zet de schuiven dan niet blindelings op maximaal! Open Shift+K: door het vocht schuiven de groene richtzones voor trommel en ventilator vanzelf omhoog. Zet de schuiven precies in deze verschoven groene zone: een snellere trommel binnen het groen trekt vochtig stro makkelijker uit elkaar, en meer wind blaast zwaar kaf effectief uit. Let op: staat de ventilator te hoog in het rood, dan wordt schoon graan het veld op geblazen! Blijf in het groen voor 0% instellingsverlies. Op Tier 4 regelt Opti-Harvest dit geheel automatisch." />
-
-        <!-- PAGE 10: FORAGE, ROOT CROPS & SPECIAL MACHINERY -->
-        <text name="rhm_help_special_title" text="10. Hakselaars, rooiers &amp; Speciale machines" />
-        <text name="rhm_help_special_sub1" text="Zelfrijdende hakselaars: vermogensverdeling &amp; zwaden" />
-        <text name="rhm_help_special_1" text="Hakselaars versnipperen de gehele plant tot kuilvoer, waardoor graanverliezen altijd nul (0%) zijn. Het motorvermogen wordt verdeeld over drie componenten: invoerrollen (18%), hakseltrommel (62%) en uitwerpversneller (20%). Let bij het oprapen van gras- of strozwaden met de pick-up op de zwaddikte: te zware hopen verstoppen de invoerrollen (flessenhals), wat resulteert in piekdruk op de aandrijving en snelheidsverlies." />
-        <text name="rhm_help_special_sub2" text="Wortelgewassen: waarom rooiers 5–8 km/u rijden" />
-        <text name="rhm_help_special_2" text="Ondergrondse wortels (aardappelen, suikerbieten, wortelen, pastinaken, uien) vergen enorme trekkracht: de scharen snijden diep door de zware grond, wat 7 pk per meter werkbreedte vraagt bovenop de 10% hydrostatische basisweerstand van het zware chassis. Daarom rijden bieten- en aardappelrooiers zelfs met meer dan 600 pk niet sneller dan 5–8 km/u. Bovengrondse groenten (bonen, erwten, spinazie) woelen de grond niet om, maar plukhaspels verbruiken aanzienlijke energie om peulen af te rissen." />
+        <text name="rhm_help_moisture_title" text="9. 3-laags vochtsysteem &amp; weer" />
+        <text name="rhm_help_moisture_sub1" text="Drie onafhankelijke fysieke vochtlagen" />
+        <text name="rhm_help_moisture_1" text="Realistic Harvesting modelleert tegelijkertijd drie afzonderlijke vochtkanalen:&#10;1. Graan- / kernvocht (%): inwendig zaadvocht dat langzaam verandert met dag en weer, bepalend voor veilige opslag en dorsenergie.&#10;2. Oppervlaktevocht (Dauw, Stro &amp; Zwaden): reageert snel op ochtend-/avonddauw en regen — vochtig stro wikkelt gemakkelijk en belemmert scheiding zelfs als het graan bijna droog is.&#10;3. Ondergrondvocht (Droog / Optimaal / Kleverig / Modderig): bepaalt trekweerstand voor wortelrooiers en volgt hoe snel het veld opdroogt." />
+        <text name="rhm_help_moisture_sub2" text="Dagelijkse droogcyclus, regen &amp; veldmicroklimaat" />
+        <text name="rhm_help_moisture_2" text="Vocht verandert vloeiend over 24 uur en per terrein:&#10;- Nacht &amp; vroege ochtend (03:00–08:30): dauw verhoogt oppervlakte- en gewasvocht.&#10;- Zonnig dagvenster (11:30–18:30): wind en zon drogen graan en stro terug naar de optimale Groene Zone.&#10;- Terrein &amp; grondsoort: schaduwrijke noordhellingen, lage kommen en zware kleigrond houden vocht langer vast dan zonnige heuveltoppen of zandpercelen.&#10;- Regen: vocht stijgt boven 22%, wat het dorsen zwaar, verliesrijk en gevoelig voor verstopping maakt." />
+        <text name="rhm_help_moisture_sub3" text="Fysica van Groene, Gele &amp; Rode vochtzones" />
+        <text name="rhm_help_moisture_3" text="Afhankelijk van hoever het gewasvocht boven de veilige drempel ligt:&#10;- Groene Zone (tot veilige grens): normale vermogensvraag en geen vochtverlies.&#10;- Gele Zone (+0.1% tot +4.0% boven grens): hogere weerstand; RShift+K-schuiven in de verschoven groene doelen zetten houdt verliezen erg laag, al stijgt de motorbelasting.&#10;- Rode Zone (&gt; +4.0% boven grens of regen): doorweekt stro weerstaat dorsen zwaar, rijsnelheid daalt en enig vochtverlies blijft onvermijdelijk zelfs bij optimale kalibratie." />
+        <text name="rhm_help_moisture_sub4" text="Ingebouwde simulatie vs. externe vochtsynchronisatie" />
+        <text name="rhm_help_moisture_4" text="Onder ESC → Spelinstellingen → Vochtbron kunnen serverbeheerders kiezen:&#10;- Ingebouwd (RHM): gebruikt overal het eigen 3-laags vochtsysteem (velden, HUD, kaart, sondes en fysica).&#10;- Externe sync: haalt graan-/zwadvochtwaarden van een ondersteunde externe bron naar maaidorserfysica, RShift+K, sondes en HUD met behoud van eigen bodem- &amp; voederlagen.&#10;&#10;U kunt Vochtsimulatie ook volledig UIT zetten in de ESC-instellingen als u vochtstraffen wilt overslaan." />
+        <text name="rhm_help_probes_title" text="10. Vochtsondes &amp; Veldvochtkaart" />
+        <text name="rhm_help_probes_sub1" text="Graanvochtmeter (€450 — Winkel → Handgereedschap)" />
+        <text name="rhm_help_probes_1" text="Koop de draagbare Graanvochtmeter in de FS25-winkel onder Handgereedschap om gewassen te voet te keuren voordat u met de maaidorser uitrijdt:&#10;- Loop een staand, oogstbaar gewas in en houd de scantoets ingedrukt (1.5 s meting).&#10;- Lees exact Graanvocht %, de veilige gewasdrempel, Zone-status (Optimaal / Vochtig / Te nat) en een uurprognose voor het droogvenster direct op het live LCD-scherm en infovak.&#10;- Let op: de graanmeter meet alleen staande oogstbare gewassen (stoppels, kale grond en zwaden worden genegeerd)." />
+        <text name="rhm_help_probes_sub2" text="Bodem- &amp; zwadvochtsonde (€320 — Winkel → Handgereedschap)" />
+        <text name="rhm_help_probes_2" text="Koop de Bodem- &amp; zwadvochtsonde onder Handgereedschap om grond en zwaden te testen:&#10;- Op open grond of wortelgewasvelden: voert een sondetest van 1.35 s uit met Ondergrondvocht % en Bodemtoestand (Droog / Optimaal / Kleverig / Modderig) — essentieel vóór het rooien van aardappelen of bieten.&#10;- Op stro-, hooi- of graszwaden en balen: meet Zwad-/Oppervlaktevocht % en droogtrend direct op het LCD-scherm zodat u weet wanneer zwaden klaar zijn voor persen of oprapen." />
+        <text name="rhm_help_probes_sub3" text="Interactieve vocht- &amp; gescande veldkaart (RShift+J → Tab 5)" />
+        <text name="rhm_help_probes_3" text="Open RShift+J en ga naar Tab 5 ('RH Map') om uw hele bedrijf van bovenaf te bekijken:&#10;- Laag Oppervlaktevocht: toont live veldvocht, dauwplekken, schaduwrijke noordhellingen en droogvensters.&#10;- Laag Bodemvocht: toont ondergrondvocht en effecten van grondsoort voor wortelgewassen en droging.&#10;- Laag Mijn velden: toont automatisch gescande echte ploeggeometrie (inclusief samengevoegde clusters, zelf geploegde percelen en actieve contracten). Zweef over een veld voor echte oppervlakte (ha) en staande gewassen." />
+        <text name="rhm_help_clog_title" text="11. Verstoppingssysteem voor opvoerkanaal &amp; trommel" />
+        <text name="rhm_help_clog_sub1" text="Drie ernstniveaus &amp; zelfreiniging door evenwicht" />
+        <text name="rhm_help_clog_1" text="Een maaidorser te hard pushen in vochtig, onkruidrijk of slecht afgesteld gewas bouwt verstopping op in opvoerkanaal en trommel:&#10;- 0–34% (Normaal): schone doorvoer.&#10;- 35–64% (Waarschuwing): belastingsgeluid in de cabine en waarschuwingsbalk op HUD.&#10;- 65–99% (Slipkoppeling): beveiligingskoppeling grijpt in met optionele auto-vertraging en onderbroken invoer.&#10;- 100% (Harde blokkade): dorswerk schakelt uit en voorwaarts oogsten stopt.&#10;&#10;Verstopping werkt op basis van evenwicht, niet als vaste aftelklok: vaart minderen (lagere belasting) laat de trommel weer terugzakken, en maaidorser én maaibord op de kopakker leeg laten draaien spoelt ophoping snel weg." />
+        <text name="rhm_help_clog_sub2" text="Ontstoppen: Opvoerkanaal omkeren (RShift+B) &amp; Handmatig (RShift+C)" />
+        <text name="rhm_help_clog_2" text="Er worden twee authentieke ontstopmethoden ondersteund afhankelijk van de server-verstoppingsmodus:&#10;1. Opvoerkanaal omkeren vanuit cabine (RShift+B ingedrukt houden): kom volledig tot stilstand (&lt; 1.2 km/h) en houd RShift+B ingedrukt om de invoer achteruit te laten draaien en de prop uit te spugen. Verhelpt 35–99% slipkoppelings-storingen in alle modi, en 100% blokkades in de modus 'Alleen omkeren'.&#10;2. Handmatig ontstoppen te voet (RShift+C ingedrukt houden): in modus 'Realistisch' vergrendelt een 100% harde blokkade de aandrijving — stap uit de cabine, loop naar maaibord/opvoerkanaal en houd RShift+C 10 seconden ingedrukt om de verstopte prop los te trekken." />
+        <text name="rhm_help_clog_sub3" text="Oorzaken, ondersteunde machines &amp; compatibiliteit" />
+        <text name="rhm_help_clog_3" text="Verstopping wordt veroorzaakt door acute motoroverbelasting (&gt;=95%), plotselinge massapieken (hopen/dikke zwaden bij hoge last), te veel gewasvocht/dauw, groen onkruid en zware mis-kalibratie in RShift+K.&#10;- Ondersteund: maaidorsers, veldhakselaars en wortelrooiers (katoen, suikerriet, druiven en olijven zijn vrijgesteld).&#10;- AI-helpers: immuun voor verstopping zodat onbeheerde helpers nooit vastlopen.&#10;- Compatibiliteit: als een extern verstoppingsmechanisme wordt gedetecteerd, draagt RHM de verstoppingsregeling automatisch over om dubbele blokkades te voorkomen." />
+        <text name="rhm_help_special_title" text="12. Veldhakselaars, wortelgewassen &amp; speciale machines" />
+        <text name="rhm_help_special_sub1" text="Zelfrijdende veldhakselaars: vermogensverdeling &amp; zwaden" />
+        <text name="rhm_help_special_1" text="Veldhakselaars hakselen hele planten tot kuilvoer, dus het dorsverlies is altijd 0%. Het beschikbare motorvermogen wordt verdeeld over invoerrollen (18%), hakseltrommel (62%) en uitwerpversneller (20%).&#10;&#10;Bij het oprapen van hooi-, stro- of graszwaden met een pick-up verhogen dichte of vochtige zwaden de invoerweerstand en het verstoppingsrisico — controleer zwadvocht eerst met de Bodem- &amp; zwadvochtsonde." />
+        <text name="rhm_help_special_sub2" text="Wortelrooiers: bodemvocht &amp; rooiweerstand" />
+        <text name="rhm_help_special_2" text="Wortelrooiers (aardappelen, suikerbieten, wortelen, pastinaak, uien) trekken ondergrondse scharen door de grond en vragen zwaar trekvermogen (~7 pk per meter werkbreedte plus 10% onderstelweerstand), wat de snelheid natuurlijk beperkt tot 5–8 km/h.&#10;&#10;Ondergrondvocht (gecontroleerd met de Bodemsonde of 'RH Map') beïnvloedt de weerstand sterk: Optimale grond rooit soepel, terwijl Kleverige of Modderige grond rol-/trekweerstand en verstoppingsrisico verhoogt." />
         <text name="rhm_help_special_sub3" text="Katoen, druiven, olijven &amp; Systeemdragers (NEXAT / NEXCO)" />
         <text name="rhm_help_special_3" text="Katoenplukkers verbruiken tot 55 pk per ton ruwe katoen voor het aandrijven van plukspindels en het persen van ronde balen. Druiven- en olijvenoogstmachines simuleren de weerstand van schudstaven en reinigingsventilatoren. Wanneer u de 1.100 pk sterke NEXAT-systeemtrekker met de NEXCO-dorsmodule inzet, geeft RHM het volledige vermogen naadloos door zonder oneigenlijk krachtverlies." />
-
-        <!-- PAGE 11: DIFFICULTY MODES & SETTINGS -->
-        <text name="rhm_help_difficulty_title" text="11. Moeilijkheidsgraden &amp; Instellingen" />
-        <text name="rhm_help_difficulty_sub1" text="Spelstijlen: keuze tussen Arcade, Gematigd en Realistisch" />
-        <text name="rhm_help_difficulty_1" text="Wie geen pk's wil uitrekenen of trommels wil afstellen, kiest een vereenvoudigde stijl in het pauzemenu (Escape → Spelinstellingen): Motorfysica op «Arcade» (Niveau 1) schakelt motorbelasting uit en verwijdert snelheidsbeperkingen. Verliesfysica op «Arcade» heft graanverliezen op — de machine oogst op topsnelheid zoals in het standaardspel. Niveau 2 («Gematigd») vangt fouten op, terwijl Niveau 3 («Realistisch») de volledige DLG-fysica activeert met fysieke aftrek uit de tank." />
-        <text name="rhm_help_difficulty_sub2" text="Selectieve fysicaschakelaars: spel naar wens" />
-        <text name="rhm_help_difficulty_2" text="U hoeft niet alle fysica in één keer uit te zetten — schakel specifieke onderdelen uit: zet «Slijtageverlies» uit als u de maaimesjes niet wilt bijhouden; schakel «Hellingverlies» uit op heuvelachtige kaarten; zet «Vochtsimulatie» uit om 's nachts of in de regen zonder straffen te maaien. De optie «Vermogensboost» voegt +5% tot +50% extra motorreserve toe, ideaal voor zware hellingen." />
-        <text name="rhm_help_difficulty_sub3" text="Geluidssignalen, maateenheden &amp; Multiplayer" />
-        <text name="rhm_help_difficulty_3" text="Bij de audio-instellingen kiest u de overbelastingszoemer in «Smart Buzzer»-modus (drie vriendelijke piepjes), continu of gedempt, en regelt u het volume (0%–100%) met een directe audiotest. Maateenheden wisselen tussen Metrisch (t/ha, t/u), Imperiaal en Bushels. In multiplayer beheert de serverhost de fysicaregels, terwijl HUD-positie, volume en eenheden door elke speler individueel worden ingesteld." />
+        <text name="rhm_help_difficulty_title" text="13. Moeilijkheidsgraden &amp; instellingen" />
+        <text name="rhm_help_difficulty_sub1" text="Moeilijkheidsvoorinstellingen &amp; fysicaschakelaars (ESC → Spelinstellingen)" />
+        <text name="rhm_help_difficulty_1" text="Pas realisme aan via ESC → Spelinstellingen:&#10;- Moeilijkheid: Arcade, Normaal of Realistisch.&#10;- Regelaar: Adaptief, Per machineniveau of Klassiek.&#10;- Losse opties voor snelheidslimiet, vocht, verlies, onkruid, helling en slijtage." />
+        <text name="rhm_help_difficulty_sub2" text="Verstopping, AI-afstelling &amp; rit-resetopties" />
+        <text name="rhm_help_difficulty_2" text="Stem automatisering en mechanische betrouwbaarheid fijn af in Spelinstellingen:&#10;- Opvoerkanaal-verstopping (6 opties): Modus (Uit / Alleen omkeren / Realistisch), Gevoeligheid (Laag / Standaard / Hoog), Factoren (Alleen overbelasting / Alle factoren) en Auto-vertraging bij slipkoppeling.&#10;- AI-helperkalibratie: Spelerinstellingen behouden (aanbevolen), Altijd auto-afstellen of Uitgeschakeld.&#10;- Rit auto-resetten: Slim (Veld-/gewaswissel), Alleen gewaswissel of Handmatig (RShift+R)." />
+        <text name="rhm_help_difficulty_sub3" text="HUD-weergave, geluidssignalen, eenheden &amp; multiplayerregels" />
+        <text name="rhm_help_difficulty_3" text="Personaliseer uw interface onder Algemene instellingen (per speler opgeslagen):&#10;- HUD-zichtbaarheid, HUD-weergavemodus (Compact 4-cel vs. Opbrengstmonitor 8-cel), HUD-stijl, losse celschakelaars en tutorialmeldingen.&#10;- Meeteenheden: Metriek (t/ha, t/h), Imperiaal of Schepels (Bushels).&#10;- Overbelastingsalarm: Smart Buzzer (3 piepjes + wachttijd), Continu of Uitgeschakeld, plus Volume (0–100%).&#10;&#10;In Multiplayer worden alle gameplay-fysica-instellingen uitsluitend beheerd door de serverbeheerder." />
         <text name="rhm_ui_section_separation" text="SCHEIDING" />
         <text name="rhm_ui_section_cleaning" text="REINIGING" />
         <text name="rhm_ui_section_discharge" text="LOSSEN" />
         <text name="rhm_ui_section_performance" text="PRESTATIES" />
-        <text name="rhm_ui_tier1_manual" text="TIER 1 - MECHANISCH" />
-        <text name="rhm_ui_tier2_sensors" text="TIER 2 - SENSOREN" />
-        <text name="rhm_ui_tier3_monitor" text="TIER 3 - TELEMETRIE" />
-        <text name="rhm_ui_tier4_opti" text="TIER 4 - AI OPTI" />
+        <text name="rhm_ui_tier1_manual" text="NIV. 1 - HANDMATIG" />
+        <text name="rhm_ui_tier2_sensors" text="NIV. 2 - SENSOREN" />
+        <text name="rhm_ui_tier3_monitor" text="NIV. 3 - TELEMETRIE" />
+        <text name="rhm_ui_tier4_opti" text="NIV. 4 - AUTO-PRO" />
         <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="MOTORBELASTING" />
         <text name="rhm_ui_card_efficiency" text="EFFICIËNTIE" />
         <text name="rhm_ui_card_predicted_loss" text="VERWACHT VERLIES" />
-        <text name="rhm_ui_btn_ai_auto" text="AI AUTO-KALIBRATIE" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (LOCKED)" />
+        <text name="rhm_ui_btn_ai_auto" text="AUTO-AFSTELLEN" />
+        <text name="rhm_ui_btn_auto_locked" text="AUTO (SLOT)" />
         <text name="rhm_ui_btn_load_preset" text="PROFIEL LADEN" />
         <text name="rhm_ui_btn_save_profile" text="PROFIEL OPSLAAN" />
         <text name="rhm_ui_btn_load_locked" text="LOAD (LOCKED)" />
@@ -270,9 +266,9 @@
         <text name="rhm_ui_env_moisture" text="HOGE VOCHTIGHEID" />
         <text name="rhm_ui_env_weeds" text="ONKRUIDAANTASTING" />
         <text name="rhm_ui_env_damp_weeds" text="VOCHTIG EN ONKRUID" />
-        <text name="rhm_msg_req_tier4" text="Requires Opti-Harvest AI (Tier 4)" />
-        <text name="rhm_msg_req_tier3" text="Profiles require Telemetry Monitor (Tier 3)" />
-        <text name="rhm_msg_req_tier2" text="Profielen vereisen Sensorpakket (Tier 2 of hoger)" />
+        <text name="rhm_msg_req_tier4" text="Vereist Auto-Optimalisatie Pro (Niveau 4)" />
+        <text name="rhm_msg_req_tier3" text="Vereist Opbrengst- &amp; vochttelemetrie (Niveau 3)" />
+        <text name="rhm_msg_req_tier2" text="Profielen vereisen Verliessensoren (Niveau 2 of hoger)" />
         <text name="rhm_msg_profile_saved" text="Saved Profile: %s" />
         <text name="rhm_msg_profile_loaded" text="Loaded Profile: %s" />
         <text name="rhm_msg_profile_not_found" text="No saved profile found for this crop" />
@@ -280,7 +276,7 @@
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="Afstelling door helpers" />
-        <text name="rhm_setting_ai_tuning_long" text="Bepaalt hoe AI-helpers en Courseplay omgaan met maaidorserafstelling. 'Mijn instellingen behouden' beschermt handmatige waarden en profielen. 'Altijd automatisch' herberekent volgens elektronicapakket. 'Uitgeschakeld' voorkomt wijzigingen door helpers." />
+        <text name="rhm_setting_ai_tuning_long" text="Bepaalt hoe helpers en Courseplay de kalibratie beheren. 'Eigen instellingen behouden' beschermt handmatige waarden. 'Altijd afstellen' rekent per niveau. 'Uitgeschakeld' verbiedt wijzigingen." />
         <text name="rhm_setting_ai_tuning_keep" text="Instellingen behouden" />
         <text name="rhm_setting_ai_tuning_auto" text="Altijd automatisch" />
         <text name="rhm_setting_ai_tuning_disabled" text="Uitgeschakeld" />
@@ -305,11 +301,11 @@
         <text name="rhm_tut_headland_title" text="Snelheidsgeheugen" />
         <text name="rhm_tut_headland_msg" text="Bij het heffen van het maaibord op de wendakker onthoudt de combine de werksnelheid, waardoor de volgende baan soepel en schokvrij start." />
         <text name="rhm_tut_upgrade_title" text="Combine Upgrades" />
-        <text name="rhm_tut_upgrade_msg" text="Basis combines vereisen handmatige instelling. Upgrade naar Sensorpakket (Tier 2), Opbrengstmonitor (Tier 3) of Opti-Harvest AI (Tier 4) bij de dealer." />
+        <text name="rhm_tut_upgrade_msg" text="Basismachines vereisen handmatige afstelling. Upgrade in de werkplaats naar Verliessensoren (Niv. 2), Telemetrie (Niv. 3) of Auto-Optimalisatie Pro (Niv. 4)." />
         <text name="rhm_tut_hud_drag_title" text="Interactieve HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="U kunt de HUD overal op het scherm verplaatsen door de linkermuisknop (LMB) op het paneel ingedrukt te houden, of magnetisch vastzetten onder het F1-menu en aan de schermranden." />
+        <text name="rhm_tut_hud_drag_msg" text="Druk op de middelste muisknop om de cursor vrij te geven en sleep de HUD met de linkermuisknop naar wens." />
         <text name="rhm_tut_trip_title" text="Veldteller &amp; Logboek" />
-        <text name="rhm_tut_trip_msg" text="Druk op Shift+J om opbrengstsamenvattingen, verliesanalyses en vlootstatus te bekijken. Houd in de cabine 1 seconde Shift+R ingedrukt om de teller voor een nieuw veld snel te resetten!" />
+        <text name="rhm_tut_trip_msg" text="Druk op Rechter Shift + J voor oogst- en vlootoverzicht. Houd Rechter Shift + R 1 s ingedrukt om te resetten!" />
         <text name="rhm_tut_chopper_title" text="Strohakselaar Belasting" />
         <text name="rhm_tut_chopper_msg" text="Het hakselen van stro verbruikt 15-20% extra motorvermogen vergeleken met zwadafleg. Schakel over naar zwadafleg als u in dichte gewassen meer rijsnelheid nodig heeft." />
         <text name="rhm_setting_wear_loss_short" text="Mechanische slijtageverliezen" />
@@ -317,9 +313,8 @@
         <text name="rhm_ui_wear_loss" text="Slijtageverlies" />
         <text name="rhm_ui_cutter_wear" text="Maaibalkslijtage" />
         <text name="rhm_ui_combine_wear" text="Dorserslijtage" />
-        <!-- Harvest History & Field Trip Telemetry -->
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="Oogsthistorie &amp; Veldteller" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="Veldteller resetten (ingedrukt houden)" />
+        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Oogstlogboek &amp; veldkaart" />
+        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Veldteller resetten (vasthouden)" />
         <text name="rhm_trip_reset_done" text="Veldteller gereset!" />
         <text name="rhm_tab_trip" text="Huidig veld / Teller" />
         <text name="rhm_tab_trip_desc" text="Live telemetrie voor geoogst volume, bewerkte oppervlakte, gemiddelde opbrengst en verliezen." />
@@ -406,7 +401,7 @@
         <text name="rhm_advice_wear" text="Verhoogd verlies door versleten messen of slaglijsten. Voer onderhoud uit in de werkplaats." />
         <text name="rhm_advice_slope" text="Zijdelingse helling zorgt voor ongelijke zeefbelasting. Verlaag de snelheid op hellingen." />
         <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Werkuren" />
+        <text name="rhm_col_hours" text="Actieve oogsttijd" />
         <text name="rhm_col_harvested" text="Geoogst" />
         <text name="rhm_col_lost" text="Verliezen" />
         <text name="rhm_col_rank" text="Klasse" />
@@ -415,7 +410,7 @@
         <text name="rhm_setting_ai_limiter_desc" text="Beperkt automatisch de snelheid van AI-helpers wanneer het verlies de drempelwaarde overschrijdt." />
         <text name="rhm_setting_ai_threshold_title" text="AI-VERLIESDREMPEL" />
         <text name="rhm_setting_ai_threshold_desc" text="Maximaal toelaatbaar verliespercentage voordat de AI-helper automatisch afremt." />
-        <text name="rhm_setting_volunteer_title" text="OPSLAG / ONKRUID" />
+        <text name="rhm_setting_volunteer_title" text="OPSLAG" />
         <text name="rhm_setting_volunteer_desc" text="Veroorzaakt opslag en onkruid achter de maaidorser in zones met hoge verliezen (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="AUTO-RESET BIJ VELDWISSEL" />
         <text name="rhm_setting_autoreset_desc" text="Huidige meting automatisch archiveren en veldteller resetten bij het betreden van een ander veld." />
@@ -498,7 +493,7 @@
         <text name="rhm_slopeloss_long" text="Simuleert ophoping van graan aan één kant van de zeven op hellingen van meer dan 4° (tot 5% verlies). Uitschakelen om hellingverliezen uit te zetten." />
         <text name="rhm_weedload_short" text="Onkruidweerstand" />
         <text name="rhm_weedload_long" text="Vezelig onkruid wikkelt zich om de dorscilinder en verhoogt de mechanische weerstand en motorbelasting (tot +25%). Uitschakelen om invloed op motorvermogen te voorkomen." />
-            <text name="rhm_fleet_badge_mission" text="[Contract]" />
+        <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Gehuurd]" />
         <text name="rhm_cause_settings" text="Machine-instellingen &amp; kalibratie" />
         <text name="rhm_advice_settings" text="Overheersend verlies door niet-geoptimaliseerde kalibratie. Pas dorskorfspleet, trommelsnelheid en zeven aan voor het huidige gewas." />
@@ -510,7 +505,7 @@
         <text name="rhm_fuel_expense" text="Brandstofkosten" />
         <text name="rhm_net_margin" text="Netto operationele marge" />
         <text name="rhm_tut_calib_warn_title" text="MAAIDORSER KALIBRATIE" />
-        <text name="rhm_tut_calib_warn_msg" text="De maaidorser is nog niet gekalibreerd voor %s! Onjuiste afstellingen veroorzaken extra motorbelasting en graanverliezen. Druk op Shift+K om fabrieksinstellingen te laden." />
+        <text name="rhm_tut_calib_warn_msg" text="De maaidorser is nog niet gekalibreerd voor %s! Druk op Rechter Shift + K om af te stellen." />
         <text name="rhm_tut_calib_warn_params_msg" text="Suboptimale instellingen gedetecteerd voor %s (%s buiten tolerantie)! Dit verlaagt capaciteit en verhoogt verliezen. Druk op Shift+K om te kalibreren." />
         <text name="rhm_tut_calib_ok_title" text="OPTIMALE INSTELLINGEN BEVESTIGD" />
         <text name="rhm_tut_calib_ok_msg" text="Alle dors- en reinigingssystemen zijn binnen optimale tolerantie afgesteld voor %s. Maximale capaciteit actief!" />
@@ -527,7 +522,6 @@
         <text name="rhm_hud_style_desc" text="Kies tussen de compacte telemetriebalk van één rij (4 cellen) en de uitgebreide opbrengstmonitor (8 cellen met massastroom, gemiddelde opbrengst, veldvoortgang en kilometerteller)." />
         <text name="rhm_hud_style_compact" text="Compact (4 cellen)" />
         <text name="rhm_hud_style_expanded" text="Opbrengstmonitor (8 cellen)" />
-        <!-- HUD Layout Variants & Headers -->
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
         <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
@@ -550,14 +544,12 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <!-- Threshing System Badges -->
         <text name="rhm_threshing_walker" text="Stroschudder" />
         <text name="rhm_threshing_rotor" text="Axiaalrotor" />
         <text name="rhm_threshing_hybrid" text="Hybride APS" />
         <text name="rhm_threshing_forage" text="Veldhakselaar" />
         <text name="rhm_threshing_root" text="Wortelrooier" />
         <text name="rhm_threshing_specialty" text="Speciaal" />
-        <!-- Calibration Terminal Subtitles & Profiles Page -->
         <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
         <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
         <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
@@ -582,23 +574,23 @@
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RHM: Apply AI Auto-Calibration" />
-        <text name="input_RHM_ROTOR_INC" text="RHM: Rotor Speed (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RHM: Rotor Speed (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RHM: Concave / Feed (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RHM: Concave / Feed (-)" />
-        <text name="input_RHM_FAN_INC" text="RHM: Fan Speed (+)" />
-        <text name="input_RHM_FAN_DEC" text="RHM: Fan Speed (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RHM: Upper Sieve (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RHM: Upper Sieve (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RHM: Lower Sieve (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RHM: Lower Sieve (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RHM: Target Engine Load (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RHM: Target Engine Load (-)" />
+        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Auto-afstellen toepassen (Niv. 4)" />
+        <text name="input_RHM_ROTOR_INC" text="RH: Rotortoerental (+)" />
+        <text name="input_RHM_ROTOR_DEC" text="RH: Rotortoerental (-)" />
+        <text name="input_RHM_CONCAVE_INC" text="RH: Dorscontra / invoer (+)" />
+        <text name="input_RHM_CONCAVE_DEC" text="RH: Dorscontra / invoer (-)" />
+        <text name="input_RHM_FAN_INC" text="RH: Ventilatortoerental (+)" />
+        <text name="input_RHM_FAN_DEC" text="RH: Ventilatortoerental (-)" />
+        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Bovenzeef (+)" />
+        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Bovenzeef (-)" />
+        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Onderzeef (+)" />
+        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Onderzeef (-)" />
+        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Doelmotorbelasting (+)" />
+        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Doelmotorbelasting (-)" />
         <text name="rhm_warn_external_physics_override" text="Waarschuwing: een externe mod heeft interne fysicafuncties van Realistic Harvesting buiten de officiële API om aangepast. Dit kan leiden tot onjuiste motorbelasting, vastgelopen snelheidsbegrenzer of foutieve oogstverliezen. Schakel onofficiële add-ons van derden uit." />
         <text name="rhm_warn_conflicting_combine_mod" text="Waarschuwing: er is naast Realistic Harvesting een andere mod voor maaidorserrealisme of snelheids- en belastingsregeling geladen. Het tegelijk uitvoeren van twee fysicaregelaars voor maaidorsers kan conflicterende snelheidslimieten, motorbelastingen en oogstverliezen veroorzaken. Schakel in dit opgeslagen spel slechts één van beide in." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RHM: Invoer omkeren / Verstopping verhelpen (Vasthouden)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RHM: Verstopping handmatig verhelpen (Te voet)" />
+        <text name="input_RHM_REVERSE_FEEDER" text="RH: Invoer omkeren (vasthouden)" />
+        <text name="input_RHM_CLEAR_CLOG" text="RH: Verstopping vrijmaken (te voet)" />
         <text name="rhm_setting_clog_mode_title" text="Maaidorser verstopping" />
         <text name="rhm_setting_clog_mode_desc" text="Simuleert verstopping door overbelasting, vocht of onkruid. Alleen omkeren: in cabine; Realistisch: uitstappen bij zware blokkade." />
         <text name="rhm_clog_mode_off" text="Uit" />
@@ -613,13 +605,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Kies voor alleen extreme motorbelasting of ook vocht, onkruid en verkeerde afstelling." />
         <text name="rhm_clog_factors_overload" text="Alleen overbelasting" />
         <text name="rhm_clog_factors_all" text="Alle (Belasting + Vocht &amp; Onkruid)" />
-        <text name="rhm_setting_clog_ai_title" text="AI-werker verstopping" />
-        <text name="rhm_setting_clog_ai_desc" text="Auto-Herstel remt tijdig en keert kort om; Handmatig stopt de helper; Uit maakt AI immuun." />
-        <text name="rhm_clog_ai_auto" text="Auto-Herstel" />
-        <text name="rhm_clog_ai_manual" text="Handmatige hulp" />
-        <text name="rhm_clog_ai_off" text="Uit (AI immuun)" />
-        <text name="rhm_setting_clog_pile_title" text="Hoop lossen na verhelpen" />
-        <text name="rhm_setting_clog_pile_desc" text="Legt een klein hoopje stro/haksel voor het maaibord bij het verhelpen." />
         <text name="rhm_clog_warn_slip" text="Slipkoppeling actief! Stop volledig en houd RShift+B vast!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Invoer verstopt! Stop volledig en houd RShift+B vast!" />
         <text name="rhm_clog_warn_blocked_foot" text="Invoer verstopt! Stap uit en reinig bij het maaibord (RShift+C)!" />
@@ -632,25 +617,216 @@
         <text name="rhm_clog_cause_weeds" text="Veel onkruid" />
         <text name="rhm_clog_cause_settings" text="Afstelling" />
         <text name="rhm_clog_cause_surge" text="Massapiek" />
-        <text name="rhm_hud_clog_slug" text="PROP" />
+        <text name="rhm_hud_clog_slug" text="VERST." />
         <text name="rhm_hud_clog_slip" text="SLIP" />
         <text name="rhm_hud_clog_jam" text="VAST" />
         <text name="rhm_hud_clog_clear" text="REINIG" />
         <text name="rhm_ui_clog_risk" text="Verstop.risico" />
         <text name="rhm_tut_clog_title" text="INVOER VERSTOPPING" />
-        <text name="rhm_tut_clog_msg" text="Langdurige overbelasting of nat, onkruidrijk gewas kan de slipkoppeling activeren of de invoer blokkeren. Stop en houd RShift+B vast (in Realistisch-modus te voet bij het maaibord met RShift+C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Auto-vertraging bij verstopping (>65%)" />
+        <text name="rhm_tut_clog_msg" text="Langdurige overbelasting of vocht kan de invoer verstoppen. Stop en houd Rechter Shift + B ingedrukt (in Realistisch losmaken te voet met Rechter Shift + C)." />
+        <text name="rhm_setting_clog_slowdown_title" text="Auto-vertraging bij verstopping (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Verlaagt automatisch de rijsnelheid wanneer de verstopping boven 65% komt om een volledige blokkade op 100% te voorkomen." />
         <text name="rhm_speed_governor_mode_short" text="Snelheidsregelaar-modus" />
-        <text name="rhm_speed_governor_mode_long" text="Kiest hoe de snelheidsbegrenzer werkt: Predictive PI (vooruitkijken + belastingscruise), Op niveau (fysiek inzakken bij Tier 1-2, Predictive PI bij Tier 3-4 en AI) of Klassiek." />
-        <text name="rhm_speed_governor_predictive" text="Predictive PI" />
-        <text name="rhm_speed_governor_tier_based" text="Op niveau (Tier)" />
+        <text name="rhm_speed_governor_mode_long" text="Kiest hoe de snelheid wordt geregeld: Adaptief (kijkt tot 9 m vooruit), Per machineniveau (fysiek inzakken bij 1-2, adaptief bij 3-4/AI) of Klassiek." />
+        <text name="rhm_speed_governor_predictive" text="Adaptief (Vooruitkijkend)" />
+        <text name="rhm_speed_governor_tier_based" text="Per machineniveau" />
         <text name="rhm_speed_governor_classic" text="Klassiek" />
-        <text name="rhm_setting_weed_slowdown_title" text="Onkruid-ontlasting &amp; vroege AI-vertraging" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Verlaagt zachtjes de doelmotorbelasting bij dicht onkruid en remt AI-helpers vroeg af bij waarschuwingen (35-65%). Schakel uit voor volledige handmatige snelheidsregeling." />
+        <text name="rhm_setting_weed_slowdown_title" text="Snelheidsbescherming (onkruid)" />
+        <text name="rhm_setting_weed_slowdown_desc" text="Verlaagt de doelbelasting zachtjes in dicht onkruid en remt AI eerder af bij verstoppingswaarschuwing (35-65%)." />
         <text name="rhm_clog_cab_prompt" text="Houd RShift+B ingedrukt om terug te draaien" />
         <text name="rhm_clog_reversing_title" text="Invoer terugdraaien..." />
         <text name="rhm_warn_detected_mod" text="Gedetecteerde mod(s): %s" />
         <text name="rhm_warn_modified_functions" text="Gewijzigde functie(s): %s" />
+        <text name="rhm_moisture_source_title" text="Vochtigheidsbron" />
+        <text name="rhm_moisture_source_desc" text="Kiest welke vochtmotor de oogstfysica aanstuurt. Ingebouwd (RHM) gebruikt het 3-lagenmodel (graan, stengel/dauw, bodem) met veldmicroklimaat. Externe sync leest graanvocht van een compatibele externe bron." />
+        <text name="rhm_moisture_source_native" text="Ingebouwd (RHM)" />
+        <text name="rhm_moisture_source_external" text="Externe sync" />
+        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rhm_probe_fc_dry_at" text="Safe at" />
+        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rhm_probe_fc_raining" text="Raining" />
+        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
+        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
+        <text name="rhm_probe_field_prefix" text="Veld" />
+        <text name="rhm_probe_forecast_na" text="n.v.t." />
+        <text name="rhm_probe_grain_function" text="Digitale graanvochtmeter voor staande gewassen, maaidorsers en trailers." />
+        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rhm_probe_hint_grain" text="Druk op LMK voor monster van gewas, combine of trailer" />
+        <text name="rhm_probe_hint_soil" text="Druk op LMK voor monster van bodem, zwad of baal" />
+        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAAN)" />
+        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (BODEM / ZWAD)" />
+        <text name="rhm_probe_lbl_dew" text="Stro / Dauw" />
+        <text name="rhm_probe_lbl_drag" text="Share Drag" />
+        <text name="rhm_probe_lbl_limit" text="Grens &lt;=" />
+        <text name="rhm_probe_lbl_micro" text="Microklimaat" />
+        <text name="rhm_probe_lbl_soil" text="Bodem" />
+        <text name="rhm_probe_lbl_soiltype" text="Bodem" />
+        <text name="rhm_probe_lbl_window" text="Venster" />
+        <text name="rhm_probe_micro_edge" text="Field Edge" />
+        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rhm_probe_micro_north" text="North Slope" />
+        <text name="rhm_probe_micro_open" text="Open Field" />
+        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rhm_probe_micro_south" text="South Slope" />
+        <text name="rhm_probe_no_crop" text="No crop detected" />
+        <text name="rhm_probe_scanning" text="Sampling..." />
+        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rhm_probe_soil_function" text="Handsonde voor bodemvocht (knolgewassen) en oppervlaktevocht van zwaden en balen." />
+        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Bodem- &amp; zwadsonde)" />
+        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rhm_probe_soiltype_loam" text="Loam" />
+        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
+        <text name="rhm_probe_use_soil_probe" text="Rooigewas: gebruik TerraProbe S1 bodemsonde" />
+        <text name="rhm_probe_dew_damp" text="Damp" />
+        <text name="rhm_probe_dew_dry" text="Dry" />
+        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rhm_probe_lbl_aim" text="Doel" />
+        <text name="rhm_probe_lbl_crop" text="Gewas" />
+        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rhm_probe_lbl_location" text="Locatie" />
+        <text name="rhm_probe_unit_grain" text="GRAANVOCHT" />
+        <text name="rhm_probe_unit_soil" text="BODEMVOCHT" />
+        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rhm_diag_optimal" text="OPTIMAAL" />
+        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
+        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rhm_probe_badge_damp" text="VOCHTIG" />
+        <text name="rhm_probe_badge_dry" text="DROOG" />
+        <text name="rhm_probe_badge_grain" text="GRAAN" />
+        <text name="rhm_probe_badge_heavy_dew" text="ZWARE DAUW" />
+        <text name="rhm_probe_badge_muddy" text="MODDERIG" />
+        <text name="rhm_probe_badge_optimal" text="OPTIMAAL" />
+        <text name="rhm_probe_badge_soil" text="BODEM" />
+        <text name="rhm_probe_badge_soil_only" text="ALLEEN BODEM" />
+        <text name="rhm_probe_badge_sticky" text="KLEVERIG" />
+        <text name="rhm_probe_badge_too_wet" text="TE NAT" />
+        <text name="rhm_probe_lcd_ready" text="GEREED" />
+        <text name="rhm_probe_src_bale" text="Bale" />
+        <text name="rhm_probe_src_combine" text="COMBINE" />
+        <text name="rhm_probe_src_trailer" text="TRAILER" />
+        <text name="rhm_probe_src_windrow" text="Windrow" />
+        <text name="rhm_probe_unit_crop" text="GEWASVOCHT" />
+        <text name="rhm_probe_unit_forage" text="HAAKSELVOCHT" />
+        <text name="rhm_probe_unit_windrow" text="ZWADVOCHT" />
+        <text name="rhm_probe_unit_bale" text="BAALVOCHT" />
+        <text name="rhm_ui_terminal_default" text="BEDIENINGSTERMINAL" />
+        <text name="rhm_probe_empty_container" text="Container is leeg" />
+        <text name="rhm_probe_empty_hint" text="Geen geoogst graan aanwezig om te testen" />
+        <text name="rhm_probe_no_stored_data" text="Geen vochtgegevens voor deze lading" />
+        <text name="rhm_tut_ext_moisture_title" text="EXTERNE VOCHT-MOD GEDETECTEERD" />
+        <text name="rhm_tut_ext_moisture_msg" text="Er is een externe vocht-mod actief in dit spel. Realistic Harvesting gebruikt standaard zijn eigen vochtsysteem; schakel Vochtbron naar 'Externe sync' in de spelinstellingen om graanvocht te synchroniseren." />
+        <text name="rhm_indep_launch_short" text="Onafhankelijke maaibordstart" />
+        <text name="rhm_indep_launch_long" text="Scheidt het inschakelen van het maaibord van de dorser zodat het maaibord afzonderlijk kan worden bediend." />
+        <text name="rhm_probe_disabled_title" text="Vochtsysteem uitgeschakeld" />
+        <text name="rhm_probe_disabled_badge" text="UIT" />
+        <text name="rhm_probe_disabled_hint" text="Schakel vochtsimulatie in bij de spelinstellingen" />
+        <text name="rhm_tab_moisture_map" text="RH-kaart" />
+        <text name="rhm_tab_moisture_map_desc" text="Interactieve kaart voor oppervlaktevocht, bodemvocht en echte perceelgrenzen." />
+        <text name="rhm_map_layer_crop" text="Oppervlaktevocht" />
+        <text name="rhm_map_layer_soil" text="Bodemvocht" />
+        <text name="rhm_map_legend_title" text="Vochtzones" />
+        <text name="rhm_map_crop_tier_1" text="Droog / Gunstig" />
+        <text name="rhm_map_crop_tier_2" text="Matig" />
+        <text name="rhm_map_crop_tier_3" text="Vochtig / Dauw" />
+        <text name="rhm_map_crop_tier_4" text="Nat" />
+        <text name="rhm_map_crop_tier_5" text="Verzadigd" />
+        <text name="rhm_map_soil_tier_1" text="Droge bodem" />
+        <text name="rhm_map_soil_tier_2" text="Optimale bodem" />
+        <text name="rhm_map_soil_tier_3" text="Vochtige bodem" />
+        <text name="rhm_map_soil_tier_4" text="Kleffe bodem" />
+        <text name="rhm_map_soil_tier_5" text="Modderig / Verzadigd" />
+        <text name="rhm_map_crop_hint" text="Toont oppervlaktevocht op percelen door dauw, regen, reliëf en hellingen." />
+        <text name="rhm_map_soil_hint" text="Toont de bodemvochtigheid in laagtes, hellingen en grondzones." />
+        <text name="rhm_map_status_ready" text="Kaart bijgewerkt" />
+        <text name="rhm_map_status_updating" text="Kaart bijwerken... %d%%" />
+        <text name="rhm_map_status_disabled" text="Vochtsimulatie is uitgeschakeld in de spelinstellingen." />
+        <text name="rhm_map_status_external" text="Externe vochtbron actief; gewaskaart toont de ingebouwde weermodel-preview." />
+        <text name="rhm_map_btn_refresh" text="Kaart vernieuwen" />
+        <text name="rhm_map_probe_tip" text="Gebruik handmeters in het veld voor exacte vochtpercentages." />
+        <text name="rhm_map_cond_dry" text="Omstandigheden: Droog &amp; Gunstig" />
+        <text name="rhm_map_cond_drying" text="Omstandigheden: Actief opdrogend" />
+        <text name="rhm_map_cond_dew" text="Omstandigheden: Dauw op gewas" />
+        <text name="rhm_map_cond_rain" text="Omstandigheden: Regen / Vernatting" />
+        <text name="rhm_map_status_no_fields" text="Geen veldgegevens gevonden" />
+        <text name="rhm_map_layer_fields" text="Mijn velden" />
+        <text name="rhm_map_fields_hint" text="Toont echte geploegde grenzen, samengevoegde velden, eigen percelen en actieve contracten." />
+        <text name="rhm_map_fields_tip" text="Beweeg over een gemarkeerd veld om echte oppervlakte, nummers en gewassen te zien." />
+        <text name="rhm_map_field_cat_single" text="Eigen veld" />
+        <text name="rhm_map_field_cat_merged" text="Samengevoegde velden" />
+        <text name="rhm_map_field_cat_custom" text="Geploegd perceel" />
+        <text name="rhm_map_field_cat_contract" text="Actief contract" />
+        <text name="rhm_map_inspector_title" text="VELDINSPECTOR" />
+        <text name="rhm_map_field_summary_title" text="Boerderijoverzicht" />
+        <text name="rhm_map_fields_scanning" text="Velden scannen... %d%%" />
+        <text name="rhm_map_fields_summary_line" text="%d velden (%d sameng.) | %s" />
+        <text name="rhm_map_fields_hover_prompt" text="Beweeg over een gemarkeerd veld voor oppervlakte en gewassen." />
+        <text name="rhm_map_field_custom_fmt" text="Eigen veld #%d" />
+        <text name="rhm_map_crop_state_ready" text="Klaar" />
+        <text name="rhm_map_crop_state_growing" text="Groeiend" />
+        <text name="rhm_map_crop_state_cut" text="Geoogst" />
+        <text name="rhm_map_crop_state_withered" text="Verdord" />
+        <text name="rhm_map_crop_state_bare" text="Bewerkt / Kaal" />
+        <text name="rhm_map_status_initializing" text="Kaart initialiseren..." />
+        <text name="rhm_fields_contract_past" text="Oud contract" />
+        <text name="rhm_status_ended" text="Beëindigd" />
+        <text name="rhm_col_type" text="Type" />
+        <text name="rhm_fields_open_details" text="Details openen" />
+        <text name="rhm_fields_back_to_list" text="Terug naar lijst" />
+        <text name="rhm_fields_crops_switcher" text="Gewassen:" />
+        <text name="rhm_fields_card_straw" text="STRO &amp; BIJPRODUCTEN" />
+        <text name="rhm_fields_straw_status" text="Strostatus" />
+        <text name="rhm_fields_straw_revenue" text="Stromarge" />
+        <text name="rhm_fields_straw_collected" text="Verzameld gewicht" />
+        <text name="rhm_fields_straw_pickup_area" text="Oppervlakte" />
+        <text name="rhm_fields_straw_pickup_loss" text="Verlies" />
+        <text name="rhm_fields_straw_state_collecting" text="Bezig" />
+        <text name="rhm_fields_straw_state_collected" text="Verzameld" />
+        <text name="rhm_fields_straw_state_not_collected" text="Niet verzameld" />
+        <text name="rhm_fields_straw_state_expected" text="Verwacht" />
+        <text name="rhm_fields_straw_state_none" text="Geen stro" />
+        <text name="rhm_fields_straw_inline" text="+Stro %s" />
+        <text name="rhm_fields_straw_badge_collected" text="Stro" />
+        <text name="rhm_fields_card_composition" text="PERCEELSAMENSTELLING" />
+        <text name="rhm_fields_comp_type" text="Geometrietype" />
+        <text name="rhm_fields_comp_merged" text="Samengevoegd (%d velden)" />
+        <text name="rhm_fields_comp_single" text="Enkel perceel" />
+        <text name="rhm_fields_comp_custom" text="Zelf geploegd veld" />
+        <text name="rhm_fields_comp_members" text="Inbegrepen velden" />
+        <text name="rhm_fields_comp_owner" text="Eigendom" />
+        <text name="rhm_fields_ops_log_title" text="WERKLOGBOEK" />
+        <text name="rhm_fields_op_harvest" text="Oogst" />
+        <text name="rhm_fields_op_straw" text="Stro" />
+        <text name="rhm_fields_op_active" text="Actief" />
+        <text name="rhm_fields_no_ops" text="Nog geen bewerkingen vastgelegd voor dit gewas" />
+        <text name="rhm_fields_margin_split" text="Gewas: %s  |  Stro: %s" />
+        <text name="rhm_fields_loss_short_speed" text="Snelheid" />
+        <text name="rhm_fields_loss_short_settings" text="Instelling" />
+        <text name="rhm_fields_loss_short_moisture" text="Vocht" />
+        <text name="rhm_fields_loss_short_wear" text="Slijtage" />
+        <text name="rhm_fields_loss_short_slope" text="Helling" />
+        <text name="rhm_fields_all_crops" text="Alle gewassen" />
+        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rhm_fields_op_archived" text="Gearchiveerd" />
+        <text name="rhm_fields_no_season_data" text="Geen gegevens voor dit seizoen" />
+        <text name="rhm_hud_clog_rev" text="REV" />
+        <text name="rhm_status_parked_offbase" text="Geparkeerd" />
+        <text name="rhm_status_idle_offbase" text="Stationair" />
     </texts>
 </l10n>
