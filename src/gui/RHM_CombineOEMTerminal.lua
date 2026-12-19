@@ -12,6 +12,9 @@ RHM_CombineOEMTerminal = {}
 RHM_CombineOEMTerminal.ART_W = 802
 RHM_CombineOEMTerminal.ART_H = 603
 
+local ART_W = 802
+local ART_H = 603
+
 -- Linear RGB colors matching Classic UI_CONFIG.colors (GIANTS Engine 10 overlays use linear RGB)
 local C_FILL = {
     chassisBg     = { 0.0160, 0.0160, 0.0160, 1.00 }, -- #222222
@@ -532,8 +535,8 @@ local function drawHarvestTab(gui, spec, memory, activeParams, machineType, pack
     local kpis = {
         { lbl = fieldLabel, val = string.format("%.2f ha", areaHa), sub = tankStr, col = C_TXT.limeBright, icon = "field" },
         { lbl = tr("rhm_oem_speed_limit", "Limit / Vanilla"), val = spdStr, sub = "km/h", col = C_TXT.white, icon = "speed" },
-        { lbl = tr("rhm_hud_hdr_yield", "YIELD"), val = yieldStr, sub = tr("rhm_oem_live", "Live"), col = hasT3 and C_TXT.limeBright or C_TXT.dim, icon = "yield" },
-        { lbl = tr("rhm_hud_hdr_throughput", "FLOW"), val = flowStr, sub = tr("rhm_oem_live", "Live"), col = hasT3 and C_TXT.white or C_TXT.dim, icon = "throughput" },
+        { lbl = tr("rhm_hud_hdr_yield", "YIELD"), val = yieldStr, sub = "", col = hasT3 and C_TXT.limeBright or C_TXT.dim, icon = "yield" },
+        { lbl = tr("rhm_hud_hdr_throughput", "FLOW"), val = flowStr, sub = "", col = hasT3 and C_TXT.white or C_TXT.dim, icon = "throughput" },
     }
     for i, item in ipairs(kpis) do
         local cx, cy, cw, ch = gui:figmaToScreen(20 + (i - 1) * (184 + 9), 166, 184, 62)
