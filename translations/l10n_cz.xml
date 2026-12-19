@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Auto-zpomalení při zahlcení (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automaticky snižuje pojezdovou rychlost při zahlcení nad 65 %, aby se předešlo úplnému ucpání na 100 %." />
         <text name="rhm_speed_governor_mode_short" text="Režim regulátoru rychlosti" />
-        <text name="rhm_speed_governor_mode_long" text="Volí řízení rychlosti: Adaptivní skenuje až 9 m dopředu, Podle úrovně stroje využívá fyzické přetížení na úrovni 1-2 a Adaptivní na 3-4/AI, nebo Klasický." />
+        <text name="rhm_speed_governor_mode_long" text="Vybírá regulátor rychlosti: Adaptivní (předvídání) pro všechny stroje, Dle úrovně stroje škáluje přesnost od reaktivního T1-T2 po předvídavý T3-T4 (vždy automaticky), nebo Klasický." />
         <text name="rhm_speed_governor_predictive" text="Adaptivní (Předvídavý)" />
         <text name="rhm_speed_governor_tier_based" text="Podle úrovně stroje" />
         <text name="rhm_speed_governor_classic" text="Klasický" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimální v" />
         <text name="rhm_map_cond_overdry" text="Podmínky: Sucho / Přesušení" />
         <text name="rhm_map_cond_frozen" text="Podmínky: Mráz / Zmrzlá půda" />
+        <text name="rhm_setting_tier_prog_title" text="Progrese senzorů" />
+        <text name="rhm_setting_tier_prog_desc" text="Určuje, zda úrovně elektroniky odemykají senzory HUD (Realistická: T2 ztráty a včasné ucpání, T3 vlhkost, výnos, průtok a plevel), nebo zda je HUD vždy viditelný (Volná telemetrie)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistická progrese" />
+        <text name="rhm_setting_tier_prog_free" text="Volná telemetrie" />
+        <text name="rhm_diag_sep_warn_t2" text="ZKONTROLUJ SEPARACI" />
+        <text name="rhm_diag_cln_warn_t2" text="ZKONTROLUJ ČIŠTĚNÍ" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Styl kalibračního terminálu" />
+        <text name="rhm_terminal_style_desc" text="Vyberte mezi klasickým tabletem (802x603) a sjednoceným OEM terminálem se 4 záložkami (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Klasický tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM terminál (4 záložky)" />
+        <text name="rhm_oem_tab_run" text="Sklizeň" />
+        <text name="rhm_oem_tab_settings" text="Nastav." />
+        <text name="rhm_oem_tab_systems" text="Systémy" />
+        <text name="rhm_oem_tab_profiles" text="Profily" />
+        <text name="rhm_oem_field" text="Pole" />
+        <text name="rhm_oem_no_field" text="Pole --" />
+        <text name="rhm_oem_crop" text="Plodina" />
+        <text name="rhm_oem_quick_settings" text="Aktuální nastavení" />
+        <text name="rhm_oem_edit" text="Upravit &gt;" />
+        <text name="rhm_oem_target_short" text="cíl" />
+        <text name="rhm_oem_straw" text="Sláma" />
+        <text name="rhm_oem_chopper" text="Drtič" />
+        <text name="rhm_oem_windrow" text="Řádek (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limit / Zákl." />
+        <text name="rhm_oem_speed_eff" text="Ef. rychl." />
+        <text name="rhm_oem_clogging" text="Ucpání" />
+        <text name="rhm_oem_reversing" text="Zpět..." />
+        <text name="rhm_oem_reverse_btn" text="Zpětný chod čištění (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Přímý výsyp do vozu" />
+        <text name="rhm_oem_bale" text="Balík" />
+        <text name="rhm_oem_tank" text="Zásobník" />
+        <text name="rhm_oem_tank_na" text="Bez zásobníku" />
+        <text name="rhm_oem_preset_custom" text="Ručně" />
+        <text name="rhm_oem_preset_factory" text="Tovární" />
+        <text name="rhm_oem_change" text="Seznam" />
+        <text name="rhm_oem_dew" text="Rosa" />
+        <text name="rhm_oem_soil" text="Půda" />
+        <text name="rhm_oem_air" text="Vzduch" />
+        <text name="rhm_oem_dry_idx" text="Sucho" />
+        <text name="rhm_oem_frost" text="Mráz" />
+        <text name="rhm_oem_monitor_work" text="Monitor práce" />
+        <text name="rhm_oem_monitor_loss" text="Monitor ztrát" />
+        <text name="rhm_oem_req_t2" text="Vyžaduje Úr. 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Okolí" />
+        <text name="rhm_oem_lbl_wear" text="Opotř" />
+        <text name="rhm_oem_manual" text="RUČNÍ" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Vlhkost a počasí (3 vrstvy)" />
+        <text name="rhm_oem_window" text="Okno" />
+        <text name="rhm_oem_forecast_18h" text="Předpověď 18 h" />
+        <text name="rhm_oem_fc_unavailable" text="Bez předpovědi" />
+        <text name="rhm_oem_fc_optimal" text="Připraveno ke sklizni" />
+        <text name="rhm_oem_fc_raining" text="Prší" />
+        <text name="rhm_oem_fc_rain_in" text="Déšť za" />
+        <text name="rhm_oem_power_balance" text="Bilance výkonu" />
+        <text name="rhm_oem_p_base" text="Základ" />
+        <text name="rhm_oem_p_hdr" text="Lišta" />
+        <text name="rhm_oem_field_mech" text="Svah, plevel a opotřebení" />
+        <text name="rhm_oem_roll_pitch" text="Náklon / Sklon" />
+        <text name="rhm_oem_wear_cutter" text="Opotř. lišty" />
+        <text name="rhm_oem_wear_thresher" text="Opotř. mlátičky" />
+        <text name="rhm_oem_wear_unit" text="Opotř. jednotky" />
+        <text name="rhm_oem_filter_all" text="Všechny" />
+        <text name="rhm_oem_filter_crop" text="Aktuální plodina" />
+        <text name="rhm_oem_no_profiles" text="Zatím žádné uložené profily." />
+        <text name="rhm_oem_load" text="Načíst" />
+        <text name="rhm_oem_update" text="Aktual." />
+        <text name="rhm_oem_lock_t2_title" text="Vyžadován balíček Senzory (Úroveň 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Vylepšete kombajn v dílně pro ukládání profilů." />
+        <text name="rhm_oem_lock_t3_title" text="Vyžadován balíček Telemetrie (Úroveň 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Vylepšete v dílně pro 3-vrstvou vlhkost, 18h předpověď a výkon." />
+        <text name="rhm_oem_proc_grain" text="Výmlat" />
+        <text name="rhm_oem_proc_forage" text="Řezání" />
+        <text name="rhm_oem_proc_root" text="Separace" />
+        <text name="rhm_oem_proc_cotton" text="Vřetena" />
+        <text name="rhm_oem_proc_grape" text="Setřásání" />
+        <text name="rhm_oem_proc_olive" text="Beatry" />
+        <text name="rhm_oem_status_opt" text="OPTIMÁLNÍ" />
+        <text name="rhm_oem_status_frozen" text="ZMRZLÁ" />
+        <text name="rhm_oem_status_mud" text="BLÁTO" />
+        <text name="rhm_oem_status_wet" text="MOKRÉ" />
+        <text name="rhm_oem_status_sticky" text="LEPKAVÉ" />
+        <text name="rhm_oem_status_damp" text="VLHKÉ" />
+        <text name="rhm_oem_status_clods" text="HROUDY" />
+        <text name="rhm_oem_status_dry" text="PŘESUŠENÉ" />
     </texts>
 </l10n>

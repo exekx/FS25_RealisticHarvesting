@@ -1455,6 +1455,9 @@ function RHMDraggableHUD:buildActiveCells()
         machineType = self.vehicle.spec_rhm_Combine.machineType
         packageLevel = self.vehicle.spec_rhm_Combine.packageLevel or 1
     end
+    local isStrictTier = (not self.settings) or (self.settings.tierProgressionMode ~= 2)
+    local hasEarlyClog = (not isStrictTier) or (packageLevel >= 2)
+    local hasTelemetryT3 = (not isStrictTier) or (packageLevel >= 3)
 
     local farmId = (self.vehicle and self.vehicle.getOwnerFarmId and self.vehicle:getOwnerFarmId()) or 1
     local trip = (self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.trip)
@@ -1624,7 +1627,7 @@ function RHMDraggableHUD:buildActiveCells()
             loadColor = clogBadgeColor
             indColor = clogBadgeColor
             clogSubStr = clogBadge
-        elseif (cState == 1 or cLevel >= 15) and packageLevel >= 2 then
+        elseif (cState == 1 or cLevel >= 15) and hasEarlyClog then
             local slugTxt = rhm_getText("rhm_hud_clog_slug", "CLOG")
             clogBadge = string.format("%s %.0f%%", slugTxt, cLevel)
             clogBadgeColor = {0.98, 0.72, 0.18, 1.0}
@@ -1683,7 +1686,7 @@ function RHMDraggableHUD:buildActiveCells()
 
     -- ── 2. Cell 2: Speed OR Crop Loss ──────────────────────────────
     local isCropLossEnabled = (self.settings and self.settings.enableCropLoss ~= false)
-    local hasLossSensor = (packageLevel >= 2) and (machineType ~= "forage" and machineType ~= "cotton")
+    local hasLossSensor = ((not isStrictTier) or (packageLevel >= 2)) and (machineType ~= "forage" and machineType ~= "cotton")
     local canShowLoss = hasLossSensor and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
 
     local mode2 = self.displayModes.cell2 or "loss"
@@ -1757,7 +1760,17 @@ function RHMDraggableHUD:buildActiveCells()
             mode3 = canShowWeeds and "weed" or "moisture"
         end
 
-        if mode3 == "weed" then
+        if not hasTelemetryT3 then
+            local hdrKey = (mode3 == "weed") and "rhm_hud_hdr_weed" or "rhm_hud_hdr_moisture"
+            local hdrDef = (mode3 == "weed") and "WEED" or "MOISTURE"
+            table.insert(cells, {
+                iconName = (mode3 == "weed") and "weed" or "moisture",
+                headerStr = rhm_getText(hdrKey, hdrDef),
+                numStr = "--",
+                unitStr = "[T3]",
+                color = grayCol
+            })
+        elseif mode3 == "weed" then
             local wVal = (d.weedRatio or 0) * 100
             local valStr = (wVal <= 0.05) and "0.0%" or string.format("%.1f%%", wVal)
             local whiteCol = (RHM_UIColors and RHM_UIColors.WHITE) or {1.0, 1.0, 1.0, 1.0}
@@ -1855,6 +1868,14 @@ function RHMDraggableHUD:buildActiveCells()
                 headerStr = rhm_getText("rhm_hud_hdr_moisture", "MOISTURE"),
                 numStr = "--",
                 unitStr = "OFF",
+                color = grayCol
+            })
+        elseif not hasTelemetryT3 then
+            table.insert(cells, {
+                iconName = "moisture",
+                headerStr = rhm_getText("rhm_hud_hdr_moisture", "MOISTURE"),
+                numStr = "--",
+                unitStr = "[T3]",
                 color = grayCol
             })
         else
@@ -1996,46 +2017,66 @@ function RHMDraggableHUD:buildActiveCells()
                 color = {0.98, 0.98, 0.98, 1.0}
             })
         elseif mode4 == "tonPerHour" then
-            local prodVal = d.tonPerHour or 0
-            local isStationary = (d.speed or 0) < 0.5
-            local valStr, suffixStr
-            if RHM_UnitConverter and RHM_UnitConverter.convertProductivity then
-                local val, suffix = RHM_UnitConverter.convertProductivity(prodVal, unitSystem, fruitType, d.litersPerHour)
-                valStr = (isStationary or prodVal <= 0.05) and "0.0" or string.format("%.1f", val)
-                suffixStr = suffix or "t/h"
+            if not hasTelemetryT3 then
+                table.insert(cells, {
+                    iconName = "productivity",
+                    headerStr = rhm_getText("rhm_hud_hdr_throughput", "THROUGHPUT"),
+                    numStr = "--",
+                    unitStr = "[T3]",
+                    color = grayCol
+                })
             else
-                valStr = (isStationary or prodVal <= 0.05) and "0.0" or string.format("%.1f", prodVal)
-                suffixStr = "t/h"
+                local prodVal = d.tonPerHour or 0
+                local isStationary = (d.speed or 0) < 0.5
+                local valStr, suffixStr
+                if RHM_UnitConverter and RHM_UnitConverter.convertProductivity then
+                    local val, suffix = RHM_UnitConverter.convertProductivity(prodVal, unitSystem, fruitType, d.litersPerHour)
+                    valStr = (isStationary or prodVal <= 0.05) and "0.0" or string.format("%.1f", val)
+                    suffixStr = suffix or "t/h"
+                else
+                    valStr = (isStationary or prodVal <= 0.05) and "0.0" or string.format("%.1f", prodVal)
+                    suffixStr = "t/h"
+                end
+                local locProdUnit = rhm_getLocalizedUnit(suffixStr)
+                table.insert(cells, {
+                    iconName = "productivity",
+                    headerStr = rhm_getText("rhm_hud_hdr_throughput", "THROUGHPUT"),
+                    numStr = valStr,
+                    unitStr = locProdUnit,
+                    subStr = tripHarvestSubStr,
+                    color = {0.98, 0.98, 0.98, 1.0}
+                })
             end
-            local locProdUnit = rhm_getLocalizedUnit(suffixStr)
-            table.insert(cells, {
-                iconName = "productivity",
-                headerStr = rhm_getText("rhm_hud_hdr_throughput", "THROUGHPUT"),
-                numStr = valStr,
-                unitStr = locProdUnit,
-                subStr = tripHarvestSubStr,
-                color = {0.98, 0.98, 0.98, 1.0}
-            })
         else
-            local yieldVal = d.yield or 0
-            local valStr, suffixStr
-            if RHM_UnitConverter and RHM_UnitConverter.convertYield then
-                local val, suffix = RHM_UnitConverter.convertYield(yieldVal, unitSystem, fruitType)
-                valStr = string.format("%.1f", val)
-                suffixStr = suffix or "t/ha"
+            if not hasTelemetryT3 then
+                table.insert(cells, {
+                    iconName = "yield",
+                    headerStr = rhm_getText("rhm_hud_hdr_yield", "YIELD"),
+                    numStr = "--",
+                    unitStr = "[T3]",
+                    color = grayCol
+                })
             else
-                valStr = string.format("%.1f", yieldVal)
-                suffixStr = "t/ha"
+                local yieldVal = d.yield or 0
+                local valStr, suffixStr
+                if RHM_UnitConverter and RHM_UnitConverter.convertYield then
+                    local val, suffix = RHM_UnitConverter.convertYield(yieldVal, unitSystem, fruitType)
+                    valStr = string.format("%.1f", val)
+                    suffixStr = suffix or "t/ha"
+                else
+                    valStr = string.format("%.1f", yieldVal)
+                    suffixStr = "t/ha"
+                end
+                local locYieldUnit = rhm_getLocalizedUnit(suffixStr)
+                table.insert(cells, {
+                    iconName = "yield",
+                    headerStr = rhm_getText("rhm_hud_hdr_yield", "YIELD"),
+                    numStr = valStr,
+                    unitStr = locYieldUnit,
+                    subStr = tripHarvestSubStr,
+                    color = {0.98, 0.98, 0.98, 1.0}
+                })
             end
-            local locYieldUnit = rhm_getLocalizedUnit(suffixStr)
-            table.insert(cells, {
-                iconName = "yield",
-                headerStr = rhm_getText("rhm_hud_hdr_yield", "YIELD"),
-                numStr = valStr,
-                unitStr = locYieldUnit,
-                subStr = tripHarvestSubStr,
-                color = {0.98, 0.98, 0.98, 1.0}
-            })
         end
 
     else
@@ -2046,6 +2087,14 @@ function RHMDraggableHUD:buildActiveCells()
                 headerStr = rhm_getText("rhm_hud_hdr_weed", "WEED"),
                 numStr = "--",
                 unitStr = "OFF",
+                color = grayCol
+            })
+        elseif not hasTelemetryT3 then
+            table.insert(cells, {
+                iconName = "weed",
+                headerStr = rhm_getText("rhm_hud_hdr_weed", "WEED"),
+                numStr = "--",
+                unitStr = "[T3]",
                 color = grayCol
             })
         else
@@ -2110,6 +2159,14 @@ function RHMDraggableHUD:buildActiveCells()
             unitStr = "OFF",
             color = grayCol
         })
+    elseif not hasTelemetryT3 then
+        table.insert(cells, {
+            iconName = "productivity",
+            headerStr = rhm_getText("rhm_hud_hdr_productivity", "FLOW RATE"),
+            numStr = "--",
+            unitStr = "[T3]",
+            color = grayCol
+        })
     else
         local tph = d.tonPerHour or 0
         local isStationary = (d.speed or 0) < 0.5
@@ -2147,6 +2204,14 @@ function RHMDraggableHUD:buildActiveCells()
             headerStr = rhm_getText("rhm_hud_hdr_yield", "YIELD"),
             numStr = "--",
             unitStr = "OFF",
+            color = grayCol
+        })
+    elseif not hasTelemetryT3 then
+        table.insert(cells, {
+            iconName = "yield",
+            headerStr = rhm_getText("rhm_hud_hdr_yield", "YIELD"),
+            numStr = "--",
+            unitStr = "[T3]",
             color = grayCol
         })
     else
@@ -2404,7 +2469,8 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
         local pkgLevel = (self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.packageLevel) or 1
         local mType = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.machineType
         local isCropLossEnabled = (self.settings and self.settings.enableCropLoss ~= false)
-        local canShowLoss = (pkgLevel >= 2) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
+        local isStrictTierClk = (not self.settings) or (self.settings.tierProgressionMode ~= 2)
+        local canShowLoss = ((not isStrictTierClk) or (pkgLevel >= 2)) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
 
         local curMode = self.displayModes.cell2 or "loss"
         if curMode == "loss" then
@@ -2459,7 +2525,8 @@ function RHMDraggableHUD:handleCellClickExpanded(cellIndex)
         local pkgLevel = (self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.packageLevel) or 1
         local mType = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.machineType
         local isCropLossEnabled = (self.settings and self.settings.enableCropLoss ~= false)
-        local canShowLoss = (pkgLevel >= 2) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
+        local isStrictTierClk = (not self.settings) or (self.settings.tierProgressionMode ~= 2)
+        local canShowLoss = ((not isStrictTierClk) or (pkgLevel >= 2)) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
 
         local curMode = self.displayModes.cell2 or "loss"
         if curMode == "loss" then

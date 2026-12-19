@@ -11,6 +11,7 @@ local integerSettings = {
     difficultyMotor = 3,
     difficultyLoss = 3,
     aiHelperTuning = 3,
+    tierProgressionMode = 2,
     autoResetTripMode = 3,
     speedGovernorMode = 3,
     moistureSource = 2,
@@ -108,6 +109,9 @@ function RHM_SettingsSyncEvent:run(connection)
     end
     if (name == "" or name == "moistureSource" or name == "enableMoisture") and RHMSettings and RHMSettings.refreshAllCombineMoistureTelemetry then
         RHMSettings.refreshAllCombineMoistureTelemetry()
+    end
+    if (name == "" or name == "tierProgressionMode") and manager.hud then
+        manager.hud.cachedCells = nil
     end
 
     if isServer then

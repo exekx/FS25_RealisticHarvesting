@@ -182,6 +182,8 @@ function RHM_LoadCalculator.new(modDirectory)
     self._lastLookLogTime = -99999
     self._lookAheadClearTime = 0
     self._lookAheadSeenCrop = false
+    self._driftPhase = math.random() * 6.283185
+    self.lastAntiSlugActive = false
     self.isActivelyHarvesting = false
     self.smoothedSlopeAngle = 0
     self.smoothedBodyRollDeg = 0
@@ -1832,6 +1834,7 @@ end
 ---    Returns true when a hard stop (<= 0.01) or active slowdown (< 0.99) was applied.
 ---UA: Застосовує обмеження швидкості або зупинку від системи забивання до self.speedLimit.
 function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
+    self.lastAntiSlugActive = false
     if isAiWorker then
         return false
     end
@@ -1842,6 +1845,21 @@ function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWo
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local clogAutoSlow = settings and settings.clogAutoSlowdown == true
     local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
+    -- Tier 4 Active Anti-Slug: smoothly throttle 25%->65% clog buildup to prevent hitting slip-clutch
+    local pkgLvl = rhmSpec.packageLevel or 1
+    local antiSlugOn = (pkgLvl >= 4)
+        and (rhmSpec.combineMemory == nil or rhmSpec.combineMemory.antiSlugEnabled ~= false)
+        and (settings == nil or (settings.cloggingMode or 2) > 1)
+    if antiSlugOn then
+        local clogLvl = rhmSpec.cloggingSystem.clogLevel or 0
+        if clogLvl >= 25.0 and clogLvl < 65.0 then
+            local antiSlugMult = math.max(0.75, 1.0 - ((clogLvl - 25.0) / 40.0) * 0.25)
+            if antiSlugMult < clogMult then
+                clogMult = antiSlugMult
+                self.lastAntiSlugActive = true
+            end
+        end
+    end
     if clogMult <= 0.01 then
         self.speedLimit = 0.001
         return true
@@ -2233,62 +2251,52 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local demandScale = self.lastDemandScale or 1.0
     local currentSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 7.0
 
-    -- MODE 2 (TIER-BASED) ON TIER 1-2 PLAYER-DRIVEN MACHINES:
-    -- Pure physical engine bogging without an artificial cruise-pilot cap below 94% load.
-    if govMode == 2 and (not isAiWorker) and packageTier <= 2 then
-        local curLim = self.speedLimit or maxAllowedSpeed
-        local curLoad = self.engineLoad or 0
-        local loadPctNow = curLoad * 100
-        self.lastVEquilibrium = maxAllowedSpeed
-        self.lastVPredicted = 0
-        self.lastLookAheadStatus = "TIER_BOG"
-        if (self.currentAvgMass or 0) > 0.05 then
-            if not self._inCropPass then
-                self._inCropPass = true
-                self.entryStartSpeed = currentSpeed
-                self.entryPeakLoadPct = loadPctNow
-                self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
-                self._traceBrakeLogged = false
-                self._tracePeakLogged = false
-                self._tracePeakLoggedVal = 0
-                self._traceSettledLogged = false
-                self:pushGovTrace("ENTRY", currentSpeed, curLim, loadPctNow, maxAllowedSpeed, "(TierBog)")
-            elseif loadPctNow > (self.entryPeakLoadPct or 0) then
-                self.entryPeakLoadPct = loadPctNow
-                self.entryPeakTimeSec = (self.harvestActiveTime or 0) * 0.001
-            end
-        end
-
-        if (self.currentAvgMass or 0) > 0.05 and curLoad >= 0.94 then
-            local vBog = math.max(minSpeed, math.min(maxAllowedSpeed, math.max(minSpeed, currentSpeed) * math.pow(0.96 / curLoad, 1.35)))
-            self.lastVEquilibrium = vBog
-            local blend = 1.0 - math.exp(-dtSec / 0.70)
-            local delta = math.max(-2.0 * dtSec, (vBog - curLim) * blend)
-            self.speedLimit = math.max(minSpeed, curLim + delta)
-            self.lastGovAction = "BOG_BRK"
-            if not self._traceBrakeLogged then
-                self._traceBrakeLogged = true
-                self:pushGovTrace("BRAKE", currentSpeed, self.speedLimit, loadPctNow, vBog, "(Bog94%)")
-            end
+    -- Graduated electronics-tier speed controller accuracy (zero allocations).
+    -- Mode 2 (Tier-Based) never forces manual speed crawling on T1-T2; instead, reaction time,
+    -- deadband, lead damping, gentle load breathing, and Look-Ahead unlock progressively from T1 to T4.
+    local isGraduated = (govMode == 2) and (not isAiWorker)
+    local useLookAhead = (not isGraduated) or (packageTier >= 3)
+    local tierTauScale = 1.0
+    local tierRateScale = 1.0
+    local tierLoadDeadband = 0.02
+    local tierLeadSec = 1.60
+    local tierDriftAmp = 0.0
+    if isGraduated then
+        if packageTier <= 1 then
+            tierTauScale = 1.60
+            tierRateScale = 0.65
+            tierLoadDeadband = 0.065
+            tierLeadSec = 0.40
+            tierDriftAmp = 0.045
+        elseif packageTier == 2 then
+            tierTauScale = 1.22
+            tierRateScale = 0.82
+            tierLoadDeadband = 0.035
+            tierLeadSec = 0.90
+            tierDriftAmp = 0.020
+        elseif packageTier == 3 then
+            tierTauScale = 1.00
+            tierRateScale = 1.00
+            tierLoadDeadband = 0.015
+            tierLeadSec = 1.60
+            tierDriftAmp = 0.0
         else
-            local blend = 1.0 - math.exp(-dtSec / 0.70)
-            local delta = math.min(2.0 * dtSec, (maxAllowedSpeed - curLim) * blend)
-            self.speedLimit = math.min(maxAllowedSpeed, curLim + delta)
-            self.lastGovAction = "BOG_CLR"
+            tierTauScale = 0.85
+            tierRateScale = 1.15
+            tierLoadDeadband = 0.008
+            tierLeadSec = 1.85
+            tierDriftAmp = 0.0
         end
-        if loadPctNow >= 98.0 and ((not self._tracePeakLogged) or (loadPctNow >= (self._tracePeakLoggedVal or 0) + 5.0)) then
-            self._tracePeakLogged = true
-            self._tracePeakLoggedVal = loadPctNow
-            self:pushGovTrace("PEAK", currentSpeed, self.speedLimit, loadPctNow, self.lastVEquilibrium, "(TierBog)")
-        end
-
-        self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
-        return
+    elseif packageTier >= 4 then
+        tierTauScale = 0.90
+        tierRateScale = 1.10
+        tierLoadDeadband = 0.010
+        tierLeadSec = 1.75
     end
 
     local usePredictivePI = (govMode ~= 3)
 
-    -- If not harvesting, smoothly maintain approach speed (Classic) or predictive look-ahead / full release (Predictive PI).
+    -- If not harvesting, smoothly maintain approach speed (Classic) or predictive look-ahead / reactive release.
     if (self.currentAvgMass or 0) <= 0.01 and (self.tonPerHour or 0) <= 0.05 then
         local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
         local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
@@ -2308,6 +2316,22 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         end
 
         if usePredictivePI then
+            if not useLookAhead then
+                local curLim = self.speedLimit or maxAllowedSpeed
+                local target = (remembered and remembered > 0) and math.max(minSpeed, math.min(maxAllowedSpeed, remembered)) or maxAllowedSpeed
+                local blend = 1.0 - math.exp(-dtSec / 1.10)
+                local delta = (target - curLim) * blend
+                local maxStep = 2.0 * dtSec
+                if delta > maxStep then delta = maxStep end
+                if delta < -maxStep then delta = -maxStep end
+                self.speedLimit = math.max(minSpeed, math.min(maxAllowedSpeed, curLim + delta))
+                self.lastVEquilibrium = target
+                self.lastVPredicted = 0
+                self.underloadTimer = 0
+                self.lastLookAheadStatus = "TIER_REACTIVE"
+                self.lastGovAction = "TIER_WAIT"
+                return
+            end
             local targetLoadPred = self:getEffectiveTargetLoad()
             local _perfDiag = RHM_DiagnosticTool
             local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
@@ -2469,8 +2493,9 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- At high speeds (~7-10 km/h), deadbands are -0.25 .. +0.30 km/h (~3-4%).
     -- At low crawl speeds (~1.8-3.5 km/h), fixed 0.30 km/h is 10-15%, trapping low-power combines!
     -- Scale deadband down proportionally to speed while maintaining minimum 0.08 km/h to prevent flutter.
-    local deadbandBrake = math.min(0.25, math.max(0.08, currentLimit * 0.035))
-    local deadbandAccel = math.min(0.30, math.max(0.08, currentLimit * 0.040))
+    local tierDeadbandScale = 1.0 + (tierTauScale - 1.0) * 0.9
+    local deadbandBrake = math.min(0.45, math.max(0.08, currentLimit * 0.035 * tierDeadbandScale))
+    local deadbandAccel = math.min(0.50, math.max(0.08, currentLimit * 0.040 * tierDeadbandScale))
 
     -- Track pass entry speed & peak load detector for diagnostics
     if (self.currentAvgMass or 0) > 0.20 or (self.rawAvgMass or 0) > 0.20 then
@@ -2495,19 +2520,24 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     end
 
     if usePredictivePI then
-        -- PREDICTIVE LEAD-DAMPED PI CONTROLLER:
+        -- PREDICTIVE LEAD-DAMPED PI CONTROLLER (graduated by tier in Mode 2):
         -- Combines:
         --   1. Unlagged raw-mass equilibrium speed (vEqRaw) so entry doesn't target 10 km/h while feederhouse fills.
         --   2. Rate-of-rise lead damper (projectedLoad = curLoad + max(0, dLoad/dt) * T_lead + rawTotalLoad)
         --      so speed finishes settling cleanly AS engineLoad arrives at any chosen targetLoad (70%-100%).
+        local effectiveTargetLoad = targetLoad
+        if tierDriftAmp > 0 then
+            local drift = math.sin(((g_time or 0) * 0.00055) + (self._driftPhase or 0)) * tierDriftAmp
+            effectiveTargetLoad = math.max(0.68, math.min(0.96, targetLoad + drift))
+        end
         local curLoad = self.engineLoad or 0
         local dLoadDt = math.max(0, self.engineLoadRate or 0)
         local rawTotalLoad = self.lastRawTotalLoad or curLoad
-        local leadTimeSec = 1.60
+        local leadTimeSec = tierLeadSec
         local projectedLoad = curLoad + (dLoadDt * leadTimeSec)
         local effectiveLoad = math.max(curLoad, projectedLoad, rawTotalLoad * 0.94)
-        local loadError = targetLoad - curLoad
-        local damperError = targetLoad - effectiveLoad
+        local loadError = effectiveTargetLoad - curLoad
+        local damperError = effectiveTargetLoad - effectiveLoad
 
         local vEqTarget = vEquilibrium
         if pVariable > 0 and (self.rawAvgMass or 0) > 0.25 and (self.lastPowerCropRaw or 0) > 0.5 then
@@ -2528,17 +2558,17 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             or ((self.currentAvgMass or 0) > 0.05 and (self.rawAvgMass or 0) > ((self.currentAvgMass or 0) * 1.12))
             or dLoadDt > 0.025
 
-        if isTransientDip and curLoad <= targetLoad + 0.03 and rawTotalLoad <= targetLoad + 0.05 then
+        if isTransientDip and curLoad <= effectiveTargetLoad + 0.03 and rawTotalLoad <= effectiveTargetLoad + 0.05 then
             -- Brief tramline / unseeded patch hold: pause acceleration without braking
             self.underloadTimer = math.max(0, (self.underloadTimer or 0) - (self.lastUpdateInterval or 300))
             self.lastGovAction = "PI_DIP"
-        elseif isSurge or loadError < -0.02 or damperError < -0.02 or (vEqTarget < (currentLimit - deadbandBrake) and effectiveLoad > (targetLoad - 0.04)) then
+        elseif isSurge or loadError < -tierLoadDeadband or damperError < -tierLoadDeadband or (vEqTarget < (currentLimit - deadbandBrake) and effectiveLoad > (effectiveTargetLoad - 0.04)) then
             self.underloadTimer = 0
             local worstError = math.min(loadError, damperError)
             local overSeverity = math.max(0, -worstError)
-            local isSevere = isSurge or (curLoad > targetLoad + 0.12) or (rawTotalLoad > targetLoad + 0.18)
-            local tauBrake = isSevere and 0.45 or math.max(0.45, 1.05 - math.min(0.55, overSeverity * 2.4))
-            local maxBrakeRate = isSevere and 3.2 or (1.10 + math.min(1.60, overSeverity * 5.0))
+            local isSevere = isSurge or (curLoad > effectiveTargetLoad + 0.12) or (rawTotalLoad > effectiveTargetLoad + 0.18)
+            local tauBrake = (isSevere and 0.45 or math.max(0.45, 1.05 - math.min(0.55, overSeverity * 2.4))) * tierTauScale
+            local maxBrakeRate = (isSevere and 3.2 or (1.10 + math.min(1.60, overSeverity * 5.0))) * tierRateScale
             local blend = 1.0 - math.exp(-dtSec / tauBrake)
             local delta = (vEqTarget - currentLimit) * blend
             local maxStep = -maxBrakeRate * dtSec
@@ -2546,21 +2576,21 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                 delta = maxStep
             end
             self.speedLimit = math.max(minSpeed, currentLimit + delta)
-            self.lastGovAction = isSurge and "PI_SURGE" or ((loadError >= 0 and damperError < -0.02) and "PI_DAMP" or "PI_BRK")
+            self.lastGovAction = isSurge and "PI_SURGE" or ((loadError >= 0 and damperError < -tierLoadDeadband) and "PI_DAMP" or "PI_BRK")
         elseif isFillSettling then
             -- Hold approach/damper speed steady while feederhouse & flywheel finish filling (never surge mid-entry)
             self.underloadTimer = 0
             self.lastGovAction = "PI_ENT"
-        elseif loadError > 0.03 and damperError > 0.02 and vEqTarget > (currentLimit + deadbandAccel) then
+        elseif loadError > (tierLoadDeadband + 0.01) and damperError > tierLoadDeadband and vEqTarget > (currentLimit + deadbandAccel) then
             local dtMs = self.lastUpdateInterval or 300
             self.underloadTimer = (self.underloadTimer or 0) + dtMs
-            local reqUnderloadMs = ((self.rawAvgMass or 0) <= 0.15 or curLoad >= (targetLoad * 0.72)) and 2400 or 1400
+            local reqUnderloadMs = ((self.rawAvgMass or 0) <= 0.15 or curLoad >= (effectiveTargetLoad * 0.72)) and 2400 or 1400
             if self.underloadTimer >= reqUnderloadMs then
                 local accelTarget = vEqTarget
                 local isGapOrDip = ((self.rawAvgMass or 0) <= 0.15)
                     or (((self.steadyFieldMass or 0) > 0.35) and ((self.rawAvgMass or 0) < ((self.steadyFieldMass or 0) * 0.75)) and (self.underloadTimer < 2800))
-                if isGapOrDip then
-                    local vPredAhead, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoad, effectiveHp, demandScale)
+                if isGapOrDip and useLookAhead then
+                    local vPredAhead, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, effectiveTargetLoad, effectiveHp, demandScale)
                     if hasCropAhead then
                         accelTarget = math.min(vEqTarget, vPredAhead or currentLimit)
                     end
@@ -2569,9 +2599,9 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                     self.lastGovAction = "PI_GAP_HOLD"
                 else
                     local underSeverity = math.max(0, math.min(loadError, damperError))
-                    local tauAccel = 1.40 - math.min(0.45, underSeverity * 1.2)
-                    local maxAccelRate = 0.55 + math.min(1.05, underSeverity * 3.0)
-                    local blend = 1.0 - math.exp(-dtSec / math.max(0.85, tauAccel))
+                    local tauAccel = math.max(0.85, 1.40 - math.min(0.45, underSeverity * 1.2)) * tierTauScale
+                    local maxAccelRate = (0.55 + math.min(1.05, underSeverity * 3.0)) * tierRateScale
+                    local blend = 1.0 - math.exp(-dtSec / tauAccel)
                     local delta = (accelTarget - currentLimit) * blend
                     local maxStep = maxAccelRate * dtSec
                     if delta > maxStep then

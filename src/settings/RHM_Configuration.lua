@@ -67,11 +67,22 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
             if configurationDesc ~= nil then
                 configurations["rhmPackage"] = {}
 
+                local function round100(v)
+                    return math.floor((v / 100.0) + 0.5) * 100
+                end
+                local basePrice = (storeItem ~= nil and tonumber(storeItem.price)) or 0
+                local p2, p3, p4 = 4500, 12000, 25000
+                if basePrice > 0 then
+                    p2 = round100(math.max(3000, math.min(12000, basePrice * 0.020)))
+                    p3 = round100(math.max(7500, math.min(28000, basePrice * 0.045)))
+                    p4 = round100(math.max(14000, math.min(55000, basePrice * 0.080)))
+                end
+
                 local packages = {
-                    {name = "rhm_package_standard", price = 0, isDefault = true},
-                    {name = "rhm_package_sensor", price = 3500, isDefault = false},
-                    {name = "rhm_package_yield", price = 8500, isDefault = false},
-                    {name = "rhm_package_opti", price = 15000, isDefault = false}
+                    {name = "rhm_package_standard", price = 0,  isDefault = true},
+                    {name = "rhm_package_sensor",   price = p2, isDefault = false},
+                    {name = "rhm_package_yield",    price = p3, isDefault = false},
+                    {name = "rhm_package_opti",     price = p4, isDefault = false}
                 }
 
                 for i, pkg in ipairs(packages) do

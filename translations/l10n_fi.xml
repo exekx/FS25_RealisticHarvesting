@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Autom. hidastus tukkeutuessa (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Laskee ajonopeutta automaattisesti tukkeuman ylittäessä 65% täyden 100% jumiutumisen estämiseksi." />
         <text name="rhm_speed_governor_mode_short" text="Nopeudensäätimen tila" />
-        <text name="rhm_speed_governor_mode_long" text="Valitsee nopeudensäädön: Mukautuva (skannaa 9 m eteenpäin), Konetason mukaan (tasot 1-2 mekaaninen kuormitus, 3-4/AI mukautuva) tai Klassinen." />
+        <text name="rhm_speed_governor_mode_long" text="Valitsee nopeudensäätimen: Mukautuva (ennakoiva) kaikissa koneissa, Konetason mukaan skaalaa tarkkuutta reaktiivisesta T1-T2 ennakoivaan T3-T4 (aina automaattinen), tai Perinteinen." />
         <text name="rhm_speed_governor_predictive" text="Mukautuva (Ennakoiva)" />
         <text name="rhm_speed_governor_tier_based" text="Konetason mukaan" />
         <text name="rhm_speed_governor_classic" text="Klassinen" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Paras klo" />
         <text name="rhm_map_cond_overdry" text="Olosuhteet: Kuivuus / Liian kuiva" />
         <text name="rhm_map_cond_frozen" text="Olosuhteet: Pakkanen / Jäätynyt maa" />
+        <text name="rhm_setting_tier_prog_title" text="Anturien eteneminen" />
+        <text name="rhm_setting_tier_prog_desc" text="Määrittää, avaavatko elektroniikkatasot HUD-anturit (Realistinen: T2 tappiot ja varhaisvaroitus, T3 kosteus, sato, virtaus ja rikkaruohot) vai näkyvätkö ne aina (Vapaa telemetria)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistinen eteneminen" />
+        <text name="rhm_setting_tier_prog_free" text="Vapaa telemetria" />
+        <text name="rhm_diag_sep_warn_t2" text="TARKISTA EROTTELU" />
+        <text name="rhm_diag_cln_warn_t2" text="TARKISTA PUHDISTUS" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kalibrointipäätteen tyyli" />
+        <text name="rhm_terminal_style_desc" text="Valitse klassinen tabletti (802x603) tai 4-välilehtinen OEM-pääte (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Klassinen tabletti" />
+        <text name="rhm_terminal_style_oem" text="OEM-pääte (4 välilehteä)" />
+        <text name="rhm_oem_tab_run" text="Puinti" />
+        <text name="rhm_oem_tab_settings" text="Aset." />
+        <text name="rhm_oem_tab_systems" text="Järjest." />
+        <text name="rhm_oem_tab_profiles" text="Profiilit" />
+        <text name="rhm_oem_field" text="Pelto" />
+        <text name="rhm_oem_no_field" text="Pelto --" />
+        <text name="rhm_oem_crop" text="Kasvi" />
+        <text name="rhm_oem_quick_settings" text="Nykyiset asetukset" />
+        <text name="rhm_oem_edit" text="Muokkaa &gt;" />
+        <text name="rhm_oem_target_short" text="tavoite" />
+        <text name="rhm_oem_straw" text="Olki" />
+        <text name="rhm_oem_chopper" text="Silppuri" />
+        <text name="rhm_oem_windrow" text="Karho (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Raja / Perus" />
+        <text name="rhm_oem_speed_eff" text="Nop.teho" />
+        <text name="rhm_oem_clogging" text="Tukos" />
+        <text name="rhm_oem_reversing" text="Peruuttaa..." />
+        <text name="rhm_oem_reverse_btn" text="Peruutus (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Suora purku vaunuun" />
+        <text name="rhm_oem_bale" text="Paali" />
+        <text name="rhm_oem_tank" text="Säiliö" />
+        <text name="rhm_oem_tank_na" text="Ei säiliötä" />
+        <text name="rhm_oem_preset_custom" text="Manuaali" />
+        <text name="rhm_oem_preset_factory" text="Tehdas" />
+        <text name="rhm_oem_change" text="Lista" />
+        <text name="rhm_oem_dew" text="Kaste" />
+        <text name="rhm_oem_soil" text="Maa" />
+        <text name="rhm_oem_air" text="Ilma" />
+        <text name="rhm_oem_dry_idx" text="Kuivuus" />
+        <text name="rhm_oem_frost" text="Routa" />
+        <text name="rhm_oem_monitor_work" text="Työmonitori" />
+        <text name="rhm_oem_monitor_loss" text="Tappiomonitori" />
+        <text name="rhm_oem_req_t2" text="Vaatii Tason 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Ymp" />
+        <text name="rhm_oem_lbl_wear" text="Kul" />
+        <text name="rhm_oem_manual" text="KÄSIN" />
+        <text name="rhm_oem_reset" text="Nollaa" />
+        <text name="rhm_oem_moisture_3layer" text="Kosteus &amp; sää (3 kerrosta)" />
+        <text name="rhm_oem_window" text="Ikkuna" />
+        <text name="rhm_oem_forecast_18h" text="18h ennuste" />
+        <text name="rhm_oem_fc_unavailable" text="Ei ennustetta" />
+        <text name="rhm_oem_fc_optimal" text="Valmis puintiin" />
+        <text name="rhm_oem_fc_raining" text="Sataa nyt" />
+        <text name="rhm_oem_fc_rain_in" text="Sade alkaa" />
+        <text name="rhm_oem_power_balance" text="Tehotasapaino" />
+        <text name="rhm_oem_p_base" text="Perus" />
+        <text name="rhm_oem_p_hdr" text="Pöytä" />
+        <text name="rhm_oem_field_mech" text="Kallistus, rikkak. &amp; kuluminen" />
+        <text name="rhm_oem_roll_pitch" text="Kallistus" />
+        <text name="rhm_oem_wear_cutter" text="Pöydän kuluma" />
+        <text name="rhm_oem_wear_thresher" text="Puimakoneen kul." />
+        <text name="rhm_oem_wear_unit" text="Yksikön kuluma" />
+        <text name="rhm_oem_filter_all" text="Kaikki" />
+        <text name="rhm_oem_filter_crop" text="Nykyinen kasvi" />
+        <text name="rhm_oem_no_profiles" text="Ei tallennettuja profiileja." />
+        <text name="rhm_oem_load" text="Lataa" />
+        <text name="rhm_oem_update" text="Päivitä" />
+        <text name="rhm_oem_lock_t2_title" text="Anturipaketti vaaditaan (Taso 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Päivitä korjaamossa profiileja varten." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetriapaketti vaaditaan (Taso 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Päivitä 3-kerroskosteutta, 18h ennustetta &amp; tehoa varten." />
+        <text name="rhm_oem_proc_grain" text="Puinti" />
+        <text name="rhm_oem_proc_forage" text="Silppuaminen" />
+        <text name="rhm_oem_proc_root" text="Erottelu" />
+        <text name="rhm_oem_proc_cotton" text="Karat" />
+        <text name="rhm_oem_proc_grape" text="Ravistus" />
+        <text name="rhm_oem_proc_olive" text="Lyöjät" />
+        <text name="rhm_oem_status_opt" text="OPTIMAAL." />
+        <text name="rhm_oem_status_frozen" text="JÄÄSSÄ" />
+        <text name="rhm_oem_status_mud" text="MUTA" />
+        <text name="rhm_oem_status_wet" text="MÄRKÄ" />
+        <text name="rhm_oem_status_sticky" text="TAHMEA" />
+        <text name="rhm_oem_status_damp" text="KOSTEA" />
+        <text name="rhm_oem_status_clods" text="KOKKAR." />
+        <text name="rhm_oem_status_dry" text="YLIKUIVA" />
     </texts>
 </l10n>

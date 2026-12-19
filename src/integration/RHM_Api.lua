@@ -1736,6 +1736,72 @@ function RHM_Api.getSpeedGovernorMode()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
 end
 
+---EN: Returns electronics tier progression mode (1=Realistic Progression, 2=Free Telemetry).
+---UA: Повертає режим прогресії датчиків по тірах (1=Реалістична прогресія, 2=Вільна телеметрія).
+---@return number tierProgressionMode
+function RHM_Api.getTierProgressionMode()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.tierProgressionMode == 2) and 2 or 1
+end
+
+---EN: Returns client combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal).
+---UA: Повертає стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал).
+---@return number terminalStyle
+function RHM_Api.getTerminalStyle()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.terminalStyle == 1) and 1 or 2
+end
+
+---EN: Returns true if player Auto-Trim is active on a Tier 4 combine.
+---UA: Повертає true, якщо увімкнений Auto-Trim для гравця на комбайні Tier 4.
+---@param vehicle table|nil
+---@return boolean
+function RHM_Api.isPlayerAutoTrimEnabled(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rhm_Combine
+    if not spec or (spec.packageLevel or 1) < 4 then return false end
+    return spec.combineMemory ~= nil and spec.combineMemory.playerAutoTrim == true
+end
+
+---EN: Returns true if Active Anti-Slug protection is enabled on a Tier 4 combine.
+---UA: Повертає true, якщо увімкнений захист Anti-Slug на комбайні Tier 4.
+---@param vehicle table|nil
+---@return boolean
+function RHM_Api.isAntiSlugEnabled(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rhm_Combine
+    if not spec or (spec.packageLevel or 1) < 4 then return false end
+    return spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false
+end
+
+---EN: Toggles player Auto-Trim on a Tier 4 combine (synced via server event).
+---UA: Вмикає/вимикає Auto-Trim для гравця на комбайні Tier 4 (синхронізується через сервер).
+---@param vehicle table|nil
+---@param enabled boolean
+---@return boolean ok
+function RHM_Api.setPlayerAutoTrim(vehicle, enabled)
+    local combine = RHM_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+    if mem and mem.requestSetPlayerAutoTrim then
+        return mem:requestSetPlayerAutoTrim(enabled == true) == true
+    end
+    return false
+end
+
+---EN: Toggles Active Anti-Slug protection on a Tier 4 combine (synced via server event).
+---UA: Вмикає/вимикає захист Anti-Slug на комбайні Tier 4 (синхронізується через сервер).
+---@param vehicle table|nil
+---@param enabled boolean
+---@return boolean ok
+function RHM_Api.setAntiSlug(vehicle, enabled)
+    local combine = RHM_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+    if mem and mem.requestSetAntiSlug then
+        return mem:requestSetAntiSlug(enabled == true) == true
+    end
+    return false
+end
+
 ---EN: Returns true if mechanical wear loss simulation is enabled.
 ---UA: Повертає true, якщо додаткові втрати від зносу техніки увімкнені.
 ---@return boolean

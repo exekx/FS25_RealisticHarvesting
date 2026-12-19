@@ -726,13 +726,29 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     -- Icon Atlas Overlays (from rhm_atlas.dds)
     self.iconOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
     local iconDefs = {
-        load      = {0,   256, 64, 64},
-        speed     = {320, 256, 64, 64},
-        loss      = {256, 256, 64, 64},
-        moisture  = {192, 256, 64, 64},
-        yield     = {64,  256, 64, 64},
-        reset     = {576, 320, 64, 64},
-        combine   = {704, 320, 64, 64},
+        load            = {0,   256, 64, 64},
+        speed           = {320, 256, 64, 64},
+        loss            = {256, 256, 64, 64},
+        moisture        = {192, 256, 64, 64},
+        yield           = {64,  256, 64, 64},
+        throughput      = {128, 256, 64, 64},
+        weed            = {384, 256, 64, 64},
+        area_rate       = {448, 256, 64, 64},
+        reset           = {576, 320, 64, 64},
+        combine         = {704, 320, 64, 64},
+        field           = {64,  320, 64, 64},
+        mech_concave    = {576, 256, 64, 64},
+        mech_fan        = {640, 256, 64, 64},
+        mech_chaffer    = {704, 256, 64, 64},
+        mech_sieve      = {768, 256, 64, 64},
+        mech_feedrolls  = {832, 256, 64, 64},
+        mech_chopper    = {896, 256, 64, 64},
+        tab_overview    = {0,   0,   128, 128},
+        tab_calibration = {256, 0,   128, 128},
+        tab_trip        = {384, 0,   128, 128},
+        tab_upgrades    = {640, 0,   128, 128},
+        tab_moisture    = {896, 0,   128, 128},
+        tab_special     = {0,   128, 128, 128},
     }
     self.iconUVs = {}
     for name, coords in pairs(iconDefs) do
@@ -821,6 +837,11 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     end
 
     self.showColorSwatches = false
+    self.oemTab = 1
+    self.oemProfileFilter = 1
+    self._oemForecastCache = nil
+    self._oemForecastTime = 0
+    self._oemForecastKey = ""
     UI_CONFIG.applyNativePalette()
 
     return self
@@ -1605,8 +1626,12 @@ function RHMCombineCalibrationGUI:draw()
     local screenH = g_screenHeight or 1080
     local aspect = screenW / screenH
 
-    -- Exact Figma Artboard Dimensions (802 x 601 px w/ Top Brand Strip)
-    ui.h = UI_CONFIG.layout.artboardH / 1080.0
+    local isOemStyle = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (RHM_CombineOEMTerminal ~= nil)
+    local activeArtH = isOemStyle and RHM_CombineOEMTerminal.ART_H or UI_CONFIG.layout.artboardH
+
+    -- Exact Figma Artboard Dimensions (Classic: 802 x 603, OEM: 802 x 640 fixed)
+    ui.h = activeArtH / 1080.0
     ui.w = (UI_CONFIG.layout.artboardW / 1080.0) / aspect
 
     -- Docked canonical position calculation
@@ -1621,45 +1646,49 @@ function RHMCombineCalibrationGUI:draw()
         self:drawDockSnapPlaceholder(dockX, dockY, dockW, ui.h)
     end
 
-    -- 1. Outer Rugged Tablet Chassis & Screen (no topBarShift)
-    local chX, chY, chW, chH = self:figmaToScreen(0, 0, UI_CONFIG.layout.artboardW, UI_CONFIG.layout.artboardH, true)
-    if self.frameOverlay then
-        self.frameOverlay:setPosition(chX, chY)
-        self.frameOverlay:setDimension(chW, chH)
-        self.frameOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
-        self.frameOverlay:setColor(1, 1, 1, 1)
-        self.frameOverlay:render()
+    if isOemStyle then
+        RHM_CombineOEMTerminal.draw(self, spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, harvestContext, theme)
     else
-        self:drawRoundedBox(chX, chY, chW, chH, UI_CONFIG.colors.chassisBg, nil, UI_CONFIG.layout.chassisRadius)
-        local bPad = UI_CONFIG.layout.bezelPad
-        local scX, scY, scW, scH = self:figmaToScreen(bPad, bPad, UI_CONFIG.layout.artboardW - bPad * 2, UI_CONFIG.layout.artboardH - bPad * 2, true)
-        self:drawRoundedBox(scX, scY, scW, scH, UI_CONFIG.colors.screenBg, UI_CONFIG.colors.screenBorder, UI_CONFIG.layout.screenRadius)
-    end
-
-    -- 3. Top Header Bar (Model, Terminal name, Environmental Pills, Tier Badge, Close button)
-    self:drawHeader(spec, memory, theme, packageLevel)
-
-    -- 4. Horizontal Navigation Tabs Bar (SETTINGS vs PROFILES at top = 54)
-    self:drawHorizontalTabs(theme)
-
-    -- 5. Main Content depending on Active Tab
-    if self.activeTab == 1 then
-        -- Telemetry Cards (Tier 3+ Live Telemetry Gauge Cards: Engine Load %, Efficiency %, Predicted Loss %)
-        if theme.hasLiveCards then
-            self:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
+        -- 1. Outer Rugged Tablet Chassis & Screen (no topBarShift)
+        local chX, chY, chW, chH = self:figmaToScreen(0, 0, UI_CONFIG.layout.artboardW, UI_CONFIG.layout.artboardH, true)
+        if self.frameOverlay then
+            self.frameOverlay:setPosition(chX, chY)
+            self.frameOverlay:setDimension(chW, chH)
+            self.frameOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
+            self.frameOverlay:setColor(1, 1, 1, 1)
+            self.frameOverlay:render()
+        else
+            self:drawRoundedBox(chX, chY, chW, chH, UI_CONFIG.colors.chassisBg, nil, UI_CONFIG.layout.chassisRadius)
+            local bPad = UI_CONFIG.layout.bezelPad
+            local scX, scY, scW, scH = self:figmaToScreen(bPad, bPad, UI_CONFIG.layout.artboardW - bPad * 2, UI_CONFIG.layout.artboardH - bPad * 2, true)
+            self:drawRoundedBox(scX, scY, scW, scH, UI_CONFIG.colors.screenBg, UI_CONFIG.colors.screenBorder, UI_CONFIG.layout.screenRadius)
         end
 
-        if not self.isSaveModalOpen then
-            -- [ CALIBRATION ] TAB: Full settings overview (suppressed when modal dialog is open so renderText labels never bleed through!)
-            self:drawAllTab(spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, theme)
+        -- 3. Top Header Bar (Model, Terminal name, Environmental Pills, Tier Badge, Close button)
+        self:drawHeader(spec, memory, theme, packageLevel)
 
-            -- Action Footer for Tab 1: [RESET], [PROFILES], [SAVE PROFILE], [AI AUTO-CALIB]
-            self:drawActionFooter(memory, theme, packageLevel)
-        end
-    else
-        -- [ PROFILES ] TAB: Preset save/load management
-        if not self.isSaveModalOpen then
-            self:drawProfilesTab(memory, theme, packageLevel)
+        -- 4. Horizontal Navigation Tabs Bar (SETTINGS vs PROFILES at top = 54)
+        self:drawHorizontalTabs(theme)
+
+        -- 5. Main Content depending on Active Tab
+        if self.activeTab == 1 then
+            -- Telemetry Cards (Tier 3+ Live Telemetry Gauge Cards: Engine Load %, Efficiency %, Predicted Loss %)
+            if theme.hasLiveCards then
+                self:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
+            end
+
+            if not self.isSaveModalOpen then
+                -- [ CALIBRATION ] TAB: Full settings overview (suppressed when modal dialog is open so renderText labels never bleed through!)
+                self:drawAllTab(spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, theme)
+
+                -- Action Footer for Tab 1: [RESET], [PROFILES], [SAVE PROFILE], [AI AUTO-CALIB]
+                self:drawActionFooter(memory, theme, packageLevel)
+            end
+        else
+            -- [ PROFILES ] TAB: Preset save/load management
+            if not self.isSaveModalOpen then
+                self:drawProfilesTab(memory, theme, packageLevel)
+            end
         end
     end
 
@@ -1687,7 +1716,7 @@ function RHMCombineCalibrationGUI:draw()
 
     -- 7. Modal Overlay for Custom Named Profile Saving
     if self.isSaveModalOpen then
-        self:drawSaveProfileModal(spec, memory, ui.h / UI_CONFIG.layout.artboardH)
+        self:drawSaveProfileModal(spec, memory, ui.h / activeArtH)
     end
 
     self:_resetTextState()
@@ -1942,6 +1971,8 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     renderText(hpX + hpW * 0.5, hpY + (hpH - 9.5 * fScale * 0.72) * 0.5, 9.5 * fScale, hpStr)
 
     -- Moisture Pill at (368, 20, 90, 21)
+    local isStrictTierHdr = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.tierProgressionMode == 2)
     local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false)
     local liveMoisture = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
@@ -1966,6 +1997,9 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local mCol
     if not isMoistureEnabled then
         moistureStr = (g_i18n and g_i18n:hasText("rhm_probe_disabled_badge") and g_i18n:getText("rhm_probe_disabled_badge")) or "OFF"
+        mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
+    elseif isStrictTierHdr and (packageLevel or 1) < 3 then
+        moistureStr = "-- [T3]"
         mCol = UI_CONFIG.colors.textDim or UI_CONFIG.colors.textGray or {0.60, 0.63, 0.66, 1.0}
     elseif liveMoisture <= 0.1 then
         moistureStr = "-- " .. mSuffix
@@ -2492,12 +2526,31 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
 
     local diagCtx = self.getHarvestContext and self:getHarvestContext(machineType) or nil
     local diag = (memory and memory.getSubsystemDiagnostics and memory:getSubsystemDiagnostics(memory.currentCrop, diagCtx)) or nil
+    local sepDiagStatus, sepDiagSev = nil, 0
+    local clnDiagStatus, clnDiagSev = nil, 0
+    if diag and (packageLevel or 1) >= 3 then
+        sepDiagStatus, sepDiagSev = diag.sepStatus, diag.sepSeverity
+        clnDiagStatus, clnDiagSev = diag.clnStatus, diag.clnSeverity
+    elseif diag and (packageLevel or 1) == 2 then
+        sepDiagSev = diag.sepSeverity or 0
+        clnDiagSev = diag.clnSeverity or 0
+        if sepDiagSev > 0 then
+            sepDiagStatus = (g_i18n and g_i18n:hasText("rhm_diag_sep_warn_t2") and g_i18n:getText("rhm_diag_sep_warn_t2")) or "CHECK SEPARATION"
+        else
+            sepDiagStatus = diag.sepStatus
+        end
+        if clnDiagSev > 0 then
+            clnDiagStatus = (g_i18n and g_i18n:hasText("rhm_diag_cln_warn_t2") and g_i18n:getText("rhm_diag_cln_warn_t2")) or "CHECK CLEANING"
+        else
+            clnDiagStatus = diag.clnStatus
+        end
+    end
     local curFigmaY = UI_CONFIG.layout.sec1NotchY
 
     -- 1. SEPARATION Category Header & Rows
     if #sepParams > 0 then
         self:drawCategoryHeader(curFigmaY, "SEPARATION", "rhm_ui_section_separation",
-            diag and diag.sepStatus, diag and diag.sepSeverity)
+            sepDiagStatus, sepDiagSev)
         local rowY = curFigmaY + 27
 
         for _, p in ipairs(sepParams) do
@@ -2512,7 +2565,7 @@ function RHMCombineCalibrationGUI:drawAllTab(spec, memory, activeParams, machine
     -- 2. CLEANING Category Header & Rows
     if #clnParams > 0 then
         self:drawCategoryHeader(curFigmaY, "CLEANING", "rhm_ui_section_cleaning",
-            diag and diag.clnStatus, diag and diag.clnSeverity)
+            clnDiagStatus, clnDiagSev)
         local rowY = curFigmaY + 28
 
         for _, p in ipairs(clnParams) do
@@ -3242,9 +3295,20 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
             optimal = tonumber(pSetting) or 0
             tolerance = 5
         end
-        hasOptimal = true
-        local diff = math.abs(val - optimal)
-        isOptimal = (diff <= tolerance)
+        if param ~= "targetEngineLoad" and memory and memory.getDisplayOptimalForTier then
+            local dispOpt, dispTol = memory:getDisplayOptimalForTier(memory.currentCrop, param, packageLevel, optimal, tolerance)
+            if dispOpt ~= nil then
+                optimal = dispOpt
+                tolerance = dispTol or tolerance
+                hasOptimal = true
+            end
+        else
+            hasOptimal = true
+        end
+        if hasOptimal then
+            local diff = math.abs(val - optimal)
+            isOptimal = (diff <= tolerance)
+        end
     end
 
     local displayStr = ""
@@ -3901,7 +3965,9 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
             local delta = wheelUp and 1 or -1
             local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
             self.lastScrollTimeStamp = g_time
-            if self.activeTab == 2 and not self.isSaveModalOpen then
+            local isOemProf = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+                and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (self.oemTab == 4)
+            if (isOemProf or (not isOemProf and self.activeTab == 2 and not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1))) and not self.isSaveModalOpen then
                 local step = isFast and 3 or 1
                 self:scrollProfilesList(wheelUp and -step or step)
             elseif self.hoveredParameter then
@@ -3914,7 +3980,10 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
     if isDown and isLMB then
         -- Check Profiles vertical scrollbar track/thumb click
         local sb = self.profileScrollbar
-        if sb and self.activeTab == 2 and not self.isSaveModalOpen and
+        local isOemProfSb = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (self.oemTab == 4)
+        local isProfTabActive = isOemProfSb or (self.activeTab == 2 and (not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1)))
+        if sb and isProfTabActive and not self.isSaveModalOpen and
            posX >= sb.x and posX <= (sb.x + sb.w) and
            posY >= sb.y and posY <= (sb.y + sb.h) then
             self.isDraggingProfileScroll = true
@@ -3981,7 +4050,9 @@ end
 
 function RHMCombineCalibrationGUI:handleWheelScroll(direction, posX, posY)
     local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
-    if self.activeTab == 2 and not self.isSaveModalOpen then
+    local isOem = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.terminalStyle ~= 1)
+    if ((isOem and self.oemTab == 4) or ((not isOem) and self.activeTab == 2)) and not self.isSaveModalOpen then
         local step = isFast and 3 or 1
         self:scrollProfilesList((direction > 0) and -step or step)
         return

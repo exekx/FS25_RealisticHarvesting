@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Auto-nedbremsning ved tilstopning (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reducerer automatisk kørehastigheden, når tilstopningen overstiger 65%, for at forhindre en 100% blokering." />
         <text name="rhm_speed_governor_mode_short" text="Hastighedsregulator-tilstand" />
-        <text name="rhm_speed_governor_mode_long" text="Vælger hastighedsstyring: Adaptiv (scanner op til 9 m frem), Efter maskintrin (fysisk dyk på trin 1-2, adaptiv på 3-4/AI) eller Klassisk." />
+        <text name="rhm_speed_governor_mode_long" text="Vælger hastighedsregulator: Adaptiv (forudseende) på alle maskiner, Efter maskinniveau skalerer præcision fra reaktiv T1-T2 til forudseende T3-T4 (altid automatisk), eller Klassisk." />
         <text name="rhm_speed_governor_predictive" text="Adaptiv (Forudseende)" />
         <text name="rhm_speed_governor_tier_based" text="Efter maskintrin" />
         <text name="rhm_speed_governor_classic" text="Klassisk" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimal kl." />
         <text name="rhm_map_cond_overdry" text="Forhold: Tørke / For tørt" />
         <text name="rhm_map_cond_frozen" text="Forhold: Frost / Frossen jord" />
+        <text name="rhm_setting_tier_prog_title" text="Sensorprogression" />
+        <text name="rhm_setting_tier_prog_desc" text="Styrer om elektronikniveauer låser HUD-sensorer op (Realistisk: T2 tab og tidlig advarsel, T3 fugt, udbytte, flow og ukrudt) eller altid er synlige (Fri telemetri)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistisk progression" />
+        <text name="rhm_setting_tier_prog_free" text="Fri telemetri" />
+        <text name="rhm_diag_sep_warn_t2" text="TJEK ADSKILLELSE" />
+        <text name="rhm_diag_cln_warn_t2" text="TJEK RENSNING" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kalibreringsterminal-stil" />
+        <text name="rhm_terminal_style_desc" text="Vælg mellem klassisk tablet (802x603) og samlet OEM-terminal med 4 faner (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Klassisk tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM-terminal (4 faner)" />
+        <text name="rhm_oem_tab_run" text="Høst" />
+        <text name="rhm_oem_tab_settings" text="Indstill." />
+        <text name="rhm_oem_tab_systems" text="Systemer" />
+        <text name="rhm_oem_tab_profiles" text="Profiler" />
+        <text name="rhm_oem_field" text="Mark" />
+        <text name="rhm_oem_no_field" text="Mark --" />
+        <text name="rhm_oem_crop" text="Afgrøde" />
+        <text name="rhm_oem_quick_settings" text="Aktuelle indstillinger" />
+        <text name="rhm_oem_edit" text="Rediger &gt;" />
+        <text name="rhm_oem_target_short" text="mål" />
+        <text name="rhm_oem_straw" text="Halm" />
+        <text name="rhm_oem_chopper" text="Snitter" />
+        <text name="rhm_oem_windrow" text="Skår (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Grænse / Basis" />
+        <text name="rhm_oem_speed_eff" text="Hast.eff." />
+        <text name="rhm_oem_clogging" text="Tilstopning" />
+        <text name="rhm_oem_reversing" text="Bagger..." />
+        <text name="rhm_oem_reverse_btn" text="Baglæns rens (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Direkte aflæsning" />
+        <text name="rhm_oem_bale" text="Balle" />
+        <text name="rhm_oem_tank" text="Tank" />
+        <text name="rhm_oem_tank_na" text="Ingen tank" />
+        <text name="rhm_oem_preset_custom" text="Manuel" />
+        <text name="rhm_oem_preset_factory" text="Fabrik" />
+        <text name="rhm_oem_change" text="Liste" />
+        <text name="rhm_oem_dew" text="Dug" />
+        <text name="rhm_oem_soil" text="Jord" />
+        <text name="rhm_oem_air" text="Luft" />
+        <text name="rhm_oem_dry_idx" text="Tørke" />
+        <text name="rhm_oem_frost" text="Frost" />
+        <text name="rhm_oem_monitor_work" text="Arbejdsmonitor" />
+        <text name="rhm_oem_monitor_loss" text="Tabsmonitor" />
+        <text name="rhm_oem_req_t2" text="Kræver Trin 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Miljø" />
+        <text name="rhm_oem_lbl_wear" text="Slid" />
+        <text name="rhm_oem_manual" text="MANUEL" />
+        <text name="rhm_oem_reset" text="Nulstil" />
+        <text name="rhm_oem_moisture_3layer" text="Fugt &amp; vejr (3 lag)" />
+        <text name="rhm_oem_window" text="Vindue" />
+        <text name="rhm_oem_forecast_18h" text="18t prognose" />
+        <text name="rhm_oem_fc_unavailable" text="Ingen data" />
+        <text name="rhm_oem_fc_optimal" text="Klar til høst" />
+        <text name="rhm_oem_fc_raining" text="Regner nu" />
+        <text name="rhm_oem_fc_rain_in" text="Regn om" />
+        <text name="rhm_oem_power_balance" text="Effektbalance" />
+        <text name="rhm_oem_p_base" text="Basis" />
+        <text name="rhm_oem_p_hdr" text="Skærebord" />
+        <text name="rhm_oem_field_mech" text="Hældning, ukrudt &amp; slid" />
+        <text name="rhm_oem_roll_pitch" text="Rul / Hæld" />
+        <text name="rhm_oem_wear_cutter" text="Skærebord sslid" />
+        <text name="rhm_oem_wear_thresher" text="Tærske slid" />
+        <text name="rhm_oem_wear_unit" text="Enheds slid" />
+        <text name="rhm_oem_filter_all" text="Alle" />
+        <text name="rhm_oem_filter_crop" text="Aktuel afgrøde" />
+        <text name="rhm_oem_no_profiles" text="Ingen gemte profiler endnu." />
+        <text name="rhm_oem_load" text="Indlæs" />
+        <text name="rhm_oem_update" text="Opdat." />
+        <text name="rhm_oem_lock_t2_title" text="Kræver Sensorpakke (Trin 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Opgrader på værkstedet for profiler." />
+        <text name="rhm_oem_lock_t3_title" text="Kræver Telemetripakke (Trin 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Opgrader for 3-lags fugt, 18t prognose &amp; effektbalance." />
+        <text name="rhm_oem_proc_grain" text="Tærskning" />
+        <text name="rhm_oem_proc_forage" text="Snitning" />
+        <text name="rhm_oem_proc_root" text="Adskillelse" />
+        <text name="rhm_oem_proc_cotton" text="Spindler" />
+        <text name="rhm_oem_proc_grape" text="Rystning" />
+        <text name="rhm_oem_proc_olive" text="Slagler" />
+        <text name="rhm_oem_status_opt" text="OPTIMAL" />
+        <text name="rhm_oem_status_frozen" text="FROSSEN" />
+        <text name="rhm_oem_status_mud" text="MUDDER" />
+        <text name="rhm_oem_status_wet" text="VÅD" />
+        <text name="rhm_oem_status_sticky" text="KLISTRET" />
+        <text name="rhm_oem_status_damp" text="FUGTIG" />
+        <text name="rhm_oem_status_clods" text="KLUMPER" />
+        <text name="rhm_oem_status_dry" text="OVERTØR" />
     </texts>
 </l10n>

@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Perlambat Otomatis Saat Macet (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Secara otomatis mengurangi kecepatan maju saat sumbatan melebihi 65% untuk mencegah kemacetan total 100%." />
         <text name="rhm_speed_governor_mode_short" text="Mode Pengatur Kecepatan" />
-        <text name="rhm_speed_governor_mode_long" text="Memilih mode pembatas kecepatan: Adaptif (memindai hingga 9 m di depan), Berdasarkan Tingkat Mesin (tingkat 1-2 alami, 3-4/AI adaptif), atau Klasik." />
+        <text name="rhm_speed_governor_mode_long" text="Memilih pengatur kecepatan: Adaptif (prediksi depan) untuk semua mesin, Sesuai Tingkat Mesin meningkatkan akurasi dari T1-T2 reaktif hingga T3-T4 prediktif (selalu otomatis), atau Klasik." />
         <text name="rhm_speed_governor_predictive" text="Adaptif (Prediktif)" />
         <text name="rhm_speed_governor_tier_based" text="Berdasarkan Tingkat Mesin" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimal pukul" />
         <text name="rhm_map_cond_overdry" text="Kondisi: Kemarau / Terlalu Kering" />
         <text name="rhm_map_cond_frozen" text="Kondisi: Beku / Tanah Beku" />
+        <text name="rhm_setting_tier_prog_title" text="Progresi Sensor" />
+        <text name="rhm_setting_tier_prog_desc" text="Mengatur apakah tingkat elektronik membuka sensor HUD (Realistis: T2 kehilangan &amp; peringatan dini, T3 kelembapan, hasil, aliran &amp; gulma) atau selalu tampil (Telemetri Bebas)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Progresi Realistis" />
+        <text name="rhm_setting_tier_prog_free" text="Telemetri Bebas" />
+        <text name="rhm_diag_sep_warn_t2" text="PERIKSA PEMISAHAN" />
+        <text name="rhm_diag_cln_warn_t2" text="PERIKSA PEMBERSIHAN" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Gaya Terminal Kalibrasi" />
+        <text name="rhm_terminal_style_desc" text="Pilih antara tablet klasik (802x603) dan Terminal OEM terpadu 4 tab (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Tablet Klasik" />
+        <text name="rhm_terminal_style_oem" text="Terminal OEM (4 Tab)" />
+        <text name="rhm_oem_tab_run" text="Panen" />
+        <text name="rhm_oem_tab_settings" text="Atur" />
+        <text name="rhm_oem_tab_systems" text="Sistem" />
+        <text name="rhm_oem_tab_profiles" text="Profil" />
+        <text name="rhm_oem_field" text="Lahan" />
+        <text name="rhm_oem_no_field" text="Lahan --" />
+        <text name="rhm_oem_crop" text="Tanaman" />
+        <text name="rhm_oem_quick_settings" text="Pengaturan Saat Ini" />
+        <text name="rhm_oem_edit" text="Ubah &gt;" />
+        <text name="rhm_oem_target_short" text="target" />
+        <text name="rhm_oem_straw" text="Jerami" />
+        <text name="rhm_oem_chopper" text="Pencacah" />
+        <text name="rhm_oem_windrow" text="Baris (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Batas / Dasar" />
+        <text name="rhm_oem_speed_eff" text="Ef. Kecep." />
+        <text name="rhm_oem_clogging" text="Tersumbat" />
+        <text name="rhm_oem_reversing" text="Memutar balik..." />
+        <text name="rhm_oem_reverse_btn" text="Bersihkan Balik (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Curah langsung" />
+        <text name="rhm_oem_bale" text="Bal" />
+        <text name="rhm_oem_tank" text="Tangki" />
+        <text name="rhm_oem_tank_na" text="Tanpa tangki" />
+        <text name="rhm_oem_preset_custom" text="Manual" />
+        <text name="rhm_oem_preset_factory" text="Pabrik" />
+        <text name="rhm_oem_change" text="Daftar" />
+        <text name="rhm_oem_dew" text="Embun" />
+        <text name="rhm_oem_soil" text="Tanah" />
+        <text name="rhm_oem_air" text="Udara" />
+        <text name="rhm_oem_dry_idx" text="Kering" />
+        <text name="rhm_oem_frost" text="Beku" />
+        <text name="rhm_oem_monitor_work" text="Monitor Kerja" />
+        <text name="rhm_oem_monitor_loss" text="Monitor Rugi" />
+        <text name="rhm_oem_req_t2" text="Perlu Tingkat 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Lingk" />
+        <text name="rhm_oem_lbl_wear" text="Aus" />
+        <text name="rhm_oem_manual" text="MANUAL" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Kelembapan &amp; Cuaca (3 Lapis)" />
+        <text name="rhm_oem_window" text="Rentang" />
+        <text name="rhm_oem_forecast_18h" text="Prakiraan 18 Jam" />
+        <text name="rhm_oem_fc_unavailable" text="Tanpa data" />
+        <text name="rhm_oem_fc_optimal" text="Siap panen" />
+        <text name="rhm_oem_fc_raining" text="Hujan" />
+        <text name="rhm_oem_fc_rain_in" text="Hujan dalam" />
+        <text name="rhm_oem_power_balance" text="Keseimbangan Daya" />
+        <text name="rhm_oem_p_base" text="Dasar" />
+        <text name="rhm_oem_p_hdr" text="Header" />
+        <text name="rhm_oem_field_mech" text="Lereng, Gulma &amp; Aus" />
+        <text name="rhm_oem_roll_pitch" text="Guling / Miring" />
+        <text name="rhm_oem_wear_cutter" text="Aus Header" />
+        <text name="rhm_oem_wear_thresher" text="Aus Perontok" />
+        <text name="rhm_oem_wear_unit" text="Aus Unit" />
+        <text name="rhm_oem_filter_all" text="Semua" />
+        <text name="rhm_oem_filter_crop" text="Tanaman ini" />
+        <text name="rhm_oem_no_profiles" text="Belum ada profil tersimpan." />
+        <text name="rhm_oem_load" text="Muat" />
+        <text name="rhm_oem_update" text="Perbarui" />
+        <text name="rhm_oem_lock_t2_title" text="Paket Sensor Diperlukan (Tingkat 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Tingkatkan di bengkel untuk profil." />
+        <text name="rhm_oem_lock_t3_title" text="Paket Telemetri Diperlukan (Tingkat 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Tingkatkan untuk kelembapan 3 lapis, prakiraan 18j &amp; daya." />
+        <text name="rhm_oem_proc_grain" text="Perontokan" />
+        <text name="rhm_oem_proc_forage" text="Pencacahan" />
+        <text name="rhm_oem_proc_root" text="Pemisahan" />
+        <text name="rhm_oem_proc_cotton" text="Spindel" />
+        <text name="rhm_oem_proc_grape" text="Guncangan" />
+        <text name="rhm_oem_proc_olive" text="Pemukul" />
+        <text name="rhm_oem_status_opt" text="OPTIMAL" />
+        <text name="rhm_oem_status_frozen" text="BEKU" />
+        <text name="rhm_oem_status_mud" text="LUMPUR" />
+        <text name="rhm_oem_status_wet" text="BASAH" />
+        <text name="rhm_oem_status_sticky" text="LENGKET" />
+        <text name="rhm_oem_status_damp" text="LEMBAP" />
+        <text name="rhm_oem_status_clods" text="GUMPALAN" />
+        <text name="rhm_oem_status_dry" text="TERLALU KERING" />
     </texts>
 </l10n>

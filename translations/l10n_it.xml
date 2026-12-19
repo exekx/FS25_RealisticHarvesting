@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Rallentamento auto intasamento (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Riduce automaticamente la velocità di avanzamento quando l'intasamento supera il 65% per prevenire un blocco totale al 100%." />
         <text name="rhm_speed_governor_mode_short" text="Modalità regolatore velocità" />
-        <text name="rhm_speed_governor_mode_long" text="Sceglie la regolazione velocità: Adattivo (Predittivo) legge fino a 9 m avanti, Per livello usa calo fisico ai livelli 1-2 e Adattivo ai livelli 3-4/IA, oppure Classico." />
+        <text name="rhm_speed_governor_mode_long" text="Seleziona il regolatore di velocità: Adattivo (predittivo) su tutte le macchine, Per livello macchina scala precisione da T1-T2 reattivo a T3-T4 predittivo (sempre automatico), o Classico." />
         <text name="rhm_speed_governor_predictive" text="Adattivo (Predittivo)" />
         <text name="rhm_speed_governor_tier_based" text="Per livello macchina" />
         <text name="rhm_speed_governor_classic" text="Classica" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Ottimale alle" />
         <text name="rhm_map_cond_overdry" text="Condizioni: Siccità / Troppo secco" />
         <text name="rhm_map_cond_frozen" text="Condizioni: Gelo / Terreno gelato" />
+        <text name="rhm_setting_tier_prog_title" text="Progressione sensori" />
+        <text name="rhm_setting_tier_prog_desc" text="Determina se i livelli elettronici sbloccano i sensori HUD (Realistica: T2 perdite e preallarme, T3 umidità, resa, portata e infestanti) o mantengono tutto visibile (Telemetria libera)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Progressione realistica" />
+        <text name="rhm_setting_tier_prog_free" text="Telemetria libera" />
+        <text name="rhm_diag_sep_warn_t2" text="CONTROLLA SEPARAZIONE" />
+        <text name="rhm_diag_cln_warn_t2" text="CONTROLLA PULIZIA" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Stile terminale calibrazione" />
+        <text name="rhm_terminal_style_desc" text="Scegli tra il tablet classico (802x603) e il terminale OEM unificato a 4 schede (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Tablet classico" />
+        <text name="rhm_terminal_style_oem" text="Terminale OEM (4 schede)" />
+        <text name="rhm_oem_tab_run" text="Raccolta" />
+        <text name="rhm_oem_tab_settings" text="Impost." />
+        <text name="rhm_oem_tab_systems" text="Sistemi" />
+        <text name="rhm_oem_tab_profiles" text="Profili" />
+        <text name="rhm_oem_field" text="Campo" />
+        <text name="rhm_oem_no_field" text="Campo --" />
+        <text name="rhm_oem_crop" text="Coltura" />
+        <text name="rhm_oem_quick_settings" text="Impostazioni attuali" />
+        <text name="rhm_oem_edit" text="Modifica &gt;" />
+        <text name="rhm_oem_target_short" text="target" />
+        <text name="rhm_oem_straw" text="Paglia" />
+        <text name="rhm_oem_chopper" text="Trincia" />
+        <text name="rhm_oem_windrow" text="Andana (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limite / Base" />
+        <text name="rhm_oem_speed_eff" text="Eff. veloc." />
+        <text name="rhm_oem_clogging" text="Intasamento" />
+        <text name="rhm_oem_reversing" text="Inversione..." />
+        <text name="rhm_oem_reverse_btn" text="Inverti pulizia (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Scarico diretto" />
+        <text name="rhm_oem_bale" text="Balla" />
+        <text name="rhm_oem_tank" text="Tramoggia" />
+        <text name="rhm_oem_tank_na" text="Senza tramoggia" />
+        <text name="rhm_oem_preset_custom" text="Manuale" />
+        <text name="rhm_oem_preset_factory" text="Fabbrica" />
+        <text name="rhm_oem_change" text="Elenco" />
+        <text name="rhm_oem_dew" text="Rugiada" />
+        <text name="rhm_oem_soil" text="Suolo" />
+        <text name="rhm_oem_air" text="Aria" />
+        <text name="rhm_oem_dry_idx" text="Siccità" />
+        <text name="rhm_oem_frost" text="Gelo" />
+        <text name="rhm_oem_monitor_work" text="Monitor lavoro" />
+        <text name="rhm_oem_monitor_loss" text="Monitor perdite" />
+        <text name="rhm_oem_req_t2" text="Richiede Liv. 2" />
+        <text name="rhm_oem_lbl_cal" text="Cal" />
+        <text name="rhm_oem_lbl_env" text="Amb" />
+        <text name="rhm_oem_lbl_wear" text="Usura" />
+        <text name="rhm_oem_manual" text="MANUALE" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Umidità e meteo (3 strati)" />
+        <text name="rhm_oem_window" text="Finestra" />
+        <text name="rhm_oem_forecast_18h" text="Previsione 18 h" />
+        <text name="rhm_oem_fc_unavailable" text="Nessun dato" />
+        <text name="rhm_oem_fc_optimal" text="Pronto al raccolto" />
+        <text name="rhm_oem_fc_raining" text="Piove" />
+        <text name="rhm_oem_fc_rain_in" text="Pioggia tra" />
+        <text name="rhm_oem_power_balance" text="Bilancio potenza" />
+        <text name="rhm_oem_p_base" text="Base" />
+        <text name="rhm_oem_p_hdr" text="Barra" />
+        <text name="rhm_oem_field_mech" text="Pendenza, erbacce e usura" />
+        <text name="rhm_oem_roll_pitch" text="Rollio / Becc." />
+        <text name="rhm_oem_wear_cutter" text="Usura barra" />
+        <text name="rhm_oem_wear_thresher" text="Usura trebbia" />
+        <text name="rhm_oem_wear_unit" text="Usura unità" />
+        <text name="rhm_oem_filter_all" text="Tutti" />
+        <text name="rhm_oem_filter_crop" text="Coltura attuale" />
+        <text name="rhm_oem_no_profiles" text="Nessun profilo salvato." />
+        <text name="rhm_oem_load" text="Carica" />
+        <text name="rhm_oem_update" text="Agg." />
+        <text name="rhm_oem_lock_t2_title" text="Richiede pacchetto Sensori (Livello 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Aggiorna la mietitrebbia in officina per i profili." />
+        <text name="rhm_oem_lock_t3_title" text="Richiede pacchetto Telemetria (Livello 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Aggiorna in officina per umidità 3 strati, previsione 18 h e potenza." />
+        <text name="rhm_oem_proc_grain" text="Trebbiatura" />
+        <text name="rhm_oem_proc_forage" text="Trinciatura" />
+        <text name="rhm_oem_proc_root" text="Separazione" />
+        <text name="rhm_oem_proc_cotton" text="Fusi" />
+        <text name="rhm_oem_proc_grape" text="Scuotimento" />
+        <text name="rhm_oem_proc_olive" text="Battitori" />
+        <text name="rhm_oem_status_opt" text="OTTIMALE" />
+        <text name="rhm_oem_status_frozen" text="GELATO" />
+        <text name="rhm_oem_status_mud" text="FANGO" />
+        <text name="rhm_oem_status_wet" text="BAGNATO" />
+        <text name="rhm_oem_status_sticky" text="APPICCIC." />
+        <text name="rhm_oem_status_damp" text="UMIDO" />
+        <text name="rhm_oem_status_clods" text="ZOLLE" />
+        <text name="rhm_oem_status_dry" text="TROPPO SECCO" />
     </texts>
 </l10n>

@@ -20,6 +20,7 @@ RHMSettingsManager.SERVER_SETTINGS = {
     "difficultyMotor",
     "difficultyLoss",
     "aiHelperTuning",
+    "tierProgressionMode",
     "autoResetTripMode",
     "enableSpeedLimit",
     "speedGovernorMode",
@@ -53,6 +54,7 @@ RHMSettingsManager.CLIENT_SETTINGS = {
     "unitSystem",
     "hudStyle",
     "hudLayout",
+    "terminalStyle",
     "enableAlarmSound",
     "alarmMode",
     "soundVolume",
@@ -65,6 +67,7 @@ RHMSettingsManager.defaultConfig = {
     difficultyMotor = 2,
     difficultyLoss = 2,
     aiHelperTuning = 1,
+    tierProgressionMode = 1,
     autoResetTripMode = 1,
     showHUD = true,
     showYield = true,
@@ -89,7 +92,8 @@ RHMSettingsManager.defaultConfig = {
     enableTutorials = true,
     unitSystem = 1,
     hudStyle = 2,
-    hudLayout = 1
+    hudLayout = 1,
+    terminalStyle = 2
 }
 
 -- EN: Creates a new RHMSettingsManager instance.
@@ -158,7 +162,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
+                if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
                     or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
                     or key == "speedGovernorMode" or key == "moistureSource" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
@@ -195,7 +199,7 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.CLIENT_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" then
+                if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" or key == "terminalStyle" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 elseif key == "hudPosX" or key == "hudPosY" then
                     -- EN: HUD position stored as float (nil if not set = auto positioning).
@@ -283,7 +287,7 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
     if xml then
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
-            if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "autoResetTripMode"
+            if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
                 or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
                 or key == "speedGovernorMode" or key == "moistureSource" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
@@ -318,7 +322,7 @@ function RHMSettingsManager:saveClientSettings(settingsObject)
     if xml then
         for _, key in ipairs(self.CLIENT_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
-            if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" then
+            if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" or key == "terminalStyle" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             elseif key == "hudPosX" or key == "hudPosY" then
                 -- EN: Only save position if it has been explicitly set (not nil = auto).

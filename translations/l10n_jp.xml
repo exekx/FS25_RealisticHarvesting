@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="詰まり時の自動減速 (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="詰まりが65%を超えた際に自動で車速を落とし、100%の完全停止を防ぎます。" />
         <text name="rhm_speed_governor_mode_short" text="速度制御モード" />
-        <text name="rhm_speed_governor_mode_long" text="速度制御方式を選択：適応制御（最大9m先読みで滑らか）、機械ティア別（1-2は物理失速、3-4・AIは適応）、またはクラシック。" />
+        <text name="rhm_speed_governor_mode_long" text="速度制御モードを選択：適応（先読み）は全機種で滑らかに制御、機種レベル別はT1-T2の反応制御からT3-T4の先読み制御へ段階向上（常に自動）、またはクラシック。" />
         <text name="rhm_speed_governor_predictive" text="適応制御（先読み）" />
         <text name="rhm_speed_governor_tier_based" text="機械ティア別" />
         <text name="rhm_speed_governor_classic" text="クラシック" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="適正時刻" />
         <text name="rhm_map_cond_overdry" text="状態: 干ばつ / 過乾燥" />
         <text name="rhm_map_cond_frozen" text="状態: 氷点下 / 土壌凍結" />
+        <text name="rhm_setting_tier_prog_title" text="センサー段階解除" />
+        <text name="rhm_setting_tier_prog_desc" text="電子グレードに応じてHUDセンサーを解除するか（リアル：T2でロス・詰まり予兆、T3で水分・収量・流量・雑草）、常にHUDを表示するか（フリーテレメトリ）を設定します。" />
+        <text name="rhm_setting_tier_prog_realistic" text="リアル進行" />
+        <text name="rhm_setting_tier_prog_free" text="フリーテレメトリ" />
+        <text name="rhm_diag_sep_warn_t2" text="脱穀・分離を確認" />
+        <text name="rhm_diag_cln_warn_t2" text="選別を確認" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="調整ターミナルのスタイル" />
+        <text name="rhm_terminal_style_desc" text="クラシックタブレット (802x603) と統合4タブ OEM ターミナル (802x640) を切り替えます。" />
+        <text name="rhm_terminal_style_classic" text="クラシックタブレット" />
+        <text name="rhm_terminal_style_oem" text="OEMターミナル (4タブ)" />
+        <text name="rhm_oem_tab_run" text="収穫" />
+        <text name="rhm_oem_tab_settings" text="設定" />
+        <text name="rhm_oem_tab_systems" text="システム" />
+        <text name="rhm_oem_tab_profiles" text="プロファイル" />
+        <text name="rhm_oem_field" text="圃場" />
+        <text name="rhm_oem_no_field" text="圃場 --" />
+        <text name="rhm_oem_crop" text="作物" />
+        <text name="rhm_oem_quick_settings" text="現在の設定" />
+        <text name="rhm_oem_edit" text="編集 &gt;" />
+        <text name="rhm_oem_target_short" text="目標" />
+        <text name="rhm_oem_straw" text="わら" />
+        <text name="rhm_oem_chopper" text="チョッパー" />
+        <text name="rhm_oem_windrow" text="ウインドロー (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="制限 / 標準" />
+        <text name="rhm_oem_speed_eff" text="速度効率" />
+        <text name="rhm_oem_clogging" text="詰まり" />
+        <text name="rhm_oem_reversing" text="逆転中..." />
+        <text name="rhm_oem_reverse_btn" text="逆転クリア (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="直接排出" />
+        <text name="rhm_oem_bale" text="ベール" />
+        <text name="rhm_oem_tank" text="タンク" />
+        <text name="rhm_oem_tank_na" text="タンクなし" />
+        <text name="rhm_oem_preset_custom" text="手動" />
+        <text name="rhm_oem_preset_factory" text="工場出荷" />
+        <text name="rhm_oem_change" text="一覧" />
+        <text name="rhm_oem_dew" text="露" />
+        <text name="rhm_oem_soil" text="土壌" />
+        <text name="rhm_oem_air" text="気温" />
+        <text name="rhm_oem_dry_idx" text="乾燥" />
+        <text name="rhm_oem_frost" text="凍結" />
+        <text name="rhm_oem_monitor_work" text="作業モニター" />
+        <text name="rhm_oem_monitor_loss" text="ロスモニター" />
+        <text name="rhm_oem_req_t2" text="ティア2必要" />
+        <text name="rhm_oem_lbl_cal" text="調整" />
+        <text name="rhm_oem_lbl_env" text="環境" />
+        <text name="rhm_oem_lbl_wear" text="摩耗" />
+        <text name="rhm_oem_manual" text="手動" />
+        <text name="rhm_oem_reset" text="リセット" />
+        <text name="rhm_oem_moisture_3layer" text="水分・天候 (3層)" />
+        <text name="rhm_oem_window" text="範囲" />
+        <text name="rhm_oem_forecast_18h" text="18時間予報" />
+        <text name="rhm_oem_fc_unavailable" text="予報なし" />
+        <text name="rhm_oem_fc_optimal" text="収穫可能" />
+        <text name="rhm_oem_fc_raining" text="降雨中" />
+        <text name="rhm_oem_fc_rain_in" text="雨まで" />
+        <text name="rhm_oem_power_balance" text="出力バランス" />
+        <text name="rhm_oem_p_base" text="基本" />
+        <text name="rhm_oem_p_hdr" text="ヘッダー" />
+        <text name="rhm_oem_field_mech" text="傾斜・雑草・摩耗" />
+        <text name="rhm_oem_roll_pitch" text="ロール / ピッチ" />
+        <text name="rhm_oem_wear_cutter" text="ヘッダー摩耗" />
+        <text name="rhm_oem_wear_thresher" text="脱穀摩耗" />
+        <text name="rhm_oem_wear_unit" text="装置摩耗" />
+        <text name="rhm_oem_filter_all" text="すべて" />
+        <text name="rhm_oem_filter_crop" text="現在の作物" />
+        <text name="rhm_oem_no_profiles" text="保存済みプロファイルはありません。" />
+        <text name="rhm_oem_load" text="読込" />
+        <text name="rhm_oem_update" text="更新" />
+        <text name="rhm_oem_lock_t2_title" text="センサーパッケージ必須 (ティア2)" />
+        <text name="rhm_oem_lock_t2_desc" text="工房でアップグレードすると利用できます。" />
+        <text name="rhm_oem_lock_t3_title" text="テレメトリ必須 (ティア3)" />
+        <text name="rhm_oem_lock_t3_desc" text="3層水分・18時間予報・出力バランスを解放します。" />
+        <text name="rhm_oem_proc_grain" text="脱穀" />
+        <text name="rhm_oem_proc_forage" text="細断" />
+        <text name="rhm_oem_proc_root" text="分離" />
+        <text name="rhm_oem_proc_cotton" text="スピンドル" />
+        <text name="rhm_oem_proc_grape" text="加振" />
+        <text name="rhm_oem_proc_olive" text="ビーター" />
+        <text name="rhm_oem_status_opt" text="最適" />
+        <text name="rhm_oem_status_frozen" text="凍結" />
+        <text name="rhm_oem_status_mud" text="泥濘" />
+        <text name="rhm_oem_status_wet" text="過湿" />
+        <text name="rhm_oem_status_sticky" text="粘土" />
+        <text name="rhm_oem_status_damp" text="やや湿" />
+        <text name="rhm_oem_status_clods" text="土塊" />
+        <text name="rhm_oem_status_dry" text="過乾燥" />
     </texts>
 </l10n>

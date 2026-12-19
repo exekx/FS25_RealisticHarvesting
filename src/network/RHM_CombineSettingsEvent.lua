@@ -18,17 +18,28 @@ end
 
 -- EN: Creates a new event targeting a specific vehicle and carrying setting change data.
 -- UA: Створює нову подію, що цілить на конкретний транспорт і несе дані зміни налаштувань.
-function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted)
+function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted, playerAutoTrim, antiSlugEnabled)
     local self = RHM_CombineSettingsEvent.emptyNew()
+    local mem = vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.combineMemory
     self.vehicle = vehicle
     self.parameter = parameter or ""
     self.value = value or 0
     self.isFullProfile = isFullProfile == true
     self.fullSettings = fullSettings
-    self.cropName = cropName or (parameter == "AUTO_SET" and vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.combineMemory.currentCrop) or ""
+    self.cropName = cropName or (parameter == "AUTO_SET" and mem and mem.currentCrop) or ""
     self.mode = mode or ""
     self.cropCalibrated = cropCalibrated == true
     self.autoAccepted = autoAccepted == true
+    if playerAutoTrim ~= nil then
+        self.playerAutoTrim = playerAutoTrim == true
+    else
+        self.playerAutoTrim = (mem and mem.playerAutoTrim == true) == true
+    end
+    if antiSlugEnabled ~= nil then
+        self.antiSlugEnabled = antiSlugEnabled == true
+    else
+        self.antiSlugEnabled = (mem == nil or mem.antiSlugEnabled ~= false)
+    end
     return self
 end
 
@@ -50,6 +61,8 @@ function RHM_CombineSettingsEvent:readStream(streamId, connection)
         self.fullSettings.targetEngineLoad = streamReadUInt8(streamId)
         self.cropName = streamReadString(streamId)
         self.cropCalibrated = streamReadBool(streamId)
+        self.playerAutoTrim = streamReadBool(streamId)
+        self.antiSlugEnabled = streamReadBool(streamId)
         self.parameter = streamReadString(streamId)
         if self.parameter == "AUTO_SET" then self.autoAccepted = streamReadBool(streamId) end
     else
@@ -82,6 +95,8 @@ function RHM_CombineSettingsEvent:writeStream(streamId, connection)
         streamWriteUInt8(streamId, s.targetEngineLoad or 90)
         streamWriteString(streamId, self.cropName or "")
         streamWriteBool(streamId, self.cropCalibrated == true)
+        streamWriteBool(streamId, self.playerAutoTrim == true)
+        streamWriteBool(streamId, self.antiSlugEnabled ~= false)
         streamWriteString(streamId, self.parameter or "")
         if self.parameter == "AUTO_SET" then streamWriteBool(streamId, self.autoAccepted == true) end
     else
@@ -199,6 +214,18 @@ function RHM_CombineSettingsEvent:run(connection)
                 if pkgLevel >= 4 and mem.currentCrop and self.cropName == mem.currentCrop then
                     autoAccepted = mem:autoConfigureForCrop(mem.currentCrop, true) == true
                 end
+            elseif self.parameter == "AUTO_TRIM" then
+                local spec = self.vehicle.spec_rhm_Combine
+                local pkgLevel = spec and (spec.packageLevel or 1) or 1
+                if pkgLevel >= 4 then
+                    mem.playerAutoTrim = (self.value == 1)
+                end
+            elseif self.parameter == "ANTI_SLUG" then
+                local spec = self.vehicle.spec_rhm_Combine
+                local pkgLevel = spec and (spec.packageLevel or 1) or 1
+                if pkgLevel >= 4 then
+                    mem.antiSlugEnabled = (self.value == 1)
+                end
             elseif self.parameter == "RESET_SET" then
                 -- EN: Client requested RESET — revert all settings to neutral 50%.
                 -- UA: Клієнт запросив RESET — скидаємо всі налаштування до нейтральних 50%.
@@ -229,12 +256,12 @@ function RHM_CombineSettingsEvent:run(connection)
         }
         local calibrated = mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true
         local state = RHM_CombineSettingsEvent.new(self.vehicle, "", 0, true, fullSettings,
-            mem.currentCrop or "", nil, calibrated)
+            mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled ~= false)
         if self.parameter == "AUTO_SET" and connection then
             -- Match the native request/response pattern: only the requester receives the result.
             g_server:broadcastEvent(state, nil, connection, self.vehicle)
             connection:sendEvent(RHM_CombineSettingsEvent.new(self.vehicle, "AUTO_SET", 0, true, fullSettings,
-                mem.currentCrop or "", nil, calibrated, autoAccepted))
+                mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled ~= false))
         else
             g_server:broadcastEvent(state, nil, nil, self.vehicle)
             if self.parameter == "AUTO_SET" and autoAccepted and g_currentMission:getIsClient() then
@@ -265,6 +292,8 @@ function RHM_CombineSettingsEvent:run(connection)
                 self.vehicle.spec_rhm_Combine.loadCalculator.currentCrop = mem.currentCrop
             end
             mem.isCalibrated = self.cropCalibrated == true
+            mem.playerAutoTrim = (self.playerAutoTrim == true)
+            mem.antiSlugEnabled = (self.antiSlugEnabled ~= false)
             if not mem.isCalibrated then mem.hasManualTuning = false end
             if mem.currentCrop and mem.currentCrop ~= "" then
                 mem.calibratedCrops = mem.calibratedCrops or {}
@@ -277,6 +306,10 @@ function RHM_CombineSettingsEvent:run(connection)
             if self.cropName and self.cropName ~= "" then
                 mem.currentCrop = self.cropName
             end
+        elseif self.parameter == "AUTO_TRIM" then
+            mem.playerAutoTrim = (self.value == 1)
+        elseif self.parameter == "ANTI_SLUG" then
+            mem.antiSlugEnabled = (self.value == 1)
         elseif self.parameter == "RESET_SET" then
             mem.currentSettings.targetEngineLoad = 90
             mem.isCalibrated = false

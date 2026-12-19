@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Încetinire automată la înfundare (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Reduce automat viteza de deplasare când înfundarea depășește 65% pentru a preveni blocarea completă la 100%." />
         <text name="rhm_speed_governor_mode_short" text="Mod regulator viteză" />
-        <text name="rhm_speed_governor_mode_long" text="Selectează modul de limitare: Adaptiv (scanează 9 m în față), După nivel (scădere fizică la niv. 1-2, adaptiv la 3-4/AI) sau Clasic." />
+        <text name="rhm_speed_governor_mode_long" text="Alege regulatorul de viteză: Adaptiv (anticipativ) pe toate combinele, După nivelul utilajului scalează precizia de la T1-T2 reactiv la T3-T4 anticipativ (mereu automat), sau Clasic." />
         <text name="rhm_speed_governor_predictive" text="Adaptiv (Anticipativ)" />
         <text name="rhm_speed_governor_tier_based" text="După nivelul utilajului" />
         <text name="rhm_speed_governor_classic" text="Clasic" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optim la" />
         <text name="rhm_map_cond_overdry" text="Condiții: Secetă / Prea uscat" />
         <text name="rhm_map_cond_frozen" text="Condiții: Îngheț / Sol înghețat" />
+        <text name="rhm_setting_tier_prog_title" text="Progresia senzorilor" />
+        <text name="rhm_setting_tier_prog_desc" text="Controlează dacă nivelurile electronice deblochează senzorii HUD (Realistă: T2 pierderi și avertizare timpurie, T3 umiditate, randament, debit și buruieni) sau rămân mereu vizibili (Telemetrie liberă)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Progresie realistă" />
+        <text name="rhm_setting_tier_prog_free" text="Telemetrie liberă" />
+        <text name="rhm_diag_sep_warn_t2" text="VERIFICĂ SEPARAREA" />
+        <text name="rhm_diag_cln_warn_t2" text="VERIFICĂ CURĂȚAREA" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Stil terminal calibrare" />
+        <text name="rhm_terminal_style_desc" text="Alege între tableta clasică (802x603) și terminalul OEM unificat cu 4 file (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Tabletă clasică" />
+        <text name="rhm_terminal_style_oem" text="Terminal OEM (4 file)" />
+        <text name="rhm_oem_tab_run" text="Recoltare" />
+        <text name="rhm_oem_tab_settings" text="Setări" />
+        <text name="rhm_oem_tab_systems" text="Sisteme" />
+        <text name="rhm_oem_tab_profiles" text="Profile" />
+        <text name="rhm_oem_field" text="Câmp" />
+        <text name="rhm_oem_no_field" text="Câmp --" />
+        <text name="rhm_oem_crop" text="Cultură" />
+        <text name="rhm_oem_quick_settings" text="Setări curente" />
+        <text name="rhm_oem_edit" text="Editare &gt;" />
+        <text name="rhm_oem_target_short" text="țintă" />
+        <text name="rhm_oem_straw" text="Paie" />
+        <text name="rhm_oem_chopper" text="Tocător" />
+        <text name="rhm_oem_windrow" text="Brazdă (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limită / Bază" />
+        <text name="rhm_oem_speed_eff" text="Ef. viteză" />
+        <text name="rhm_oem_clogging" text="Înfundare" />
+        <text name="rhm_oem_reversing" text="Inversare..." />
+        <text name="rhm_oem_reverse_btn" text="Inversare curățare (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Descărcare directă" />
+        <text name="rhm_oem_bale" text="Balot" />
+        <text name="rhm_oem_tank" text="Buncăr" />
+        <text name="rhm_oem_tank_na" text="Fără buncăr" />
+        <text name="rhm_oem_preset_custom" text="Manual" />
+        <text name="rhm_oem_preset_factory" text="Fabrică" />
+        <text name="rhm_oem_change" text="Listă" />
+        <text name="rhm_oem_dew" text="Rouă" />
+        <text name="rhm_oem_soil" text="Sol" />
+        <text name="rhm_oem_air" text="Aer" />
+        <text name="rhm_oem_dry_idx" text="Secetă" />
+        <text name="rhm_oem_frost" text="Îngheț" />
+        <text name="rhm_oem_monitor_work" text="Monitor lucru" />
+        <text name="rhm_oem_monitor_loss" text="Monitor pierderi" />
+        <text name="rhm_oem_req_t2" text="Necesită Nivel 2" />
+        <text name="rhm_oem_lbl_cal" text="Cal" />
+        <text name="rhm_oem_lbl_env" text="Mediu" />
+        <text name="rhm_oem_lbl_wear" text="Uzură" />
+        <text name="rhm_oem_manual" text="MANUAL" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Umiditate &amp; meteo (3 straturi)" />
+        <text name="rhm_oem_window" text="Fereastră" />
+        <text name="rhm_oem_forecast_18h" text="Prognoză 18 h" />
+        <text name="rhm_oem_fc_unavailable" text="Fără date" />
+        <text name="rhm_oem_fc_optimal" text="Gata de recoltat" />
+        <text name="rhm_oem_fc_raining" text="Plouă" />
+        <text name="rhm_oem_fc_rain_in" text="Ploaie în" />
+        <text name="rhm_oem_power_balance" text="Bilanț putere" />
+        <text name="rhm_oem_p_base" text="Bază" />
+        <text name="rhm_oem_p_hdr" text="Heder" />
+        <text name="rhm_oem_field_mech" text="Pantă, buruieni &amp; uzură" />
+        <text name="rhm_oem_roll_pitch" text="Ruliu / Tang." />
+        <text name="rhm_oem_wear_cutter" text="Uzură heder" />
+        <text name="rhm_oem_wear_thresher" text="Uzură batoză" />
+        <text name="rhm_oem_wear_unit" text="Uzură unitate" />
+        <text name="rhm_oem_filter_all" text="Toate" />
+        <text name="rhm_oem_filter_crop" text="Cultura curentă" />
+        <text name="rhm_oem_no_profiles" text="Nu există profile salvate." />
+        <text name="rhm_oem_load" text="Încarcă" />
+        <text name="rhm_oem_update" text="Actual." />
+        <text name="rhm_oem_lock_t2_title" text="Necesită pachet Senzori (Nivel 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Îmbunătățește în atelier pentru profile." />
+        <text name="rhm_oem_lock_t3_title" text="Necesită pachet Telemetrie (Nivel 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Îmbunătățește pentru umiditate 3 straturi și prognoză 18 h." />
+        <text name="rhm_oem_proc_grain" text="Treierat" />
+        <text name="rhm_oem_proc_forage" text="Tocat" />
+        <text name="rhm_oem_proc_root" text="Separare" />
+        <text name="rhm_oem_proc_cotton" text="Fuse" />
+        <text name="rhm_oem_proc_grape" text="Scuturare" />
+        <text name="rhm_oem_proc_olive" text="Batere" />
+        <text name="rhm_oem_status_opt" text="OPTIM" />
+        <text name="rhm_oem_status_frozen" text="ÎNGHEȚAT" />
+        <text name="rhm_oem_status_mud" text="NOROI" />
+        <text name="rhm_oem_status_wet" text="UD" />
+        <text name="rhm_oem_status_sticky" text="LIPICIOS" />
+        <text name="rhm_oem_status_damp" text="UMED" />
+        <text name="rhm_oem_status_clods" text="BULGĂRI" />
+        <text name="rhm_oem_status_dry" text="PREA USCAT" />
     </texts>
 </l10n>

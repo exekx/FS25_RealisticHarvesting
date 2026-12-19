@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="堵塞自動減速 (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="當餵入堵塞超過 65% 時自動降低行駛速度，以防止達到 100% 完全卡死。" />
         <text name="rhm_speed_governor_mode_short" text="速度調節器模式" />
-        <text name="rhm_speed_governor_mode_long" text="選擇限速演算法：自適應（向前掃描最遠 9 公尺保持平順負載）、依收割機等級（1-2級物理拖速，3-4級與AI自適應），或經典模式。" />
+        <text name="rhm_speed_governor_mode_long" text="選擇速度控制模式：自適應（前瞻）於所有機型平滑控速；依機型等級由 T1-T2 反應式平滑升級至 T3-T4 前瞻式（全程自動）；或經典模式。" />
         <text name="rhm_speed_governor_predictive" text="自適應（前瞻預測）" />
         <text name="rhm_speed_governor_tier_based" text="依收割機等級" />
         <text name="rhm_speed_governor_classic" text="經典" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="適宜時間" />
         <text name="rhm_map_cond_overdry" text="狀態: 乾旱 / 過乾" />
         <text name="rhm_map_cond_frozen" text="狀態: 低溫 / 土壤凍結" />
+        <text name="rhm_setting_tier_prog_title" text="感測器進階解鎖" />
+        <text name="rhm_setting_tier_prog_desc" text="決定電子等級是否逐步解鎖 HUD 感測器（寫實：T2 解鎖損失與早期阻塞警告，T3 解鎖水分、產量、流量與雜草），或始終顯示全部 HUD 資訊（自由遙測）。" />
+        <text name="rhm_setting_tier_prog_realistic" text="寫實進階" />
+        <text name="rhm_setting_tier_prog_free" text="自由遙測" />
+        <text name="rhm_diag_sep_warn_t2" text="請檢查脫粒分離" />
+        <text name="rhm_diag_cln_warn_t2" text="請檢查清選系統" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="校準終端樣式" />
+        <text name="rhm_terminal_style_desc" text="在經典滑桿平板 (802x603) 與統一 4 分頁 OEM 終端 (802x640) 之間切換。" />
+        <text name="rhm_terminal_style_classic" text="經典平板" />
+        <text name="rhm_terminal_style_oem" text="OEM 終端 (4 分頁)" />
+        <text name="rhm_oem_tab_run" text="收割" />
+        <text name="rhm_oem_tab_settings" text="設定" />
+        <text name="rhm_oem_tab_systems" text="系統" />
+        <text name="rhm_oem_tab_profiles" text="設定檔" />
+        <text name="rhm_oem_field" text="田地" />
+        <text name="rhm_oem_no_field" text="田地 --" />
+        <text name="rhm_oem_crop" text="作物" />
+        <text name="rhm_oem_quick_settings" text="目前設定" />
+        <text name="rhm_oem_edit" text="編輯 &gt;" />
+        <text name="rhm_oem_target_short" text="目標" />
+        <text name="rhm_oem_straw" text="秸稈" />
+        <text name="rhm_oem_chopper" text="切碎機" />
+        <text name="rhm_oem_windrow" text="草條 (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="上限 / 預設" />
+        <text name="rhm_oem_speed_eff" text="速度效率" />
+        <text name="rhm_oem_clogging" text="堵塞" />
+        <text name="rhm_oem_reversing" text="反轉中..." />
+        <text name="rhm_oem_reverse_btn" text="反轉清理 (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="直接排料" />
+        <text name="rhm_oem_bale" text="棉包" />
+        <text name="rhm_oem_tank" text="料倉" />
+        <text name="rhm_oem_tank_na" text="無料倉" />
+        <text name="rhm_oem_preset_custom" text="手動" />
+        <text name="rhm_oem_preset_factory" text="原廠" />
+        <text name="rhm_oem_change" text="清單" />
+        <text name="rhm_oem_dew" text="露水" />
+        <text name="rhm_oem_soil" text="土壤" />
+        <text name="rhm_oem_air" text="氣溫" />
+        <text name="rhm_oem_dry_idx" text="乾旱" />
+        <text name="rhm_oem_frost" text="霜凍" />
+        <text name="rhm_oem_monitor_work" text="作業監控" />
+        <text name="rhm_oem_monitor_loss" text="損失監控" />
+        <text name="rhm_oem_req_t2" text="需等級 2" />
+        <text name="rhm_oem_lbl_cal" text="校準" />
+        <text name="rhm_oem_lbl_env" text="環境" />
+        <text name="rhm_oem_lbl_wear" text="磨損" />
+        <text name="rhm_oem_manual" text="手動" />
+        <text name="rhm_oem_reset" text="重置" />
+        <text name="rhm_oem_moisture_3layer" text="水分與天氣 (3 層)" />
+        <text name="rhm_oem_window" text="範圍" />
+        <text name="rhm_oem_forecast_18h" text="18 小時預報" />
+        <text name="rhm_oem_fc_unavailable" text="無預報資料" />
+        <text name="rhm_oem_fc_optimal" text="可收割" />
+        <text name="rhm_oem_fc_raining" text="降雨中" />
+        <text name="rhm_oem_fc_rain_in" text="降雨倒數" />
+        <text name="rhm_oem_power_balance" text="動力平衡" />
+        <text name="rhm_oem_p_base" text="基礎" />
+        <text name="rhm_oem_p_hdr" text="割台" />
+        <text name="rhm_oem_field_mech" text="坡度、雜草與磨損" />
+        <text name="rhm_oem_roll_pitch" text="橫滾 / 俯仰" />
+        <text name="rhm_oem_wear_cutter" text="割台磨損" />
+        <text name="rhm_oem_wear_thresher" text="脫粒磨損" />
+        <text name="rhm_oem_wear_unit" text="機組磨損" />
+        <text name="rhm_oem_filter_all" text="全部" />
+        <text name="rhm_oem_filter_crop" text="目前作物" />
+        <text name="rhm_oem_no_profiles" text="尚無已儲存的設定檔。" />
+        <text name="rhm_oem_load" text="載入" />
+        <text name="rhm_oem_update" text="更新" />
+        <text name="rhm_oem_lock_t2_title" text="需要感測器套件 (等級 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="在工廠升級以儲存與載入設定檔。" />
+        <text name="rhm_oem_lock_t3_title" text="需要遙測套件 (等級 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="升級以解鎖 3 層水分、18h 預報與動力平衡。" />
+        <text name="rhm_oem_proc_grain" text="脫粒" />
+        <text name="rhm_oem_proc_forage" text="切碎" />
+        <text name="rhm_oem_proc_root" text="分離" />
+        <text name="rhm_oem_proc_cotton" text="錠子" />
+        <text name="rhm_oem_proc_grape" text="搖振" />
+        <text name="rhm_oem_proc_olive" text="打果桿" />
+        <text name="rhm_oem_status_opt" text="最佳" />
+        <text name="rhm_oem_status_frozen" text="結凍" />
+        <text name="rhm_oem_status_mud" text="泥濘" />
+        <text name="rhm_oem_status_wet" text="潮濕" />
+        <text name="rhm_oem_status_sticky" text="黏膩" />
+        <text name="rhm_oem_status_damp" text="微濕" />
+        <text name="rhm_oem_status_clods" text="土塊" />
+        <text name="rhm_oem_status_dry" text="過乾" />
     </texts>
 </l10n>

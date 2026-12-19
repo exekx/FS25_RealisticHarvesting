@@ -55,8 +55,13 @@ RHMSettings.MOISTURE_SOURCE_EXTERNAL = 2 -- EN: Sync grain from external provide
 -- EN: Speed governor algorithm modes.
 -- UA: Режими роботи регулятора швидкості.
 RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
-RHMSettings.SPEED_GOVERNOR_TIER_BASED = 2 -- EN: Tier-Based (physical bogging T1-2, Predictive PI T3-4 & AI) / UA: За рівнем електроніки
+RHMSettings.SPEED_GOVERNOR_TIER_BASED = 2 -- EN: Tier-Based (graduated T1-T4 accuracy, Look-Ahead T3-T4) / UA: За рівнем електроніки
 RHMSettings.SPEED_GOVERNOR_CLASSIC = 3    -- EN: Classic (legacy fixed entry & dual-loop controller) / UA: Класичний
+
+-- EN: Electronics tier progression mode constants.
+-- UA: Константи режиму прогресії датчиків за рівнем електроніки.
+RHMSettings.TIER_PROGRESSION_REALISTIC = 1 -- EN: Realistic Progression (HUD sensors gated by tier) / UA: Реалістична прогресія
+RHMSettings.TIER_PROGRESSION_FREE = 2      -- EN: Free Telemetry (HUD always visible; tiers affect assists & accuracy) / UA: Вільна телеметрія
 
 -- EN: HUD layout style constants.
 -- UA: Константи стилю компонування HUD.
@@ -67,6 +72,11 @@ RHMSettings.HUD_STYLE_EXPANDED = 2    -- EN: Yield Monitor (2 rows, 8 cells) / U
 -- UA: Константи варіантів розмітки комірок HUD (стиль відображення чисел, підписів та одиниць у комірці).
 RHMSettings.HUD_LAYOUT_OEM = 1        -- EN: OEM Modern Terminal (inline units, unified baseline) / UA: Сучасний OEM (в один рядок)
 RHMSettings.HUD_LAYOUT_CARD = 2       -- EN: Precision Farming Card (micro-header on top, value below) / UA: Картка точного землеробства (підпис зверху)
+
+-- EN: Combine calibration terminal UI style constants (client-side preference).
+-- UA: Константи стилю терміналу калібрування комбайна (клієнтське налаштування).
+RHMSettings.TERMINAL_STYLE_CLASSIC = 1 -- EN: Classic Tablet (802x603 sliders) / UA: Класичний планшет
+RHMSettings.TERMINAL_STYLE_OEM = 2     -- EN: OEM Terminal (802x640, 4-tab unified) / UA: OEM-термінал (4 вкладки)
 
 -- EN: Creates and initializes a new RHMSettings instance with default values.
 -- UA: Створює та ініціалізує новий екземпляр RHMSettings зі значеннями за замовчуванням.
@@ -79,6 +89,7 @@ function RHMSettings.new(manager)
     self.difficultyLoss = RHMSettings.DIFFICULTY_NORMAL
     self.difficultyMotor = RHMSettings.DIFFICULTY_NORMAL
     self.aiHelperTuning = RHMSettings.AI_TUNING_KEEP_PLAYER
+    self.tierProgressionMode = RHMSettings.TIER_PROGRESSION_REALISTIC
     self.autoResetTripMode = RHMSettings.AUTO_RESET_SMART
 
     -- EN: Feature toggle flags (server-side, global for all players).
@@ -114,6 +125,7 @@ function RHMSettings.new(manager)
     self.hudDocked = true
     self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED -- EN: 1=Compact (4 cells), 2=Yield Monitor (8 cells)
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM    -- EN: 1=OEM, 2=Card
+    self.terminalStyle = RHMSettings.TERMINAL_STYLE_OEM -- EN: 1=Classic Tablet, 2=OEM Terminal
 
     -- EN: HUD position and per-cell display modes (client-side). nil = automatic positioning / default modes.
     -- UA: Позиція HUD та режими відображення комірок (клієнтські). nil = автоматичне позиціонування / дефолтні режими.
@@ -334,6 +346,7 @@ function RHMSettings:resetToDefaults()
         self.difficultyLoss = RHMSettings.DIFFICULTY_NORMAL
         self.difficultyMotor = RHMSettings.DIFFICULTY_NORMAL
         self.aiHelperTuning = RHMSettings.AI_TUNING_KEEP_PLAYER
+        self.tierProgressionMode = RHMSettings.TIER_PROGRESSION_REALISTIC
         self.autoResetTripMode = RHMSettings.AUTO_RESET_SMART
         self.enableSpeedLimit = true
         self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
@@ -362,6 +375,7 @@ function RHMSettings:resetToDefaults()
     self.enableAlarmSound = true
     self.soundVolume = 1.0
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM
+    self.terminalStyle = RHMSettings.TERMINAL_STYLE_OEM
     self.hudPosX = nil -- EN: Reset to automatic HUD positioning / UA: Скидаємо на автоматичну позицію HUD
     self.hudPosY = nil
     self.hudCellModes = nil
@@ -492,5 +506,46 @@ function RHMSettings:setHudLayout(layout)
     end
     if g_realisticHarvestManager and g_realisticHarvestManager.hud and g_realisticHarvestManager.hud.updateLayout then
         g_realisticHarvestManager.hud:updateLayout()
+    end
+end
+
+---EN: Gets electronics tier progression mode (1=Realistic Progression, 2=Free Telemetry)
+---UA: Повертає режим прогресії датчиків за тіром (1=Реалістична, 2=Вільна телеметрія)
+function RHMSettings:getTierProgressionMode()
+    return (self.tierProgressionMode == 2) and RHMSettings.TIER_PROGRESSION_FREE or RHMSettings.TIER_PROGRESSION_REALISTIC
+end
+
+---EN: Sets electronics tier progression mode (1=Realistic Progression, 2=Free Telemetry)
+---UA: Встановлює режим прогресії датчиків за тіром (1=Реалістична, 2=Вільна телеметрія)
+function RHMSettings:setTierProgressionMode(mode)
+    if not self:canChangeServerSettings() then return end
+    self.tierProgressionMode = (mode == 2) and RHMSettings.TIER_PROGRESSION_FREE or RHMSettings.TIER_PROGRESSION_REALISTIC
+    self:saveAndSync("tierProgressionMode")
+    if g_realisticHarvestManager and g_realisticHarvestManager.hud then
+        g_realisticHarvestManager.hud.cachedCells = nil
+    end
+end
+
+---EN: Returns true when strict realistic tier sensor gating is active
+---UA: Повертає true, коли увімкнена реалістична прогресія датчиків по тірах
+function RHMSettings:isRealisticTierProgression()
+    return (self.tierProgressionMode or RHMSettings.TIER_PROGRESSION_REALISTIC) == RHMSettings.TIER_PROGRESSION_REALISTIC
+end
+
+---EN: Gets combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal)
+---UA: Повертає стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал)
+function RHMSettings:getTerminalStyle()
+    return (self.terminalStyle == RHMSettings.TERMINAL_STYLE_CLASSIC) and RHMSettings.TERMINAL_STYLE_CLASSIC or RHMSettings.TERMINAL_STYLE_OEM
+end
+
+---EN: Sets combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal)
+---UA: Встановлює стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал)
+function RHMSettings:setTerminalStyle(style)
+    self.terminalStyle = (style == RHMSettings.TERMINAL_STYLE_CLASSIC) and RHMSettings.TERMINAL_STYLE_CLASSIC or RHMSettings.TERMINAL_STYLE_OEM
+    if self.save then
+        self:save()
+    end
+    if g_realisticHarvestManager and g_realisticHarvestManager.calibrationGUI then
+        g_realisticHarvestManager.calibrationGUI.hasCustomPosition = false
     end
 end

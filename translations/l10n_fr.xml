@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Ralentissement auto bourrage (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Réduit automatiquement la vitesse d'avancement lorsque le bourrage dépasse 65% afin d'éviter un blocage complet à 100%." />
         <text name="rhm_speed_governor_mode_short" text="Mode du régulateur de vitesse" />
-        <text name="rhm_speed_governor_mode_long" text="Choisit la régulation de vitesse : Adaptatif (Anticipation) scanne jusqu'à 9 m devant, Selon le niveau simule la baisse mécanique aux niveaux 1-2 et Adaptatif aux niveaux 3-4/IA, ou Classique." />
+        <text name="rhm_speed_governor_mode_long" text="Choisit le régulateur de vitesse : Adaptatif (anticipation) sur toutes les machines, Par niveau de machine ajuste la précision de T1-T2 réactif à T3-T4 anticipatif (toujours automatique), ou Classique." />
         <text name="rhm_speed_governor_predictive" text="Adaptatif (Anticipation)" />
         <text name="rhm_speed_governor_tier_based" text="Selon le niveau" />
         <text name="rhm_speed_governor_classic" text="Classique" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimal à" />
         <text name="rhm_map_cond_overdry" text="Conditions: Sécheresse / Trop sec" />
         <text name="rhm_map_cond_frozen" text="Conditions: Gel / Sol gelé" />
+        <text name="rhm_setting_tier_prog_title" text="Progression des capteurs" />
+        <text name="rhm_setting_tier_prog_desc" text="Détermine si les paliers électroniques débloquent les capteurs du HUD (Réaliste : T2 pertes &amp; pré-alerte, T3 humidité, rendement, débit &amp; mauvaises herbes) ou restent toujours visibles (Télémétrie libre)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Progression réaliste" />
+        <text name="rhm_setting_tier_prog_free" text="Télémétrie libre" />
+        <text name="rhm_diag_sep_warn_t2" text="VÉRIFIER SÉPARATION" />
+        <text name="rhm_diag_cln_warn_t2" text="VÉRIFIER NETTOYAGE" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Style du terminal de calibration" />
+        <text name="rhm_terminal_style_desc" text="Choisissez entre la tablette classique (802x603) et le terminal OEM unifié à 4 onglets (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Tablette classique" />
+        <text name="rhm_terminal_style_oem" text="Terminal OEM (4 onglets)" />
+        <text name="rhm_oem_tab_run" text="Récolte" />
+        <text name="rhm_oem_tab_settings" text="Réglages" />
+        <text name="rhm_oem_tab_systems" text="Systèmes" />
+        <text name="rhm_oem_tab_profiles" text="Profils" />
+        <text name="rhm_oem_field" text="Champ" />
+        <text name="rhm_oem_no_field" text="Champ --" />
+        <text name="rhm_oem_crop" text="Culture" />
+        <text name="rhm_oem_quick_settings" text="Réglages actuels" />
+        <text name="rhm_oem_edit" text="Modifier &gt;" />
+        <text name="rhm_oem_target_short" text="cible" />
+        <text name="rhm_oem_straw" text="Résidus" />
+        <text name="rhm_oem_chopper" text="Broyeur" />
+        <text name="rhm_oem_windrow" text="Andain (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limite / Base" />
+        <text name="rhm_oem_speed_eff" text="Eff. vitesse" />
+        <text name="rhm_oem_clogging" text="Bourrage" />
+        <text name="rhm_oem_reversing" text="Inversion..." />
+        <text name="rhm_oem_reverse_btn" text="Inverser convoyeur (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Déchargement direct" />
+        <text name="rhm_oem_bale" text="Balle" />
+        <text name="rhm_oem_tank" text="Trémie" />
+        <text name="rhm_oem_tank_na" text="Sans trémie" />
+        <text name="rhm_oem_preset_custom" text="Manuel" />
+        <text name="rhm_oem_preset_factory" text="Usine" />
+        <text name="rhm_oem_change" text="Liste" />
+        <text name="rhm_oem_dew" text="Rosée" />
+        <text name="rhm_oem_soil" text="Sol" />
+        <text name="rhm_oem_air" text="Air" />
+        <text name="rhm_oem_dry_idx" text="Sec" />
+        <text name="rhm_oem_frost" text="Gel" />
+        <text name="rhm_oem_monitor_work" text="Moniteur travail" />
+        <text name="rhm_oem_monitor_loss" text="Moniteur pertes" />
+        <text name="rhm_oem_req_t2" text="Niveau 2 requis" />
+        <text name="rhm_oem_lbl_cal" text="Cal" />
+        <text name="rhm_oem_lbl_env" text="Env" />
+        <text name="rhm_oem_lbl_wear" text="Usure" />
+        <text name="rhm_oem_manual" text="MANUEL" />
+        <text name="rhm_oem_reset" text="Réinit." />
+        <text name="rhm_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />
+        <text name="rhm_oem_window" text="Fenêtre" />
+        <text name="rhm_oem_forecast_18h" text="Prévision 18 h" />
+        <text name="rhm_oem_fc_unavailable" text="Aucune prévision" />
+        <text name="rhm_oem_fc_optimal" text="Prêt à récolter" />
+        <text name="rhm_oem_fc_raining" text="Pluie en cours" />
+        <text name="rhm_oem_fc_rain_in" text="Pluie dans" />
+        <text name="rhm_oem_power_balance" text="Bilan puissance" />
+        <text name="rhm_oem_p_base" text="Base" />
+        <text name="rhm_oem_p_hdr" text="Barre" />
+        <text name="rhm_oem_field_mech" text="Pente, herbes &amp; usure" />
+        <text name="rhm_oem_roll_pitch" text="Roulis / Tang." />
+        <text name="rhm_oem_wear_cutter" text="Usure barre" />
+        <text name="rhm_oem_wear_thresher" text="Usure batteur" />
+        <text name="rhm_oem_wear_unit" text="Usure unité" />
+        <text name="rhm_oem_filter_all" text="Tous les profils" />
+        <text name="rhm_oem_filter_crop" text="Culture active" />
+        <text name="rhm_oem_no_profiles" text="Aucun profil enregistré." />
+        <text name="rhm_oem_load" text="Charger" />
+        <text name="rhm_oem_update" text="Maj" />
+        <text name="rhm_oem_lock_t2_title" text="Pack Capteurs requis (Niveau 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Améliorez la moissonneuse à l'atelier pour gérer les profils." />
+        <text name="rhm_oem_lock_t3_title" text="Pack Télémétrie requis (Niveau 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Améliorez à l'atelier pour humidité 3 couches, prévision 18 h et bilan HP." />
+        <text name="rhm_oem_proc_grain" text="Battage" />
+        <text name="rhm_oem_proc_forage" text="Hachage" />
+        <text name="rhm_oem_proc_root" text="Séparation" />
+        <text name="rhm_oem_proc_cotton" text="Broches" />
+        <text name="rhm_oem_proc_grape" text="Secouage" />
+        <text name="rhm_oem_proc_olive" text="Batteurs" />
+        <text name="rhm_oem_status_opt" text="OPTIMAL" />
+        <text name="rhm_oem_status_frozen" text="GELÉ" />
+        <text name="rhm_oem_status_mud" text="BOUE" />
+        <text name="rhm_oem_status_wet" text="MOUILLE" />
+        <text name="rhm_oem_status_sticky" text="COLLANT" />
+        <text name="rhm_oem_status_damp" text="HUMIDE" />
+        <text name="rhm_oem_status_clods" text="MOTTES" />
+        <text name="rhm_oem_status_dry" text="TROP SEC" />
     </texts>
 </l10n>

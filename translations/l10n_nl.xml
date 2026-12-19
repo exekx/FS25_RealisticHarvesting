@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Auto-vertraging bij verstopping (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Verlaagt automatisch de rijsnelheid wanneer de verstopping boven 65% komt om een volledige blokkade op 100% te voorkomen." />
         <text name="rhm_speed_governor_mode_short" text="Snelheidsregelaar-modus" />
-        <text name="rhm_speed_governor_mode_long" text="Kiest hoe de snelheid wordt geregeld: Adaptief (kijkt tot 9 m vooruit), Per machineniveau (fysiek inzakken bij 1-2, adaptief bij 3-4/AI) of Klassiek." />
+        <text name="rhm_speed_governor_mode_long" text="Kiest de snelheidsregelaar: Adaptief (vooruitkijken) op alle machines, Op machineniveau schaalt nauwkeurigheid van reactief T1-T2 naar vooruitkijkend T3-T4 (altijd automatisch), of Klassiek." />
         <text name="rhm_speed_governor_predictive" text="Adaptief (Vooruitkijkend)" />
         <text name="rhm_speed_governor_tier_based" text="Per machineniveau" />
         <text name="rhm_speed_governor_classic" text="Klassiek" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimaal om" />
         <text name="rhm_map_cond_overdry" text="Omstandigheden: Droogte / Te droog" />
         <text name="rhm_map_cond_frozen" text="Omstandigheden: Vorst / Bevroren grond" />
+        <text name="rhm_setting_tier_prog_title" text="Sensorprogressie" />
+        <text name="rhm_setting_tier_prog_desc" text="Bepaalt of elektronicaniveaus HUD-sensoren ontgrendelen (Realistisch: T2 verlies &amp; vroege waarschuwing, T3 vocht, opbrengst, debiet &amp; onkruid) of altijd zichtbaar zijn (Vrije telemetrie)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistische progressie" />
+        <text name="rhm_setting_tier_prog_free" text="Vrije telemetrie" />
+        <text name="rhm_diag_sep_warn_t2" text="CONTROLEER SCHEIDING" />
+        <text name="rhm_diag_cln_warn_t2" text="CONTROLEER REINIGING" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Stijl kalibratieterminal" />
+        <text name="rhm_terminal_style_desc" text="Kies tussen de klassieke tablet (802x603) en de uniforme OEM-terminal met 4 tabbladen (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Klassieke tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM-terminal (4 tabs)" />
+        <text name="rhm_oem_tab_run" text="Oogst" />
+        <text name="rhm_oem_tab_settings" text="Instell." />
+        <text name="rhm_oem_tab_systems" text="Systemen" />
+        <text name="rhm_oem_tab_profiles" text="Profielen" />
+        <text name="rhm_oem_field" text="Veld" />
+        <text name="rhm_oem_no_field" text="Veld --" />
+        <text name="rhm_oem_crop" text="Gewas" />
+        <text name="rhm_oem_quick_settings" text="Huidige instellingen" />
+        <text name="rhm_oem_edit" text="Bewerk &gt;" />
+        <text name="rhm_oem_target_short" text="doel" />
+        <text name="rhm_oem_straw" text="Stroo" />
+        <text name="rhm_oem_chopper" text="Haksel" />
+        <text name="rhm_oem_windrow" text="Zwaden (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limiet / Basis" />
+        <text name="rhm_oem_speed_eff" text="Snelh.-eff." />
+        <text name="rhm_oem_clogging" text="Verstopping" />
+        <text name="rhm_oem_reversing" text="Omkeren..." />
+        <text name="rhm_oem_reverse_btn" text="Achteruit reinigen (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Directe wagenlos" />
+        <text name="rhm_oem_bale" text="Baal" />
+        <text name="rhm_oem_tank" text="Tank" />
+        <text name="rhm_oem_tank_na" text="Geen tank" />
+        <text name="rhm_oem_preset_custom" text="Handmatig" />
+        <text name="rhm_oem_preset_factory" text="Fabriek" />
+        <text name="rhm_oem_change" text="Lijst" />
+        <text name="rhm_oem_dew" text="Dauw" />
+        <text name="rhm_oem_soil" text="Bodem" />
+        <text name="rhm_oem_air" text="Lucht" />
+        <text name="rhm_oem_dry_idx" text="Droogte" />
+        <text name="rhm_oem_frost" text="Vorst" />
+        <text name="rhm_oem_monitor_work" text="Werkmonitor" />
+        <text name="rhm_oem_monitor_loss" text="Verliesmonitor" />
+        <text name="rhm_oem_req_t2" text="Vereist Niveau 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Omg" />
+        <text name="rhm_oem_lbl_wear" text="Slijt" />
+        <text name="rhm_oem_manual" text="HANDMATIG" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Vocht &amp; weer (3 lagen)" />
+        <text name="rhm_oem_window" text="Venster" />
+        <text name="rhm_oem_forecast_18h" text="18u-verwachting" />
+        <text name="rhm_oem_fc_unavailable" text="Geen voorspelling" />
+        <text name="rhm_oem_fc_optimal" text="Klaar voor oogst" />
+        <text name="rhm_oem_fc_raining" text="Regent nu" />
+        <text name="rhm_oem_fc_rain_in" text="Regen over" />
+        <text name="rhm_oem_power_balance" text="Vermogensbalans" />
+        <text name="rhm_oem_p_base" text="Basis" />
+        <text name="rhm_oem_p_hdr" text="Maaibord" />
+        <text name="rhm_oem_field_mech" text="Helling, onkruid &amp; slijtage" />
+        <text name="rhm_oem_roll_pitch" text="Rol / Helling" />
+        <text name="rhm_oem_wear_cutter" text="Maaibord-slijtage" />
+        <text name="rhm_oem_wear_thresher" text="Dors-slijtage" />
+        <text name="rhm_oem_wear_unit" text="Unit-slijtage" />
+        <text name="rhm_oem_filter_all" text="Alle" />
+        <text name="rhm_oem_filter_crop" text="Huidig gewas" />
+        <text name="rhm_oem_no_profiles" text="Nog geen profielen opgeslagen." />
+        <text name="rhm_oem_load" text="Laden" />
+        <text name="rhm_oem_update" text="Bijwerk." />
+        <text name="rhm_oem_lock_t2_title" text="Sensorenpakket vereist (Niveau 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Upgrade de combine in de werkplaats voor profielen." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetriepakket vereist (Niveau 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Upgrade voor 3-laags vocht, 18u-verwachting &amp; vermogensbalans." />
+        <text name="rhm_oem_proc_grain" text="Dorsen" />
+        <text name="rhm_oem_proc_forage" text="Hakselen" />
+        <text name="rhm_oem_proc_root" text="Scheiding" />
+        <text name="rhm_oem_proc_cotton" text="Spindels" />
+        <text name="rhm_oem_proc_grape" text="Schudden" />
+        <text name="rhm_oem_proc_olive" text="Kloppers" />
+        <text name="rhm_oem_status_opt" text="OPTIMAAL" />
+        <text name="rhm_oem_status_frozen" text="BEVROREN" />
+        <text name="rhm_oem_status_mud" text="MODDER" />
+        <text name="rhm_oem_status_wet" text="NAT" />
+        <text name="rhm_oem_status_sticky" text="PLAKKERIG" />
+        <text name="rhm_oem_status_damp" text="VOCHTIG" />
+        <text name="rhm_oem_status_clods" text="KLUIZEN" />
+        <text name="rhm_oem_status_dry" text="TE DROOG" />
     </texts>
 </l10n>

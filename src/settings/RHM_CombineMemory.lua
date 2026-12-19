@@ -49,6 +49,8 @@ function RHM_CombineMemory.new(combine, machineType, threshingType)
     self.isCalibrated = false
     self.calibratedCrops = {}
     self.hasManualTuning = false
+    self.playerAutoTrim = true
+    self.antiSlugEnabled = true
 
     self.showWarnings = true
 
@@ -935,6 +937,7 @@ function RHM_CombineMemory:setParameter(paramName, value)
         self.aiTunedCrop = nil
         self.hasManualTuning = true
         self.manualTunedCrop = self.currentCrop
+        self.playerAutoTrim = false
         self.isCalibrated = true
         if self.currentCrop and self.currentCrop ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
@@ -1097,27 +1100,34 @@ function RHM_CombineMemory:saveProfile(cropName)
     return self:saveCurrentProfile(cropName)
 end
 
----EN: Dynamic auto-trim active settings towards live optimal targets when AI worker is active (Level 4 Opti-Harvest AI).
----UA: Динамічне підлаштування активних налаштувань до живих оптимальних цілей коли працює AI помічник (4 рівень Opti-Harvest AI).
+---EN: Dynamic auto-trim active settings towards live optimal targets on Tier 4 Opti-Harvest AI
+---    (for AI workers following aiHelperTuning, and for player-driven combines when playerAutoTrim is enabled).
+---UA: Динамічне підлаштування активних налаштувань до живих оптимальних цілей на комбайні Tier 4 Opti-Harvest AI
+---    (для AI-помічника з урахуванням aiHelperTuning, та для гравця коли увімкнений playerAutoTrim).
 function RHM_CombineMemory:updateAutoTrim(dt)
     if not self.currentCrop then
         return
     end
-    if not (self.combine and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(self.combine)) then
-        return
-    end
+    local isAi = (self.combine and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(self.combine)) == true
 
-    local aiTuningMode = 1
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
-        aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
-    end
-    -- Never auto-trim when AI helper tuning is Disabled (3)
-    if aiTuningMode == 3 then
-        return
-    end
-    -- Under Keep Player Settings (1), never overwrite player-adjusted or loaded profile settings
-    if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
-        return
+    if isAi then
+        local aiTuningMode = 1
+        if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+            aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
+        end
+        -- Never auto-trim when AI helper tuning is Disabled (3)
+        if aiTuningMode == 3 then
+            return
+        end
+        -- Under Keep Player Settings (1), never overwrite player-adjusted or loaded profile settings
+        if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
+            return
+        end
+    else
+        -- Player-driven live Auto-Trim (Tier 4 exclusive toggle)
+        if self.playerAutoTrim ~= true then
+            return
+        end
     end
 
     local rhmSpec = self.combine and self.combine.spec_rhm_Combine
@@ -1191,6 +1201,82 @@ function RHM_CombineMemory:updateAutoTrim(dt)
     if changed and self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
         rhm_Combine.raiseSettingsDirty(self.combine)
     end
+end
+
+---EN: Requests enabling/disabling player Auto-Trim on Tier 4 combines (server-authoritative).
+---UA: Надсилає запит на увімкнення/вимкнення Auto-Trim для гравця на комбайні Tier 4.
+function RHM_CombineMemory:requestSetPlayerAutoTrim(enabled)
+    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
+    if not rhmSpec or (rhmSpec.packageLevel or 1) < 4 then
+        return false
+    end
+    if not self.combine or not (g_client or g_server) then return false end
+    local val = (enabled == true) and 1 or 0
+    local event = RHM_CombineSettingsEvent.new(self.combine, "AUTO_TRIM", val)
+    if g_server then
+        event:run(nil)
+    else
+        g_client:getServerConnection():sendEvent(event)
+    end
+    return true
+end
+
+---EN: Requests enabling/disabling Active Anti-Slug speed protection on Tier 4 combines (server-authoritative).
+---UA: Надсилає запит на увімкнення/вимкнення захисту Anti-Slug на комбайні Tier 4.
+function RHM_CombineMemory:requestSetAntiSlug(enabled)
+    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
+    if not rhmSpec or (rhmSpec.packageLevel or 1) < 4 then
+        return false
+    end
+    if not self.combine or not (g_client or g_server) then return false end
+    local val = (enabled == true) and 1 or 0
+    local event = RHM_CombineSettingsEvent.new(self.combine, "ANTI_SLUG", val)
+    if g_server then
+        event:run(nil)
+    else
+        g_client:getServerConnection():sendEvent(event)
+    end
+    return true
+end
+
+---EN: Computes displayed sweet-spot center & tolerance for a given electronics tier (zero allocations).
+---    Tier 1: hidden (nil, nil).
+---    Tier 2: wide approximate factory guide without live weather/moisture offset + stable per-crop bias (-5..+5).
+---    Tier 3-4: exact live optimal target and tolerance.
+---UA: Обчислює центр і ширину зеленої зони для заданого рівня електроніки (без алокацій таблиць).
+function RHM_CombineMemory:getDisplayOptimalForTier(cropName, paramName, packageLevel, exactOptimal, exactTolerance)
+    local lvl = packageLevel or 1
+    if lvl < 2 then
+        return nil, nil
+    end
+    if lvl >= 3 then
+        return exactOptimal, exactTolerance
+    end
+
+    local baseOpt = exactOptimal or 50
+    if cropName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
+        self._t2BaseCtx = self._t2BaseCtx or {}
+        self._t2BaseCtx.machineType = self.machineType
+        local baseSet = RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, self._t2BaseCtx)
+        local entry = baseSet and baseSet[paramName]
+        if type(entry) == "table" and entry.optimal ~= nil then
+            baseOpt = tonumber(entry.optimal) or baseOpt
+        elseif type(entry) == "number" then
+            baseOpt = entry
+        end
+    end
+
+    -- Deterministic per-crop/per-parameter offset (-5..+5) so the Tier 2 guide stays stable (never flickers).
+    local keyStr = tostring(cropName or "") .. ":" .. tostring(paramName or "")
+    local h = 0
+    for i = 1, #keyStr do
+        h = (h * 31 + string.byte(keyStr, i)) % 100000
+    end
+    local bias = (h % 11) - 5
+
+    local dispOpt = math.max(5, math.min(95, math.floor(baseOpt + bias + 0.5)))
+    local dispTol = math.max(12, math.floor(((exactTolerance or 5) * 2.3) + 0.5))
+    return dispOpt, dispTol
 end
 
 rhm_log("RHM [RHM_CombineMemory]: [OK] RHM_CombineMemory class loaded")

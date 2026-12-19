@@ -119,6 +119,8 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.INT,    cur .. "#targetEngineLoad", "Target engine load", 90)
     schema:register(XMLValueType.BOOL,   cur .. "#isCalibrated",    "Combine calibration status", true)
     schema:register(XMLValueType.STRING, cur .. "#calibratedCrops", "List of calibrated crops", "")
+    schema:register(XMLValueType.BOOL,   cur .. "#playerAutoTrim",  "Player Auto-Trim enabled (Tier 4)", true)
+    schema:register(XMLValueType.BOOL,   cur .. "#antiSlugEnabled", "Active Anti-Slug enabled (Tier 4)", true)
     schema:register(XMLValueType.STRING, cur .. "#machineId",       "Persistent machine identifier", "")
 
     local tripKey = basePath .. ".trip"
@@ -3333,7 +3335,9 @@ function rhm_Combine:updateSounds(dt)
     local loss = (spec.data and spec.data.cropLoss) or 0
 
     -- Cabin Warning Alarm / Buzzer (Overload >= 105% or Crop Loss >= 5.0% with Tier 2+ loss sensors)
-    local hasLossSensor = (spec.packageLevel or 1) >= 2
+    local isStrictTierAlarm = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.tierProgressionMode == 2)
+    local hasLossSensor = (not isStrictTierAlarm) or ((spec.packageLevel or 1) >= 2)
     local isLossAlarm = hasLossSensor and (loss >= 5.0)
     local isOverloadAlarm = (load >= 105)
     local isAlarmCondition = (isOverloadAlarm or isLossAlarm)
@@ -4417,9 +4421,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
     local isAi = rhm_Combine.isAiWorkerActive(self)
 
-    -- EN: Auto-trim active settings in background strictly when an automated helper is driving in AUTO mode (Level 4).
-    -- UA: Фонове автопідлаштування налаштувань виключно коли керує ШІ-помічник в режимі AUTO (4 рівень).
-    if isAi and spec.combineMemory and spec.combineMemory.updateAutoTrim and (cutterIsTurnedOn or isCutterGraceActive) then
+    -- EN: Auto-trim active settings in background on Tier 4 combines (server-authoritative for both AI & player).
+    -- UA: Фонове автопідлаштування налаштувань на комбайнах Tier 4 (серверне, для AI і для гравця).
+    if self.isServer and spec.combineMemory and spec.combineMemory.updateAutoTrim and (cutterIsTurnedOn or isCutterGraceActive) then
         spec.combineMemory:updateAutoTrim(dt)
     end
 
@@ -4649,6 +4653,8 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     if #calibList > 0 then
         xmlFile:setValue(cur .. "#calibratedCrops", table.concat(calibList, " "))
     end
+    xmlFile:setValue(cur .. "#playerAutoTrim",  mem.playerAutoTrim == true)
+    xmlFile:setValue(cur .. "#antiSlugEnabled", mem.antiSlugEnabled ~= false)
 
     if spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") then
         xmlFile:setValue(cur .. "#machineId", spec.machineId)
@@ -4891,6 +4897,8 @@ function rhm_Combine:loadFromSavegame(savegame)
                 spec.combineMemory.calibratedCrops[crop] = true
             end
         end
+        spec.combineMemory.playerAutoTrim = readBool(cur .. "#playerAutoTrim", true)
+        spec.combineMemory.antiSlugEnabled = readBool(cur .. "#antiSlugEnabled", true)
 
         local savedMachineId = readString(cur .. "#machineId", nil)
         if savedMachineId and savedMachineId ~= "" and not savedMachineId:find("#%d+$") then
@@ -5029,6 +5037,8 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 90)  -- targetEngineLoad
         streamWriteString(streamId, "")      -- currentCrop (empty = nil)
         streamWriteBool(streamId, false) -- crop calibration
+        streamWriteBool(streamId, true)  -- playerAutoTrim
+        streamWriteBool(streamId, true)  -- antiSlugEnabled
         streamWriteBool(streamId, false)     -- hasTrip
         return
     end
@@ -5067,6 +5077,8 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 90)
         streamWriteString(streamId, mem.currentCrop or "")
         streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
+        streamWriteBool(streamId, mem.playerAutoTrim == true)
+        streamWriteBool(streamId, mem.antiSlugEnabled ~= false)
     else
         streamWriteUInt8(streamId, 50)
         streamWriteUInt8(streamId, 50)
@@ -5076,6 +5088,8 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 90)
         streamWriteString(streamId, "")
         streamWriteBool(streamId, false)
+        streamWriteBool(streamId, true)
+        streamWriteBool(streamId, true)
     end
 
     -- spec.trip (sync active vehicle trip odometer to connecting client)
@@ -5145,6 +5159,8 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadUInt8(streamId)   -- targetEngineLoad
         streamReadString(streamId)
         streamReadBool(streamId)
+        streamReadBool(streamId) -- playerAutoTrim
+        streamReadBool(streamId) -- antiSlugEnabled
         local hasTrip = streamReadBool(streamId)
         if hasTrip then
             streamReadInt32(streamId)
@@ -5212,6 +5228,8 @@ function rhm_Combine:onReadStream(streamId, connection)
     local targetEngineLoad = streamReadUInt8(streamId) or 90
     local currentCrop = streamReadString(streamId)
     local cropCalibrated = streamReadBool(streamId) == true
+    local initAutoTrim = streamReadBool(streamId) == true
+    local initAntiSlug = streamReadBool(streamId) == true
 
     if machineId == nil or currentCrop == nil then
         local vName = (self.getFullName and self:getFullName()) or tostring(self.configFileName or "unknown")
@@ -5229,6 +5247,8 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
         spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
         spec.combineMemory.isCalibrated = cropCalibrated
+        spec.combineMemory.playerAutoTrim = initAutoTrim
+        spec.combineMemory.antiSlugEnabled = initAntiSlug
         spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
         if currentCrop ~= nil and currentCrop ~= "" then
             spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
@@ -5408,6 +5428,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             local targetEngineLoad = streamReadUInt8(streamId) or 90
             local currentCrop = streamReadString(streamId)
             local cropCalibrated = streamReadBool(streamId) == true
+            local updAutoTrim = streamReadBool(streamId) == true
+            local updAntiSlug = streamReadBool(streamId) == true
 
             if spec.combineMemory then
                 spec.combineMemory.currentSettings.fan = fan
@@ -5419,6 +5441,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
                 spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
                 spec.combineMemory.isCalibrated = cropCalibrated
+                spec.combineMemory.playerAutoTrim = updAutoTrim
+                spec.combineMemory.antiSlugEnabled = updAntiSlug
                 spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
                 if currentCrop ~= nil and currentCrop ~= "" then
                     spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
@@ -5545,6 +5569,8 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteUInt8(streamId, mem.currentSettings.targetEngineLoad or 90)
                 streamWriteString(streamId, mem.currentCrop or "")
                 streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
+                streamWriteBool(streamId, mem.playerAutoTrim == true)
+                streamWriteBool(streamId, mem.antiSlugEnabled ~= false)
             else
                 streamWriteUInt8(streamId, 50)
                 streamWriteUInt8(streamId, 50)
@@ -5555,6 +5581,8 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteUInt8(streamId, 90)
                 streamWriteString(streamId, "")
                 streamWriteBool(streamId, false)
+                streamWriteBool(streamId, true)
+                streamWriteBool(streamId, true)
             end
         end
         if _perfT0 ~= nil and (hasDataUpdate or hasSettingsUpdate) then

@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Tự động giảm tốc khi nghẹt (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Tự động giảm tốc độ di chuyển khi mức nghẹt vượt quá 65% để ngăn kẹt cứng 100%." />
         <text name="rhm_speed_governor_mode_short" text="Chế độ điều tốc" />
-        <text name="rhm_speed_governor_mode_long" text="Chọn cách giới hạn tốc độ: Thích ứng (quét trước 9 m), Theo cấp máy (cấp 1-2 giảm lực tự nhiên, 3-4/AI thích ứng), hoặc Cổ điển." />
+        <text name="rhm_speed_governor_mode_long" text="Chọn bộ điều tốc: Thích ứng (nhìn trước) cho mọi máy, Theo cấp máy tăng dần độ chính xác từ T1-T2 phản ứng đến T3-T4 nhìn trước (luôn tự động), hoặc Cổ điển." />
         <text name="rhm_speed_governor_predictive" text="Thích ứng (Dự báo)" />
         <text name="rhm_speed_governor_tier_based" text="Theo cấp máy" />
         <text name="rhm_speed_governor_classic" text="Cổ điển" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Tối ưu lúc" />
         <text name="rhm_map_cond_overdry" text="Điều kiện: Hạn hán / Quá khô" />
         <text name="rhm_map_cond_frozen" text="Điều kiện: Băng giá / Đất đóng băng" />
+        <text name="rhm_setting_tier_prog_title" text="Mở khóa cảm biến" />
+        <text name="rhm_setting_tier_prog_desc" text="Chọn xem cấp điện tử có mở khóa cảm biến HUD (Thực tế: T2 mở tổn thất &amp; cảnh báo nghẹt sớm, T3 mở độ ẩm, năng suất, lưu lượng &amp; cỏ dại) hay luôn hiển thị (Đo xa tự do)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Tiến trình thực tế" />
+        <text name="rhm_setting_tier_prog_free" text="Đo xa tự do" />
+        <text name="rhm_diag_sep_warn_t2" text="KIỂM TRA TÁCH HẠT" />
+        <text name="rhm_diag_cln_warn_t2" text="KIỂM TRA LÀM SẠCH" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kiểu thiết bị hiệu chỉnh" />
+        <text name="rhm_terminal_style_desc" text="Chọn giữa máy tính bảng cổ điển (802x603) và màn hình OEM 4 thẻ (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Bảng cổ điển" />
+        <text name="rhm_terminal_style_oem" text="Màn hình OEM (4 thẻ)" />
+        <text name="rhm_oem_tab_run" text="Thu hoạch" />
+        <text name="rhm_oem_tab_settings" text="Cài đặt" />
+        <text name="rhm_oem_tab_systems" text="Hệ thống" />
+        <text name="rhm_oem_tab_profiles" text="Hồ sơ" />
+        <text name="rhm_oem_field" text="Ruộng" />
+        <text name="rhm_oem_no_field" text="Ruộng --" />
+        <text name="rhm_oem_crop" text="Cây trồng" />
+        <text name="rhm_oem_quick_settings" text="Cài đặt hiện tại" />
+        <text name="rhm_oem_edit" text="Sửa &gt;" />
+        <text name="rhm_oem_target_short" text="mục tiêu" />
+        <text name="rhm_oem_straw" text="Rơm" />
+        <text name="rhm_oem_chopper" text="Máy băm" />
+        <text name="rhm_oem_windrow" text="Luống (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Giới hạn / Gốc" />
+        <text name="rhm_oem_speed_eff" text="Hiệu suất" />
+        <text name="rhm_oem_clogging" text="Nghẹt" />
+        <text name="rhm_oem_reversing" text="Đang đảo..." />
+        <text name="rhm_oem_reverse_btn" text="Đảo chiều làm sạch (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Xả thẳng xe kéo" />
+        <text name="rhm_oem_bale" text="Bó" />
+        <text name="rhm_oem_tank" text="Thùng chứa" />
+        <text name="rhm_oem_tank_na" text="Không thùng" />
+        <text name="rhm_oem_preset_custom" text="Thủ công" />
+        <text name="rhm_oem_preset_factory" text="Nhà máy" />
+        <text name="rhm_oem_change" text="DS" />
+        <text name="rhm_oem_dew" text="Sương" />
+        <text name="rhm_oem_soil" text="Đất" />
+        <text name="rhm_oem_air" text="Nhiệt" />
+        <text name="rhm_oem_dry_idx" text="Hạn" />
+        <text name="rhm_oem_frost" text="Đóng băng" />
+        <text name="rhm_oem_monitor_work" text="Theo dõi việc" />
+        <text name="rhm_oem_monitor_loss" text="Theo dõi hao" />
+        <text name="rhm_oem_req_t2" text="Cần Cấp 2" />
+        <text name="rhm_oem_lbl_cal" text="Cân" />
+        <text name="rhm_oem_lbl_env" text="MT" />
+        <text name="rhm_oem_lbl_wear" text="Mòn" />
+        <text name="rhm_oem_manual" text="THỦ CÔNG" />
+        <text name="rhm_oem_reset" text="Đặt lại" />
+        <text name="rhm_oem_moisture_3layer" text="Độ ẩm &amp; Thời tiết (3 lớp)" />
+        <text name="rhm_oem_window" text="Khoảng" />
+        <text name="rhm_oem_forecast_18h" text="Dự báo 18 giờ" />
+        <text name="rhm_oem_fc_unavailable" text="Không có dự báo" />
+        <text name="rhm_oem_fc_optimal" text="Sẵn sàng gặt" />
+        <text name="rhm_oem_fc_raining" text="Đang mưa" />
+        <text name="rhm_oem_fc_rain_in" text="Mưa sau" />
+        <text name="rhm_oem_power_balance" text="Cân bằng công suất" />
+        <text name="rhm_oem_p_base" text="Nền" />
+        <text name="rhm_oem_p_hdr" text="Đầu cắt" />
+        <text name="rhm_oem_field_mech" text="Dốc, cỏ &amp; hao mòn" />
+        <text name="rhm_oem_roll_pitch" text="Nghiêng / Chúi" />
+        <text name="rhm_oem_wear_cutter" text="Mòn đầu cắt" />
+        <text name="rhm_oem_wear_thresher" text="Mòn trống đập" />
+        <text name="rhm_oem_wear_unit" text="Mòn cụm" />
+        <text name="rhm_oem_filter_all" text="Tất cả" />
+        <text name="rhm_oem_filter_crop" text="Cây hiện tại" />
+        <text name="rhm_oem_no_profiles" text="Chưa có hồ sơ đã lưu." />
+        <text name="rhm_oem_load" text="Tải" />
+        <text name="rhm_oem_update" text="Cập nhật" />
+        <text name="rhm_oem_lock_t2_title" text="Cần gói Cảm biến (Cấp 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Nâng cấp tại xưởng để lưu và tải hồ sơ." />
+        <text name="rhm_oem_lock_t3_title" text="Cần gói Đo xa (Cấp 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Nâng cấp để mở độ ẩm 3 lớp, dự báo 18g và cân bằng công suất." />
+        <text name="rhm_oem_proc_grain" text="Đập hạt" />
+        <text name="rhm_oem_proc_forage" text="Băm" />
+        <text name="rhm_oem_proc_root" text="Tách hạt" />
+        <text name="rhm_oem_proc_cotton" text="Trục suốt" />
+        <text name="rhm_oem_proc_grape" text="Rung" />
+        <text name="rhm_oem_proc_olive" text="Cánh đập" />
+        <text name="rhm_oem_status_opt" text="TỐI ƯU" />
+        <text name="rhm_oem_status_frozen" text="ĐÓNG BĂNG" />
+        <text name="rhm_oem_status_mud" text="BÙN" />
+        <text name="rhm_oem_status_wet" text="ƯỚT" />
+        <text name="rhm_oem_status_sticky" text="DÍNH" />
+        <text name="rhm_oem_status_damp" text="ẨM" />
+        <text name="rhm_oem_status_clods" text="VÓN CỤC" />
+        <text name="rhm_oem_status_dry" text="QUÁ KHÔ" />
     </texts>
 </l10n>

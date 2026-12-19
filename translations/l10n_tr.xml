@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Tıkanmada Otomatik Yavaşlama (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Tıkanma %65'i aştığında %100 tam sıkışmayı önlemek için sürüş hızını otomatik olarak düşürür." />
         <text name="rhm_speed_governor_mode_short" text="Hız Regülatörü Modu" />
-        <text name="rhm_speed_governor_mode_long" text="Hız sınırlayıcı modunu seçer: Uyarlanabilir (9 m önünü tarar), Makine Seviyesine Göre (1-2'de fiziksel düşüş, 3-4/YZ'de uyarlanabilir) veya Klasik." />
+        <text name="rhm_speed_governor_mode_long" text="Hız sınırlayıcı modunu seçer: Uyarlamalı (ileri görüşlü) tüm makinelerde, Makine seviyesine göre T1-T2 tepkisel kontrolden T3-T4 ileri görüşlü kontrole ölçekler (her zaman otomatik), veya Klasik." />
         <text name="rhm_speed_governor_predictive" text="Uyarlanabilir (Öngörülü)" />
         <text name="rhm_speed_governor_tier_based" text="Makine Seviyesine Göre" />
         <text name="rhm_speed_governor_classic" text="Klasik" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Uygun saat" />
         <text name="rhm_map_cond_overdry" text="Koşullar: Kuraklık / Aşırı Kuru" />
         <text name="rhm_map_cond_frozen" text="Koşullar: Don / Donmuş Toprak" />
+        <text name="rhm_setting_tier_prog_title" text="Sensör İlerlemesi" />
+        <text name="rhm_setting_tier_prog_desc" text="Elektronik seviyelerinin HUD sensörlerini açıp açmayacağını belirler (Gerçekçi: T2 kayıp ve erken uyarı, T3 nem, verim, akış ve yabani ot) ya da her zaman görünür bırakır (Serbest Telemetri)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Gerçekçi İlerleme" />
+        <text name="rhm_setting_tier_prog_free" text="Serbest Telemetri" />
+        <text name="rhm_diag_sep_warn_t2" text="AYIRMAYI KONTROL ET" />
+        <text name="rhm_diag_cln_warn_t2" text="TEMİZLEMEYİ KONTROL ET" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kalibrasyon Terminali Stili" />
+        <text name="rhm_terminal_style_desc" text="Klasik kaydırıcılı tablet (802x603) veya birleşik 4 sekmeli OEM Terminali (802x640) seçin." />
+        <text name="rhm_terminal_style_classic" text="Klasik Tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM Terminal (4 Sekme)" />
+        <text name="rhm_oem_tab_run" text="Hasat" />
+        <text name="rhm_oem_tab_settings" text="Ayarlar" />
+        <text name="rhm_oem_tab_systems" text="Sistemler" />
+        <text name="rhm_oem_tab_profiles" text="Profiller" />
+        <text name="rhm_oem_field" text="Tarla" />
+        <text name="rhm_oem_no_field" text="Tarla --" />
+        <text name="rhm_oem_crop" text="Ürün" />
+        <text name="rhm_oem_quick_settings" text="Mevcut Ayarlar" />
+        <text name="rhm_oem_edit" text="Düzenle &gt;" />
+        <text name="rhm_oem_target_short" text="hedef" />
+        <text name="rhm_oem_straw" text="Saman" />
+        <text name="rhm_oem_chopper" text="Parçalayıcı" />
+        <text name="rhm_oem_windrow" text="Namlu (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limit / Temel" />
+        <text name="rhm_oem_speed_eff" text="Hız Ver." />
+        <text name="rhm_oem_clogging" text="Tıkanma" />
+        <text name="rhm_oem_reversing" text="Geri alınıyor..." />
+        <text name="rhm_oem_reverse_btn" text="Geri Temizle (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Doğrudan römorka" />
+        <text name="rhm_oem_bale" text="Balya" />
+        <text name="rhm_oem_tank" text="Depo" />
+        <text name="rhm_oem_tank_na" text="Depo yok" />
+        <text name="rhm_oem_preset_custom" text="Manuel" />
+        <text name="rhm_oem_preset_factory" text="Fabrika" />
+        <text name="rhm_oem_change" text="Liste" />
+        <text name="rhm_oem_dew" text="Çiy" />
+        <text name="rhm_oem_soil" text="Toprak" />
+        <text name="rhm_oem_air" text="Hava" />
+        <text name="rhm_oem_dry_idx" text="Kuraklık" />
+        <text name="rhm_oem_frost" text="Don" />
+        <text name="rhm_oem_monitor_work" text="İş Monitörü" />
+        <text name="rhm_oem_monitor_loss" text="Kayıp Monitörü" />
+        <text name="rhm_oem_req_t2" text="Seviye 2 gerekir" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Çevre" />
+        <text name="rhm_oem_lbl_wear" text="Aşın." />
+        <text name="rhm_oem_manual" text="MANUEL" />
+        <text name="rhm_oem_reset" text="Sıfırla" />
+        <text name="rhm_oem_moisture_3layer" text="Nem ve Hava (3 Katman)" />
+        <text name="rhm_oem_window" text="Aralık" />
+        <text name="rhm_oem_forecast_18h" text="18s Tahmin" />
+        <text name="rhm_oem_fc_unavailable" text="Tahmin yok" />
+        <text name="rhm_oem_fc_optimal" text="Hasada hazır" />
+        <text name="rhm_oem_fc_raining" text="Yağış var" />
+        <text name="rhm_oem_fc_rain_in" text="Yağmur" />
+        <text name="rhm_oem_power_balance" text="Güç Dengesi" />
+        <text name="rhm_oem_p_base" text="Temel" />
+        <text name="rhm_oem_p_hdr" text="Tabla" />
+        <text name="rhm_oem_field_mech" text="Eğim, ot ve aşınma" />
+        <text name="rhm_oem_roll_pitch" text="Yatma / Eğim" />
+        <text name="rhm_oem_wear_cutter" text="Tabla aşınması" />
+        <text name="rhm_oem_wear_thresher" text="Harman aşın." />
+        <text name="rhm_oem_wear_unit" text="Ünite aşın." />
+        <text name="rhm_oem_filter_all" text="Tümü" />
+        <text name="rhm_oem_filter_crop" text="Mevcut ürün" />
+        <text name="rhm_oem_no_profiles" text="Henüz kayıtlı profil yok." />
+        <text name="rhm_oem_load" text="Yükle" />
+        <text name="rhm_oem_update" text="Güncelle" />
+        <text name="rhm_oem_lock_t2_title" text="Sensör Paketi Gerekir (Seviye 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Profiller için atölyede yükseltin." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetri Paketi Gerekir (Seviye 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="3 katmanlı nem, 18s tahmin ve güç dengesi için yükseltin." />
+        <text name="rhm_oem_proc_grain" text="Harman" />
+        <text name="rhm_oem_proc_forage" text="Doğrama" />
+        <text name="rhm_oem_proc_root" text="Ayırma" />
+        <text name="rhm_oem_proc_cotton" text="Miller" />
+        <text name="rhm_oem_proc_grape" text="Sallama" />
+        <text name="rhm_oem_proc_olive" text="Dövücüler" />
+        <text name="rhm_oem_status_opt" text="OPTİMAL" />
+        <text name="rhm_oem_status_frozen" text="DONMUŞ" />
+        <text name="rhm_oem_status_mud" text="ÇAMUR" />
+        <text name="rhm_oem_status_wet" text="ISLAK" />
+        <text name="rhm_oem_status_sticky" text="YAPIŞKAN" />
+        <text name="rhm_oem_status_damp" text="NEMLİ" />
+        <text name="rhm_oem_status_clods" text="KESEK" />
+        <text name="rhm_oem_status_dry" text="AŞIRI KURU" />
     </texts>
 </l10n>

@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Авто-снижение скорости (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Автоматически снижает скорость движения при забивании свыше 65%, чтобы предотвратить полный клин на 100%." />
         <text name="rhm_speed_governor_mode_short" text="Режим регулятора скорости" />
-        <text name="rhm_speed_governor_mode_long" text="Выбирает алгоритм контроля скорости: Адаптивный (Прогноз) сканирует до 9 м впереди для плавного хода, По уровню комбайна даёт физическую просадку на уровнях 1-2 и адаптивный контроль на уровнях 3-4 и для ИИ, либо Классический." />
+        <text name="rhm_speed_governor_mode_long" text="Выбирает алгоритм контроля скорости: Адаптивный (прогноз) на всех машинах, По уровню комбайна масштабирует точность от плавного реактивного T1-T2 до Look-Ahead T3-T4 (всегда автоматически), или Классический." />
         <text name="rhm_speed_governor_predictive" text="Адаптивный (Прогноз)" />
         <text name="rhm_speed_governor_tier_based" text="По уровню комбайна" />
         <text name="rhm_speed_governor_classic" text="Классический" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Оптимально в" />
         <text name="rhm_map_cond_overdry" text="Условия: Засуха / Пересыхание" />
         <text name="rhm_map_cond_frozen" text="Условия: Мороз / Мерзлый грунт" />
+        <text name="rhm_setting_tier_prog_title" text="Прогрессия датчиков" />
+        <text name="rhm_setting_tier_prog_desc" text="Определяет, открываются ли датчики HUD по уровню электроники (Реалистичная: T2 потери и раннее забивание, T3 влажность, урожайность, поток и сорняки), или HUD всегда виден (Свободная телеметрия)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Реалистичная прогрессия" />
+        <text name="rhm_setting_tier_prog_free" text="Свободная телеметрия" />
+        <text name="rhm_diag_sep_warn_t2" text="ПРОВЕРЬТЕ СЕПАРАЦИЮ" />
+        <text name="rhm_diag_cln_warn_t2" text="ПРОВЕРЬТЕ ОЧИСТКУ" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Стиль терминала калибровки" />
+        <text name="rhm_terminal_style_desc" text="Выберите классический планшет (802x603) или унифицированный OEM-терминал на 4 вкладки (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Классический планшет" />
+        <text name="rhm_terminal_style_oem" text="OEM-терминал (4 вкладки)" />
+        <text name="rhm_oem_tab_run" text="Уборка" />
+        <text name="rhm_oem_tab_settings" text="Настр." />
+        <text name="rhm_oem_tab_systems" text="Системы" />
+        <text name="rhm_oem_tab_profiles" text="Профили" />
+        <text name="rhm_oem_field" text="Поле" />
+        <text name="rhm_oem_no_field" text="Поле --" />
+        <text name="rhm_oem_crop" text="Культура" />
+        <text name="rhm_oem_quick_settings" text="Текущие настройки" />
+        <text name="rhm_oem_edit" text="Изменить &gt;" />
+        <text name="rhm_oem_target_short" text="цель" />
+        <text name="rhm_oem_straw" text="Солома" />
+        <text name="rhm_oem_chopper" text="Измельч." />
+        <text name="rhm_oem_windrow" text="Валок (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Лимит / База" />
+        <text name="rhm_oem_speed_eff" text="Эф. скорости" />
+        <text name="rhm_oem_clogging" text="Забивание" />
+        <text name="rhm_oem_reversing" text="Реверс..." />
+        <text name="rhm_oem_reverse_btn" text="Реверс очистки (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Прямой выброс в прицеп" />
+        <text name="rhm_oem_bale" text="Тюк" />
+        <text name="rhm_oem_tank" text="Бункер" />
+        <text name="rhm_oem_tank_na" text="Без бункера" />
+        <text name="rhm_oem_preset_custom" text="Вручную" />
+        <text name="rhm_oem_preset_factory" text="Завод" />
+        <text name="rhm_oem_change" text="Список" />
+        <text name="rhm_oem_dew" text="Роса" />
+        <text name="rhm_oem_soil" text="Почва" />
+        <text name="rhm_oem_air" text="Воздух" />
+        <text name="rhm_oem_dry_idx" text="Засуха" />
+        <text name="rhm_oem_frost" text="Мороз" />
+        <text name="rhm_oem_monitor_work" text="Монитор работы" />
+        <text name="rhm_oem_monitor_loss" text="Монитор потерь" />
+        <text name="rhm_oem_req_t2" text="Нужен Ур. 2" />
+        <text name="rhm_oem_lbl_cal" text="Кал" />
+        <text name="rhm_oem_lbl_env" text="Среда" />
+        <text name="rhm_oem_lbl_wear" text="Износ" />
+        <text name="rhm_oem_manual" text="РУЧН." />
+        <text name="rhm_oem_reset" text="Сброс" />
+        <text name="rhm_oem_moisture_3layer" text="Влажность и погода (3 слоя)" />
+        <text name="rhm_oem_window" text="Окно" />
+        <text name="rhm_oem_forecast_18h" text="Прогноз окна (18 ч)" />
+        <text name="rhm_oem_fc_unavailable" text="Нет прогноза" />
+        <text name="rhm_oem_fc_optimal" text="Готово к уборке" />
+        <text name="rhm_oem_fc_raining" text="Идёт дождь" />
+        <text name="rhm_oem_fc_rain_in" text="Дождь через" />
+        <text name="rhm_oem_power_balance" text="Баланс мощности" />
+        <text name="rhm_oem_p_base" text="База" />
+        <text name="rhm_oem_p_hdr" text="Жатка" />
+        <text name="rhm_oem_field_mech" text="Склон, сорняки и износ" />
+        <text name="rhm_oem_roll_pitch" text="Крен / Тангаж" />
+        <text name="rhm_oem_wear_cutter" text="Износ жатки" />
+        <text name="rhm_oem_wear_thresher" text="Износ молотилки" />
+        <text name="rhm_oem_wear_unit" text="Износ агрегата" />
+        <text name="rhm_oem_filter_all" text="Все профили" />
+        <text name="rhm_oem_filter_crop" text="Текущая культура" />
+        <text name="rhm_oem_no_profiles" text="Сохранённых профилей нет." />
+        <text name="rhm_oem_load" text="Выбрать" />
+        <text name="rhm_oem_update" text="Обновить" />
+        <text name="rhm_oem_lock_t2_title" text="Требуется пакет Датчики (Ур. 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Улучшите комбайн в мастерской для работы с профилями." />
+        <text name="rhm_oem_lock_t3_title" text="Требуется пакет Телеметрия (Ур. 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Улучшите комбайн для 3-слойной влаги, прогноза 18 ч и баланса HP." />
+        <text name="rhm_oem_proc_grain" text="Обмолот" />
+        <text name="rhm_oem_proc_forage" text="Измельчение" />
+        <text name="rhm_oem_proc_root" text="Сепарация" />
+        <text name="rhm_oem_proc_cotton" text="Шпиндели" />
+        <text name="rhm_oem_proc_grape" text="Встряхивание" />
+        <text name="rhm_oem_proc_olive" text="Битеры" />
+        <text name="rhm_oem_status_opt" text="ОПТИМУМ" />
+        <text name="rhm_oem_status_frozen" text="МЁРЗЛАЯ" />
+        <text name="rhm_oem_status_mud" text="ГРЯЗЬ" />
+        <text name="rhm_oem_status_wet" text="МОКРО" />
+        <text name="rhm_oem_status_sticky" text="ЛИПКАЯ" />
+        <text name="rhm_oem_status_damp" text="ВЛАЖНО" />
+        <text name="rhm_oem_status_clods" text="КОМЬЯ" />
+        <text name="rhm_oem_status_dry" text="ПЕРЕСУШЕНО" />
     </texts>
 </l10n>

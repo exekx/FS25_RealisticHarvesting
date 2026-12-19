@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="막힘 시 자동 감속 (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="막힘 수준이 65%를 초과하면 주행 속도를 자동으로 줄여 100% 완전 막힘을 방지합니다." />
         <text name="rhm_speed_governor_mode_short" text="속도 조절기 모드" />
-        <text name="rhm_speed_governor_mode_long" text="속도 제어 방식을 선택합니다: 적응형 (최대 9m 전방 스캔), 장비 티어별 (티어 1-2 물리적 감속, 3-4/AI 적응형), 또는 클래식." />
+        <text name="rhm_speed_governor_mode_long" text="속도 제어 모드 선택: 적응형(전방 예측)은 모든 기종에서 부드럽게 제어하고, 장비 등급별은 T1-T2 반응형에서 T3-T4 전방 예측형으로 정확도를 높입니다(항상 자동). 또는 클래식." />
         <text name="rhm_speed_governor_predictive" text="적응형 (예측 제어)" />
         <text name="rhm_speed_governor_tier_based" text="장비 티어별" />
         <text name="rhm_speed_governor_classic" text="클래식" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="적정 시각" />
         <text name="rhm_map_cond_overdry" text="상태: 가뭄 / 과건조" />
         <text name="rhm_map_cond_frozen" text="상태: 영하 / 토양 동결" />
+        <text name="rhm_setting_tier_prog_title" text="센서 단계별 해금" />
+        <text name="rhm_setting_tier_prog_desc" text="전자 등급에 따라 HUD 센서를 해금할지(현실적: T2 손실 및 조기 막힘, T3 수분·수확량·유량·잡초) 또는 항상 HUD를 표시할지(자유 텔레메트리) 선택합니다." />
+        <text name="rhm_setting_tier_prog_realistic" text="현실적 진행" />
+        <text name="rhm_setting_tier_prog_free" text="자유 텔레메트리" />
+        <text name="rhm_diag_sep_warn_t2" text="탈곡/분리 점검" />
+        <text name="rhm_diag_cln_warn_t2" text="선별 점검" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="보정 터미널 스타일" />
+        <text name="rhm_terminal_style_desc" text="클래식 태블릿(802x603)과 통합 4탭 OEM 터미널(802x640) 중 선택합니다." />
+        <text name="rhm_terminal_style_classic" text="클래식 태블릿" />
+        <text name="rhm_terminal_style_oem" text="OEM 터미널 (4탭)" />
+        <text name="rhm_oem_tab_run" text="수확" />
+        <text name="rhm_oem_tab_settings" text="설정" />
+        <text name="rhm_oem_tab_systems" text="시스템" />
+        <text name="rhm_oem_tab_profiles" text="프로필" />
+        <text name="rhm_oem_field" text="밭" />
+        <text name="rhm_oem_no_field" text="밭 --" />
+        <text name="rhm_oem_crop" text="작물" />
+        <text name="rhm_oem_quick_settings" text="현재 설정" />
+        <text name="rhm_oem_edit" text="편집 &gt;" />
+        <text name="rhm_oem_target_short" text="목표" />
+        <text name="rhm_oem_straw" text="짚" />
+        <text name="rhm_oem_chopper" text="파쇄기" />
+        <text name="rhm_oem_windrow" text="줄모아놓기 (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="제한 / 기본" />
+        <text name="rhm_oem_speed_eff" text="속도 효율" />
+        <text name="rhm_oem_clogging" text="막힘" />
+        <text name="rhm_oem_reversing" text="역회전 중..." />
+        <text name="rhm_oem_reverse_btn" text="역회전 제거 (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="트레일러 직접 배출" />
+        <text name="rhm_oem_bale" text="베일" />
+        <text name="rhm_oem_tank" text="탱크" />
+        <text name="rhm_oem_tank_na" text="탱크 없음" />
+        <text name="rhm_oem_preset_custom" text="수동" />
+        <text name="rhm_oem_preset_factory" text="공장" />
+        <text name="rhm_oem_change" text="목록" />
+        <text name="rhm_oem_dew" text="이슬" />
+        <text name="rhm_oem_soil" text="토양" />
+        <text name="rhm_oem_air" text="기온" />
+        <text name="rhm_oem_dry_idx" text="가뭄" />
+        <text name="rhm_oem_frost" text="결빙" />
+        <text name="rhm_oem_monitor_work" text="작업 모니터" />
+        <text name="rhm_oem_monitor_loss" text="손실 모니터" />
+        <text name="rhm_oem_req_t2" text="티어 2 필요" />
+        <text name="rhm_oem_lbl_cal" text="보정" />
+        <text name="rhm_oem_lbl_env" text="환경" />
+        <text name="rhm_oem_lbl_wear" text="마모" />
+        <text name="rhm_oem_manual" text="수동" />
+        <text name="rhm_oem_reset" text="초기화" />
+        <text name="rhm_oem_moisture_3layer" text="수분 및 날씨 (3계층)" />
+        <text name="rhm_oem_window" text="범위" />
+        <text name="rhm_oem_forecast_18h" text="18시간 예보" />
+        <text name="rhm_oem_fc_unavailable" text="예보 없음" />
+        <text name="rhm_oem_fc_optimal" text="수확 가능" />
+        <text name="rhm_oem_fc_raining" text="비 내림" />
+        <text name="rhm_oem_fc_rain_in" text="강우 예정" />
+        <text name="rhm_oem_power_balance" text="출력 밸런스" />
+        <text name="rhm_oem_p_base" text="기본" />
+        <text name="rhm_oem_p_hdr" text="헤더" />
+        <text name="rhm_oem_field_mech" text="경사·잡초·마모" />
+        <text name="rhm_oem_roll_pitch" text="롤 / 피치" />
+        <text name="rhm_oem_wear_cutter" text="헤더 마모" />
+        <text name="rhm_oem_wear_thresher" text="탈곡 마모" />
+        <text name="rhm_oem_wear_unit" text="장비 마모" />
+        <text name="rhm_oem_filter_all" text="전체" />
+        <text name="rhm_oem_filter_crop" text="현재 작물" />
+        <text name="rhm_oem_no_profiles" text="저장된 프로필이 없습니다." />
+        <text name="rhm_oem_load" text="불러오기" />
+        <text name="rhm_oem_update" text="업데이트" />
+        <text name="rhm_oem_lock_t2_title" text="센서 패키지 필요 (티어 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="정비소에서 업그레이드하여 프로필을 관리하세요." />
+        <text name="rhm_oem_lock_t3_title" text="텔레메트리 패키지 필요 (티어 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="3계층 수분, 18시간 예보 및 출력 밸런스 해금." />
+        <text name="rhm_oem_proc_grain" text="탈곡" />
+        <text name="rhm_oem_proc_forage" text="절단" />
+        <text name="rhm_oem_proc_root" text="분리" />
+        <text name="rhm_oem_proc_cotton" text="스핀들" />
+        <text name="rhm_oem_proc_grape" text="진동" />
+        <text name="rhm_oem_proc_olive" text="비터" />
+        <text name="rhm_oem_status_opt" text="최적" />
+        <text name="rhm_oem_status_frozen" text="결빙" />
+        <text name="rhm_oem_status_mud" text="진흙" />
+        <text name="rhm_oem_status_wet" text="과습" />
+        <text name="rhm_oem_status_sticky" text="점착" />
+        <text name="rhm_oem_status_damp" text="습함" />
+        <text name="rhm_oem_status_clods" text="흙덩이" />
+        <text name="rhm_oem_status_dry" text="과건조" />
     </texts>
 </l10n>

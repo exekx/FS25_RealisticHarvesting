@@ -26,6 +26,12 @@
     <slice id="hud_weed" uvs="384px 256px 64px 64px"/>
     <slice id="hud_area_rate" uvs="448px 256px 64px 64px"/>
     <slice id="solid_white" uvs="512px 256px 64px 64px"/>
+    <slice id="mech_concave" uvs="576px 256px 64px 64px"/>
+    <slice id="mech_fan" uvs="640px 256px 64px 64px"/>
+    <slice id="mech_chaffer" uvs="704px 256px 64px 64px"/>
+    <slice id="mech_sieve" uvs="768px 256px 64px 64px"/>
+    <slice id="mech_feedrolls" uvs="832px 256px 64px 64px"/>
+    <slice id="mech_chopper" uvs="896px 256px 64px 64px"/>
 
     <!-- Section 3: Shift+J Menu, Analytics & Fleet (64x64) -->
     <slice id="icon_tab_trip" uvs="0px 320px 64px 64px"/>

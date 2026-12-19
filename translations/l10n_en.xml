@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Clog Auto-Slowdown (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatically reduces ground speed when feeder strain exceeds 65% to help prevent a 100% hard jam. Turn Off if you prefer full manual speed control until the slip clutch trips." />
         <text name="rhm_speed_governor_mode_short" text="Speed Governor Mode" />
-        <text name="rhm_speed_governor_mode_long" text="Selects how speed limiting controls your combine: Adaptive (Look-Ahead) scans up to 9 m ahead for smooth load cruise, By Machine Tier uses physical engine bogging on Tier 1-2 and Adaptive on Tier 3-4/AI, or Classic reactive limiting." />
+        <text name="rhm_speed_governor_mode_long" text="Selects how speed limiting controls your combine: Adaptive (Look-Ahead) scans ahead for smooth cruise on all machines, By Machine Tier scales accuracy and response from reactive T1-T2 up to Look-Ahead T3-T4 (always automatic), or Classic." />
         <text name="rhm_speed_governor_predictive" text="Adaptive (Look-Ahead)" />
         <text name="rhm_speed_governor_tier_based" text="By Machine Tier" />
         <text name="rhm_speed_governor_classic" text="Classic" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimal at" />
         <text name="rhm_map_cond_overdry" text="Conditions: Drought / Over-Dry" />
         <text name="rhm_map_cond_frozen" text="Conditions: Sub-Zero / Frozen Ground" />
+        <text name="rhm_setting_tier_prog_title" text="Sensor Progression" />
+        <text name="rhm_setting_tier_prog_desc" text="Controls whether combine electronics tiers gate HUD telemetry (Realistic: T2 unlocks loss &amp; early clog, T3 unlocks moisture, yield, flow &amp; weeds) or keep HUD always visible (Free Telemetry: tiers still control guides, speed accuracy &amp; automation)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistic Progression" />
+        <text name="rhm_setting_tier_prog_free" text="Free Telemetry" />
+        <text name="rhm_diag_sep_warn_t2" text="CHECK SEPARATION" />
+        <text name="rhm_diag_cln_warn_t2" text="CHECK CLEANING" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Calibration Terminal Style" />
+        <text name="rhm_terminal_style_desc" text="Choose between the Classic slider tablet (802x603) and the unified 4-tab OEM Terminal (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Classic Tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM Terminal (4 Tabs)" />
+        <text name="rhm_oem_tab_run" text="Harvest" />
+        <text name="rhm_oem_tab_settings" text="Settings" />
+        <text name="rhm_oem_tab_systems" text="Systems" />
+        <text name="rhm_oem_tab_profiles" text="Profiles" />
+        <text name="rhm_oem_field" text="Field" />
+        <text name="rhm_oem_no_field" text="Field --" />
+        <text name="rhm_oem_crop" text="Crop" />
+        <text name="rhm_oem_quick_settings" text="Current Settings" />
+        <text name="rhm_oem_edit" text="Edit &gt;" />
+        <text name="rhm_oem_target_short" text="opt" />
+        <text name="rhm_oem_straw" text="Residue" />
+        <text name="rhm_oem_chopper" text="Chopper" />
+        <text name="rhm_oem_windrow" text="Windrow (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limit / Vanilla" />
+        <text name="rhm_oem_speed_eff" text="Speed Eff." />
+        <text name="rhm_oem_clogging" text="Clogging" />
+        <text name="rhm_oem_reversing" text="Reversing..." />
+        <text name="rhm_oem_reverse_btn" text="Reverse Clear (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Direct trailer discharge" />
+        <text name="rhm_oem_bale" text="Bale" />
+        <text name="rhm_oem_tank" text="Tank" />
+        <text name="rhm_oem_tank_na" text="No hopper" />
+        <text name="rhm_oem_preset_custom" text="Manual" />
+        <text name="rhm_oem_preset_factory" text="Factory" />
+        <text name="rhm_oem_change" text="List" />
+        <text name="rhm_oem_dew" text="Dew" />
+        <text name="rhm_oem_soil" text="Soil" />
+        <text name="rhm_oem_air" text="Air" />
+        <text name="rhm_oem_dry_idx" text="Dry" />
+        <text name="rhm_oem_frost" text="Frost" />
+        <text name="rhm_oem_monitor_work" text="Work Monitor" />
+        <text name="rhm_oem_monitor_loss" text="Loss Monitor" />
+        <text name="rhm_oem_req_t2" text="Requires Tier 2" />
+        <text name="rhm_oem_lbl_cal" text="Cal" />
+        <text name="rhm_oem_lbl_env" text="Env" />
+        <text name="rhm_oem_lbl_wear" text="Wear" />
+        <text name="rhm_oem_manual" text="MANUAL" />
+        <text name="rhm_oem_reset" text="Reset" />
+        <text name="rhm_oem_moisture_3layer" text="Moisture &amp; Weather (3 Layers)" />
+        <text name="rhm_oem_window" text="Window" />
+        <text name="rhm_oem_forecast_18h" text="18h Window Forecast" />
+        <text name="rhm_oem_fc_unavailable" text="No forecast data" />
+        <text name="rhm_oem_fc_optimal" text="Ready to harvest" />
+        <text name="rhm_oem_fc_raining" text="Raining now" />
+        <text name="rhm_oem_fc_rain_in" text="Rain in" />
+        <text name="rhm_oem_power_balance" text="Power Balance" />
+        <text name="rhm_oem_p_base" text="Base" />
+        <text name="rhm_oem_p_hdr" text="Header" />
+        <text name="rhm_oem_field_mech" text="Slope, Weeds &amp; Wear" />
+        <text name="rhm_oem_roll_pitch" text="Roll / Pitch" />
+        <text name="rhm_oem_wear_cutter" text="Cutter Wear Loss" />
+        <text name="rhm_oem_wear_thresher" text="Thresher Wear" />
+        <text name="rhm_oem_wear_unit" text="Unit Wear" />
+        <text name="rhm_oem_filter_all" text="All Profiles" />
+        <text name="rhm_oem_filter_crop" text="Current Crop" />
+        <text name="rhm_oem_no_profiles" text="No saved profiles yet." />
+        <text name="rhm_oem_load" text="Load" />
+        <text name="rhm_oem_update" text="Update" />
+        <text name="rhm_oem_lock_t2_title" text="Sensors Package Required (Tier 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Upgrade this combine in the workshop to save and load crop profiles." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetry Package Required (Tier 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Upgrade this combine in the workshop to unlock 3-layer moisture, 18h forecast &amp; power balance." />
+        <text name="rhm_oem_proc_grain" text="Threshing" />
+        <text name="rhm_oem_proc_forage" text="Chopping" />
+        <text name="rhm_oem_proc_root" text="Separation" />
+        <text name="rhm_oem_proc_cotton" text="Spindles" />
+        <text name="rhm_oem_proc_grape" text="Shaking" />
+        <text name="rhm_oem_proc_olive" text="Beaters" />
+        <text name="rhm_oem_status_opt" text="OPTIMAL" />
+        <text name="rhm_oem_status_frozen" text="FROZEN" />
+        <text name="rhm_oem_status_mud" text="MUD" />
+        <text name="rhm_oem_status_wet" text="WET" />
+        <text name="rhm_oem_status_sticky" text="STICKY" />
+        <text name="rhm_oem_status_damp" text="DAMP" />
+        <text name="rhm_oem_status_clods" text="DRY CLODS" />
+        <text name="rhm_oem_status_dry" text="OVER-DRY" />
     </texts>
 </l10n>

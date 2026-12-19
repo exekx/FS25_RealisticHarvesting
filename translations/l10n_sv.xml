@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Auto-inbromsning vid igensättning (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Sänker automatiskt körhastigheten när igensättningen överstiger 65% för att motverka ett totalstopp vid 100%." />
         <text name="rhm_speed_governor_mode_short" text="Hastighetsregulator-läge" />
-        <text name="rhm_speed_governor_mode_long" text="Väljer hastighetsstyrning: Adaptiv (scannar upp till 9 m framåt), Efter maskinnivå (fysiskt tapp på nivå 1-2, adaptiv på 3-4/AI) eller Klassisk." />
+        <text name="rhm_speed_governor_mode_long" text="Väljer hastighetsregulator: Adaptiv (förutseende) på alla maskiner, Efter maskinnivå skalar precision från reaktiv T1-T2 till förutseende T3-T4 (alltid automatiskt), eller Klassisk." />
         <text name="rhm_speed_governor_predictive" text="Adaptiv (Förutseende)" />
         <text name="rhm_speed_governor_tier_based" text="Efter maskinnivå" />
         <text name="rhm_speed_governor_classic" text="Klassiskt" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimalt kl." />
         <text name="rhm_map_cond_overdry" text="Förhållanden: Torka / För torrt" />
         <text name="rhm_map_cond_frozen" text="Förhållanden: Frost / Frusen jord" />
+        <text name="rhm_setting_tier_prog_title" text="Sensorprogression" />
+        <text name="rhm_setting_tier_prog_desc" text="Styr om elektroniknivåer låser upp HUD-sensorer (Realistisk: T2 spill &amp; tidig varning, T3 fukt, avkastning, flöde &amp; ogräs) eller alltid visas (Fri telemetri)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Realistisk progression" />
+        <text name="rhm_setting_tier_prog_free" text="Fri telemetri" />
+        <text name="rhm_diag_sep_warn_t2" text="KONTROLLERA SEPARATION" />
+        <text name="rhm_diag_cln_warn_t2" text="KONTROLLERA RENSNING" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kalibreringsterminal-stil" />
+        <text name="rhm_terminal_style_desc" text="Välj mellan klassisk surfplatta (802x603) och enhetlig OEM-terminal med 4 flikar (802x640)." />
+        <text name="rhm_terminal_style_classic" text="Klassisk surfplatta" />
+        <text name="rhm_terminal_style_oem" text="OEM-terminal (4 flikar)" />
+        <text name="rhm_oem_tab_run" text="Skörd" />
+        <text name="rhm_oem_tab_settings" text="Inställ." />
+        <text name="rhm_oem_tab_systems" text="System" />
+        <text name="rhm_oem_tab_profiles" text="Profiler" />
+        <text name="rhm_oem_field" text="Fält" />
+        <text name="rhm_oem_no_field" text="Fält --" />
+        <text name="rhm_oem_crop" text="Gröda" />
+        <text name="rhm_oem_quick_settings" text="Aktuella inställningar" />
+        <text name="rhm_oem_edit" text="Ändra &gt;" />
+        <text name="rhm_oem_target_short" text="mål" />
+        <text name="rhm_oem_straw" text="Halm" />
+        <text name="rhm_oem_chopper" text="Hack" />
+        <text name="rhm_oem_windrow" text="Sträng (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Gräns / Bas" />
+        <text name="rhm_oem_speed_eff" text="Hast.eff." />
+        <text name="rhm_oem_clogging" text="Igensättning" />
+        <text name="rhm_oem_reversing" text="Backar..." />
+        <text name="rhm_oem_reverse_btn" text="Backa rensning (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Direktlastning" />
+        <text name="rhm_oem_bale" text="Bal" />
+        <text name="rhm_oem_tank" text="Tank" />
+        <text name="rhm_oem_tank_na" text="Ingen tank" />
+        <text name="rhm_oem_preset_custom" text="Manuell" />
+        <text name="rhm_oem_preset_factory" text="Fabrik" />
+        <text name="rhm_oem_change" text="Lista" />
+        <text name="rhm_oem_dew" text="Dagg" />
+        <text name="rhm_oem_soil" text="Jord" />
+        <text name="rhm_oem_air" text="Luft" />
+        <text name="rhm_oem_dry_idx" text="Torka" />
+        <text name="rhm_oem_frost" text="Frost" />
+        <text name="rhm_oem_monitor_work" text="Arbetsmonitor" />
+        <text name="rhm_oem_monitor_loss" text="Spillmonitor" />
+        <text name="rhm_oem_req_t2" text="Kräver Nivå 2" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Miljö" />
+        <text name="rhm_oem_lbl_wear" text="Slit" />
+        <text name="rhm_oem_manual" text="MANUELL" />
+        <text name="rhm_oem_reset" text="Nollställ" />
+        <text name="rhm_oem_moisture_3layer" text="Fukt &amp; väder (3 lager)" />
+        <text name="rhm_oem_window" text="Fönster" />
+        <text name="rhm_oem_forecast_18h" text="18h prognos" />
+        <text name="rhm_oem_fc_unavailable" text="Ingen prognos" />
+        <text name="rhm_oem_fc_optimal" text="Redo för skörd" />
+        <text name="rhm_oem_fc_raining" text="Regnar nu" />
+        <text name="rhm_oem_fc_rain_in" text="Regn om" />
+        <text name="rhm_oem_power_balance" text="Effektbalans" />
+        <text name="rhm_oem_p_base" text="Bas" />
+        <text name="rhm_oem_p_hdr" text="Skärbord" />
+        <text name="rhm_oem_field_mech" text="Lutning, ogräs &amp; slitage" />
+        <text name="rhm_oem_roll_pitch" text="Roll / Lutn." />
+        <text name="rhm_oem_wear_cutter" text="Skärbordsslit." />
+        <text name="rhm_oem_wear_thresher" text="Tröskslitage" />
+        <text name="rhm_oem_wear_unit" text="Enhetsslitage" />
+        <text name="rhm_oem_filter_all" text="Alla" />
+        <text name="rhm_oem_filter_crop" text="Aktuell gröda" />
+        <text name="rhm_oem_no_profiles" text="Inga sparade profiler än." />
+        <text name="rhm_oem_load" text="Ladda" />
+        <text name="rhm_oem_update" text="Uppdat." />
+        <text name="rhm_oem_lock_t2_title" text="Sensorpaket krävs (Nivå 2)" />
+        <text name="rhm_oem_lock_t2_desc" text="Uppgradera i verkstaden för profiler." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetripaket krävs (Nivå 3)" />
+        <text name="rhm_oem_lock_t3_desc" text="Uppgradera för 3-lagers fukt, 18h prognos &amp; effektbalans." />
+        <text name="rhm_oem_proc_grain" text="Tröskning" />
+        <text name="rhm_oem_proc_forage" text="Hackning" />
+        <text name="rhm_oem_proc_root" text="Separation" />
+        <text name="rhm_oem_proc_cotton" text="Spindlar" />
+        <text name="rhm_oem_proc_grape" text="Skakning" />
+        <text name="rhm_oem_proc_olive" text="Slagor" />
+        <text name="rhm_oem_status_opt" text="OPTIMAL" />
+        <text name="rhm_oem_status_frozen" text="FRUSEN" />
+        <text name="rhm_oem_status_mud" text="LERA" />
+        <text name="rhm_oem_status_wet" text="BLÖT" />
+        <text name="rhm_oem_status_sticky" text="KLIBBIG" />
+        <text name="rhm_oem_status_damp" text="FUKTIG" />
+        <text name="rhm_oem_status_clods" text="KLUMPAR" />
+        <text name="rhm_oem_status_dry" text="ÖVERTORR" />
     </texts>
 </l10n>

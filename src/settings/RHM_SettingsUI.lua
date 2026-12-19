@@ -334,6 +334,22 @@ function RHMSettingsUI.inject(settings)
     -- === GAME SETTINGS SECTION 4: Controls, AI & Trip ===
     addSection(settingsPage, "rhm_section_controls_ai", gameLayout)
 
+    local tierProgOptions = {
+        g_i18n:hasText("rhm_setting_tier_prog_realistic") and g_i18n:getText("rhm_setting_tier_prog_realistic") or "Realistic Progression",
+        g_i18n:hasText("rhm_setting_tier_prog_free") and g_i18n:getText("rhm_setting_tier_prog_free") or "Free Telemetry",
+    }
+    local tierProgOpt = addMultiRow(settingsPage, gameLayout, "tier_progression_mode", "rhm_setting_tier_prog_title", "rhm_setting_tier_prog_desc",
+        tierProgOptions, (settings.tierProgressionMode == 2) and 2 or 1,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.tierProgressionMode = val
+            settings:saveAndSync("tierProgressionMode")
+            if g_realisticHarvestManager and g_realisticHarvestManager.hud then
+                g_realisticHarvestManager.hud.cachedCells = nil
+            end
+        end)
+    RHMSettingsUI.tierProgressionModeOption = tierProgOpt
+
     local aiTuningOptions = {
         g_i18n:hasText("rhm_setting_ai_tuning_keep") and g_i18n:getText("rhm_setting_ai_tuning_keep") or "Keep Player Settings",
         g_i18n:hasText("rhm_setting_ai_tuning_auto") and g_i18n:getText("rhm_setting_ai_tuning_auto") or "Always Auto-Tune",
@@ -403,6 +419,16 @@ function RHMSettingsUI.inject(settings)
         hudLayoutOptions, (settings.hudLayout == 2) and 2 or 1,
         function(val)
             settings:setHudLayout(val)
+        end)
+
+    local termStyleOptions = {
+        g_i18n:hasText("rhm_terminal_style_classic") and g_i18n:getText("rhm_terminal_style_classic") or "Classic Tablet",
+        g_i18n:hasText("rhm_terminal_style_oem") and g_i18n:getText("rhm_terminal_style_oem") or "OEM Terminal (4 Tabs)",
+    }
+    RHMSettingsUI.terminalStyleOption = addMultiRow(settingsPage, generalLayout, "terminal_style", "rhm_terminal_style_title", "rhm_terminal_style_desc",
+        termStyleOptions, (settings.terminalStyle == 1) and 1 or 2,
+        function(val)
+            settings:setTerminalStyle(val)
         end)
 
     RHMSettingsUI.loadOption = addBinaryRow(settingsPage, generalLayout, "show_load", "rhm_show_load_short", "rhm_show_load_long",
@@ -557,6 +583,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.clogAutoSlowdownOption,  (settings.clogAutoSlowdown == true) and 2 or 1, (not isAdmin) or (not clogOn))
 
     -- Game Settings: Controls, AI & Trip
+    setOpt(RHMSettingsUI.tierProgressionModeOption, (settings.tierProgressionMode == 2) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.aiTuningOption,          settings.aiHelperTuning or 1, not isAdmin)
     setOpt(RHMSettingsUI.independentLaunchOption, (settings.enableIndependentLaunch ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.autoResetOption,         settings.autoResetTripMode or 1, not isAdmin)
@@ -565,6 +592,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.hudOption,               hudOn and 2 or 1, false)
     setOpt(RHMSettingsUI.hudStyleOption,          settings.hudStyle or 2, not hudOn)
     setOpt(RHMSettingsUI.hudLayoutOption,         (settings.hudLayout == 2) and 2 or 1, not hudOn)
+    setOpt(RHMSettingsUI.terminalStyleOption,     (settings.terminalStyle == 1) and 1 or 2, false)
     setOpt(RHMSettingsUI.loadOption,              settings.showLoad and 2 or 1, not hudOn)
     setOpt(RHMSettingsUI.speedDisplayOption,      settings.showSpeed and 2 or 1, not hudOn)
     setOpt(RHMSettingsUI.cropLossVisOption,       settings.showCropLoss and 2 or 1, not hudOn)

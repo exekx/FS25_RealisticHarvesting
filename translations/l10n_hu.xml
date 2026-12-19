@@ -627,7 +627,7 @@
         <text name="rhm_setting_clog_slowdown_title" text="Automatikus lassítás eltömődésnél (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatikusan csökkenti a haladási sebességet 65% feletti eltömődésnél a 100%-os teljes elakadás megelőzésére." />
         <text name="rhm_speed_governor_mode_short" text="Sebességszabályzó mód" />
-        <text name="rhm_speed_governor_mode_long" text="Kiválasztja a sebességszabályozást: Adaptív (9 m előreolvasással), Gépszint szerint (1-2. szinten fizikai lassulás, 3-4/AI szinten adaptív), vagy Klasszikus." />
+        <text name="rhm_speed_governor_mode_long" text="Kiválasztja a sebességszabályozót: Adaptív (előretekintő) minden gépen, Gépszint szerint skálázza a pontosságot a reaktív T1-T2-től az előretekintő T3-T4-ig (mindig automatikus), vagy Klasszikus." />
         <text name="rhm_speed_governor_predictive" text="Adaptív (Előrelátó)" />
         <text name="rhm_speed_governor_tier_based" text="Gépszint szerint" />
         <text name="rhm_speed_governor_classic" text="Klasszikus" />
@@ -838,5 +838,93 @@
         <text name="rhm_probe_fc_safe_at" text="Optimális ekkor:" />
         <text name="rhm_map_cond_overdry" text="Állapot: Aszály / Túl száraz" />
         <text name="rhm_map_cond_frozen" text="Állapot: Fagy / Fagyott talaj" />
+        <text name="rhm_setting_tier_prog_title" text="Szenzor-progresszió" />
+        <text name="rhm_setting_tier_prog_desc" text="Meghatározza, hogy az elektronikai szintek feloldják-e a HUD-szenzorokat (Reális: T2 veszteség és korai dugulás, T3 nedvesség, hozam, áramlás és gyom), vagy mindig láthatók legyenek (Szabad telemetria)." />
+        <text name="rhm_setting_tier_prog_realistic" text="Reális progresszió" />
+        <text name="rhm_setting_tier_prog_free" text="Szabad telemetria" />
+        <text name="rhm_diag_sep_warn_t2" text="LEVÁLASZTÁS ELLENŐRZÉSE" />
+        <text name="rhm_diag_cln_warn_t2" text="TISZTÍTÁS ELLENŐRZÉSE" />
+        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rhm_terminal_style_title" text="Kalibráló terminál stílusa" />
+        <text name="rhm_terminal_style_desc" text="Válasszon a klasszikus táblagép (802x603) és az egységes 4-füles OEM-terminál (802x640) között." />
+        <text name="rhm_terminal_style_classic" text="Klasszikus tablet" />
+        <text name="rhm_terminal_style_oem" text="OEM-terminál (4 fül)" />
+        <text name="rhm_oem_tab_run" text="Aratás" />
+        <text name="rhm_oem_tab_settings" text="Beáll." />
+        <text name="rhm_oem_tab_systems" text="Rendsz." />
+        <text name="rhm_oem_tab_profiles" text="Profilok" />
+        <text name="rhm_oem_field" text="Tábla" />
+        <text name="rhm_oem_no_field" text="Tábla --" />
+        <text name="rhm_oem_crop" text="Növény" />
+        <text name="rhm_oem_quick_settings" text="Aktuális beállítások" />
+        <text name="rhm_oem_edit" text="Módosít &gt;" />
+        <text name="rhm_oem_target_short" text="cél" />
+        <text name="rhm_oem_straw" text="Szalma" />
+        <text name="rhm_oem_chopper" text="Szecsk." />
+        <text name="rhm_oem_windrow" text="Rend (0 HP)" />
+        <text name="rhm_oem_speed_limit" text="Limit / Alap" />
+        <text name="rhm_oem_speed_eff" text="Seb. hat." />
+        <text name="rhm_oem_clogging" text="Dugulás" />
+        <text name="rhm_oem_reversing" text="Visszamenet..." />
+        <text name="rhm_oem_reverse_btn" text="Visszamenet (RShift+B)" />
+        <text name="rhm_oem_trailer_direct" text="Közvetlen ürítés" />
+        <text name="rhm_oem_bale" text="Bála" />
+        <text name="rhm_oem_tank" text="Tartály" />
+        <text name="rhm_oem_tank_na" text="Nincs tartály" />
+        <text name="rhm_oem_preset_custom" text="Kézi" />
+        <text name="rhm_oem_preset_factory" text="Gyári" />
+        <text name="rhm_oem_change" text="Lista" />
+        <text name="rhm_oem_dew" text="Harmat" />
+        <text name="rhm_oem_soil" text="Talaj" />
+        <text name="rhm_oem_air" text="Levegő" />
+        <text name="rhm_oem_dry_idx" text="Aszály" />
+        <text name="rhm_oem_frost" text="Fagy" />
+        <text name="rhm_oem_monitor_work" text="Munkamonitor" />
+        <text name="rhm_oem_monitor_loss" text="Veszteségmonitor" />
+        <text name="rhm_oem_req_t2" text="2. szint szükséges" />
+        <text name="rhm_oem_lbl_cal" text="Kal" />
+        <text name="rhm_oem_lbl_env" text="Körn" />
+        <text name="rhm_oem_lbl_wear" text="Kopás" />
+        <text name="rhm_oem_manual" text="KÉZI" />
+        <text name="rhm_oem_reset" text="Alaphelyzet" />
+        <text name="rhm_oem_moisture_3layer" text="Nedvesség &amp; időjárás (3 réteg)" />
+        <text name="rhm_oem_window" text="Ablak" />
+        <text name="rhm_oem_forecast_18h" text="18 órás előrejelzés" />
+        <text name="rhm_oem_fc_unavailable" text="Nincs adat" />
+        <text name="rhm_oem_fc_optimal" text="Aratásra kész" />
+        <text name="rhm_oem_fc_raining" text="Esik" />
+        <text name="rhm_oem_fc_rain_in" text="Eső múlva" />
+        <text name="rhm_oem_power_balance" text="Teljesítménymérleg" />
+        <text name="rhm_oem_p_base" text="Alap" />
+        <text name="rhm_oem_p_hdr" text="Asztal" />
+        <text name="rhm_oem_field_mech" text="Lejtés, gyom &amp; kopás" />
+        <text name="rhm_oem_roll_pitch" text="Dőlés / Bólint." />
+        <text name="rhm_oem_wear_cutter" text="Asztal kopás" />
+        <text name="rhm_oem_wear_thresher" text="Cséplő kopás" />
+        <text name="rhm_oem_wear_unit" text="Egység kopás" />
+        <text name="rhm_oem_filter_all" text="Mind" />
+        <text name="rhm_oem_filter_crop" text="Aktuális növény" />
+        <text name="rhm_oem_no_profiles" text="Még nincs mentett profil." />
+        <text name="rhm_oem_load" text="Betölt" />
+        <text name="rhm_oem_update" text="Frissít" />
+        <text name="rhm_oem_lock_t2_title" text="Szenzorcsomag szükséges (2. szint)" />
+        <text name="rhm_oem_lock_t2_desc" text="Fejlessze a műhelyben profilokhoz." />
+        <text name="rhm_oem_lock_t3_title" text="Telemetriacsomag szükséges (3. szint)" />
+        <text name="rhm_oem_lock_t3_desc" text="Fejlessze a 3 rétegű nedvességhez és 18ó előrejelzéshez." />
+        <text name="rhm_oem_proc_grain" text="Cséplés" />
+        <text name="rhm_oem_proc_forage" text="Szecskázás" />
+        <text name="rhm_oem_proc_root" text="Leválasztás" />
+        <text name="rhm_oem_proc_cotton" text="Orsók" />
+        <text name="rhm_oem_proc_grape" text="Rázás" />
+        <text name="rhm_oem_proc_olive" text="Verőlécek" />
+        <text name="rhm_oem_status_opt" text="OPTIMÁLIS" />
+        <text name="rhm_oem_status_frozen" text="FAGYOTT" />
+        <text name="rhm_oem_status_mud" text="SÁR" />
+        <text name="rhm_oem_status_wet" text="NEDVES" />
+        <text name="rhm_oem_status_sticky" text="RAGADÓS" />
+        <text name="rhm_oem_status_damp" text="NYIRKOS" />
+        <text name="rhm_oem_status_clods" text="RÖGÖS" />
+        <text name="rhm_oem_status_dry" text="TÚLSZÁRAZ" />
     </texts>
 </l10n>
