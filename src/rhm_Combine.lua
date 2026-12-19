@@ -3683,7 +3683,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             local isThreshing = (self.getIsTurnedOn and self:getIsTurnedOn()) or (self.spec_combine and self.spec_combine.isThreshing)
             local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
             local clogLvlClient = (spec.data and spec.data.clogLevel) or 0
-            local isClogSlowdownClient = (clogLvlClient >= 100.0) or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
+            local antiSlugClient = (spec.packageLevel or 1) >= 4
+                and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+                and (not settings or (settings.cloggingMode or 2) > 1)
+                and clogLvlClient >= 20.0
+            local isClogSlowdownClient = (clogLvlClient >= 100.0)
+                or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
+                or antiSlugClient
             local speedLimitEnabled = (not settings or settings.enableSpeedLimit) or isClogSlowdownClient
             local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownClient)
 
@@ -3865,6 +3871,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 end
             end
         end
+        if isOccupied and spec.combineMemory and spec.combineMemory.playerAutoTrim == true and spec.combineMemory.updateAutoTrim then
+            spec.combineMemory:updateAutoTrim(dt)
+        end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec, spec._rhmDormantIdle == false)
         local isClogRev = sys ~= nil and sys.isPlayerReversing == true
@@ -4012,6 +4021,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 or (spec.loadCalculator and (spec.loadCalculator.currentMoisture or 0) > 0.1) then
                 rhm_Combine.clearMoistureTelemetry(spec)
             end
+        end
+        if spec.combineMemory and spec.combineMemory.playerAutoTrim == true and spec.combineMemory.updateAutoTrim then
+            spec.combineMemory:updateAutoTrim(dt)
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)

@@ -184,6 +184,7 @@ function RHM_LoadCalculator.new(modDirectory)
     self._lookAheadSeenCrop = false
     self._driftPhase = math.random() * 6.283185
     self.lastAntiSlugActive = false
+    self.lastAntiSlugReliefPct = 0
     self.isActivelyHarvesting = false
     self.smoothedSlopeAngle = 0
     self.smoothedBodyRollDeg = 0
@@ -1812,9 +1813,46 @@ function RHM_LoadCalculator:getGovTraceLines(outList, maxLines)
     return outList
 end
 
----EN: Computes target engine load fraction, applying preventive relief in dense weeds when enabled.
----UA: Обчислює цільове навантаження двигуна з м'яким профілактичним зниженням у густих бур'янах.
-function RHM_LoadCalculator:getEffectiveTargetLoad()
+---EN: Zero-allocation Tier 4 Active Anti-Slug relief calculator.
+---    Returns (isActive, targetLoadDrop, speedMult, reliefPct) across 20%..99.9% clog buildup.
+---UA: Розрахунок активного захисту Anti-Slug для Tier 4 без алокацій таблиць.
+function RHM_LoadCalculator:getAntiSlugRelief(vehicle)
+    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
+    if not (rhmSpec and rhmSpec.cloggingSystem) then
+        return false, 0.0, 1.0, 0
+    end
+    local pkgLvl = rhmSpec.packageLevel or 1
+    if pkgLvl < 4 then
+        return false, 0.0, 1.0, 0
+    end
+    if rhmSpec.combineMemory ~= nil and rhmSpec.combineMemory.antiSlugEnabled == false then
+        return false, 0.0, 1.0, 0
+    end
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    if settings ~= nil and (settings.cloggingMode or 2) <= 1 then
+        return false, 0.0, 1.0, 0
+    end
+    local clogLvl = rhmSpec.cloggingSystem.clogLevel or 0.0
+    if clogLvl < 20.0 or clogLvl >= 100.0 then
+        return false, 0.0, 1.0, 0
+    end
+    local speedMult, loadDrop
+    if clogLvl <= 65.0 then
+        local t1 = (clogLvl - 20.0) / 45.0
+        speedMult = 0.94 - (t1 * 0.29)   -- 0.94 -> 0.65
+        loadDrop  = 0.06 + (t1 * 0.14)   -- 0.06 -> 0.20
+    else
+        local t2 = math.min(1.0, (clogLvl - 65.0) / 34.0)
+        speedMult = 0.65 - (t2 * 0.25)   -- 0.65 -> 0.40
+        loadDrop  = 0.20 + (t2 * 0.08)   -- 0.20 -> 0.28
+    end
+    local reliefPct = math.floor((1.0 - speedMult) * 100.0 + 0.5)
+    return true, loadDrop, speedMult, reliefPct
+end
+
+---EN: Computes target engine load fraction, applying preventive relief in dense weeds and Tier 4 Anti-Slug.
+---UA: Обчислює цільове навантаження двигуна з профілактичним зниженням у густих бур'янах та при Anti-Slug.
+function RHM_LoadCalculator:getEffectiveTargetLoad(vehicle)
     local baseTargetLoad = 0.90
     if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
         baseTargetLoad = self.combineMemory.currentSettings.targetEngineLoad / 100.0
@@ -1825,7 +1863,12 @@ function RHM_LoadCalculator:getEffectiveTargetLoad()
     local wRatio = self.currentWeedRatio or 0
     if isWeedLoad and isWeedSlowdown and wRatio > 0.10 then
         local wFactor = math.min(1.0, (wRatio - 0.10) / 0.90)
-        return math.max(0.58, baseTargetLoad - (wFactor * 0.14))
+        baseTargetLoad = math.max(0.58, baseTargetLoad - (wFactor * 0.14))
+    end
+    local veh = vehicle or (self.combineMemory and self.combineMemory.combine)
+    local antiOn, loadDrop = self:getAntiSlugRelief(veh)
+    if antiOn and loadDrop > 0 then
+        baseTargetLoad = math.max(0.55, baseTargetLoad - loadDrop)
     end
     return baseTargetLoad
 end
@@ -1835,6 +1878,7 @@ end
 ---UA: Застосовує обмеження швидкості або зупинку від системи забивання до self.speedLimit.
 function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
     self.lastAntiSlugActive = false
+    self.lastAntiSlugReliefPct = 0
     if isAiWorker then
         return false
     end
@@ -1845,36 +1889,42 @@ function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWo
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local clogAutoSlow = settings and settings.clogAutoSlowdown == true
     local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
-    -- Tier 4 Active Anti-Slug: smoothly throttle 25%->65% clog buildup to prevent hitting slip-clutch
-    local pkgLvl = rhmSpec.packageLevel or 1
-    local antiSlugOn = (pkgLvl >= 4)
-        and (rhmSpec.combineMemory == nil or rhmSpec.combineMemory.antiSlugEnabled ~= false)
-        and (settings == nil or (settings.cloggingMode or 2) > 1)
-    if antiSlugOn then
-        local clogLvl = rhmSpec.cloggingSystem.clogLevel or 0
-        if clogLvl >= 25.0 and clogLvl < 65.0 then
-            local antiSlugMult = math.max(0.75, 1.0 - ((clogLvl - 25.0) / 40.0) * 0.25)
-            if antiSlugMult < clogMult then
-                clogMult = antiSlugMult
-                self.lastAntiSlugActive = true
-            end
-        end
-    end
     if clogMult <= 0.01 then
         self.speedLimit = 0.001
         return true
-    elseif clogMult < 0.99 then
-        local baseMax = maxAllowedSpeed or self.genuineSpeedLimit or self.maxWorkingSpeed or self.speedLimit or 10.0
-        if baseMax <= 0 then baseMax = 10.0 end
+    end
+
+    local applied = false
+    local baseMax = maxAllowedSpeed or self.genuineSpeedLimit or self.maxWorkingSpeed or self.speedLimit or 10.0
+    if baseMax <= 0 then baseMax = 10.0 end
+
+    if clogMult < 0.99 then
         local capSpeed = math.max(1.2, baseMax * clogMult)
         if self.speedLimit and self.speedLimit ~= math.huge then
             self.speedLimit = math.min(self.speedLimit, capSpeed)
         else
             self.speedLimit = capSpeed
         end
-        return true
+        applied = true
     end
-    return false
+
+    -- Tier 4 Active Anti-Slug: throttle relative to REAL working speed across 20%..99.9% clog buildup
+    local antiOn, _, antiSpeedMult, reliefPct = self:getAntiSlugRelief(vehicle)
+    if antiOn then
+        local refSpeed = (self.lastHarvestingSpeed and self.lastHarvestingSpeed > 2.0) and math.min(baseMax, self.lastHarvestingSpeed)
+            or ((self.speedLimit and self.speedLimit > 0 and self.speedLimit < 100) and math.min(baseMax, self.speedLimit))
+            or baseMax
+        local capAntiSlug = math.max(1.5, refSpeed * antiSpeedMult)
+        if self.speedLimit and self.speedLimit ~= math.huge then
+            self.speedLimit = math.min(self.speedLimit, capAntiSlug)
+        else
+            self.speedLimit = capAntiSlug
+        end
+        self.lastAntiSlugActive = true
+        self.lastAntiSlugReliefPct = reliefPct
+        applied = true
+    end
+    return applied
 end
 
 ---EN: Scans 2.5m ahead of the active cutting bar for harvestable standing crop using FS25 FSDensityMapUtil

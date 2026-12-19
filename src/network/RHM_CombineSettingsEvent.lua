@@ -218,7 +218,11 @@ function RHM_CombineSettingsEvent:run(connection)
                 local spec = self.vehicle.spec_rhm_Combine
                 local pkgLevel = spec and (spec.packageLevel or 1) or 1
                 if pkgLevel >= 4 then
-                    mem.playerAutoTrim = (self.value == 1)
+                    local nextTrim = (self.value == 1)
+                    mem.playerAutoTrim = nextTrim
+                    if nextTrim and mem.updateAutoTrim then
+                        mem:updateAutoTrim(0, true)
+                    end
                 end
             elseif self.parameter == "ANTI_SLUG" then
                 local spec = self.vehicle.spec_rhm_Combine

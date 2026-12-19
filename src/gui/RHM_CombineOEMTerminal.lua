@@ -590,13 +590,14 @@ local function drawLockScreen(gui, title, desc, fScale)
     drawTextAt(bx + bw * 0.5, by + bh * 0.36, 12 * fScale, desc, C_TXT.dim, RenderText.ALIGN_CENTER, false)
 end
 
--- Helper for toggle button with left label and crisp right ON/OFF pill (never looks "stuck pressed")
-local function drawToggleButton(gui, x, y, w, h, label, isEnabled, isOn, cb, fScale)
+-- Helper for toggle button with left label and crisp right status pill (supports live override text/colors)
+local function drawToggleButton(gui, x, y, w, h, label, isEnabled, isOn, cb, fScale, pillTextOvr, pillBgOvr, pillBrdOvr, pillTxtOvr)
     local rx, ry, rw, rh = oemRect(gui, x, y, w, h)
     if not isEnabled then
         drawCard(gui, rx, ry, rw, rh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
         drawTextAt(rx + rw * 0.06, ry + (rh - 10.2 * fScale * 0.72) * 0.5, 10.2 * fScale, label, C_TXT.muted, RenderText.ALIGN_LEFT, true)
-        drawTextAt(rx + rw * 0.93, ry + (rh - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, "T4", C_TXT.muted, RenderText.ALIGN_RIGHT, true)
+        local offLbl = pillTextOvr or "T4"
+        drawTextAt(rx + rw * 0.93, ry + (rh - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, offLbl, C_TXT.muted, RenderText.ALIGN_RIGHT, true)
         return
     end
 
@@ -604,13 +605,42 @@ local function drawToggleButton(gui, x, y, w, h, label, isEnabled, isOn, cb, fSc
     drawCard(gui, rx, ry, rw, rh, hov and C_FILL.btnHover or C_FILL.btnBg, hov and C_FILL.btnHoverBrd or C_FILL.btnBrd, 5, 1)
     drawTextAt(rx + rw * 0.06, ry + (rh - 10.2 * fScale * 0.72) * 0.5, 10.2 * fScale, label, hov and C_TXT.white or C_TXT.text, RenderText.ALIGN_LEFT, true)
 
-    local pillW = 36
+    local pillW = 42
     local pillH = 18
     local px, py, pw, ph = oemRect(gui, x + w - pillW - 7, y + (h - pillH) * 0.5, pillW, pillH)
-    drawCard(gui, px, py, pw, ph, isOn and C_FILL.limeDarkBg or C_FILL.trackBg, isOn and C_FILL.limeDarkBrd or C_FILL.cardBrd, 4, 1)
-    drawTextAt(px + pw * 0.5, py + (ph - 8.6 * fScale * 0.72) * 0.5, 8.6 * fScale, isOn and "ON" or "OFF", isOn and C_TXT.limeBright or C_TXT.dim, RenderText.ALIGN_CENTER, true)
+    local pBg = pillBgOvr or (isOn and C_FILL.limeDarkBg or C_FILL.trackBg)
+    local pBrd = pillBrdOvr or (isOn and C_FILL.limeDarkBrd or C_FILL.cardBrd)
+    local pTxtCol = pillTxtOvr or (isOn and C_TXT.limeBright or C_TXT.dim)
+    local pTxt = pillTextOvr or (isOn and "ON" or "OFF")
+    drawCard(gui, px, py, pw, ph, pBg, pBrd, 4, 1)
+    drawTextAt(px + pw * 0.5, py + (ph - 8.4 * fScale * 0.72) * 0.5, 8.4 * fScale, pTxt, pTxtCol, RenderText.ALIGN_CENTER, true)
 
     registerBtn(gui, rx, ry, rw, rh, cb)
+end
+
+-- Checks if any active parameter is currently off-optimal (pending Auto-Trim convergence)
+local function isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
+    if not (memory and memory.playerAutoTrim == true) then
+        return false
+    end
+    local now = g_time or 0
+    if memory.lastAutoTrimTime and (now - memory.lastAutoTrimTime) < 2200 then
+        return true
+    end
+    if not (cachedCropSettings and memory.currentSettings and orderedParams) then
+        return false
+    end
+    for _, p in ipairs(orderedParams) do
+        local pSet = cachedCropSettings[p]
+        if pSet ~= nil then
+            local opt = (type(pSet) == "table") and (tonumber(pSet.optimal) or 50) or (tonumber(pSet) or 50)
+            local cur = memory.currentSettings[p] or 50
+            if math.abs(cur - opt) >= 2 then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- ──────────────────────────────────────────────────────────────────────────────
@@ -879,30 +909,51 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         gui:stepParameter("targetEngineLoad", 1, isFast)
     end, fScale)
 
-    -- Honest Tier 4 toggles (clean charcoal button + compact ON/OFF pill, never stuck "pressed")
+    -- Honest Tier 4 toggles w/ live active-state pills (TRIM / -X% / disabled when clogging OFF)
     local isT4 = (packageLevel >= 4)
     local trimOn = isT4 and memory and memory.playerAutoTrim == true
-    local slugOn = isT4 and (memory == nil or memory.antiSlugEnabled ~= false)
+    local trimActive = trimOn and isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
+    local clogLvl = (d.clogLevel) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0
+    local clogState = (d.clogState) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogState) or 0
+    local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local cloggingEnabled = (rhmSettings == nil) or ((rhmSettings.cloggingMode or 2) > 1)
+    local slugOn = isT4 and cloggingEnabled and (memory == nil or memory.antiSlugEnabled ~= false)
+    local antiActive, _, _, antiReliefPct = false, 0, 1, 0
+    if slugOn and lc and lc.getAntiSlugRelief then
+        antiActive, _, _, antiReliefPct = lc:getAntiSlugRelief(gui.activeVehicle)
+    end
+
     drawToggleButton(gui, 422, 324, 170, 34, tr("rhm_ui_auto_trim_label", "Auto-Trim"), isT4, trimOn, function()
         if memory and memory.requestSetPlayerAutoTrim then
             memory:requestSetPlayerAutoTrim(not (memory.playerAutoTrim == true))
         end
-    end, fScale)
-    drawToggleButton(gui, 600, 324, 170, 34, tr("rhm_ui_anti_slug_label", "Anti-Slug"), isT4, slugOn, function()
+    end, fScale,
+        trimActive and "TRIM" or (trimOn and "OK" or nil),
+        trimActive and C_FILL.amberBg or nil,
+        trimActive and C_FILL.amberBrd or nil,
+        trimActive and C_TXT.amber or nil)
+
+    drawToggleButton(gui, 600, 324, 170, 34, tr("rhm_ui_anti_slug_label", "Anti-Slug"), isT4 and cloggingEnabled, slugOn, function()
         if memory and memory.requestSetAntiSlug then
             memory:requestSetAntiSlug(not (memory.antiSlugEnabled ~= false))
         end
-    end, fScale)
+    end, fScale,
+        (not cloggingEnabled and isT4) and "OFF" or (antiActive and string.format("-%d%%", antiReliefPct) or nil),
+        antiActive and C_FILL.amberBg or nil,
+        antiActive and C_FILL.amberBrd or nil,
+        antiActive and C_TXT.amber or nil)
 
     -- Clogging section
     local cdivx, cdivy, cdivw, cdivh = oemRect(gui, 422, 374, 348, 1)
     gui:drawRect(cdivx, cdivy, cdivw, cdivh, C_FILL.divider)
 
-    local clogLvl = (d.clogLevel) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0
-    local clogState = (d.clogState) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogState) or 0
     local clogTxtCol = (clogLvl >= 65) and C_TXT.red or ((clogLvl >= 35) and C_TXT.amber or C_TXT.limeBright)
     local clogFillCol = (clogLvl >= 65) and C_FILL.red or ((clogLvl >= 35) and C_FILL.amber or C_FILL.lime)
-    drawTextAt(rx2 + rw2 * 0.045, ry2 + rh2 * 0.50, 10.2 * fScale, string.upper(tr("rhm_oem_clogging", "CLOGGING")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
+    local clogTitle = string.upper(tr("rhm_oem_clogging", "CLOGGING"))
+    if antiActive and antiReliefPct > 0 then
+        clogTitle = string.format("%s · ANTI-SLUG -%d%%", clogTitle, antiReliefPct)
+    end
+    drawTextAt(rx2 + rw2 * 0.045, ry2 + rh2 * 0.50, 10.0 * fScale, clogTitle, antiActive and C_TXT.amber or C_TXT.dim, RenderText.ALIGN_LEFT, true)
     drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.50, 11.5 * fScale, string.format("%.0f%%", clogLvl), clogTxtCol, RenderText.ALIGN_RIGHT, true)
 
     local cbx2, cby2, cbw2, cbh2 = oemRect(gui, 422, 410, 348, 10)
@@ -1094,6 +1145,16 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     drawCard(gui, sx2, sy2, sw2, sh2, clnBg, nil, 5)
     drawTextAt(sx2 + sw2 * 0.5, sy2 + (sh2 - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
         "CLN · " .. ((packageLevel < 2) and tr("rhm_oem_manual", "MANUAL") or (clnTxt or "OK")), clnCol, RenderText.ALIGN_CENTER, true)
+
+    -- Live Auto-Trim status pill directly above Reset/Auto-Tune on Tab 2
+    if packageLevel >= 4 and memory and memory.playerAutoTrim == true then
+        local trimActive = isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
+        local atx, aty, atw, ath = oemRect(gui, 28, 464, 222, 26)
+        drawCard(gui, atx, aty, atw, ath, trimActive and C_FILL.amberBg or C_FILL.limeDarkBg, nil, 5)
+        drawTextAt(atx + atw * 0.5, aty + (ath - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
+            trimActive and "AUTO-TRIM · TRIM" or "AUTO-TRIM · OK",
+            trimActive and C_TXT.amber or C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+    end
 
     -- Unstretched procedural Reset & Auto AI buttons (radius=6, crisp hover)
     drawOemButton(gui, 28, 502, 107, 36, tr("rhm_oem_reset", "Reset"), function()

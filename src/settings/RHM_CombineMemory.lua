@@ -937,7 +937,6 @@ function RHM_CombineMemory:setParameter(paramName, value)
         self.aiTunedCrop = nil
         self.hasManualTuning = true
         self.manualTunedCrop = self.currentCrop
-        self.playerAutoTrim = false
         self.isCalibrated = true
         if self.currentCrop and self.currentCrop ~= "" then
             self.calibratedCrops = self.calibratedCrops or {}
@@ -1104,13 +1103,30 @@ end
 ---    (for AI workers following aiHelperTuning, and for player-driven combines when playerAutoTrim is enabled).
 ---UA: Динамічне підлаштування активних налаштувань до живих оптимальних цілей на комбайні Tier 4 Opti-Harvest AI
 ---    (для AI-помічника з урахуванням aiHelperTuning, та для гравця коли увімкнений playerAutoTrim).
-function RHM_CombineMemory:updateAutoTrim(dt)
+function RHM_CombineMemory:updateAutoTrim(dt, forceImmediate)
     if not self.currentCrop then
         return
     end
-    local isAi = (self.combine and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(self.combine)) == true
+    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
+    if not rhmSpec or (rhmSpec.packageLevel or 1) < 4 then
+        return
+    end
 
-    if isAi then
+    local isAi = (self.combine and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(self.combine)) == true
+    local playerTrimOn = (self.playerAutoTrim == true)
+
+    if playerTrimOn then
+        -- Player explicitly enabled Auto-Trim on this Tier 4 combine: works under both player & AI control
+        if not forceImmediate then
+            self.autoTrimTimer = (self.autoTrimTimer or 0) + dt
+            if self.autoTrimTimer < 1200 then
+                return
+            end
+            self.autoTrimTimer = 0
+        else
+            self.autoTrimTimer = 0
+        end
+    elseif isAi then
         local aiTuningMode = 1
         if g_realisticHarvestManager and g_realisticHarvestManager.settings then
             aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
@@ -1123,32 +1139,22 @@ function RHM_CombineMemory:updateAutoTrim(dt)
         if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
             return
         end
-    else
-        -- Player-driven live Auto-Trim (Tier 4 exclusive toggle)
-        if self.playerAutoTrim ~= true then
+        local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(self.combine)) or self.combine
+        local speed = (self.combine and self.combine.getLastSpeed and self.combine:getLastSpeed()) or 0
+        if speed < 0.5 and carrier and carrier ~= self.combine and carrier.getLastSpeed then
+            speed = carrier:getLastSpeed() or 0
+        end
+        if speed < 1.0 then
             return
         end
-    end
-
-    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
-    if not rhmSpec or (rhmSpec.packageLevel or 1) < 4 then
+        self.autoTrimTimer = (self.autoTrimTimer or 0) + dt
+        if self.autoTrimTimer < 2500 then
+            return
+        end
+        self.autoTrimTimer = 0
+    else
         return
     end
-
-    -- EN: Auto-trim ONLY when the combine is actively harvesting in motion (speed >= 1.0 km/h).
-    --     When stationary, waiting for unloader, or paused, settings remain rock-solid.
-    -- UA: Підлаштовуємо налаштування ТІЛЬКИ під час реального руху та збирання (швидкість >= 1.0 км/год).
-    --     Коли комбайн стоїть, чекає розвантаження або на паузі — налаштування зафіксовані.
-    local speed = (self.combine and self.combine.getLastSpeed and self.combine:getLastSpeed()) or 0
-    if speed < 1.0 then
-        return
-    end
-
-    self.autoTrimTimer = (self.autoTrimTimer or 0) + dt
-    if self.autoTrimTimer < 2500 then
-        return
-    end
-    self.autoTrimTimer = 0
 
     local dayTimeHours, isRaining = getEnvironmentContext()
     self._cachedContext = self._cachedContext or {}
@@ -1192,14 +1198,21 @@ function RHM_CombineMemory:updateAutoTrim(dt)
                     stepSize = math.min(3, math.floor(diff * 0.25))
                 end
                 local direction = (target > cur) and 1 or -1
-                self.currentSettings[pName] = cur + (direction * stepSize)
+                local nextVal = cur + (direction * stepSize)
+                self.currentSettings[pName] = nextVal
+                if pName == "feeder" then
+                    self.currentSettings["concave"] = nextVal
+                end
                 changed = true
             end
         end
     end
 
-    if changed and self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
-        rhm_Combine.raiseSettingsDirty(self.combine)
+    if changed then
+        self.lastAutoTrimTime = g_time or 0
+        if self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+            rhm_Combine.raiseSettingsDirty(self.combine)
+        end
     end
 end
 
