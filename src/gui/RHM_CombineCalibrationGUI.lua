@@ -2179,8 +2179,19 @@ function RHMCombineCalibrationGUI:drawHorizontalTabs(theme)
         })
     end
 
-    -- Subtle horizontal line extending to the right edge from tab 2 to screen right (372 to 782)
-    local lX, lY, lW, lH = self:figmaToScreen(372, 80, 410, UI_CONFIG.layout.dividerH)
+    self:drawClogRiskStrip(372)
+end
+
+---EN: Draws the horizontal divider line and live feeder/clog risk pill aligned to the right edge of the tab bar.
+---UA: Малює горизонтальну лінію та індикатор ризику забивання праворуч від вкладок.
+function RHMCombineCalibrationGUI:drawClogRiskStrip(lineStartFigmaX)
+    local ui = self.ui
+    local fScale = ui.h / UI_CONFIG.layout.artboardH
+    local startX = lineStartFigmaX or 372
+    local lineW = math.max(10, 782 - startX)
+
+    -- Subtle horizontal line extending to the right edge (startX to 782)
+    local lX, lY, lW, lH = self:figmaToScreen(startX, 80, lineW, UI_CONFIG.layout.dividerH)
     if self.uiUVs and self.uiUVs["category_line"] then
         self:drawUITexture("category_line", lX, lY, lW, lH)
     else
@@ -2902,7 +2913,13 @@ function RHMCombineCalibrationGUI:drawActionFooter(memory, theme, packageLevel)
     local pX, pY, pW, pH = self:figmaToScreen(UI_CONFIG.layout.footerBtn2X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn2W, UI_CONFIG.layout.footerH)
     local btnLoadText = g_i18n:hasText("rhm_ui_page_profiles") and string.upper(g_i18n:getText("rhm_ui_page_profiles")) or "PROFILES"
     self:drawButton(pX, pY, pW, pH, btnLoadText, function()
-        self.activeTab = 2
+        local isOem = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+            and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (RHM_CombineOEMTerminal ~= nil)
+        if isOem then
+            self.oemTab = 4
+        else
+            self.activeTab = 2
+        end
     end, UI_CONFIG.colors.btnActionBg, UI_CONFIG.colors.btnActionBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnActionText, 5, "btn_footer_action")
 
     -- 3. SAVE PROFILE at (400, 518, 184, 34)
@@ -3185,6 +3202,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     local btnBackText = (g_i18n and g_i18n:hasText("button_back") and string.upper(g_i18n:getText("button_back"))) or "BACK"
     self:drawButton(bX, bY, bW, bH, btnBackText, function()
         self.activeTab = 1
+        self.oemTab = 1
     end, UI_CONFIG.colors.btnActionBg, UI_CONFIG.colors.btnActionBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnActionText, 5, "btn_footer_action")
 
     local dX, dY, dW, dH = self:figmaToScreen(
@@ -3267,6 +3285,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
                 RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
             end
             self.activeTab = 1
+            self.oemTab = 1
         end
     end, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, true, 12.0 * fScale, {0.05, 0.07, 0.05, 1.0}, 5, "btn_footer_ai")
 end
