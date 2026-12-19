@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="PER" />
         <text name="rhm_status_parked_offbase" text="Pysäköity" />
         <text name="rhm_status_idle_offbase" text="Tyhjäkäynti" />
+        <text name="rhm_probe_badge_overdry" text="LIIAN KUIVA" />
+        <text name="rhm_probe_badge_frozen" text="JÄÄSSÄ" />
+        <text name="rhm_probe_adv_overdry" text="Liian kuiva! Varisemis- ja särkymisriski - laske roottoria/puhallinta tai odota kastetta" />
+        <text name="rhm_probe_soil_overdry" text="Rutikuiva maa - kovat kokkareet lisäävät vastusta ja vaurioittavat juureksia" />
+        <text name="rhm_probe_soil_frozen" text="Jäätynyt maa! Korkea vastus ja vakava vaurioriski" />
+        <text name="rhm_probe_fc_overdry" text="Liian kuiva - odota kastetta" />
+        <text name="rhm_probe_fc_frozen" text="Jäässä - odota sulamista" />
+        <text name="rhm_probe_fc_safe_at" text="Paras klo" />
+        <text name="rhm_map_cond_overdry" text="Olosuhteet: Kuivuus / Liian kuiva" />
+        <text name="rhm_map_cond_frozen" text="Olosuhteet: Pakkanen / Jäätynyt maa" />
     </texts>
 </l10n>

@@ -1947,6 +1947,8 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local liveMoisture = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
     local mMode = (spec and spec.data and spec.data.moistureMode) or nil
     local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.5
+    local mMinDry = (spec and spec.data and spec.data.moistureMinDry) or 0.0
+    local mSoilState = (spec and spec.data and spec.data.soilState) or "optimal"
     if (mMode == nil or mMode == "") and memory and memory.currentCrop then
         local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
         if mSys and mSys.resolveCropProfile then
@@ -1954,11 +1956,12 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
             if prof then
                 mMode = prof.mode
                 if prof.limit then mLimit = prof.limit end
+                if prof.minDry then mMinDry = prof.minDry end
             end
         end
     end
     mMode = mMode or ((machineType == "root") and "soil" or "grain")
-    local mSuffix = (mMode == "soil") and "SOIL" or "H2O"
+    local mSuffix = (mMode == "soil") and ((mSoilState == "frozen") and "ICE" or "SOIL") or "H2O"
     local moistureStr
     local mCol
     if not isMoistureEnabled then
@@ -1970,8 +1973,14 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     else
         moistureStr = string.format("%.1f%% %s", liveMoisture, mSuffix)
         local warnThreshold = (mMode == "soil") and (mLimit + 6.0) or (mLimit + 4.0)
-        mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
-            or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
+        if mMode == "soil" and mSoilState == "frozen" then
+            mCol = {0.50, 0.88, 1.0, 1.0}
+        elseif mMinDry > 0 and liveMoisture < mMinDry then
+            mCol = {0.98, 0.56, 0.16, 1.0}
+        else
+            mCol = (liveMoisture > warnThreshold) and UI_CONFIG.colors.statusAlertTxt
+                or ((liveMoisture > mLimit) and UI_CONFIG.colors.availableYellow or (UI_CONFIG.colors.defBlue or UI_CONFIG.colors.accent))
+        end
     end
     local mX, mY, mW, mH = self:figmaToScreen(UI_CONFIG.layout.moistureX, UI_CONFIG.layout.headerY, UI_CONFIG.layout.moistureW, UI_CONFIG.layout.headerH)
     if self.uiUVs and self.uiUVs["pill_moisture"] then
@@ -4006,6 +4015,10 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
         ctx.machineType = machineType or rhmSpec.machineType or "grain"
         ctx.moisture = m
         ctx.moistureLimit = mLimit
+        ctx.moistureMinDry = hasMeasured and (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
+        ctx.dryLossRate = hasMeasured and (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
+        ctx.soilFrost = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.soilFrost) or nil
+        ctx.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
         ctx.moistureMode = mMode
         ctx.strawWetnessRatio = strawRatio
         ctx.soilMoisturePct = soilPct
@@ -4021,6 +4034,10 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
     ctx.machineType = machineType or "grain"
     ctx.moisture = 0
     ctx.moistureLimit = nil
+    ctx.moistureMinDry = nil
+    ctx.dryLossRate = nil
+    ctx.soilFrost = nil
+    ctx.soilTypeIdx = nil
     ctx.moistureMode = nil
     ctx.strawWetnessRatio = nil
     ctx.soilMoisturePct = nil

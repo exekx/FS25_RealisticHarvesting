@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Parkeret" />
         <text name="rhm_status_idle_offbase" text="Tomgang" />
+        <text name="rhm_probe_badge_overdry" text="FOR TØRT" />
+        <text name="rhm_probe_badge_frozen" text="FROSSEN" />
+        <text name="rhm_probe_adv_overdry" text="For tørt! Risiko for spild og knæk - sænk rotor/blæser eller vent på dug" />
+        <text name="rhm_probe_soil_overdry" text="Udtørret jord - hårde knolde øger modstand og rodbrud" />
+        <text name="rhm_probe_soil_frozen" text="Frossen jord! Høj modstand og risiko for alvorlige skader" />
+        <text name="rhm_probe_fc_overdry" text="For tørt - vent på dug" />
+        <text name="rhm_probe_fc_frozen" text="Frossen - vent på tøvejr" />
+        <text name="rhm_probe_fc_safe_at" text="Optimal kl." />
+        <text name="rhm_map_cond_overdry" text="Forhold: Tørke / For tørt" />
+        <text name="rhm_map_cond_frozen" text="Forhold: Frost / Frossen jord" />
     </texts>
 </l10n>

@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="反轉" />
         <text name="rhm_status_parked_offbase" text="已停放" />
         <text name="rhm_status_idle_offbase" text="怠速中" />
+        <text name="rhm_probe_badge_overdry" text="過乾" />
+        <text name="rhm_probe_badge_frozen" text="冰凍" />
+        <text name="rhm_probe_adv_overdry" text="過乾！落粒與破碎風險 - 降低滾筒/風機轉速或等待露水" />
+        <text name="rhm_probe_soil_overdry" text="土壤過乾 - 硬土塊會增大阻力並折斷塊根" />
+        <text name="rhm_probe_soil_frozen" text="土壤凍結！挖掘阻力極大且嚴重損傷作物" />
+        <text name="rhm_probe_fc_overdry" text="過乾 - 等待露水" />
+        <text name="rhm_probe_fc_frozen" text="土壤凍結 - 等待解凍" />
+        <text name="rhm_probe_fc_safe_at" text="適宜時間" />
+        <text name="rhm_map_cond_overdry" text="狀態: 乾旱 / 過乾" />
+        <text name="rhm_map_cond_frozen" text="狀態: 低溫 / 土壤凍結" />
     </texts>
 </l10n>

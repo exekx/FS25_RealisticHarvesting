@@ -810,6 +810,52 @@ function RHM_Api.isMoistureExceeded(vehicle)
     return m > lim
 end
 
+---EN: Returns lower optimal moisture threshold (minDry %) before over-dry shatter/clod losses apply.
+---UA: Повертає нижню оптимальну межу вологості (minDry %) до початку втрат від пересихання.
+---@param vehicle table|nil
+---@return number minDryPct
+function RHM_Api.getMoistureMinDry(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if spec.data and spec.data.moistureMinDry and spec.data.moistureMinDry > 0 then
+            return spec.data.moistureMinDry
+        end
+        local crop = RHM_Api.getCurrentCrop(combine)
+        local fillType = spec.lastFillType
+        local mType = spec.machineType or "grain"
+        local isPickup = (spec.data and spec.data.isPickup == true) or false
+        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureMinDry then
+            return RHM_MoistureAdapter.getCropMoistureMinDry(crop, fillType, mType, isPickup)
+        end
+    end
+    return 0.0
+end
+
+---EN: Returns current topsoil frost index (0.0 .. 1.0) from the native moisture engine.
+---UA: Повертає поточний індекс промерзання ґрунту (0.0 .. 1.0).
+---@return number soilFrost
+function RHM_Api.getSoilFrost()
+    local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+    return (mSys and mSys.soilFrost) or 0.0
+end
+
+---EN: Returns current accumulated drought / over-dry index (0.0 .. 1.0) from the native moisture engine.
+---UA: Повертає поточний індекс накопиченої засухи / пересихання (0.0 .. 1.0).
+---@return number drynessIndex
+function RHM_Api.getDrynessIndex()
+    local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+    return (mSys and mSys.drynessIndex) or 0.0
+end
+
+---EN: Returns live ambient air temperature (°C) tracked by the native moisture engine.
+---UA: Повертає поточну температуру повітря (°C), зафіксовану системою вологості.
+---@return number tempC
+function RHM_Api.getAmbientTemperature()
+    local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+    return (mSys and mSys.lastTempC) or 18.0
+end
+
 ---EN: Returns configured moisture source mode (1 = Built-in RHM, 2 = External Sync).
 ---UA: Повертає налаштоване джерело вологості (1 = Вбудована RHM, 2 = Зовнішня синхронізація).
 ---@return number mode

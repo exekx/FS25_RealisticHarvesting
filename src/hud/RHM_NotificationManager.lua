@@ -43,7 +43,9 @@ end
 
 local function getProbeSeverityColor(severity)
     local _, green, amber = getProbeNativePalette()
-    if severity == 3 then
+    if severity == 4 then
+        return 0.42, 0.86, 1.0
+    elseif severity == 3 then
         return 0.78, 0.06, 0.06
     elseif severity == 2 then
         return 0.95, 0.28, 0.02
@@ -483,9 +485,16 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
 
     local primaryPct = reading.primaryPct or 0.0
     local limitPct = reading.limitPct or 14.5
+    local minDryPct = reading.minDryPct or 0.0
     local trendPerHour = reading.trendPerHour or 0.0
     local dragPct = reading.dragPct or 0.0
     local trSign = (trendPerHour >= 0) and "+" or ""
+    local limitAndTrendStr = (minDryPct > 0.0)
+        and string.format("%.1f–%.1f%% (%s%.1f%%/h)", minDryPct, limitPct, trSign, trendPerHour)
+        or string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour)
+    local limitOnlyStr = (minDryPct > 0.0)
+        and string.format("%.1f–%.1f%%", minDryPct, limitPct)
+        or string.format("<= %.1f%%", limitPct)
 
     local instrumentTitle = isSoilTool
         and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
@@ -512,9 +521,10 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         primaryLabel = tostring(reading.primaryLabel or "GRAIN MOISTURE"),
         primaryPct = primaryPct,
         limitPct = limitPct,
+        minDryPct = minDryPct,
         heroStr = string.format("%.1f%%", primaryPct),
-        limitAndTrend = string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour),
-        limitOnlyStr = string.format("<= %.1f%%", limitPct),
+        limitAndTrend = limitAndTrendStr,
+        limitOnlyStr = limitOnlyStr,
         strawText = tostring(reading.strawText or "--"),
         dragPct = dragPct,
         dragStr = string.format("+%.0f%%", dragPct),
@@ -1203,6 +1213,10 @@ function RHM_NotificationManager:drawProbeReport(n)
 
         self:drawRect(padX, gaugeY, innerW, gaugeH, 1.0, 1.0, 1.0, 0.14 * alpha)
         self:drawRect(padX, gaugeY, innerW * valFrac, gaugeH, sr, sg, sb, 0.95 * alpha)
+        if (n.minDryPct or 0.0) > 0.0 and n.minDryPct > minScale and n.minDryPct < maxScale then
+            local minFrac = math.max(0.0, math.min(1.0, (n.minDryPct - minScale) / (maxScale - minScale)))
+            self:drawRect(padX + innerW * minFrac - 0.0009 * uiScale, gaugeY - 0.0020 * uiScale, 0.0018 * uiScale, gaugeH + 0.004 * uiScale, 0.98, 0.56, 0.16, 0.90 * alpha)
+        end
         self:drawRect(padX + innerW * limFrac - 0.0011 * uiScale, gaugeY - 0.0025 * uiScale, 0.0022 * uiScale, gaugeH + 0.005 * uiScale, 1.0, 1.0, 1.0, 0.95 * alpha)
 
         local rowStep = 0.0216 * uiScale

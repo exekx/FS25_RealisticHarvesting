@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="GERİ" />
         <text name="rhm_status_parked_offbase" text="Park Halinde" />
         <text name="rhm_status_idle_offbase" text="Rölantide" />
+        <text name="rhm_probe_badge_overdry" text="AŞIRI KURU" />
+        <text name="rhm_probe_badge_frozen" text="DONMUŞ" />
+        <text name="rhm_probe_adv_overdry" text="Aşırı kuru! Dökülme ve kırılma riski - rotor/fanı düşürün veya çiğ bekleyin" />
+        <text name="rhm_probe_soil_overdry" text="Çok kuru toprak - sert kesekler çekişi artırır ve kökleri kırar" />
+        <text name="rhm_probe_soil_frozen" text="Donmuş toprak! Yüksek direnç ve ciddi hasar riski" />
+        <text name="rhm_probe_fc_overdry" text="Aşırı kuru - çiğ bekleyin" />
+        <text name="rhm_probe_fc_frozen" text="Donmuş - çözülmeyi bekleyin" />
+        <text name="rhm_probe_fc_safe_at" text="Uygun saat" />
+        <text name="rhm_map_cond_overdry" text="Koşullar: Kuraklık / Aşırı Kuru" />
+        <text name="rhm_map_cond_frozen" text="Koşullar: Don / Donmuş Toprak" />
     </texts>
 </l10n>

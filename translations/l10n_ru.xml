@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="РЕВ." />
         <text name="rhm_status_parked_offbase" text="Припаркован" />
         <text name="rhm_status_idle_offbase" text="Ожидание" />
+        <text name="rhm_probe_badge_overdry" text="ПЕРЕСУШЕНО" />
+        <text name="rhm_probe_badge_frozen" text="МЕРЗЛЫЙ" />
+        <text name="rhm_probe_adv_overdry" text="Пересушено! Риск осыпания и дробления - снизьте ротор/вентилятор или ждите росу" />
+        <text name="rhm_probe_soil_overdry" text="Пересохший грунт - твердые комья повышают тягу и ломают корнеплоды" />
+        <text name="rhm_probe_soil_frozen" text="Мерзлый грунт! Высокое сопротивление копателей и риск повреждений" />
+        <text name="rhm_probe_fc_overdry" text="Пересушено - ждите росу" />
+        <text name="rhm_probe_fc_frozen" text="Мерзлый грунт - ждите оттепель" />
+        <text name="rhm_probe_fc_safe_at" text="Оптимально в" />
+        <text name="rhm_map_cond_overdry" text="Условия: Засуха / Пересыхание" />
+        <text name="rhm_map_cond_frozen" text="Условия: Мороз / Мерзлый грунт" />
     </texts>
 </l10n>

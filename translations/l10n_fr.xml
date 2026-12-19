@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Garé" />
         <text name="rhm_status_idle_offbase" text="Au ralenti" />
+        <text name="rhm_probe_badge_overdry" text="TROP SEC" />
+        <text name="rhm_probe_badge_frozen" text="GELÉ" />
+        <text name="rhm_probe_adv_overdry" text="Trop sec! Risque d'égrenage et de casse - réduire rotor/ventilo ou attendre la rosée" />
+        <text name="rhm_probe_soil_overdry" text="Sol très sec - mottes dures, traction accrue et casse des racines" />
+        <text name="rhm_probe_soil_frozen" text="Sol gelé! Forte résistance des socs et risque élevé d'abîmer la récolte" />
+        <text name="rhm_probe_fc_overdry" text="Trop sec - attendre la rosée" />
+        <text name="rhm_probe_fc_frozen" text="Sol gelé - attendre le dégel" />
+        <text name="rhm_probe_fc_safe_at" text="Optimal à" />
+        <text name="rhm_map_cond_overdry" text="Conditions: Sécheresse / Trop sec" />
+        <text name="rhm_map_cond_frozen" text="Conditions: Gel / Sol gelé" />
     </texts>
 </l10n>

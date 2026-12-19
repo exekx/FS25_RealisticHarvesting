@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="VISSZA" />
         <text name="rhm_status_parked_offbase" text="Parkol" />
         <text name="rhm_status_idle_offbase" text="Alapjárat" />
+        <text name="rhm_probe_badge_overdry" text="TÚL SZÁRAZ" />
+        <text name="rhm_probe_badge_frozen" text="FAGYOTT" />
+        <text name="rhm_probe_adv_overdry" text="Túl száraz! Pergés- és törésveszély - csökkentsd a rotort/ventilátort vagy várj harmatot" />
+        <text name="rhm_probe_soil_overdry" text="Kiszáradt talaj - kemény rögök növelik a vonóerőt és a gyökértörést" />
+        <text name="rhm_probe_soil_frozen" text="Fagyott talaj! Nagy ellenállás és komoly sérülésveszély" />
+        <text name="rhm_probe_fc_overdry" text="Túl száraz - várj harmatot" />
+        <text name="rhm_probe_fc_frozen" text="Fagyott - várj olvadást" />
+        <text name="rhm_probe_fc_safe_at" text="Optimális ekkor:" />
+        <text name="rhm_map_cond_overdry" text="Állapot: Aszály / Túl száraz" />
+        <text name="rhm_map_cond_frozen" text="Állapot: Fagy / Fagyott talaj" />
     </texts>
 </l10n>

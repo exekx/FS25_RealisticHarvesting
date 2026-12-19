@@ -18,7 +18,7 @@ function RHM_MoistureSyncEvent.emptyNew()
     return Event.new(RHM_MoistureSyncEvent_mt)
 end
 
-function RHM_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta)
+function RHM_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta, drynessIndex, soilFrost)
     local self = RHM_MoistureSyncEvent.emptyNew()
     self.strawWetness = strawWetness or 0.0
     self.cropRainRetention = cropRainRetention or 0.0
@@ -26,6 +26,8 @@ function RHM_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness,
     self.strawDelta = strawDelta or 0.0
     self.grainDelta = grainDelta or 0.0
     self.soilDelta = soilDelta or 0.0
+    self.drynessIndex = drynessIndex or 0.0
+    self.soilFrost = soilFrost or 0.0
     return self
 end
 
@@ -36,6 +38,8 @@ function RHM_MoistureSyncEvent:writeStream(streamId, connection)
     streamWriteFloat32(streamId, self.strawDelta or 0.0)
     streamWriteFloat32(streamId, self.grainDelta or 0.0)
     streamWriteFloat32(streamId, self.soilDelta or 0.0)
+    streamWriteFloat32(streamId, self.drynessIndex or 0.0)
+    streamWriteFloat32(streamId, self.soilFrost or 0.0)
 end
 
 function RHM_MoistureSyncEvent:readStream(streamId, connection)
@@ -45,6 +49,8 @@ function RHM_MoistureSyncEvent:readStream(streamId, connection)
     self.strawDelta = streamReadFloat32(streamId)
     self.grainDelta = streamReadFloat32(streamId)
     self.soilDelta = streamReadFloat32(streamId)
+    self.drynessIndex = streamReadFloat32(streamId)
+    self.soilFrost = streamReadFloat32(streamId)
     self:run(connection)
 end
 
@@ -57,7 +63,8 @@ function RHM_MoistureSyncEvent:run(connection)
     if manager and manager.moistureSystem and manager.moistureSystem.applySyncedState then
         manager.moistureSystem:applySyncedState(
             self.strawWetness, self.cropRainRetention, self.soilWetness,
-            self.strawDelta, self.grainDelta, self.soilDelta
+            self.strawDelta, self.grainDelta, self.soilDelta,
+            self.drynessIndex, self.soilFrost
         )
     end
 end

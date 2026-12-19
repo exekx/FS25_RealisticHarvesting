@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="逆転" />
         <text name="rhm_status_parked_offbase" text="駐車中" />
         <text name="rhm_status_idle_offbase" text="アイドリング" />
+        <text name="rhm_probe_badge_overdry" text="過乾燥" />
+        <text name="rhm_probe_badge_frozen" text="凍結" />
+        <text name="rhm_probe_adv_overdry" text="過乾燥！脱粒・割れのリスク - ローター/ファンを下げるか朝露を待ってください" />
+        <text name="rhm_probe_soil_overdry" text="土壌が過乾燥 - 硬い土塊で負荷が増え根菜が折れやすくなります" />
+        <text name="rhm_probe_soil_frozen" text="土壌凍結！高負荷と深刻な損傷リスク" />
+        <text name="rhm_probe_fc_overdry" text="過乾燥 - 露待ち" />
+        <text name="rhm_probe_fc_frozen" text="凍結中 - 解凍待ち" />
+        <text name="rhm_probe_fc_safe_at" text="適正時刻" />
+        <text name="rhm_map_cond_overdry" text="状態: 干ばつ / 過乾燥" />
+        <text name="rhm_map_cond_frozen" text="状態: 氷点下 / 土壌凍結" />
     </texts>
 </l10n>

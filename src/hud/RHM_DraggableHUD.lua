@@ -1786,7 +1786,9 @@ function RHMDraggableHUD:buildActiveCells()
             local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
             local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMinDry = (vData and vData.moistureMinDry) or 0.0
             local mMode = (vData and vData.moistureMode) or "grain"
+            local soilState = (vData and vData.soilState) or "optimal"
             local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
             local mUnit = ""
@@ -1794,14 +1796,24 @@ function RHMDraggableHUD:buildActiveCells()
             local indColor = nil
             if mVal > 0.1 then
                 if mMode == "soil" then
-                    mUnit = "SOIL"
-                    if mVal > (mLimit + 6.0) then
+                    if soilState == "frozen" then
+                        mUnit = "ICE"
+                        mColor = {0.50, 0.88, 1.0, 1.0}
+                        indColor = {0.42, 0.86, 1.0, 0.95}
+                    elseif mVal > (mLimit + 6.0) then
+                        mUnit = "SOIL"
                         mColor = {0.95, 0.28, 0.28, 1.0}
                         indColor = {0.95, 0.28, 0.28, 1.0}
                     elseif mVal > mLimit then
+                        mUnit = "SOIL"
                         mColor = {0.98, 0.75, 0.20, 1.0}
                         indColor = {0.95, 0.80, 0.20, 0.95}
+                    elseif mMinDry > 0 and mVal < mMinDry then
+                        mUnit = "SOIL"
+                        mColor = {0.98, 0.56, 0.16, 1.0}
+                        indColor = {0.98, 0.56, 0.16, 0.95}
                     else
+                        mUnit = "SOIL"
                         mColor = {0.45, 0.80, 0.98, 1.0}
                         indColor = {0.35, 0.75, 0.98, 0.95}
                     end
@@ -1815,6 +1827,10 @@ function RHMDraggableHUD:buildActiveCells()
                     elseif mVal > mLimit or strawRatio >= 0.45 then
                         mColor = {0.98, 0.75, 0.20, 1.0}
                         indColor = {0.95, 0.80, 0.20, 0.95}
+                    elseif mMinDry > 0 and mVal < mMinDry then
+                        mUnit = "DRY"
+                        mColor = {0.98, 0.56, 0.16, 1.0}
+                        indColor = {0.98, 0.56, 0.16, 0.95}
                     else
                         mColor = {0.45, 0.80, 0.98, 1.0}
                         indColor = {0.35, 0.75, 0.98, 0.95}
@@ -1845,7 +1861,9 @@ function RHMDraggableHUD:buildActiveCells()
             local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
             local mVal = d.moisture or 0
             local mLimit = (vData and vData.moistureLimit and vData.moistureLimit > 0) and vData.moistureLimit or 14.5
+            local mMinDry = (vData and vData.moistureMinDry) or 0.0
             local mMode = (vData and vData.moistureMode) or "grain"
+            local soilState = (vData and vData.soilState) or "optimal"
             local strawRatio = (vData and vData.strawWetnessRatio) or 0.0
             local valStr = (mVal <= 0.1) and "--" or string.format("%.1f%%", mVal)
             local mUnit = ""
@@ -1854,16 +1872,28 @@ function RHMDraggableHUD:buildActiveCells()
             local statusStr = ""
             if mVal > 0.1 then
                 if mMode == "soil" then
-                    mUnit = "SOIL"
-                    if mVal > (mLimit + 6.0) then
+                    if soilState == "frozen" then
+                        mUnit = "ICE"
+                        mColor = {0.50, 0.88, 1.0, 1.0}
+                        indColor = {0.42, 0.86, 1.0, 0.95}
+                        statusStr = "FROZEN"
+                    elseif mVal > (mLimit + 6.0) then
+                        mUnit = "SOIL"
                         mColor = {0.95, 0.28, 0.28, 1.0}
                         indColor = {0.95, 0.28, 0.28, 1.0}
                         statusStr = "MUD"
                     elseif mVal > mLimit then
+                        mUnit = "SOIL"
                         mColor = {0.98, 0.75, 0.20, 1.0}
                         indColor = {0.95, 0.80, 0.20, 0.95}
                         statusStr = "STICKY"
+                    elseif mMinDry > 0 and mVal < mMinDry then
+                        mUnit = "SOIL"
+                        mColor = {0.98, 0.56, 0.16, 1.0}
+                        indColor = {0.98, 0.56, 0.16, 0.95}
+                        statusStr = "DRY"
                     else
+                        mUnit = "SOIL"
                         mColor = {0.45, 0.80, 0.98, 1.0}
                         indColor = {0.35, 0.75, 0.98, 0.95}
                         statusStr = "OPT"
@@ -1884,6 +1914,10 @@ function RHMDraggableHUD:buildActiveCells()
                         mColor = {0.98, 0.75, 0.20, 1.0}
                         indColor = {0.95, 0.80, 0.20, 0.95}
                         statusStr = "DEW"
+                    elseif mMinDry > 0 and mVal < mMinDry then
+                        mColor = {0.98, 0.56, 0.16, 1.0}
+                        indColor = {0.98, 0.56, 0.16, 0.95}
+                        statusStr = "DRY"
                     else
                         mColor = {0.45, 0.80, 0.98, 1.0}
                         indColor = {0.35, 0.75, 0.98, 0.95}

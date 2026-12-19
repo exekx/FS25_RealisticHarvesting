@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Parkir" />
         <text name="rhm_status_idle_offbase" text="Langsam" />
+        <text name="rhm_probe_badge_overdry" text="TERLALU KERING" />
+        <text name="rhm_probe_badge_frozen" text="BEKU" />
+        <text name="rhm_probe_adv_overdry" text="Terlalu kering! Risiko rontok &amp; pecah - turunkan rotor/kipas atau tunggu embun" />
+        <text name="rhm_probe_soil_overdry" text="Tanah sangat kering - gumpalan keras menambah tarikan &amp; mematahkan umbi" />
+        <text name="rhm_probe_soil_frozen" text="Tanah beku! Tarikan tinggi &amp; risiko kerusakan parah" />
+        <text name="rhm_probe_fc_overdry" text="Terlalu kering - tunggu embun" />
+        <text name="rhm_probe_fc_frozen" text="Tanah beku - tunggu mencair" />
+        <text name="rhm_probe_fc_safe_at" text="Optimal pukul" />
+        <text name="rhm_map_cond_overdry" text="Kondisi: Kemarau / Terlalu Kering" />
+        <text name="rhm_map_cond_frozen" text="Kondisi: Beku / Tanah Beku" />
     </texts>
 </l10n>

@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Estacionado" />
         <text name="rhm_status_idle_offbase" text="En ralentí" />
+        <text name="rhm_probe_badge_overdry" text="MUY SECO" />
+        <text name="rhm_probe_badge_frozen" text="CONGELADO" />
+        <text name="rhm_probe_adv_overdry" text="Muy seco! Riesgo de desgrane y rotura - baja rotor/ventilador o espera el rocío" />
+        <text name="rhm_probe_soil_overdry" text="Suelo muy seco - terrones duros aumentan tiro y rotura de raíces" />
+        <text name="rhm_probe_soil_frozen" text="Suelo congelado! Alta resistencia y riesgo grave de daño" />
+        <text name="rhm_probe_fc_overdry" text="Muy seco - espera el rocío" />
+        <text name="rhm_probe_fc_frozen" text="Congelado - espera el deshielo" />
+        <text name="rhm_probe_fc_safe_at" text="Óptimo a las" />
+        <text name="rhm_map_cond_overdry" text="Condiciones: Sequía / Muy seco" />
+        <text name="rhm_map_cond_frozen" text="Condiciones: Helada / Suelo congelado" />
     </texts>
 </l10n>

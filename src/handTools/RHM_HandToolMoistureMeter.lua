@@ -151,7 +151,19 @@ local function formatForecastString(forecast)
     if forecast == nil then
         return getL10n("rhm_probe_forecast_na", "N/A")
     end
-    if forecast.status == "RAINING" then
+    if forecast.status == "FROZEN" then
+        if forecast.dryAtHour ~= nil then
+            local safePrefix = getL10n("rhm_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
+            return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
+        end
+        return getL10n("rhm_probe_fc_frozen", "Frozen ground — wait for thaw")
+    elseif forecast.status == "OVERDRY" then
+        if forecast.dryAtHour ~= nil then
+            local safePrefix = getL10n("rhm_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
+            return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
+        end
+        return getL10n("rhm_probe_fc_overdry", "Over-dry — wait for dew")
+    elseif forecast.status == "RAINING" then
         if forecast.dryAtHour ~= nil then
             return string.format("%s (~%s)", getL10n("rhm_probe_fc_raining", "Raining"), formatHourClock(forecast.dryAtHour))
         end
@@ -922,6 +934,7 @@ function RHM_HandToolMoistureMeter:populateCropReading(
 
     local primaryPct = overrideMoisture or (sample and sample.primaryMoisturePct) or 13.5
     local limitPct = (sample and sample.moistureLimitPct) or 14.5
+    local minDryPct = (sample and sample.moistureMinDryPct) or 0.0
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
     local usedExternal = (sample ~= nil and sample.source == "external") or (isExtSync and overrideMoisture ~= nil)
@@ -939,6 +952,8 @@ function RHM_HandToolMoistureMeter:populateCropReading(
     r.sourceTag = usedExternal and (sourceTag .. " | EXT") or sourceTag
     r.primaryPct = primaryPct
     r.limitPct = limitPct
+    r.minDryPct = minDryPct
+    r.soilFrost = (sample and sample.soilFrost) or 0.0
     if isContainer and spec.mode == "soil" then
         r.primaryLabel = getL10n("rhm_probe_unit_bale", "BALE MOISTURE")
     elseif mMode == RHM_MoistureSystem.MODE_WINDROW then
@@ -975,6 +990,10 @@ function RHM_HandToolMoistureMeter:populateCropReading(
         r.adviceText = getL10n("rhm_probe_adv_tune", "Damp - tune Green Zone / slow down")
         r.statusBadge = getL10n("rhm_probe_badge_damp", "DAMP")
         r.severity = 2
+    elseif minDryPct > 0.0 and primaryPct < minDryPct then
+        r.adviceText = getL10n("rhm_probe_adv_overdry", "Over-dry! Shatter & cracking risk — lower rotor/fan or harvest with dew")
+        r.statusBadge = getL10n("rhm_probe_badge_overdry", "OVER-DRY")
+        r.severity = (primaryPct < (minDryPct - 1.5)) and 2 or 1
     elseif (not isContainer) and strawRatio > 0.55 then
         r.adviceText = getL10n("rhm_probe_adv_dew", "Heavy dew on straw - avoid chopping")
         r.statusBadge = getL10n("rhm_probe_badge_heavy_dew", "HEAVY DEW")
@@ -1071,11 +1090,16 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
 
     local soilPct = (sample and sample.soilMoisturePct) or 19.0
     local limitPct = (sample and sample.moistureLimitPct) or 22.0
+    local minDryPct = (sample and sample.moistureMinDryPct) or 14.0
+    local soilFrost = (sample and sample.soilFrost) or 0.0
     local soilState = (sample and sample.soilState) or "optimal"
-    local soilTypeIdx = (sample and sample.soilTypeIdx) or 3
-    local excess = math.max(0.0, soilPct - limitPct)
-    -- Matches RHM_LoadCalculator pSoil wetSoilFactor 1:1 (2.5% drag per +1% soil moisture above limit, capped at +35%)
-    local dragPct = math.min(35.0, excess * 2.5)
+    local soilTypeIdx = (sample and sample.soilTypeIdx) or 0
+    local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
+    local wetDragPct = math.min(35.0, math.max(0.0, soilPct - limitPct) * 2.5)
+    local dryDragPct = (minDryPct > 0.0 and soilPct < minDryPct) and math.min(28.0, (minDryPct - soilPct) * 4.5 * clodFactor) or 0.0
+    local frostDragPct = (soilFrost >= 0.25) and math.min(50.0, (soilFrost - 0.20) * 62.5) or 0.0
+    -- Matches RHM_LoadCalculator pSoil U-shaped share drag + frost resistance 1:1
+    local dragPct = math.max(wetDragPct, dryDragPct) + frostDragPct
 
     local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
     r.soilTypeText = getL10n(SOIL_TYPE_LABELS[soilTypeIdx] or "rhm_probe_soiltype_loam", "Loam")
@@ -1085,6 +1109,8 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
     r.sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or string.upper(getL10n("rhm_probe_badge_soil", "SOIL"))
     r.primaryPct = soilPct
     r.limitPct = limitPct
+    r.minDryPct = minDryPct
+    r.soilFrost = soilFrost
     r.strawPct = (sample and sample.strawWetnessPct) or 0.0
     r.soilPct = soilPct
     r.soilState = soilState
@@ -1097,7 +1123,11 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
     r.microText = getL10n(MICRO_TAG_L10N[mTag] or "rhm_probe_micro_open", mTag)
     r.forecastText = formatForecastString(forecast)
 
-    if soilState == "muddy" or soilPct > 30.0 then
+    if soilState == "frozen" then
+        r.adviceText = getL10n("rhm_probe_soil_frozen", "Frozen ground! High share drag & severe root damage risk")
+        r.statusBadge = getL10n("rhm_probe_badge_frozen", "FROZEN")
+        r.severity = 4
+    elseif soilState == "muddy" or soilPct > 30.0 then
         r.adviceText = getL10n("rhm_probe_soil_muddy", "Muddy! High share drag & mud clog risk")
         r.statusBadge = getL10n("rhm_probe_badge_muddy", "MUDDY")
         r.severity = 3
@@ -1105,6 +1135,10 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
         r.adviceText = getL10n("rhm_probe_soil_sticky", "Sticky soil - open root cleaner turbines")
         r.statusBadge = getL10n("rhm_probe_badge_sticky", "STICKY")
         r.severity = 2
+    elseif soilState == "dry" and minDryPct > 0.0 and soilPct < minDryPct then
+        r.adviceText = getL10n("rhm_probe_soil_overdry", "Baked dry ground — hard clods increase drag & root breakage")
+        r.statusBadge = getL10n("rhm_probe_badge_dry", "DRY")
+        r.severity = 1
     elseif soilState == "dry" then
         r.adviceText = getL10n("rhm_probe_soil_dry", "Dry firm ground - easy digging")
         r.statusBadge = getL10n("rhm_probe_badge_dry", "DRY")
@@ -1209,8 +1243,8 @@ function RHM_HandToolMoistureMeter:updateProbeLcd3D(spec)
             barCount = math.max(1, math.min(8, math.floor(frac * 8.0 + 0.5)))
 
             if isSoil then
-                if r.severity == 3 then
-                    statusIdx = 4 -- MUD
+                if r.severity == 4 or r.severity == 3 then
+                    statusIdx = 4 -- FROZEN / MUD
                 elseif r.severity == 2 then
                     statusIdx = 3 -- STKY
                 elseif r.soilState == "dry" then

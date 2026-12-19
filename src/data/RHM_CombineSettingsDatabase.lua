@@ -621,6 +621,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     local strawWetnessRatio = isMoistureEnabled and context.strawWetnessRatio or nil
     local moistureMode = isMoistureEnabled and (context.moistureMode or "") or ""
     local soilMoisturePct = isMoistureEnabled and (context.soilMoisturePct or 0) or 0
+    local moistureMinDry = isMoistureEnabled and (context.moistureMinDry or 0) or 0
+    local soilFrost = isMoistureEnabled and (context.soilFrost or 0) or 0
     if not isMoistureEnabled then
         moisture = 0
         isRaining = false
@@ -634,6 +636,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     local timeBucket = math.floor(dayTimeHours * 30) -- 2 in-game minutes granularity
     local moistBucket = math.floor(moisture * 5)     -- 0.2% moisture granularity
     local limitBucket = math.floor((context.moistureLimit or 0) * 10)
+    local minDryBucket = math.floor(moistureMinDry * 10)
+    local frostBucket = math.floor(soilFrost * 20)
     local yieldBucket = math.floor(yield * 5)        -- 0.2 t/ha yield granularity
     local weedBucket = math.floor(weedRatio * 10)    -- 10% weed granularity
     local strawBucket = (strawWetnessRatio ~= nil) and math.floor(strawWetnessRatio * 20) or -1
@@ -643,7 +647,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     local cKey = tostring(cropName or "GENERIC") .. "_" .. tostring(machineType)
     local cached = self._envCache[cKey]
     if cached and cached.moistEnabledKey == moistEnabledKey and cached.timeBucket == timeBucket and cached.moistBucket == moistBucket
-        and cached.limitBucket == limitBucket and cached.yieldBucket == yieldBucket
+        and cached.limitBucket == limitBucket and cached.minDryBucket == minDryBucket and cached.frostBucket == frostBucket
+        and cached.yieldBucket == yieldBucket
         and cached.rainKey == rainKey and cached.weedBucket == weedBucket
         and cached.strawBucket == strawBucket and cached.soilBucket == soilBucket and cached.moistureMode == moistureMode then
         return cached.template
@@ -729,6 +734,14 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
                     local dryDelta = math.abs(deltaM + 1.5)
                     rotorOffset = rotorOffset - (dryDelta * 0.8)
                     fanOffset = fanOffset - (dryDelta * 0.5)
+                end
+                if moisture > 0.1 and moistureMinDry > 0 and moisture < moistureMinDry then
+                    -- Over-dry grain: softer rotor/fan and wider concave to minimize cracking
+                    local dryDef = math.min(6.0, moistureMinDry - moisture)
+                    rotorOffset = rotorOffset - (dryDef * 1.9)
+                    fanOffset = fanOffset - (dryDef * 1.1)
+                    feederOffset = feederOffset + (dryDef * 0.85)
+                    upperOffset = upperOffset + (dryDef * 0.4)
                 end
             end
         end
@@ -833,6 +846,16 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
                     local dryS = math.abs(deltaS + 4.0)
                     rotorOffset = rotorOffset - math.min(4.0, dryS * 0.65)
                 end
+                if soilFrost >= 0.28 then
+                    -- Frozen ground: ease cleaning turbine & elevator speed to protect roots against frozen lumps
+                    rotorOffset = rotorOffset - math.min(6.0, soilFrost * 6.0)
+                    feederOffset = feederOffset - math.min(6.0, soilFrost * 6.0)
+                end
+                if moistureMinDry > 0 and activeSoil > 0.1 and activeSoil < moistureMinDry then
+                    local dryS = math.min(5.0, moistureMinDry - activeSoil)
+                    rotorOffset = rotorOffset - (dryS * 0.9)
+                    feederOffset = feederOffset - (dryS * 0.6)
+                end
             elseif isRaining then
                 rotorOffset = rotorOffset + 2.5
                 fanOffset = fanOffset + 2.0
@@ -931,6 +954,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
         timeBucket = timeBucket,
         moistBucket = moistBucket,
         limitBucket = limitBucket,
+        minDryBucket = minDryBucket,
+        frostBucket = frostBucket,
         yieldBucket = yieldBucket,
         rainKey = rainKey,
         weedBucket = weedBucket,

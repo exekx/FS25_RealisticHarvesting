@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Geparkeerd" />
         <text name="rhm_status_idle_offbase" text="Stationair" />
+        <text name="rhm_probe_badge_overdry" text="TE DROOG" />
+        <text name="rhm_probe_badge_frozen" text="BEVROREN" />
+        <text name="rhm_probe_adv_overdry" text="Te droog! Kans op uitval en breuk - verlaag rotor/ventilator of wacht op dauw" />
+        <text name="rhm_probe_soil_overdry" text="Kurkdroge grond - harde kluiten verhogen weerstand en wortelbreuk" />
+        <text name="rhm_probe_soil_frozen" text="Bevroren grond! Hoge weerstand en grote kans op schade" />
+        <text name="rhm_probe_fc_overdry" text="Te droog - wacht op dauw" />
+        <text name="rhm_probe_fc_frozen" text="Bevroren - wacht op dooi" />
+        <text name="rhm_probe_fc_safe_at" text="Optimaal om" />
+        <text name="rhm_map_cond_overdry" text="Omstandigheden: Droogte / Te droog" />
+        <text name="rhm_map_cond_frozen" text="Omstandigheden: Vorst / Bevroren grond" />
     </texts>
 </l10n>

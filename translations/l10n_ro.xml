@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Parcat" />
         <text name="rhm_status_idle_offbase" text="Ralanti" />
+        <text name="rhm_probe_badge_overdry" text="PREA USCAT" />
+        <text name="rhm_probe_badge_frozen" text="ÎNGHEȚAT" />
+        <text name="rhm_probe_adv_overdry" text="Prea uscat! Risc de scuturare și spargere - redu rotor/ventilator sau așteaptă roua" />
+        <text name="rhm_probe_soil_overdry" text="Sol prea uscat - bulgării tari cresc rezistența și rup rădăcinile" />
+        <text name="rhm_probe_soil_frozen" text="Sol înghețat! Rezistență mare și risc grav de deteriorare" />
+        <text name="rhm_probe_fc_overdry" text="Prea uscat - așteaptă roua" />
+        <text name="rhm_probe_fc_frozen" text="Înghețat - așteaptă dezghețul" />
+        <text name="rhm_probe_fc_safe_at" text="Optim la" />
+        <text name="rhm_map_cond_overdry" text="Condiții: Secetă / Prea uscat" />
+        <text name="rhm_map_cond_frozen" text="Condiții: Îngheț / Sol înghețat" />
     </texts>
 </l10n>

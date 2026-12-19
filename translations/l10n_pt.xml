@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Estacionado" />
         <text name="rhm_status_idle_offbase" text="Em marcha lenta" />
+        <text name="rhm_probe_badge_overdry" text="SECO DEMAIS" />
+        <text name="rhm_probe_badge_frozen" text="CONGELADO" />
+        <text name="rhm_probe_adv_overdry" text="Seco demais! Risco de quebra e debulha - reduza rotor/ventilador ou espere orvalho" />
+        <text name="rhm_probe_soil_overdry" text="Solo muito seco - torrões duros aumentam arrasto e quebra de raízes" />
+        <text name="rhm_probe_soil_frozen" text="Solo congelado! Alto arrasto e grave risco de danos" />
+        <text name="rhm_probe_fc_overdry" text="Seco demais - espere orvalho" />
+        <text name="rhm_probe_fc_frozen" text="Congelado - espere degelo" />
+        <text name="rhm_probe_fc_safe_at" text="Ótimo às" />
+        <text name="rhm_map_cond_overdry" text="Condições: Seca / Seco demais" />
+        <text name="rhm_map_cond_frozen" text="Condições: Geada / Solo congelado" />
     </texts>
 </l10n>

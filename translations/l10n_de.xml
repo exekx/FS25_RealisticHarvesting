@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Geparkt" />
         <text name="rhm_status_idle_offbase" text="Leerlauf" />
+        <text name="rhm_probe_badge_overdry" text="ÜBERTROCKEN" />
+        <text name="rhm_probe_badge_frozen" text="GEFROREN" />
+        <text name="rhm_probe_adv_overdry" text="Übertrocken! Verlust- &amp; Bruchrisiko - Rotor/Gebläse senken oder Tau abwarten" />
+        <text name="rhm_probe_soil_overdry" text="Ausgetrockneter Boden - harte Klumpen erhöhen Zugkraft &amp; Wurzelbruch" />
+        <text name="rhm_probe_soil_frozen" text="Gefrorener Boden! Hoher Zugwiderstand &amp; starkes Beschädigungsrisiko" />
+        <text name="rhm_probe_fc_overdry" text="Übertrocken - Tau abwarten" />
+        <text name="rhm_probe_fc_frozen" text="Gefroren - Tauwetter abwarten" />
+        <text name="rhm_probe_fc_safe_at" text="Optimal um" />
+        <text name="rhm_map_cond_overdry" text="Bedingungen: Dürre / Übertrocken" />
+        <text name="rhm_map_cond_frozen" text="Bedingungen: Frost / Gefrorener Boden" />
     </texts>
 </l10n>

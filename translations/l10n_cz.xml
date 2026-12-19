@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="REV" />
         <text name="rhm_status_parked_offbase" text="Zaparkováno" />
         <text name="rhm_status_idle_offbase" text="Volnoběh" />
+        <text name="rhm_probe_badge_overdry" text="PŘESUŠENO" />
+        <text name="rhm_probe_badge_frozen" text="ZMRZLÁ" />
+        <text name="rhm_probe_adv_overdry" text="Přesušeno! Riziko výdrolu a drcení - snižte rotor/ventilátor nebo počkejte na rosu" />
+        <text name="rhm_probe_soil_overdry" text="Přeschlá půda - tvrdé hroudy zvyšují odpor a lámou kořeny" />
+        <text name="rhm_probe_soil_frozen" text="Zmrzlá půda! Vysoký odpor a vážné riziko poškození" />
+        <text name="rhm_probe_fc_overdry" text="Přesušeno - počkejte na rosu" />
+        <text name="rhm_probe_fc_frozen" text="Zmrzlé - počkejte na oblevu" />
+        <text name="rhm_probe_fc_safe_at" text="Optimální v" />
+        <text name="rhm_map_cond_overdry" text="Podmínky: Sucho / Přesušení" />
+        <text name="rhm_map_cond_frozen" text="Podmínky: Mráz / Zmrzlá půda" />
     </texts>
 </l10n>

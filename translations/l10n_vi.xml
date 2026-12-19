@@ -828,5 +828,15 @@
         <text name="rhm_hud_clog_rev" text="LÙI" />
         <text name="rhm_status_parked_offbase" text="Đã đỗ" />
         <text name="rhm_status_idle_offbase" text="Chạy không tải" />
+        <text name="rhm_probe_badge_overdry" text="QUÁ KHÔ" />
+        <text name="rhm_probe_badge_frozen" text="ĐÓNG BĂNG" />
+        <text name="rhm_probe_adv_overdry" text="Quá khô! Nguy cơ rụng và vỡ hạt - giảm rotor/quạt hoặc đợi sương" />
+        <text name="rhm_probe_soil_overdry" text="Đất quá khô - cục đất cứng tăng lực kéo và gãy củ" />
+        <text name="rhm_probe_soil_frozen" text="Đất đóng băng! Lực kéo cao và nguy cơ hư hại nặng" />
+        <text name="rhm_probe_fc_overdry" text="Quá khô - đợi sương" />
+        <text name="rhm_probe_fc_frozen" text="Đất đóng băng - đợi tan băng" />
+        <text name="rhm_probe_fc_safe_at" text="Tối ưu lúc" />
+        <text name="rhm_map_cond_overdry" text="Điều kiện: Hạn hán / Quá khô" />
+        <text name="rhm_map_cond_frozen" text="Điều kiện: Băng giá / Đất đóng băng" />
     </texts>
 </l10n>

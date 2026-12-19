@@ -546,6 +546,9 @@ function RHM_MoistureMap:getQualitativeConditionKey()
     if sys.lastIsRaining or (sys.lastPrecipIntensity or 0) > 0.03 then
         return "rhm_map_cond_rain"
     end
+    if (sys.soilFrost or 0.0) >= 0.28 then
+        return "rhm_map_cond_frozen"
+    end
     local straw = sys.strawWetness or 0.0
     local delta = sys.lastStrawDeltaPerHour or 0.0
     if straw >= 0.45 then
@@ -556,6 +559,9 @@ function RHM_MoistureMap:getQualitativeConditionKey()
     end
     if (sys.cropRainRetention or 0.0) >= 0.25 or straw >= 0.22 then
         return "rhm_map_cond_drying"
+    end
+    if (sys.drynessIndex or 0.0) >= 0.55 and straw < 0.22 and (sys.cropRainRetention or 0.0) < 0.10 then
+        return "rhm_map_cond_overdry"
     end
     return "rhm_map_cond_dry"
 end

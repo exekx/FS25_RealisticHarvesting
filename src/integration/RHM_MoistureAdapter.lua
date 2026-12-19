@@ -568,6 +568,12 @@ function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, p
         target.primaryMoisturePct = fallbackM
         target.moistureMode = (machineType == "root") and "soil" or "grain"
         target.moistureLimitPct = limit
+        target.moistureMinDryPct = 0.0
+        target.dryLossRate = 0.0
+        target.drynessIndex = 0.0
+        target.soilFrost = 0.0
+        target.ambientTempC = 18.0
+        target.soilClodFactor = 1.0
         target.grainMoisturePct = fallbackM
         target.strawWetnessPct = isRaining and 90.0 or 15.0
         target.strawWetnessRatio = isRaining and 0.90 or 0.15
@@ -614,6 +620,12 @@ function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType
         target.primaryMoisturePct = fallbackM
         target.moistureMode = (machineType == "root") and "soil" or "grain"
         target.moistureLimitPct = limit
+        target.moistureMinDryPct = 0.0
+        target.dryLossRate = 0.0
+        target.drynessIndex = 0.0
+        target.soilFrost = 0.0
+        target.ambientTempC = 18.0
+        target.soilClodFactor = 1.0
         target.grainMoisturePct = fallbackM
         target.strawWetnessPct = isRaining and 90.0 or 15.0
         target.strawWetnessRatio = isRaining and 0.90 or 0.15
@@ -702,4 +714,30 @@ function RHM_MoistureAdapter.getHarvestWindowForecast(vehicle, fillType)
         end
     end
     return nativeSys:getHarvestWindowForecast(cx, cz, cropName, machineType, isPickup, overridePct, overrideLimit)
+end
+
+---EN: Returns the lower optimal moisture threshold (minDry %) for a crop before over-dry losses apply.
+---UA: Повертає нижню межу оптимальної вологості культури (minDry %) до початку втрат від пересихання.
+---@param cropName string|nil
+---@param fillType number|string|nil
+---@param machineType string|nil
+---@param isPickup boolean|nil
+---@return number minDryPct
+function RHM_MoistureAdapter.getCropMoistureMinDry(cropName, fillType, machineType, isPickup)
+    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    if nativeSys ~= nil and nativeSys.resolveCropProfile ~= nil then
+        local resolvedName = cropName
+        if (resolvedName == nil or resolvedName == "") and fillType ~= nil and g_fillTypeManager ~= nil then
+            local idx = resolveFillTypeIndex(fillType)
+            if idx ~= nil then
+                local ft = g_fillTypeManager:getFillTypeByIndex(idx)
+                resolvedName = ft and ft.name or nil
+            end
+        end
+        local profile = nativeSys:resolveCropProfile(resolvedName, machineType, isPickup)
+        if profile ~= nil and type(profile.minDry) == "number" then
+            return profile.minDry
+        end
+    end
+    return 0.0
 end

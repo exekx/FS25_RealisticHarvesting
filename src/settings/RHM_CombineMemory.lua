@@ -173,6 +173,10 @@ function RHM_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
             moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil,
+            dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil,
+            soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil,
+            soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil,
             moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
             strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
             soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
@@ -349,6 +353,10 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
             machineType = self.machineType,
             moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0,
             moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil,
+            moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil,
+            dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil,
+            soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil,
+            soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil,
             moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
             strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
             soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
@@ -603,6 +611,10 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         ctx.machineType = self.machineType
         ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
         ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
+        ctx.dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
+        ctx.soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil
+        ctx.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
         ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
         ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
         ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
@@ -789,6 +801,10 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         ctx.machineType = self.machineType
         ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
         ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+        ctx.moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
+        ctx.dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
+        ctx.soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil
+        ctx.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
         ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
         ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
         ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
@@ -1130,6 +1146,10 @@ function RHM_CombineMemory:updateAutoTrim(dt)
     context.machineType = self.machineType
     context.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
     context.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
+    context.moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
+    context.dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
+    context.soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil
+    context.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
     context.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
     context.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
     context.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil

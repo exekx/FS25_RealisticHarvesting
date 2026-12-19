@@ -695,6 +695,12 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
             d.moisture = sample.primaryMoisturePct
         end
         d.moistureLimit = sample.moistureLimitPct or d.moistureLimit or 14.5
+        d.moistureMinDry = sample.moistureMinDryPct or 0.0
+        d.dryLossRate = sample.dryLossRate or 0.0
+        d.drynessIndex = sample.drynessIndex or 0.0
+        d.soilFrost = sample.soilFrost or 0.0
+        d.ambientTempC = sample.ambientTempC or 18.0
+        d.soilTypeIdx = sample.soilTypeIdx or 0
         d.moistureMode = sample.moistureMode or "grain"
         if preservePrimary and (d.moisture or 0) <= 0.1 then
             d.strawWetnessPct = 0
@@ -719,6 +725,11 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
             calc.currentMoisture = (d and d.moisture) or 0
         end
         calc.currentMoistureLimit = sample.moistureLimitPct or calc.currentMoistureLimit or 14.5
+        calc.currentMoistureMinDry = sample.moistureMinDryPct or 0.0
+        calc.currentDryLossRate = sample.dryLossRate or 0.0
+        calc.currentDrynessIndex = sample.drynessIndex or 0.0
+        calc.currentSoilFrost = sample.soilFrost or 0.0
+        calc.currentSoilTypeIdx = sample.soilTypeIdx or 0
         calc.currentMoistureMode = sample.moistureMode or "grain"
         if preservePrimary and (calc.currentMoisture or 0) <= 0.1 then
             calc.currentStrawWetnessRatio = 0
@@ -1123,6 +1134,12 @@ function rhm_Combine:onLoad(savegame)
         overloadLevel = 0,     -- EN: 0=normal, 1=HIGH (120%+), 2=CRITICAL (150%+) — synced for warning display / UA: 0=норма, 1=ВИСОКЕ (120%+), 2=КРИТИЧНЕ (150%+)
         moisture = 0,          -- EN: Primary crop or soil moisture (%) / UA: Основна вологість культури або ґрунту (%)
         moistureLimit = 14.5,  -- EN: Active crop/soil safe moisture threshold (%) / UA: Поріг безпечної вологості культури/ґрунту (%)
+        moistureMinDry = 0.0,  -- EN: Lower optimal threshold (%) before over-dry loss / UA: Нижня межа оптимуму (%) до пересихання
+        dryLossRate = 0.0,     -- EN: Over-dry shatter/breakage sensitivity factor / UA: Чутливість до втрат від пересихання
+        drynessIndex = 0.0,    -- EN: Drought / over-dry state (0..1) / UA: Індекс засухи / пересихання (0..1)
+        soilFrost = 0.0,       -- EN: Topsoil freezing index (0..1) / UA: Індекс промерзання ґрунту (0..1)
+        ambientTempC = 18.0,   -- EN: Live ambient air temperature (°C) / UA: Поточна температура повітря (°C)
+        soilTypeIdx = 0,       -- EN: PF soil type index (0=no PF/Loam..4=Silty Clay) / UA: Індекс типу ґрунту PF
         moistureMode = "grain",-- EN: Active layer mode (grain, soil, surface, forage, windrow) / UA: Активний режим шару вологості
         strawWetnessPct = 0,   -- EN: Surface dew / stalk wetness (0-100%) / UA: Поверхнева роса / вологість стебла (0-100%)
         strawWetnessRatio = 0, -- EN: Surface dew / stalk wetness ratio (0.0-1.0) / UA: Коефіцієнт вологості стебла (0.0-1.0)
