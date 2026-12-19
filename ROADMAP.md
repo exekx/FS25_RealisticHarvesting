@@ -1,7 +1,7 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
 [![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![Next Cycle](https://img.shields.io/badge/next_cycle-v1.6.5.x-blue?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![In Development](https://img.shields.io/badge/in_development-v1.6.5.5--beta--1-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -20,6 +20,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
 | **Released (`main`)** | `v1.0.0.0` → `v1.6.5.4` (`2026-01-19` – `2026-12-19`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & 27 languages | ✅ Released |
+| **Active Development** | `v1.6.5.5-beta-1` (`dev-1.6.5.5`) | Bold mod & version branding across Mini-HUD, `Shift+K` & `Shift+J`, F1 docking polish & post-1.6.5.4 refinements | 🚧 In Beta |
 | **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |

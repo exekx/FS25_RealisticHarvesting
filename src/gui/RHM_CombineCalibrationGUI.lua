@@ -225,6 +225,11 @@ local UI_CONFIG = {
         pillValueText    = { 0.050, 0.070, 0.050, 1.00 },    -- Bold Dark Text (#0D120D)
 
         -- Top Header Elements
+        brandBarBg       = { 0.025, 0.028, 0.030, 0.88 },
+        brandBarBorder   = { 0.170, 0.180, 0.190, 0.95 },
+        versionPillBg    = { 0.035, 0.055, 0.010, 0.90 },
+        versionPillBorder = { 0.525, 0.710, 0.000, 0.80 },
+        versionPillText  = { 0.650, 0.890, 0.050, 1.00 },
         cropSelectorBg   = { 0.0001, 0.0001, 0.0001, 0.30 }, -- Linear rgba(2, 2, 2, 0.30)
         cropSelectorBrd  = { 0.133, 0.133, 0.133, 1.00 },    -- #222222 2px Solid Border
         cropSelectorText = { 1.000, 1.000, 1.000, 1.00 },    -- Crisp Pure White Text (#FFFFFF)
@@ -255,33 +260,40 @@ local UI_CONFIG = {
         textDim          = { 0.650, 0.680, 0.720, 1.00 },    -- Secondary Dim Grey
     },
 
-    -- 2. Dimensions & Spacings (Figma 802 x 573 Reference Scale)
+    -- 2. Dimensions & Spacings (Figma 802 x 601 Reference Scale w/ Top Brand Strip)
     layout = {
         artboardW        = 802,
-        artboardH        = 573,
+        artboardH        = 601,
+        topBarShift      = 28,
+        topBarY          = 14,
+        topBarH          = 22,
+        brandBarX        = 19,
+        brandBarW        = 721,
         chassisRadius    = 10,
         screenRadius     = 10,
         bezelPad         = 10,
 
-        -- Header (H = 21, Top = 20)
+        -- Header (H = 21, Top = 20 shifted +28 -> 48; right edge flush at 783)
         headerY          = 20,
         headerH          = 21,
-        cropPrevX        = 191,
+        cropPrevX        = 202,
         cropPrevW        = 25,
-        cropMidX         = 217,
-        cropMidW         = 117,
-        cropNextX        = 336,
+        cropMidX         = 229,
+        cropMidW         = 128,
+        cropNextX        = 359,
         cropNextW        = 25,
-        moistureX        = 368,
-        moistureW        = 90,
-        engineHpX        = 464,
-        engineHpW        = 84,
-        cutterWidthX     = 552,
-        cutterWidthW     = 75,
-        tierBadgeX       = 633,
-        tierBadgeW       = 106,
+        moistureX        = 391,
+        moistureW        = 96,
+        engineHpX        = 493,
+        engineHpW        = 88,
+        cutterWidthX     = 587,
+        cutterWidthW     = 78,
+        tierBadgeX       = 671,
+        tierBadgeW       = 112,
         closeBtnX        = 746,
+        closeBtnY        = 14,
         closeBtnW        = 37,
+        closeBtnH        = 22,
 
         -- Tabs (Y = 54, H = 28, W = 171)
         tabY             = 54,
@@ -635,10 +647,10 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     -- Active category tab (1 = ALL, 2 = THRESHING, 3 = CLEANING, 4 = POWER, 5 = PROFILES)
     self.activeTab = 1
 
-    -- In-cab rugged tactile field terminal layout (Fixed 0.424 width x 0.525 height)
+    -- In-cab rugged tactile field terminal layout (Fixed 802 x 601 artboard scale)
     self.ui = {
         x = 0.56, y = 0.35,
-        w = 0.424, h = 0.525,
+        w = 0.424, h = UI_CONFIG.layout.artboardH / 1080.0,
         margin       = 0.008,
         headerHeight = 0.040,
         tabHeight    = 0.024,
@@ -843,18 +855,22 @@ function RHMCombineCalibrationGUI:delete()
     self.uiUVs = nil
 end
 
----EN: Converts Figma absolute pixel coordinates (802x573 artboard) to pixel-snapped normalized screen coordinates.
----UA: Переводить пікселі Figma (802x573) у прив'язані до сітки нормалізовані координати екрана.
-function RHMCombineCalibrationGUI:figmaToScreen(fX, fY, fW, fH)
+---EN: Converts Figma absolute pixel coordinates to pixel-snapped normalized screen coordinates.
+---    Applies topBarShift vertically unless noTopShift is true (used for outer chassis, top brand bar, and raised [X]).
+---UA: Переводить пікселі макета у прив'язані до сітки нормалізовані координати екрана.
+function RHMCombineCalibrationGUI:figmaToScreen(fX, fY, fW, fH, noTopShift)
     local ui = self.ui
     local screenW = g_screenWidth or 1920
     local screenH = g_screenHeight or 1080
+    local artW = UI_CONFIG.layout.artboardW
+    local artH = UI_CONFIG.layout.artboardH
+    local shiftedY = noTopShift and fY or (fY + UI_CONFIG.layout.topBarShift)
     local baseX = math.floor(ui.x * screenW + 0.5) / screenW
     local baseTopY = math.floor((ui.y + ui.h) * screenH + 0.5) / screenH
-    local rawX = baseX + (fX / 802.0) * ui.w
-    local rawW = (fW / 802.0) * ui.w
-    local rawH = (fH / 573.0) * ui.h
-    local rawY = baseTopY - ((fY + fH) / 573.0) * ui.h
+    local rawX = baseX + (fX / artW) * ui.w
+    local rawW = (fW / artW) * ui.w
+    local rawH = (fH / artH) * ui.h
+    local rawY = baseTopY - ((shiftedY + fH) / artH) * ui.h
     local x = math.floor(rawX * screenW + 0.5) / screenW
     local y = math.floor(rawY * screenH + 0.5) / screenH
     local w = math.max(1 / screenW, math.floor(rawW * screenW + 0.5) / screenW)
@@ -972,6 +988,16 @@ function RHMCombineCalibrationGUI:open(vehicle)
     end
 
     self.isOpen = true
+
+    -- Sync artboard dimensions before docking so frame-1 position & snap slot match exactly
+    local aspect = (g_screenWidth or 1920) / (g_screenHeight or 1080)
+    self.ui.h = UI_CONFIG.layout.artboardH / 1080.0
+    self.ui.w = (UI_CONFIG.layout.artboardW / 1080.0) / aspect
+    if not self.hasCustomPosition then
+        local dockX, dockY = self:getDockedPosition()
+        self.ui.x = dockX
+        self.ui.y = dockY
+    end
 
     if RHM_ModCompatibility and RHM_ModCompatibility.onCalibrationGUIOpened then
         RHM_ModCompatibility.onCalibrationGUIOpened()
@@ -1474,7 +1500,7 @@ function RHMCombineCalibrationGUI:drawNativeColorSwatches()
     self:drawBorder(panelX, panelY, panelW, panelH, {0.30, 0.30, 0.30, 1.0}, 1)
 
     -- Header title
-    local fScale = self.ui.h / 573.0
+    local fScale = self.ui.h / UI_CONFIG.layout.artboardH
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.accent)
@@ -1582,9 +1608,9 @@ function RHMCombineCalibrationGUI:draw()
     local screenH = g_screenHeight or 1080
     local aspect = screenW / screenH
 
-    -- Exact Figma Artboard Dimensions (802 x 573 px)
-    ui.h = 573.0 / 1080.0
-    ui.w = (802.0 / 1080.0) / aspect
+    -- Exact Figma Artboard Dimensions (802 x 601 px w/ Top Brand Strip)
+    ui.h = UI_CONFIG.layout.artboardH / 1080.0
+    ui.w = (UI_CONFIG.layout.artboardW / 1080.0) / aspect
 
     -- Docked canonical position calculation
     local dockX, dockY, dockW, _ = self:getDockedPosition()
@@ -1598,8 +1624,8 @@ function RHMCombineCalibrationGUI:draw()
         self:drawDockSnapPlaceholder(dockX, dockY, dockW, ui.h)
     end
 
-    -- 1. Outer Rugged Tablet Chassis & Screen (802x573 Figma Asset: #222222 Chassis + #191919 Screen)
-    local chX, chY, chW, chH = self:figmaToScreen(0, 0, UI_CONFIG.layout.artboardW, UI_CONFIG.layout.artboardH)
+    -- 1. Outer Rugged Tablet Chassis & Screen (no topBarShift)
+    local chX, chY, chW, chH = self:figmaToScreen(0, 0, UI_CONFIG.layout.artboardW, UI_CONFIG.layout.artboardH, true)
     if self.frameOverlay then
         self.frameOverlay:setPosition(chX, chY)
         self.frameOverlay:setDimension(chW, chH)
@@ -1609,7 +1635,7 @@ function RHMCombineCalibrationGUI:draw()
     else
         self:drawRoundedBox(chX, chY, chW, chH, UI_CONFIG.colors.chassisBg, nil, UI_CONFIG.layout.chassisRadius)
         local bPad = UI_CONFIG.layout.bezelPad
-        local scX, scY, scW, scH = self:figmaToScreen(bPad, bPad, UI_CONFIG.layout.artboardW - bPad * 2, UI_CONFIG.layout.artboardH - bPad * 2)
+        local scX, scY, scW, scH = self:figmaToScreen(bPad, bPad, UI_CONFIG.layout.artboardW - bPad * 2, UI_CONFIG.layout.artboardH - bPad * 2, true)
         self:drawRoundedBox(scX, scY, scW, scH, UI_CONFIG.colors.screenBg, UI_CONFIG.colors.screenBorder, UI_CONFIG.layout.screenRadius)
     end
 
@@ -1776,9 +1802,49 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local ui = self.ui
     local fScale = ui.h / UI_CONFIG.layout.artboardH
 
-    -- Close Button [X] at (746, 20, 37, 21)
+    -- Top Brand Strip (noTopShift): bold REALISTIC HARVESTING + dynamic version pill
+    local bbX, bbY, bbW, bbH = self:figmaToScreen(
+        UI_CONFIG.layout.brandBarX, UI_CONFIG.layout.topBarY,
+        UI_CONFIG.layout.brandBarW, UI_CONFIG.layout.topBarH, true
+    )
+    self:drawRoundedBox(bbX, bbY, bbW, bbH, UI_CONFIG.colors.brandBarBg, UI_CONFIG.colors.brandBarBorder, 5)
+    local bnX, bnY, bnW, bnH = self:figmaToScreen(
+        UI_CONFIG.layout.brandBarX + 6, UI_CONFIG.layout.topBarY + 4, 4, 14, true
+    )
+    self:drawRoundedBox(bnX, bnY, bnW, bnH, UI_CONFIG.colors.categoryNotch, nil, 2)
+
+    local brandFontSize = 10.5 * fScale
+    local brandText = "REALISTIC HARVESTING"
+    local brandTextX, _, _, _ = self:figmaToScreen(UI_CONFIG.layout.brandBarX + 16, UI_CONFIG.layout.topBarY, 220, UI_CONFIG.layout.topBarH, true)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(true)
+    safeSetTextColor(UI_CONFIG.colors.textWhite)
+    renderText(brandTextX, bbY + (bbH - brandFontSize * 0.72) * 0.5, brandFontSize, brandText)
+
+    local verText = self._cachedVersionText
+    if verText == nil and RHM_Api ~= nil and RHM_Api.VERSION ~= nil then
+        verText = "v" .. tostring(RHM_Api.VERSION)
+        self._cachedVersionText = verText
+    end
+    verText = verText or "v1.6.5.5-beta-1"
+    local verFontSize = 9.5 * fScale
+    local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (145.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (46.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local pillPadX = 7.0 / UI_CONFIG.layout.artboardW * ui.w
+    local pillGapX = 10.0 / UI_CONFIG.layout.artboardW * ui.w
+    local vpX = brandTextX + brandTextW + pillGapX
+    local vpW = verTextW + pillPadX * 2
+    local vpH = bbH * 0.76
+    local vpY = bbY + (bbH - vpH) * 0.5
+    self:drawRoundedBox(vpX, vpY, vpW, vpH, UI_CONFIG.colors.versionPillBg, UI_CONFIG.colors.versionPillBorder, 3)
+    setTextAlignment(RenderText.ALIGN_CENTER)
+    setTextBold(true)
+    safeSetTextColor(UI_CONFIG.colors.versionPillText)
+    renderText(vpX + vpW * 0.5, vpY + (vpH - verFontSize * 0.72) * 0.5, verFontSize, verText)
+
+    -- Raised Close Button [X] at (746, 14, 37, 22) in the top brand strip (noTopShift)
     local xBtnX, xBtnY, xBtnW, xBtnH = self:figmaToScreen(
-        UI_CONFIG.layout.closeBtnX, UI_CONFIG.layout.headerY, UI_CONFIG.layout.closeBtnW, UI_CONFIG.layout.headerH
+        UI_CONFIG.layout.closeBtnX, UI_CONFIG.layout.closeBtnY, UI_CONFIG.layout.closeBtnW, UI_CONFIG.layout.closeBtnH, true
     )
     local isCloseHovered = self:checkHover(xBtnX, xBtnY, xBtnW, xBtnH)
     local closeTex = (isCloseHovered and self.uiUVs and self.uiUVs["btn_close_hover"]) and "btn_close_hover" or "btn_close"
@@ -1790,7 +1856,7 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     if self.uiUVs and self.uiUVs["glyph_close"] then
         local gX, gY, gW, gH = self:figmaToScreen(
             UI_CONFIG.layout.closeBtnX + (UI_CONFIG.layout.closeBtnW - 8) * 0.5,
-            UI_CONFIG.layout.headerY + (UI_CONFIG.layout.headerH - 8) * 0.5, 8, 8
+            UI_CONFIG.layout.closeBtnY + (UI_CONFIG.layout.closeBtnH - 8) * 0.5, 8, 8, true
         )
         self:drawUITexture("glyph_close", gX, gY, gW, gH, UI_CONFIG.colors.textWhite)
     else
@@ -2010,7 +2076,7 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local subX, subY, _, _ = self:figmaToScreen(20, 42, 170, 12)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.accent)
-    renderText(subX, subY + (2.0 / 573.0) * ui.h, 10.0 * fScale, string.upper(theme.terminalName or "OPERATOR TERMINAL"))
+    renderText(subX, subY + (2.0 / UI_CONFIG.layout.artboardH) * ui.h, 10.0 * fScale, string.upper(theme.terminalName or "OPERATOR TERMINAL"))
 end
 
 ---EN: Draws the sleek horizontal category tabs bar right below the header.
@@ -2214,7 +2280,7 @@ end
 ---UA: Малює 3 циферблатні картки живої телеметрії з симетричними шкалами та реальною кривою показників.
 function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
     local ui = self.ui
-    local fScale = ui.h / 573.0
+    local fScale = ui.h / UI_CONFIG.layout.artboardH
 
     local load = (spec.data and spec.data.load)
         or (spec.loadCalculator and spec.loadCalculator.getEngineLoad and spec.loadCalculator:getEngineLoad())
@@ -2813,7 +2879,7 @@ end
 function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
     local profiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
-    local fScale = self.ui.h / 573.0
+    local fScale = self.ui.h / UI_CONFIG.layout.artboardH
 
     -- 1. Section Header & Green Notch at (19, 84)
     local nX, nY, nW, nH = self:figmaToScreen(19, 84, UI_CONFIG.layout.notchW, UI_CONFIG.layout.notchH)
@@ -3150,7 +3216,7 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
     local tolerance = 5
     local isOptimal = false
     local hasOptimal = false
-    local fScale = self.ui.h / 573.0
+    local fScale = self.ui.h / UI_CONFIG.layout.artboardH
 
     local rowHitX, rowHitY, rowHitW, rowHitH = self:figmaToScreen(20, rowTop - 4, 762, 30)
     if self:checkHover(rowHitX, rowHitY, rowHitW, rowHitH) then
@@ -3279,7 +3345,7 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
             end
         else
             local currentFillW = fillRatio * tW
-            local inPadY = (1.0 / 573.0) * self.ui.h
+            local inPadY = (1.0 / UI_CONFIG.layout.artboardH) * self.ui.h
             self:drawRect(tX + 0.001, tY + inPadY, math.max(0.0001, currentFillW - 0.002), tH - inPadY * 2, UI_CONFIG.colors.trackFill)
         end
     end

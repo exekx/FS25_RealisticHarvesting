@@ -15,6 +15,18 @@ local HUD_BG_COLOR = HUD.COLOR.BACKGROUND
 local DOCK_INNER_BG = {0.04, 0.08, 0.02, 0.60}
 local SNAP_OUTER_COLOR = {0.0, 0.0, 0.0, 0.88}
 local SNAP_GREEN_FALLBACK = {0.61, 0.85, 0.15, 1.0}
+local HUD_HEADER_HEIGHT_BASE = 0.0170
+local HUD_BODY_HEIGHT_COMPACT = 0.042
+local HUD_BODY_HEIGHT_EXPANDED = 0.082
+local HUD_BRAND_TITLE = "REALISTIC HARVESTING"
+local cachedHudVersionText = nil
+
+local function getHudVersionText()
+    if cachedHudVersionText == nil and RHM_Api ~= nil and RHM_Api.VERSION ~= nil then
+        cachedHudVersionText = "v" .. tostring(RHM_Api.VERSION)
+    end
+    return cachedHudVersionText or "v1.6.5.5-beta-1"
+end
 
 local function renderPanelSlice(overlay, sx, sy, sw, sh, uvs)
     if sw <= 0 or sh <= 0 or not uvs then return end
@@ -83,8 +95,7 @@ function RHMDraggableHUD.new(modDirectory, settings)
 
     self.uiScale = 1.0
     self.width = 0.176
-    local hudStyle = (settings and settings.hudStyle) or 2
-    self.height = (hudStyle == 2 and 0.082 or 0.042)
+    self.height = self:getExpectedHeight()
 
     self.rectOverlay = nil
     self.bgTopOverlay = nil
@@ -105,8 +116,7 @@ function RHMDraggableHUD:load()
         self.uiScale = g_gameSettings:getValue("uiScale") or 1.0
     end
 
-    local hudStyle = (self.settings and self.settings.hudStyle) or 2
-    self.height = (hudStyle == 2 and 0.082 or 0.042) * self.uiScale
+    self.height = self:getExpectedHeight()
     self.width  = 0.176 * self.uiScale
 
     -- 1. Load authentic FS25 rounded panel texture from unified atlas
@@ -158,9 +168,18 @@ function RHMDraggableHUD:load()
     rhm_log("RHM [UI]: RHMDraggableHUD (PF style) loaded successfully")
 end
 
-function RHMDraggableHUD:updateLayout()
+function RHMDraggableHUD:getHeaderHeight()
+    return HUD_HEADER_HEIGHT_BASE * (self.uiScale or 1.0)
+end
+
+function RHMDraggableHUD:getExpectedHeight()
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
-    self.height = (hudStyle == 2 and 0.082 or 0.042) * (self.uiScale or 1.0)
+    local bodyH = (hudStyle == 2 and HUD_BODY_HEIGHT_EXPANDED or HUD_BODY_HEIGHT_COMPACT)
+    return (bodyH + HUD_HEADER_HEIGHT_BASE) * (self.uiScale or 1.0)
+end
+
+function RHMDraggableHUD:updateLayout()
+    self.height = self:getExpectedHeight()
     self.cachedCells = nil
     if self.isSnapped then
         local dockX, dockY, dockW = self:getDockedPosition()
@@ -171,8 +190,7 @@ function RHMDraggableHUD:updateLayout()
 end
 
 function RHMDraggableHUD:loadIcons(uiScale)
-    local hudStyle = (self.settings and self.settings.hudStyle) or 2
-    self.height = (hudStyle == 2 and 0.082 or 0.042) * self.uiScale
+    self.height = self:getExpectedHeight()
     self.width  = 0.176 * self.uiScale
 
     local iconHeight = 0.024 * self.uiScale
@@ -717,6 +735,7 @@ function RHMDraggableHUD:getDockedPosition()
         if baseY < (minSafeY + self.height + spacing) then
             local sideX = chX + chW + (0.008 * uiScale)
             local sideY = math.min(0.85 * uiScale, ((ch and ch.getY and ch:getY()) or (ch and ch.y) or 0.85) - self.height)
+            sideY = math.max(minSafeY, math.min(1.0 - self.height - minSafeY, sideY))
             return sideX, sideY, chW
         else
             dockY = minSafeY
@@ -1036,7 +1055,7 @@ function RHMDraggableHUD:draw()
 
     -- Update docked coordinates dynamically each frame to track F1 toggle & PF movement
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
-    local expectedHeight = (hudStyle == 2 and 0.082 or 0.042) * self.uiScale
+    local expectedHeight = self:getExpectedHeight()
     if math.abs(self.height - expectedHeight) > 0.001 then
         self:updateLayout()
     end
@@ -1046,8 +1065,9 @@ function RHMDraggableHUD:draw()
 
     if not self.isDragging then
         if self.settings and self.settings.hudPosX ~= nil and self.settings.hudPosY ~= nil then
-            self.x = self.settings.hudPosX
-            self.y = self.settings.hudPosY
+            local screenMargin = 0.003
+            self.x = math.max(screenMargin, math.min(1.0 - self.width - screenMargin, self.settings.hudPosX))
+            self.y = math.max(screenMargin, math.min(1.0 - self.height - screenMargin, self.settings.hudPosY))
             self.isSnapped = false
         else
             self.x = dockX
@@ -1069,10 +1089,33 @@ function RHMDraggableHUD:draw()
     -- 2. Authentic FS25 Translucent Rounded Background for HUD
     self:drawPanelBackground(x, y, w, h, HUD_BG_COLOR)
 
+    -- 2b. Bold always-visible top branding strip (REALISTIC HARVESTING + dynamic version)
+    local hdrH = self:getHeaderHeight()
+    local bodyH = h - hdrH
+    local hdrY = y + bodyH
+    self:drawRect(x + g_pixelSizeX * 2, hdrY, w - g_pixelSizeX * 4, hdrH - g_pixelSizeY * 2, 0.0, 0.0, 0.0, 0.36)
+    self:drawRect(x + 0.004 * self.uiScale, hdrY, w - 0.008 * self.uiScale, g_pixelSizeY, 0.525, 0.710, 0.0, 0.55)
+    self:drawRect(x + 0.0045 * self.uiScale, hdrY + hdrH * 0.22, 0.0020 * self.uiScale, hdrH * 0.56, 0.525, 0.710, 0.0, 1.0)
+
+    local brandFontSize = 0.0092 * self.uiScale
+    local verFontSize = 0.0088 * self.uiScale
+    setTextBold(true)
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextColor(1.0, 1.0, 1.0, 1.0)
+    renderText(x + 0.0090 * self.uiScale, hdrY + (hdrH - brandFontSize * 0.72) * 0.5, brandFontSize, HUD_BRAND_TITLE)
+    setTextAlignment(RenderText.ALIGN_RIGHT)
+    setTextColor(0.65, 0.89, 0.05, 1.0)
+    renderText(x + w - 0.0065 * self.uiScale, hdrY + (hdrH - verFontSize * 0.72) * 0.5, verFontSize, getHudVersionText())
+    setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextBold(false)
+
     -- ── Render Stacked Cells ──────────────────────────────────────────────
     local cells = self.cachedCells or self:buildActiveCells()
     local numCells = #cells
-    if numCells == 0 then return end
+    if numCells == 0 then
+        resetHudTextRenderState()
+        return
+    end
 
     if hudStyle == 1 then
         -- Compact 1-row rendering (cells 1 to 4)
@@ -1086,14 +1129,14 @@ function RHMDraggableHUD:draw()
         for i, cell in ipairs(cells) do
             local cellEndX = currentX + cellW
             if i < numCells then
-                self:drawRect(cellEndX - g_pixelSizeX, y + 0.007 * self.uiScale, g_pixelSizeX, h - 0.014 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
+                self:drawRect(cellEndX - g_pixelSizeX, y + 0.007 * self.uiScale, g_pixelSizeX, bodyH - 0.014 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
             end
-            self:renderCell(cell, currentX, y, cellW, h, iconW, iconH, numTextSize, unitTextSize)
+            self:renderCell(cell, currentX, y, cellW, bodyH, iconW, iconH, numTextSize, unitTextSize)
             currentX = cellEndX
         end
     else
         -- Expanded 2-row rendering (Row 1: cells 1..4, Row 2: cells 5..8)
-        local rowH = h * 0.5
+        local rowH = bodyH * 0.5
         local cols = 4
         local cellW = w / cols
         local iconH = 0.020 * self.uiScale
@@ -2421,6 +2464,10 @@ function RHMDraggableHUD:handleClickAt(posX, posY)
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
     local w = self.width
     local h = self.height
+    local bodyH = h - self:getHeaderHeight()
+    if posY >= (self.y + bodyH) then
+        return false
+    end
     local cellW = w / 4
     local col = math.floor((posX - self.x) / cellW) + 1
     col = math.max(1, math.min(4, col))
@@ -2429,7 +2476,7 @@ function RHMDraggableHUD:handleClickAt(posX, posY)
     if hudStyle == 1 then
         handled = self:handleCellClickCompact(col)
     else
-        local isRow1 = (posY >= (self.y + h * 0.5))
+        local isRow1 = (posY >= (self.y + bodyH * 0.5))
         local cellIndex = isRow1 and col or (4 + col)
         handled = self:handleCellClickExpanded(cellIndex)
     end
@@ -2495,7 +2542,7 @@ function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
             local dockX, dockY, dockW = self:getDockedPosition()
             local uiScale = self.uiScale or 1.0
             local snapRadiusX = 0.048 * uiScale
-            local snapRadiusY = ((self.settings and self.settings.hudStyle == 2) and 0.060 or 0.038) * uiScale
+            local snapRadiusY = ((self.settings and self.settings.hudStyle == 2) and 0.070 or 0.048) * uiScale
 
             if math.abs(rawX - dockX) <= snapRadiusX and math.abs(rawY - dockY) <= snapRadiusY then
                 self.isNearDock = true

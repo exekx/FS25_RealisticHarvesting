@@ -33,6 +33,14 @@ function RHM_HarvestHistoryGUI:onGuiSetupFinished()
 
     self:setupPages()
     self:setupMenuButtonInfo()
+    self:updateBrandVersion()
+end
+
+function RHM_HarvestHistoryGUI:updateBrandVersion()
+    local verEl = self.rhmBrandVersionText or (self.getDescendantById and self:getDescendantById("rhmBrandVersionText"))
+    if verEl and verEl.setText then
+        verEl:setText("v" .. tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.5-beta-1"))
+    end
 end
 
 function RHM_HarvestHistoryGUI:setupPages()
@@ -209,6 +217,7 @@ function RHM_HarvestHistoryGUI:onOpen()
 
     RHM_HarvestHistoryGUI:superClass().onOpen(self)
     self.isOpen = true
+    self:updateBrandVersion()
 
     -- EN: Dynamically enable or disable the Trip tab based on whether player is inside a combine
     -- UA: Динамічно вмикаємо або вимикаємо вкладку Рейсу залежно від того, чи гравець у комбайні

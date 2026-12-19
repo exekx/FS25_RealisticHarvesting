@@ -8,6 +8,13 @@
     <FrameReference ref="RHM_HarvestHistoryAnalytics" name="RHM_HarvestHistoryAnalytics" id="pageAnalytics"/>
     <FrameReference ref="RHM_HarvestHistoryMoistureMap" name="RHM_HarvestHistoryMoistureMap" id="pageMoistureMap"/>
   </Paging>
+  <!-- Shared Top-Right Brand Badge (fixed position across all 5 tabs) -->
+  <GuiElement id="rhmBrandBadge" profile="rhmMenuBrandContainer" position="-34px -28px" size="348px 34px">
+    <RoundCorner profile="rhmMenuBrandBg" position="0px 0px" size="348px 34px" />
+    <RoundCorner profile="rhmAccentLime" position="10px -8px" size="4px 18px" />
+    <Text id="rhmBrandTitleText" profile="rhmMenuBrandTitle" position="22px 0px" size="194px 34px" text="REALISTIC HARVESTING" />
+    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="218px 0px" size="118px 34px" text="v1.6.5.5-beta-1" />
+  </GuiElement>
   <Bitmap profile="fs25_tabListContainer" id="header">
     <MultiTextOption profile="uiInGameMenuHeaderSelector" onClick="onClickPageSelection" id="pageSelector" soundDisabled="true" />
     <SmoothList profile="fs25_tabList" id="pagingTabList" onSelectionChanged="onTabMenuSelectionChanged" onScroll="onTabMenuScroll">

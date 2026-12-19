@@ -1,5 +1,11 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.5-beta-1:
+- ADDED: Bold `REALISTIC HARVESTING` + dynamic version (`RHM_Api.VERSION`) branding across all three UI surfaces without modifying `tablet_frame.dds` or `rhm_atlas.dds`:
+  - Mini-HUD (`RHM_DraggableHUD`): Always-visible bold top header strip with lime notch, `REALISTIC HARVESTING` label, and live version readout; updated height calculation, F1 / Control Group zero-overlap docking, custom-position & overflow clamps, click hit-testing (header ignores cell cycling while remaining draggable), and updated green magnetic snap placeholder (`snapRadiusY` adjusted for the taller panel).
+  - Calibration Terminal (`Right Shift + K`, `RHM_CombineCalibrationGUI`): Expanded artboard to `802x601` (`topBarShift = 28`), moved the `[X]` close button up into the new top brand strip alongside the bold title and version pill, stretched the vehicle name and telemetry pills across the full row width, replaced all hardcoded `573.0` values with `artboardH`, and synced default docking & snap placeholder dimensions from frame 1.
+  - Harvest Records (`Right Shift + J`, `RHM_HarvestHistoryGUI`): Added a single shared top-right brand badge (`rhmBrandBadge`) anchored at a fixed screen position across all 5 tabs (including `RH Map`), dynamically populated from `RHM_Api.VERSION` and sized to fit `-beta-*` labels cleanly.
+
 Changelog 1.6.5.4:
 - ADDED: Native 3-layer moisture & terrain microclimate system (`Grain`, `Straw/Dew`, `Soil`) with diurnal weather curves, elevation/slope/edge microclimate adjustments, drying window forecasts, selectable `Built-in (RHM)` / `External Sync` source toggle, combine hopper & trailer moisture tracking (`RHM_ContainerMoistureEvent`, persisted in `realisticHarvestingData.xml`), and full `OFF` enforcement across probes, HUD, `Shift+K`, Green Zones, and `RHM_Api`.
 - ADDED: Two redesigned 3D handheld moisture probes (`RHM ProGrain M1` & `RHM TerraProbe S1`) with 1024px PBR textures, external binary `.i3d.shapes` geometry, animated screw-down lid on `ProGrain M1`, backlit zero-lag 3D LCD readouts, custom 2D audio, and centered result popups. `TerraProbe S1` samples soil, windrows, and bales (filtering out non-crop heaps), while `ProGrain M1` ignores harvested stubble.
