@@ -1089,20 +1089,20 @@ function RHMDraggableHUD:draw()
     -- 2. Authentic FS25 Translucent Rounded Background for HUD
     self:drawPanelBackground(x, y, w, h, HUD_BG_COLOR)
 
-    -- 2b. Bold always-visible top branding strip (REALISTIC HARVESTING + dynamic version)
+    -- 2b. Seamless bold top branding strip (no dark rect overlay — shares native rounded glass)
     local hdrH = self:getHeaderHeight()
     local bodyH = h - hdrH
     local hdrY = y + bodyH
-    self:drawRect(x + g_pixelSizeX * 2, hdrY, w - g_pixelSizeX * 4, hdrH - g_pixelSizeY * 2, 0.0, 0.0, 0.0, 0.36)
-    self:drawRect(x + 0.004 * self.uiScale, hdrY, w - 0.008 * self.uiScale, g_pixelSizeY, 0.525, 0.710, 0.0, 0.55)
-    self:drawRect(x + 0.0045 * self.uiScale, hdrY + hdrH * 0.22, 0.0020 * self.uiScale, hdrH * 0.56, 0.525, 0.710, 0.0, 1.0)
+    local hdrLineY = math.floor(hdrY / g_pixelSizeY + 0.5) * g_pixelSizeY
+    self:drawRect(x + 0.006 * self.uiScale, hdrLineY, w - 0.012 * self.uiScale, g_pixelSizeY, 1.0, 1.0, 1.0, 0.25)
+    self:drawRect(x + 0.0060 * self.uiScale, hdrY + hdrH * 0.22, 0.0022 * self.uiScale, hdrH * 0.56, 0.525, 0.710, 0.0, 1.0)
 
-    local brandFontSize = 0.0092 * self.uiScale
-    local verFontSize = 0.0088 * self.uiScale
+    local brandFontSize = 0.0090 * self.uiScale
+    local verFontSize = 0.0086 * self.uiScale
     setTextBold(true)
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextColor(1.0, 1.0, 1.0, 1.0)
-    renderText(x + 0.0090 * self.uiScale, hdrY + (hdrH - brandFontSize * 0.72) * 0.5, brandFontSize, HUD_BRAND_TITLE)
+    renderText(x + 0.0110 * self.uiScale, hdrY + (hdrH - brandFontSize * 0.72) * 0.5, brandFontSize, HUD_BRAND_TITLE)
     setTextAlignment(RenderText.ALIGN_RIGHT)
     setTextColor(0.65, 0.89, 0.05, 1.0)
     renderText(x + w - 0.0065 * self.uiScale, hdrY + (hdrH - verFontSize * 0.72) * 0.5, verFontSize, getHudVersionText())

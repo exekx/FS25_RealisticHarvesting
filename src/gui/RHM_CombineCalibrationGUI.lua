@@ -225,10 +225,7 @@ local UI_CONFIG = {
         pillValueText    = { 0.050, 0.070, 0.050, 1.00 },    -- Bold Dark Text (#0D120D)
 
         -- Top Header Elements
-        brandBarBg       = { 0.025, 0.028, 0.030, 0.88 },
-        brandBarBorder   = { 0.170, 0.180, 0.190, 0.95 },
-        versionPillBg    = { 0.035, 0.055, 0.010, 0.90 },
-        versionPillBorder = { 0.525, 0.710, 0.000, 0.80 },
+        versionPillBg    = { 0.008, 0.016, 0.004, 0.90 },
         versionPillText  = { 0.650, 0.890, 0.050, 1.00 },
         cropSelectorBg   = { 0.0001, 0.0001, 0.0001, 0.30 }, -- Linear rgba(2, 2, 2, 0.30)
         cropSelectorBrd  = { 0.133, 0.133, 0.133, 1.00 },    -- #222222 2px Solid Border
@@ -1802,20 +1799,20 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local ui = self.ui
     local fScale = ui.h / UI_CONFIG.layout.artboardH
 
-    -- Top Brand Strip (noTopShift): bold REALISTIC HARVESTING + dynamic version pill
-    local bbX, bbY, bbW, bbH = self:figmaToScreen(
-        UI_CONFIG.layout.brandBarX, UI_CONFIG.layout.topBarY,
-        UI_CONFIG.layout.brandBarW, UI_CONFIG.layout.topBarH, true
+    -- Top Brand Strip (noTopShift): clean borderless native styling directly on tablet screen
+    local _, bbY, _, bbH = self:figmaToScreen(
+        20, UI_CONFIG.layout.topBarY, 720, UI_CONFIG.layout.topBarH, true
     )
-    self:drawRoundedBox(bbX, bbY, bbW, bbH, UI_CONFIG.colors.brandBarBg, UI_CONFIG.colors.brandBarBorder, 5)
-    local bnX, bnY, bnW, bnH = self:figmaToScreen(
-        UI_CONFIG.layout.brandBarX + 6, UI_CONFIG.layout.topBarY + 4, 4, 14, true
-    )
-    self:drawRoundedBox(bnX, bnY, bnW, bnH, UI_CONFIG.colors.categoryNotch, nil, 2)
+    local bnX, bnY, bnW, bnH = self:figmaToScreen(20, UI_CONFIG.layout.topBarY + 3, 8, 16, true)
+    if self.uiUVs and self.uiUVs["category_notch"] then
+        self:drawUITexture("category_notch", bnX, bnY, bnW, bnH)
+    else
+        self:drawPanelBackground(bnX, bnY, bnW, bnH, UI_CONFIG.colors.categoryNotch, 3)
+    end
 
-    local brandFontSize = 10.5 * fScale
+    local brandFontSize = 11.0 * fScale
     local brandText = "REALISTIC HARVESTING"
-    local brandTextX, _, _, _ = self:figmaToScreen(UI_CONFIG.layout.brandBarX + 16, UI_CONFIG.layout.topBarY, 220, UI_CONFIG.layout.topBarH, true)
+    local brandTextX, _, _, _ = self:figmaToScreen(34, UI_CONFIG.layout.topBarY, 240, UI_CONFIG.layout.topBarH, true)
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.textWhite)
@@ -1828,19 +1825,23 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     end
     verText = verText or "v1.6.5.5-beta-1"
     local verFontSize = 9.5 * fScale
-    local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (145.0 / UI_CONFIG.layout.artboardW * ui.w)
-    local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (46.0 / UI_CONFIG.layout.artboardW * ui.w)
-    local pillPadX = 7.0 / UI_CONFIG.layout.artboardW * ui.w
+    local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (150.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (56.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local pillPadX = 8.0 / UI_CONFIG.layout.artboardW * ui.w
     local pillGapX = 10.0 / UI_CONFIG.layout.artboardW * ui.w
     local vpX = brandTextX + brandTextW + pillGapX
     local vpW = verTextW + pillPadX * 2
-    local vpH = bbH * 0.76
+    local vpH = bbH * 0.80
     local vpY = bbY + (bbH - vpH) * 0.5
-    self:drawRoundedBox(vpX, vpY, vpW, vpH, UI_CONFIG.colors.versionPillBg, UI_CONFIG.colors.versionPillBorder, 3)
+    self:drawPanelBackground(vpX, vpY, vpW, vpH, UI_CONFIG.colors.versionPillBg, 4)
     setTextAlignment(RenderText.ALIGN_CENTER)
     setTextBold(true)
     safeSetTextColor(UI_CONFIG.colors.versionPillText)
     renderText(vpX + vpW * 0.5, vpY + (vpH - verFontSize * 0.72) * 0.5, verFontSize, verText)
+
+    -- Subtle divider separating top brand bar from vehicle & telemetry row
+    local sepX, sepY, sepW, sepH = self:figmaToScreen(20, 40, 763, 1, true)
+    self:drawRect(sepX, sepY, sepW, sepH, UI_CONFIG.colors.dividerLine)
 
     -- Raised Close Button [X] at (746, 14, 37, 22) in the top brand strip (noTopShift)
     local xBtnX, xBtnY, xBtnW, xBtnH = self:figmaToScreen(
