@@ -1019,7 +1019,7 @@ function RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
         rhm_log(string.format("RHM: [CROP DB] Dynamically generated physical profile for mod crop '%s' ('%s', machine: %s)", canonical, tostring(resolvedTitle), tostring(newRecord.machineType)))
     end
 
-    if context then
+    if context and not context.skipEnvOffsets then
         return self:applyEnvironmentalOffsets(baseTemplate, context, canonical)
     end
 

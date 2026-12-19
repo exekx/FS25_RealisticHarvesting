@@ -48,6 +48,7 @@ end
 
 function RHM_HarvestHistoryFleet:onFrameOpen()
     RHM_HarvestHistoryFleet:superClass().onFrameOpen(self)
+    self._needsInitialAutoSelect = true
     self:updateData()
 end
 
@@ -710,6 +711,7 @@ function RHM_HarvestHistoryFleet:updateTables()
 
                     -- Real-time Activity Status
                     local statusText = ""
+                    local statusCode = ""
                     local isCutting = false
                     if liveTph > 0.5 or liveAvgTph > 0.5 then
                         isCutting = true
@@ -927,7 +929,8 @@ function RHM_HarvestHistoryFleet:updateTables()
                                       or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentYield) or 0
                     local lastYield = (rhmSpec and rhmSpec.data and rhmSpec.data.lastValidYield)
                                     or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastValidYield) or 0
-                    local damage = (vehicle.getDamageAmount and vehicle:getDamageAmount()) or 0
+                    local damage = (targetHarv.getDamageAmount and targetHarv:getDamageAmount())
+                        or (vehicle.getDamageAmount and vehicle:getDamageAmount()) or 0
 
                     -- Tracker cumulative records for this specific machine instance
                     local stat = fleetStats[machineKey] or {}
@@ -974,6 +977,12 @@ function RHM_HarvestHistoryFleet:updateTables()
                     end
                     local opHours = workSecs / 3600.0
 
+                    local resolvedFillTypeIdx = (mTrip and mTrip.fillTypeIndex and mTrip.fillTypeIndex ~= FillType.UNKNOWN and mTrip.fillTypeIndex)
+                        or (rhmSpec and rhmSpec.lastFillType and rhmSpec.lastFillType ~= FillType.UNKNOWN and rhmSpec.lastFillType)
+                        or nil
+                    local resolvedRawCrop = (mTrip and mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" and mTrip.cropName) or nil
+                    local resolvedHarvMassKg = (mTrip and mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0 and mTrip.harvestedMassKg) or nil
+
                     table.insert(rawFleet, {
                         vehicle = vehicle,
                         isSold = false,
@@ -983,6 +992,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                         name = machineName,
                         field = fieldStr,
                         crop = cropStr,
+                        rawCropName = resolvedRawCrop,
+                        fillTypeIndex = resolvedFillTypeIdx,
+                        harvestedMassKg = resolvedHarvMassKg,
                         driver = driverStr,
                         status = statusText,
                         statusCode = statusCode,
@@ -1148,8 +1160,13 @@ function RHM_HarvestHistoryFleet:updateTables()
         end
     end
 
-    if playerIndex then
-        self.selectedIndex = playerIndex
+    if self._needsInitialAutoSelect then
+        self._needsInitialAutoSelect = false
+        if playerIndex then
+            self.selectedIndex = playerIndex
+        elseif self.selectedIndex > #self.fleetData or self.selectedIndex < 1 then
+            self.selectedIndex = 1
+        end
     elseif self.selectedIndex > #self.fleetData or self.selectedIndex < 1 then
         self.selectedIndex = 1
     end
@@ -1200,7 +1217,8 @@ function RHM_HarvestHistoryFleet:updateSelectedCardData()
         local lblAll = (g_i18n and g_i18n:hasText("rhm_fleet_total_count") and g_i18n:getText("rhm_fleet_total_count")) or "Total"
         local lblAct = (g_i18n and g_i18n:hasText("rhm_filter_active") and g_i18n:getText("rhm_filter_active")) or "Active"
         local lblSold = (g_i18n and g_i18n:hasText("rhm_filter_sold") and g_i18n:getText("rhm_filter_sold")) or "Sold"
-        countStr = string.format("%s: %d  (%s: %d | %s: %d)", lblAll, #self.fleetData, lblAct, self.activeCombinesCount or 0, lblSold, self.soldCombinesCount or 0)
+        local totalCount = (self.activeCombinesCount or 0) + (self.soldCombinesCount or 0)
+        countStr = string.format("%s: %d  (%s: %d | %s: %d)", lblAll, totalCount, lblAct, self.activeCombinesCount or 0, lblSold, self.soldCombinesCount or 0)
     end
     if self.fleetCountText then self.fleetCountText:setText(countStr) end
 
@@ -1236,21 +1254,27 @@ function RHM_HarvestHistoryFleet:updateSelectedCardData()
         if entry.isSold then
             self.card2ThroughputText:setText("--")
         else
-            self.card2ThroughputText:setText(RHM_UnitConverter.formatProductivity(entry.throughput or 0, sys))
+            self.card2ThroughputText:setText(RHM_UnitConverter.formatProductivity(entry.throughput or 0, sys, entry.fillTypeIndex))
         end
     end
     if self.card2HarvestedText then
-        local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.crop or entry.fillTypeIndex)) or 0.00075
-        local harvTons = (entry.totalHarvestedL or 0) * density
-        self.card2HarvestedText:setText(RHM_UnitConverter.formatMass(harvTons, sys))
+        local harvTons
+        if entry.harvestedMassKg and entry.harvestedMassKg > 0 then
+            harvTons = entry.harvestedMassKg * 0.001
+        else
+            local densityKey = entry.fillTypeIndex or entry.rawCropName or entry.crop
+            local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(densityKey)) or 0.00075
+            harvTons = (entry.totalHarvestedL or 0) * density
+        end
+        self.card2HarvestedText:setText(RHM_UnitConverter.formatMass(harvTons, sys, entry.fillTypeIndex))
     end
     if self.card2YieldText then
         if not entry.isSold and entry.currentYield and entry.currentYield > 0.01 then
-            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.currentYield, sys))
+            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.currentYield, sys, entry.fillTypeIndex))
         elseif not entry.isSold and entry.lastYield and entry.lastYield > 0.01 then
-            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.lastYield, sys))
+            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.lastYield, sys, entry.fillTypeIndex))
         elseif not entry.isSold and entry.avgYield and entry.avgYield > 0.01 then
-            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.avgYield, sys))
+            self.card2YieldText:setText(RHM_UnitConverter.formatYield(entry.avgYield, sys, entry.fillTypeIndex))
         else
             self.card2YieldText:setText("--")
         end

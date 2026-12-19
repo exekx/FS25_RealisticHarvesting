@@ -82,6 +82,7 @@ function RHM_CloggingSystem:reset()
     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
 
     self.isPlayerReversing = false
+    self.isActivelyReversing = false
     self.reverseProgress = 0.0          -- 0.0 to 1.0
     self.manualClearProgress = 0.0      -- 0.0 to 1.0
 
@@ -89,6 +90,7 @@ function RHM_CloggingSystem:reset()
     self.smoothedMassKgS = 0.0
     self.justHitSlipClutch = false
     self.justHitBlocked = false
+    self.isActivelyReversing = false
 end
 
 function RHM_CloggingSystem:getState()
@@ -134,6 +136,7 @@ function RHM_CloggingSystem:clearBlockage(vehicle)
     self.clogState = RHM_CloggingSystem.STATE_NORMAL
     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
     self.isPlayerReversing = false
+    self.isActivelyReversing = false
     self.reverseProgress = 0.0
     self.manualClearProgress = 0.0
     self.reingestCooldownTimer = math.max(self.reingestCooldownTimer or 0.0, 1.5)
@@ -170,6 +173,7 @@ function RHM_CloggingSystem:update(
 )
     self.justHitSlipClutch = false
     self.justHitBlocked = false
+    self.isActivelyReversing = false
 
     local dtSec = math.min(0.25, math.max(0.0, (dt or 0) * 0.001))
     if dtSec <= 0.0 then
@@ -201,6 +205,7 @@ function RHM_CloggingSystem:update(
             -- Realistic mode: hard blockage stays locked at 100% until cleared manually on foot (RShift+C)
             return
         else
+            self.isActivelyReversing = true
             local drainRate = (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) and 10.5 or 9.5
             self.clogLevel = math.max(0.0, self.clogLevel - drainRate * dtSec)
             if self.clogLevel <= 4.0 then

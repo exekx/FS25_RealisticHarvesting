@@ -494,7 +494,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         or string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour)
     local limitOnlyStr = (minDryPct > 0.0)
         and string.format("%.1f–%.1f%%", minDryPct, limitPct)
-        or string.format("<= %.1f%%", limitPct)
+        or string.format("%.1f%%", limitPct)
 
     local instrumentTitle = isSoilTool
         and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
@@ -535,7 +535,9 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         severity = reading.severity or 0,
         lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
         lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
-        lblSafeLimit = getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
+        lblSafeLimit = (minDryPct > 0.0)
+            and getProbeL10n("rhm_probe_lbl_range", "Safe")
+            or getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
         lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
         lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
         lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
@@ -849,15 +851,22 @@ function RHM_NotificationManager:update(dt, combineVehicle)
                 local msg
                 if warnings and #warnings > 0 then
                     local badParams = {}
+                    local mTypeWarn = (spec and spec.machineType) or (spec and spec.combineMemory and spec.combineMemory.machineType) or "grain"
                     for _, w in ipairs(warnings) do
-                        local pKey = "rhm_ui_" .. tostring(w.param)
-                        if w.param == "concave" then pKey = "rhm_ui_feeder_speed"
-                        elseif w.param == "rotor" then pKey = "rhm_ui_rotor_speed"
-                        elseif w.param == "fan" then pKey = "rhm_ui_fan_speed"
-                        elseif w.param == "upperSieve" then pKey = "rhm_ui_upper_sieve"
-                        elseif w.param == "lowerSieve" then pKey = "rhm_ui_lower_sieve"
+                        local pLabel = nil
+                        if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getParamLabel then
+                            pLabel = RHM_CombineSettingsDatabase:getParamLabel(mTypeWarn, w.param)
                         end
-                        local pLabel = (g_i18n:hasText(pKey) and g_i18n:getText(pKey)) or w.param
+                        if not pLabel or pLabel == "" then
+                            local pKey = "rhm_ui_" .. tostring(w.param)
+                            if w.param == "concave" or w.param == "feeder" then pKey = "rhm_ui_feeder_speed"
+                            elseif w.param == "rotor" then pKey = "rhm_ui_rotor_speed"
+                            elseif w.param == "fan" then pKey = "rhm_ui_fan_speed"
+                            elseif w.param == "upperSieve" then pKey = "rhm_ui_upper_sieve"
+                            elseif w.param == "lowerSieve" then pKey = "rhm_ui_lower_sieve"
+                            end
+                            pLabel = (g_i18n:hasText(pKey) and g_i18n:getText(pKey)) or w.param
+                        end
                         table.insert(badParams, pLabel)
                         if #badParams >= 2 then break end
                     end
@@ -1460,7 +1469,7 @@ end
 function RHM_NotificationManager:keyEvent(unicode, sym, modifier, isDown)
     if not self.activeNotification then return false end
 
-    if isDown and (sym == Input.KEY_return or sym == Input.KEY_space or sym == Input.KEY_escape) then
+    if isDown and (sym == Input.KEY_return or sym == Input.KEY_space or sym == Input.KEY_esc) then
         self:dismissNotification()
         return true
     end

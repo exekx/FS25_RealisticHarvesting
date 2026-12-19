@@ -733,11 +733,11 @@ function RHMCombineCalibrationGUI.new(modDirectory)
         yield           = {64,  256, 64, 64},
         throughput      = {128, 256, 64, 64},
         weed            = {384, 256, 64, 64},
-        area_rate       = {448, 256, 64, 64},
+        area_rate       = {448, 256, 62, 64},
         reset           = {576, 320, 64, 64},
         combine         = {704, 320, 64, 64},
         field           = {64,  320, 64, 64},
-        mech_concave    = {576, 256, 64, 64},
+        mech_concave    = {578, 256, 62, 64},
         mech_fan        = {640, 256, 64, 64},
         mech_chaffer    = {704, 256, 64, 64},
         mech_sieve      = {768, 256, 64, 64},
@@ -881,8 +881,8 @@ function RHMCombineCalibrationGUI:figmaToScreen(fX, fY, fW, fH, noTopShift)
     local screenW = g_screenWidth or 1920
     local screenH = g_screenHeight or 1080
     local artW = UI_CONFIG.layout.artboardW
-    local artH = UI_CONFIG.layout.artboardH
-    local shiftedY = noTopShift and fY or (fY + UI_CONFIG.layout.topBarShift)
+    local artH = self._oemModalMap and 640 or UI_CONFIG.layout.artboardH
+    local shiftedY = (noTopShift or self._oemModalMap) and fY or (fY + UI_CONFIG.layout.topBarShift)
     local baseX = math.floor(ui.x * screenW + 0.5) / screenW
     local baseTopY = math.floor((ui.y + ui.h) * screenH + 0.5) / screenH
     local rawX = baseX + (fX / artW) * ui.w
@@ -1267,6 +1267,11 @@ function RHMCombineCalibrationGUI:update(dt)
     if self.draggingSlider and Input and Input.isMouseButtonPressed and not Input.isMouseButtonPressed(Input.MOUSE_BUTTON_LEFT) then
         self.draggingSlider = nil
         self.draggingSliderRatio = nil
+    end
+
+    if self.isDraggingProfileScroll and Input and Input.isMouseButtonPressed and not Input.isMouseButtonPressed(Input.MOUSE_BUTTON_LEFT) then
+        self.isDraggingProfileScroll = false
+        self.profileScrollGrabOffsetY = 0
     end
 
     if self.isDraggingTablet and Input and Input.isMouseButtonPressed and not Input.isMouseButtonPressed(Input.MOUSE_BUTTON_LEFT) then
@@ -1671,9 +1676,10 @@ function RHMCombineCalibrationGUI:draw()
         self:drawHorizontalTabs(theme)
 
         -- 5. Main Content depending on Active Tab
+        local isStrictTierClassic = (not g_realisticHarvestManager) or (not g_realisticHarvestManager.settings) or (g_realisticHarvestManager.settings.tierProgressionMode ~= 2)
         if self.activeTab == 1 then
-            -- Telemetry Cards (Tier 3+ Live Telemetry Gauge Cards: Engine Load %, Efficiency %, Predicted Loss %)
-            if theme.hasLiveCards then
+            -- Telemetry Cards (Tier 3+ Live Telemetry Gauge Cards, or unlocked in Free Telemetry mode)
+            if (not isStrictTierClassic) or theme.hasLiveCards then
                 self:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
             end
 
@@ -1716,7 +1722,9 @@ function RHMCombineCalibrationGUI:draw()
 
     -- 7. Modal Overlay for Custom Named Profile Saving
     if self.isSaveModalOpen then
+        self._oemModalMap = isOemStyle
         self:drawSaveProfileModal(spec, memory, ui.h / activeArtH)
+        self._oemModalMap = false
     end
 
     self:_resetTextState()
@@ -1827,6 +1835,7 @@ end
 function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local ui = self.ui
     local fScale = ui.h / UI_CONFIG.layout.artboardH
+    local machineType = (spec and spec.machineType) or (memory and memory.machineType) or "grain"
 
     -- Top Brand Strip (noTopShift): clean borderless native styling directly on tablet screen
     local _, bbY, _, bbH = self:figmaToScreen(
@@ -3109,15 +3118,26 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             end
             renderText(textLeftX, rY + rH * 0.56, pNameSize, dispProfileName)
 
-            local rStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("rotor", s.rotor or 50, "grain")) or string.format("%d%%", s.rotor or 50)
-            local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, "grain")) or string.format("%d%%", s.feeder or 50)
-            local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, "grain")) or string.format("%d%%", s.fan or 50)
-            local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
-                and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, "grain")) or string.format("%d%%", s.upperSieve or 50)
-            local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
-                and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, "grain")) or string.format("%d%%", s.lowerSieve or 50)
-            local summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
-                rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
+            local pMType = prof.machineType or machineType or "grain"
+            local rStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("rotor", s.rotor or 50, pMType)) or string.format("%d%%", s.rotor or 50)
+            local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, pMType)) or string.format("%d%%", s.feeder or 50)
+            local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, pMType)) or string.format("%d%%", s.fan or 50)
+            local summaryStr
+            if pMType == "forage" then
+                local chStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("chopLength", s.chopLength or 50, pMType)) or string.format("%d%%", s.chopLength or 50)
+                local blStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("blower", s.blower or 50, pMType)) or string.format("%d%%", s.blower or 50)
+                summaryStr = string.format("Chop: %s  |  Blower: %s  |  Load: %d%%", chStr, blStr, s.targetEngineLoad or 90)
+            elseif pMType == "root" then
+                local shStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("shakingIntensity", s.shakingIntensity or 50, pMType)) or string.format("%d%%", s.shakingIntensity or 50)
+                summaryStr = string.format("Shaker: %s  |  Fan: %s  |  Load: %d%%", shStr, fStr, s.targetEngineLoad or 90)
+            else
+                local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                    and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, pMType)) or string.format("%d%%", s.upperSieve or 50)
+                local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
+                    and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, pMType)) or string.format("%d%%", s.lowerSieve or 50)
+                summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
+                    rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
+            end
             setTextBold(isSelected)
             safeSetTextColor(summaryColor)
             local pSubSize = 9.5 * fScale
@@ -3874,9 +3894,26 @@ end
 
 function RHMCombineCalibrationGUI:scrollProfilesList(deltaRows)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
-    local profiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
-    local maxVisible = 7
-    local maxOffset = math.max(0, #profiles - maxVisible)
+    local allProfiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local isOem = (not settings) or (settings.terminalStyle ~= 1)
+    local maxOffset
+    if isOem then
+        local filterMode = self.oemProfileFilter or 1
+        local curCrop = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+            and self.activeVehicle.spec_rhm_Combine.combineMemory
+            and self.activeVehicle.spec_rhm_Combine.combineMemory.currentCrop
+        local count = 0
+        for _, pr in ipairs(allProfiles) do
+            if filterMode == 1 or (curCrop and pr.cropName == curCrop) then
+                count = count + 1
+            end
+        end
+        local totalRows = math.ceil(count / 2)
+        maxOffset = math.max(0, totalRows - 4)
+    else
+        maxOffset = math.max(0, #allProfiles - 7)
+    end
     local cur = self.profileScrollOffset or 0
     self.profileScrollOffset = math.max(0, math.min(maxOffset, cur + (deltaRows or 0)))
 end
@@ -4113,7 +4150,15 @@ function RHMCombineCalibrationGUI:getHarvestContext(machineType)
         ctx.strawWetnessRatio = strawRatio
         ctx.soilMoisturePct = soilPct
         ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
-        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        local liveYield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        if liveYield > 0.1 then
+            rhmSpec._rhmLastValidYield = liveYield
+            ctx.yield = liveYield
+        else
+            ctx.yield = (rhmSpec._rhmLastValidYield and rhmSpec._rhmLastValidYield > 0.1 and rhmSpec._rhmLastValidYield)
+                or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastValidYield and rhmSpec.loadCalculator.lastValidYield > 0.1 and rhmSpec.loadCalculator.lastValidYield)
+                or 0
+        end
         ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
         ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
         ctx.fruitType = rhmSpec.lastFruitType

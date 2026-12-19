@@ -118,8 +118,11 @@ function RHM_Api.findCombine(vehicle)
         end
 
         -- Check attacher vehicle (up the chain)
-        if node.attacherVehicle ~= nil then
-            local found = searchNode(node.attacherVehicle)
+        local parent = (node.getAttacherVehicle and node:getAttacherVehicle())
+            or (node.spec_attachable and node.spec_attachable.attacherVehicle)
+            or node.attacherVehicle
+        if parent ~= nil then
+            local found = searchNode(parent)
             if found ~= nil then
                 return found
             end
@@ -128,7 +131,11 @@ function RHM_Api.findCombine(vehicle)
         return nil
     end
 
-    return searchNode(target)
+    local resolved = searchNode(target)
+    if resolved == nil and target.rootVehicle ~= nil and target.rootVehicle ~= target then
+        resolved = searchNode(target.rootVehicle)
+    end
+    return resolved
 end
 
 ---EN: Resolves the active player farm ID reliably across FS25 singleplayer, multiplayer, and dedicated server.
@@ -1148,6 +1155,8 @@ function RHM_Api.getOptimalSettings(vehicle)
             end
             local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
             local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
+            local mMinDry = rhmSpec.data and rhmSpec.data.moistureMinDry
+            local sFrost = rhmSpec.data and rhmSpec.data.soilFrost
             local mMode = rhmSpec.data and rhmSpec.data.moistureMode
             local strawRatio = rhmSpec.data and rhmSpec.data.strawWetnessRatio
             local soilPct = rhmSpec.data and rhmSpec.data.soilMoisturePct
@@ -1157,6 +1166,8 @@ function RHM_Api.getOptimalSettings(vehicle)
                 if sample then
                     m = sample.primaryMoisturePct or 0
                     mLimit = sample.moistureLimitPct or mLimit
+                    mMinDry = sample.moistureMinDryPct or mMinDry
+                    sFrost = sample.soilFrost or sFrost
                     mMode = sample.moistureMode or mMode
                     strawRatio = sample.strawWetnessRatio or strawRatio
                     soilPct = sample.soilMoisturePct or soilPct
@@ -1166,6 +1177,8 @@ function RHM_Api.getOptimalSettings(vehicle)
                 machineType = rhmSpec.machineType or "grain",
                 moisture = m,
                 moistureLimit = mLimit,
+                moistureMinDry = mMinDry,
+                soilFrost = sFrost,
                 moistureMode = mMode,
                 strawWetnessRatio = strawRatio,
                 soilMoisturePct = soilPct,
@@ -1204,7 +1217,8 @@ function RHM_Api.getSettingsMode(vehicle)
     if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
         local pkgLevel = combine.spec_rhm_Combine.packageLevel or 1
         local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(combine)
-        return (pkgLevel >= 4 and isAi) and "AUTO" or "MANUAL"
+        local isAutoTrim = combine.spec_rhm_Combine.combineMemory.playerAutoTrim == true
+        return (pkgLevel >= 4 and (isAi or isAutoTrim)) and "AUTO" or "MANUAL"
     end
     return nil
 end

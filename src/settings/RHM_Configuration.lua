@@ -57,6 +57,7 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
     if isCombine then
         if configurations == nil then
             configurations = {}
+            defaultConfigurationIds = defaultConfigurationIds or {}
         end
 
         -- Check if vehicle already has this configuration natively built-in
@@ -71,6 +72,9 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
                     return math.floor((v / 100.0) + 0.5) * 100
                 end
                 local basePrice = (storeItem ~= nil and tonumber(storeItem.price)) or 0
+                if basePrice <= 0 and xmlFile ~= nil and xmlFile.getFloat ~= nil then
+                    basePrice = xmlFile:getFloat("vehicle.storeData.price", 0) or 0
+                end
                 local p2, p3, p4 = 4500, 12000, 25000
                 if basePrice > 0 then
                     p2 = round100(math.max(3000, math.min(12000, basePrice * 0.020)))

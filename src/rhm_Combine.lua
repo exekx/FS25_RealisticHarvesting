@@ -488,6 +488,24 @@ function rhm_Combine.applyGlobalVehicleHooks()
         rhm_log("RHM [Combine]: Global Drivable.onRegisterActionEvents hook applied.")
         hookedAny = true
     end
+    if drivableSpec and drivableSpec.updateVehiclePhysics and not rhm_Combine._drivablePhysicsHooked then
+        drivableSpec.updateVehiclePhysics = Utils.overwrittenFunction(
+            drivableSpec.updateVehiclePhysics,
+            function(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
+                if vehicle == nil or vehicle.spec_rhm_Combine ~= nil then
+                    return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
+                end
+                local attSpec = vehicle.spec_attacherJoints
+                if attSpec == nil or attSpec.attachedImplements == nil or #attSpec.attachedImplements == 0 then
+                    return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
+                end
+                return rhm_Combine.updateVehiclePhysics(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
+            end
+        )
+        rhm_Combine._drivablePhysicsHooked = true
+        rhm_log("RHM [Combine]: Global Drivable.updateVehiclePhysics hook applied for trailed/modular carriers.")
+        hookedAny = true
+    end
 
     -- 3. Hook Vehicle.registerActionEvents as context-wrapped fallback
     if Vehicle and Vehicle.registerActionEvents then
@@ -1124,6 +1142,14 @@ function rhm_Combine:onLoad(savegame)
 
     -- EN: HUD live data table — all fields are updated every tick on the server and synced to clients.
     -- UA: Таблиця живих даних HUD — всі поля оновлюються кожний тік на сервері і синхронізуються на клієнти.
+    local initMoistureMode = "grain"
+    if machineType == "root" then
+        initMoistureMode = "soil"
+    elseif machineType == "forage" then
+        initMoistureMode = "forage"
+    elseif machineType == "cotton" or machineType == "grape" or machineType == "olive" then
+        initMoistureMode = "surface"
+    end
     spec.data = {
         speed = 0,
         load = 0,
@@ -1142,7 +1168,7 @@ function rhm_Combine:onLoad(savegame)
         soilFrost = 0.0,       -- EN: Topsoil freezing index (0..1) / UA: Індекс промерзання ґрунту (0..1)
         ambientTempC = 18.0,   -- EN: Live ambient air temperature (°C) / UA: Поточна температура повітря (°C)
         soilTypeIdx = 0,       -- EN: PF soil type index (0=no PF/Loam..4=Silty Clay) / UA: Індекс типу ґрунту PF
-        moistureMode = "grain",-- EN: Active layer mode (grain, soil, surface, forage, windrow) / UA: Активний режим шару вологості
+        moistureMode = initMoistureMode,-- EN: Active layer mode (grain, soil, surface, forage, windrow) / UA: Активний режим шару вологості
         strawWetnessPct = 0,   -- EN: Surface dew / stalk wetness (0-100%) / UA: Поверхнева роса / вологість стебла (0-100%)
         strawWetnessRatio = 0, -- EN: Surface dew / stalk wetness ratio (0.0-1.0) / UA: Коефіцієнт вологості стебла (0.0-1.0)
         soilMoisturePct = 18.0,-- EN: Topsoil moisture (%) / UA: Вологість ґрунту (%)
@@ -1992,10 +2018,68 @@ function rhm_Combine.isAiWorkerActive(vehicle)
     return false
 end
 
+---EN: Returns true when the combine is moving forward (not jammed) and has cut/ingested crop recently.
+---    Used to prevent brief inter-pixel gaps or stale helper/gear direction flags from resetting load.
+---UA: Повертає true, коли комбайн рухається вперед (не заблокований) і нещодавно зрізав/приймав врожай.
+---    Захищає від скидання навантаження під час коротких пауз між пікселями або залиплих прапорців реверсу/помічника.
+local function hasRecentForwardCropIntake(vehicle)
+    if vehicle == nil then
+        return false
+    end
+    local spec = vehicle.spec_rhm_Combine
+    if spec == nil then
+        return false
+    end
+    local cState = (spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState) or 0
+    if cState >= 2 then
+        return false
+    end
+
+    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local physTarget = (carrier ~= vehicle and carrier) or vehicle
+    local movDir = physTarget.movingDirection or vehicle.movingDirection or 0
+    local speedKmh = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
+    if speedKmh < 0.2 and carrier and carrier.getLastSpeed then
+        speedKmh = carrier:getLastSpeed()
+    end
+
+    if movDir < 0 and speedKmh > 0.5 then
+        return false
+    end
+
+    if ((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea then
+        return true
+    end
+
+    if speedKmh >= 0.8 and movDir >= 0 then
+        if spec._rhmTimeSinceLastHarvest ~= nil and spec._rhmTimeSinceLastHarvest < 0.6 then
+            return true
+        end
+        if g_currentMission and rhm_Combine.getAllAttachedCutters then
+            local nowTime = g_currentMission.time
+            local cutters = rhm_Combine.getAllAttachedCutters(vehicle, spec._attachedCuttersBuffer)
+            for cutter, _ in pairs(cutters) do
+                local cutterSpec = cutter.spec_cutter
+                if cutterSpec and cutterSpec.lastAreaBiggerZeroTime and (cutterSpec.lastAreaBiggerZeroTime + 600 >= nowTime) then
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
 ---EN: Checks if vehicle is currently performing a headland turn or transitional maneuver under automated guidance.
 ---UA: Перевіряє чи виконує техніка розворот на краю поля або перехідний маневр під автоматичним керуванням.
 function rhm_Combine.getIsHelperTurning(vehicle)
     if not vehicle or not rhm_Combine.isAiWorkerActive(vehicle) then
+        return false
+    end
+
+    -- EN: Active forward crop intake overrides transitional helper flags (temporary courses or stale turn flags).
+    -- UA: Активний прийом врожаю під час руху вперед має пріоритет над перехідними прапорцями помічника.
+    if hasRecentForwardCropIntake(vehicle) then
         return false
     end
 
@@ -2033,7 +2117,9 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     -- UA: Делегуємо до switchCrop — оновлює currentCrop без зміни налаштувань.
     spec.combineMemory:switchCrop(newCropName)
 
+    spec._rhmLastValidYield = 0
     if spec.loadCalculator then
+        spec.loadCalculator.lastValidYield = 0
         spec.loadCalculator.currentCrop = newCropName
         local canonical = newCropName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
             RHM_CombineSettingsDatabase:getCanonicalCropName(newCropName) or newCropName
@@ -2126,8 +2212,8 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
 
     local spec = vehicle.spec_rhm_Combine
     local cState = spec and ((spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState)) or 0
-    -- Fast exit: If actively harvesting crop while not jammed, the machine is physically moving forward into standing crop!
-    if spec and cState < 2 and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
+    -- Fast exit: If actively harvesting forward while not jammed, the machine is physically moving forward into standing crop!
+    if hasRecentForwardCropIntake(vehicle) then
         return false
     end
 
@@ -2156,12 +2242,15 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
         return true
     end
 
-    if isManualDir and motor and motor.currentDirection and motor.currentDirection < 0 then
-        return true
-    end
-
     local physTarget = (carrier ~= vehicle and carrier) or vehicle
     local movDir = physTarget.movingDirection or vehicle.movingDirection or 0
+    if isManualDir and motor and motor.currentDirection and motor.currentDirection < 0 then
+        -- Guard against stale reverse gear direction after an automated reverse maneuver while physically moving forward.
+        if not (speedKmh > 1.2 and movDir > 0) then
+            return true
+        end
+    end
+
     if wantsReverse and (speedKmh < 1.8 or movDir <= 0 or cState >= 2) then
         return true
     end
@@ -2734,18 +2823,23 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
 
     -- EN: Check if speed limiting is enabled in settings (clogging slowdown at >=65% when clogAutoSlowdown is on, or at 100% hard jam).
     -- UA: Перевіряємо чи увімкнено обмеження швидкості в налаштуваннях (авто-гальмування від забивання >=65% діє коли увімкнено перемикач, або при 100% клині).
+    local settingsLimit = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local clogLvlForLimit = ((spec.data and spec.data.clogLevel) or (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0)
-    local autoSlowSetting = g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown == true
-    local isClogSlowdown = (clogLvlForLimit >= 100.0) or (autoSlowSetting and clogLvlForLimit >= 65.0)
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings and not isClogSlowdown then
-        if not g_realisticHarvestManager.settings.enableSpeedLimit then
+    local autoSlowSetting = settingsLimit and settingsLimit.clogAutoSlowdown == true
+    local antiSlugForLimit = (spec.packageLevel or 1) >= 4
+        and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+        and (not settingsLimit or (settingsLimit.cloggingMode or 2) > 1)
+        and clogLvlForLimit >= 20.0
+    local isClogSlowdown = (clogLvlForLimit >= 100.0) or (autoSlowSetting and clogLvlForLimit >= 65.0) or antiSlugForLimit
+    if settingsLimit and not isClogSlowdown then
+        if not settingsLimit.enableSpeedLimit then
             spec.isSpeedLimitActive = false
             return limit, doCheckSpeedLimit
         end
 
         -- EN: In Arcade difficulty mode, don't limit speed (like vanilla game).
         -- UA: В режимі складності Arcade не обмежуємо швидкість (як у ванільній грі).
-        if g_realisticHarvestManager.settings.difficultyMotor == 1 then -- DIFFICULTY_ARCADE
+        if settingsLimit.difficultyMotor == 1 then -- DIFFICULTY_ARCADE
             spec.isSpeedLimitActive = false
             return limit, doCheckSpeedLimit
         end
@@ -3149,7 +3243,7 @@ function rhm_Combine.syncCloggingData(vehicle, spec)
     spec.data.clogLevel = sys.clogLevel or 0
     spec.data.clogState = sys.clogState or 0
     spec.data.clogCause = sys.clogCause or 0
-    spec.data.isClogReversing = (sys.isPlayerReversing == true)
+    spec.data.isClogReversing = (sys.isActivelyReversing == true)
     rhm_Combine.notifyBlockedState(vehicle, spec)
 end
 
@@ -3516,8 +3610,8 @@ function rhm_Combine.getIsCutterWorking(self)
     local spec_combine = self.spec_combine
     local hasIncomingCrop = spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea)
 
-    -- If crop is actively entering the combine, the cutter is 100% working!
-    if hasIncomingCrop then
+    -- If crop is actively entering the combine (or was ingested within the brief inter-pixel window), the cutter is working!
+    if hasIncomingCrop or hasRecentForwardCropIntake(self) then
         return true, true
     end
 
@@ -3822,6 +3916,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         spec._rhmLastMotorSpeedLimit = nil
         spec._rhmSmoothedMotorLimit = nil
+        spec.lastArea = 0
+        spec.lastRawArea = 0
+        spec.lastLiters = 0
+        spec.lastRawLiters = 0
+        spec._fallbackLiters = 0
         spec.loadCalculator:reset()
         spec.currentWeedRatio = 0
         if spec.data then
@@ -4350,14 +4449,27 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.data.hectaresPerHour = spec.loadCalculator:getHectaresPerHour() -- NEW: Area rate (ha/h)
         end
         local isArcade = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.difficultyMotor == 1)
+        local calcLimit = spec.loadCalculator:getSpeedLimit()
         if isArcade then
             spec.data.load = 0
-            spec.data.recommendedSpeed = 0
-            spec.data.targetSpeed = 0
+            if calcLimit ~= nil and calcLimit > 0 and calcLimit < math.huge then
+                spec.data.recommendedSpeed = spec._rhmSmoothedMotorLimit or calcLimit
+                spec.data.targetSpeed = spec.data.recommendedSpeed
+            else
+                spec.data.recommendedSpeed = 0
+                spec.data.targetSpeed = 0
+            end
         else
-            spec.data.recommendedSpeed = spec._rhmSmoothedMotorLimit or spec.loadCalculator:getSpeedLimit()
+            spec.data.recommendedSpeed = spec._rhmSmoothedMotorLimit or calcLimit
             spec.data.targetSpeed = spec.data.recommendedSpeed
         end
+        -- Power balance & chassis attitude telemetry for MP clients
+        spec.data.powerBaseHp = (spec.loadCalculator and spec.loadCalculator.lastPowerBase) or 0
+        spec.data.powerHeaderHp = (spec.loadCalculator and spec.loadCalculator.lastPowerHeader) or 0
+        spec.data.powerProcessHp = (spec.loadCalculator and spec.loadCalculator.lastPowerProcess) or 0
+        spec.data.powerSoilHp = (spec.loadCalculator and spec.loadCalculator.lastPowerSoil) or 0
+        spec.data.bodyRollDeg = (spec.loadCalculator and spec.loadCalculator.smoothedBodyRollDeg) or 0
+        spec.data.bodyPitchDeg = (spec.loadCalculator and spec.loadCalculator.smoothedBodyPitchDeg) or 0
         -- NEW: Yield Monitor Data
         spec.data.yield = spec.loadCalculator.currentYield or 0
         -- NEW: Straw Chopper Telemetry
@@ -4519,8 +4631,13 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
 
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
+                local antiSlugServer = (spec.packageLevel or 1) >= 4
+                    and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+                    and (not settings or (settings.cloggingMode or 2) > 1)
+                    and clogLvlNow >= 20.0
                 local isClogSlowdownServer = (not isAI) and ((clogLvlNow >= 100.0)
-                    or ((settings and settings.clogAutoSlowdown == true) and clogLvlNow >= 65.0))
+                    or ((settings and settings.clogAutoSlowdown == true) and clogLvlNow >= 65.0)
+                    or antiSlugServer)
                 local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
                 local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
 
@@ -4899,8 +5016,13 @@ function rhm_Combine:loadFromSavegame(savegame)
 
         if savedCrop and savedCrop ~= "" then
             spec.combineMemory.calibratedCrops[savedCrop] = isCalibrated
-            spec._lastAiTunedCrop = savedCrop
-            spec._lastAiClientTunedCrop = savedCrop
+            if isCalibrated then
+                spec._lastAiTunedCrop = savedCrop
+                spec._lastAiClientTunedCrop = savedCrop
+            else
+                spec._lastAiTunedCrop = nil
+                spec._lastAiClientTunedCrop = nil
+            end
         end
 
         local savedCalibCropsStr = readString(cur .. "#calibratedCrops", "")
@@ -4978,7 +5100,8 @@ function rhm_Combine:loadFromSavegame(savegame)
 
     if spec.cloggingSystem then
         local cCandidateKeys = {
-            string.format("%s.%s.clog", savegame.key, modName),
+            savegame.key .. ".clog",
+            string.format("%s.%s.rhm_Combine.clog", savegame.key, modName),
             string.format("%s.FS25_RealisticHarvesting.rhm_Combine.clog", savegame.key),
             string.format("%s.rhm_Combine.clog", savegame.key),
         }
@@ -5040,6 +5163,13 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 0)   -- clogCause
         streamWriteBool(streamId, false) -- isClogReversing
         streamWriteFloat32(streamId, 0) -- tankMoisturePct
+        streamWriteUInt16(streamId, 0)  -- powerBaseHp
+        streamWriteUInt16(streamId, 0)  -- powerHeaderHp
+        streamWriteUInt16(streamId, 0)  -- powerProcessHp
+        streamWriteUInt16(streamId, 0)  -- chopperPowerHp
+        streamWriteUInt16(streamId, 0)  -- powerSoilHp
+        streamWriteInt16(streamId, 0)   -- bodyRollDeg * 10
+        streamWriteInt16(streamId, 0)   -- bodyPitchDeg * 10
         -- RHM_CombineMemory: write defaults
         streamWriteUInt8(streamId, 50)  -- fan
         streamWriteUInt8(streamId, 50)  -- rotor
@@ -5066,7 +5196,9 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt8(streamId, spec.data.overloadLevel or 0)
     streamWriteFloat32(streamId, spec.data.moisture or 0)
     streamWriteUInt8(streamId, math.floor(math.min(100, math.max(0, (spec.data.weedRatio or 0) * 100)) + 0.5))
-    streamWriteFloat32(streamId, spec.data.effectiveHp or 0)
+    local initEffHp = (spec.data.effectiveHp and spec.data.effectiveHp > 0 and spec.data.effectiveHp)
+        or (spec.loadCalculator and spec.loadCalculator.lastEffectiveHp) or 0
+    streamWriteFloat32(streamId, initEffHp)
     streamWriteBool(streamId, spec.data.isPickup == true)
     streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.smoothedSlopeAngle) or 0)
     streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.wearLoss) or 0)
@@ -5077,6 +5209,13 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt8(streamId, spec.data.clogCause or 0)
     streamWriteBool(streamId, spec.data.isClogReversing == true)
     streamWriteFloat32(streamId, spec.tankMoisturePct or 0)
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerBase) or spec.data.powerBaseHp or 0)) + 0.5))
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerHeader) or spec.data.powerHeaderHp or 0)) + 0.5))
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerProcess) or spec.data.powerProcessHp or 0)) + 0.5))
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerChopper) or spec.data.chopperPowerHp or 0)) + 0.5))
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerSoil) or spec.data.powerSoilHp or 0)) + 0.5))
+    streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyRollDeg) or spec.data.bodyRollDeg or 0)) * 10 + 0.5))
+    streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyPitchDeg) or spec.data.bodyPitchDeg or 0)) * 10 + 0.5))
 
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
@@ -5224,6 +5363,16 @@ function rhm_Combine:onReadStream(streamId, connection)
     spec.data.isClogReversing = streamReadBool(streamId) == true
     local initTankM = streamReadFloat32(streamId)
     spec.tankMoisturePct = (initTankM ~= nil and initTankM > 0.1) and initTankM or nil
+    spec.data.powerBaseHp = streamReadUInt16(streamId) or 0
+    spec.data.powerHeaderHp = streamReadUInt16(streamId) or 0
+    spec.data.powerProcessHp = streamReadUInt16(streamId) or 0
+    spec.data.chopperPowerHp = streamReadUInt16(streamId) or 0
+    spec.data.powerSoilHp = streamReadUInt16(streamId) or 0
+    spec.data.bodyRollDeg = (streamReadInt16(streamId) or 0) * 0.1
+    spec.data.bodyPitchDeg = (streamReadInt16(streamId) or 0) * 0.1
+    if spec.loadCalculator and (spec.data.lastValidYield or 0) > 0.1 then
+        spec.loadCalculator.lastValidYield = spec.data.lastValidYield
+    end
     if spec.cloggingSystem then
         spec.cloggingSystem.clogLevel = spec.data.clogLevel
         spec.cloggingSystem.clogState = spec.data.clogState
@@ -5258,6 +5407,9 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.currentSettings.concave = feeder
         spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
         spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
+        if spec.loadCalculator then
+            spec.loadCalculator.currentCrop = spec.combineMemory.currentCrop
+        end
         spec.combineMemory.isCalibrated = cropCalibrated
         spec.combineMemory.playerAutoTrim = initAutoTrim
         spec.combineMemory.antiSlugEnabled = initAntiSlug
@@ -5341,6 +5493,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 streamReadUInt8(streamId)
                 streamReadBool(streamId)
                 streamReadFloat32(streamId)
+                for _ = 1, 5 do streamReadUInt16(streamId) end
+                for _ = 1, 2 do streamReadInt16(streamId) end
                 if streamReadBool(streamId) then
                     for _ = 1, 4 do streamReadFloat32(streamId) end
                     streamReadInt32(streamId)
@@ -5350,6 +5504,8 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             if hasSettingsUpdate then
                 for _ = 1, 7 do streamReadUInt8(streamId) end
                 streamReadString(streamId)
+                streamReadBool(streamId)
+                streamReadBool(streamId)
                 streamReadBool(streamId)
             end
             return
@@ -5384,6 +5540,16 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             spec.data.isClogReversing = streamReadBool(streamId) == true
             local updTankM = streamReadFloat32(streamId)
             spec.tankMoisturePct = (updTankM ~= nil and updTankM > 0.1) and updTankM or nil
+            spec.data.powerBaseHp = streamReadUInt16(streamId) or 0
+            spec.data.powerHeaderHp = streamReadUInt16(streamId) or 0
+            spec.data.powerProcessHp = streamReadUInt16(streamId) or 0
+            spec.data.chopperPowerHp = streamReadUInt16(streamId) or 0
+            spec.data.powerSoilHp = streamReadUInt16(streamId) or 0
+            spec.data.bodyRollDeg = (streamReadInt16(streamId) or 0) * 0.1
+            spec.data.bodyPitchDeg = (streamReadInt16(streamId) or 0) * 0.1
+            if spec.loadCalculator and (spec.data.lastValidYield or 0) > 0.1 then
+                spec.loadCalculator.lastValidYield = spec.data.lastValidYield
+            end
             if spec.data.clogState == 3 and prevClogState ~= 3 then
                 local carrierToStop = rhm_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
                 if carrierToStop then
@@ -5452,6 +5618,9 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.combineMemory.currentSettings.concave = concave
                 spec.combineMemory.currentSettings.targetEngineLoad = targetEngineLoad or 90
                 spec.combineMemory.currentCrop = (currentCrop ~= nil and currentCrop ~= "" and currentCrop) or nil
+                if spec.loadCalculator then
+                    spec.loadCalculator.currentCrop = spec.combineMemory.currentCrop
+                end
                 spec.combineMemory.isCalibrated = cropCalibrated
                 spec.combineMemory.playerAutoTrim = updAutoTrim
                 spec.combineMemory.antiSlugEnabled = updAntiSlug
@@ -5531,7 +5700,9 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteUInt8(streamId, data.overloadLevel or 0)
             streamWriteFloat32(streamId, data.moisture or 0)
             streamWriteUInt8(streamId, math.floor(math.min(100, math.max(0, (data.weedRatio or 0) * 100)) + 0.5))
-            streamWriteFloat32(streamId, data.effectiveHp or 0)
+            local updEffHp = (data.effectiveHp and data.effectiveHp > 0 and data.effectiveHp)
+                or (spec.loadCalculator and spec.loadCalculator.lastEffectiveHp) or 0
+            streamWriteFloat32(streamId, updEffHp)
             streamWriteBool(streamId, data.isPickup == true)
             streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.smoothedSlopeAngle) or 0)
             streamWriteFloat32(streamId, (spec.loadCalculator and spec.loadCalculator.wearLoss) or 0)
@@ -5542,6 +5713,13 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteUInt8(streamId, data.clogCause or 0)
             streamWriteBool(streamId, data.isClogReversing == true)
             streamWriteFloat32(streamId, spec.tankMoisturePct or 0)
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerBase) or data.powerBaseHp or 0)) + 0.5))
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerHeader) or data.powerHeaderHp or 0)) + 0.5))
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerProcess) or data.powerProcessHp or 0)) + 0.5))
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerChopper) or data.chopperPowerHp or 0)) + 0.5))
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerSoil) or data.powerSoilHp or 0)) + 0.5))
+            streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyRollDeg) or data.bodyRollDeg or 0)) * 10 + 0.5))
+            streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyPitchDeg) or data.bodyPitchDeg or 0)) * 10 + 0.5))
 
             -- Active machine trip odometer
             local trip = spec.trip

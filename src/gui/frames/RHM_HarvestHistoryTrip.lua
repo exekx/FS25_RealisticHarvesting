@@ -220,7 +220,10 @@ function RHM_HarvestHistoryTrip:updateData()
             if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.lastFillType and activeCombine.spec_rhm_Combine.lastFillType ~= FillType.UNKNOWN then
                 fillTypeIdx = activeCombine.spec_rhm_Combine.lastFillType
             elseif activeCombine.spec_combine and activeCombine.spec_combine.lastValidInputFruitType then
-                fillTypeIdx = activeCombine.spec_combine.lastValidInputFruitType
+                local fruitIdx = activeCombine.spec_combine.lastValidInputFruitType
+                if fruitIdx and fruitIdx ~= FruitType.UNKNOWN and g_fruitTypeManager and g_fruitTypeManager.getFillTypeIndexByFruitTypeIndex then
+                    fillTypeIdx = g_fruitTypeManager:getFillTypeIndexByFruitTypeIndex(fruitIdx)
+                end
             end
             if fillTypeIdx and fillTypeIdx ~= FillType.UNKNOWN and g_fillTypeManager then
                 local ft = g_fillTypeManager:getFillTypeByIndex(fillTypeIdx)
@@ -293,7 +296,8 @@ function RHM_HarvestHistoryTrip:updateData()
     local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, trip.cropName)) or 0
     local progressPct = (nominalArea > 0.01) and math.min(100.0, (areaHa / nominalArea) * 100.0) or 0
     if fieldId ~= 0 and tracker and tracker.getFieldHarvestProgress then
-        local livePct, effArea = tracker:getFieldHarvestProgress(farmId, masterId, trip.cropName, areaHa)
+        local progressAreaHa = (tracker.getFieldCombinedHarvestedAreaHa and tracker:getFieldCombinedHarvestedAreaHa(farmId, masterId, trip.cropName, areaHa)) or areaHa
+        local livePct, effArea = tracker:getFieldHarvestProgress(farmId, masterId, trip.cropName, progressAreaHa)
         if effArea and effArea > 0.01 then
             nominalArea = effArea
             progressPct = livePct or progressPct
@@ -540,8 +544,9 @@ function RHM_HarvestHistoryTrip:updateData()
 
     -- Enable / disable Reset Trip button based on user permissions
     local canManage = true
-    if g_currentMission and g_currentMission.missionDynamicInfo.isMultiplayer and g_currentMission.player and g_farmManager then
-        local user = g_currentMission.userManager and g_currentMission.userManager:getUserByUserId(g_currentMission.player.userId)
+    local localUserId = (g_localPlayer and g_localPlayer.userId) or (g_currentMission and g_currentMission.playerUserId) or (g_currentMission and g_currentMission.player and g_currentMission.player.userId)
+    if g_currentMission and g_currentMission.missionDynamicInfo.isMultiplayer and localUserId and g_farmManager then
+        local user = g_currentMission.userManager and g_currentMission.userManager:getUserByUserId(localUserId)
         local realFarm = g_farmManager:getFarmById(farmId)
         if realFarm and user then
             canManage = (activeCombine ~= nil)

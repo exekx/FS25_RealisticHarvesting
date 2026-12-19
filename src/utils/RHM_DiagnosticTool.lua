@@ -261,9 +261,8 @@ local CLOG_MODE_NAMES = {
 
 local MOTOR_DIFF_NAMES = {
     [1] = "Arcade",
-    [2] = "Light",
-    [3] = "Realistic",
-    [4] = "Hardcore"
+    [2] = "Normal",
+    [3] = "Realistic"
 }
 
 local LOSS_DIFF_NAMES = {
@@ -705,7 +704,7 @@ function RHM_DiagnosticTool:collectHarvesters()
                 targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 90,
                 fuelUsageLh = (carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage) or 0,
                 effHp = (spec.data and spec.data.effectiveHp) or (calc and calc.lastEffectiveHp) or (calc and calc:getEnginePowerHp(veh)) or 0,
-                diffMode = MOTOR_DIFF_NAMES[(settings and settings.difficultyMotor) or 3] or "Realistic",
+                diffMode = MOTOR_DIFF_NAMES[(settings and settings.difficultyMotor) or 2] or "Normal",
                 lossDiffMode = LOSS_DIFF_NAMES[(settings and settings.difficultyLoss) or 2] or "Normal",
                 govModeName = ((settings and settings.speedGovernorMode) == 3 and "Classic") or (((settings and settings.speedGovernorMode) == 2) and "TierBased" or "Predictive"),
                 govAction = (calc and calc.lastGovAction) or "IDLE",

@@ -203,12 +203,12 @@ function RHM_ModCompatibility.init()
     RHM_ModCompatibility.hasExternalCloggingMod = extDetected
     RHM_ModCompatibility.externalCloggingModName = extModName
 
+    RHM_ModCompatibility.hookInteractiveControl()
+    RHM_ModCompatibility.hookVehicleMouseCursor()
+
     if RHM_ModCompatibility.isInitialized then
         return
     end
-
-    RHM_ModCompatibility.hookInteractiveControl()
-    RHM_ModCompatibility.hookVehicleMouseCursor()
 
     RHM_ModCompatibility.isInitialized = true
     rhm_log(string.format("RHM [Compat]: Compatibility layer initialized (externalClog=%s, name=%s).",
@@ -274,7 +274,7 @@ function RHM_ModCompatibility.hookInteractiveControl()
         rhm_log("RHM [Compat]: Successfully hooked interactive vehicle controller.")
     end
 
-    if InteractiveControlManager ~= nil and type(InteractiveControlManager.onActionEventExecute) == "function" then
+    if not RHM_ModCompatibility.isICManagerHooked and InteractiveControlManager ~= nil and type(InteractiveControlManager.onActionEventExecute) == "function" then
         InteractiveControlManager.onActionEventExecute = Utils.overwrittenFunction(
             InteractiveControlManager.onActionEventExecute,
             function(self, superFunc, ...)
@@ -284,6 +284,7 @@ function RHM_ModCompatibility.hookInteractiveControl()
                 return superFunc(self, ...)
             end
         )
+        RHM_ModCompatibility.isICManagerHooked = true
     end
 end
 

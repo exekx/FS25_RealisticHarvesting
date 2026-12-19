@@ -1524,6 +1524,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                     ctx.machineType = machineType
                     ctx.moisture = (d and d.moisture) or self.currentMoisture or 0
                     ctx.moistureLimit = (d and d.moistureLimit) or self.currentMoistureLimit
+                    ctx.moistureMinDry = (d and d.moistureMinDry) or self.currentMoistureMinDry or 0.0
+                    ctx.soilFrost = (d and d.soilFrost) or self.currentSoilFrost or 0.0
                     ctx.moistureMode = (d and d.moistureMode) or self.currentMoistureMode
                     ctx.strawWetnessRatio = (d and d.strawWetnessRatio) or self.currentStrawWetnessRatio
                     ctx.soilMoisturePct = (d and d.soilMoisturePct) or self.currentSoilMoisturePct
@@ -1658,7 +1660,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                     rawSoilWet = math.min(0.35, (soilMoisturePct - refSoil) * 0.025)
                 end
                 local minDrySoil = (moistureMinDry and moistureMinDry > 0) and moistureMinDry or 14.0
-                if soilMoisturePct < minDrySoil then
+                if soilMoisturePct > 0.1 and soilMoisturePct < minDrySoil then
                     local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
                     dryClodDrag = math.min(0.28, (minDrySoil - soilMoisturePct) * 0.045 * clodFactor)
                 end
@@ -1911,9 +1913,7 @@ function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWo
     -- Tier 4 Active Anti-Slug: throttle relative to REAL working speed across 20%..99.9% clog buildup
     local antiOn, _, antiSpeedMult, reliefPct = self:getAntiSlugRelief(vehicle)
     if antiOn then
-        local refSpeed = (self.lastHarvestingSpeed and self.lastHarvestingSpeed > 2.0) and math.min(baseMax, self.lastHarvestingSpeed)
-            or ((self.speedLimit and self.speedLimit > 0 and self.speedLimit < 100) and math.min(baseMax, self.speedLimit))
-            or baseMax
+        local refSpeed = (self.lastHarvestingSpeed and self.lastHarvestingSpeed > 2.0) and math.min(baseMax, self.lastHarvestingSpeed) or baseMax
         local capAntiSlug = math.max(1.5, refSpeed * antiSpeedMult)
         if self.speedLimit and self.speedLimit ~= math.huge then
             self.speedLimit = math.min(self.speedLimit, capAntiSlug)
@@ -2380,6 +2380,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                 self.underloadTimer = 0
                 self.lastLookAheadStatus = "TIER_REACTIVE"
                 self.lastGovAction = "TIER_WAIT"
+                self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
                 return
             end
             local targetLoadPred = self:getEffectiveTargetLoad()
@@ -2399,6 +2400,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
                     self.lastVEquilibrium = curLim
                     self.underloadTimer = 0
                     self.lastGovAction = "LOOK_HOLD"
+                    self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
                     return
                 end
                 self._lookAheadSeenCrop = false
@@ -2415,6 +2417,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             self.lastVEquilibrium = target
             self.underloadTimer = 0
             self.lastGovAction = hasCropAhead and "LOOK_CROP" or "LOOK_CLR"
+            self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
             return
         end
 
@@ -2440,6 +2443,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         if delta < -maxStep then delta = -maxStep end
         self.speedLimit = self.speedLimit + delta
         self.underloadTimer = 0
+        self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
         return
     end
 
@@ -2784,11 +2788,17 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- Strict guards: requires active harvesting time >= 2.8s, real crop flow (mass >= 0.25 kg/s, tph >= 0.5),
     -- and working engine load near target (>= max(0.60, targetLoad - 0.15)).
     -- This guarantees that underloaded crawl speeds (< 60% load) never pollute the remembered working speed!
-    local isSteadyHarvesting = self.isActivelyHarvesting 
-        and not isEntry 
-        and (self.harvestActiveTime or 0) >= 2800 
+    local clogLvlSteady = (vehicle and vehicle.spec_rhm_Combine and (
+        (vehicle.spec_rhm_Combine.cloggingSystem and vehicle.spec_rhm_Combine.cloggingSystem.clogLevel)
+        or (vehicle.spec_rhm_Combine.data and vehicle.spec_rhm_Combine.data.clogLevel)
+    )) or 0
+    local isSteadyHarvesting = self.isActivelyHarvesting
+        and not isEntry
+        and not self.lastAntiSlugActive
+        and clogLvlSteady < 20.0
+        and (self.harvestActiveTime or 0) >= 2800
         and (self.engineLoad or 0) >= math.max(0.60, targetLoad - 0.15)
-        and (self.currentAvgMass or 0) >= 0.25 
+        and (self.currentAvgMass or 0) >= 0.25
         and (self.tonPerHour or 0) >= 0.50
         and (self.idleHarvestTime or 0) == 0
 
@@ -2899,6 +2909,9 @@ function RHM_LoadCalculator:getSpeedLimit()
         isArcade = (g_realisticHarvestManager.settings.difficultyMotor == 1)
     end
     if isArcade then
+        if self.speedLimit and self.speedLimit > 0 and self.speedLimit < math.huge then
+            return self.speedLimit
+        end
         return math.huge
     end
     return self.speedLimit or 0
@@ -2947,6 +2960,7 @@ function RHM_LoadCalculator:reset()
     self.cutterWearLoss = 0
     self.combineWearLoss = 0
     self.totalWearLoss = 0
+    self.wearLoss = 0
     self.aiBrakeFactor = 1.0
     self.aiLossClearTimer = 0
     local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
@@ -3595,7 +3609,7 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
         end
 
         local drySoilLoss = 0.0
-        if moistureMinDry > 0 and soilPct < moistureMinDry then
+        if moistureMinDry > 0 and soilPct > 0.1 and soilPct < moistureMinDry then
             local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
             local dryDef = moistureMinDry - soilPct
             drySoilLoss = math.min(2.2, dryDef * (dryLossRate > 0 and dryLossRate or 0.45) * clodFactor * (1.0 - wetCalibFactor * 0.45))

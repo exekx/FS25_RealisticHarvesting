@@ -16,6 +16,25 @@ local function getEnvironmentContext()
 end
 RHM_CombineMemory.getEnvironmentContext = getEnvironmentContext
 
+---EN: Returns live yield when valid, or falls back to the last valid yield for the active crop
+---    so brief gaps/resets never make optimal target bands or auto-trim jump to 0 t/ha.
+---UA: Повертає живу врожайність або останнє валідне значення для поточної культури,
+---    щоб короткі паузи/скидання не змушували зелені зони та авто-трім стрибати до 0 т/га.
+local function resolveStableYield(rhmSpec)
+    if not rhmSpec then
+        return 0
+    end
+    local liveYield = (rhmSpec.data and rhmSpec.data.yield) or 0
+    if liveYield > 0.1 then
+        rhmSpec._rhmLastValidYield = liveYield
+        return liveYield
+    end
+    return (rhmSpec._rhmLastValidYield and rhmSpec._rhmLastValidYield > 0.1 and rhmSpec._rhmLastValidYield)
+        or (rhmSpec.data and rhmSpec.data.lastValidYield and rhmSpec.data.lastValidYield > 0.1 and rhmSpec.data.lastValidYield)
+        or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastValidYield and rhmSpec.loadCalculator.lastValidYield > 0.1 and rhmSpec.loadCalculator.lastValidYield)
+        or 0
+end
+
 -- EN: Creates a new RHM_CombineMemory instance tied to a specific combine vehicle.
 --     Initializes all parameters to 50% and sets AUTO mode as default.
 -- UA: Створює новий екземпляр RHM_CombineMemory, прив'язаний до конкретного комбайна.
@@ -182,7 +201,7 @@ function RHM_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
             moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
             strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
             soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
-            yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
+            yield = resolveStableYield(rhmSpec),
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
             fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
@@ -362,7 +381,7 @@ function RHM_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfil
             moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil,
             strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil,
             soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil,
-            yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
+            yield = resolveStableYield(rhmSpec),
             weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0,
             isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
             fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
@@ -620,7 +639,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
         ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
         ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
-        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.yield = resolveStableYield(rhmSpec)
         ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
         ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
         ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
@@ -810,7 +829,7 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
         ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
         ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
         ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
-        ctx.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.yield = resolveStableYield(rhmSpec)
         ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
         ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
         ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
@@ -947,11 +966,48 @@ function RHM_CombineMemory:setParameter(paramName, value)
     return false
 end
 
+---EN: Loads a saved named profile from RHM_ProfileManager into the current combine.
+---UA: Завантажує збережений іменований профіль із RHM_ProfileManager у поточний комбайн.
+function RHM_CombineMemory:loadProfile(profileName)
+    if not profileName or profileName == "" then
+        return false
+    end
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if not pm then
+        return false
+    end
+    local list = pm.getNamedProfiles and pm:getNamedProfiles() or {}
+    local targetLower = string.lower(tostring(profileName))
+    for _, prof in ipairs(list) do
+        if prof and prof.name and string.lower(tostring(prof.name)) == targetLower then
+            if self.applyNamedProfile then
+                self:applyNamedProfile(prof)
+            elseif prof.settings then
+                for k, v in pairs(prof.settings) do
+                    self.currentSettings[k] = v
+                end
+                if self.currentSettings.feeder ~= nil then
+                    self.currentSettings.concave = self.currentSettings.feeder
+                end
+                self.currentProfile = prof.name
+                if self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
+                    rhm_Combine.raiseSettingsDirty(self.combine)
+                end
+            end
+            return true
+        end
+    end
+    return false
+end
+
 -- EN: Returns the number of profiles currently available.
---     Returns cached count (not iterated per-call for performance).
 -- UA: Повертає кількість поточно доступних профілів.
---     Повертає кешоване значення (не перебирає кожен виклик для продуктивності).
 function RHM_CombineMemory:getProfileCount()
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm and pm.getNamedProfiles then
+        local list = pm:getNamedProfiles()
+        return list and #list or 0
+    end
     return self.profileCount or 0
 end
 
@@ -959,8 +1015,18 @@ end
 -- UA: Повертає алфавітно відсортований список всіх збережених назв профілів.
 function RHM_CombineMemory:getProfileNames()
     local names = {}
-    for profileName, _ in pairs(self.savedProfiles) do
-        table.insert(names, profileName)
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm and pm.getNamedProfiles then
+        local list = pm:getNamedProfiles()
+        for _, prof in ipairs(list or {}) do
+            if prof and prof.name then
+                table.insert(names, tostring(prof.name))
+            end
+        end
+    elseif self.savedProfiles then
+        for profileName, _ in pairs(self.savedProfiles) do
+            table.insert(names, profileName)
+        end
     end
     table.sort(names)
     return names
@@ -971,7 +1037,7 @@ end
 -- UA: Оновлює статистику збирання для поточного профілю: загальний збір і ковзаюче середнє втрат.
 --     Використовує реальну густину типу врожаю з g_fillTypeManager для точного розрахунку маси.
 function RHM_CombineMemory:updateStatistics(harvestedLiters, cropLoss, cropName)
-    if self.currentProfile and self.savedProfiles[self.currentProfile] then
+    if self.currentProfile and self.savedProfiles and self.savedProfiles[self.currentProfile] then
         local profile = self.savedProfiles[self.currentProfile]
 
         -- EN: Get density from fill type manager, fallback to 0.75 kg/L if not available.
@@ -1032,8 +1098,10 @@ function RHM_CombineMemory:switchCrop(newCropName)
     self.currentCrop = newCropName
     self.aiTunedCrop = nil
     if self.combine and self.combine.spec_rhm_Combine then
-        self.combine.spec_rhm_Combine._lastAiTunedCrop = newCropName
+        self.combine.spec_rhm_Combine._lastAiTunedCrop = nil
+        self.combine.spec_rhm_Combine._rhmLastValidYield = 0
         if self.combine.spec_rhm_Combine.loadCalculator then
+            self.combine.spec_rhm_Combine.loadCalculator.lastValidYield = 0
             self.combine.spec_rhm_Combine.loadCalculator.currentCrop = newCropName
         end
     end
@@ -1169,7 +1237,7 @@ function RHM_CombineMemory:updateAutoTrim(dt, forceImmediate)
     context.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
     context.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
     context.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
-    context.yield = (rhmSpec.data and rhmSpec.data.yield) or 0
+    context.yield = resolveStableYield(rhmSpec)
     context.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
     context.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
     context.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
@@ -1270,6 +1338,7 @@ function RHM_CombineMemory:getDisplayOptimalForTier(cropName, paramName, package
     if cropName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
         self._t2BaseCtx = self._t2BaseCtx or {}
         self._t2BaseCtx.machineType = self.machineType
+        self._t2BaseCtx.skipEnvOffsets = true
         local baseSet = RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, self._t2BaseCtx)
         local entry = baseSet and baseSet[paramName]
         if type(entry) == "table" and entry.optimal ~= nil then

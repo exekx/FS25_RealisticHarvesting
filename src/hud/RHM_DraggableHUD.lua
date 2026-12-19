@@ -791,6 +791,7 @@ function RHMDraggableHUD:setVehicle(vehicle)
             end
             self.data.speed            = vSpeed
             self.data.weedRatio        = (vData and vData.weedRatio) or 0
+            self.data.effectiveHp      = (vData and vData.effectiveHp) or 0
             self.data.clogLevel        = (vData and vData.clogLevel) or 0
             self.data.clogState        = (vData and vData.clogState) or 0
             self.data.clogCause        = (vData and vData.clogCause) or 0
@@ -853,6 +854,7 @@ function RHMDraggableHUD:update(dt)
     end
     self.data.speed            = vSpeed
     self.data.weedRatio        = spec.data.weedRatio or 0
+    self.data.effectiveHp      = spec.data.effectiveHp or 0
     self.data.clogLevel        = spec.data.clogLevel or 0
     self.data.clogState        = spec.data.clogState or 0
     self.data.clogCause        = spec.data.clogCause or 0
@@ -881,6 +883,7 @@ function RHMDraggableHUD:update(dt)
     self.displayData.hectaresPerHour = smoothField(self.displayData.hectaresPerHour, self.data.hectaresPerHour, dtSec, isStationary, 0.70, 0.15)
     self.displayData.yield           = smoothField(self.displayData.yield, self.data.yield, dtSec, isStationary, 0.70, 0.25)
     self.displayData.weedRatio       = smoothField(self.displayData.weedRatio, self.data.weedRatio, dtSec, isStationary, 0.60, 0.20)
+    self.displayData.effectiveHp     = self.data.effectiveHp or 0
     self.displayData.clogLevel       = self.data.clogLevel
     self.displayData.clogState       = self.data.clogState
     self.displayData.clogCause       = self.data.clogCause
@@ -888,10 +891,14 @@ function RHMDraggableHUD:update(dt)
 
     -- EN: Moisture should not decay to 0 simply because combine stopped at headland or paused.
     -- UA: Вологість не повинна зникати до 0 тільки через те, що комбайн зупинився або очікує.
-    if (self.data.moisture or 0) > 0 then
+    if self.settings and self.settings.enableMoisture == false then
+        self.displayData.moisture = 0
+    elseif (self.data.moisture or 0) > 0.1 then
         local tauM = 0.80
         local bM = 1.0 - math.exp(-dtSec / tauM)
         self.displayData.moisture = (self.displayData.moisture or self.data.moisture) + (self.data.moisture - (self.displayData.moisture or self.data.moisture)) * bM
+    else
+        self.displayData.moisture = 0
     end
     self.displayData.speed           = self.data.speed
     self.displayData.recommendedSpeed= self.data.recommendedSpeed
@@ -1689,6 +1696,7 @@ function RHMDraggableHUD:buildActiveCells()
     local hasLossSensor = ((not isStrictTier) or (packageLevel >= 2)) and (machineType ~= "forage" and machineType ~= "cotton")
     local canShowLoss = hasLossSensor and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
 
+    local canShowSpeed = (not self.settings) or (self.settings.showSpeed ~= false)
     local mode2 = self.displayModes.cell2 or "loss"
     if mode2 == "loss" and not canShowLoss then
         mode2 = "speed"
@@ -1711,6 +1719,14 @@ function RHMDraggableHUD:buildActiveCells()
             rankColor = tripRankColor,
             color = lossColor,
             indicatorColor = indColor
+        })
+    elseif not canShowSpeed then
+        table.insert(cells, {
+            iconName = "speed",
+            headerStr = rhm_getText("rhm_hud_hdr_speed", "SPEED"),
+            numStr = "--",
+            unitStr = "OFF",
+            color = grayCol
         })
     else
         local curSpeed = d.speed or 0
@@ -1794,6 +1810,14 @@ function RHMDraggableHUD:buildActiveCells()
                 unitStr = "",
                 color = textColor,
                 indicatorColor = indColor
+            })
+        elseif not canShowMoisture then
+            table.insert(cells, {
+                iconName = "moisture",
+                headerStr = rhm_getText("rhm_hud_hdr_moisture", "MOISTURE"),
+                numStr = "--",
+                unitStr = "OFF",
+                color = grayCol
             })
         else
             local vData = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.data
@@ -2310,7 +2334,8 @@ function RHMDraggableHUD:buildActiveCells()
         local fid = (trip and (trip.masterFieldId or trip.fieldId)) or 0
         local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
         if fid ~= 0 and tracker and tracker.getFieldHarvestProgress and tripAreaHa > 0.005 then
-            local pct, effArea = tracker:getFieldHarvestProgress(farmId, fid, trip and trip.cropName, tripAreaHa)
+            local progressAreaHa = (tracker.getFieldCombinedHarvestedAreaHa and tracker:getFieldCombinedHarvestedAreaHa(farmId, fid, trip and trip.cropName, tripAreaHa)) or tripAreaHa
+            local pct, effArea = tracker:getFieldHarvestProgress(farmId, fid, trip and trip.cropName, progressAreaHa)
             if effArea and effArea > 0.05 then
                 badgePct = string.format("(%.0f%%)", math.min(100.0, pct or 0))
             end

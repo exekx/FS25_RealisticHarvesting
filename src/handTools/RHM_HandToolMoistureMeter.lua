@@ -1233,16 +1233,17 @@ function RHM_HandToolMoistureMeter:updateProbeLcd3D(spec)
             showDot = true
             showPct = true
 
+            local readingIsSoil = (r.mode == "soil")
             local minScale, maxScale = 5.0, 32.0
             if r.limitPct > 45.0 then
                 minScale, maxScale = 30.0, 88.0
-            elseif isSoil or r.limitPct > 25.0 then
+            elseif readingIsSoil or r.limitPct > 25.0 then
                 minScale, maxScale = 10.0, 48.0
             end
             local frac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
             barCount = math.max(1, math.min(8, math.floor(frac * 8.0 + 0.5)))
 
-            if isSoil then
+            if readingIsSoil then
                 if r.severity == 4 or r.severity == 3 then
                     statusIdx = 4 -- FROZEN / MUD
                 elseif r.severity == 2 then
@@ -1253,7 +1254,9 @@ function RHM_HandToolMoistureMeter:updateProbeLcd3D(spec)
                     statusIdx = 2 -- OPT
                 end
             else
-                if r.severity == 3 then
+                if (r.minDryPct or 0) > 0 and r.primaryPct < r.minDryPct then
+                    statusIdx = 1 -- DRY (over-dry grain)
+                elseif r.severity == 3 then
                     statusIdx = 4 -- WET
                 elseif r.severity >= 1 then
                     statusIdx = 3 -- DAMP

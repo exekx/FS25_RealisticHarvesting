@@ -1196,7 +1196,7 @@ function RHM_FieldScanner:onCombineActiveAt(farmId, wx, wz, fillTypeIndex, isCon
     local startFmlId = self:getFarmlandIdAt(swx, swz)
     if not isContract and startFmlId > 0 then
         local owner = self:getFarmlandOwner(startFmlId)
-        if owner > 0 and owner ~= farmId then
+        if owner ~= farmId then
             isContract = true
         end
     end

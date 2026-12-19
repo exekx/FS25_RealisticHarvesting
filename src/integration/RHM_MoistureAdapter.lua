@@ -596,7 +596,11 @@ function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, p
         if extM ~= nil and extM > 0.1 then
             target.primaryMoisturePct = extM
             target.grainMoisturePct = extM
-            target.moistureLimitPct = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
+            local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
+            target.moistureLimitPct = extLim
+            if (target.moistureMinDryPct or 0) > 0 and extLim and target.moistureMinDryPct >= (extLim - 1.5) then
+                target.moistureMinDryPct = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
+            end
             target.source = "external"
         end
     end
@@ -658,7 +662,11 @@ function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType
         if extM ~= nil then
             target.primaryMoisturePct = extM
             target.grainMoisturePct = extM
-            target.moistureLimitPct = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+            local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+            target.moistureLimitPct = extLim
+            if (target.moistureMinDryPct or 0) > 0 and extLim and target.moistureMinDryPct >= (extLim - 1.5) then
+                target.moistureMinDryPct = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
+            end
             target.source = "external"
         end
     end

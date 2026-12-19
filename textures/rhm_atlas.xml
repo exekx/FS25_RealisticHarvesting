@@ -24,9 +24,9 @@
     <slice id="hud_loss" uvs="256px 256px 64px 64px"/>
     <slice id="hud_speed" uvs="320px 256px 64px 64px"/>
     <slice id="hud_weed" uvs="384px 256px 64px 64px"/>
-    <slice id="hud_area_rate" uvs="448px 256px 64px 64px"/>
+    <slice id="hud_area_rate" uvs="448px 256px 62px 64px"/>
     <slice id="solid_white" uvs="512px 256px 64px 64px"/>
-    <slice id="mech_concave" uvs="576px 256px 64px 64px"/>
+    <slice id="mech_concave" uvs="578px 256px 62px 64px"/>
     <slice id="mech_fan" uvs="640px 256px 64px 64px"/>
     <slice id="mech_chaffer" uvs="704px 256px 64px 64px"/>
     <slice id="mech_sieve" uvs="768px 256px 64px 64px"/>
@@ -50,8 +50,8 @@
     <slice id="cause_moisture" uvs="384px 320px 64px 64px"/>
     <slice id="icon_cause_wear" uvs="448px 320px 64px 64px"/>
     <slice id="cause_wear" uvs="448px 320px 64px 64px"/>
-    <slice id="icon_cause_slope" uvs="512px 320px 64px 64px"/>
-    <slice id="cause_slope" uvs="512px 320px 64px 64px"/>
+    <slice id="icon_cause_slope" uvs="512px 322px 64px 62px"/>
+    <slice id="cause_slope" uvs="512px 322px 64px 62px"/>
     <slice id="icon_cause_settings" uvs="256px 0px 128px 128px"/>
     <slice id="cause_settings" uvs="256px 0px 128px 128px"/>
     <slice id="icon_reset" uvs="576px 320px 64px 64px"/>

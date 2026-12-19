@@ -368,7 +368,8 @@ function RHMSettingsGUI:consoleCommandCombineSave(profileName)
     end
 
     local currentCrop = spec.combineMemory.currentCrop or "UNKNOWN"
-    local success = spec.combineMemory:saveCurrentProfile(currentCrop, profileName)
+    local success = (spec.combineMemory.saveCurrentProfileNamed and spec.combineMemory:saveCurrentProfileNamed(profileName, currentCrop))
+        or spec.combineMemory:saveCurrentProfile(currentCrop, profileName)
 
     if success then
         return string.format("[OK] Profile saved: %s", profileName)

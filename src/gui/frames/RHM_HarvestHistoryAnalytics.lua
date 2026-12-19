@@ -53,6 +53,11 @@ function RHM_HarvestHistoryAnalytics:getActiveTrip()
 
     local activeCombine = RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine and RHM_HarvestTracker.findPlayerEnteredCombine()
     if activeCombine then
+        local vehFarmId = (activeCombine.getOwnerFarmId and activeCombine:getOwnerFarmId()) or farmId
+        if vehFarmId and vehFarmId > 0 and vehFarmId ~= farmId then
+            farmId = vehFarmId
+            farm = tracker and tracker:getFarmData(farmId)
+        end
         local trip = nil
         if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.trip then
             trip = activeCombine.spec_rhm_Combine.trip
@@ -69,10 +74,33 @@ function RHM_HarvestHistoryAnalytics:getActiveTrip()
     end
 
     if farm and farm.combineTrips then
+        local agg = nil
         for _, mTrip in pairs(farm.combineTrips) do
             if mTrip.isActive or (mTrip.sessionDuration and mTrip.sessionDuration > 0) or (mTrip.harvestedLiters and mTrip.harvestedLiters > 0) then
-                return mTrip
+                if not agg then
+                    agg = {
+                        harvestedLiters = 0,
+                        lostLiters = 0,
+                        lossMoney = 0,
+                        sessionDuration = 0,
+                        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+                    }
+                end
+                agg.harvestedLiters = agg.harvestedLiters + (mTrip.harvestedLiters or 0)
+                agg.lostLiters = agg.lostLiters + (mTrip.lostLiters or 0)
+                agg.lossMoney = agg.lossMoney + (mTrip.lossMoney or 0)
+                agg.sessionDuration = agg.sessionDuration + (mTrip.sessionDuration or 0)
+                if mTrip.reasons then
+                    agg.reasons.speed = agg.reasons.speed + (mTrip.reasons.speed or 0)
+                    agg.reasons.settings = agg.reasons.settings + (mTrip.reasons.settings or 0)
+                    agg.reasons.moisture = agg.reasons.moisture + (mTrip.reasons.moisture or 0)
+                    agg.reasons.wear = agg.reasons.wear + (mTrip.reasons.wear or 0)
+                    agg.reasons.slope = agg.reasons.slope + (mTrip.reasons.slope or 0)
+                end
             end
+        end
+        if agg then
+            return agg
         end
     end
 
@@ -121,7 +149,7 @@ function RHM_HarvestHistoryAnalytics:updateData()
             local bgW = bgElem.size[1] or (640 / 1920)
             local fillW = math.max(0.005, (pct / 100.0) * bgW)
             fillElem:setSize(fillW, nil)
-            local col = RHM_UIColors.getLossColor(pct)
+            local col = RHM_UIColors.getLossColor(pct * 0.04)
             fillElem:setImageColor(nil, col[1], col[2], col[3], col[4] or 1.0)
             if valText then
                 RHM_UIColors.applyTextColor(valText, pct > 0.05 and col or RHM_UIColors.WHITE)

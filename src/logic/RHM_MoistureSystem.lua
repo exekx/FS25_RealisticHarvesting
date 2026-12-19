@@ -348,7 +348,7 @@ end
 
 local function getCurrentMonth()
     local env = g_currentMission and g_currentMission.environment
-    local period = (env and (env.currentVisualPeriod or env.currentPeriod)) or 6
+    local period = (env and (env.currentPeriod or env.currentVisualPeriod)) or 6
     -- In FS25 period 1 = March -> month 3
     local m = period + 2
     if m > 12 then
@@ -755,7 +755,7 @@ function RHM_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, t
             -- 1. Straw/Surface wetness: dries down toward equilibrium dew, or builds gently as evening dew settles
             local prevStraw = self.strawWetness
             if self.strawWetness > eqDew then
-                self.strawWetness = math.max(eqDew, self.strawWetness - (strawDry * stepHours * periodScale))
+                self.strawWetness = math.max(eqDew, self.strawWetness - (strawDry * stepHours))
             elseif self.strawWetness < eqDew then
                 -- Dew settles smoothly (~0.38/h)
                 self.strawWetness = math.min(eqDew, self.strawWetness + (0.38 * stepHours))
@@ -849,7 +849,7 @@ function RHM_MoistureSystem:update(dt)
         self.lastWeatherType = weatherType
 
         -- Wrap-around protection across midnight if a time mod resets dayTime cleanly without incrementing day
-        if dtMin < 0.0 and dtMin > -1440.0 then
+        if dtMin < -1200.0 and dtMin > -1440.0 then
             dtMin = dtMin + 1440.0
         end
 
@@ -1166,7 +1166,25 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
             profile = RHM_MoistureSystem.CROP_PROFILES.DRYGRASS_WINDROW
         elseif keyName:find("STRAW", 1, true) then
             profile = RHM_MoistureSystem.CROP_PROFILES.STRAW_WINDROW
-        else
+        elseif keyName ~= "" and not keyName:find("GRASS", 1, true) then
+            profile = RHM_MoistureSystem.CROP_PROFILES[keyName]
+            if profile == nil and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
+                local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(keyName)
+                if canonical and RHM_MoistureSystem.CROP_PROFILES[canonical] then
+                    profile = RHM_MoistureSystem.CROP_PROFILES[canonical]
+                end
+            end
+            if profile == nil then
+                for i = 1, #CROP_FAMILY_PATTERNS do
+                    local pat = CROP_FAMILY_PATTERNS[i]
+                    if keyName:find(pat[1], 1, true) then
+                        profile = RHM_MoistureSystem.CROP_PROFILES[pat[2]]
+                        break
+                    end
+                end
+            end
+        end
+        if profile == nil then
             profile = RHM_MoistureSystem.CROP_PROFILES.GRASS_WINDROW
         end
     elseif keyName ~= "" then
@@ -1376,7 +1394,7 @@ end
 -- ============================================================================
 
 -- Single shared moisture evaluation core (zero table allocations).
-local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise)
+local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise, minStrawFloor)
     -- Relief contribution: hollows (-relief > 0) hold dew & runoff water; hilltops dry out faster
     local dip = clamp(-relief, -2.5, 2.5)
     local reliefTerm = (dip > 0.0) and (dip * 0.78) or (dip * 0.45)
@@ -1397,6 +1415,9 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
         self.strawWetness + (cropSiteOffsetPct * 0.045) + (spotNoise * 0.03),
         0.0, 1.0
     )
+    if minStrawFloor and minStrawFloor > 0.0 and localStrawRatio < minStrawFloor then
+        localStrawRatio = minStrawFloor
+    end
     local strawWetnessPct = localStrawRatio * 100.0
 
     -- Diurnal ambient temperature/sun shift for grain/surface crops (not subterranean soil)
@@ -1405,7 +1426,7 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
         local sun = solarCurveAt(getCurrentHour(), getCurrentMonth()) * cloudSunFactor(self.lastWeatherType)
         local tempC = self.lastTempC or 18.0
         if sun > 0.55 and tempC > 22.0 then
-            ambientShiftPct = -clamp((tempC - 22.0) * 0.06, 0.0, 0.6) * sun * cloudSunFactor(self.lastWeatherType)
+            ambientShiftPct = -clamp((tempC - 22.0) * 0.06, 0.0, 0.6) * sun
         elseif WeatherType ~= nil and self.lastWeatherType == WeatherType.CLOUDY and tempC < 15.0 then
             ambientShiftPct = 0.45
         end
@@ -1559,19 +1580,19 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
         spotNoise = computeSpatialNoise(x, z)
     end
 
-    local primaryPct, limitPct, grainMoisturePct, strawWetnessPct, localStrawRatio, soilMoisturePct, soilState, trendPerHour, mode =
-        evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise)
-
-    -- Check ground snow cover strictly in cold air to avoid summer hot-loop overhead
+    -- Check ground snow cover strictly in cold air before evaluating dependent moisture outputs
+    local minStrawFloor = 0.0
     if (self.lastTempC or 18.0) <= 2.0 and x ~= nil and z ~= nil
         and g_currentMission ~= nil and g_currentMission.snowSystem ~= nil
         and g_currentMission.snowSystem.getSnowHeightAtArea ~= nil then
         local snowH = g_currentMission.snowSystem:getSnowHeightAtArea(x, z, x + 0.1, z, x, z + 0.1) or 0
-        if snowH > 0.01 and localStrawRatio < 0.55 then
-            localStrawRatio = 0.55
-            strawWetnessPct = 55.0
+        if snowH > 0.01 then
+            minStrawFloor = 0.55
         end
     end
+
+    local primaryPct, limitPct, grainMoisturePct, strawWetnessPct, localStrawRatio, soilMoisturePct, soilState, trendPerHour, mode =
+        evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBias, soilTypeIdx, shadeFactor, spotNoise, minStrawFloor)
 
     target.primaryMoisturePct = primaryPct
     target.moistureMode = mode
@@ -1681,7 +1702,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
     -- Scan ahead for upcoming rain in native forecast
     for q = 1, 72 do
         local hAhead = q * 0.25
-        local fwType = getForecastWeatherTypeAt(hAhead)
+        local fwType = getForecastWeatherTypeAt(hAhead) or self.lastWeatherType
         if isPrecipWeatherType(fwType) then
             result.nextRainInHours = hAhead
             break
@@ -1731,13 +1752,14 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         baseNowPct = profile.base + profile.rain * self.cropRainRetention + profile.dew * self.strawWetness - (profile.dryDrop or 0.0) * simDryness * dryMaskNow
     end
     local siteDeltaPct = nowSample.primaryMoisturePct - baseNowPct
+    local wetAmpNow = 0.55 + 0.90 * math.max(self.strawWetness, self.cropRainRetention)
     local baseSoilFloor = (month >= 6 and month <= 8) and 0.14 or ((month >= 10 or month <= 2) and 0.25 or 0.18)
 
     for q = 1, 72 do
         local hAhead = q * 0.25
         local stepHours = 0.25
         local simHour = (curHour + hAhead) % 24.0
-        local fwType = getForecastWeatherTypeAt(hAhead)
+        local fwType = getForecastWeatherTypeAt(hAhead) or self.lastWeatherType
         local willRain = isPrecipWeatherType(fwType)
         local simTempC = estimateForecastTempC(tempC, curHour, simHour, fwType, month)
         local simSun = solarCurveAt(simHour, month) * cloudSunFactor(fwType)
@@ -1762,7 +1784,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
             simDryness = math.max(0.0, simDryness - 1.20 * stepHours)
         else
             if simStraw > eqDew then
-                simStraw = math.max(eqDew, simStraw - strawDry * stepHours * periodScale)
+                simStraw = math.max(eqDew, simStraw - strawDry * stepHours)
             else
                 simStraw = math.min(eqDew, simStraw + 0.35 * stepHours)
             end
@@ -1777,6 +1799,8 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
             local soilFloor = math.max(0.04, baseSoilFloor - 0.09 * simDryness)
             if simSoil > soilFloor then
                 simSoil = math.max(soilFloor, simSoil - soilDry * stepHours * periodScale)
+            elseif simSoil < soilFloor then
+                simSoil = math.min(soilFloor, simSoil + 0.015 * stepHours)
             end
         end
 
@@ -1784,25 +1808,21 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         local dryMaskSim = 1.0 - clamp(simStraw * 1.35, 0.0, 1.0)
         if profile.mode == RHM_MoistureSystem.MODE_SOIL then
             simPct = 12.0 + simSoil * 26.0 + siteDeltaPct
-        elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
-            simPct = profile.base + profile.rain * math.max(simGrain, simStraw * 0.75) + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + siteDeltaPct
         else
-            simPct = profile.base + profile.rain * simGrain + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + siteDeltaPct
+            local wetAmpSim = 0.55 + 0.90 * math.max(simStraw, simGrain)
+            local simSiteDelta = siteDeltaPct * (wetAmpSim / wetAmpNow)
+            if profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+                simPct = profile.base + profile.rain * math.max(simGrain, simStraw * 0.75) + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + simSiteDelta
+            else
+                simPct = profile.base + profile.rain * simGrain + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + simSiteDelta
+            end
         end
 
-        if needThaw then
-            if simFrost < 0.25 then
-                result.hoursUntilDry = hAhead
-                result.dryAtHour = simHour
-                break
-            end
-        elseif needDewRecover then
-            if (simPct + extDeltaPct) >= minDry then
-                result.hoursUntilDry = hAhead
-                result.dryAtHour = simHour
-                break
-            end
-        elseif (simPct + extDeltaPct) <= limit then
+        local effSimPct = simPct + extDeltaPct
+        local isFrostSafe = (profile.mode ~= RHM_MoistureSystem.MODE_SOIL) or (simFrost < 0.25)
+        local isWetSafe = effSimPct <= limit
+        local isDrySafe = (minDry <= 0) or (effSimPct >= minDry)
+        if (not willRain) and isFrostSafe and isWetSafe and isDrySafe then
             result.hoursUntilDry = hAhead
             result.dryAtHour = simHour
             break

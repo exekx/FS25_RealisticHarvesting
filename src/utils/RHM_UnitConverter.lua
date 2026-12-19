@@ -313,7 +313,7 @@ function RHM_UnitConverter.convertYield(tPerHa, system, fruitType)
         return buPerAc, "bu/ac"
 
     elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
-        return (tPerHa or 0) / RHM_UnitConverter.HECTARE_TO_ACRE, "t/ac"
+        return ((tPerHa or 0) * RHM_UnitConverter.TONNE_TO_TON) / RHM_UnitConverter.HECTARE_TO_ACRE, "t/ac"
     else
         return (tPerHa or 0), "t/ha"
     end

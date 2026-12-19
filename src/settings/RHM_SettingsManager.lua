@@ -71,6 +71,11 @@ RHMSettingsManager.defaultConfig = {
     autoResetTripMode = 1,
     showHUD = true,
     showYield = true,
+    showLoad = true,
+    showProductivity = true,
+    showCropLoss = true,
+    showSpeed = true,
+    hudDocked = true,
     enableSpeedLimit = true,
     speedGovernorMode = 1,
     enableCropLoss = true,
@@ -248,7 +253,9 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
     -- EN: Fallback to defaults for all client settings.
     -- UA: Використовуємо значення за замовчуванням для всіх клієнтських налаштувань.
     for _, key in ipairs(self.CLIENT_SETTINGS) do
-        settingsObject[key] = self.defaultConfig[key]
+        if not (key == "unitSystem" and settingsObject.unitSystem ~= nil) then
+            settingsObject[key] = self.defaultConfig[key]
+        end
     end
 end
 

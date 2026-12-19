@@ -534,24 +534,32 @@ local function formatForecastText(fc)
 end
 
 local function computeLossSummary(gui, spec, memory, harvestContext, machineType)
-    local isLossNA = (machineType == "forage" or machineType == "cotton")
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local isCropLossDisabled = (settings and settings.enableCropLoss == false)
+    local isWearLossDisabled = (settings and settings.enableWearLoss == false)
+    local diffLoss = (settings and settings.difficultyLoss) or 2
+    local isArcadeLoss = (diffLoss == 1)
+    local envLossMult = (diffLoss == 3) and 1.35 or 1.0
+    local isLossNA = (machineType == "forage" or machineType == "cotton" or isCropLossDisabled)
+
     local effPenalty, lossPenalty = 0, 0
     if memory and memory.currentCrop then
         effPenalty, lossPenalty = memory:checkSettingsForCrop(memory.currentCrop, harvestContext)
     end
-    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     if settings and settings.difficultyMotor == 1 then effPenalty = 0 end
-    if settings and settings.difficultyLoss == 1 then lossPenalty = 0 end
+    if isCropLossDisabled or isArcadeLoss then lossPenalty = 0 end
     local effVal = math.max(0, 100.0 - math.max(0, effPenalty))
     local calibLoss = math.max(0, lossPenalty)
     local wearLoss = 0
     local moistureLoss = 0
     if not isLossNA and spec and spec.loadCalculator and gui.activeVehicle then
-        wearLoss = spec.loadCalculator:calculateWearLoss(gui.activeVehicle) or 0
-        if spec.loadCalculator.computeMoistureLossPct then
+        if (not isWearLossDisabled) and (not isArcadeLoss) then
+            wearLoss = (spec.loadCalculator:calculateWearLoss(gui.activeVehicle) or 0) * envLossMult
+        end
+        if (not isArcadeLoss) and spec.loadCalculator.computeMoistureLossPct then
             local liveClogRisk = (memory and memory.settingsClogRisk) or 0.0
-            moistureLoss = spec.loadCalculator:computeMoistureLossPct(
-                gui.activeVehicle, calibLoss, liveClogRisk, harvestContext) or 0
+            moistureLoss = (spec.loadCalculator:computeMoistureLossPct(
+                gui.activeVehicle, calibLoss, liveClogRisk, harvestContext) or 0) * envLossMult
         end
     end
     local total = isLossNA and 0 or (calibLoss + wearLoss + moistureLoss)
@@ -714,7 +722,9 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     local fieldLabel = (fieldId > 0) and string.format("%s #%d", tr("rhm_oem_field", "Field"), fieldId) or tr("rhm_oem_no_field", "Field --")
     local width = gui:getCutterWorkingWidth(v)
     local widthStr = (width > 0) and string.format("%.1fm", width) or "--"
-    local effHp = (d.effectiveHp and d.effectiveHp > 0 and d.effectiveHp) or (lc and lc.lastEffectiveHp) or 0
+    local effHp = (d.effectiveHp and d.effectiveHp > 0 and d.effectiveHp)
+        or (lc and lc.lastEffectiveHp and lc.lastEffectiveHp > 0 and lc.lastEffectiveHp)
+        or (lc and lc.getEnginePowerHp and v and lc:getEnginePowerHp(v)) or 0
     local hpStr = (effHp > 0) and string.format("%.0f HP", effHp) or "--"
 
     drawTextAt(lx1 + lw1 * 0.045, ly1 + lh1 * 0.68, 11.5 * fScale, fieldLabel, C_TXT.limeBright, RenderText.ALIGN_LEFT, true)
@@ -808,7 +818,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         local hasWindrow = getCropHasWindrow(memory, spec)
         local sc = v and v.spec_combine
         local isSwath = sc and (sc.isSwathActive == true)
-        local chopHp = (lc and lc.lastPowerChopper) or 0
+        local chopHp = (d.chopperPowerHp and d.chopperPowerHp > 0 and d.chopperPowerHp) or (lc and lc.lastPowerChopper) or 0
         if hasWindrow and v and v.setIsSwathActive then
             local btnLbl = isSwath and tr("rhm_oem_windrow", "WINDROW (0 HP)")
                 or string.format("%s (+%.0f HP)", tr("rhm_oem_chopper", "CHOPPER"), chopHp)
@@ -845,17 +855,21 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx1 + rw1 * 0.045, ry1 + rh1 * 0.48, 36.0 * fScale, string.format("%.0f%%", loadVal), loadTxtCol, RenderText.ALIGN_LEFT, true)
 
     local recSpd = (d.recommendedSpeed and d.recommendedSpeed > 0 and d.recommendedSpeed) or (lc and lc.speedLimit) or 0
-    local vanSpd = (lc and (lc.vanillaWorkingSpeed or lc.genuineSpeedLimit)) or 10.0
+    local vanSpd = (lc and ((lc.vanillaWorkingSpeed and lc.vanillaWorkingSpeed > 0 and lc.vanillaWorkingSpeed) or (lc.genuineSpeedLimit and lc.genuineSpeedLimit > 0 and lc.genuineSpeedLimit))) or 0
+    if vanSpd <= 0 and lc and lc.getAttachedHeaderInfo and v then
+        local _, hSpd = lc:getAttachedHeaderInfo(v)
+        vanSpd = hSpd or 0
+    end
     if vanSpd <= 0 then vanSpd = 10.0 end
     drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.80, 10.0 * fScale, tr("rhm_oem_speed_limit", "Limit / Vanilla"), C_TXT.dim, RenderText.ALIGN_RIGHT, false)
     local spdStr = (recSpd > 0 and recSpd < 100) and string.format("%.1f / %.0f", recSpd, vanSpd) or string.format("%.0f / %.0f", vanSpd, vanSpd)
     drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.54, 19.0 * fScale, spdStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local lbx, lby, lbw, lbh = oemRect(gui, 424, 158, 345, 10)
-    drawCard(gui, lbx, lby, lbw, lbh, C_FILL.trackBg, nil, 4)
+    gui:drawRect(lbx, lby, lbw, lbh, C_FILL.trackBg)
     local loadFillRatio = math.max(0, math.min(1, loadVal / 100))
-    if loadFillRatio > 0.01 then
-        drawCard(gui, lbx, lby, math.max(lbh, lbw * loadFillRatio), lbh, loadFillCol, nil, 4)
+    if loadFillRatio > 0.005 then
+        gui:drawRect(lbx, lby, lbw * loadFillRatio, lbh, loadFillCol)
     end
 
     local sdiv2x, sdiv2y, sdiv2w, sdiv2h = oemRect(gui, 424, 180, 345, 1)
@@ -957,19 +971,22 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.50, 11.5 * fScale, string.format("%.0f%%", clogLvl), clogTxtCol, RenderText.ALIGN_RIGHT, true)
 
     local cbx2, cby2, cbw2, cbh2 = oemRect(gui, 422, 410, 348, 10)
-    drawCard(gui, cbx2, cby2, cbw2, cbh2, C_FILL.trackBg, nil, 4)
+    gui:drawRect(cbx2, cby2, cbw2, cbh2, C_FILL.trackBg)
     if clogLvl > 0.5 then
-        drawCard(gui, cbx2, cby2, math.max(cbh2, cbw2 * math.min(1, clogLvl / 100)), cbh2, clogFillCol, nil, 4)
+        gui:drawRect(cbx2, cby2, cbw2 * math.min(1, clogLvl / 100), cbh2, clogFillCol)
     end
 
-    local canReverse = (clogLvl > 0.5 and clogState < 3)
+    local clogMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.cloggingMode) or 2
+    local canReverse = (clogLvl > 0.5) and (clogState < 3 or clogMode ~= 3)
     local isReversing = d.isClogReversing == true
     local revLbl = isReversing and tr("rhm_oem_reversing", "REVERSING...") or tr("rhm_oem_reverse_btn", "Reverse Clear (RShift+B)")
     if canReverse then
         local isWarn = (clogLvl >= 35)
         drawOemButton(gui, 422, 432, 348, 34, revLbl, function()
             if not gui.activeVehicle or not RHM_ClogActionEvent then return end
-            local ev = RHM_ClogActionEvent.new(gui.activeVehicle, RHM_ClogActionEvent.ACTION_REVERSE_COMPLETE, false)
+            local spd = (gui.activeVehicle.getLastSpeed and gui.activeVehicle:getLastSpeed()) or 0
+            if spd >= 1.2 then return end
+            local ev = RHM_ClogActionEvent.new(gui.activeVehicle, RHM_ClogActionEvent.ACTION_SET_REVERSING, not isReversing)
             if g_server then ev:run(nil) else g_client:getServerConnection():sendEvent(ev) end
         end, isWarn and C_FILL.amberBg or C_FILL.btnBg, isWarn and C_FILL.amberBrd or C_FILL.btnBrd, isWarn and C_TXT.amber or C_TXT.text, 10.5, fScale,
             isWarn and C_FILL.amberHover or C_FILL.btnHover, isWarn and C_FILL.amber or C_FILL.btnHoverBrd, C_TXT.white)
@@ -1224,10 +1241,10 @@ end
 
 local function drawMiniBar(gui, x, y, w, h, ratio, fillCol)
     local bx, by, bw, bh = oemRect(gui, x, y, w, h)
-    drawCard(gui, bx, by, bw, bh, C_FILL.trackBg, nil, math.max(2, math.floor(h * 0.5)))
+    gui:drawRect(bx, by, bw, bh, C_FILL.trackBg)
     local r = math.max(0, math.min(1, ratio or 0))
-    if r > 0.01 then
-        drawCard(gui, bx, by, math.max(bh, bw * r), bh, fillCol, nil, math.max(2, math.floor(h * 0.5)))
+    if r > 0.005 then
+        gui:drawRect(bx, by, bw * r, bh, fillCol)
     end
 end
 
@@ -1269,7 +1286,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     drawTextAt(wlx + wlw, wly + (wlh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, string.format("%.1f%% (%.1f - %.1f%%)", mVal, mMinDry, mLimit), C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local bx, by, bw, bh = oemRect(gui, 34, 134, 734, 12)
-    drawCard(gui, bx, by, bw, bh, C_FILL.trackBg, nil, 5)
+    gui:drawRect(bx, by, bw, bh, C_FILL.trackBg)
     local tMax = math.max(0, math.min(1, (mLimit - minS) / span))
     local tMin = (mMinDry > 0) and math.max(0, math.min(1, (mMinDry - minS) / span)) or 0
     if tMax > tMin then
@@ -1277,7 +1294,9 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     end
     if mVal > 0.1 then
         local fillR = math.max(0, math.min(1, (mVal - minS) / span))
-        drawCard(gui, bx, by, math.max(bh, bw * fillR), bh, mFillCol, nil, 5)
+        if fillR > 0.005 then
+            gui:drawRect(bx, by, bw * fillR, bh, mFillCol)
+        end
     end
     local tickW = 2 / (g_screenWidth or 1920)
     if mMinDry > 0 then
@@ -1337,13 +1356,15 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local px, py, pw, ph = oemRect(gui, 16, 318, 379, 234)
     drawCard(gui, px, py, pw, ph, C_FILL.cardBg, C_FILL.cardBrd, 6, 1)
     local lc = spec and spec.loadCalculator
-    local pBase = (lc and lc.lastPowerBase) or 0
-    local pHdr = (lc and lc.lastPowerHeader) or 0
-    local pProc = (lc and lc.lastPowerProcess) or 0
-    local pChop = (lc and lc.lastPowerChopper) or 0
-    local pSoil = (lc and lc.lastPowerSoil) or 0
+    local pBase = (d.powerBaseHp and d.powerBaseHp > 0 and d.powerBaseHp) or (lc and lc.lastPowerBase) or 0
+    local pHdr = (d.powerHeaderHp and d.powerHeaderHp > 0 and d.powerHeaderHp) or (lc and lc.lastPowerHeader) or 0
+    local pProc = (d.powerProcessHp and d.powerProcessHp > 0 and d.powerProcessHp) or (lc and lc.lastPowerProcess) or 0
+    local pChop = (d.chopperPowerHp and d.chopperPowerHp > 0 and d.chopperPowerHp) or (lc and lc.lastPowerChopper) or 0
+    local pSoil = (d.powerSoilHp and d.powerSoilHp > 0 and d.powerSoilHp) or (lc and lc.lastPowerSoil) or 0
     local pTot = pBase + pHdr + pProc + pChop + pSoil
-    local effHp = (d.effectiveHp and d.effectiveHp > 0 and d.effectiveHp) or (lc and lc.lastEffectiveHp) or 1
+    local effHp = (d.effectiveHp and d.effectiveHp > 0 and d.effectiveHp)
+        or (lc and lc.lastEffectiveHp and lc.lastEffectiveHp > 0 and lc.lastEffectiveHp)
+        or (lc and lc.getEnginePowerHp and gui.activeVehicle and lc:getEnginePowerHp(gui.activeVehicle)) or 1
     local combineWearPct, cutterWearPct, fuelLh = getMachineWearAndFuel(gui.activeVehicle)
 
     local phx, phy, phw, phh = oemRect(gui, 30, 330, 349, 20)
@@ -1353,7 +1374,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
 
     -- Thick 20px stacked HP bar + targetEngineLoad tick
     local sbx2, sby2, sbw2, sbh2 = oemRect(gui, 30, 362, 349, 20)
-    drawCard(gui, sbx2, sby2, sbw2, sbh2, C_FILL.trackBg, nil, 4)
+    gui:drawRect(sbx2, sby2, sbw2, sbh2, C_FILL.trackBg)
     local denom = math.max(pTot, effHp, 1)
     local curX = sbx2
     local function drawSeg(hp, col)
@@ -1392,7 +1413,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         local tx, ty, tw, th = oemRect(gui, txArt, tyArt, 169, 48)
         drawCard(gui, tx, ty, tw, th, C_FILL.cardInner, nil, 5)
         local ax, ay, aw, ah = oemRect(gui, txArt + 7, tyArt + 9, 3, 30)
-        drawCard(gui, ax, ay, aw, ah, item.col, nil, 1)
+        gui:drawRect(ax, ay, aw, ah, item.col)
         local share = (pTot > 0.1) and math.floor((item.hp / pTot) * 100 + 0.5) or 0
         drawTextAt(tx + (18 / 169) * tw, ty + th * 0.62, 9.2 * fScale, item.lbl, C_TXT.dim, RenderText.ALIGN_LEFT, false)
         drawTextAt(tx + tw - (10 / 169) * tw, ty + th * 0.62, 9.0 * fScale, string.format("%d%%", share), C_TXT.muted, RenderText.ALIGN_RIGHT, true)
@@ -1419,9 +1440,12 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         drawTextAt(alx + alw * 0.5, aly + (alh - 8.8 * fScale * 0.72) * 0.5, 8.8 * fScale, "AUTO-LEVEL", C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
     end
 
-    local rollDeg = (lc and lc.smoothedBodyRollDeg) or 0
-    local pitchDeg = (lc and lc.smoothedBodyPitchDeg) or 0
+    local rollDeg = (d.bodyRollDeg ~= nil and d.bodyRollDeg ~= 0 and d.bodyRollDeg) or (lc and lc.smoothedBodyRollDeg) or 0
+    local pitchDeg = (d.bodyPitchDeg ~= nil and d.bodyPitchDeg ~= 0 and d.bodyPitchDeg) or (lc and lc.smoothedBodyPitchDeg) or 0
     local weedPct = ((d.weedRatio) or 0) * 100
+    if lc and lc.calculateWearLoss and gui.activeVehicle and ((lc.cutterWearLoss or 0) == 0 and (lc.combineWearLoss or 0) == 0) then
+        lc:calculateWearLoss(gui.activeVehicle)
+    end
     local cWearLoss = (lc and lc.cutterWearLoss) or 0
     local mWearLoss = (lc and lc.combineWearLoss) or 0
     local unitWearLbl = (machineType == "grain") and tr("rhm_oem_wear_thresher", "Thresher Wear") or tr("rhm_oem_wear_unit", "Unit Wear")
@@ -1440,7 +1464,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.72, 9.2 * fScale, tr("rhm_oem_roll_pitch", "Roll / Pitch"), C_TXT.dim, RenderText.ALIGN_LEFT, false)
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.38, 15.5 * fScale, string.format("%.1f° / %.1f°", rollDeg, pitchDeg), C_TXT.white, RenderText.ALIGN_LEFT, true)
         local tbx, tby, tbw, tbh = oemRect(gui, txArt + 12, tyArt + 64, 145, 6)
-        drawCard(gui, tbx, tby, tbw, tbh, C_FILL.trackBg, nil, 3)
+        gui:drawRect(tbx, tby, tbw, tbh, C_FILL.trackBg)
         local centerR = 0.5 + math.max(-0.5, math.min(0.5, rollDeg / 30.0))
         gui:drawRect(tbx + tbw * 0.5 - tickW * 0.5, tby - 0.0015, tickW, tbh + 0.003, C_FILL.iconDim)
         local fillCol = (math.abs(rollDeg) >= 8) and C_FILL.amber or C_FILL.cyan
@@ -1509,12 +1533,14 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
     drawOemButton(gui, 16, 68, 122, 32, tr("rhm_oem_filter_all", "All Profiles"), function()
         gui.oemProfileFilter = 1
         gui.profileScrollOffset = 0
+        gui.selectedProfileIndex = 1
     end, (filterMode == 1) and C_FILL.lime or C_FILL.btnBg, (filterMode == 1) and C_FILL.lime or C_FILL.btnBrd, (filterMode == 1) and C_TXT.darkTxt or C_TXT.text, 10.5, fScale,
         (filterMode == 1) and C_FILL.limeHover or C_FILL.btnHover, (filterMode == 1) and C_FILL.limeHover or C_FILL.btnHoverBrd, (filterMode == 1) and C_TXT.darkTxt or C_TXT.white)
 
     drawOemButton(gui, 146, 68, 152, 32, tr("rhm_oem_filter_crop", "Current Crop"), function()
         gui.oemProfileFilter = 2
         gui.profileScrollOffset = 0
+        gui.selectedProfileIndex = 1
     end, (filterMode == 2) and C_FILL.lime or C_FILL.btnBg, (filterMode == 2) and C_FILL.lime or C_FILL.btnBrd, (filterMode == 2) and C_TXT.darkTxt or C_TXT.text, 10.5, fScale,
         (filterMode == 2) and C_FILL.limeHover or C_FILL.btnHover, (filterMode == 2) and C_FILL.limeHover or C_FILL.btnHoverBrd, (filterMode == 2) and C_TXT.darkTxt or C_TXT.white)
 
@@ -1574,10 +1600,24 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
         drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, cropDisp, isSel and C_TXT.limeBright or C_TXT.text, RenderText.ALIGN_CENTER, true)
 
         local s = pr.settings or {}
-        local sumStr = string.format("%s · %s · %d%%",
-            formatParamPhys("grain", "rotor", s.rotor or 50),
-            formatParamPhys("grain", "fan", s.fan or 50),
-            s.targetEngineLoad or 90)
+        local pMType = pr.machineType or machineType or "grain"
+        local sumStr
+        if pMType == "forage" then
+            sumStr = string.format("%s · %s · %d%%",
+                formatParamPhys(pMType, "chopLength", s.chopLength or 50),
+                formatParamPhys(pMType, "blower", s.blower or 50),
+                s.targetEngineLoad or 90)
+        elseif pMType == "root" then
+            sumStr = string.format("%s · %s · %d%%",
+                formatParamPhys(pMType, "shakingIntensity", s.shakingIntensity or 50),
+                formatParamPhys(pMType, "fan", s.fan or 50),
+                s.targetEngineLoad or 90)
+        else
+            sumStr = string.format("%s · %s · %d%%",
+                formatParamPhys(pMType, "rotor", s.rotor or 50),
+                formatParamPhys(pMType, "fan", s.fan or 50),
+                s.targetEngineLoad or 90)
+        end
         drawTextAt(rx + rw * 0.04, ry + rh * 0.44, 9.2 * fScale, sumStr, C_TXT.dim, RenderText.ALIGN_LEFT, false)
 
         drawOemButton(gui, px + 12, py + 54, 102, 28, tr("rhm_oem_load", "Load"), function()

@@ -374,6 +374,8 @@ function RHMSettings:resetToDefaults()
     self.alarmMode = RHMSettings.ALARM_MODE_SMART
     self.enableAlarmSound = true
     self.soundVolume = 1.0
+    self.hudStyle = RHMSettings.HUD_STYLE_EXPANDED
+    self.hudDocked = true
     self.hudLayout = RHMSettings.HUD_LAYOUT_OEM
     self.terminalStyle = RHMSettings.TERMINAL_STYLE_OEM
     self.hudPosX = nil -- EN: Reset to automatic HUD positioning / UA: Скидаємо на автоматичну позицію HUD
