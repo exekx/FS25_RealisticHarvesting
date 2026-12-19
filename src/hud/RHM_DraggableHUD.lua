@@ -15,7 +15,7 @@ local HUD_BG_COLOR = HUD.COLOR.BACKGROUND
 local DOCK_INNER_BG = {0.04, 0.08, 0.02, 0.60}
 local SNAP_OUTER_COLOR = {0.0, 0.0, 0.0, 0.88}
 local SNAP_GREEN_FALLBACK = {0.61, 0.85, 0.15, 1.0}
-local HUD_HEADER_HEIGHT_BASE = 0.0170
+local HUD_HEADER_HEIGHT_BASE = 0.0205
 local HUD_BODY_HEIGHT_COMPACT = 0.042
 local HUD_BODY_HEIGHT_EXPANDED = 0.082
 local HUD_BRAND_TITLE = "REALISTIC HARVESTING"
@@ -1097,15 +1097,36 @@ function RHMDraggableHUD:draw()
     self:drawRect(x + 0.006 * self.uiScale, hdrLineY, w - 0.012 * self.uiScale, g_pixelSizeY, 1.0, 1.0, 1.0, 0.25)
     self:drawRect(x + 0.0060 * self.uiScale, hdrY + hdrH * 0.22, 0.0022 * self.uiScale, hdrH * 0.56, 0.525, 0.710, 0.0, 1.0)
 
-    local brandFontSize = 0.0090 * self.uiScale
-    local verFontSize = 0.0086 * self.uiScale
+    local brandFontSize = 0.0114 * self.uiScale
+    local verFontSize = 0.0106 * self.uiScale
+    local verText = getHudVersionText()
+    local brandX = x + 0.0110 * self.uiScale
+    local verRightX = x + w - 0.0065 * self.uiScale
     setTextBold(true)
+    if getTextWidth ~= nil then
+        local availW = (verRightX - brandX) - (0.006 * self.uiScale)
+        local totalW = (getTextWidth(brandFontSize, HUD_BRAND_TITLE) or 0) + (getTextWidth(verFontSize, verText) or 0)
+        if totalW > availW and totalW > 0 and availW > 0 then
+            local shrink = availW / totalW
+            brandFontSize = brandFontSize * shrink
+            verFontSize = verFontSize * shrink
+        end
+    end
+    local brandY = hdrY + (hdrH - brandFontSize * 0.72) * 0.5
+    local verY = hdrY + (hdrH - verFontSize * 0.72) * 0.5
+
     setTextAlignment(RenderText.ALIGN_LEFT)
+    setTextColor(0.0, 0.0, 0.0, 0.70)
+    renderText(brandX + g_pixelSizeX, brandY - g_pixelSizeY, brandFontSize, HUD_BRAND_TITLE)
     setTextColor(1.0, 1.0, 1.0, 1.0)
-    renderText(x + 0.0110 * self.uiScale, hdrY + (hdrH - brandFontSize * 0.72) * 0.5, brandFontSize, HUD_BRAND_TITLE)
+    renderText(brandX, brandY, brandFontSize, HUD_BRAND_TITLE)
+
     setTextAlignment(RenderText.ALIGN_RIGHT)
-    setTextColor(0.65, 0.89, 0.05, 1.0)
-    renderText(x + w - 0.0065 * self.uiScale, hdrY + (hdrH - verFontSize * 0.72) * 0.5, verFontSize, getHudVersionText())
+    setTextColor(0.0, 0.0, 0.0, 0.70)
+    renderText(verRightX + g_pixelSizeX, verY - g_pixelSizeY, verFontSize, verText)
+    setTextColor(0.62, 0.94, 0.12, 1.0)
+    renderText(verRightX, verY, verFontSize, verText)
+
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(false)
 

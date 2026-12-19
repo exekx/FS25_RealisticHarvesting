@@ -9,12 +9,12 @@
     <FrameReference ref="RHM_HarvestHistoryMoistureMap" name="RHM_HarvestHistoryMoistureMap" id="pageMoistureMap"/>
   </Paging>
   <!-- Shared Top-Right Brand Badge (fixed position across all 5 tabs) -->
-  <GuiElement id="rhmBrandBadge" profile="rhmMenuBrandContainer" position="-34px -28px" size="326px 32px">
-    <RoundCorner profile="rhmMenuBrandBg" position="0px 0px" size="326px 32px" />
-    <Bitmap profile="rhmMenuBrandNotch" position="12px -8px" size="3px 16px" />
-    <Text id="rhmBrandTitleText" profile="rhmMenuBrandTitle" position="24px 0px" size="174px 32px" text="REALISTIC HARVESTING" />
-    <Bitmap profile="rhmMenuBrandSep" position="202px -9px" size="1px 14px" />
-    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="210px 0px" size="104px 32px" text="v1.6.5.5-beta-1" />
+  <GuiElement id="rhmBrandBadge" profile="rhmMenuBrandContainer" position="-34px -26px" size="362px 34px">
+    <RoundCorner profile="rhmMenuBrandBg" position="0px 0px" size="362px 34px" />
+    <Bitmap profile="rhmMenuBrandNotch" position="12px -8px" size="3px 18px" />
+    <Text id="rhmBrandTitleText" profile="rhmMenuBrandTitle" position="24px 0px" size="200px 34px" text="REALISTIC HARVESTING" />
+    <Bitmap profile="rhmMenuBrandSep" position="228px -9px" size="1px 16px" />
+    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="236px 0px" size="114px 34px" text="v1.6.5.5-beta-1" />
   </GuiElement>
   <Bitmap profile="fs25_tabListContainer" id="header">
     <MultiTextOption profile="uiInGameMenuHeaderSelector" onClick="onClickPageSelection" id="pageSelector" soundDisabled="true" />

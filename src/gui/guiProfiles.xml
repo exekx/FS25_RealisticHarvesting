@@ -605,7 +605,7 @@
     </Profile>
 
     <Profile name="rhmMenuBrandTitle" extends="baseReference" with="anchorTopLeft">
-        <textSize value="12px" />
+        <textSize value="14px" />
         <textBold value="true" />
         <textUpperCase value="true" />
         <textColor value="$preset_fs25_colorMainLight" />
@@ -614,7 +614,7 @@
     </Profile>
 
     <Profile name="rhmMenuBrandVersion" extends="baseReference" with="anchorTopLeft">
-        <textSize value="12px" />
+        <textSize value="14px" />
         <textBold value="true" />
         <textColor value="$preset_fs25_colorMainHighlight" />
         <textAlignment value="right" />

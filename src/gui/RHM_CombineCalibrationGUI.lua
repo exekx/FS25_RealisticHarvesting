@@ -225,8 +225,8 @@ local UI_CONFIG = {
         pillValueText    = { 0.050, 0.070, 0.050, 1.00 },    -- Bold Dark Text (#0D120D)
 
         -- Top Header Elements
-        versionPillBg    = { 0.008, 0.016, 0.004, 0.90 },
-        versionPillText  = { 0.650, 0.890, 0.050, 1.00 },
+        versionPillBg    = { 0.010, 0.022, 0.004, 0.94 },
+        versionPillText  = { 0.620, 0.940, 0.120, 1.00 },
         cropSelectorBg   = { 0.0001, 0.0001, 0.0001, 0.30 }, -- Linear rgba(2, 2, 2, 0.30)
         cropSelectorBrd  = { 0.133, 0.133, 0.133, 1.00 },    -- #222222 2px Solid Border
         cropSelectorText = { 1.000, 1.000, 1.000, 1.00 },    -- Crisp Pure White Text (#FFFFFF)
@@ -257,20 +257,20 @@ local UI_CONFIG = {
         textDim          = { 0.650, 0.680, 0.720, 1.00 },    -- Secondary Dim Grey
     },
 
-    -- 2. Dimensions & Spacings (Figma 802 x 601 Reference Scale w/ Top Brand Strip)
+    -- 2. Dimensions & Spacings (Figma 802 x 603 Reference Scale w/ Top Brand Strip)
     layout = {
         artboardW        = 802,
-        artboardH        = 601,
-        topBarShift      = 28,
+        artboardH        = 603,
+        topBarShift      = 30,
         topBarY          = 14,
-        topBarH          = 22,
+        topBarH          = 24,
         brandBarX        = 19,
         brandBarW        = 721,
         chassisRadius    = 10,
         screenRadius     = 10,
         bezelPad         = 10,
 
-        -- Header (H = 21, Top = 20 shifted +28 -> 48; right edge flush at 783)
+        -- Header (H = 21, Top = 20 shifted +30 -> 50; right edge flush at 783)
         headerY          = 20,
         headerH          = 21,
         cropPrevX        = 202,
@@ -288,7 +288,7 @@ local UI_CONFIG = {
         tierBadgeX       = 671,
         tierBadgeW       = 112,
         closeBtnX        = 746,
-        closeBtnY        = 14,
+        closeBtnY        = 15,
         closeBtnW        = 37,
         closeBtnH        = 22,
 
@@ -1803,14 +1803,14 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     local _, bbY, _, bbH = self:figmaToScreen(
         20, UI_CONFIG.layout.topBarY, 720, UI_CONFIG.layout.topBarH, true
     )
-    local bnX, bnY, bnW, bnH = self:figmaToScreen(20, UI_CONFIG.layout.topBarY + 3, 8, 16, true)
+    local bnX, bnY, bnW, bnH = self:figmaToScreen(20, UI_CONFIG.layout.topBarY + 4, 8, 16, true)
     if self.uiUVs and self.uiUVs["category_notch"] then
         self:drawUITexture("category_notch", bnX, bnY, bnW, bnH)
     else
         self:drawPanelBackground(bnX, bnY, bnW, bnH, UI_CONFIG.colors.categoryNotch, 3)
     end
 
-    local brandFontSize = 11.0 * fScale
+    local brandFontSize = 13.0 * fScale
     local brandText = "REALISTIC HARVESTING"
     local brandTextX, _, _, _ = self:figmaToScreen(34, UI_CONFIG.layout.topBarY, 240, UI_CONFIG.layout.topBarH, true)
     setTextAlignment(RenderText.ALIGN_LEFT)
@@ -1824,14 +1824,14 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
         self._cachedVersionText = verText
     end
     verText = verText or "v1.6.5.5-beta-1"
-    local verFontSize = 9.5 * fScale
-    local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (150.0 / UI_CONFIG.layout.artboardW * ui.w)
-    local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (56.0 / UI_CONFIG.layout.artboardW * ui.w)
-    local pillPadX = 8.0 / UI_CONFIG.layout.artboardW * ui.w
+    local verFontSize = 11.2 * fScale
+    local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (170.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (68.0 / UI_CONFIG.layout.artboardW * ui.w)
+    local pillPadX = 9.0 / UI_CONFIG.layout.artboardW * ui.w
     local pillGapX = 10.0 / UI_CONFIG.layout.artboardW * ui.w
     local vpX = brandTextX + brandTextW + pillGapX
     local vpW = verTextW + pillPadX * 2
-    local vpH = bbH * 0.80
+    local vpH = bbH * 0.84
     local vpY = bbY + (bbH - vpH) * 0.5
     self:drawPanelBackground(vpX, vpY, vpW, vpH, UI_CONFIG.colors.versionPillBg, 4)
     setTextAlignment(RenderText.ALIGN_CENTER)
@@ -1840,7 +1840,7 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
     renderText(vpX + vpW * 0.5, vpY + (vpH - verFontSize * 0.72) * 0.5, verFontSize, verText)
 
     -- Subtle divider separating top brand bar from vehicle & telemetry row
-    local sepX, sepY, sepW, sepH = self:figmaToScreen(20, 40, 763, 1, true)
+    local sepX, sepY, sepW, sepH = self:figmaToScreen(20, 42, 763, 1, true)
     self:drawRect(sepX, sepY, sepW, sepH, UI_CONFIG.colors.dividerLine)
 
     -- Raised Close Button [X] at (746, 14, 37, 22) in the top brand strip (noTopShift)
