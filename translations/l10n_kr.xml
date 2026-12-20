@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="난이도" />
         <text name="rhm_difficulty_motor" text="엔진 출력 제한" />
         <text name="rhm_difficulty_motor_short" text="엔진 제한" />
-        <text name="rhm_difficulty_motor_long" text="엔진 부하 물리를 결정합니다. 아케이드 = 비활성화(과부하 없음), 보통 = +35% 여유 출력, 사실적 = 100% 실제 물리 시뮬레이션." />
+        <text name="rhm_difficulty_motor_long" text="엔진 부하 물리를 결정합니다. 아케이드 = 비활성화(과부하 없음), 보통 = +18% 여유 출력, 사실적 = 100% 실제 물리 시뮬레이션." />
         <text name="rhm_difficulty_loss" text="수확 손실 페널티" />
         <text name="rhm_difficulty_loss_short" text="손실 페널티" />
         <text name="rhm_difficulty_loss_long" text="수확 손실율을 결정합니다. 아케이드 = 0%(손실 없음), 보통 = 표준 손실, 사실적 = 증가된 손실(200%)." />
         <text name="rhm_diff_1" text="아케이드" />
-        <text name="rhm_difficulty_long" text="아케이드: 과부하나 손실 없음. 보통: 균형 잡힌 물리(+35%). 사실적: 순수 시뮬레이션(0%)." />
+        <text name="rhm_difficulty_long" text="아케이드: 과부하나 손실 없음. 보통: 균형 잡힌 물리(+18%). 사실적: 순수 시뮬레이션(0%)." />
         <text name="rhm_diff_2" text="보통" />
         <text name="rhm_diff_3" text="사실적" />
         <text name="rhm_show_yield" text="수확량 모니터 표시" />

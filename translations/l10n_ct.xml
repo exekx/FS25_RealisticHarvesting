@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="難度" />
         <text name="rhm_difficulty_motor" text="引擎功率限制" />
         <text name="rhm_difficulty_motor_short" text="引擎限制" />
-        <text name="rhm_difficulty_motor_long" text="決定引擎負載物理。街機 = 禁用（無過載減速），普通 = +35% 功率餘量，真實 = 100% 真實物理模擬。" />
+        <text name="rhm_difficulty_motor_long" text="決定引擎負載物理。街機 = 禁用（無過載減速），普通 = +18% 功率餘量，真實 = 100% 真實物理模擬。" />
         <text name="rhm_difficulty_loss" text="作物損失懲罰" />
         <text name="rhm_difficulty_loss_short" text="損失懲罰" />
         <text name="rhm_difficulty_loss_long" text="決定作物損失率。街機 = 0%（無損失），普通 = 標準損失，真實 = 增加損失（200%）。" />
         <text name="rhm_diff_1" text="街機" />
-        <text name="rhm_difficulty_long" text="街機：無過載或作物損失。普通：平衡物理（+35%）。真實：純粹模擬（0%）。" />
+        <text name="rhm_difficulty_long" text="街機：無過載或作物損失。普通：平衡物理（+18%）。真實：純粹模擬（0%）。" />
         <text name="rhm_diff_2" text="普通" />
         <text name="rhm_diff_3" text="真實" />
         <text name="rhm_show_yield" text="顯示產量監控" />

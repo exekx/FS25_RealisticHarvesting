@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Svårighetsgrad" />
         <text name="rhm_difficulty_motor" text="Motoreffektbegränsning" />
         <text name="rhm_difficulty_motor_short" text="Motorgräns" />
-        <text name="rhm_difficulty_motor_long" text="Bestämmer motorbelastningsfysik. Arkad = Inaktiverad (ingen överbelastning), Normal = +35% effektreserv, Realistisk = 100% autentisk fysik." />
+        <text name="rhm_difficulty_motor_long" text="Bestämmer motorbelastningsfysik. Arkad = Inaktiverad (ingen överbelastning), Normal = +18% effektreserv, Realistisk = 100% autentisk fysik." />
         <text name="rhm_difficulty_loss" text="Skördeförluststraff" />
         <text name="rhm_difficulty_loss_short" text="Förluststraff" />
         <text name="rhm_difficulty_loss_long" text="Bestämmer skördeförlust. Arkad = 0% (ingen förlust), Normal = standardförlust, Realistisk = ökad förlust (200%)." />
         <text name="rhm_diff_1" text="Arkad" />
-        <text name="rhm_difficulty_long" text="Arkad: Ingen överbelastning eller skördeförlust. Normal: Balanserad fysik (+35%). Realistisk: Ren simulering (0%)." />
+        <text name="rhm_difficulty_long" text="Arkad: Ingen överbelastning eller skördeförlust. Normal: Balanserad fysik (+18%). Realistisk: Ren simulering (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistisk" />
         <text name="rhm_show_yield" text="Visa skördemätare" />

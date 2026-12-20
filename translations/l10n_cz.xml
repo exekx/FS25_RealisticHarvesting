@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Obtížnost" />
         <text name="rhm_difficulty_motor" text="Výkon motoru" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Určuje fyziku zatížení motoru. Arkáda = Vypnuto (bez přetížení), Normální = +35% výkonové rezervy, Realistická = 100% autentická fyzika." />
+        <text name="rhm_difficulty_motor_long" text="Určuje fyziku zatížení motoru. Arkáda = Vypnuto (bez přetížení), Normální = +18% výkonové rezervy, Realistická = 100% autentická fyzika." />
         <text name="rhm_difficulty_loss" text="Ztráta úrody" />
         <text name="rhm_difficulty_loss_short" text="Ztráta" />
         <text name="rhm_difficulty_loss_long" text="Určuje ztráty plodin. Arkáda = 0% (žádné ztráty), Normální = standardní ztráty, Realistická = zvýšené ztráty (200%)." />
         <text name="rhm_diff_1" text="Arkáda" />
-        <text name="rhm_difficulty_long" text="Arkáda: Bez přetížení a ztrát (čistá vanilla). Normální: Vyvážená fyzika (+35%). Realistická: Čistá simulace (0%)." />
+        <text name="rhm_difficulty_long" text="Arkáda: Bez přetížení a ztrát (čistá vanilla). Normální: Vyvážená fyzika (+18%). Realistická: Čistá simulace (0%)." />
         <text name="rhm_diff_2" text="Normální" />
         <text name="rhm_diff_3" text="Realistická" />
         <text name="rhm_show_yield" text="Zobrazit monitor výnosu" />

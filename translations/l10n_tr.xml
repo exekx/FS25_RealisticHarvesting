@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Zorluk" />
         <text name="rhm_difficulty_motor" text="Motor Güç Limiti" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Motor yükü fiziğini belirler. Arcade = Devre dışı (aşırı yük yok), Normal = +%35 güç rezervi, Gerçekçi = %100 özgün fizik." />
+        <text name="rhm_difficulty_motor_long" text="Motor yükü fiziğini belirler. Arcade = Devre dışı (aşırı yük yok), Normal = +%18 güç rezervi, Gerçekçi = %100 özgün fizik." />
         <text name="rhm_difficulty_loss" text="Ürün Kaybı" />
         <text name="rhm_difficulty_loss_short" text="Kayıp" />
         <text name="rhm_difficulty_loss_long" text="Ürün kayıplarını belirler. Arcade = %0 (ürün kaybı yok), Normal = standart kayıplar, Gerçekçi = artırılmış kayıplar (%200)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Aşırı yük veya kayıp yok (saf vanilla). Normal: Dengeli fizik (+%35). Gerçekçi: Saf simülasyon (%0)." />
+        <text name="rhm_difficulty_long" text="Arcade: Aşırı yük veya kayıp yok (saf vanilla). Normal: Dengeli fizik (+%18). Gerçekçi: Saf simülasyon (%0)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Gerçekçi" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />

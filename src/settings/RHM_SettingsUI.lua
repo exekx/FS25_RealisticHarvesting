@@ -332,7 +332,7 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.clogFactorsOption = clogFactorsOpt
 
     local clogSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "clog_slowdown", "rhm_setting_clog_slowdown_title", "rhm_setting_clog_slowdown_desc",
-        settings.clogAutoSlowdown == true,
+        settings.clogAutoSlowdown ~= false,
         function(val)
             if not settings:canChangeServerSettings() then return end
             settings.clogAutoSlowdown = val
@@ -590,7 +590,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.cloggingModeOption,      settings.cloggingMode or 2, not isAdmin)
     setOpt(RHMSettingsUI.clogSensitivityOption,   settings.clogSensitivity or 2, (not isAdmin) or (not clogOn))
     setOpt(RHMSettingsUI.clogFactorsOption,       settings.clogFactors or 2, (not isAdmin) or (not clogOn))
-    setOpt(RHMSettingsUI.clogAutoSlowdownOption,  (settings.clogAutoSlowdown == true) and 2 or 1, (not isAdmin) or (not clogOn))
+    setOpt(RHMSettingsUI.clogAutoSlowdownOption,  (settings.clogAutoSlowdown ~= false) and 2 or 1, (not isAdmin) or (not clogOn))
 
     -- Game Settings: Controls, AI & Trip
     setOpt(RHMSettingsUI.tierProgressionModeOption, (settings.tierProgressionMode == 2) and 2 or 1, not isAdmin)

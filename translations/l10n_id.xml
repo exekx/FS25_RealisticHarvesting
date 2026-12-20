@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Tingkat Kesulitan" />
         <text name="rhm_difficulty_motor" text="Batas Tenaga Mesin" />
         <text name="rhm_difficulty_motor_short" text="Batas Mesin" />
-        <text name="rhm_difficulty_motor_long" text="Menentukan fisika beban mesin. Arcade = Nonaktif (tanpa beban berlebih), Normal = +35% ruang tenaga, Realistis = 100% fisika autentik." />
+        <text name="rhm_difficulty_motor_long" text="Menentukan fisika beban mesin. Arcade = Nonaktif (tanpa beban berlebih), Normal = +18% ruang tenaga, Realistis = 100% fisika autentik." />
         <text name="rhm_difficulty_loss" text="Penalti Kehilangan Hasil" />
         <text name="rhm_difficulty_loss_short" text="Penalti Susut" />
         <text name="rhm_difficulty_loss_long" text="Menentukan susut panen. Arcade = 0% (tanpa susut), Normal = susut standar, Realistis = susut lebih tinggi (200%)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Tanpa beban berlebih atau susut. Normal: Fisika seimbang (+35%). Realistis: Simulasi murni (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: Tanpa beban berlebih atau susut. Normal: Fisika seimbang (+18%). Realistis: Simulasi murni (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistis" />
         <text name="rhm_show_yield" text="Tampilkan Monitor Hasil" />

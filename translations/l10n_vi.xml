@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Độ khó" />
         <text name="rhm_difficulty_motor" text="Giới hạn công suất động cơ" />
         <text name="rhm_difficulty_motor_short" text="Giới hạn động cơ" />
-        <text name="rhm_difficulty_motor_long" text="Xác định vật lý tải động cơ. Arcade = Tắt (không quá tải), Normal = +35% dự trữ công suất, Realistic = 100% vật lý thực tế." />
+        <text name="rhm_difficulty_motor_long" text="Xác định vật lý tải động cơ. Arcade = Tắt (không quá tải), Normal = +18% dự trữ công suất, Realistic = 100% vật lý thực tế." />
         <text name="rhm_difficulty_loss" text="Phạt thất thoát mùa màng" />
         <text name="rhm_difficulty_loss_short" text="Phạt thất thoát" />
         <text name="rhm_difficulty_loss_long" text="Xác định tỷ lệ thất thoát. Arcade = 0% (không hao hụt), Normal = hao hụt chuẩn, Realistic = hao hụt tăng cao (200%)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Không quá tải hoặc thất thoát. Normal: Vật lý cân bằng (+35%). Realistic: Mô phỏng thuần túy (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: Không quá tải hoặc thất thoát. Normal: Vật lý cân bằng (+18%). Realistic: Mô phỏng thuần túy (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistic" />
         <text name="rhm_show_yield" text="Hiện màn hình năng suất" />

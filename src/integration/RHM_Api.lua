@@ -1785,7 +1785,7 @@ function RHM_Api.isAntiSlugEnabled(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
     local spec = combine and combine.spec_rhm_Combine
     if not spec or (spec.packageLevel or 1) < 4 then return false end
-    return spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false
+    return spec.combineMemory ~= nil and spec.combineMemory.antiSlugEnabled == true
 end
 
 ---EN: Toggles player Auto-Trim on a Tier 4 combine (synced via server event).
@@ -1949,7 +1949,7 @@ end
 ---UA: Повертає true, якщо авто-зменшення швидкості при забиванні >=65% увімкнено в серверних налаштуваннях.
 ---@return boolean
 function RHM_Api.isClogAutoSlowdownEnabled()
-    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown == true) or false
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown ~= false) or false
 end
 
 -- ============================================================================

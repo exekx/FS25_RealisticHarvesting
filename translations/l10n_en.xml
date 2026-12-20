@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Difficulty" />
         <text name="rhm_difficulty_motor" text="Engine Power Limit" />
         <text name="rhm_difficulty_motor_short" text="Engine Limit" />
-        <text name="rhm_difficulty_motor_long" text="Determines engine load physics. Arcade = Disabled (no overload), Normal = +35% power headroom, Realistic = 100% authentic physics." />
+        <text name="rhm_difficulty_motor_long" text="Determines engine load physics. Arcade = Disabled (no overload), Normal = +18% power headroom, Realistic = 100% authentic physics." />
         <text name="rhm_difficulty_loss" text="Crop Loss Penalty" />
         <text name="rhm_difficulty_loss_short" text="Loss Penalty" />
         <text name="rhm_difficulty_loss_long" text="Determines crop losses. Arcade = 0% (no crop loss), Normal = standard losses, Realistic = increased losses (200%)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: No overload or crop loss (pure vanilla). Normal: Balanced physics (+35%). Realistic: Pure simulation (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: No overload or crop loss (pure vanilla). Normal: Balanced physics (+18%). Realistic: Pure simulation (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistic" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />

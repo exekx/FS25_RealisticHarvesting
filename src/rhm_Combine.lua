@@ -119,8 +119,8 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.INT,    cur .. "#targetEngineLoad", "Target engine load", 90)
     schema:register(XMLValueType.BOOL,   cur .. "#isCalibrated",    "Combine calibration status", true)
     schema:register(XMLValueType.STRING, cur .. "#calibratedCrops", "List of calibrated crops", "")
-    schema:register(XMLValueType.BOOL,   cur .. "#playerAutoTrim",  "Player Auto-Trim enabled (Tier 4)", true)
-    schema:register(XMLValueType.BOOL,   cur .. "#antiSlugEnabled", "Active Anti-Slug enabled (Tier 4)", true)
+    schema:register(XMLValueType.BOOL,   cur .. "#playerAutoTrim",  "Player Auto-Trim enabled (Tier 4)", false)
+    schema:register(XMLValueType.BOOL,   cur .. "#antiSlugEnabled", "Active Anti-Slug enabled (Tier 4)", false)
     schema:register(XMLValueType.STRING, cur .. "#machineId",       "Persistent machine identifier", "")
 
     local tripKey = basePath .. ".trip"
@@ -2825,9 +2825,9 @@ function rhm_Combine:getSpeedLimit(superFunc, onlyIfWorking)
     -- UA: Перевіряємо чи увімкнено обмеження швидкості в налаштуваннях (авто-гальмування від забивання >=65% діє коли увімкнено перемикач, або при 100% клині).
     local settingsLimit = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local clogLvlForLimit = ((spec.data and spec.data.clogLevel) or (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0)
-    local autoSlowSetting = settingsLimit and settingsLimit.clogAutoSlowdown == true
+    local autoSlowSetting = (not settingsLimit) or (settingsLimit.clogAutoSlowdown ~= false)
     local antiSlugForLimit = (spec.packageLevel or 1) >= 4
-        and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+        and (spec.combineMemory ~= nil and spec.combineMemory.antiSlugEnabled == true)
         and (not settingsLimit or (settingsLimit.cloggingMode or 2) > 1)
         and clogLvlForLimit >= 20.0
     local isClogSlowdown = (clogLvlForLimit >= 100.0) or (autoSlowSetting and clogLvlForLimit >= 65.0) or antiSlugForLimit
@@ -3778,11 +3778,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
             local clogLvlClient = (spec.data and spec.data.clogLevel) or 0
             local antiSlugClient = (spec.packageLevel or 1) >= 4
-                and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+                and (spec.combineMemory ~= nil and spec.combineMemory.antiSlugEnabled == true)
                 and (not settings or (settings.cloggingMode or 2) > 1)
                 and clogLvlClient >= 20.0
             local isClogSlowdownClient = (clogLvlClient >= 100.0)
-                or (settings and settings.clogAutoSlowdown == true and clogLvlClient >= 65.0)
+                or (((not settings) or settings.clogAutoSlowdown ~= false) and clogLvlClient >= 65.0)
                 or antiSlugClient
             local speedLimitEnabled = (not settings or settings.enableSpeedLimit) or isClogSlowdownClient
             local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownClient)
@@ -4651,11 +4651,11 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local clogLvlNow = (spec.cloggingSystem and spec.cloggingSystem.clogLevel) or (spec.data and spec.data.clogLevel) or 0
                 local antiSlugServer = (spec.packageLevel or 1) >= 4
-                    and (spec.combineMemory == nil or spec.combineMemory.antiSlugEnabled ~= false)
+                    and (spec.combineMemory ~= nil and spec.combineMemory.antiSlugEnabled == true)
                     and (not settings or (settings.cloggingMode or 2) > 1)
                     and clogLvlNow >= 20.0
                 local isClogSlowdownServer = (not isAI) and ((clogLvlNow >= 100.0)
-                    or ((settings and settings.clogAutoSlowdown == true) and clogLvlNow >= 65.0)
+                    or (((not settings) or settings.clogAutoSlowdown ~= false) and clogLvlNow >= 65.0)
                     or antiSlugServer)
                 local speedLimitEnabled = (settings and settings.enableSpeedLimit) or isClogSlowdownServer
                 local isArcade = (settings and settings.difficultyMotor == 1) and (not isClogSlowdownServer) -- DIFFICULTY_ARCADE
@@ -4802,7 +4802,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
         xmlFile:setValue(cur .. "#calibratedCrops", table.concat(calibList, " "))
     end
     xmlFile:setValue(cur .. "#playerAutoTrim",  mem.playerAutoTrim == true)
-    xmlFile:setValue(cur .. "#antiSlugEnabled", mem.antiSlugEnabled ~= false)
+    xmlFile:setValue(cur .. "#antiSlugEnabled", mem.antiSlugEnabled == true)
 
     if spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") then
         xmlFile:setValue(cur .. "#machineId", spec.machineId)
@@ -5050,8 +5050,8 @@ function rhm_Combine:loadFromSavegame(savegame)
                 spec.combineMemory.calibratedCrops[crop] = true
             end
         end
-        spec.combineMemory.playerAutoTrim = readBool(cur .. "#playerAutoTrim", true)
-        spec.combineMemory.antiSlugEnabled = readBool(cur .. "#antiSlugEnabled", true)
+        spec.combineMemory.playerAutoTrim = readBool(cur .. "#playerAutoTrim", false)
+        spec.combineMemory.antiSlugEnabled = readBool(cur .. "#antiSlugEnabled", false)
 
         local savedMachineId = readString(cur .. "#machineId", nil)
         if savedMachineId and savedMachineId ~= "" and not savedMachineId:find("#%d+$") then
@@ -5198,8 +5198,8 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 90)  -- targetEngineLoad
         streamWriteString(streamId, "")      -- currentCrop (empty = nil)
         streamWriteBool(streamId, false) -- crop calibration
-        streamWriteBool(streamId, true)  -- playerAutoTrim
-        streamWriteBool(streamId, true)  -- antiSlugEnabled
+        streamWriteBool(streamId, false)  -- playerAutoTrim
+        streamWriteBool(streamId, false)  -- antiSlugEnabled
         streamWriteBool(streamId, false)     -- hasTrip
         return
     end
@@ -5248,7 +5248,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteString(streamId, mem.currentCrop or "")
         streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
         streamWriteBool(streamId, mem.playerAutoTrim == true)
-        streamWriteBool(streamId, mem.antiSlugEnabled ~= false)
+        streamWriteBool(streamId, mem.antiSlugEnabled == true)
     else
         streamWriteUInt8(streamId, 50)
         streamWriteUInt8(streamId, 50)
@@ -5779,7 +5779,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteString(streamId, mem.currentCrop or "")
                 streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
                 streamWriteBool(streamId, mem.playerAutoTrim == true)
-                streamWriteBool(streamId, mem.antiSlugEnabled ~= false)
+                streamWriteBool(streamId, mem.antiSlugEnabled == true)
             else
                 streamWriteUInt8(streamId, 50)
                 streamWriteUInt8(streamId, 50)

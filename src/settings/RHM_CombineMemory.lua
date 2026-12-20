@@ -68,8 +68,8 @@ function RHM_CombineMemory.new(combine, machineType, threshingType)
     self.isCalibrated = false
     self.calibratedCrops = {}
     self.hasManualTuning = false
-    self.playerAutoTrim = true
-    self.antiSlugEnabled = true
+    self.playerAutoTrim = false
+    self.antiSlugEnabled = false
 
     self.showWarnings = true
 

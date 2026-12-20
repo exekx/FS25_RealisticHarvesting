@@ -637,7 +637,7 @@ function RHM_DiagnosticTool:collectHarvesters()
             local lossMult = (settings and settings.getLossMultiplier and settings:getLossMultiplier()) or 1.0
             local clogSensIdx = (settings and settings.clogSensitivity) or 2
             local clogFactorsIdx = (settings and settings.clogFactors) or 2
-            local clogAutoSlow = (settings and settings.clogAutoSlowdown == true)
+            local clogAutoSlow = (not settings) or (settings.clogAutoSlowdown ~= false)
             local clogSpeedMult = (sys and sys.getSpeedMultiplier and sys:getSpeedMultiplier(isAI, clogAutoSlow)) or 1.0
 
             local motorLim = nil

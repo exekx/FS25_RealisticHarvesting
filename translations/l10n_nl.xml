@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Moeilijkheidsgraad" />
         <text name="rhm_difficulty_motor" text="Motorvermogen Limiet" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Bepaalt de motorbelastingsfysica. Arcade = Uitgeschakeld (geen overbelasting), Normaal = +35% vermogensreserve, Realistisch = 100% authentieke fysica." />
+        <text name="rhm_difficulty_motor_long" text="Bepaalt de motorbelastingsfysica. Arcade = Uitgeschakeld (geen overbelasting), Normaal = +18% vermogensreserve, Realistisch = 100% authentieke fysica." />
         <text name="rhm_difficulty_loss" text="Oogstverlies" />
         <text name="rhm_difficulty_loss_short" text="Verlies" />
         <text name="rhm_difficulty_loss_long" text="Bepaalt de oogstverliezen. Arcade = 0% (geen verlies), Normaal = standaard verliezen, Realistisch = verhoogde verliezen (200%)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Geen overbelasting of oogstverlies (puur vanilla). Normaal: Gebalanceerde fysica (+35%). Realistisch: Pure simulatie (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: Geen overbelasting of oogstverlies (puur vanilla). Normaal: Gebalanceerde fysica (+18%). Realistisch: Pure simulatie (0%)." />
         <text name="rhm_diff_2" text="Normaal" />
         <text name="rhm_diff_3" text="Realistisch" />
         <text name="rhm_show_yield" text="Show Yield Monitor" />

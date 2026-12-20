@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Schwierigkeit" />
         <text name="rhm_difficulty_motor" text="Motorleistung" />
         <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Bestimmt die Motorlast-Physik. Arcade = Deaktiviert (keine Überlast), Normal = +35% Leistungsreserve, Realistisch = 100% authentische Physik." />
+        <text name="rhm_difficulty_motor_long" text="Bestimmt die Motorlast-Physik. Arcade = Deaktiviert (keine Überlast), Normal = +18% Leistungsreserve, Realistisch = 100% authentische Physik." />
         <text name="rhm_difficulty_loss" text="Ernteverlust" />
         <text name="rhm_difficulty_loss_short" text="Verlust" />
         <text name="rhm_difficulty_loss_long" text="Bestimmt die Ernteverluste. Arcade = 0% (keine Verluste), Normal = Standardverluste, Realistisch = erhöhte Verluste (200%)." />
         <text name="rhm_diff_1" text="Arkade" />
-        <text name="rhm_difficulty_long" text="Arcade: Keine Überlast oder Ernteverluste (reines Vanilla). Normal: Ausgewogene Physik (+35%). Realistisch: Reine Simulation (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: Keine Überlast oder Ernteverluste (reines Vanilla). Normal: Ausgewogene Physik (+18%). Realistisch: Reine Simulation (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistisch" />
         <text name="rhm_show_yield" text="Ertragsmonitor anzeigen" />

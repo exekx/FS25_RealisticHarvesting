@@ -26,7 +26,7 @@ RHMSettings.AI_TUNING_DISABLED = 3      -- EN: Disabled / UA: Вимкнено
 -- UA: Значення збільшення потужності, що застосовуються до розрахунку пропускної здатності двигуна.
 --     Більший буст = комбайн може збирати швидше до досягнення обмежень швидкості.
 RHMSettings.POWER_BOOST_ARCADE = 100     -- EN: 100% boost (2x throughput) / UA: 100% буст (2x пропускна здатність)
-RHMSettings.POWER_BOOST_NORMAL = 35      -- EN: 35% boost (calibrated gameplay sweet spot) / UA: 35% буст (відкалібрована комфортна гра)
+RHMSettings.POWER_BOOST_NORMAL = 18      -- EN: 18% boost (calibrated gameplay sweet spot) / UA: 18% буст (відкалібрована комфортна гра)
 RHMSettings.POWER_BOOST_REALISTIC = 0   -- EN: 0% boost (true-to-life physics) / UA: 0% буст (реалістична фізика)
 
 -- EN: Unit system constants for speed, productivity, area, and yield display.
@@ -108,7 +108,7 @@ function RHMSettings.new(manager)
     self.cloggingMode = 2               -- EN: 1=Off, 2=Reverse Only, 3=Realistic (Reverse + On-Foot) / UA: 1=Вимкнено, 2=Тільки реверс, 3=Реалістичний
     self.clogSensitivity = 2            -- EN: 1=Low (0.6x), 2=Standard (1.0x), 3=High (1.5x) / UA: 1=Низька, 2=Стандартна, 3=Висока
     self.clogFactors = 2                -- EN: 1=Overload Only, 2=All (Overload + Moisture & Weeds) / UA: 1=Тільки перевантаження, 2=Всі фактори
-    self.clogAutoSlowdown = false       -- EN: Automatic speed reduction when clogging >= 65% to prevent hard jam / UA: Авто-зменшення швидкості при забиванні >= 65%
+    self.clogAutoSlowdown = true        -- EN: Automatic speed reduction when clogging >= 65% to prevent hard jam / UA: Авто-зменшення швидкості при забиванні >= 65%
     self.alarmMode = RHMSettings.ALARM_MODE_SMART -- EN: Alarm mode (1=Smart, 2=Continuous, 3=Off) / UA: Режим зумера
     self.enableAlarmSound = true        -- EN: Cabin overload buzzer alarm / UA: Кабінний зумер перевантаження
     self.soundVolume = 1.0              -- EN: Sound volume scale (0.0 to 1.0, 0% to 100%) / UA: Рівень гучності звуків (0.0 до 1.0, 0% до 100%)
@@ -363,7 +363,7 @@ function RHMSettings:resetToDefaults()
         self.cloggingMode = 2
         self.clogSensitivity = 2
         self.clogFactors = 2
-        self.clogAutoSlowdown = false
+        self.clogAutoSlowdown = true
     end
     self.showHUD = true
     self.showYield = true

@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Vanskelighetsgrad" />
         <text name="rhm_difficulty_motor" text="Motoreffektgrense" />
         <text name="rhm_difficulty_motor_short" text="Motorgrense" />
-        <text name="rhm_difficulty_motor_long" text="Bestemmer motorbelastningsfysikk. Arkade = Deaktivert (ingen overbelastning), Normal = +35% overskuddseffekt, Realistisk = 100% autentisk fysikk." />
+        <text name="rhm_difficulty_motor_long" text="Bestemmer motorbelastningsfysikk. Arkade = Deaktivert (ingen overbelastning), Normal = +18% overskuddseffekt, Realistisk = 100% autentisk fysikk." />
         <text name="rhm_difficulty_loss" text="Avlingstap-straff" />
         <text name="rhm_difficulty_loss_short" text="Taps-straff" />
         <text name="rhm_difficulty_loss_long" text="Bestemmer avlingstap. Arkade = 0% (ikke tap), Normal = standardtap, Realistisk = økt tap (200%)." />
         <text name="rhm_diff_1" text="Arkade" />
-        <text name="rhm_difficulty_long" text="Arkade: Ingen overbelastning eller avlingstap. Normal: Balansert fysikk (+35%). Realistisk: Ren simulering (0%)." />
+        <text name="rhm_difficulty_long" text="Arkade: Ingen overbelastning eller avlingstap. Normal: Balansert fysikk (+18%). Realistisk: Ren simulering (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistisk" />
         <text name="rhm_show_yield" text="Vis avlingsmonitor" />

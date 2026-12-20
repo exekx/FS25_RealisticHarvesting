@@ -39,21 +39,21 @@ local function resolveGrainChopperSpecHp(cropUpper, hasStraw)
         return 0.0
     end
     if cropUpper:find("SORGHUM") then
-        return 0.45
+        return 0.65
     end
     if cropUpper:find("SUNFLOWER") or cropUpper:find("SAFFLOWER") then
-        return 0.35
+        return 0.50
     end
     if hasStraw then
         if cropUpper:find("OAT") or cropUpper:find("RYE") then
-            return 1.40
+            return 1.08
         end
-        return 1.25
+        return 0.95
     end
     if cropUpper:find("RICE") then
-        return 0.65
+        return 0.95
     end
-    return 0.45
+    return 0.78
 end
 
 local function resolveMachineNominalHpPerTph(calc, vehicle)
@@ -988,14 +988,20 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         -- Combines mass-proportional lifting/cleaning/conveying work with area-proportional vine/soil separation:
         --   E_spec = e_mass + (P_area_separation / baseYieldTHa)
         -- Automatically adapts across 3 t/ha leafy/pod vegetables, 20 t/ha cane, and 30-50 t/ha subterranean root crops!
-        alpha = 0.15
+        alpha = 0.22
         minFactor = 0.75
-        local eMass = 1.25
-        local areaSeparationHp = 38.0
-        if density <= 0.25 then
-            -- Low-density stalk/leaf biomass (sugarcane 0.18 kg/L, spinach 0.13 kg/L): extractor fans + cutter bars
-            eMass = 1.65 + (0.35 / math.max(0.10, density))
-            areaSeparationHp = 18.5
+        local eMass = 1.48
+        local areaSeparationHp = 56.0
+        if isSurfaceVegetableOrCane(cropName) then
+            if density <= 0.25 then
+                -- Low-density stalk/leaf biomass (sugarcane 0.18 kg/L, spinach 0.13 kg/L): extractor fans + cutter bars
+                eMass = 2.70 + (0.72 / math.max(0.10, density))
+                areaSeparationHp = 63.0
+            else
+                -- Surface pod/vine strippers (peas, green beans, cabbage)
+                eMass = 2.05
+                areaSeparationHp = 60.0
+            end
         end
         rawSpecificEnergy = eMass + (areaSeparationHp / math.max(2.2, baseYieldTHa))
 
@@ -1019,14 +1025,14 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         -- Fertilized FS25 grain/oilseed fields typically yield ~1.55x-1.95x unfertilized baseYieldTHa;
         -- anchor yRef at 1.55x with alpha = 0.50 so specific energy stays authentic on 11-16 t/ha fields
         -- without altering forage, root, cotton, grape, or olive branches.
-        yRef = math.max(1.0, baseYieldTHa * 1.55)
+        yRef = math.max(1.0, baseYieldTHa * 1.60)
         self.lastYRef = yRef
-        alpha = 0.50
+        alpha = 0.56
 
-        -- 1. Pure kernel threshing, auger elevation, and cleaning shoe load: eGrain = 1.45 HP per (t/h of grain).
+        -- 1. Pure kernel threshing, auger elevation, and cleaning shoe load: eGrain = 1.35 HP per (t/h of grain).
         -- 2. Straw & chaff (MOG) deformation, walker/rotor transport: derived directly from FS25 crop traits
         --    (windrowLiterPerSqm, cutHeight, hasWindrow, and baseYieldTHa) without any crop-name table!
-        local eGrain = 1.45
+        local eGrain = 1.35
 
         -- Base MOG power per hectare derived from physical FS25 foliage properties:
         --   a) Crops with windrow straw (hasStraw / windrowLpsqm > 0): scales with windrowLiterPerSqm relative to 3.68 L/m^2.
@@ -1037,25 +1043,25 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
         local isRowHeadCrop = cropName:find("CORN") or cropName:find("MAIZE")
             or cropName:find("SORGHUM") or cropName:find("SUNFLOWER") or cropName:find("SAFFLOWER")
         self.lastCropHasStraw = (not isRowHeadCrop) and (hasStraw == true)
-        local mogPowerPerBaseHa = 23.5
+        local mogPowerPerBaseHa = 18.5
         if cropName:find("SUNFLOWER") or cropName:find("SAFFLOWER") then
-            mogPowerPerBaseHa = 15.5
+            mogPowerPerBaseHa = 17.5
         elseif cropName:find("CORN") or cropName:find("MAIZE") or cropName:find("SORGHUM") then
-            mogPowerPerBaseHa = 17.2
+            mogPowerPerBaseHa = 19.0
         elseif hasStraw and windrowLpsqm > 0 then
-            local strawRatio = math.max(0.65, math.min(1.45, windrowLpsqm / 3.68))
+            local strawRatio = math.max(0.70, math.min(1.25, windrowLpsqm / 3.68))
             -- Light oilseeds/hulls with full windrow (density < 0.65 kg/L) have branched pod/hull volume in the drum
-            local podCanopyFactor = (density < 0.65) and 1.08 or 1.00
-            mogPowerPerBaseHa = 23.5 * strawRatio * podCanopyFactor
+            local podCanopyFactor = (density < 0.65) and 1.06 or 1.00
+            mogPowerPerBaseHa = 18.5 * strawRatio * podCanopyFactor
         elseif not hasStraw then
             if cropName:find("RICE") then
-                mogPowerPerBaseHa = 20.5
+                mogPowerPerBaseHa = 25.0
             elseif cutHeight >= 0.50 then
-                mogPowerPerBaseHa = 15.5
+                mogPowerPerBaseHa = 17.5
             elseif density >= 0.78 then
-                mogPowerPerBaseHa = 17.2
+                mogPowerPerBaseHa = 19.0
             else
-                mogPowerPerBaseHa = 19.5
+                mogPowerPerBaseHa = 22.0
             end
         end
 
@@ -1674,7 +1680,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             self.lastDrySoilBoost = dryClodDrag
             self.lastFrostSoilBoost = frostDrag
             self.lastWetSoilMult = wetSoilFactor
-            pSoil = width * 7.0 * wetSoilFactor -- ~7 HP/m dry baseline, scaling up in heavy wet, dry clod, or frozen soil
+            pSoil = width * 26.0 * wetSoilFactor -- ~26 HP/m dry baseline, scaling up in heavy wet, dry clod, or frozen soil
         end
     end
 
@@ -1899,7 +1905,7 @@ function RHM_LoadCalculator:getAntiSlugRelief(vehicle)
     if pkgLvl < 4 then
         return false, 0.0, 1.0, 0
     end
-    if rhmSpec.combineMemory ~= nil and rhmSpec.combineMemory.antiSlugEnabled == false then
+    if rhmSpec.combineMemory == nil or rhmSpec.combineMemory.antiSlugEnabled ~= true then
         return false, 0.0, 1.0, 0
     end
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
@@ -1961,7 +1967,7 @@ function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWo
         return false
     end
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-    local clogAutoSlow = settings and settings.clogAutoSlowdown == true
+    local clogAutoSlow = (not settings) or (settings.clogAutoSlowdown ~= false)
     local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
     if clogMult <= 0.01 then
         self.speedLimit = 0.001
@@ -2277,7 +2283,7 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     end
 
     local predEff = math.max(0.25, self.settingsEfficiency or 1.0)
-    local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 7.0 * predWetSoilMult * demandScale) or 0
+    local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 26.0 * predWetSoilMult * demandScale) or 0
     local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
     local pUnload = self.lastPowerUnload or 0
     local pVariable = (effectiveHp * targetLoad) - (pBase + pSoil + pHeaderFixed + pUnload)

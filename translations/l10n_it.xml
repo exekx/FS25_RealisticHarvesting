@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Difficoltà" />
         <text name="rhm_difficulty_motor" text="Potenza del motore" />
         <text name="rhm_difficulty_motor_short" text="Motore" />
-        <text name="rhm_difficulty_motor_long" text="Determina la fisica del carico motore. Arcade = Disattivato (nessun sovraccarico), Normale = +35% di potenza extra, Realistico = 100% fisica autentica." />
+        <text name="rhm_difficulty_motor_long" text="Determina la fisica del carico motore. Arcade = Disattivato (nessun sovraccarico), Normale = +18% di potenza extra, Realistico = 100% fisica autentica." />
         <text name="rhm_difficulty_loss" text="Perdita raccolto" />
         <text name="rhm_difficulty_loss_short" text="Perdita" />
         <text name="rhm_difficulty_loss_long" text="Determina le perdite di raccolto. Arcade = 0% (nessuna perdita), Normale = perdite standard, Realistico = perdite aumentate (200%)." />
         <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Nessun sovraccarico o perdita (puro vanilla). Normale: Fisica bilanciata (+35%). Realistico: Simulazione pura (0%)." />
+        <text name="rhm_difficulty_long" text="Arcade: Nessun sovraccarico o perdita (puro vanilla). Normale: Fisica bilanciata (+18%). Realistico: Simulazione pura (0%)." />
         <text name="rhm_diff_2" text="Normale" />
         <text name="rhm_diff_3" text="Realistica" />
         <text name="rhm_show_yield" text="Mostra monitor di rendimento" />

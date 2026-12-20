@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Складність" />
         <text name="rhm_difficulty_motor" text="Обмеження Потужності" />
         <text name="rhm_difficulty_motor_short" text="Потужність" />
-        <text name="rhm_difficulty_motor_long" text="Визначає фізику навантаження двигуна. Аркада = Вимкнено (без перевантаження), Норма = +35% запасу потужності, Реалізм = 100% реалістична фізика." />
+        <text name="rhm_difficulty_motor_long" text="Визначає фізику навантаження двигуна. Аркада = Вимкнено (без перевантаження), Норма = +18% запасу потужності, Реалізм = 100% реалістична фізика." />
         <text name="rhm_difficulty_loss" text="Штраф за Втрати" />
         <text name="rhm_difficulty_loss_short" text="Втрати" />
         <text name="rhm_difficulty_loss_long" text="Визначає втрати врожаю. Аркада = 0% (без втрат), Норма = стандартні втрати, Реалізм = підвищені втрати (200%)." />
         <text name="rhm_diff_1" text="Аркада" />
-        <text name="rhm_difficulty_long" text="Аркада: без перевантаження та втрат (ваніль). Норма: збалансована фізика (+35%). Реалізм: точна симуляція (0%)." />
+        <text name="rhm_difficulty_long" text="Аркада: без перевантаження та втрат (ваніль). Норма: збалансована фізика (+18%). Реалізм: точна симуляція (0%)." />
         <text name="rhm_diff_2" text="Звичайна" />
         <text name="rhm_diff_3" text="Реалістична" />
         <text name="rhm_show_yield" text="Монітор врожайності" />

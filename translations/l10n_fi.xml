@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Vaikeustaso" />
         <text name="rhm_difficulty_motor" text="Moottoritehon raja" />
         <text name="rhm_difficulty_motor_short" text="Moottoriraja" />
-        <text name="rhm_difficulty_motor_long" text="Määrittää moottorin kuormitusfysiikan. Pelihalli = Ei käytössä (ei ylikuormitusta), Normaali = +35% tehoreservi, Realistinen = 100% aito fysiikka." />
+        <text name="rhm_difficulty_motor_long" text="Määrittää moottorin kuormitusfysiikan. Pelihalli = Ei käytössä (ei ylikuormitusta), Normaali = +18% tehoreservi, Realistinen = 100% aito fysiikka." />
         <text name="rhm_difficulty_loss" text="Satotappiorangaistus" />
         <text name="rhm_difficulty_loss_short" text="Tappiorangaistus" />
         <text name="rhm_difficulty_loss_long" text="Määrittää satotappiot. Pelihalli = 0% (ei tappiota), Normaali = vakiotappiot, Realistinen = korotetut tappiot (200%)." />
         <text name="rhm_diff_1" text="Pelihalli" />
-        <text name="rhm_difficulty_long" text="Pelihalli: Ei ylikuormitusta eikä satotappioita. Normaali: Tasapainotettu fysiikka (+35%). Realistinen: Puhdas simulaatio (0%)." />
+        <text name="rhm_difficulty_long" text="Pelihalli: Ei ylikuormitusta eikä satotappioita. Normaali: Tasapainotettu fysiikka (+18%). Realistinen: Puhdas simulaatio (0%)." />
         <text name="rhm_diff_2" text="Normaali" />
         <text name="rhm_diff_3" text="Realistinen" />
         <text name="rhm_show_yield" text="Näytä satomonitori" />

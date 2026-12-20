@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Trudność" />
         <text name="rhm_difficulty_motor" text="Moc silnika" />
         <text name="rhm_difficulty_motor_short" text="Silnik" />
-        <text name="rhm_difficulty_motor_long" text="Określa fizykę obciążenia silnika. Zręcznościowy = Wyłączone (brak przeciążeń), Normalny = +35% zapasu mocy, Realistyczny = 100% autentyczna fizyka." />
+        <text name="rhm_difficulty_motor_long" text="Określa fizykę obciążenia silnika. Zręcznościowy = Wyłączone (brak przeciążeń), Normalny = +18% zapasu mocy, Realistyczny = 100% autentyczna fizyka." />
         <text name="rhm_difficulty_loss" text="Strata plonów" />
         <text name="rhm_difficulty_loss_short" text="Strata" />
         <text name="rhm_difficulty_loss_long" text="Określa straty plonów. Zręcznościowy = 0% (brak strat), Normalny = standardowe straty, Realistyczny = zwiększone straty (200%)." />
         <text name="rhm_diff_1" text="Zręcznościowy" />
-        <text name="rhm_difficulty_long" text="Arkada: Brak przeciążeń i strat (czysta wanilia). Normalna: Zbalansowana fizyka (+35%). Realistyczna: Czysta symulacja (0%)." />
+        <text name="rhm_difficulty_long" text="Arkada: Brak przeciążeń i strat (czysta wanilia). Normalna: Zbalansowana fizyka (+18%). Realistyczna: Czysta symulacja (0%)." />
         <text name="rhm_diff_2" text="Normalna" />
         <text name="rhm_diff_3" text="Realistyczna" />
         <text name="rhm_show_yield" text="Pokaż monitor plonów" />

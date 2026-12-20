@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="難易度" />
         <text name="rhm_difficulty_motor" text="エンジン出力制限" />
         <text name="rhm_difficulty_motor_short" text="エンジン制限" />
-        <text name="rhm_difficulty_motor_long" text="エンジン負荷物理を設定します。アーケード = 無効（過負荷なし）、ノーマル = +35% 出力余裕、リアル = 100% 本格物理シミュレーション。" />
+        <text name="rhm_difficulty_motor_long" text="エンジン負荷物理を設定します。アーケード = 無効（過負荷なし）、ノーマル = +18% 出力余裕、リアル = 100% 本格物理シミュレーション。" />
         <text name="rhm_difficulty_loss" text="収穫ロス率ペナルティ" />
         <text name="rhm_difficulty_loss_short" text="ロス率設定" />
         <text name="rhm_difficulty_loss_long" text="収穫ロス率を設定します。アーケード = 0%（ロスなし）、ノーマル = 標準ロス、リアル = ロス倍増（200%）。" />
         <text name="rhm_diff_1" text="アーケード" />
-        <text name="rhm_difficulty_long" text="アーケード: 過負荷やロスなし。ノーマル: バランスの取れた物理 (+35%)。リアル: 完全シミュレーション (0%)。" />
+        <text name="rhm_difficulty_long" text="アーケード: 過負荷やロスなし。ノーマル: バランスの取れた物理 (+18%)。リアル: 完全シミュレーション (0%)。" />
         <text name="rhm_diff_2" text="ノーマル" />
         <text name="rhm_diff_3" text="リアル" />
         <text name="rhm_show_yield" text="収量モニターを表示" />

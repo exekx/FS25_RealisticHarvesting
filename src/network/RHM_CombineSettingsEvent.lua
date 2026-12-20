@@ -38,7 +38,7 @@ function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, 
     if antiSlugEnabled ~= nil then
         self.antiSlugEnabled = antiSlugEnabled == true
     else
-        self.antiSlugEnabled = (mem == nil or mem.antiSlugEnabled ~= false)
+        self.antiSlugEnabled = (mem ~= nil and mem.antiSlugEnabled == true)
     end
     return self
 end
@@ -96,7 +96,7 @@ function RHM_CombineSettingsEvent:writeStream(streamId, connection)
         streamWriteString(streamId, self.cropName or "")
         streamWriteBool(streamId, self.cropCalibrated == true)
         streamWriteBool(streamId, self.playerAutoTrim == true)
-        streamWriteBool(streamId, self.antiSlugEnabled ~= false)
+        streamWriteBool(streamId, self.antiSlugEnabled == true)
         streamWriteString(streamId, self.parameter or "")
         if self.parameter == "AUTO_SET" then streamWriteBool(streamId, self.autoAccepted == true) end
     else
@@ -260,12 +260,12 @@ function RHM_CombineSettingsEvent:run(connection)
         }
         local calibrated = mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true
         local state = RHM_CombineSettingsEvent.new(self.vehicle, "", 0, true, fullSettings,
-            mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled ~= false)
+            mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled == true)
         if self.parameter == "AUTO_SET" and connection then
             -- Match the native request/response pattern: only the requester receives the result.
             g_server:broadcastEvent(state, nil, connection, self.vehicle)
             connection:sendEvent(RHM_CombineSettingsEvent.new(self.vehicle, "AUTO_SET", 0, true, fullSettings,
-                mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled ~= false))
+                mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled == true))
         else
             g_server:broadcastEvent(state, nil, nil, self.vehicle)
             if self.parameter == "AUTO_SET" and autoAccepted and g_currentMission:getIsClient() then
@@ -297,7 +297,7 @@ function RHM_CombineSettingsEvent:run(connection)
             end
             mem.isCalibrated = self.cropCalibrated == true
             mem.playerAutoTrim = (self.playerAutoTrim == true)
-            mem.antiSlugEnabled = (self.antiSlugEnabled ~= false)
+            mem.antiSlugEnabled = (self.antiSlugEnabled == true)
             if not mem.isCalibrated then mem.hasManualTuning = false end
             if mem.currentCrop and mem.currentCrop ~= "" then
                 mem.calibratedCrops = mem.calibratedCrops or {}

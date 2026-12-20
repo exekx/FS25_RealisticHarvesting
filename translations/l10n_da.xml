@@ -14,12 +14,12 @@
         <text name="rhm_difficulty" text="Sværhedsgrad" />
         <text name="rhm_difficulty_motor" text="Motoreffektbegrænsning" />
         <text name="rhm_difficulty_motor_short" text="Motorgrænse" />
-        <text name="rhm_difficulty_motor_long" text="Bestemmer motorbelastningsfysik. Arkade = Deaktiveret (ingen overbelastning), Normal = +35% overskudseffekt, Realistisk = 100% autentisk fysik." />
+        <text name="rhm_difficulty_motor_long" text="Bestemmer motorbelastningsfysik. Arkade = Deaktiveret (ingen overbelastning), Normal = +18% overskudseffekt, Realistisk = 100% autentisk fysik." />
         <text name="rhm_difficulty_loss" text="Høsttabsstraf" />
         <text name="rhm_difficulty_loss_short" text="Tabs-straf" />
         <text name="rhm_difficulty_loss_long" text="Bestemmer høsttab. Arkade = 0% (intet tab), Normal = standardtab, Realistisk = forhøjede tab (200%)." />
         <text name="rhm_diff_1" text="Arkade" />
-        <text name="rhm_difficulty_long" text="Arkade: Ingen overbelastning eller høsttab (ren standard). Normal: Balanceret fysik (+35%). Realistisk: Ren simulering (0%)." />
+        <text name="rhm_difficulty_long" text="Arkade: Ingen overbelastning eller høsttab (ren standard). Normal: Balanceret fysik (+18%). Realistisk: Ren simulering (0%)." />
         <text name="rhm_diff_2" text="Normal" />
         <text name="rhm_diff_3" text="Realistisk" />
         <text name="rhm_show_yield" text="Vis udbyttemonitor" />

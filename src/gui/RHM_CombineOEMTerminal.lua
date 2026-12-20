@@ -1027,7 +1027,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     local clogState = (d.clogState) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogState) or 0
     local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local cloggingEnabled = (rhmSettings == nil) or ((rhmSettings.cloggingMode or 2) > 1)
-    local slugOn = isT4 and cloggingEnabled and (memory == nil or memory.antiSlugEnabled ~= false)
+    local slugOn = isT4 and cloggingEnabled and memory ~= nil and memory.antiSlugEnabled == true
     local antiActive, _, _, antiReliefPct = false, 0, 1, 0
     if slugOn and lc and lc.getAntiSlugRelief then
         antiActive, _, _, antiReliefPct = lc:getAntiSlugRelief(gui.activeVehicle)
@@ -1045,7 +1045,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
 
     drawToggleButton(gui, 600, 324, 170, 34, tr("rhm_ui_anti_slug_label", "Anti-Slug"), isT4 and cloggingEnabled, slugOn, function()
         if memory and memory.requestSetAntiSlug then
-            memory:requestSetAntiSlug(not (memory.antiSlugEnabled ~= false))
+            memory:requestSetAntiSlug(not (memory.antiSlugEnabled == true))
         end
     end, fScale,
         (not cloggingEnabled and isT4) and "OFF" or (antiActive and string.format("-%d%%", antiReliefPct) or nil),
