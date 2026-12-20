@@ -51,6 +51,7 @@ local C_FILL = {
     silverBrd     = hexFill(170, 170, 170, 1.00),
     thumbBg       = hexFill(217, 217, 217, 1.00),
     thumbBrd      = hexFill(34,  34,  34,  1.00),
+    tickBrd       = hexFill(32,  32,  32,  1.00),
     amber         = hexFill(230, 162, 25,  1.00), -- #E6A219
     amberBg       = hexFill(38,  26,  9,   1.00),
     amberHover    = hexFill(52,  35,  12,  1.00),
@@ -127,6 +128,101 @@ local function drawCard(gui, rx, ry, rw, rh, fillCol, brdCol, radiusPx, borderPx
     elseif fillCol then
         gui:drawPanelBackground(rx, ry, rw, rh, fillCol, rad)
     end
+end
+
+-- Pixel-snapped stepped capsule bar (zero 9-slice pinch seams, zero allocations, works in any color)
+local function drawCapsuleBar(gui, x, y, w, h, color, roundLeft, roundRight)
+    local sw = g_screenWidth or 1920
+    local sh = g_screenHeight or 1080
+    local pxW = 1 / sw
+    local pxH = 1 / sh
+    local ix = math.floor(x * sw + 0.5)
+    local iy = math.floor(y * sh + 0.5)
+    local iw = math.max(1, math.floor(w * sw + 0.5))
+    local ih = math.max(1, math.floor(h * sh + 0.5))
+    local rL = (roundLeft ~= false)
+    local rR = (roundRight ~= false)
+
+    if (not rL and not rR) or ih < 5 then
+        gui:drawRect(ix * pxW, iy * pxH, iw * pxW, ih * pxH, color)
+        return
+    end
+
+    if ih >= 16 then
+        local l3 = rL and 3 or 0
+        local r3 = rR and 3 or 0
+        local l2 = rL and 2 or 0
+        local r2 = rR and 2 or 0
+        local l1 = rL and 1 or 0
+        local r1 = rR and 1 or 0
+        if iw - l3 - r3 >= 1 then
+            local wx = (ix + l3) * pxW
+            local ww = (iw - l3 - r3) * pxW
+            gui:drawRect(wx, iy * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 1) * pxH, ww, pxH, color)
+        end
+        if iw - l2 - r2 >= 1 then
+            local wx = (ix + l2) * pxW
+            local ww = (iw - l2 - r2) * pxW
+            gui:drawRect(wx, (iy + 1) * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 2) * pxH, ww, pxH, color)
+        end
+        if iw - l1 - r1 >= 1 then
+            local wx = (ix + l1) * pxW
+            local ww = (iw - l1 - r1) * pxW
+            gui:drawRect(wx, (iy + 2) * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 3) * pxH, ww, pxH, color)
+        end
+        gui:drawRect(ix * pxW, (iy + 3) * pxH, iw * pxW, (ih - 6) * pxH, color)
+    elseif ih >= 9 then
+        local l2 = rL and 2 or 0
+        local r2 = rR and 2 or 0
+        local l1 = rL and 1 or 0
+        local r1 = rR and 1 or 0
+        if iw - l2 - r2 >= 1 then
+            local wx = (ix + l2) * pxW
+            local ww = (iw - l2 - r2) * pxW
+            gui:drawRect(wx, iy * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 1) * pxH, ww, pxH, color)
+        end
+        if iw - l1 - r1 >= 1 then
+            local wx = (ix + l1) * pxW
+            local ww = (iw - l1 - r1) * pxW
+            gui:drawRect(wx, (iy + 1) * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 2) * pxH, ww, pxH, color)
+        end
+        gui:drawRect(ix * pxW, (iy + 2) * pxH, iw * pxW, (ih - 4) * pxH, color)
+    else
+        local l1 = rL and 1 or 0
+        local r1 = rR and 1 or 0
+        if iw - l1 - r1 >= 1 then
+            local wx = (ix + l1) * pxW
+            local ww = (iw - l1 - r1) * pxW
+            gui:drawRect(wx, iy * pxH, ww, pxH, color)
+            gui:drawRect(wx, (iy + ih - 1) * pxH, ww, pxH, color)
+        end
+        gui:drawRect(ix * pxW, (iy + 1) * pxH, iw * pxW, (ih - 2) * pxH, color)
+    end
+end
+
+-- Dark-outlined tick marker matching slider_tick's 4px silhouette (zero allocations)
+local function drawTickMarker(gui, centerX, barY, barH, fillCol, overArtPx)
+    local sw = g_screenWidth or 1920
+    local sh = g_screenHeight or 1080
+    local pxW = 1 / sw
+    local pxH = 1 / sh
+    local brdPx = math.max(1, math.floor((gui.ui.w * sw) / ART_W + 0.5))
+    local coreW = math.max(2, math.floor((2 * gui.ui.w * sw) / ART_W + 0.5))
+    local outW = coreW + brdPx * 2
+    local overPx = math.max(1, math.floor(((overArtPx or 3) * gui.ui.h * sh) / ART_H + 0.5))
+    local cxPx = math.floor(centerX * sw + 0.5)
+    local byPx = math.floor(barY * sh + 0.5)
+    local bhPx = math.max(1, math.floor(barH * sh + 0.5))
+    local ox = cxPx - math.floor(outW * 0.5)
+    local oy = byPx - overPx
+    local oh = bhPx + overPx * 2
+    gui:drawRect(ox * pxW, oy * pxH, outW * pxW, oh * pxH, C_FILL.tickBrd)
+    gui:drawRect((ox + brdPx) * pxW, (oy + brdPx) * pxH, coreW * pxW, (oh - brdPx * 2) * pxH, fillCol)
 end
 
 local function drawDivider(gui, x, y, w)
@@ -242,7 +338,7 @@ end
 -- Interactive draggable metallic slider wired directly into gui.sliders (LMB drag + click + wheel)
 local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, dispTol, isOk, fScale)
     local trackH = 10
-    local thumbW = 15
+    local thumbW = 10
     local thumbH = 20
     local isLoad = (param == "targetEngineLoad")
 
@@ -268,7 +364,7 @@ local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, 
     if gui.uiUVs and gui.uiUVs[trackTex] then
         gui:drawUITexture(trackTex, tX, tY, tW, tH, C_FILL.white)
     else
-        drawCard(gui, tX, tY, tW, tH, C_FILL.trackBg, nil, 4)
+        drawCapsuleBar(gui, tX, tY, tW, tH, C_FILL.trackBg, true, true)
     end
 
     local optMinR, optMaxR = nil, nil
@@ -295,7 +391,7 @@ local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, 
             end
         else
             local fx, fy, fw, fh = oemRect(gui, x + 1, y + 1, math.max(2, fillPx), 8)
-            drawCard(gui, fx, fy, fw, fh, (hasOpt and not isOk) and C_FILL.amber or C_FILL.lime, nil, 3)
+            drawCapsuleBar(gui, fx, fy, fw, fh, (hasOpt and not isOk) and C_FILL.amber or C_FILL.lime, true, true)
         end
     end
 
@@ -866,10 +962,10 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.54, 19.0 * fScale, spdStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local lbx, lby, lbw, lbh = oemRect(gui, 424, 158, 345, 10)
-    gui:drawRect(lbx, lby, lbw, lbh, C_FILL.trackBg)
+    drawCapsuleBar(gui, lbx, lby, lbw, lbh, C_FILL.trackBg, true, true)
     local loadFillRatio = math.max(0, math.min(1, loadVal / 100))
     if loadFillRatio > 0.005 then
-        gui:drawRect(lbx, lby, lbw * loadFillRatio, lbh, loadFillCol)
+        drawCapsuleBar(gui, lbx, lby, lbw * loadFillRatio, lbh, loadFillCol, true, true)
     end
 
     local sdiv2x, sdiv2y, sdiv2w, sdiv2h = oemRect(gui, 424, 180, 345, 1)
@@ -971,9 +1067,9 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.50, 11.5 * fScale, string.format("%.0f%%", clogLvl), clogTxtCol, RenderText.ALIGN_RIGHT, true)
 
     local cbx2, cby2, cbw2, cbh2 = oemRect(gui, 422, 410, 348, 10)
-    gui:drawRect(cbx2, cby2, cbw2, cbh2, C_FILL.trackBg)
+    drawCapsuleBar(gui, cbx2, cby2, cbw2, cbh2, C_FILL.trackBg, true, true)
     if clogLvl > 0.5 then
-        gui:drawRect(cbx2, cby2, cbw2 * math.min(1, clogLvl / 100), cbh2, clogFillCol)
+        drawCapsuleBar(gui, cbx2, cby2, cbw2 * math.min(1, clogLvl / 100), cbh2, clogFillCol, true, true)
     end
 
     local clogMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.cloggingMode) or 2
@@ -1239,12 +1335,52 @@ local function getMachineWearAndFuel(vehicle)
     return combineWearPct, cutterWearPct, fuelLh
 end
 
+-- Realistic ECU-style fuel readout: EMA rolling average + 500 ms stepped digital update (zero allocations)
+local function getSmoothedFuelLh(gui, vehicle, rawFuelLh)
+    local raw = math.max(0, rawFuelLh or 0)
+    local now = g_time or 0
+    if gui._oemFuelVeh ~= vehicle
+        or gui._oemFuelLastTime == nil
+        or (now - gui._oemFuelLastTime) > 5000
+        or now < gui._oemFuelLastTime then
+        gui._oemFuelVeh = vehicle
+        gui._oemFuelSmooth = raw
+        gui._oemFuelDisp = raw
+        gui._oemFuelLastTime = now
+        gui._oemFuelDispTime = now
+        return raw
+    end
+
+    local dtSec = math.max(0, math.min(1.0, (now - gui._oemFuelLastTime) / 1000.0))
+    gui._oemFuelLastTime = now
+
+    local prev = gui._oemFuelSmooth or raw
+    local tau = (raw < 0.05) and 0.35 or 2.5
+    local alpha = 1.0 - math.exp(-dtSec / tau)
+    local smooth = prev + (raw - prev) * alpha
+    if raw < 0.05 and smooth < 0.15 then
+        smooth = 0.0
+    end
+    gui._oemFuelSmooth = smooth
+
+    local disp = gui._oemFuelDisp
+    local dispAge = now - (gui._oemFuelDispTime or now)
+    if disp == nil or dispAge >= 500
+        or (smooth == 0.0 and disp > 0.0)
+        or (disp == 0.0 and smooth >= 0.5) then
+        gui._oemFuelDisp = smooth
+        gui._oemFuelDispTime = now
+        return smooth
+    end
+    return disp
+end
+
 local function drawMiniBar(gui, x, y, w, h, ratio, fillCol)
     local bx, by, bw, bh = oemRect(gui, x, y, w, h)
-    gui:drawRect(bx, by, bw, bh, C_FILL.trackBg)
+    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.trackBg, true, true)
     local r = math.max(0, math.min(1, ratio or 0))
     if r > 0.005 then
-        gui:drawRect(bx, by, bw * r, bh, fillCol)
+        drawCapsuleBar(gui, bx, by, bw * r, bh, fillCol, true, true)
     end
 end
 
@@ -1286,23 +1422,22 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     drawTextAt(wlx + wlw, wly + (wlh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, string.format("%.1f%% (%.1f - %.1f%%)", mVal, mMinDry, mLimit), C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local bx, by, bw, bh = oemRect(gui, 34, 134, 734, 12)
-    gui:drawRect(bx, by, bw, bh, C_FILL.trackBg)
+    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.trackBg, true, true)
     local tMax = math.max(0, math.min(1, (mLimit - minS) / span))
     local tMin = (mMinDry > 0) and math.max(0, math.min(1, (mMinDry - minS) / span)) or 0
     if tMax > tMin then
-        gui:drawRect(bx + tMin * bw, by, (tMax - tMin) * bw, bh, C_FILL.sweetBand)
+        drawCapsuleBar(gui, bx + tMin * bw, by, (tMax - tMin) * bw, bh, C_FILL.sweetBand, tMin <= 0.01, tMax >= 0.99)
     end
     if mVal > 0.1 then
         local fillR = math.max(0, math.min(1, (mVal - minS) / span))
         if fillR > 0.005 then
-            gui:drawRect(bx, by, bw * fillR, bh, mFillCol)
+            drawCapsuleBar(gui, bx, by, bw * fillR, bh, mFillCol, true, true)
         end
     end
-    local tickW = 2 / (g_screenWidth or 1920)
     if mMinDry > 0 then
-        gui:drawRect(bx + tMin * bw - tickW * 0.5, by - 0.003, tickW, bh + 0.006, C_FILL.orange)
+        drawTickMarker(gui, bx + tMin * bw, by, bh, C_FILL.orange, 3)
     end
-    gui:drawRect(bx + tMax * bw - tickW * 0.5, by - 0.003, tickW, bh + 0.006, C_FILL.white)
+    drawTickMarker(gui, bx + tMax * bw, by, bh, C_FILL.white, 3)
 
     -- 4 Machine-Authentic Recessed Metric Sub-Tiles (176x88, gap 10)
     local dewPct = math.floor(((d.strawWetnessRatio) or (mSys and mSys.strawWetness) or 0) * 100 + 0.5)
@@ -1366,32 +1501,48 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         or (lc and lc.lastEffectiveHp and lc.lastEffectiveHp > 0 and lc.lastEffectiveHp)
         or (lc and lc.getEnginePowerHp and gui.activeVehicle and lc:getEnginePowerHp(gui.activeVehicle)) or 1
     local combineWearPct, cutterWearPct, fuelLh = getMachineWearAndFuel(gui.activeVehicle)
+    fuelLh = getSmoothedFuelLh(gui, gui.activeVehicle, fuelLh)
 
     local phx, phy, phw, phh = oemRect(gui, 30, 330, 349, 20)
     drawIconCentered(gui, "load", phx + (10 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), phy + phh * 0.5, 16, C_FILL.lime, fScale)
     drawTextAt(phx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), phy + (phh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale, string.upper(tr("rhm_oem_power_balance", "POWER BALANCE")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
     drawTextAt(phx + phw, phy + (phh - 11.2 * fScale * 0.72) * 0.5, 11.2 * fScale, string.format("%.0f / %.0f HP", pTot, effHp), C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
-    -- Thick 20px stacked HP bar + targetEngineLoad tick
+    -- Thick 20px stacked HP capsule bar + targetEngineLoad tick (zero allocations, pixel-joined segments)
     local sbx2, sby2, sbw2, sbh2 = oemRect(gui, 30, 362, 349, 20)
-    gui:drawRect(sbx2, sby2, sbw2, sbh2, C_FILL.trackBg)
+    drawCapsuleBar(gui, sbx2, sby2, sbw2, sbh2, C_FILL.trackBg, true, true)
     local denom = math.max(pTot, effHp, 1)
-    local curX = sbx2
-    local function drawSeg(hp, col)
+    local swPx = g_screenWidth or 1920
+    local barStartPx = math.floor(sbx2 * swPx + 0.5)
+    local barWidthPx = math.max(1, math.floor(sbw2 * swPx + 0.5))
+    local firstSeg, lastSeg = 0, 0
+    if pBase > 0.2 then if firstSeg == 0 then firstSeg = 1 end lastSeg = 1 end
+    if pHdr  > 0.2 then if firstSeg == 0 then firstSeg = 2 end lastSeg = 2 end
+    if pProc > 0.2 then if firstSeg == 0 then firstSeg = 3 end lastSeg = 3 end
+    if pChop > 0.2 then if firstSeg == 0 then firstSeg = 4 end lastSeg = 4 end
+    if pSoil > 0.2 then if firstSeg == 0 then firstSeg = 5 end lastSeg = 5 end
+
+    local curHp = 0
+    local prevEndPx = barStartPx
+    local function drawSeg(idx, hp, col)
         if hp <= 0.2 then return end
-        local w = (hp / denom) * sbw2
-        gui:drawRect(curX, sby2, w, sbh2, col)
-        curX = curX + w
+        curHp = curHp + hp
+        local endPx = barStartPx + math.min(barWidthPx, math.floor((curHp / denom) * barWidthPx + 0.5))
+        local segWpx = endPx - prevEndPx
+        if segWpx >= 1 then
+            drawCapsuleBar(gui, prevEndPx / swPx, sby2, segWpx / swPx, sbh2, col, idx == firstSeg, idx == lastSeg)
+            prevEndPx = endPx
+        end
     end
-    drawSeg(pBase, C_FILL.graySeg)
-    drawSeg(pHdr, C_FILL.cyan)
-    drawSeg(pProc, C_FILL.lime)
-    drawSeg(pChop, C_FILL.amber)
-    drawSeg(pSoil, C_FILL.orange)
+    drawSeg(1, pBase, C_FILL.graySeg)
+    drawSeg(2, pHdr,  C_FILL.cyan)
+    drawSeg(3, pProc, C_FILL.lime)
+    drawSeg(4, pChop, C_FILL.amber)
+    drawSeg(5, pSoil, C_FILL.orange)
 
     local targetLoad = (memory and memory.currentSettings and memory.currentSettings.targetEngineLoad) or 90
     local tgtRatio = math.max(0, math.min(1, ((targetLoad / 100) * effHp) / denom))
-    gui:drawRect(sbx2 + tgtRatio * sbw2 - tickW * 0.5, sby2 - 0.0025, tickW, sbh2 + 0.005, C_FILL.white)
+    drawTickMarker(gui, sbx2 + tgtRatio * sbw2, sby2, sbh2, C_FILL.white, 3)
 
     -- Machine-Specific 2x2 Mini-Tiles (NEVER show Soil: 0 HP on grain combines!)
     local pTiles = {
@@ -1464,15 +1615,15 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.72, 9.2 * fScale, tr("rhm_oem_roll_pitch", "Roll / Pitch"), C_TXT.dim, RenderText.ALIGN_LEFT, false)
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.38, 15.5 * fScale, string.format("%.1f° / %.1f°", rollDeg, pitchDeg), C_TXT.white, RenderText.ALIGN_LEFT, true)
         local tbx, tby, tbw, tbh = oemRect(gui, txArt + 12, tyArt + 64, 145, 6)
-        gui:drawRect(tbx, tby, tbw, tbh, C_FILL.trackBg)
+        drawCapsuleBar(gui, tbx, tby, tbw, tbh, C_FILL.trackBg, true, true)
         local centerR = 0.5 + math.max(-0.5, math.min(0.5, rollDeg / 30.0))
-        gui:drawRect(tbx + tbw * 0.5 - tickW * 0.5, tby - 0.0015, tickW, tbh + 0.003, C_FILL.iconDim)
         local fillCol = (math.abs(rollDeg) >= 8) and C_FILL.amber or C_FILL.cyan
         local x0 = math.min(0.5, centerR)
         local x1 = math.max(0.5, centerR)
         if (x1 - x0) > 0.01 then
-            gui:drawRect(tbx + x0 * tbw, tby, (x1 - x0) * tbw, tbh, fillCol)
+            drawCapsuleBar(gui, tbx + x0 * tbw, tby, (x1 - x0) * tbw, tbh, fillCol, true, true)
         end
+        drawTickMarker(gui, tbx + tbw * 0.5, tby, tbh, C_FILL.iconLight, 2)
     end
 
     -- Tile 2: Weeds with density bar (0..50%)

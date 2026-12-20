@@ -84,7 +84,7 @@
     <slice id="pill_width" uvs="900px 580px 75px 21px"/>
     <slice id="slider_track_std" uvs="4px 624px 278px 10px"/>
     <slice id="slider_track_wide" uvs="292px 624px 361px 10px"/>
-    <slice id="slider_thumb" uvs="664px 624px 15px 20px"/>
+    <slice id="slider_thumb" uvs="664px 624px 10px 20px"/>
     <slice id="slider_tick" uvs="688px 624px 4px 16px"/>
     <slice id="btn_step" uvs="700px 624px 33px 21px"/>
     <slice id="glyph_minus" uvs="744px 624px 9px 3px"/>
@@ -107,7 +107,7 @@
     <slice id="btn_step_hover" uvs="588px 668px 33px 21px"/>
     <slice id="btn_arrow_left_hover" uvs="632px 668px 25px 21px"/>
     <slice id="btn_arrow_right_hover" uvs="668px 668px 25px 21px"/>
-    <slice id="slider_thumb_hover" uvs="704px 668px 15px 20px"/>
+    <slice id="slider_thumb_hover" uvs="704px 668px 10px 20px"/>
     <slice id="btn_footer_reset_hover" uvs="4px 700px 184px 34px"/>
     <slice id="btn_footer_action_hover" uvs="196px 700px 184px 34px"/>
     <slice id="btn_footer_ai_hover" uvs="388px 700px 188px 34px"/>

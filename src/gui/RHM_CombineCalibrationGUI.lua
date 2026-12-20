@@ -332,7 +332,7 @@ local UI_CONFIG = {
         trackH           = 10,
         trackStdW        = 278,
         trackWideW       = 361,
-        thumbW           = 15,
+        thumbW           = 10,
         thumbH           = 20,
         btnPlusStdX      = 541,
         btnPlusWideX     = 624,
@@ -784,7 +784,7 @@ function RHMCombineCalibrationGUI.new(modDirectory)
         pill_width              = { 900, 580,  75,  21 },
         slider_track_std        = {   4, 624, 278,  10 },
         slider_track_wide       = { 292, 624, 361,  10 },
-        slider_thumb            = { 664, 624,  15,  20 },
+        slider_thumb            = { 664, 624,  10,  20 },
         slider_tick             = { 688, 624,   4,  16 },
         btn_step                = { 700, 624,  33,  21 },
         glyph_minus             = { 744, 624,   9,   3 },
@@ -807,7 +807,7 @@ function RHMCombineCalibrationGUI.new(modDirectory)
         btn_step_hover          = { 588, 668,  33,  21 },
         btn_arrow_left_hover    = { 632, 668,  25,  21 },
         btn_arrow_right_hover   = { 668, 668,  25,  21 },
-        slider_thumb_hover      = { 704, 668,  15,  20 },
+        slider_thumb_hover      = { 704, 668,  10,  20 },
         btn_footer_reset_hover  = {   4, 700, 184,  34 },
         btn_footer_action_hover = { 196, 700, 184,  34 },
         btn_footer_ai_hover     = { 388, 700, 188,  34 },
@@ -3493,7 +3493,7 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
         end
     end
 
-    -- Tactile Metallic Thumb Handle (15x20 px centered on track, highlighted on hover/drag)
+    -- Tactile Metallic Thumb Handle (10x20 px centered on track, highlighted on hover/drag)
     local thumbTex = (isSliderActive and self.uiUVs and self.uiUVs["slider_thumb_hover"]) and "slider_thumb_hover" or "slider_thumb"
     if self.uiUVs and self.uiUVs[thumbTex] then
         self:drawUITexture(thumbTex, thX, thY, thW, thH, {1.0, 1.0, 1.0, 1.0})
