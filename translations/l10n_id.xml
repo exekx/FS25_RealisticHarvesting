@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Mensimulasikan penumpukan gabah pada satu sisi ayakan di lereng lebih dari 4° (hingga 5% kehilangan). Matikan untuk menghilangkan penalti kemiringan." />
         <text name="rhm_weedload_short" text="Resistensi Gulma" />
         <text name="rhm_weedload_long" text="Gulma berserat dan basah melilit silinder perontok sehingga meningkatkan beban mesin (hingga +25%). Matikan agar gulma tidak membebani mesin." />
+        <text name="rhm_unloading_load_short" text="Beban Auger Bongkar" />
+        <text name="rhm_unloading_load_long" text="Mensimulasikan konsumsi daya mekanis dari auger atau konveyor saat membongkar muatan (sekitar 7–10% beban mesin), sedikit menurunkan kecepatan kerja saat membongkar sambil jalan. Matikan untuk menonaktifkan beban ini." />
         <text name="rhm_fleet_badge_mission" text="[Kontrak]" />
         <text name="rhm_fleet_badge_leased" text="[Sewa]" />
         <text name="rhm_cause_settings" text="Pengaturan &amp; Kalibrasi Mesin" />

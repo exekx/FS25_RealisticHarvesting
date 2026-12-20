@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Symuluje zsuwanie się ziarna na jedną stronę sit na zboczach i stokach powyżej 4° (do 5% strat). Wyłącz, aby zniwelować wpływ nachylenia terenu." />
         <text name="rhm_weedload_short" text="Opór od chwastów" />
         <text name="rhm_weedload_long" text="Soczyste i włókniste chwasty owijają się wokół bębna i zwiększają opór mechaniczny oraz obciążenie silnika (do +25%). Wyłącz, aby chwasty nie obciążały silnika." />
+        <text name="rhm_unloading_load_short" text="Obciążenie ślimaka wyładunkowego" />
+        <text name="rhm_unloading_load_long" text="Symuluje mechaniczny pobór mocy przez ślimak lub przenośnik wyładunkowy podczas rozładunku (ok. 7–10% obciążenia silnika), lekko obniżając prędkość roboczą przy wyładunku w ruchu. Wyłącz, aby usunąć to obciążenie." />
         <text name="rhm_fleet_badge_mission" text="[Kontrakt]" />
         <text name="rhm_fleet_badge_leased" text="[Wynajem]" />
         <text name="rhm_cause_settings" text="Ustawienia i kalibracja maszyny" />

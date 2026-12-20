@@ -1837,6 +1837,13 @@ function RHM_Api.isWeedLoadEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false) or false
 end
 
+---EN: Returns true if unloading auger power draw on engine load is enabled.
+---UA: Повертає true, якщо навантаження на двигун від шнека при вивантаженні увімкнено.
+---@return boolean
+function RHM_Api.isUnloadingLoadEnabled()
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableUnloadingLoad ~= false) or false
+end
+
 ---EN: Returns true if preventive target-load relief in weeds and early AI slowdown are enabled.
 ---UA: Повертає true, якщо увімкнено профілактичне зниження цільового навантаження у бур'янах та раннє пригальмування ШІ.
 ---@return boolean

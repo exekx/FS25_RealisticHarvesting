@@ -4110,6 +4110,25 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.data.recommendedSpeed = 0 -- EN: Hide "/ X.X" from speed display / UA: Приховуємо "/ X.X" з відображення швидкості
             spec.data.targetSpeed = spec.loadCalculator:getSpeedLimit() or 0
         end
+        local isDischargingIdle = (self.spec_dischargeable ~= nil and self.getDischargeState ~= nil and Dischargeable ~= nil
+            and self:getDischargeState() ~= Dischargeable.DISCHARGE_STATE_OFF)
+        local prevUnloadHp = (spec.loadCalculator and spec.loadCalculator.smoothedUnloadPowerHp) or 0
+        if isDischargingIdle or prevUnloadHp > 0.1 then
+            local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local isArcadeIdle = (rhmSettings and rhmSettings.difficultyMotor == 1)
+            local machineTypeIdle = (spec.combineMemory and spec.combineMemory.machineType) or "grain"
+            local effHpIdle = spec.loadCalculator:getEnginePowerHp(self)
+            local demandScaleIdle = spec.loadCalculator:getMotorDemandScale()
+            local pUnloadIdle = spec.loadCalculator:calculateUnloadingPowerHp(self, (dt or 16) / 1000.0, machineTypeIdle, effHpIdle) * demandScaleIdle
+            if (not isArcadeIdle) and pUnloadIdle > 0.1 then
+                local idleLoadRatio = math.min(1.0, (effHpIdle * 0.032 + pUnloadIdle) / math.max(1.0, effHpIdle))
+                spec.loadCalculator.lastPowerUnload = pUnloadIdle
+                spec.loadCalculator.engineLoad = idleLoadRatio
+                if spec.data then
+                    spec.data.load = idleLoadRatio * 100.0
+                end
+            end
+        end
         if spec.loadCalculator then
             spec.loadCalculator.currentWeedRatio = 0
         end

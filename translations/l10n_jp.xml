@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="4度を超える傾斜地でチャフシーブの片側に穀粒が偏る現象を再現します（最大5%の損失）。地形による傾斜ペナルティを無効にするにはオフにしてください。" />
         <text name="rhm_weedload_short" text="雑草抵抗" />
         <text name="rhm_weedload_long" text="水分の多い繊維質の雑草が脱穀胴に巻き付き、機械的抵抗とエンジン負荷を増加させます（最大+25%）。雑草が動力に影響しないようにするにはオフにしてください。" />
+        <text name="rhm_unloading_load_short" text="排出オーガー負荷" />
+        <text name="rhm_unloading_load_long" text="排出中のオーガーやコンベアによる機械的動力消費（エンジン負荷の約7〜10%）を再現し、走行中の排出時に作業速度をわずかに低下させます。オフにすると排出負荷を無効にします。" />
         <text name="rhm_fleet_badge_mission" text="[契約]" />
         <text name="rhm_fleet_badge_leased" text="[リース]" />
         <text name="rhm_cause_settings" text="機械設定とキャリブレーション" />

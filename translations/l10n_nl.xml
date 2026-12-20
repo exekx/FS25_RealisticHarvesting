@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simuleert ophoping van graan aan één kant van de zeven op hellingen van meer dan 4° (tot 5% verlies). Uitschakelen om hellingverliezen uit te zetten." />
         <text name="rhm_weedload_short" text="Onkruidweerstand" />
         <text name="rhm_weedload_long" text="Vezelig onkruid wikkelt zich om de dorscilinder en verhoogt de mechanische weerstand en motorbelasting (tot +25%). Uitschakelen om invloed op motorvermogen te voorkomen." />
+        <text name="rhm_unloading_load_short" text="Losvijzel-belasting" />
+        <text name="rhm_unloading_load_long" text="Simuleert het mechanisch vermogensverbruik van de losvijzel of transportband tijdens het lossen (ca. 7–10% motorbelasting), waardoor de rijsnelheid tijdens rijdend lossen licht daalt. Schakel uit om deze belasting te verwijderen." />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Gehuurd]" />
         <text name="rhm_cause_settings" text="Machine-instellingen &amp; kalibratie" />

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="4° 초과의 경사지에서 체의 한쪽으로 곡물이 쏠리는 현상을 시뮬레이션합니다 (최대 5% 손실). 지형 경사 페널티를 없애려면 끄십시오." />
         <text name="rhm_weedload_short" text="잡초 저항" />
         <text name="rhm_weedload_long" text="수분이 많고 질긴 잡초가 탈곡 드럼에 감겨 기계적 저항과 엔진 부하를 증가시킵니다 (최대 +25%). 잡초가 엔진 출력에 영향을 주지 않도록 하려면 끄십시오." />
+        <text name="rhm_unloading_load_short" text="배출 오거 부하" />
+        <text name="rhm_unloading_load_long" text="배출 중 오거 또는 컨베이어의 기계적 동력 소모(엔진 부하의 약 7~10%)를 시뮬레이션하여 주행 중 배출 시 작업 속도를 약간 낮춥니다. 끄면 배출 부하가 비활성화됩니다." />
         <text name="rhm_fleet_badge_mission" text="[계약]" />
         <text name="rhm_fleet_badge_leased" text="[임대]" />
         <text name="rhm_cause_settings" text="기계 설정 및 보정" />

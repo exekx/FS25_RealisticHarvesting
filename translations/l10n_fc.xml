@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simule l'accumulation du grain d'un côté des grilles sur les pentes et coteaux de plus de 4° (jusqu'à 5% de pertes). Désactiver pour ignorer l'inclinaison du terrain." />
         <text name="rhm_weedload_short" text="Résistance des mauvaises herbes" />
         <text name="rhm_weedload_long" text="Les mauvaises herbes fibreuses et humides augmentent la résistance mécanique et la charge du moteur (jusqu'à +25%). Désactiver pour éliminer l'effet des mauvaises herbes." />
+        <text name="rhm_unloading_load_short" text="Charge de la vis de déchargement" />
+        <text name="rhm_unloading_load_long" text="Simule la puissance mécanique absorbée par la vis ou le convoyeur de déchargement (env. 7–10 % de charge moteur), réduisant légèrement la vitesse de travail en déchargeant en marche. Désactivez pour supprimer cette charge." />
         <text name="rhm_fleet_badge_mission" text="[Contrat]" />
         <text name="rhm_fleet_badge_leased" text="[Loué]" />
         <text name="rhm_cause_settings" text="Réglages et étalonnage de la machine" />

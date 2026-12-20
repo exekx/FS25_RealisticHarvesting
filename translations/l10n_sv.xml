@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simulerar spannmålsansamling på ena sidan av sållen i backar över 4° (upp till 5% förlust). Slå av för att inaktivera lutningsförluster." />
         <text name="rhm_weedload_short" text="Ogräsmotstånd" />
         <text name="rhm_weedload_long" text="Saftigt och trådigt ogräs virar sig runt tröskverket och ökar mekaniskt motstånd samt motorbelastning (upp till +25%). Slå av för att ta bort ogräspåverkan." />
+        <text name="rhm_unloading_load_short" text="Tömningsskruvbelastning" />
+        <text name="rhm_unloading_load_long" text="Simulerar det mekaniska effektuttaget från tömningsskruven eller transportbandet vid tömning (ca 7–10 % motorbelastning) och sänker arbetshastigheten något vid tömning i farten. Stäng av för att inaktivera." />
         <text name="rhm_fleet_badge_mission" text="[Kontrakt]" />
         <text name="rhm_fleet_badge_leased" text="[Hyrd]" />
         <text name="rhm_cause_settings" text="Maskininställningar och kalibrering" />

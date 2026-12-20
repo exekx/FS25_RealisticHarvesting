@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simule l'accumulation du grain d'un côté des grilles sur les pentes et coteaux de plus de 4° (jusqu'à 5% de pertes). Désactiver pour ignorer l'inclinaison du terrain." />
         <text name="rhm_weedload_short" text="Résistance des adventices" />
         <text name="rhm_weedload_long" text="Les adventices fibreuses et humides s'enroulent autour du rotor et augmentent la charge moteur et la résistance mécanique (jusqu'à +25%). Désactiver pour annuler l'impact des mauvaises herbes." />
+        <text name="rhm_unloading_load_short" text="Charge de la vis de vidange" />
+        <text name="rhm_unloading_load_long" text="Simule la puissance mécanique absorbée par la vis ou le convoyeur de vidange (env. 7–10 % de charge moteur), réduisant légèrement la vitesse de travail lors de la vidange en marche. Désactivez pour supprimer cette charge." />
         <text name="rhm_fleet_badge_mission" text="[Contrat]" />
         <text name="rhm_fleet_badge_leased" text="[Loué]" />
         <text name="rhm_cause_settings" text="Réglages &amp; Étalonnage de la machine" />

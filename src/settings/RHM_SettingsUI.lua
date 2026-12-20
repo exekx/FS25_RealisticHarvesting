@@ -195,6 +195,15 @@ function RHMSettingsUI.inject(settings)
         end)
     RHMSettingsUI.speedGovernorModeOption = govModeOpt
 
+    local unloadingLoadOpt = addBinaryRow(settingsPage, gameLayout, "unloading_load", "rhm_unloading_load_short", "rhm_unloading_load_long",
+        settings.enableUnloadingLoad ~= false,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.enableUnloadingLoad = val
+            settings:saveAndSync("enableUnloadingLoad")
+        end)
+    RHMSettingsUI.unloadingLoadOption = unloadingLoadOpt
+
     local cropLossOpt = addBinaryRow(settingsPage, gameLayout, "croploss", "rhm_croploss_short", "rhm_croploss_long",
         settings.enableCropLoss,
         function(val)
@@ -565,6 +574,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.difficultyMotorOption,   settings.difficultyMotor, not isAdmin)
     setOpt(RHMSettingsUI.speedLimitOption,        speedOn and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.speedGovernorModeOption, settings.speedGovernorMode or 1, (not isAdmin) or (not speedOn))
+    setOpt(RHMSettingsUI.unloadingLoadOption,     (settings.enableUnloadingLoad ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.cropLossOption,          lossOn and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.difficultyLossOption,    settings.difficultyLoss, (not isAdmin) or (not lossOn))
 

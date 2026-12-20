@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simuluje sesouvání zrna k jedné straně sít na svazích nad 4° (až 5% ztrát). Vypněte, pokud nechcete penalizaci za sklon terénu." />
         <text name="rhm_weedload_short" text="Odpor plevelů" />
         <text name="rhm_weedload_long" text="Šťavnatý a vláknitý plevel se namotává na mláticí buben a zvyšuje mechanický odpor i zatížení motoru (až +25%). Vypněte pro eliminaci vlivu plevelů na výkon." />
+        <text name="rhm_unloading_load_short" text="Zátěž výsypného šneku" />
+        <text name="rhm_unloading_load_long" text="Simuluje mechanický odběr výkonu výsypným šnekem nebo dopravníkem při vykládání (cca 7–10 % zatížení motoru), čímž mírně snižuje pracovní rychlost při vykládce za jízdy. Vypnutím tuto zátěž zrušíte." />
         <text name="rhm_fleet_badge_mission" text="[Zakázka]" />
         <text name="rhm_fleet_badge_leased" text="[Pronajato]" />
         <text name="rhm_cause_settings" text="Nastavení a kalibrace stroje" />

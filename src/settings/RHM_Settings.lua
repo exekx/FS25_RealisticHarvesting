@@ -96,6 +96,7 @@ function RHMSettings.new(manager)
     -- UA: Прапорці перемикання функцій (серверні, глобальні для всіх гравців).
     self.enableSpeedLimit = true
     self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
+    self.enableUnloadingLoad = true    -- EN: Unloading auger power draw on the go / UA: Навантаження на двигун від шнека при вивантаженні
     self.enableCropLoss = true
     self.enableWearLoss = true
     self.enableSlopeLoss = true        -- EN: Slope-induced shoe sieve crop loss / UA: Втрати врожаю від нахилу решітного стану
@@ -350,6 +351,7 @@ function RHMSettings:resetToDefaults()
         self.autoResetTripMode = RHMSettings.AUTO_RESET_SMART
         self.enableSpeedLimit = true
         self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
+        self.enableUnloadingLoad = true
         self.enableCropLoss = true
         self.enableWearLoss = true
         self.enableSlopeLoss = true
@@ -445,6 +447,20 @@ function RHMSettings:setEnableWeedLoad(enabled)
     if not self:canChangeServerSettings() then return end
     self.enableWeedLoad = enabled
     self:saveAndSync("enableWeedLoad")
+end
+
+---EN: Gets whether unloading auger power draw is enabled
+---UA: Повертає чи увімкнено навантаження на двигун від шнека при вивантаженні
+function RHMSettings:getEnableUnloadingLoad()
+    return self.enableUnloadingLoad ~= false
+end
+
+---EN: Sets whether unloading auger power draw is enabled
+---UA: Встановлює чи увімкнено навантаження на двигун від шнека при вивантаженні
+function RHMSettings:setEnableUnloadingLoad(enabled)
+    if not self:canChangeServerSettings() then return end
+    self.enableUnloadingLoad = enabled
+    self:saveAndSync("enableUnloadingLoad")
 end
 
 ---EN: Gets whether preventive target-load relief in weeds and early AI slowdown are enabled

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="模拟在超过4度的坡地上，谷物向筛网单侧堆积的现象（最高5%损失）。关闭以移除地形倾斜惩罚。" />
         <text name="rhm_weedload_short" text="杂草阻力" />
         <text name="rhm_weedload_long" text="多汁且多纤维的杂草缠绕脱粒滚筒，增加机械阻力及引擎负载（最高+25%）。关闭以防止杂草影响引擎功率。" />
+        <text name="rhm_unloading_load_short" text="Zátěž výsypného šneku" />
+        <text name="rhm_unloading_load_long" text="Simuluje mechanický odběr výkonu výsypným šnekem nebo dopravníkem při vykládání (cca 7–10 % zatížení motoru), čímž mírně snižuje pracovní rychlost při vykládce za jízdy. Vypnutím tuto zátěž zrušíte." />
         <text name="rhm_fleet_badge_mission" text="[合约]" />
         <text name="rhm_fleet_badge_leased" text="[租赁]" />
         <text name="rhm_cause_settings" text="机器设置与校准" />

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simula el desplazamiento del grano hacia un lado de las zarandas en laderas y pendientes mayores a 4° (hasta 5% de pérdida). Desactiva para evitar penalizaciones por inclinación." />
         <text name="rhm_weedload_short" text="Resistencia de malezas" />
         <text name="rhm_weedload_long" text="Las malezas verdes y fibrosas se enrollan en los cilindros y aumentan la resistencia mecánica y la carga del motor (hasta +25%). Desactiva para anular el impacto de la maleza." />
+        <text name="rhm_unloading_load_short" text="Carga del sinfín de descarga" />
+        <text name="rhm_unloading_load_long" text="Simula el consumo de potencia mecánica del sinfín o transportador de descarga (aprox. 7–10 % de carga del motor), reduciendo ligeramente la velocidad de trabajo al descargar en marcha. Desactívalo para eliminar esta carga." />
         <text name="rhm_fleet_badge_mission" text="[Contrato]" />
         <text name="rhm_fleet_badge_leased" text="[Alquilada]" />
         <text name="rhm_cause_settings" text="Ajustes y calibración de la máquina" />

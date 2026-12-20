@@ -205,6 +205,8 @@ function RHM_LoadCalculator.new(modDirectory)
     self.lastPowerForageFeed = 0   -- EN: Forage harvester feed rolls power (HP) / UA: Потужність живильних вальців (к.с.)
     self.lastPowerForageDrum = 0   -- EN: Forage cutterhead drum power (HP) / UA: Потужність подрібнювального барабана (к.с.)
     self.lastPowerForageBlower = 0 -- EN: Forage discharge accelerator power (HP) / UA: Потужність прискорювача викиду (к.с.)
+    self.lastPowerUnload = 0       -- EN: Unloading auger/conveyor power draw (HP) / UA: Потужність шнека/транспортера вивантаження (к.с.)
+    self.smoothedUnloadPowerHp = 0 -- EN: Clutch-smoothed unloading power draw (HP) / UA: Згладжена потужність вивантаження (к.с.)
 
     -- EN: Pre-allocated circular ring buffers for rolling metrics (zero runtime table allocations)
     -- UA: Попередньо виділені кільцеві буфери для ковзних метрик (без виділення пам'яті в рантаймі)
@@ -1382,12 +1384,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     -- Keep real physical engine horsepower authentic across all difficulty levels;
     -- engine difficulty scales working load demand (demandScale) instead of inflating displayed HP.
     local engineHp = self:getEnginePowerHp(vehicle)
-    local powerBoost = 0
-    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
-        powerBoost = g_realisticHarvestManager.settings:getPowerBoost()
-    end
-    local boostFactor = 1.0 + 0.01 * powerBoost
-    local demandScale = 1.0 / math.max(0.1, boostFactor)
+    local demandScale = self:getMotorDemandScale()
     local effectiveEngineHp = engineHp
     self.lastDemandScale = demandScale
 
@@ -1681,6 +1678,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         end
     end
 
+    local pUnload = self:calculateUnloadingPowerHp(vehicle, dtSec, machineType, effectiveEngineHp)
+
     if demandScale ~= 1.0 then
         pHeader = pHeader * demandScale
         pProcess = pProcess * demandScale
@@ -1689,6 +1688,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         pForageDrum = pForageDrum * demandScale
         pForageBlower = pForageBlower * demandScale
         pSoil = pSoil * demandScale
+        pUnload = pUnload * demandScale
         if self.lastPowerProcessClean then
             self.lastPowerProcessClean = self.lastPowerProcessClean * demandScale
         end
@@ -1696,14 +1696,14 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
 
     local pTotal = 0
     if isActivelyHarvesting then
-        pTotal = pBase + pHeader + pProcess + pChopper + pSoil
+        pTotal = pBase + pHeader + pProcess + pChopper + pSoil + pUnload
     elseif isCutterActive then
         -- Running empty (cutter spinning, no crop intake)
         self.lastPowerProcessClean = 0
-        pTotal = pBase + (pHeader * 0.25) + pChopper
+        pTotal = pBase + (pHeader * 0.25) + pChopper + pUnload
     else
         self.lastPowerProcessClean = 0
-        pTotal = 0
+        pTotal = (pUnload > 0.1) and (pBase * 0.40 + pUnload) or 0
     end
 
     -- Store diagnostic telemetry
@@ -1718,11 +1718,12 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     self.lastPowerForageDrum = pForageDrum
     self.lastPowerForageBlower = pForageBlower
     self.lastPowerSoil = pSoil
+    self.lastPowerUnload = pUnload
     self.lastPowerTotal = pTotal
     self.lastEffectiveHp = effectiveEngineHp
     if isActivelyHarvesting then
         self.lastPowerCropRaw = (pProcessRaw + pChopperRaw) * demandScale
-        self.lastRawTotalLoad = (pBase + pHeader + self.lastPowerCropRaw + pSoil) / math.max(1.0, effectiveEngineHp)
+        self.lastRawTotalLoad = (pBase + pHeader + self.lastPowerCropRaw + pSoil + pUnload) / math.max(1.0, effectiveEngineHp)
     else
         self.lastPowerCropRaw = 0
         self.lastRawTotalLoad = pTotal / math.max(1.0, effectiveEngineHp)
@@ -1746,7 +1747,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastRawLoadRatio = loadRatio
 
         -- Smooth engineLoad transitions and compute filtered dLoad/dt for lead-damped governor control
-        if not isActivelyHarvesting and not isCutterActive then
+        if not isActivelyHarvesting and not isCutterActive and pUnload <= 0.1 then
             self.engineLoad = 0
             self.engineLoadRate = 0
         elseif self.engineLoad == 0 then
@@ -1774,6 +1775,77 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             RHM_Api.dispatch("onOverload", vehicle, self.engineLoad * 100, self.speedLimit)
         end
     end
+end
+
+---EN: Returns engine power demand scale derived from motor difficulty setting.
+---UA: Повертає коефіцієнт масштабування потреби потужності відповідно до складності двигуна.
+function RHM_LoadCalculator:getMotorDemandScale()
+    local powerBoost = 0
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+        powerBoost = g_realisticHarvestManager.settings:getPowerBoost()
+    end
+    local boostFactor = 1.0 + 0.01 * powerBoost
+    return 1.0 / math.max(0.1, boostFactor)
+end
+
+---EN: Calculates smoothed mechanical power draw (HP) from an active unloading auger or conveyor (excludes forage harvesters).
+---UA: Розраховує згладжений механічний відбір потужності (к.с.) активним вивантажувальним шнеком або транспортером (крім кормозбиральних).
+function RHM_LoadCalculator:calculateUnloadingPowerHp(vehicle, dtSec, machineType, effectiveEngineHp)
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local enabled = (settings == nil) or (settings.enableUnloadingLoad ~= false)
+    local targetHp = 0.0
+
+    if enabled
+        and machineType ~= "forage"
+        and vehicle ~= nil
+        and Dischargeable ~= nil
+        and vehicle.spec_dischargeable ~= nil
+        and vehicle.getDischargeState ~= nil then
+        local dState = vehicle:getDischargeState()
+        if dState ~= nil and dState ~= Dischargeable.DISCHARGE_STATE_OFF then
+            local dNode = vehicle.spec_dischargeable.currentDischargeNode
+            local fillUnitIdx = dNode and dNode.fillUnitIndex
+            local fillLvl = 1.0
+            if fillUnitIdx and vehicle.getFillUnitFillLevel then
+                fillLvl = vehicle:getFillUnitFillLevel(fillUnitIdx) or 0
+            end
+            if fillLvl > 0.5 then
+                local emptySpeedLps = (dNode and dNode.emptySpeed and dNode.emptySpeed > 0) and (dNode.emptySpeed * 1000.0) or 100.0
+                emptySpeedLps = math.max(25.0, math.min(350.0, emptySpeedLps))
+
+                local densityMult = 1.0
+                if fillUnitIdx and vehicle.getFillUnitFillType and g_fillTypeManager and g_fillTypeManager.getFillTypeByIndex then
+                    local ftIdx = vehicle:getFillUnitFillType(fillUnitIdx)
+                    if ftIdx and ftIdx > 0 then
+                        local ft = g_fillTypeManager:getFillTypeByIndex(ftIdx)
+                        if ft and ft.massPerLiter and ft.massPerLiter > 0 then
+                            densityMult = math.max(0.65, math.min(1.25, (ft.massPerLiter * 1000.0) / 0.75))
+                        end
+                    end
+                end
+
+                local moistMult = 1.0
+                if machineType ~= "root" and (self.currentMoisture or 0) > 15.0 then
+                    moistMult = 1.0 + math.min(0.20, (self.currentMoisture - 15.0) * 0.02)
+                end
+
+                local hpPerLps = (machineType == "root") and 0.20 or 0.34
+                local maxHp = math.max(1.0, effectiveEngineHp or 400.0) * 0.22
+                targetHp = math.min(maxHp, emptySpeedLps * hpPerLps * densityMult * moistMult)
+            end
+        end
+    end
+
+    local prev = self.smoothedUnloadPowerHp or 0.0
+    local dtClamped = math.max(0.0, math.min(1.5, dtSec or 0.05))
+    local tau = (targetHp > prev) and 0.80 or 0.60
+    local blend = 1.0 - math.exp(-dtClamped / tau)
+    local cur = prev + (targetHp - prev) * blend
+    if targetHp <= 0.01 and cur < 0.2 then
+        cur = 0.0
+    end
+    self.smoothedUnloadPowerHp = cur
+    return cur
 end
 
 ---EN: Records discrete governor transition events into the pre-allocated 6-entry circular trace buffer.
@@ -2207,7 +2279,8 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local predEff = math.max(0.25, self.settingsEfficiency or 1.0)
     local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 7.0 * predWetSoilMult * demandScale) or 0
     local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
-    local pVariable = (effectiveHp * targetLoad) - (pBase + pSoil + pHeaderFixed)
+    local pUnload = self.lastPowerUnload or 0
+    local pVariable = (effectiveHp * targetLoad) - (pBase + pSoil + pHeaderFixed + pUnload)
 
     local vPred = minSpeed
     if pVariable > 0 then
@@ -2463,7 +2536,8 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     local pBase = self.lastPowerBase or (effectiveHp * 0.08)
     local pSoil = self.lastPowerSoil or 0
     local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
-    local pFixed = pBase + pSoil + pHeaderFixed
+    local pUnload = self.lastPowerUnload or 0
+    local pFixed = pBase + pSoil + pHeaderFixed + pUnload
 
     -- Power available for speed-dependent work (header rotation + crop processing)
     local pVariable = targetPowerHp - pFixed
@@ -3035,6 +3109,7 @@ function RHM_LoadCalculator:reset()
     self.lastPowerProcess = 0
     self.lastPowerProcessClean = 0
     self.lastPowerSoil = 0
+    self.lastPowerUnload = 0
     self.lastPowerTotal = 0
     self.lastPowerChopper = 0
     self.lastPowerForageFeed = 0

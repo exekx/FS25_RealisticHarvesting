@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simula l'accumulo di granella su un lato dei crivelli sui pendii oltre 4° (fino al 5% di perdita). Disattiva per eliminare le penalità di pendenza." />
         <text name="rhm_weedload_short" text="Resistenza infestanti" />
         <text name="rhm_weedload_long" text="Le infestanti verdi e fibrose aumentano la resistenza meccanica e il carico del motore (fino a +25%). Disattiva per escludere l'impatto delle infestanti sulla potenza." />
+        <text name="rhm_unloading_load_short" text="Carico coclea di scarico" />
+        <text name="rhm_unloading_load_long" text="Simula la potenza meccanica assorbita dalla coclea o dal nastro di scarico (circa 7–10% del carico motore), riducendo leggermente la velocità di lavoro durante lo scarico in movimento. Disattiva per rimuovere questo carico." />
         <text name="rhm_fleet_badge_mission" text="[Contratto]" />
         <text name="rhm_fleet_badge_leased" text="[Noleggiata]" />
         <text name="rhm_cause_settings" text="Impostazioni e calibrazione macchina" />

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="模擬在超過4度的坡地上，穀物向篩網單側堆積的現象（最高5%損失）。關閉以移除地形傾斜懲罰。" />
         <text name="rhm_weedload_short" text="雜草阻力" />
         <text name="rhm_weedload_long" text="多汁且多纖維的雜草纏繞脫粒滾筒，增加機械阻力及引擎負載（最高+25%）。關閉以防止雜草影響引擎功率。" />
+        <text name="rhm_unloading_load_short" text="卸料絞龍負載" />
+        <text name="rhm_unloading_load_long" text="模擬卸料時絞龍或輸送帶的機械動力消耗（約佔引擎負載 7–10%），在行進卸料時略微降低作業速度。關閉即可停用卸料負載。" />
         <text name="rhm_fleet_badge_mission" text="[合約]" />
         <text name="rhm_fleet_badge_leased" text="[租賃]" />
         <text name="rhm_cause_settings" text="機器設定與校準" />

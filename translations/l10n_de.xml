@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simuliert die ungleichmäßige Gutverteilung auf den Sieben an Hängen und Steigungen über 4° (bis zu 5% Verlust). Ausschalten, um Geländeneigungsverluste zu deaktivieren." />
         <text name="rhm_weedload_short" text="Unkrautwiderstand" />
         <text name="rhm_weedload_long" text="Saftige und faserige Unkräuter wickeln sich um Dreschorgane und erhöhen den mechanischen Widerstand sowie die Motorlast (bis zu +25%). Ausschalten, damit Unkraut die Leistung nicht beeinträchtigt." />
+        <text name="rhm_unloading_load_short" text="Abtanklast (Schnecke)" />
+        <text name="rhm_unloading_load_long" text="Simuliert den mechanischen Leistungsbedarf der Abtank- oder Förderschnecke beim Entladen (ca. 7–10 % Motorlast) und senkt die Arbeitsgeschwindigkeit beim Abtanken während der Fahrt leicht ab. Ausschalten, um diese Last zu deaktivieren." />
         <text name="rhm_fleet_badge_mission" text="[Vertrag]" />
         <text name="rhm_fleet_badge_leased" text="[Gemietet]" />
         <text name="rhm_cause_settings" text="Maschineneinstellung &amp; Kalibrierung" />

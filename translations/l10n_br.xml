@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simula o acúmulo de grãos em um lado das peneiras em encostas e aclives superiores a 4° (até 5% de perda). Desative para eliminar penalidades por inclinação do terreno." />
         <text name="rhm_weedload_short" text="Resistência de plantas daninhas" />
         <text name="rhm_weedload_long" text="Plantas daninhas suculentas e fibrosas aumentam a resistência mecânica e a carga do motor (até +25%). Desative para que as daninhas não afetem a potência." />
+        <text name="rhm_unloading_load_short" text="Carga do tubo de descarga" />
+        <text name="rhm_unloading_load_long" text="Simula a potência mecânica consumida pelo caracol ou esteira durante o descarregamento (aprox. 7–10% da carga do motor), reduzindo levemente a velocidade de trabalho ao descarregar em movimento. Desative para remover esta carga." />
         <text name="rhm_fleet_badge_mission" text="[Contrato]" />
         <text name="rhm_fleet_badge_leased" text="[Alugada]" />
         <text name="rhm_cause_settings" text="Configurações e calibração da máquina" />

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simulează deplasarea boabelor pe o parte a sitelor pe pante mai mari de 4° (până la 5% pierderi). Dezactivați pentru a elimina penalizarea de înclinație." />
         <text name="rhm_weedload_short" text="Rezistență buruieni" />
         <text name="rhm_weedload_long" text="Buruienile fibroase se înfășoară pe tambur și măresc rezistența mecanică și sarcina motorului (până la +25%). Dezactivați pentru a anula impactul buruienilor." />
+        <text name="rhm_unloading_load_short" text="Sarcină șnec de descărcare" />
+        <text name="rhm_unloading_load_long" text="Simulează puterea mecanică consumată de șnecul sau banda de descărcare (aprox. 7–10% sarcină motor), reducând ușor viteza de lucru la descărcarea din mers. Dezactivează pentru a elimina această sarcină." />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Închiriat]" />
         <text name="rhm_cause_settings" text="Setări și calibrare combină" />

@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simulates grain pooling on one side of cleaning shoe sieves on hillsides and slopes exceeding 4° (up to 5% loss). Turn off to eliminate terrain tilt penalties." />
         <text name="rhm_weedload_short" text="Weed Resistance" />
         <text name="rhm_weedload_long" text="Juicy and fibrous weeds wrap around threshing cylinders and increase mechanical resistance and engine load (up to +25%). Turn off to prevent weeds from affecting engine power." />
+        <text name="rhm_unloading_load_short" text="Unloading Auger Load" />
+        <text name="rhm_unloading_load_long" text="Simulates mechanical power draw from the unloading auger or conveyor while discharging (approx. 7–10% engine load), slightly reducing working speed when unloading on the go. Turn off to disable unloading power draw." />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Leased]" />
         <text name="rhm_cause_settings" text="Machine Settings &amp; Calibration" />

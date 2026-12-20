@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="4° üzerindeki eğimlerde eleklerin bir tarafında ürün birikmesini simüle eder (%5'e kadar kayıp). Eğim cezalarını kaldırmak için kapatın." />
         <text name="rhm_weedload_short" text="Yabancı Ot Direnci" />
         <text name="rhm_weedload_long" text="Lifli ve sulu yabancı otlar batöre sarılarak mekanik direnci ve motor yükünü artırır (+%25'e kadar). Otların gücü etkilemesini önlemek için kapatın." />
+        <text name="rhm_unloading_load_short" text="Boşaltma Helezonu Yükü" />
+        <text name="rhm_unloading_load_long" text="Boşaltma sırasında helezon veya konveyörün mekanik güç tüketimini simüle eder (yaklaşık %7–10 motor yükü) ve hareket halinde boşaltırken çalışma hızını biraz düşürür. Bu yükü kaldırmak için kapatın." />
         <text name="rhm_fleet_badge_mission" text="[Sözleşme]" />
         <text name="rhm_fleet_badge_leased" text="[Kiralık]" />
         <text name="rhm_cause_settings" text="Makine Ayarları ve Kalibrasyon" />

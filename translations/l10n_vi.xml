@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Mô phỏng hạt dồn về một bên sàng trên các sườn dốc hơn 4° (hao hụt đến 5%). Tắt để loại bỏ tổn thất do nghiêng địa hình." />
         <text name="rhm_weedload_short" text="Sức cản cỏ dại" />
         <text name="rhm_weedload_long" text="Cỏ dại mọng nước và nhiều xơ quấn vào trống đập làm tăng lực cản cơ học và tải động cơ (lên tới +25%). Tắt để cỏ dại không ảnh hưởng công suất." />
+        <text name="rhm_unloading_load_short" text="Tải trục vít xả hàng" />
+        <text name="rhm_unloading_load_long" text="Mô phỏng công suất cơ học tiêu thụ bởi trục vít hoặc băng tải khi xả (khoảng 7–10% tải động cơ), làm giảm nhẹ tốc độ làm việc khi vừa chạy vừa xả. Tắt để vô hiệu hóa tải này." />
         <text name="rhm_fleet_badge_mission" text="[Hợp đồng]" />
         <text name="rhm_fleet_badge_leased" text="[Thuê]" />
         <text name="rhm_cause_settings" text="Cài đặt &amp; Hiệu chuẩn máy" />

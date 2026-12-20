@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simuloi viljan kasautumista seulaston toiselle puolelle yli 4° rinteissä (jopa 5% häviö). Kytke pois poistaaksesi maaston kallistushäviöt." />
         <text name="rhm_weedload_short" text="Rikkakasvien vastus" />
         <text name="rhm_weedload_long" text="Mehevät ja sitkeät rikkakasvit kietoutuvat puintikelan ympärille lisäten moottorin kuormitusta (jopa +25%). Kytke pois estääksesi tehohäviöt." />
+        <text name="rhm_unloading_load_short" text="Tyhjennysruuvin kuormitus" />
+        <text name="rhm_unloading_load_long" text="Simuloi tyhjennysruuvin tai kuljettimen mekaanista tehontarvetta purun aikana (n. 7–10 % moottorin kuormituksesta) ja laskee työskentelynopeutta hieman ajon aikana purettaessa. Kytke pois käytöstä poistaaksesi kuormituksen." />
         <text name="rhm_fleet_badge_mission" text="[Sopimus]" />
         <text name="rhm_fleet_badge_leased" text="[Vuokrattu]" />
         <text name="rhm_cause_settings" text="Koneen asetukset ja kalibrointi" />

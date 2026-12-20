@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Szimulálja a magok félrecsúszását a rostákon 4°-nál nagyobb lejtőkön (akár 5% veszteség). Kapcsolja ki a terep dőléséből eredő veszteségek törléséhez." />
         <text name="rhm_weedload_short" text="Gyom-ellenállás" />
         <text name="rhm_weedload_long" text="A nedvdús és rostos gyomok a dobra tekerednek, növelve a mechanikai ellenállást és a motorterhelést (akár +25%). Kapcsolja ki a motorterhelés mellőzéséhez." />
+        <text name="rhm_unloading_load_short" text="Ürítőcsiga terhelése" />
+        <text name="rhm_unloading_load_long" text="Szimulálja az ürítőcsiga vagy kihordószalag mechanikai teljesítményfelvételét ürítés közben (kb. 7–10% motorterhelés), ami menet közbeni ürítéskor kissé csökkenti a munkasebességet. Kapcsold ki a terhelés megszüntetéséhez." />
         <text name="rhm_fleet_badge_mission" text="[Szerződés]" />
         <text name="rhm_fleet_badge_leased" text="[Bérelt]" />
         <text name="rhm_cause_settings" text="Gépbeállítások és kalibrálás" />

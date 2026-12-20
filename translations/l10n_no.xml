@@ -493,6 +493,8 @@
         <text name="rhm_slopeloss_long" text="Simulerer kornansamling på den ene siden av såldene i skråninger over 4° (opptil 5% tap). Slå av for å fjerne helningsstraff." />
         <text name="rhm_weedload_short" text="Ugrasresistanse" />
         <text name="rhm_weedload_long" text="Saftig og trevlete ugras tvinner seg rundt tresketrommelen og øker motorbelastningen (opptil +25%). Slå av for å hindre ugrasets påvirkning på motoren." />
+        <text name="rhm_unloading_load_short" text="Tømmeskrue-belastning" />
+        <text name="rhm_unloading_load_long" text="Simulerer det mekaniske effektforbruket fra tømmeskruen eller transportbåndet ved tømming (ca. 7–10 % motorbelastning), og reduserer arbeidshastigheten noe ved tømming i fart. Slå av for å deaktivere." />
         <text name="rhm_fleet_badge_mission" text="[Kontrakt]" />
         <text name="rhm_fleet_badge_leased" text="[Leid]" />
         <text name="rhm_cause_settings" text="Maskininnstillinger og kalibrering" />
