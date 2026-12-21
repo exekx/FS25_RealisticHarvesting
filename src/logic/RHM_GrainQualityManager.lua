@@ -645,6 +645,29 @@ function RHM_GrainQualityManager:isActiveHarvestContractDelivery(farmId, selling
     return false
 end
 
+function RHM_GrainQualityManager:hasActiveHarvestContractForFillType(farmId, fillTypeIdx)
+    local mm = g_missionManager
+    if mm == nil or mm.missions == nil or farmId == nil or farmId <= 0 then
+        return false
+    end
+    for _, mission in pairs(mm.missions) do
+        if mission ~= nil and mission.farmId == farmId and mission.status == MissionStatus.RUNNING then
+            local info = mission.fillType
+            local mFt = (type(info) == "table" and info.index) or mission.fillTypeIndex or info
+            if mFt == fillTypeIdx then
+                local rem = nil
+                if mission.expectedLiters ~= nil and mission.depositedLiters ~= nil then
+                    rem = mission.expectedLiters - mission.depositedLiters
+                end
+                if rem == nil or rem > 1.0 then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 function RHM_GrainQualityManager:accumulateSale(farmId, fillTypeIdx, liters, baseMoney, deltaMoney, impurityPct, crackedPct, moisturePct, mType, ignoredMoisture)
     if farmId == nil or farmId <= 0 then
         return
@@ -1545,11 +1568,14 @@ function RHM_GrainQualityManager.installGlobalHooks()
                     return price
                 end
 
-                -- 3-Layer Contract Protection (fillDelta untouched, price > 0 verified, active mission check + contractRatio)
+                -- 3-Layer Contract Protection (fillDelta untouched, price > 0 verified, active mission check + contractRatio while quota is open)
                 if mgr:isActiveHarvestContractDelivery(farmId, self, fillTypeIndex) then
                     return price
                 end
-                local payableFraction = math.max(0.0, math.min(1.0, 1.0 - (srcContract or 0.0)))
+                local hasOpenContract = mgr:hasActiveHarvestContractForFillType(farmId, fillTypeIndex)
+                local payableFraction = hasOpenContract
+                    and math.max(0.0, math.min(1.0, 1.0 - (srcContract or 0.0)))
+                    or 1.0
                 if payableFraction <= 0.01 then
                     return price
                 end
