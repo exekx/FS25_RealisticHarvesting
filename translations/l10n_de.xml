@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Physische Korntank-Abzüge &amp; Verhalten bei Schwadablage" />
         <text name="rhm_help_croploss_1" text="Ernteverluste in Realistic Harvesting sind vollständig physisch: nicht ausgedroschenes oder über die Siebe geblasenes Korn wird direkt vom Ertrag im Korntank abgezogen, statt nur Scheinwerte anzuzeigen. Zu hohe Motorlast oder schlechte Einstellungen verringern sichtbar die geerntete Tonnage.&#10;&#10;Bei aktiver Schwadablage gelangt ungetrenntes Korn hinten ins Schwad; bei Feldhäckslern und Baumwollerntern beträgt der Druschverlust 0%, da die gesamte Biomasse geerntet wird." />
         <text name="rhm_help_croploss_sub2" text="Fünf Hauptverlustursachen &amp; wie man sie minimiert" />
-        <text name="rhm_help_croploss_2" text="Alle Verluste werden in RShift+J über 5 Ursachen erfasst:&#10;1. Geschwindigkeit &amp; Überlast: Motorlast über 85–95% überfordert Abscheidung und Siebe.&#10;2. Kalibrierungseinstellungen: Rotor, Dreschkorb, Gebläse oder Siebe außerhalb der grünen Zone erzeugen Bruchkorn oder blasen saubere Körner hinten hinaus.&#10;3. Erntefeuchte: Ernten oberhalb der sicheren Feuchtegrenze in der Gelben oder Roten Zone lässt feuchtes Stroh Körner festhalten.&#10;4. Schneidwerksverschleiß: stumpfe Messer schlagen Ähren am Schneidwerk ab — reparieren Sie Schneidwerke regelmäßig.&#10;5. Hangneigung: Seitenneigung (&gt;4°) verlagert das Gut auf eine Seite des Siebkastens und verschlechtert die Abscheidung." />
+        <text name="rhm_help_croploss_2" text="Alle Verluste werden in RShift+J über 5 Ursachen erfasst:&#10;1. Geschwindigkeit &amp; Überlast: Motorlast über 85–95% überfordert Abscheidung und Siebe.&#10;2. Kalibrierungseinstellungen: falsch eingestellte Rotor-, Dreschkorb-, Gebläse- oder Siebwerte erzeugen Bruchkorn oder blasen saubere Körner hinten hinaus.&#10;3. Erntefeuchte: Ernten oberhalb der sicheren Feuchtegrenze in der Gelben oder Roten Zone lässt feuchtes Stroh Körner festhalten.&#10;4. Schneidwerksverschleiß: stumpfe Messer schlagen Ähren am Schneidwerk ab — reparieren Sie Schneidwerke regelmäßig.&#10;5. Hangneigung: Seitenneigung (&gt;4°) verlagert das Gut auf eine Seite des Siebkastens und verschlechtert die Abscheidung." />
         <text name="rhm_help_croploss_sub3" text="Kabinen-Überlastalarm &amp; Bildschirmdiagnose" />
         <text name="rhm_help_croploss_3" text="Übersteigt die Motorlast 95% oder steigen die Verluste stark an, gibt das Kabinenterminal einen Überlastalarm aus. Im empfohlenen Modus 'Smart Buzzer' ertönen drei kurze Signaltöne mit 18 Sekunden Pause, sodass Sie ohne Dauerpiepsen gewarnt werden.&#10;&#10;Wenn Sie den Alarm hören, reduzieren Sie die Fahrgeschwindigkeit, prüfen Sie Ihre RShift+K-Kalibrierzonen (besonders SEP/CLN), prüfen Sie Verstopfung % oder schalten Sie den Strohhäcksler für mehr Leistungsreserve ab." />
         <text name="rhm_help_upgrades_title" text="7. Elektronik-Pakete für Mähdrescher (Tier 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Voll (Preise)" />
         <text name="rhm_strategy_label" text="Strategie" />
         <text name="rhm_strategy_balanced" text="Ausgewogen" />
-        <text name="rhm_strategy_purity" text="Reinheit" />
-        <text name="rhm_strategy_throughput" text="Durchsatz" />
+        <text name="rhm_strategy_purity" text="Qualität" />
+        <text name="rhm_strategy_throughput" text="Max. Tempo" />
         <text name="rhm_quality_grade_title" text="Qualitätsklasse" />
         <text name="rhm_quality_class_1" text="Klasse 1" />
         <text name="rhm_quality_class_2" text="Klasse 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Bodenfeuchte prüfen" />
         <text name="rhm_probe_adv_dew" text="Starker Tau - Häcksler vermeiden" />
         <text name="rhm_probe_adv_optimal" text="Optimale Erntefeuchte" />
-        <text name="rhm_probe_adv_tune" text="Feucht - Grüne Zone anpassen / langsamer" />
+        <text name="rhm_probe_adv_tune" text="Feucht - Rotor &amp; Siebe anpassen" />
         <text name="rhm_probe_adv_wait" text="Zu nass - Trocknungsfenster abwarten" />
         <text name="rhm_probe_aim_crop" text="Auf Bestand, Drescher oder Anhänger zielen" />
         <text name="rhm_probe_fc_dry_at" text="Trocken" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Stroh" />
         <text name="rhm_oem_chopper" text="Häcksler" />
         <text name="rhm_oem_windrow" text="Schwad (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Basis" />
+        <text name="rhm_oem_speed_limit" text="Tempo / Max." />
         <text name="rhm_oem_speed_eff" text="Geschw.-Eff." />
         <text name="rhm_oem_clogging" text="Verstopfung" />
         <text name="rhm_oem_reversing" text="Rücklauf..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Tau" />
         <text name="rhm_oem_soil" text="Boden" />
         <text name="rhm_oem_air" text="Luft" />
-        <text name="rhm_oem_dry_idx" text="Trocken" />
+        <text name="rhm_oem_dry_idx" text="Trockenheit" />
         <text name="rhm_oem_frost" text="Frost" />
         <text name="rhm_oem_monitor_work" text="Arbeitsmonitor" />
         <text name="rhm_oem_monitor_loss" text="Verlustmonitor" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUELL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Feuchte &amp; Wetter (3 Schichten)" />
-        <text name="rhm_oem_window" text="Fenster" />
+        <text name="rhm_oem_window" text="Feuchteskala" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18h-Prognose" />
         <text name="rhm_oem_fc_unavailable" text="Keine Prognose" />
         <text name="rhm_oem_fc_optimal" text="Erntebereit" />

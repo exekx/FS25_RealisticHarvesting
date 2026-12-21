@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fyysiset viljasäiliövähennykset ja olkikarhon toiminta" />
         <text name="rhm_help_croploss_1" text="Satotappiot ovat Realistic Harvesting -modissa täysin fyysisiä: puimatta jääneet tai yli puhaltuneet jyvät vähennetään suoraan säiliöön kertyvästä sadosta keksittyjen lukujen sijaan. Optimaalisen kuorman ylittäminen tai puiminen huonoilla säädöillä laskee korjattua tonnimäärää näkyvästi.&#10;&#10;Kun karhotus on päällä, erottelemattomat jyvät kulkeutuvat takaa ulos olkikarhoon; ajosilppureissa ja puuvillapoimureissa puinnin jyvätappio on 0%, koska koko biomassa korjataan." />
         <text name="rhm_help_croploss_sub2" text="Viisi pääasiallista tappiotekijää ja niiden minimointi" />
-        <text name="rhm_help_croploss_2" text="Kaikki tappiot seurataan 5 syyn mukaan Shift+J-valikossa:&#10;1. Nopeus ja ylikuormitus: moottorikuorman painaminen yli 85–95% tukkii erottelun ja seulat.&#10;2. Kalibrointiasetukset: vihreän alueen ulkopuolella olevat roottorin, varstasillan, puhaltimen tai seulojen säädöt rikkovat jyviä tai puhaltavat puhtaita jyviä ulos takaa.&#10;3. Kasvuston kosteus: puinti kasvilajin turvarajan yläpuolella Keltaisella tai Punaisella vyöhykkeellä saa märän oljen sitomaan jyviä.&#10;4. Leikkuupöydän kuluminen: kuluneet terät varistavat tähkiä jo pöydällä — korjaa pöydät säännöllisesti.&#10;5. Lohkon kaltevuus: sivukallistus (&gt;4°) siirtää massaa seulaston toiselle laidalle heikentäen erottelua." />
+        <text name="rhm_help_croploss_2" text="Kaikki tappiot seurataan 5 syyn mukaan Shift+J-valikossa:&#10;1. Nopeus ja ylikuormitus: moottorikuorman painaminen yli 85–95% tukkii erottelun ja seulat.&#10;2. Kalibrointiasetukset: väärin säädetyt roottorin, varstasillan, puhaltimen tai seulojen asetukset rikkovat jyviä tai puhaltavat puhtaita jyviä ulos takaa.&#10;3. Kasvuston kosteus: puinti kasvilajin turvarajan yläpuolella Keltaisella tai Punaisella vyöhykkeellä saa märän oljen sitomaan jyviä.&#10;4. Leikkuupöydän kuluminen: kuluneet terät varistavat tähkiä jo pöydällä — korjaa pöydät säännöllisesti.&#10;5. Lohkon kaltevuus: sivukallistus (&gt;4°) siirtää massaa seulaston toiselle laidalle heikentäen erottelua." />
         <text name="rhm_help_croploss_sub3" text="Ohjaamon ylikuormitushälytys ja ruutudiagnostiikka" />
         <text name="rhm_help_croploss_3" text="Kun moottorikuorma ylittää 95% tai tappiot nousevat jyrkästi, ohjaamopääte antaa ylikuormitushälytyksen. Suositellussa 'Älykäs summeri' -tilassa se antaa kolme lyhyttä äänimerkkiä 18 sekunnin viiveellä varoittaen ilman jatkuvaa melua.&#10;&#10;Kun kuulet hälytyksen, höllää ajonopeutta, tarkista Shift+K-kalibrointialueet (erityisesti SEP/CLN), katso tukos-% tai kytke olkisilppuri pois päältä tehoreservin palauttamiseksi." />
         <text name="rhm_help_upgrades_title" text="7. Elektroniikkapaketit (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Täysi (hinta)" />
         <text name="rhm_strategy_label" text="Strategia" />
         <text name="rhm_strategy_balanced" text="Tasapaino" />
-        <text name="rhm_strategy_purity" text="Puhtaus" />
-        <text name="rhm_strategy_throughput" text="Teho" />
+        <text name="rhm_strategy_purity" text="Laatu" />
+        <text name="rhm_strategy_throughput" text="Maks. teho" />
         <text name="rhm_quality_grade_title" text="Laatuluokka" />
         <text name="rhm_quality_class_1" text="Luokka 1" />
         <text name="rhm_quality_class_2" text="Luokka 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Kostea - säädä roottori ja seulat" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Olki" />
         <text name="rhm_oem_chopper" text="Silppuri" />
         <text name="rhm_oem_windrow" text="Karho (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Raja / Perus" />
+        <text name="rhm_oem_speed_limit" text="Nopeus / Maks." />
         <text name="rhm_oem_speed_eff" text="Nop.teho" />
         <text name="rhm_oem_clogging" text="Tukos" />
         <text name="rhm_oem_reversing" text="Peruuttaa..." />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="KÄSIN" />
         <text name="rhm_oem_reset" text="Nollaa" />
         <text name="rhm_oem_moisture_3layer" text="Kosteus &amp; sää (3 kerrosta)" />
-        <text name="rhm_oem_window" text="Ikkuna" />
+        <text name="rhm_oem_window" text="Kosteusasteikko" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18h ennuste" />
         <text name="rhm_oem_fc_unavailable" text="Ei ennustetta" />
         <text name="rhm_oem_fc_optimal" text="Valmis puintiin" />

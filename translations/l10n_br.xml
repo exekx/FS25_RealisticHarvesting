@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Deduções físicas no graneleiro e comportamento da leira de palha" />
         <text name="rhm_help_croploss_1" text="As perdas no Realistic Harvesting são totalmente físicas: grãos não trilhados ou soprados para fora são descontados diretamente da produção que entra no graneleiro em vez de serem números fictícios. Exceder a carga ideal ou colher com má regulagem reduz visivelmente a tonelagem colhida.&#10;&#10;Quando o modo de leira de palha está ativo, grãos não separados saem pela traseira para a leira; em forrageiras e colhedoras de algodão, a perda de trilha é 0% porque toda a biomassa é colhida." />
         <text name="rhm_help_croploss_sub2" text="Cinco fatores principais de perda e como minimizá-los" />
-        <text name="rhm_help_croploss_2" text="Todas as perdas são registradas em 5 causas mostradas em Shift+J:&#10;1. Velocidade e sobrecarga: forçar a carga do motor acima de 85–95% sobrecarrega a separação e as peneiras.&#10;2. Ajustes de calibração: rotor, côncavo, ventilador ou peneiras fora da zona verde quebram grãos ou sopram grãos limpos pela traseira.&#10;3. Umidade da cultura: colher acima do limite seguro na zona Amarela ou Vermelha faz a palha úmida prender grãos.&#10;4. Desgaste da barra de corte: facas gastas debulham espigas na plataforma — repare as plataformas regularmente.&#10;5. Inclinação do terreno: inclinação lateral (&gt;4°) joga o material para um lado da caixa de peneiras, reduzindo a separação." />
+        <text name="rhm_help_croploss_2" text="Todas as perdas são registradas em 5 causas mostradas em Shift+J:&#10;1. Velocidade e sobrecarga: forçar a carga do motor acima de 85–95% sobrecarrega a separação e as peneiras.&#10;2. Ajustes de calibração: rotor, côncavo, ventilador ou peneiras mal ajustados quebram grãos ou sopram grãos limpos pela traseira.&#10;3. Umidade da cultura: colher acima do limite seguro na zona Amarela ou Vermelha faz a palha úmida prender grãos.&#10;4. Desgaste da barra de corte: facas gastas debulham espigas na plataforma — repare as plataformas regularmente.&#10;5. Inclinação do terreno: inclinação lateral (&gt;4°) joga o material para um lado da caixa de peneiras, reduzindo a separação." />
         <text name="rhm_help_croploss_sub3" text="Alarme de sobrecarga na cabine e diagnóstico na tela" />
         <text name="rhm_help_croploss_3" text="Quando a carga do motor ultrapassa 95% ou as perdas sobem bruscamente, o terminal da cabine dispara um alarme de sobrecarga. No modo recomendado 'Bipe inteligente', emite três bipes curtos com intervalo de 18 segundos para alertar sem barulho constante.&#10;&#10;Ao ouvir o alarme, reduza a velocidade, verifique suas zonas de calibração em Shift+K (especialmente SEP/CLN), confira a % de embuchamento ou desligue o picador de palha para recuperar reserva de potência." />
         <text name="rhm_help_upgrades_title" text="7. Pacotes de eletrónica (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Completo (preço)" />
         <text name="rhm_strategy_label" text="Estratégia" />
         <text name="rhm_strategy_balanced" text="Equilíbrio" />
-        <text name="rhm_strategy_purity" text="Pureza" />
-        <text name="rhm_strategy_throughput" text="Vazão" />
+        <text name="rhm_strategy_purity" text="Qualidade" />
+        <text name="rhm_strategy_throughput" text="Máx. ritmo" />
         <text name="rhm_quality_grade_title" text="Classe qualidade" />
         <text name="rhm_quality_class_1" text="Classe 1" />
         <text name="rhm_quality_class_2" text="Classe 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Úmido - ajustar rotor e peneiras" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Palha" />
         <text name="rhm_oem_chopper" text="Picador" />
         <text name="rhm_oem_windrow" text="Leira (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limite / Base" />
+        <text name="rhm_oem_speed_limit" text="Veloc. / Máx." />
         <text name="rhm_oem_speed_eff" text="Ef. veloc." />
         <text name="rhm_oem_clogging" text="Entupimento" />
         <text name="rhm_oem_reversing" text="Invertendo..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Orvalho" />
         <text name="rhm_oem_soil" text="Solo" />
         <text name="rhm_oem_air" text="Ar" />
-        <text name="rhm_oem_dry_idx" text="Seca" />
+        <text name="rhm_oem_dry_idx" text="Secura" />
         <text name="rhm_oem_frost" text="Geada" />
         <text name="rhm_oem_monitor_work" text="Monitor trabalho" />
         <text name="rhm_oem_monitor_loss" text="Monitor perdas" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Umidade e clima (3 camadas)" />
-        <text name="rhm_oem_window" text="Janela" />
+        <text name="rhm_oem_window" text="Escala de umidade" />
+        <text name="rhm_oem_opt_short" text="Ót." />
         <text name="rhm_oem_forecast_18h" text="Previsão 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Sem previsão" />
         <text name="rhm_oem_fc_optimal" text="Pronto p/ colher" />

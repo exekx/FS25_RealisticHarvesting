@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fizyczne potrącenia w zbiorniku ziarna i pokos słomy" />
         <text name="rhm_help_croploss_1" text="Straty plonu w Realistic Harvesting są w pełni fizyczne: niedomłócone lub wydmuchane ziarno jest odejmowane bezpośrednio od plonu trafiającego do zbiornika zamiast udawanych liczb. Przekraczanie optymalnego obciążenia lub złe ustawienia wyraźnie obniżają zebrany tonaż.&#10;&#10;Gdy włączony jest pokos słomy, niewydzielone ziarno wypada tyłem na wał słomy; w sieczkarniach polowych i kombajnach do bawełny strata omłotu ziarna wynosi 0%, ponieważ zbierana jest cała biomasa." />
         <text name="rhm_help_croploss_sub2" text="Pięć głównych czynników strat i jak je ograniczać" />
-        <text name="rhm_help_croploss_2" text="Wszystkie straty są śledzone w ramach 5 przyczyn widocznych w Shift+J:&#10;1. Prędkość i przeciążenie: forsowanie obciążenia silnika powyżej 85–95% przeciąża separację i sita.&#10;2. Ustawienia kalibracji: nastawy rotora, klepiska, wentylatora lub sit poza zieloną strefą łamią ziarno albo wydmuchują czyste ziarno tyłem.&#10;3. Wilgotność plonu: zbiór powyżej bezpiecznego progu uprawy w strefie Żółtej lub Czerwonej sprawia, że mokra słoma zatrzymuje ziarno.&#10;4. Zużycie hedera: stępione noże wykruszają kłosy już na hederze — regularnie naprawiaj hedery.&#10;5. Nachylenie pola: przechył boczny (&gt;4°) przesuwa masę na jedną stronę kosza sitowego, pogarszając czyszczenie." />
+        <text name="rhm_help_croploss_2" text="Wszystkie straty są śledzone w ramach 5 przyczyn widocznych w Shift+J:&#10;1. Prędkość i przeciążenie: forsowanie obciążenia silnika powyżej 85–95% przeciąża separację i sita.&#10;2. Ustawienia kalibracji: źle dobrane nastawy rotora, klepiska, wentylatora lub sit łamią ziarno albo wydmuchują czyste ziarno tyłem.&#10;3. Wilgotność plonu: zbiór powyżej bezpiecznego progu uprawy w strefie Żółtej lub Czerwonej sprawia, że mokra słoma zatrzymuje ziarno.&#10;4. Zużycie hedera: stępione noże wykruszają kłosy już na hederze — regularnie naprawiaj hedery.&#10;5. Nachylenie pola: przechył boczny (&gt;4°) przesuwa masę na jedną stronę kosza sitowego, pogarszając czyszczenie." />
         <text name="rhm_help_croploss_sub3" text="Alarm przeciążenia w kabinie i diagnostyka ekranowa" />
         <text name="rhm_help_croploss_3" text="Gdy obciążenie silnika przekroczy 95% lub straty gwałtownie wzrosną, terminal w kabinie uruchamia alarm przeciążenia. W zalecanym trybie 'Inteligentny brzęczyk' emituje trzy krótkie sygnały z 18-sekundową przerwą, ostrzegając bez ciągłego hałasu.&#10;&#10;Gdy usłyszysz alarm, zmniejsz prędkość jazdy, sprawdź strefy kalibracji w Shift+K (szczególnie SEP/CLN), skontroluj % zapchania lub wyłącz rozdrabniacz słomy, aby odzyskać rezerwę mocy." />
         <text name="rhm_help_upgrades_title" text="7. Pakiety elektroniki kombajnu (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Pełny (cena)" />
         <text name="rhm_strategy_label" text="Strategia" />
         <text name="rhm_strategy_balanced" text="Balans" />
-        <text name="rhm_strategy_purity" text="Czystość" />
-        <text name="rhm_strategy_throughput" text="Wydajność" />
+        <text name="rhm_strategy_purity" text="Jakość" />
+        <text name="rhm_strategy_throughput" text="Maks. tempo" />
         <text name="rhm_quality_grade_title" text="Klasa jakości" />
         <text name="rhm_quality_class_1" text="Klasa 1" />
         <text name="rhm_quality_class_2" text="Klasa 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Zmierz wilgotność gleby" />
         <text name="rhm_probe_adv_dew" text="Silna rosa - wyłącz sieczkarnię" />
         <text name="rhm_probe_adv_optimal" text="Optymalna wilgotność zbioru" />
-        <text name="rhm_probe_adv_tune" text="Wilgotno - dostrój Zieloną Strefę / zwolnij" />
+        <text name="rhm_probe_adv_tune" text="Wilgotno - dostrój rotor i sita" />
         <text name="rhm_probe_adv_wait" text="Zbyt mokro - poczekaj aż przeschnie" />
         <text name="rhm_probe_aim_crop" text="Wyceluj w uprawę, kombajn lub przyczepę" />
         <text name="rhm_probe_fc_dry_at" text="Sucho" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Słoma" />
         <text name="rhm_oem_chopper" text="Rozdrab." />
         <text name="rhm_oem_windrow" text="Pokos (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Baz." />
+        <text name="rhm_oem_speed_limit" text="Prędkość / Maks." />
         <text name="rhm_oem_speed_eff" text="Ef. prędk." />
         <text name="rhm_oem_clogging" text="Zatkanie" />
         <text name="rhm_oem_reversing" text="Rewers..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rosa" />
         <text name="rhm_oem_soil" text="Gleba" />
         <text name="rhm_oem_air" text="Powietrze" />
-        <text name="rhm_oem_dry_idx" text="Susza" />
+        <text name="rhm_oem_dry_idx" text="Suchość" />
         <text name="rhm_oem_frost" text="Mróz" />
         <text name="rhm_oem_monitor_work" text="Monitor pracy" />
         <text name="rhm_oem_monitor_loss" text="Monitor strat" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="RĘCZNY" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Wilgotność i pogoda (3 warstwy)" />
-        <text name="rhm_oem_window" text="Okno" />
+        <text name="rhm_oem_window" text="Skala wilgotności" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="Prognoza 18 godz." />
         <text name="rhm_oem_fc_unavailable" text="Brak prognozy" />
         <text name="rhm_oem_fc_optimal" text="Gotowe do zbioru" />

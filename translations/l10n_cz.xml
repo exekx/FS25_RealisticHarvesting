@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fyzické odečty ze zásobníku zrna a chování řádku slámy" />
         <text name="rhm_help_croploss_1" text="Ztráty sklizně jsou v Realistic Harvesting zcela fyzikální: nevymlácené nebo vyfoukané zrno se přímo odečítá z výnosu vstupujícího do zásobníku místo falešných čísel. Překračování optimální zátěže nebo sklizeň se špatným nastavením viditelně snižuje sklizenou tonáž.&#10;&#10;Při zapnutém řádkování slámy odchází neoddělené zrno zadem na řádek; u sklízecích řezaček a sběračů bavlny jsou ztráty výmlatem 0%, protože se sklízí celá biomasa." />
         <text name="rhm_help_croploss_sub2" text="Pět hlavních příčin ztrát a jak je minimalizovat" />
-        <text name="rhm_help_croploss_2" text="Všechny ztráty jsou sledovány v 5 příčinách zobrazených v Shift+J:&#10;1. Rychlost a přetížení: tlačení zatížení motoru nad 85–95% zahlcuje separaci a síta.&#10;2. Kalibrační nastavení: hodnoty rotoru, koše, ventilátoru nebo sít mimo zelenou zónu drtí zrna nebo vyfukují čistá zrna zadem ven.&#10;3. Vlhkost plodiny: sklizeň nad bezpečným limitem plodiny ve Žluté či Červené zóně způsobí, že mokrá sláma zachytává zrna.&#10;4. Opotřebení lišty: tupé žabky kosy vymlacují klasy již na liště — pravidelně lišty opravujte.&#10;5. Sklon pole: boční náklon (&gt;4°) přesouvá hmotu na jednu stranu sítové skříně a snižuje separaci." />
+        <text name="rhm_help_croploss_2" text="Všechny ztráty jsou sledovány v 5 příčinách zobrazených v Shift+J:&#10;1. Rychlost a přetížení: tlačení zatížení motoru nad 85–95% zahlcuje separaci a síta.&#10;2. Kalibrační nastavení: nesprávně nastavený rotor, koš, ventilátor nebo síta drtí zrna nebo vyfukují čistá zrna zadem ven.&#10;3. Vlhkost plodiny: sklizeň nad bezpečným limitem plodiny ve Žluté či Červené zóně způsobí, že mokrá sláma zachytává zrna.&#10;4. Opotřebení lišty: tupé žabky kosy vymlacují klasy již na liště — pravidelně lišty opravujte.&#10;5. Sklon pole: boční náklon (&gt;4°) přesouvá hmotu na jednu stranu sítové skříně a snižuje separaci." />
         <text name="rhm_help_croploss_sub3" text="Výstraha přetížení v kabině a diagnostika na obrazovce" />
         <text name="rhm_help_croploss_3" text="Když zatížení motoru překročí 95% nebo ztráty prudce vzrostou, terminál v kabině spustí alarm přetížení. V doporučeném režimu 'Chytrý bzučák' vydá tři krátké signály s 18sekundovou prodlevou, aby vás varoval bez neustálého hluku.&#10;&#10;Jakmile uslyšíte alarm, uberte pojezdovou rychlost, zkontrolujte kalibrační zóny v Shift+K (hlavně SEP/CLN), ověřte % ucpání nebo vypněte drtič slámy pro obnovení výkonové rezervy." />
         <text name="rhm_help_upgrades_title" text="7. Balíčky elektroniky kombajnu (Tier 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Plný (cena)" />
         <text name="rhm_strategy_label" text="Strategie" />
         <text name="rhm_strategy_balanced" text="Vyvážená" />
-        <text name="rhm_strategy_purity" text="Čistota" />
-        <text name="rhm_strategy_throughput" text="Výkon" />
+        <text name="rhm_strategy_purity" text="Kvalita" />
+        <text name="rhm_strategy_throughput" text="Max. výkon" />
         <text name="rhm_quality_grade_title" text="Třída kvality" />
         <text name="rhm_quality_class_1" text="Třída 1" />
         <text name="rhm_quality_class_2" text="Třída 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Vlhko - upravte rotor a síta" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Sláma" />
         <text name="rhm_oem_chopper" text="Drtič" />
         <text name="rhm_oem_windrow" text="Řádek (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Zákl." />
+        <text name="rhm_oem_speed_limit" text="Rychlost / Max." />
         <text name="rhm_oem_speed_eff" text="Ef. rychl." />
         <text name="rhm_oem_clogging" text="Ucpání" />
         <text name="rhm_oem_reversing" text="Zpět..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rosa" />
         <text name="rhm_oem_soil" text="Půda" />
         <text name="rhm_oem_air" text="Vzduch" />
-        <text name="rhm_oem_dry_idx" text="Sucho" />
+        <text name="rhm_oem_dry_idx" text="Suchost" />
         <text name="rhm_oem_frost" text="Mráz" />
         <text name="rhm_oem_monitor_work" text="Monitor práce" />
         <text name="rhm_oem_monitor_loss" text="Monitor ztrát" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="RUČNÍ" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Vlhkost a počasí (3 vrstvy)" />
-        <text name="rhm_oem_window" text="Okno" />
+        <text name="rhm_oem_window" text="Škála vlhkosti" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="Předpověď 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Bez předpovědi" />
         <text name="rhm_oem_fc_optimal" text="Připraveno ke sklizni" />

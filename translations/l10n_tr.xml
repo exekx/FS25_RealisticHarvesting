@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fiziksel Tahıl Deposu Kesintileri ve Sap Namlu Davranışı" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting'deki ürün kayıpları tamamen fizikseldir: harmanlanmamış veya savrulmuş tahıl, sahte sayılar olarak görünmek yerine doğrudan depoya giren verimden düşülür. İdeal yükü aşmak veya kötü ayarlarla biçmek hasat edilen tonajı gözle görülür şekilde azaltır.&#10;&#10;Sap namlusu modu etkinken ayrılmamış tahıl arkadan namlu üzerine dökülür; silaj makinelerinde ve pamuk toplama makinelerinde ise tüm biyokütle toplandığı için tane harmanlama kaybı %0'dır." />
         <text name="rhm_help_croploss_sub2" text="Beş Temel Kayıp Faktörü ve Bunları En Aza İndirme" />
-        <text name="rhm_help_croploss_2" text="Tüm kayıplar Shift+J içinde gösterilen 5 neden üzerinden izlenir:&#10;1. Hız ve Aşırı Yük: motor yükünü %85–95 üzerine zorlamak ayırma ve elekleri boğar.&#10;2. Kalibrasyon Ayarları: yeşil bölgenin dışındaki rotor, kontrbatör, fan veya elek ayarları taneleri kırar ya da temiz taneleri arkadan dışarı üfler.&#10;3. Ürün Nemi: Sarı veya Kırmızı bölgede güvenli nem sınırının üzerinde hasat yapmak ıslak sapın taneyi tutmasına yol açar.&#10;4. Tabla Aşınması: aşınmış bıçaklar başakları daha tablada döker — tablaları düzenli onarın.&#10;5. Tarla Eğimi: yan eğim (&gt;4°) malzemeyi elek kasasının bir tarafına kaydırarak ayırmayı azaltır." />
+        <text name="rhm_help_croploss_2" text="Tüm kayıplar Shift+J içinde gösterilen 5 neden üzerinden izlenir:&#10;1. Hız ve Aşırı Yük: motor yükünü %85–95 üzerine zorlamak ayırma ve elekleri boğar.&#10;2. Kalibrasyon Ayarları: yanlış ayarlanan rotor, kontrbatör, fan veya elek değerleri taneleri kırar ya da temiz taneleri arkadan dışarı üfler.&#10;3. Ürün Nemi: Sarı veya Kırmızı bölgede güvenli nem sınırının üzerinde hasat yapmak ıslak sapın taneyi tutmasına yol açar.&#10;4. Tabla Aşınması: aşınmış bıçaklar başakları daha tablada döker — tablaları düzenli onarın.&#10;5. Tarla Eğimi: yan eğim (&gt;4°) malzemeyi elek kasasının bir tarafına kaydırarak ayırmayı azaltır." />
         <text name="rhm_help_croploss_sub3" text="Kabin Aşırı Yük Alarmı ve Ekran İçi Tanılama" />
         <text name="rhm_help_croploss_3" text="Motor yükü %95'i aştığında veya kayıplar hızla yükseldiğinde kabin terminali aşırı yük alarmı çalar. Önerilen 'Akıllı Bip' modunda, sürekli gürültü yapmadan sizi uyarmak için 18 saniyelik bekleme süresiyle üç kısa uyarı sesi verir.&#10;&#10;Alarmı duyduğunuzda ilerleme hızını düşürün, Shift+K kalibrasyon bölgelerinizi (özellikle SEP/CLN) kontrol edin, tıkanma % oranına bakın veya güç rezervi kazanmak için sap kıyıcıyı kapatın." />
         <text name="rhm_help_upgrades_title" text="7. Biçerdöver Donanım Paketleri (Tier 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Tam (Fiyat)" />
         <text name="rhm_strategy_label" text="Strateji" />
         <text name="rhm_strategy_balanced" text="Dengeli" />
-        <text name="rhm_strategy_purity" text="Saflık" />
-        <text name="rhm_strategy_throughput" text="Kapasite" />
+        <text name="rhm_strategy_purity" text="Kalite" />
+        <text name="rhm_strategy_throughput" text="Maks. hız" />
         <text name="rhm_quality_grade_title" text="Kalite Sınıfı" />
         <text name="rhm_quality_class_1" text="Sınıf 1" />
         <text name="rhm_quality_class_2" text="Sınıf 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Nemli - rotor ve elekleri ayarlayın" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Saman" />
         <text name="rhm_oem_chopper" text="Parçalayıcı" />
         <text name="rhm_oem_windrow" text="Namlu (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Temel" />
+        <text name="rhm_oem_speed_limit" text="Hız / Maks." />
         <text name="rhm_oem_speed_eff" text="Hız Ver." />
         <text name="rhm_oem_clogging" text="Tıkanma" />
         <text name="rhm_oem_reversing" text="Geri alınıyor..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Çiy" />
         <text name="rhm_oem_soil" text="Toprak" />
         <text name="rhm_oem_air" text="Hava" />
-        <text name="rhm_oem_dry_idx" text="Kuraklık" />
+        <text name="rhm_oem_dry_idx" text="Kuruluk" />
         <text name="rhm_oem_frost" text="Don" />
         <text name="rhm_oem_monitor_work" text="İş Monitörü" />
         <text name="rhm_oem_monitor_loss" text="Kayıp Monitörü" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Sıfırla" />
         <text name="rhm_oem_moisture_3layer" text="Nem ve Hava (3 Katman)" />
-        <text name="rhm_oem_window" text="Aralık" />
+        <text name="rhm_oem_window" text="Nem ölçeği" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18s Tahmin" />
         <text name="rhm_oem_fc_unavailable" text="Tahmin yok" />
         <text name="rhm_oem_fc_optimal" text="Hasada hazır" />

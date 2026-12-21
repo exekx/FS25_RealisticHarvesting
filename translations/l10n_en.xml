@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Physical Grain Tank Deductions &amp; Straw Swath Behavior" />
         <text name="rhm_help_croploss_1" text="Crop losses in Realistic Harvesting are fully physical: unthreshed or blown-over grain is deducted directly from yield entering the tank instead of appearing as fake numbers. Exceeding optimal load or cutting with poor settings visibly lowers harvested tonnage.&#10;&#10;When straw swath mode is active, unseparated grain passes out the rear onto the windrow; on forage harvesters and cotton pickers, grain threshing loss is 0% because whole biomass is harvested." />
         <text name="rhm_help_croploss_sub2" text="Five Root Loss Factors &amp; How to Minimize Them" />
-        <text name="rhm_help_croploss_2" text="All losses are tracked across 5 causes shown in Shift+J:&#10;1. Speed &amp; Overload: pushing engine load above 85–95% overwhelms separation and sieves.&#10;2. Calibration Settings: rotor, concave, fan, or sieve settings outside the green zone crack grain or blow clean kernels out the back.&#10;3. Crop Moisture: harvesting above a crop's safe moisture limit in the Yellow or Red zone makes wet straw trap grain.&#10;4. Cutterbar Wear: worn knives shatter heads at the header — repair headers regularly.&#10;5. Field Slope: side-hill tilt (&gt;4°) shifts material to one side of the cleaning shoe, reducing separation." />
+        <text name="rhm_help_croploss_2" text="All losses are tracked across 5 causes shown in Shift+J:&#10;1. Speed &amp; Overload: pushing engine load above 85–95% overwhelms separation and sieves.&#10;2. Calibration Settings: misadjusted rotor, concave, fan, or sieve settings crack grain or blow clean kernels out the back.&#10;3. Crop Moisture: harvesting above a crop's safe moisture limit in the Yellow or Red zone makes wet straw trap grain.&#10;4. Cutterbar Wear: worn knives shatter heads at the header — repair headers regularly.&#10;5. Field Slope: side-hill tilt (&gt;4°) shifts material to one side of the cleaning shoe, reducing separation." />
         <text name="rhm_help_croploss_sub3" text="Cabin Overload Alarm &amp; On-Screen Diagnostics" />
         <text name="rhm_help_croploss_3" text="When engine load exceeds 95% or losses climb sharply, the cabin terminal sounds an overload alarm. In the recommended 'Smart Buzzer' mode, it emits three brief pulses with an 18-second cooldown so it alerts you without constant noise.&#10;&#10;When you hear the alarm, ease off ground speed, check your Shift+K calibration zones (especially SEP/CLN), check clogging %, or switch off the straw chopper to restore power reserve." />
         <text name="rhm_help_upgrades_title" text="7. Combine Electronics Packages (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Full (Pricing)" />
         <text name="rhm_strategy_label" text="Strategy" />
         <text name="rhm_strategy_balanced" text="Balanced" />
-        <text name="rhm_strategy_purity" text="Purity" />
-        <text name="rhm_strategy_throughput" text="Throughput" />
+        <text name="rhm_strategy_purity" text="Quality" />
+        <text name="rhm_strategy_throughput" text="Max Output" />
         <text name="rhm_quality_grade_title" text="Quality Grade" />
         <text name="rhm_quality_class_1" text="Class 1" />
         <text name="rhm_quality_class_2" text="Class 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Damp - tune rotor &amp; sieves" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Residue" />
         <text name="rhm_oem_chopper" text="Chopper" />
         <text name="rhm_oem_windrow" text="Windrow (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Vanilla" />
+        <text name="rhm_oem_speed_limit" text="Speed / Max" />
         <text name="rhm_oem_speed_eff" text="Speed Eff." />
         <text name="rhm_oem_clogging" text="Clogging" />
         <text name="rhm_oem_reversing" text="Reversing..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Dew" />
         <text name="rhm_oem_soil" text="Soil" />
         <text name="rhm_oem_air" text="Air" />
-        <text name="rhm_oem_dry_idx" text="Dry" />
+        <text name="rhm_oem_dry_idx" text="Dryness" />
         <text name="rhm_oem_frost" text="Frost" />
         <text name="rhm_oem_monitor_work" text="Work Monitor" />
         <text name="rhm_oem_monitor_loss" text="Loss Monitor" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Moisture &amp; Weather (3 Layers)" />
-        <text name="rhm_oem_window" text="Window" />
+        <text name="rhm_oem_window" text="Moisture Scale" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18h Window Forecast" />
         <text name="rhm_oem_fc_unavailable" text="No forecast data" />
         <text name="rhm_oem_fc_optimal" text="Ready to harvest" />

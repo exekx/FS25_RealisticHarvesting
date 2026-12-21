@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Khấu trừ vật lý vào thùng hạt &amp; Hành vi luống rơm" />
         <text name="rhm_help_croploss_1" text="Hao hụt mùa vụ trong Realistic Harvesting hoàn toàn mang tính vật lý: hạt chưa tuốt sạch hoặc bị quạt thổi bay được trừ trực tiếp khỏi sản lượng đi vào thùng chứa thay vì chỉ hiện con số giả. Chạy quá tải tối ưu hoặc cắt với cài đặt kém sẽ làm giảm rõ rệt sản lượng tấn thu được.&#10;&#10;Khi chế độ thả luống rơm (swath) được bật, phần hạt chưa tách hết sẽ theo phía sau rơi xuống luống rơm; trên máy băm thức ăn gia súc và máy hái bông, hao hụt tuốt hạt là 0% vì toàn bộ sinh khối đều được thu hoạch." />
         <text name="rhm_help_croploss_sub2" text="Năm nguyên nhân gốc rễ gây hao hụt &amp; Cách giảm thiểu" />
-        <text name="rhm_help_croploss_2" text="Mọi hao hụt được theo dõi theo 5 nguyên nhân hiển thị trong Shift+J:&#10;1. Tốc độ &amp; Quá tải: ép tải động cơ vượt quá 85–95% làm quá tải bộ phận phân tách và sàng.&#10;2. Cài đặt hiệu chỉnh: thông số rô-to, máng tuốt, quạt hoặc sàng nằm ngoài vùng xanh sẽ làm vỡ hạt hoặc thổi hạt sạch bay ra sau.&#10;3. Độ ẩm cây trồng: gặt vượt ngưỡng độ ẩm an toàn của cây ở vùng Vàng hoặc Đỏ khiến rơm ướt giữ chặt hạt.&#10;4. Mòn thanh cắt: lưỡi dao mòn làm rụng hạt ngay tại hàm cắt — hãy sửa chữa hàm cắt định kỳ.&#10;5. Độ dốc ruộng: nghiêng ngang sườn dốc (&gt;4°) dồn vật liệu về một phía máng sàng, làm giảm khả năng phân tách." />
+        <text name="rhm_help_croploss_2" text="Mọi hao hụt được theo dõi theo 5 nguyên nhân hiển thị trong Shift+J:&#10;1. Tốc độ &amp; Quá tải: ép tải động cơ vượt quá 85–95% làm quá tải bộ phận phân tách và sàng.&#10;2. Cài đặt hiệu chỉnh: thông số rô-to, máng tuốt, quạt hoặc sàng chỉnh chưa đúng sẽ làm vỡ hạt hoặc thổi hạt sạch bay ra sau.&#10;3. Độ ẩm cây trồng: gặt vượt ngưỡng độ ẩm an toàn của cây ở vùng Vàng hoặc Đỏ khiến rơm ướt giữ chặt hạt.&#10;4. Mòn thanh cắt: lưỡi dao mòn làm rụng hạt ngay tại hàm cắt — hãy sửa chữa hàm cắt định kỳ.&#10;5. Độ dốc ruộng: nghiêng ngang sườn dốc (&gt;4°) dồn vật liệu về một phía máng sàng, làm giảm khả năng phân tách." />
         <text name="rhm_help_croploss_sub3" text="Còi báo quá tải cabin &amp; Chẩn đoán trên màn hình" />
         <text name="rhm_help_croploss_3" text="Khi tải động cơ vượt quá 95% hoặc hao hụt tăng vọt, thiết bị đầu cuối trong cabin sẽ phát còi báo quá tải. Ở chế độ 'Smart Buzzer' khuyên dùng, còi phát ba nhịp ngắn kèm thời gian nghỉ 18 giây để cảnh báo bạn mà không gây ồn ào liên tục.&#10;&#10;Khi nghe thấy tiếng còi, hãy giảm tốc độ di chuyển, kiểm tra các vùng hiệu chỉnh trong Shift+K (đặc biệt là SEP/CLN), kiểm tra % nghẽn hoặc tắt máy băm rơm để khôi phục công suất dự phòng." />
         <text name="rhm_help_upgrades_title" text="7. Các gói cấp độ điện tử (Tier 1–4)" />
@@ -502,7 +502,7 @@
         <text name="rhm_grain_quality_full" text="Đầy đủ (giá)" />
         <text name="rhm_strategy_label" text="Chiến lược" />
         <text name="rhm_strategy_balanced" text="Cân bằng" />
-        <text name="rhm_strategy_purity" text="Độ sạch" />
+        <text name="rhm_strategy_purity" text="Chất lượng" />
         <text name="rhm_strategy_throughput" text="Năng suất" />
         <text name="rhm_quality_grade_title" text="Hạng chất lượng" />
         <text name="rhm_quality_class_1" text="Hạng 1" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Hơi ẩm - chỉnh rô-to &amp; sàng" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Rơm" />
         <text name="rhm_oem_chopper" text="Máy băm" />
         <text name="rhm_oem_windrow" text="Luống (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Giới hạn / Gốc" />
+        <text name="rhm_oem_speed_limit" text="Tốc độ / Tối đa" />
         <text name="rhm_oem_speed_eff" text="Hiệu suất" />
         <text name="rhm_oem_clogging" text="Nghẹt" />
         <text name="rhm_oem_reversing" text="Đang đảo..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Sương" />
         <text name="rhm_oem_soil" text="Đất" />
         <text name="rhm_oem_air" text="Nhiệt" />
-        <text name="rhm_oem_dry_idx" text="Hạn" />
+        <text name="rhm_oem_dry_idx" text="Độ khô" />
         <text name="rhm_oem_frost" text="Đóng băng" />
         <text name="rhm_oem_monitor_work" text="Theo dõi việc" />
         <text name="rhm_oem_monitor_loss" text="Theo dõi hao" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="THỦ CÔNG" />
         <text name="rhm_oem_reset" text="Đặt lại" />
         <text name="rhm_oem_moisture_3layer" text="Độ ẩm &amp; Thời tiết (3 lớp)" />
-        <text name="rhm_oem_window" text="Khoảng" />
+        <text name="rhm_oem_window" text="Thang độ ẩm" />
+        <text name="rhm_oem_opt_short" text="Tối ưu" />
         <text name="rhm_oem_forecast_18h" text="Dự báo 18 giờ" />
         <text name="rhm_oem_fc_unavailable" text="Không có dự báo" />
         <text name="rhm_oem_fc_optimal" text="Sẵn sàng gặt" />

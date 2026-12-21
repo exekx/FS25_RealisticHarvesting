@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="粮仓物理扣减与秸秆铺放行为" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting 中的作物损失完全基于物理计算：未脱净或被吹走的谷粒会直接从进入粮仓的产量中扣除，而不是虚假的装饰数字。超出最佳负载或使用糟糕参数收割会明显降低实收吨数。&#10;&#10;开启秸秆铺放（草垄）模式时，未分离出的谷粒会随尾部排出落入草垄；在青贮收割机与采棉机上，由于收获全部生物质，谷粒脱粒损失为 0%。" />
         <text name="rhm_help_croploss_sub2" text="五大根本损失因素及降低方法" />
-        <text name="rhm_help_croploss_2" text="所有损失都会按 Shift+J 中展示的 5 项原因进行追踪：&#10;1. 速度与过载：将发动机负载推高至 85–95% 以上会压垮分离室和清选筛。&#10;2. 校准设置：转子、凹板、风扇或筛网超出绿色区间会打碎谷粒或把干净谷粒吹出机尾。&#10;3. 作物水分：在高于安全水分上限的黄色或红色区间收割时，潮湿秸秆会裹挟谷粒。&#10;4. 割台磨损：钝化的割刀会在割台处震落麦穗——请定期维修割台。&#10;5. 田地坡度：横向侧倾（&gt;4°）会使物料偏向清选筛一侧，降低分离效果。" />
+        <text name="rhm_help_croploss_2" text="所有损失都会按 Shift+J 中展示的 5 项原因进行追踪：&#10;1. 速度与过载：将发动机负载推高至 85–95% 以上会压垮分离室和清选筛。&#10;2. 校准设置：转子、凹板、风扇或筛网调整不当会打碎谷粒或把干净谷粒吹出机尾。&#10;3. 作物水分：在高于安全水分上限的黄色或红色区间收割时，潮湿秸秆会裹挟谷粒。&#10;4. 割台磨损：钝化的割刀会在割台处震落麦穗——请定期维修割台。&#10;5. 田地坡度：横向侧倾（&gt;4°）会使物料偏向清选筛一侧，降低分离效果。" />
         <text name="rhm_help_croploss_sub3" text="驾驶室过载警报与屏幕诊断" />
         <text name="rhm_help_croploss_3" text="当发动机负载超过 95% 或损失急剧上升时，驾驶室终端会响起过载警报。在推荐的“智能蜂鸣器”模式下，它会发出三声短促提示音并伴随 18 秒冷却，既能及时提醒又不会持续刺耳喧闹。&#10;&#10;听到警报时，请降低行驶速度、检查 Shift+K 的校准区间（尤其是 SEP/CLN）、查看堵塞 %，或关闭秸秆切碎器以恢复动力储备。" />
         <text name="rhm_help_upgrades_title" text="7. 收割机电子套件等级（Tier 1–4）" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Plný (cena)" />
         <text name="rhm_strategy_label" text="Strategie" />
         <text name="rhm_strategy_balanced" text="Vyvážená" />
-        <text name="rhm_strategy_purity" text="Čistota" />
-        <text name="rhm_strategy_throughput" text="Výkon" />
+        <text name="rhm_strategy_purity" text="品质" />
+        <text name="rhm_strategy_throughput" text="高产模式" />
         <text name="rhm_quality_grade_title" text="Třída kvality" />
         <text name="rhm_quality_class_1" text="Třída 1" />
         <text name="rhm_quality_class_2" text="Třída 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="偏湿 - 请调整转子与筛网" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Paja" />
         <text name="rhm_oem_chopper" text="Picador" />
         <text name="rhm_oem_windrow" text="Hilera (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Límite / Base" />
+        <text name="rhm_oem_speed_limit" text="速度 / 上限" />
         <text name="rhm_oem_speed_eff" text="Ef. velocidad" />
         <text name="rhm_oem_clogging" text="Atasco" />
         <text name="rhm_oem_reversing" text="Invirtiendo..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rocío" />
         <text name="rhm_oem_soil" text="Suelo" />
         <text name="rhm_oem_air" text="Aire" />
-        <text name="rhm_oem_dry_idx" text="Sequía" />
+        <text name="rhm_oem_dry_idx" text="干燥度" />
         <text name="rhm_oem_frost" text="Helada" />
         <text name="rhm_oem_monitor_work" text="Monitor trabajo" />
         <text name="rhm_oem_monitor_loss" text="Monitor pérdidas" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humedad y clima (3 capas)" />
-        <text name="rhm_oem_window" text="Ventana" />
+        <text name="rhm_oem_window" text="水分刻度" />
+        <text name="rhm_oem_opt_short" text="最佳" />
         <text name="rhm_oem_forecast_18h" text="Previsión 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Sin previsión" />
         <text name="rhm_oem_fc_optimal" text="Listo para cosechar" />

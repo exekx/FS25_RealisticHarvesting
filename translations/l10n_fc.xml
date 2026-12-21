@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Déductions physiques en trémie et comportement en andain" />
         <text name="rhm_help_croploss_1" text="Les pertes dans Realistic Harvesting sont entièrement physiques : le grain non battu ou soufflé par-dessus bord est déduit directement du rendement entrant dans la trémie plutôt que d'afficher de faux chiffres. Dépasser la charge optimale ou couper avec de mauvais réglages diminue réellement le tonnage récolté.&#10;&#10;En mode andain de paille, le grain non séparé sort à l'arrière dans l'andain ; sur les ensileuses et récolteuses à coton, la perte de battage est de 0% puisque toute la biomasse est récoltée." />
         <text name="rhm_help_croploss_sub2" text="Cinq causes principales de pertes et comment les réduire" />
-        <text name="rhm_help_croploss_2" text="Toutes les pertes sont classées selon 5 causes dans RShift+J :&#10;1. Vitesse et Surcharge : pousser la charge moteur au-dessus de 85–95% déborde la séparation et les tamis.&#10;2. Réglages de calibration : rotor, contre-batteur, ventilateur ou tamis hors zone verte cassent le grain ou le soufflent à l'arrière.&#10;3. Humidité de la culture : récolter au-dessus du seuil sécuritaire en zone Jaune ou Rouge piège le grain dans la paille mouillée.&#10;4. Usure de la coupe : des couteaux usés égrènent les épis à la barre de coupe — réparez vos tables régulièrement.&#10;5. Pente du champ : un dévers (&gt;4°) déplace la matière d'un côté du caisson de nettoyage et réduit la séparation." />
+        <text name="rhm_help_croploss_2" text="Toutes les pertes sont classées selon 5 causes dans RShift+J :&#10;1. Vitesse et Surcharge : pousser la charge moteur au-dessus de 85–95% déborde la séparation et les tamis.&#10;2. Réglages de calibration : rotor, contre-batteur, ventilateur ou tamis mal réglés cassent le grain ou le soufflent à l'arrière.&#10;3. Humidité de la culture : récolter au-dessus du seuil sécuritaire en zone Jaune ou Rouge piège le grain dans la paille mouillée.&#10;4. Usure de la coupe : des couteaux usés égrènent les épis à la barre de coupe — réparez vos tables régulièrement.&#10;5. Pente du champ : un dévers (&gt;4°) déplace la matière d'un côté du caisson de nettoyage et réduit la séparation." />
         <text name="rhm_help_croploss_sub3" text="Alarme de surcharge en cabine et diagnostic à l'écran" />
         <text name="rhm_help_croploss_3" text="Quand la charge moteur dépasse 95% ou que les pertes montent brusquement, le terminal en cabine sonne une alarme de surcharge. Dans le mode recommandé 'Smart Buzzer', il émet trois bips brefs avec un délai de 18 secondes pour avertir sans bruit constant.&#10;&#10;Lorsque l'alarme retentit, levez le pied, vérifiez vos zones RShift+K (surtout SEP/CLN), surveillez le % de bourrage ou coupez le hache-paille pour regagner une réserve de puissance." />
         <text name="rhm_help_upgrades_title" text="7. Packs électroniques (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Complet (prix)" />
         <text name="rhm_strategy_label" text="Stratégie" />
         <text name="rhm_strategy_balanced" text="Équilibré" />
-        <text name="rhm_strategy_purity" text="Propreté" />
-        <text name="rhm_strategy_throughput" text="Débit" />
+        <text name="rhm_strategy_purity" text="Qualité" />
+        <text name="rhm_strategy_throughput" text="Débit max" />
         <text name="rhm_quality_grade_title" text="Classe qualité" />
         <text name="rhm_quality_class_1" text="Classe 1" />
         <text name="rhm_quality_class_2" text="Classe 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Forte rosée - éviter le broyeur" />
         <text name="rhm_probe_adv_optimal" text="Humidité optimale de récolte" />
-        <text name="rhm_probe_adv_tune" text="Humide - ajuster Zone Verte / ralentir" />
+        <text name="rhm_probe_adv_tune" text="Humide - ajustez rotor et tamis" />
         <text name="rhm_probe_adv_wait" text="Trop humide - attendre le séchage" />
         <text name="rhm_probe_aim_crop" text="Visez une culture, une moissonneuse ou une benne" />
         <text name="rhm_probe_fc_dry_at" text="Sec" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Résidus" />
         <text name="rhm_oem_chopper" text="Broyeur" />
         <text name="rhm_oem_windrow" text="Andain (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limite / Base" />
+        <text name="rhm_oem_speed_limit" text="Vitesse / Max" />
         <text name="rhm_oem_speed_eff" text="Eff. vitesse" />
         <text name="rhm_oem_clogging" text="Bourrage" />
         <text name="rhm_oem_reversing" text="Inversion..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rosée" />
         <text name="rhm_oem_soil" text="Sol" />
         <text name="rhm_oem_air" text="Air" />
-        <text name="rhm_oem_dry_idx" text="Sec" />
+        <text name="rhm_oem_dry_idx" text="Sécheresse" />
         <text name="rhm_oem_frost" text="Gel" />
         <text name="rhm_oem_monitor_work" text="Moniteur travail" />
         <text name="rhm_oem_monitor_loss" text="Moniteur pertes" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Réinit." />
         <text name="rhm_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />
-        <text name="rhm_oem_window" text="Fenêtre" />
+        <text name="rhm_oem_window" text="Échelle humidité" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="Prévision 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Aucune prévision" />
         <text name="rhm_oem_fc_optimal" text="Prêt à récolter" />

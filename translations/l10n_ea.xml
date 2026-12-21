@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Descuentos físicos en tolva y comportamiento del hilerado de paja" />
         <text name="rhm_help_croploss_1" text="Las pérdidas de cultivo en Realistic Harvesting son totalmente físicas: el grano sin trillar o aventado se descuenta directamente del rendimiento que entra en la tolva en lugar de mostrarse como números falsos. Exceder la carga óptima o cortar con malos ajustes reduce visiblemente el tonelaje cosechado.&#10;&#10;Cuando el modo de hilera de paja está activo, el grano no separado sale por detrás hacia la hilera; en picadoras de forraje y cosechadoras de algodón, la pérdida de trilla de grano es 0% porque se cosecha toda la biomasa." />
         <text name="rhm_help_croploss_sub2" text="Cinco factores principales de pérdida y cómo minimizarlos" />
-        <text name="rhm_help_croploss_2" text="Todas las pérdidas se registran en 5 causas mostradas en Shift+J:&#10;1. Velocidad y sobrecarga: llevar la carga del motor por encima del 85–95% satura la separación y las zarandas.&#10;2. Ajustes de calibración: rotor, cóncavo, ventilador o zarandas fuera de la zona verde parten grano o expulsan granos limpios por detrás.&#10;3. Humedad del cultivo: cosechar sobre el límite seguro de humedad en zona Amarilla o Roja hace que la paja húmeda atrape grano.&#10;4. Desgaste del cabezal: cuchillas desgastadas desgranan espigas en el cabezal; repara los cabezales con frecuencia.&#10;5. Inclinación del campo: la pendiente lateral (&gt;4°) desplaza el material hacia un lado del cajón de zarandas, reduciendo la separación." />
+        <text name="rhm_help_croploss_2" text="Todas las pérdidas se registran en 5 causas mostradas en Shift+J:&#10;1. Velocidad y sobrecarga: llevar la carga del motor por encima del 85–95% satura la separación y las zarandas.&#10;2. Ajustes de calibración: rotor, cóncavo, ventilador o zarandas mal ajustados parten grano o expulsan granos limpios por detrás.&#10;3. Humedad del cultivo: cosechar sobre el límite seguro de humedad en zona Amarilla o Roja hace que la paja húmeda atrape grano.&#10;4. Desgaste del cabezal: cuchillas desgastadas desgranan espigas en el cabezal; repara los cabezales con frecuencia.&#10;5. Inclinación del campo: la pendiente lateral (&gt;4°) desplaza el material hacia un lado del cajón de zarandas, reduciendo la separación." />
         <text name="rhm_help_croploss_sub3" text="Alarma de sobrecarga en cabina y diagnóstico en pantalla" />
         <text name="rhm_help_croploss_3" text="Cuando la carga del motor supera el 95% o las pérdidas suben bruscamente, el terminal de cabina suena una alarma de sobrecarga. En el modo recomendado 'Zumbador inteligente', emite tres pitidos breves con un enfriamiento de 18 segundos para alertarte sin ruido constante.&#10;&#10;Cuando escuches la alarma, reduce la velocidad de avance, revisa tus zonas de calibración en Shift+K (especialmente SEP/CLN), verifica el % de atasco o apaga el picador de paja para recuperar reserva de potencia." />
         <text name="rhm_help_upgrades_title" text="7. Paquetes electrónicos (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Completo (precio)" />
         <text name="rhm_strategy_label" text="Estrategia" />
         <text name="rhm_strategy_balanced" text="Equilibrado" />
-        <text name="rhm_strategy_purity" text="Pureza" />
-        <text name="rhm_strategy_throughput" text="Rendimiento" />
+        <text name="rhm_strategy_purity" text="Calidad" />
+        <text name="rhm_strategy_throughput" text="Máx. ritmo" />
         <text name="rhm_quality_grade_title" text="Clase calidad" />
         <text name="rhm_quality_class_1" text="Clase 1" />
         <text name="rhm_quality_class_2" text="Clase 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Medir humedad del suelo" />
         <text name="rhm_probe_adv_dew" text="Mucho rocío en paja - evitar picador" />
         <text name="rhm_probe_adv_optimal" text="Humedad óptima de cosecha" />
-        <text name="rhm_probe_adv_tune" text="Húmedo - ajustar zona verde / bajar vel." />
+        <text name="rhm_probe_adv_tune" text="Húmedo - ajustar rotor y zarandas" />
         <text name="rhm_probe_adv_wait" text="Demasiado húmedo - esperar secado" />
         <text name="rhm_probe_aim_crop" text="Apunta a un cultivo, cosechadora o remolque" />
         <text name="rhm_probe_fc_dry_at" text="Seco" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Paja" />
         <text name="rhm_oem_chopper" text="Picador" />
         <text name="rhm_oem_windrow" text="Hilera (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Límite / Base" />
+        <text name="rhm_oem_speed_limit" text="Veloc. / Máx." />
         <text name="rhm_oem_speed_eff" text="Ef. velocidad" />
         <text name="rhm_oem_clogging" text="Atasco" />
         <text name="rhm_oem_reversing" text="Invirtiendo..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rocío" />
         <text name="rhm_oem_soil" text="Suelo" />
         <text name="rhm_oem_air" text="Aire" />
-        <text name="rhm_oem_dry_idx" text="Sequía" />
+        <text name="rhm_oem_dry_idx" text="Sequedad" />
         <text name="rhm_oem_frost" text="Helada" />
         <text name="rhm_oem_monitor_work" text="Monitor trabajo" />
         <text name="rhm_oem_monitor_loss" text="Monitor pérdidas" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humedad y clima (3 capas)" />
-        <text name="rhm_oem_window" text="Ventana" />
+        <text name="rhm_oem_window" text="Escala de humedad" />
+        <text name="rhm_oem_opt_short" text="Ópt." />
         <text name="rhm_oem_forecast_18h" text="Previsión 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Sin previsión" />
         <text name="rhm_oem_fc_optimal" text="Listo para cosechar" />

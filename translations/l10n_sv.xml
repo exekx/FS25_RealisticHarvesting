@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fysiska avdrag i spannmålstanken &amp; halmsträngsbeteende" />
         <text name="rhm_help_croploss_1" text="Spill i Realistic Harvesting är helt fysiskt: otröskade eller bortblåsta kärnor dras direkt av från skörden som går in i tanken i stället för att bara visas som påhittade siffror. Att överskrida optimal belastning eller köra med dåliga inställningar sänker synligt bärgad vikt.&#10;&#10;När strängläggning är aktiv hamnar oseparerade kärnor baktill i halmsträngen; på fälthackar och bomullsplockare är tröskspillet 0% eftersom hela biomassan skördas." />
         <text name="rhm_help_croploss_sub2" text="Fem grundorsaker till spill &amp; hur du minimerar dem" />
-        <text name="rhm_help_croploss_2" text="Allt spill spåras över 5 orsaker som visas i Shift+J:&#10;1. Hastighet &amp; Överbelastning: att pressa motorbelastningen över 85–95% överbelastar separering och såll.&#10;2. Kalibreringsinställningar: rotor-, slagsko-, fläkt- eller sållvärden utanför den gröna zonen krossar kärnor eller blåser ut rent spannmål baktill.&#10;3. Grödfuktighet: skörd över grödans säkra fuktgräns i Gul eller Röd zon gör att blöt halm fångar kärnorna.&#10;4. Skärbordsslitage: slitna knivar slår ur ax vid skärbordet — reparera skärborden regelbundet.&#10;5. Fältlutning: sidolutning (&gt;4°) förskjuter materialet åt ena sidan av rensverket, vilket försämrar separeringen." />
+        <text name="rhm_help_croploss_2" text="Allt spill spåras över 5 orsaker som visas i Shift+J:&#10;1. Hastighet &amp; Överbelastning: att pressa motorbelastningen över 85–95% överbelastar separering och såll.&#10;2. Kalibreringsinställningar: feljusterade rotor-, slagsko-, fläkt- eller sållvärden krossar kärnor eller blåser ut rent spannmål baktill.&#10;3. Grödfuktighet: skörd över grödans säkra fuktgräns i Gul eller Röd zon gör att blöt halm fångar kärnorna.&#10;4. Skärbordsslitage: slitna knivar slår ur ax vid skärbordet — reparera skärborden regelbundet.&#10;5. Fältlutning: sidolutning (&gt;4°) förskjuter materialet åt ena sidan av rensverket, vilket försämrar separeringen." />
         <text name="rhm_help_croploss_sub3" text="Överbelastningslarm i hytten &amp; skärmdiagnostik" />
         <text name="rhm_help_croploss_3" text="När motorbelastningen överstiger 95% eller spillet stiger kraftigt ljuder ett överbelastningslarm i hytten. I det rekommenderade läget 'Smart summer' avges tre korta signaler med 18 sekunders paus så att du varnas utan konstant oljud.&#10;&#10;När du hör larmet: sänk körhastigheten, kontrollera dina kalibreringszoner i Shift+K (särskilt SEP/CLN), se över stocknings-% eller stäng av halmhacken för att återfå effektreserv." />
         <text name="rhm_help_upgrades_title" text="7. Elektronikpaket för tröskor (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Full (pris)" />
         <text name="rhm_strategy_label" text="Strategi" />
         <text name="rhm_strategy_balanced" text="Balanserad" />
-        <text name="rhm_strategy_purity" text="Renhet" />
-        <text name="rhm_strategy_throughput" text="Kapacitet" />
+        <text name="rhm_strategy_purity" text="Kvalitet" />
+        <text name="rhm_strategy_throughput" text="Max. tempo" />
         <text name="rhm_quality_grade_title" text="Kvalitetsklass" />
         <text name="rhm_quality_class_1" text="Klass 1" />
         <text name="rhm_quality_class_2" text="Klass 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Fuktigt - justera rotor och såll" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Halm" />
         <text name="rhm_oem_chopper" text="Hack" />
         <text name="rhm_oem_windrow" text="Sträng (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Gräns / Bas" />
+        <text name="rhm_oem_speed_limit" text="Fart / Max" />
         <text name="rhm_oem_speed_eff" text="Hast.eff." />
         <text name="rhm_oem_clogging" text="Igensättning" />
         <text name="rhm_oem_reversing" text="Backar..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Dagg" />
         <text name="rhm_oem_soil" text="Jord" />
         <text name="rhm_oem_air" text="Luft" />
-        <text name="rhm_oem_dry_idx" text="Torka" />
+        <text name="rhm_oem_dry_idx" text="Torrhet" />
         <text name="rhm_oem_frost" text="Frost" />
         <text name="rhm_oem_monitor_work" text="Arbetsmonitor" />
         <text name="rhm_oem_monitor_loss" text="Spillmonitor" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUELL" />
         <text name="rhm_oem_reset" text="Nollställ" />
         <text name="rhm_oem_moisture_3layer" text="Fukt &amp; väder (3 lager)" />
-        <text name="rhm_oem_window" text="Fönster" />
+        <text name="rhm_oem_window" text="Fuktskala" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18h prognos" />
         <text name="rhm_oem_fc_unavailable" text="Ingen prognos" />
         <text name="rhm_oem_fc_optimal" text="Redo för skörd" />

@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Deduceri fizice în buncăr și comportamentul brazdei de paie" />
         <text name="rhm_help_croploss_1" text="Pierderile de recoltă în Realistic Harvesting sunt complet fizice: boabele netreierate sau suflate peste site sunt scăzute direct din producția care intră în buncăr, în loc să apară ca simple cifre false. Depășirea sarcinii optime sau lucrul cu setări slabe reduce vizibil tonajul recoltat.&#10;&#10;Când modul de brazdă de paie este activ, boabele neseparate ies prin spate pe brazdă; la combinele de furaje și culegătoarele de bumbac, pierderea de treierat boabe este 0% deoarece se recoltează întreaga biomasă." />
         <text name="rhm_help_croploss_sub2" text="Cinci factori principali de pierdere și cum îi reduci" />
-        <text name="rhm_help_croploss_2" text="Toate pierderile sunt urmărite pe 5 cauze afișate în Shift+J:&#10;1. Viteză și suprasarcină: împingerea sarcinii motorului peste 85–95% depășește capacitatea de separare și a sitelor.&#10;2. Setări de calibrare: reglajele pentru rotor, contrabătător, ventilator sau site în afara zonei verzi sparg boabele sau suflă boabele curate afară prin spate.&#10;3. Umiditatea culturii: recoltarea peste limita sigură a culturii în zona Galbenă sau Roșie face ca paiele umede să rețină boabele.&#10;4. Uzura hederului: cuțitele uzate scutură spicele chiar la heder — repară hederele regulat.&#10;5. Înclinația terenului: panta laterală (&gt;4°) deplasează materialul într-o parte a casetei sitelor, reducând separarea." />
+        <text name="rhm_help_croploss_2" text="Toate pierderile sunt urmărite pe 5 cauze afișate în Shift+J:&#10;1. Viteză și suprasarcină: împingerea sarcinii motorului peste 85–95% depășește capacitatea de separare și a sitelor.&#10;2. Setări de calibrare: reglajele incorecte pentru rotor, contrabătător, ventilator sau site sparg boabele sau suflă boabele curate afară prin spate.&#10;3. Umiditatea culturii: recoltarea peste limita sigură a culturii în zona Galbenă sau Roșie face ca paiele umede să rețină boabele.&#10;4. Uzura hederului: cuțitele uzate scutură spicele chiar la heder — repară hederele regulat.&#10;5. Înclinația terenului: panta laterală (&gt;4°) deplasează materialul într-o parte a casetei sitelor, reducând separarea." />
         <text name="rhm_help_croploss_sub3" text="Alarmă de suprasarcină în cabină și diagnosticare pe ecran" />
         <text name="rhm_help_croploss_3" text="Când sarcina motorului depășește 95% sau pierderile cresc brusc, terminalul din cabină emite o alarmă de suprasarcină. În modul recomandat 'Buzzer inteligent', emite trei impulsuri scurte cu o pauză de 18 secunde, avertizându-te fără zgomot continuu.&#10;&#10;Când auzi alarma, redu viteza de deplasare, verifică zonele de calibrare din Shift+K (mai ales SEP/CLN), verifică % de înfundare sau oprește tocătorul de paie pentru a recăpăta rezerva de putere." />
         <text name="rhm_help_upgrades_title" text="7. Pachete electronice (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Complet (preț)" />
         <text name="rhm_strategy_label" text="Strategie" />
         <text name="rhm_strategy_balanced" text="Echilibru" />
-        <text name="rhm_strategy_purity" text="Puritate" />
-        <text name="rhm_strategy_throughput" text="Viteză" />
+        <text name="rhm_strategy_purity" text="Calitate" />
+        <text name="rhm_strategy_throughput" text="Ritm max" />
         <text name="rhm_quality_grade_title" text="Clasă calitate" />
         <text name="rhm_quality_class_1" text="Clasa 1" />
         <text name="rhm_quality_class_2" text="Clasa 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Umed - reglați rotorul și sitele" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Paie" />
         <text name="rhm_oem_chopper" text="Tocător" />
         <text name="rhm_oem_windrow" text="Brazdă (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limită / Bază" />
+        <text name="rhm_oem_speed_limit" text="Viteză / Max." />
         <text name="rhm_oem_speed_eff" text="Ef. viteză" />
         <text name="rhm_oem_clogging" text="Înfundare" />
         <text name="rhm_oem_reversing" text="Inversare..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rouă" />
         <text name="rhm_oem_soil" text="Sol" />
         <text name="rhm_oem_air" text="Aer" />
-        <text name="rhm_oem_dry_idx" text="Secetă" />
+        <text name="rhm_oem_dry_idx" text="Uscăciune" />
         <text name="rhm_oem_frost" text="Îngheț" />
         <text name="rhm_oem_monitor_work" text="Monitor lucru" />
         <text name="rhm_oem_monitor_loss" text="Monitor pierderi" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Umiditate &amp; meteo (3 straturi)" />
-        <text name="rhm_oem_window" text="Fereastră" />
+        <text name="rhm_oem_window" text="Scară umiditate" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="Prognoză 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Fără date" />
         <text name="rhm_oem_fc_optimal" text="Gata de recoltat" />

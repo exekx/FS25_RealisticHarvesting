@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fysieke graantank-aftrek &amp; gedrag bij strozwad" />
         <text name="rhm_help_croploss_1" text="Oogstverliezen in Realistic Harvesting zijn volledig fysiek: niet-gedorst of over de zeven geblazen graan wordt direct afgetrokken van de opbrengst die de graantank ingaat in plaats van nepgetallen te tonen. Te zware belasting of slechte afstelling verlaagt merkbaar het geoogste tonnage.&#10;&#10;Bij actief strozwad belandt niet-gescheiden graan achteruit in het zwad; bij veldhakselaars en katoenplukkers is dorsverlies 0% omdat de hele biomassa wordt geoogst." />
         <text name="rhm_help_croploss_sub2" text="Vijf hoofd-verliesoorzaken &amp; hoe u ze minimaliseert" />
-        <text name="rhm_help_croploss_2" text="Alle verliezen worden in RShift+J over 5 oorzaken bijgehouden:&#10;1. Snelheid &amp; Overbelasting: motorbelasting boven 85–95% duwen overbelast scheiding en zeven.&#10;2. Kalibratie-instellingen: rotor, dorskorf, ventilator of zeven buiten de groene zone breken graan of blazen schone korrels naar buiten.&#10;3. Gewasvocht: oogsten boven de veilige vochtgrens in de Gele of Rode zone laat nat stro graan vasthouden.&#10;4. Maaibordslijtage: botte messen slaan aren los bij het maaibord — repareer maaiborden tijdig.&#10;5. Veldhelling: zijhelling (&gt;4°) schuift materiaal naar één kant van de zeefkast en verlaagt scheiding." />
+        <text name="rhm_help_croploss_2" text="Alle verliezen worden in RShift+J over 5 oorzaken bijgehouden:&#10;1. Snelheid &amp; Overbelasting: motorbelasting boven 85–95% duwen overbelast scheiding en zeven.&#10;2. Kalibratie-instellingen: verkeerd ingestelde rotor, dorskorf, ventilator of zeven breken graan of blazen schone korrels naar buiten.&#10;3. Gewasvocht: oogsten boven de veilige vochtgrens in de Gele of Rode zone laat nat stro graan vasthouden.&#10;4. Maaibordslijtage: botte messen slaan aren los bij het maaibord — repareer maaiborden tijdig.&#10;5. Veldhelling: zijhelling (&gt;4°) schuift materiaal naar één kant van de zeefkast en verlaagt scheiding." />
         <text name="rhm_help_croploss_sub3" text="Cabine-overbelastingsalarm &amp; schermdiagnose" />
         <text name="rhm_help_croploss_3" text="Wanneer de motorbelasting boven 95% komt of verliezen sterk stijgen, geeft de cabineterminal een overbelastingsalarm. In de aanbevolen modus 'Smart Buzzer' klinken drie korte piepjes met 18 seconden pauze om te waarschuwen zonder constant gepiep.&#10;&#10;Hoort u het alarm, minder dan vaart, controleer uw RShift+K-kalibratiezones (vooral SEP/CLN), check Verstopping % of zet de strohakselaar uit voor extra vermogensreserve." />
         <text name="rhm_help_upgrades_title" text="7. Elektronicapakketten (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Volledig (prijs)" />
         <text name="rhm_strategy_label" text="Strategie" />
         <text name="rhm_strategy_balanced" text="Gebalanceerd" />
-        <text name="rhm_strategy_purity" text="Zuiverheid" />
-        <text name="rhm_strategy_throughput" text="Capaciteit" />
+        <text name="rhm_strategy_purity" text="Kwaliteit" />
+        <text name="rhm_strategy_throughput" text="Max. tempo" />
         <text name="rhm_quality_grade_title" text="Kwaliteitsklasse" />
         <text name="rhm_quality_class_1" text="Klasse 1" />
         <text name="rhm_quality_class_2" text="Klasse 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Vochtig - rotor &amp; zeven bijstellen" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Stroo" />
         <text name="rhm_oem_chopper" text="Haksel" />
         <text name="rhm_oem_windrow" text="Zwaden (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limiet / Basis" />
+        <text name="rhm_oem_speed_limit" text="Snelheid / Max." />
         <text name="rhm_oem_speed_eff" text="Snelh.-eff." />
         <text name="rhm_oem_clogging" text="Verstopping" />
         <text name="rhm_oem_reversing" text="Omkeren..." />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="HANDMATIG" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Vocht &amp; weer (3 lagen)" />
-        <text name="rhm_oem_window" text="Venster" />
+        <text name="rhm_oem_window" text="Vochtschaal" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18u-verwachting" />
         <text name="rhm_oem_fc_unavailable" text="Geen voorspelling" />
         <text name="rhm_oem_fc_optimal" text="Klaar voor oogst" />

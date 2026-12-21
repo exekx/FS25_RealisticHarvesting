@@ -665,6 +665,75 @@ function rhm_Combine.clearMoistureTelemetry(spec)
     end
 end
 
+---EN: Synchronizes crop moisture thresholds (limit, minDry, dryLossRate, mode) without sampling terrain.
+---    Used on savegame load and while parked with grain in the bunker so UI/grading use real crop limits.
+---UA: Синхронізує пороги вологості культури (limit, minDry, dryLossRate, mode) без семплювання рельєфу.
+function rhm_Combine.syncCropMoistureThresholds(vehicle, spec)
+    if vehicle == nil or spec == nil then
+        return
+    end
+    local cropName = nil
+    local fillTypeIdx = nil
+    if rhm_Combine.hasBunkerCrop(vehicle) and vehicle.getFillUnitFillType and vehicle.spec_combine and vehicle.spec_combine.fillUnitIndex then
+        local ft = vehicle:getFillUnitFillType(vehicle.spec_combine.fillUnitIndex)
+        if ft ~= nil and ft ~= FillType.UNKNOWN then
+            fillTypeIdx = ft
+            if g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex then
+                cropName = g_fillTypeManager:getFillTypeNameByIndex(ft)
+            end
+        end
+    end
+    if (cropName == nil or cropName == "") and spec.combineMemory and spec.combineMemory.currentCrop then
+        cropName = spec.combineMemory.currentCrop
+    end
+    if (cropName == nil or cropName == "") and spec.lastFillType and spec.lastFillType ~= FillType.UNKNOWN then
+        fillTypeIdx = spec.lastFillType
+        if g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex then
+            cropName = g_fillTypeManager:getFillTypeNameByIndex(spec.lastFillType)
+        end
+    end
+    if cropName == nil or cropName == "" then
+        return
+    end
+
+    local machineType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+    local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+    local prof = (mSys and mSys.resolveCropProfile) and mSys:resolveCropProfile(cropName, machineType, false) or nil
+    local lim = (prof and prof.limit) or 14.5
+    local minDry = (prof and prof.minDry) or 0.0
+    local dryRate = (prof and prof.dryLossRate) or 0.0
+    local mode = (prof and prof.mode) or ((machineType == "root") and "soil" or "grain")
+
+    if RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode() == 2
+        and mode ~= "soil" and mode ~= "forage" then
+        if RHM_MoistureAdapter.getCropMoistureLimit then
+            local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, false)
+            if extLim ~= nil and extLim > 0 then
+                lim = extLim
+                if minDry > 0 and minDry >= (extLim - 1.5) then
+                    minDry = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
+                end
+            end
+        end
+    end
+
+    local d = spec.data
+    if d ~= nil then
+        d.moistureLimit = lim
+        d.moistureMinDry = minDry
+        d.dryLossRate = dryRate
+        d.moistureMode = mode
+    end
+    local calc = spec.loadCalculator
+    if calc ~= nil then
+        calc.currentMoistureLimit = lim
+        calc.currentMoistureMinDry = minDry
+        calc.currentDryLossRate = dryRate
+        calc.currentMoistureMode = mode
+    end
+    spec._lastThresholdCrop = cropName
+end
+
 ---EN: Refreshes 3-layer moisture & microclimate telemetry into spec.data and spec.loadCalculator (zero allocations).
 ---    When preservePrimary is true (MP clients), keeps server-replicated primary moisture while updating local microclimate layers.
 ---UA: Оновлює 3-шарову телеметрію вологості та мікроклімату в spec.data і spec.loadCalculator (нуль алокацій).
@@ -3999,6 +4068,20 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         spec.isSpeedLimitActive = false
         if rhm_Combine.hasBunkerCrop(self) then
+            local bunkerCrop = nil
+            if self.getFillUnitFillType and self.spec_combine and self.spec_combine.fillUnitIndex
+                and g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex then
+                local bFt = self:getFillUnitFillType(self.spec_combine.fillUnitIndex)
+                if bFt ~= nil and bFt ~= FillType.UNKNOWN then
+                    bunkerCrop = g_fillTypeManager:getFillTypeNameByIndex(bFt)
+                end
+            end
+            local wantCrop = bunkerCrop or (spec.combineMemory and spec.combineMemory.currentCrop)
+            if spec._lastThresholdCrop == nil
+                or (spec.data and (spec.data.moistureMinDry or 0) <= 0)
+                or (wantCrop ~= nil and spec._lastThresholdCrop ~= wantCrop) then
+                rhm_Combine.syncCropMoistureThresholds(self, spec)
+            end
             -- Hold grain-tank moisture reading while stationary/parked with grain onboard (never sample asphalt)
             if spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1
                 and spec.data and spec.data.moistureMode ~= "soil" then
@@ -5242,6 +5325,7 @@ function rhm_Combine:loadFromSavegame(savegame)
             spec.tankContractRatio = savedTankCont
         end
         if spec.data and spec.tankImpurityPct ~= nil then
+            rhm_Combine.syncCropMoistureThresholds(self, spec)
             spec.data.hasQualitySupport = true
             spec.data.impurityPct = spec.tankImpurityPct
             spec.data.crackedPct = spec.tankCrackedPct or 0

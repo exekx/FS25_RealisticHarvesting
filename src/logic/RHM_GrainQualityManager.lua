@@ -164,11 +164,20 @@ function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
         end
 
         if resolved == nil then
-            local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
-            if ms ~= nil and ms.resolveMachineTypeForCrop ~= nil then
-                local mt = ms:resolveMachineTypeForCrop(upper, false)
-                if mt == "grain" or mt == "root" then
-                    resolved = mt
+            -- Only classify unknown fillTypes that are genuine field-grown crops in FruitTypeManager.
+            -- Processed/factory products (e.g., cleaned/dried grain, flour, cut sugarbeet, pellets, bulk minerals)
+            -- have no fruitType and must be ignored by harvest quality tracking and elevator grading.
+            if g_fruitTypeManager == nil or g_fruitTypeManager.getFruitTypeIndexByFillTypeIndex == nil then
+                return nil
+            end
+            local isFieldFruit = g_fruitTypeManager:getFruitTypeIndexByFillTypeIndex(fillTypeIdx) ~= nil
+            if isFieldFruit then
+                local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+                if ms ~= nil and ms.resolveMachineTypeForCrop ~= nil then
+                    local mt = ms:resolveMachineTypeForCrop(upper, false)
+                    if mt == "grain" or mt == "root" then
+                        resolved = mt
+                    end
                 end
             end
         end

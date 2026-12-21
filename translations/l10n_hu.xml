@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Fizikai magtartály-levonások és szalmarend viselkedése" />
         <text name="rhm_help_croploss_1" text="A terményveszteség a Realistic Harvestingban teljesen fizikai: a kicsépeletlen vagy kifújt szemek közvetlenül levonódnak a tartályba jutó hozamból, nem csupán hamis számokként jelennek meg. Az optimális terhelés túllépése vagy a rossz beállítás láthatóan csökkenti a betakarított tonnamennyiséget.&#10;&#10;Ha a rendrakás aktív, a le nem választott szemek hátul a szalmarendre hullanak; silózóknál és gyapotszedőknél a cséplési szemveszteség 0%, mert a teljes biomassza betakarításra kerül." />
         <text name="rhm_help_croploss_sub2" text="Öt fő veszteségi tényező és azok minimalizálása" />
-        <text name="rhm_help_croploss_2" text="Minden veszteség 5 ok szerint kerül nyilvántartásba a Shift+J menüben:&#10;1. Sebesség és túlterhelés: a motorterhelés 85–95% fölé hajszolása túlterheli a leválasztást és a rostákat.&#10;2. Kalibrációs beállítások: a zöld zónán kívüli rotor-, dobkosár-, ventilátor- vagy rostaértékek törik a szemet vagy kifújják az ép magokat hátul.&#10;3. Terménynedvesség: a növény biztonságos határa feletti betakarítás a Sárga vagy Piros zónában azt eredményezi, hogy a nedves szalma csapdába ejti a szemeket.&#10;4. Vágóasztal kopás: a kopott pengék már a vágóasztalnál kiverik a kalászokat — javítsd rendszeresen a vágóasztalokat.&#10;5. Tereplejtés: az oldalirányú dőlés (&gt;4°) a rostamű egyik oldalára csúsztatja az anyagot, rontva a leválasztást." />
+        <text name="rhm_help_croploss_2" text="Minden veszteség 5 ok szerint kerül nyilvántartásba a Shift+J menüben:&#10;1. Sebesség és túlterhelés: a motorterhelés 85–95% fölé hajszolása túlterheli a leválasztást és a rostákat.&#10;2. Kalibrációs beállítások: a pontatlanul beállított rotor-, dobkosár-, ventilátor- vagy rostaértékek törik a szemet vagy kifújják az ép magokat hátul.&#10;3. Terménynedvesség: a növény biztonságos határa feletti betakarítás a Sárga vagy Piros zónában azt eredményezi, hogy a nedves szalma csapdába ejti a szemeket.&#10;4. Vágóasztal kopás: a kopott pengék már a vágóasztalnál kiverik a kalászokat — javítsd rendszeresen a vágóasztalokat.&#10;5. Tereplejtés: az oldalirányú dőlés (&gt;4°) a rostamű egyik oldalára csúsztatja az anyagot, rontva a leválasztást." />
         <text name="rhm_help_croploss_sub3" text="Fülkei túlterhelés-riasztás és képernyős diagnosztika" />
         <text name="rhm_help_croploss_3" text="Amikor a motorterhelés meghaladja a 95%-ot vagy a veszteség hirtelen megugrik, a fülketerminál túlterhelés-riasztást ad ki. Az ajánlott 'Okos hangjelző' módban három rövid sípolást ad 18 másodperces szünettel, így folyamatos zaj nélkül figyelmeztet.&#10;&#10;Ha hallod a riasztást, vegyél vissza a sebességből, ellenőrizd a Shift+K kalibrációs zónákat (különösen a SEP/CLN értékeket), nézd meg az eltömődés %-át, vagy kapcsold ki a szalmaszecskázót a teljesítménytartalék visszaállításához." />
         <text name="rhm_help_upgrades_title" text="7. Kombájn elektronikai csomagok (Tier 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Teljes (ár)" />
         <text name="rhm_strategy_label" text="Stratégia" />
         <text name="rhm_strategy_balanced" text="Kiegyens." />
-        <text name="rhm_strategy_purity" text="Tisztaság" />
-        <text name="rhm_strategy_throughput" text="Tempó" />
+        <text name="rhm_strategy_purity" text="Minőség" />
+        <text name="rhm_strategy_throughput" text="Max. tempó" />
         <text name="rhm_quality_grade_title" text="Minőségosztály" />
         <text name="rhm_quality_class_1" text="1. osztály" />
         <text name="rhm_quality_class_2" text="2. osztály" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Nyirkos - állítsa be a rotort és rostát" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Szalma" />
         <text name="rhm_oem_chopper" text="Szecsk." />
         <text name="rhm_oem_windrow" text="Rend (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limit / Alap" />
+        <text name="rhm_oem_speed_limit" text="Sebesség / Max." />
         <text name="rhm_oem_speed_eff" text="Seb. hat." />
         <text name="rhm_oem_clogging" text="Dugulás" />
         <text name="rhm_oem_reversing" text="Visszamenet..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Harmat" />
         <text name="rhm_oem_soil" text="Talaj" />
         <text name="rhm_oem_air" text="Levegő" />
-        <text name="rhm_oem_dry_idx" text="Aszály" />
+        <text name="rhm_oem_dry_idx" text="Szárazság" />
         <text name="rhm_oem_frost" text="Fagy" />
         <text name="rhm_oem_monitor_work" text="Munkamonitor" />
         <text name="rhm_oem_monitor_loss" text="Veszteségmonitor" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="KÉZI" />
         <text name="rhm_oem_reset" text="Alaphelyzet" />
         <text name="rhm_oem_moisture_3layer" text="Nedvesség &amp; időjárás (3 réteg)" />
-        <text name="rhm_oem_window" text="Ablak" />
+        <text name="rhm_oem_window" text="Nedvességskála" />
+        <text name="rhm_oem_opt_short" text="Opt." />
         <text name="rhm_oem_forecast_18h" text="18 órás előrejelzés" />
         <text name="rhm_oem_fc_unavailable" text="Nincs adat" />
         <text name="rhm_oem_fc_optimal" text="Aratásra kész" />

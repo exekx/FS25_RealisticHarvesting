@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="糧倉物理扣減與秸稈鋪放行為" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting 中的作物損失完全基於物理計算：未脫淨或被吹走的穀粒會直接從進入糧倉的產量中扣除，而不是虛假的裝飾數字。超出最佳負載或使用不佳參數收割會明顯降低實收噸數。&#10;&#10;開啟秸稈鋪放（草壟）模式時，未分離出的穀粒會隨尾部排出落入草壟；在青貯收割機與採棉機上，由於收穫全部生物質，穀粒脫粒損失為 0%。" />
         <text name="rhm_help_croploss_sub2" text="五大根本損失因素與降低方法" />
-        <text name="rhm_help_croploss_2" text="所有損失都會依 Shift+J 中展示的 5 項原因進行追蹤：&#10;1. 速度與過載：將引擎負載推高至 85–95% 以上會壓垮分離室與清選篩。&#10;2. 校準設定：轉子、凹板、風扇或篩網超出綠色區間會打碎穀粒或把乾淨穀粒吹出機尾。&#10;3. 作物水分：在高於安全水分上限的黃色或紅色區間收割時，潮濕秸稈會裹挾穀粒。&#10;4. 割台磨損：鈍化的割刀會在割台處震落麥穗——請定期維修割台。&#10;5. 田地坡度：橫向側傾（&gt;4°）會使物料偏向清選篩一側，降低分離效果。" />
+        <text name="rhm_help_croploss_2" text="所有損失都會依 Shift+J 中展示的 5 項原因進行追蹤：&#10;1. 速度與過載：將引擎負載推高至 85–95% 以上會壓垮分離室與清選篩。&#10;2. 校準設定：轉子、凹板、風扇或篩網調整不當會打碎穀粒或把乾淨穀粒吹出機尾。&#10;3. 作物水分：在高於安全水分上限的黃色或紅色區間收割時，潮濕秸稈會裹挾穀粒。&#10;4. 割台磨損：鈍化的割刀會在割台處震落麥穗——請定期維修割台。&#10;5. 田地坡度：橫向側傾（&gt;4°）會使物料偏向清選篩一側，降低分離效果。" />
         <text name="rhm_help_croploss_sub3" text="駕駛室過載警報與螢幕診斷" />
         <text name="rhm_help_croploss_3" text="當引擎負載超過 95% 或損失急劇上升時，駕駛室終端會響起過載警報。在推薦的「智慧蜂鳴器」模式下，它會發出三聲短促提示音並伴隨 18 秒冷卻，既能及時提醒又不會持續刺耳喧鬧。&#10;&#10;聽到警報時，請降低行駛速度、檢查 Shift+K 的校準區間（尤其是 SEP/CLN）、檢視堵塞 %，或關閉秸稈切碎器以恢復動力儲備。" />
         <text name="rhm_help_upgrades_title" text="7. 收割機電子套件等級（Tier 1–4）" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="完整（計價）" />
         <text name="rhm_strategy_label" text="策略" />
         <text name="rhm_strategy_balanced" text="平衡" />
-        <text name="rhm_strategy_purity" text="潔淨" />
-        <text name="rhm_strategy_throughput" text="效率" />
+        <text name="rhm_strategy_purity" text="品質" />
+        <text name="rhm_strategy_throughput" text="高產模式" />
         <text name="rhm_quality_grade_title" text="品質等級" />
         <text name="rhm_quality_class_1" text="一等" />
         <text name="rhm_quality_class_2" text="二等" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="偏濕 - 請調整轉子與篩網" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="秸稈" />
         <text name="rhm_oem_chopper" text="切碎機" />
         <text name="rhm_oem_windrow" text="草條 (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="上限 / 預設" />
+        <text name="rhm_oem_speed_limit" text="速度 / 上限" />
         <text name="rhm_oem_speed_eff" text="速度效率" />
         <text name="rhm_oem_clogging" text="堵塞" />
         <text name="rhm_oem_reversing" text="反轉中..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="露水" />
         <text name="rhm_oem_soil" text="土壤" />
         <text name="rhm_oem_air" text="氣溫" />
-        <text name="rhm_oem_dry_idx" text="乾旱" />
+        <text name="rhm_oem_dry_idx" text="乾燥度" />
         <text name="rhm_oem_frost" text="霜凍" />
         <text name="rhm_oem_monitor_work" text="作業監控" />
         <text name="rhm_oem_monitor_loss" text="損失監控" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="手動" />
         <text name="rhm_oem_reset" text="重置" />
         <text name="rhm_oem_moisture_3layer" text="水分與天氣 (3 層)" />
-        <text name="rhm_oem_window" text="範圍" />
+        <text name="rhm_oem_window" text="水分刻度" />
+        <text name="rhm_oem_opt_short" text="最佳" />
         <text name="rhm_oem_forecast_18h" text="18 小時預報" />
         <text name="rhm_oem_fc_unavailable" text="無預報資料" />
         <text name="rhm_oem_fc_optimal" text="可收割" />

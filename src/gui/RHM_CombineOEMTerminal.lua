@@ -556,6 +556,31 @@ local function getMoistureDisplay(spec, machineType, isStrictTier, packageLevel)
     local limit = (d and d.moistureLimit and d.moistureLimit > 0) and d.moistureLimit or 14.5
     local minDry = (d and d.moistureMinDry) or 0
     local mode = (d and d.moistureMode) or ((machineType == "root") and "soil" or "grain")
+    local cropName = (spec and spec.combineMemory and spec.combineMemory.currentCrop) or nil
+    if cropName ~= nil and cropName ~= "" then
+        local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+        local prof = (mSys and mSys.resolveCropProfile) and mSys:resolveCropProfile(cropName, machineType, false) or nil
+        if prof ~= nil then
+            if (minDry <= 0.01 and (prof.minDry or 0) > 0.01) or (spec and spec._lastThresholdCrop ~= cropName) then
+                local pLim = prof.limit or limit
+                local pMinDry = prof.minDry or 0.0
+                if RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode() == 2
+                    and (prof.mode or mode) ~= "soil" and (prof.mode or mode) ~= "forage"
+                    and RHM_MoistureAdapter.getCropMoistureLimit then
+                    local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, nil, machineType, false)
+                    if extLim ~= nil and extLim > 0 then
+                        pLim = extLim
+                        if pMinDry > 0 and pMinDry >= (extLim - 1.5) then
+                            pMinDry = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
+                        end
+                    end
+                end
+                limit = pLim
+                minDry = pMinDry
+                if prof.mode ~= nil then mode = prof.mode end
+            end
+        end
+    end
     local soilState = (d and d.soilState) or "optimal"
     local unit = (mode == "soil") and ((soilState == "frozen") and "ICE" or "SOIL") or "H2O"
     if val <= 0.1 then
@@ -984,7 +1009,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         vanSpd = hSpd or 0
     end
     if vanSpd <= 0 then vanSpd = 10.0 end
-    drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.80, 10.0 * fScale, tr("rhm_oem_speed_limit", "Limit / Vanilla"), C_TXT.dim, RenderText.ALIGN_RIGHT, false)
+    drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.80, 10.0 * fScale, tr("rhm_oem_speed_limit", "Speed / Max"), C_TXT.dim, RenderText.ALIGN_RIGHT, false)
     local spdStr = (recSpd > 0 and recSpd < 100) and string.format("%.1f / %.0f", recSpd, vanSpd) or string.format("%.0f / %.0f", vanSpd, vanSpd)
     drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.54, 19.0 * fScale, spdStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
@@ -1085,8 +1110,8 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         local curStrat = (memory and memory.harvestStrategy) or 1
         local stratLbls = {
             tr("rhm_strategy_balanced", "Balanced"),
-            tr("rhm_strategy_purity", "Purity"),
-            tr("rhm_strategy_throughput", "Throughput"),
+            tr("rhm_strategy_purity", "Quality"),
+            tr("rhm_strategy_throughput", "Max Output"),
         }
         for sIdx = 1, 3 do
             local sx = 422 + (sIdx - 1) * 118
@@ -1595,8 +1620,12 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local maxS = (mMode == "soil") and 38 or math.min(85, mLimit + 8)
     local span = math.max(1, maxS - minS)
     local wlx, wly, wlw, wlh = oemRect(gui, 34, 112, 734, 16)
-    drawTextAt(wlx, wly + (wlh - 9.8 * fScale * 0.72) * 0.5, 9.8 * fScale, string.format("%s (%.0f..%.0f%%)", tr("rhm_oem_window", "Window"), minS, maxS), C_TXT.dim, RenderText.ALIGN_LEFT, false)
-    local winRngStr = (mMinDry > 0.01) and string.format("%.1f%% (%.1f - %.1f%%)", mVal, mMinDry, mLimit) or string.format("%.1f%% (<= %.1f%%)", mVal, mLimit)
+    drawTextAt(wlx, wly + (wlh - 9.8 * fScale * 0.72) * 0.5, 9.8 * fScale, tr("rhm_oem_window", "Moisture Scale"), C_TXT.dim, RenderText.ALIGN_LEFT, false)
+    local optShort = tr("rhm_oem_opt_short", "Opt.")
+    local curStr = (mVal > 0.1) and string.format("%.1f%%", mVal) or "--"
+    local winRngStr = (mMinDry > 0.01)
+        and string.format("%s · %s %.1f–%.1f%%", curStr, optShort, mMinDry, mLimit)
+        or string.format("%s · %s <= %.1f%%", curStr, optShort, mLimit)
     drawTextAt(wlx + wlw, wly + (wlh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, winRngStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local bx, by, bw, bh = oemRect(gui, 34, 134, 734, 12)
@@ -1630,7 +1659,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     if isRoot then
         tiles = {
             { lbl = tr("rhm_oem_soil", "Soil"),   val = string.format("%.1f%%", soilPct), txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.cyan, barR = (soilPct - 10) / 28, barCol = (frostIdx >= 0.28) and C_FILL.ice or C_FILL.cyan, icon = "moisture" },
-            { lbl = tr("rhm_oem_frost", "Frost"), val = string.format("%.2f", frostIdx),  txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.text, barR = frostIdx, barCol = C_FILL.ice, icon = nil },
+            { lbl = tr("rhm_oem_frost", "Frost"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, frostIdx)) * 100 + 0.5)),  txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.text, barR = frostIdx, barCol = C_FILL.ice, icon = nil },
             { lbl = tr("rhm_oem_dew", "Dew"),     val = string.format("%d%%", dewPct),    txtCol = C_TXT.white, barR = dewPct / 100, barCol = C_FILL.cyan, icon = "tab_moisture" },
             { lbl = tr("rhm_oem_air", "Air"),     val = string.format("%s%.0f°C", tempC > 0 and "+" or "", tempC), txtCol = C_TXT.white, barR = tempRatio, barCol = tempCol, icon = nil },
         }
@@ -1640,7 +1669,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
             { lbl = tr("rhm_hud_hdr_moisture", "MOISTURE"), val = (mVal > 0.1) and string.format("%.1f%%", mVal) or "--", txtCol = mTxtCol, barR = (mVal > 0.1) and (mVal / moistMax) or 0, barCol = mFillCol, icon = "moisture" },
             { lbl = tr("rhm_oem_dew", "Dew"),     val = string.format("%d%%", dewPct),   txtCol = C_TXT.white, barR = dewPct / 100, barCol = C_FILL.cyan, icon = "tab_moisture" },
             { lbl = tr("rhm_oem_air", "Air"),     val = string.format("%s%.0f°C", tempC > 0 and "+" or "", tempC), txtCol = C_TXT.white, barR = tempRatio, barCol = tempCol, icon = nil },
-            { lbl = tr("rhm_oem_dry_idx", "Dry"), val = string.format("%.2f", dryIdx),   txtCol = (dryIdx > 0.15) and C_TXT.orange or C_TXT.text, barR = dryIdx, barCol = C_FILL.orange, icon = nil },
+            { lbl = tr("rhm_oem_dry_idx", "Dryness"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, dryIdx)) * 100 + 0.5)),   txtCol = (dryIdx > 0.15) and C_TXT.orange or C_TXT.text, barR = dryIdx, barCol = C_FILL.orange, icon = nil },
         }
     end
 

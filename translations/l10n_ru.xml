@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Физическое вычитание зерна из бункера и валок соломы" />
         <text name="rhm_help_croploss_1" text="Потери в Realistic Harvesting полностью физические: невымолоченное или выдутое зерно реально вычитается из поступающего в бункер урожая, а не рисуется ради статистики. Чрезмерная скорость или плохие настройки заметно снижают итоговый намолот.&#10;&#10;При укладке соломы в валок потерянное зерно уходит в валок; на кормоуборочных и хлопковых машинах потери обмолота составляют 0%." />
         <text name="rhm_help_croploss_sub2" text="Пять основных причин потерь и способы их устранения" />
-        <text name="rhm_help_croploss_2" text="Все потери в Shift+J распределяются по 5 факторам:&#10;1. Скорость и перегрузка: работа выше 85–95% нагрузки перегружает сепарацию и решета.&#10;2. Настройки калибровки: ползунки ротора, деки, вентилятора или решёт вне зелёной зоны дробят либо выдувают зерно.&#10;3. Влажность: уборка в Жёлтой или Красной зоне влажности удерживает зерно в сырой соломе.&#10;4. Износ жатки: тупые ножи выбивают колосья ещё перед камерой — вовремя ремонтируйте жатки.&#10;5. Склоны поля: боковой крен (&gt;4°) сдвигает массу на одну сторону решёт." />
+        <text name="rhm_help_croploss_2" text="Все потери в Shift+J распределяются по 5 факторам:&#10;1. Скорость и перегрузка: работа выше 85–95% нагрузки перегружает сепарацию и решета.&#10;2. Настройки калибровки: неточно выставленные ротор, дека, вентилятор или решета дробят либо выдувают зерно.&#10;3. Влажность: уборка в Жёлтой или Красной зоне влажности удерживает зерно в сырой соломе.&#10;4. Износ жатки: тупые ножи выбивают колосья ещё перед камерой — вовремя ремонтируйте жатки.&#10;5. Склоны поля: боковой крен (&gt;4°) сдвигает массу на одну сторону решёт." />
         <text name="rhm_help_croploss_sub3" text="Звуковая тревога перегрузки (Smart Buzzer)" />
         <text name="rhm_help_croploss_3" text="Когда нагрузка превышает 95% или потери резко растут, в кабине звучит сигнал перегрузки. В рекомендуемом режиме «Умный зуммер» подаются три коротких импульса с паузой 18 секунд — заметно, но без постоянного раздражающего писка.&#10;&#10;Услышав сигнал, снизьте скорость, проверьте зелёные зоны и индексы SEP/CLN в Shift+K, уровень забивания или выключите измельчитель соломы." />
         <text name="rhm_help_upgrades_title" text="7. Пакеты электроники комбайна (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Полный (цена)" />
         <text name="rhm_strategy_label" text="Стратегия" />
         <text name="rhm_strategy_balanced" text="Баланс" />
-        <text name="rhm_strategy_purity" text="Чистота" />
-        <text name="rhm_strategy_throughput" text="Скорость" />
+        <text name="rhm_strategy_purity" text="Качество" />
+        <text name="rhm_strategy_throughput" text="Макс. темп" />
         <text name="rhm_quality_grade_title" text="Класс качества" />
         <text name="rhm_quality_class_1" text="Класс 1" />
         <text name="rhm_quality_class_2" text="Класс 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Измерить влажность почвы" />
         <text name="rhm_probe_adv_dew" text="Сильная роса - отключите измельчитель" />
         <text name="rhm_probe_adv_optimal" text="Оптимальная влажность уборки" />
-        <text name="rhm_probe_adv_tune" text="Сыро - настройте зелёную зону / сбавьте ход" />
+        <text name="rhm_probe_adv_tune" text="Влажновато — подстройте ротор и решета" />
         <text name="rhm_probe_adv_wait" text="Слишком сыро - дождитесь просыхания" />
         <text name="rhm_probe_aim_crop" text="Наведите на культуру, комбайн или прицеп" />
         <text name="rhm_probe_fc_dry_at" text="Сухо" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Солома" />
         <text name="rhm_oem_chopper" text="Измельч." />
         <text name="rhm_oem_windrow" text="Валок (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Лимит / База" />
+        <text name="rhm_oem_speed_limit" text="Скорость / Макс." />
         <text name="rhm_oem_speed_eff" text="Эф. скорости" />
         <text name="rhm_oem_clogging" text="Забивание" />
         <text name="rhm_oem_reversing" text="Реверс..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Роса" />
         <text name="rhm_oem_soil" text="Почва" />
         <text name="rhm_oem_air" text="Воздух" />
-        <text name="rhm_oem_dry_idx" text="Засуха" />
+        <text name="rhm_oem_dry_idx" text="Сухость" />
         <text name="rhm_oem_frost" text="Мороз" />
         <text name="rhm_oem_monitor_work" text="Монитор работы" />
         <text name="rhm_oem_monitor_loss" text="Монитор потерь" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="РУЧН." />
         <text name="rhm_oem_reset" text="Сброс" />
         <text name="rhm_oem_moisture_3layer" text="Влажность и погода (3 слоя)" />
-        <text name="rhm_oem_window" text="Окно" />
+        <text name="rhm_oem_window" text="Шкала влажности" />
+        <text name="rhm_oem_opt_short" text="Опт." />
         <text name="rhm_oem_forecast_18h" text="Прогноз окна (18 ч)" />
         <text name="rhm_oem_fc_unavailable" text="Нет прогноза" />
         <text name="rhm_oem_fc_optimal" text="Готово к уборке" />

@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="グレインタンクからの物理的控除とワインドロー挙動" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting の作物損失は完全に物理計算されます：未脱穀や吹き飛ばされた穀粒は偽の数値として表示されるのではなく、タンクに入る収量から直接差し引かれます。最適負荷を超過したり不適切な設定で刈り取ると、収穫トン数が目に見えて減少します。&#10;&#10;ワインドロー（すじ落とし）モードが有効な場合、分離されなかった穀粒は後方からわらの列へ排出されます。フォレージハーベスターとコットンピッカーでは植物全体を集めるため、脱穀損失は 0% です。" />
         <text name="rhm_help_croploss_sub2" text="5つの根本的な損失要因と最小化のコツ" />
-        <text name="rhm_help_croploss_2" text="すべての損失は Shift+J に表示される5要因で追跡されます：&#10;1. 速度と過負荷：エンジン負荷を 85–95% 以上へ押し込むと分離部とシーブが処理しきれなくなります。&#10;2. キャリブレーション設定：ローター、コンケーブ、ファン、シーブが緑ゾーンから外れると穀粒が割れたり良粒が後方へ吹き飛ばされます。&#10;3. 作物水分：安全限界を超えたイエロー／レッドゾーンでの収穫は湿ったわらに穀粒を抱え込ませます。&#10;4. カッターバー摩耗：摩耗したナイフはヘッダー部で穂を弾き飛ばします — ヘッダーはこまめに修理しましょう。&#10;5. 圃場傾斜：横傾斜（&gt;4°）は選別シューの片側へ材料を偏らせ、分離効率を落とします。" />
+        <text name="rhm_help_croploss_2" text="すべての損失は Shift+J に表示される5要因で追跡されます：&#10;1. 速度と過負荷：エンジン負荷を 85–95% 以上へ押し込むと分離部とシーブが処理しきれなくなります。&#10;2. キャリブレーション設定：ローター、コンケーブ、ファン、シーブの調整が不適切だと穀粒が割れたり良粒が後方へ吹き飛ばされます。&#10;3. 作物水分：安全限界を超えたイエロー／レッドゾーンでの収穫は湿ったわらに穀粒を抱え込ませます。&#10;4. カッターバー摩耗：摩耗したナイフはヘッダー部で穂を弾き飛ばします — ヘッダーはこまめに修理しましょう。&#10;5. 圃場傾斜：横傾斜（&gt;4°）は選別シューの片側へ材料を偏らせ、分離効率を落とします。" />
         <text name="rhm_help_croploss_sub3" text="運転席過負荷アラーム＆画面診断" />
         <text name="rhm_help_croploss_3" text="エンジン負荷が 95% を超えるか損失が急上昇すると、車内端末が過負荷アラームを鳴らします。推奨の「スマートブザー」モードでは18秒のクールダウン付きで短い3回のパルス音を発し、耳障りな連続音なしに警告します。&#10;&#10;アラームが鳴ったら走行速度を落とし、Shift+K のキャリブレーションゾーン（特に SEP/CLN）や詰まり % を確認するか、ストローチョッパーをオフにして出力余力を回復してください。" />
         <text name="rhm_help_upgrades_title" text="7. 電子機器アップグレードパッケージ（Tier 1〜4）" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="フル（価格反映）" />
         <text name="rhm_strategy_label" text="戦略" />
         <text name="rhm_strategy_balanced" text="バランス" />
-        <text name="rhm_strategy_purity" text="清浄度" />
-        <text name="rhm_strategy_throughput" text="処理量" />
+        <text name="rhm_strategy_purity" text="品質" />
+        <text name="rhm_strategy_throughput" text="最大効率" />
         <text name="rhm_quality_grade_title" text="品質等級" />
         <text name="rhm_quality_class_1" text="1等" />
         <text name="rhm_quality_class_2" text="2等" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="やや湿潤 - ローターとシーブを調整" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="わら" />
         <text name="rhm_oem_chopper" text="チョッパー" />
         <text name="rhm_oem_windrow" text="ウインドロー (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="制限 / 標準" />
+        <text name="rhm_oem_speed_limit" text="速度 / 上限" />
         <text name="rhm_oem_speed_eff" text="速度効率" />
         <text name="rhm_oem_clogging" text="詰まり" />
         <text name="rhm_oem_reversing" text="逆転中..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="露" />
         <text name="rhm_oem_soil" text="土壌" />
         <text name="rhm_oem_air" text="気温" />
-        <text name="rhm_oem_dry_idx" text="乾燥" />
+        <text name="rhm_oem_dry_idx" text="乾燥度" />
         <text name="rhm_oem_frost" text="凍結" />
         <text name="rhm_oem_monitor_work" text="作業モニター" />
         <text name="rhm_oem_monitor_loss" text="ロスモニター" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="手動" />
         <text name="rhm_oem_reset" text="リセット" />
         <text name="rhm_oem_moisture_3layer" text="水分・天候 (3層)" />
-        <text name="rhm_oem_window" text="範囲" />
+        <text name="rhm_oem_window" text="水分スケール" />
+        <text name="rhm_oem_opt_short" text="最適" />
         <text name="rhm_oem_forecast_18h" text="18時間予報" />
         <text name="rhm_oem_fc_unavailable" text="予報なし" />
         <text name="rhm_oem_fc_optimal" text="収穫可能" />

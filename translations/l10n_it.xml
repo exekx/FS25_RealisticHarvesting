@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="Detrazioni fisiche nel cassone e comportamento dell'andana di paglia" />
         <text name="rhm_help_croploss_1" text="Le perdite in Realistic Harvesting sono totalmente fisiche: la granella non trebbiata o soffiata fuori viene sottratta direttamente dalla resa che entra nel cassone anziché comparire come cifre fittizie. Superare il carico ottimale o tagliare con tarature errate riduce concretamente il tonnellaggio raccolto.&#10;&#10;Con l'andana di paglia attiva, la granella non separata esce dal retro sull'andana; su trinciacaricatrici e raccoglitrici di cotone la perdita di trebbiatura è 0% perché viene raccolta l'intera biomassa." />
         <text name="rhm_help_croploss_sub2" text="Cinque cause principali di perdita e come ridurle al minimo" />
-        <text name="rhm_help_croploss_2" text="Tutte le perdite sono suddivise nelle 5 cause mostrate in Shift+J:&#10;1. Velocità e sovraccarico: spingere il carico motore oltre l'85–95% satura separazione e crivelli.&#10;2. Impostazioni di calibrazione: rotore, controbattitore, ventilatore o crivelli fuori dalla zona verde spezzano i chicchi o espellono granella pulita dal retro.&#10;3. Umidità del raccolto: trebbiare oltre la soglia sicura in zona Gialla o Rossa fa trattenere la granella dalla paglia umida.&#10;4. Usura barra di taglio: lame usurate sgranano le spighe in testata — ripara regolarmente le barre.&#10;5. Pendenza del campo: l'inclinazione laterale (&gt;4°) sposta il prodotto su un lato del cassone crivellante, riducendo la separazione." />
+        <text name="rhm_help_croploss_2" text="Tutte le perdite sono suddivise nelle 5 cause mostrate in Shift+J:&#10;1. Velocità e sovraccarico: spingere il carico motore oltre l'85–95% satura separazione e crivelli.&#10;2. Impostazioni di calibrazione: rotore, controbattitore, ventilatore o crivelli regolati male spezzano i chicchi o espellono granella pulita dal retro.&#10;3. Umidità del raccolto: trebbiare oltre la soglia sicura in zona Gialla o Rossa fa trattenere la granella dalla paglia umida.&#10;4. Usura barra di taglio: lame usurate sgranano le spighe in testata — ripara regolarmente le barre.&#10;5. Pendenza del campo: l'inclinazione laterale (&gt;4°) sposta il prodotto su un lato del cassone crivellante, riducendo la separazione." />
         <text name="rhm_help_croploss_sub3" text="Allarme sovraccarico in cabina e diagnostica su schermo" />
         <text name="rhm_help_croploss_3" text="Quando il carico motore supera il 95% o le perdite salgono bruscamente, il terminale in cabina emette un allarme di sovraccarico. Nella modalità consigliata 'Avvisatore intelligente', emette tre brevi segnali con 18 secondi di pausa per avvisare senza rumore continuo.&#10;&#10;Quando senti l'allarme, riduci la velocità, controlla le zone di calibrazione in Shift+K (specie SEP/CLN), verifica la % di intasamento oppure spegni il trinciapaglia per recuperare riserva di potenza." />
         <text name="rhm_help_upgrades_title" text="7. Pacchetti elettronici (Tiers 1–4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="Completo (prezzo)" />
         <text name="rhm_strategy_label" text="Strategia" />
         <text name="rhm_strategy_balanced" text="Bilanciato" />
-        <text name="rhm_strategy_purity" text="Purezza" />
-        <text name="rhm_strategy_throughput" text="Resa" />
+        <text name="rhm_strategy_purity" text="Qualità" />
+        <text name="rhm_strategy_throughput" text="Max resa" />
         <text name="rhm_quality_grade_title" text="Classe qualità" />
         <text name="rhm_quality_class_1" text="Classe 1" />
         <text name="rhm_quality_class_2" text="Classe 2" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="Umido - regola rotore e crivelli" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Punta una coltura, mietitrebbia o rimorchio" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="Paglia" />
         <text name="rhm_oem_chopper" text="Trincia" />
         <text name="rhm_oem_windrow" text="Andana (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Limite / Base" />
+        <text name="rhm_oem_speed_limit" text="Vel. / Max" />
         <text name="rhm_oem_speed_eff" text="Eff. veloc." />
         <text name="rhm_oem_clogging" text="Intasamento" />
         <text name="rhm_oem_reversing" text="Inversione..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="Rugiada" />
         <text name="rhm_oem_soil" text="Suolo" />
         <text name="rhm_oem_air" text="Aria" />
-        <text name="rhm_oem_dry_idx" text="Siccità" />
+        <text name="rhm_oem_dry_idx" text="Secchezza" />
         <text name="rhm_oem_frost" text="Gelo" />
         <text name="rhm_oem_monitor_work" text="Monitor lavoro" />
         <text name="rhm_oem_monitor_loss" text="Monitor perdite" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="MANUALE" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Umidità e meteo (3 strati)" />
-        <text name="rhm_oem_window" text="Finestra" />
+        <text name="rhm_oem_window" text="Scala umidità" />
+        <text name="rhm_oem_opt_short" text="Ott." />
         <text name="rhm_oem_forecast_18h" text="Previsione 18 h" />
         <text name="rhm_oem_fc_unavailable" text="Nessun dato" />
         <text name="rhm_oem_fc_optimal" text="Pronto al raccolto" />

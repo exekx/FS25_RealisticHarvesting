@@ -186,7 +186,7 @@
         <text name="rhm_help_croploss_sub1" text="물리적 곡물 탱크 차감 및 짚 스와스 동작" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting의 작물 손실은 완전히 물리적으로 작동합니다: 미탈곡되거나 날려 나간 알곡은 가짜 숫자로 뜨는 대신 탱크로 들어가는 수확량에서 직접 차감됩니다. 적정 부하를 넘기거나 잘못된 설정으로 수확하면 실제 수확 톤수가 눈에 띄게 줄어듭니다.&#10;&#10;짚 줄갈이(스와스) 모드가 활성화되면 분리되지 않은 알곡이 뒤쪽 스와스로 배출됩니다. 사료 수확기와 목화 수확기는 식물 전체를 수확하므로 곡물 탈곡 손실이 0%입니다." />
         <text name="rhm_help_croploss_sub2" text="5가지 핵심 손실 요인과 최소화 방법" />
-        <text name="rhm_help_croploss_2" text="모든 손실은 Shift+J에 표시되는 5가지 원인으로 추적됩니다:&#10;1. 속도 및 과부하: 엔진 부하를 85–95% 이상으로 몰아붙이면 분리부와 체가 감당하지 못합니다.&#10;2. 보정 설정: 로터, 오목판, 팬, 체 설정이 녹색 구간을 벗어나면 알곡이 깨지거나 정상 알곡이 뒤로 날아갑니다.&#10;3. 작물 수분: 작물의 안전 수분 한계를 넘긴 노란색 또는 빨간색 구간에서 수확하면 젖은 짚이 알곡을 붙잡아 둡니다.&#10;4. 커터바 마모: 닳은 칼날은 헤더 단계에서 이삭을 쳐서 떨어뜨립니다 — 헤더를 정기적으로 수리하세요.&#10;5. 농경지 경사: 옆 경사(&gt;4°)는 선별 슈 한쪽으로 재료가 쏠리게 해 분리 효율을 낮춥니다." />
+        <text name="rhm_help_croploss_2" text="모든 손실은 Shift+J에 표시되는 5가지 원인으로 추적됩니다:&#10;1. 속도 및 과부하: 엔진 부하를 85–95% 이상으로 몰아붙이면 분리부와 체가 감당하지 못합니다.&#10;2. 보정 설정: 로터, 오목판, 팬, 체 설정이 부적절하면 알곡이 깨지거나 정상 알곡이 뒤로 날아갑니다.&#10;3. 작물 수분: 작물의 안전 수분 한계를 넘긴 노란색 또는 빨간색 구간에서 수확하면 젖은 짚이 알곡을 붙잡아 둡니다.&#10;4. 커터바 마모: 닳은 칼날은 헤더 단계에서 이삭을 쳐서 떨어뜨립니다 — 헤더를 정기적으로 수리하세요.&#10;5. 농경지 경사: 옆 경사(&gt;4°)는 선별 슈 한쪽으로 재료가 쏠리게 해 분리 효율을 낮춥니다." />
         <text name="rhm_help_croploss_sub3" text="운전석 과부하 경보 및 화면 진단" />
         <text name="rhm_help_croploss_3" text="엔진 부하가 95%를 초과하거나 손실이 급증하면 운전석 단말기에서 과부하 경보가 울립니다. 권장되는 '스마트 버저' 모드에서는 18초 재사용 대기시간과 함께 짧은 3회 비프음을 내어 지속적인 소음 없이 경고를 전달합니다.&#10;&#10;경보가 울리면 주행 속도를 낮추고 Shift+K 보정 구간(특히 SEP/CLN)과 막힘 %를 확인하거나, 짚 세절기를 꺼서 여유 출력을 확보하세요." />
         <text name="rhm_help_upgrades_title" text="7. 콤바인 전자 등급 패키지 (Tier 1~4)" />
@@ -502,8 +502,8 @@
         <text name="rhm_grain_quality_full" text="전체(가격)" />
         <text name="rhm_strategy_label" text="전략" />
         <text name="rhm_strategy_balanced" text="균형" />
-        <text name="rhm_strategy_purity" text="청결도" />
-        <text name="rhm_strategy_throughput" text="처리량" />
+        <text name="rhm_strategy_purity" text="품질" />
+        <text name="rhm_strategy_throughput" text="최대 작업" />
         <text name="rhm_quality_grade_title" text="품질 등급" />
         <text name="rhm_quality_class_1" text="1등급" />
         <text name="rhm_quality_class_2" text="2등급" />
@@ -667,7 +667,7 @@
         <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
         <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
+        <text name="rhm_probe_adv_tune" text="약간 습함 - 로터와 체 조정" />
         <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
         <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
         <text name="rhm_probe_fc_dry_at" text="Safe at" />
@@ -885,7 +885,7 @@
         <text name="rhm_oem_straw" text="짚" />
         <text name="rhm_oem_chopper" text="파쇄기" />
         <text name="rhm_oem_windrow" text="줄모아놓기 (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="제한 / 기본" />
+        <text name="rhm_oem_speed_limit" text="속도 / 최대" />
         <text name="rhm_oem_speed_eff" text="속도 효율" />
         <text name="rhm_oem_clogging" text="막힘" />
         <text name="rhm_oem_reversing" text="역회전 중..." />
@@ -900,7 +900,7 @@
         <text name="rhm_oem_dew" text="이슬" />
         <text name="rhm_oem_soil" text="토양" />
         <text name="rhm_oem_air" text="기온" />
-        <text name="rhm_oem_dry_idx" text="가뭄" />
+        <text name="rhm_oem_dry_idx" text="건조도" />
         <text name="rhm_oem_frost" text="결빙" />
         <text name="rhm_oem_monitor_work" text="작업 모니터" />
         <text name="rhm_oem_monitor_loss" text="손실 모니터" />
@@ -912,7 +912,8 @@
         <text name="rhm_oem_manual" text="수동" />
         <text name="rhm_oem_reset" text="초기화" />
         <text name="rhm_oem_moisture_3layer" text="수분 및 날씨 (3계층)" />
-        <text name="rhm_oem_window" text="범위" />
+        <text name="rhm_oem_window" text="수분 눈금" />
+        <text name="rhm_oem_opt_short" text="최적" />
         <text name="rhm_oem_forecast_18h" text="18시간 예보" />
         <text name="rhm_oem_fc_unavailable" text="예보 없음" />
         <text name="rhm_oem_fc_optimal" text="수확 가능" />
