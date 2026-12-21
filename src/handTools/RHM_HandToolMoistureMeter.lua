@@ -397,6 +397,17 @@ function RHM_HandToolMoistureMeter:onHeldStart()
     spec.lidReopenElapsedMs = 0
     self:updateLidPose(spec, 0.0) -- start cleanly open showing steel grinding chamber
     self:updateProbeLcd3D(spec)
+
+    local nm = g_realisticHarvestManager and g_realisticHarvestManager.notificationManager
+    if nm ~= nil and nm.triggerEventTutorial ~= nil then
+        nm:triggerEventTutorial(
+            "HANDHELD_PROBE",
+            "rhm_tut_probe_title", "MOISTURE & QUALITY PROBE",
+            "rhm_tut_probe_msg",
+            "Hold Left Mouse Button to scan standing crops, combine hoppers, trailers, silos, soil, or windrows. The grain meter also reads Quality Class, Trash %, and Cracked % in storage.",
+            0
+        )
+    end
 end
 
 function RHM_HandToolMoistureMeter:onHeldEnd()

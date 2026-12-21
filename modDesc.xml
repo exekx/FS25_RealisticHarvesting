@@ -384,6 +384,22 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
                     <text text="$l10n_rhm_help_difficulty_3"/>
                 </paragraph>
             </page>
+
+            <!-- ===== PAGE 14: GRAIN QUALITY & ELEVATOR GRADING ===== -->
+            <page title="$l10n_rhm_help_quality_title" iconSliceId="rhmUi.tab_croploss">
+                <paragraph>
+                    <title text="$l10n_rhm_help_quality_sub1"/>
+                    <text text="$l10n_rhm_help_quality_1"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_quality_sub2"/>
+                    <text text="$l10n_rhm_help_quality_2"/>
+                </paragraph>
+                <paragraph>
+                    <title text="$l10n_rhm_help_quality_sub3"/>
+                    <text text="$l10n_rhm_help_quality_3"/>
+                </paragraph>
+            </page>
         </category>
     </helpLines>
 

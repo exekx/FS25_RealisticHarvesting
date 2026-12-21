@@ -1022,6 +1022,20 @@ function RHMCombineCalibrationGUI:open(vehicle)
 
     self.isOpen = true
 
+    local cSpec = combineVehicle.spec_rhm_Combine
+    if cSpec and (cSpec.packageLevel or 1) >= 3 then
+        local nm = g_realisticHarvestManager and g_realisticHarvestManager.notificationManager
+        if nm ~= nil and nm.triggerEventTutorial ~= nil then
+            nm:triggerEventTutorial(
+                "ASYM_STRATEGIES",
+                "rhm_tut_strategies_title", "COUPLED CALIBRATION & STRATEGIES",
+                "rhm_tut_strategies_msg",
+                "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but increases cracked grain; stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim.",
+                0
+            )
+        end
+    end
+
     -- Sync artboard dimensions before docking so frame-1 position & snap slot match exactly
     local aspect = (g_screenWidth or 1920) / (g_screenHeight or 1080)
     self.ui.h = UI_CONFIG.layout.artboardH / 1080.0

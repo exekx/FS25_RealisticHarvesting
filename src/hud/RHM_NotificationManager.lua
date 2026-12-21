@@ -134,7 +134,7 @@ function RHM_NotificationManager:load()
         self.probeSoilIconOverlay:setUVs(GuiUtils.getUVs({64, 320, 64, 64}, {1024, 1024}))
     end
 
-    addConsoleCommand("rhm_hint", "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade]", "consoleCommandShowHint", self)
+    addConsoleCommand("rhm_hint", "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade|hud|trip|chopper|calib_warn|calib_ok|weed|slope|wear|clog|quality|strategies|probe|overdry|sticky_soil|contract_tier]", "consoleCommandShowHint", self)
     addConsoleCommand("rhm_reset_hints", "Reset seen tutorial hints so they appear again", "consoleCommandResetHints", self)
 end
 
@@ -292,8 +292,50 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
             "the header. Service your machinery at the workshop to restore peak performance."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: WEAR_LOSS"
+    elseif name == "CLOG" or name == "CLOGGING" or name == "15" then
+        local title = g_i18n:hasText("rhm_tut_clog_title") and g_i18n:getText("rhm_tut_clog_title") or "FEEDER CLOGGING"
+        local msg = g_i18n:hasText("rhm_tut_clog_msg") and g_i18n:getText("rhm_tut_clog_msg") or
+            "Prolonged overload or wet/weedy crops can trigger the slip clutch or jam the feeder. Stop completely and hold Right Shift + B to reverse and clear it."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: CLOGGING_INTRO"
+    elseif name == "QUALITY" or name == "GRAIN_QUALITY" or name == "16" then
+        local title = g_i18n:hasText("rhm_tut_quality_title") and g_i18n:getText("rhm_tut_quality_title") or "GRAIN QUALITY & GRADING"
+        local msg = g_i18n:hasText("rhm_tut_quality_msg") and g_i18n:getText("rhm_tut_quality_msg") or
+            "Harvested grain, roots, and grapes/olives are tracked as Classes 1–4 (+5% / 0% / -8% / -16% at sale). Quality blends cleanly through trailers and silos."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: GRAIN_QUALITY"
+    elseif name == "STRATEGIES" or name == "ASYM_STRATEGIES" or name == "17" then
+        local title = g_i18n:hasText("rhm_tut_strategies_title") and g_i18n:getText("rhm_tut_strategies_title") or "COUPLED CALIBRATION & STRATEGIES"
+        local msg = g_i18n:hasText("rhm_tut_strategies_msg") and g_i18n:getText("rhm_tut_strategies_msg") or
+            "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but raises cracked grain; stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: ASYM_STRATEGIES"
+    elseif name == "PROBE" or name == "HANDHELD_PROBE" or name == "18" then
+        local title = g_i18n:hasText("rhm_tut_probe_title") and g_i18n:getText("rhm_tut_probe_title") or "MOISTURE & QUALITY PROBE"
+        local msg = g_i18n:hasText("rhm_tut_probe_msg") and g_i18n:getText("rhm_tut_probe_msg") or
+            "Hold Left Mouse Button to scan standing crops, combine hoppers, trailers, silos, soil, or windrows. The grain meter also reads Quality Class, Trash %, and Cracked % in storage."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: HANDHELD_PROBE"
+    elseif name == "OVERDRY" or name == "OVERDRY_CROP" or name == "19" then
+        local title = g_i18n:hasText("rhm_tut_overdry_title") and g_i18n:getText("rhm_tut_overdry_title") or "OVER-DRY CROP RISK"
+        local msg = g_i18n:hasText("rhm_tut_overdry_msg") and g_i18n:getText("rhm_tut_overdry_msg") or
+            "Crop moisture dropped below the safe drying floor! Over-dry kernels shatter and crack more easily. Lower rotor RPM or open the concave slightly in Shift+K."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: OVERDRY_CROP"
+    elseif name == "STICKY_SOIL" or name == "STICKY" or name == "20" then
+        local title = g_i18n:hasText("rhm_tut_sticky_soil_title") and g_i18n:getText("rhm_tut_sticky_soil_title") or "STICKY WET SOIL"
+        local msg = g_i18n:hasText("rhm_tut_sticky_soil_msg") and g_i18n:getText("rhm_tut_sticky_soil_msg") or
+            "Wet soil clings to tubers and roots, raising Dirt Tare % and dragging down Quality Class. Wait for drier soil or increase cleaning blower/roller speed."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: STICKY_SOIL"
+    elseif name == "CONTRACT_TIER" or name == "CONTRACT" or name == "21" then
+        local title = g_i18n:hasText("rhm_tut_contract_tier_title") and g_i18n:getText("rhm_tut_contract_tier_title") or "CONTRACT COMBINE PACKAGE"
+        local msg = g_i18n:hasText("rhm_tut_contract_tier_msg") and g_i18n:getText("rhm_tut_contract_tier_msg") or
+            "Borrowed contract combines spawn with their own electronics package (Tier 1–4). Contract grain is protected from elevator quality bonuses and penalties."
+        self:showNotification(title, msg, 0, false)
+        return "Displayed hint: CONTRACT_TIER"
     else
-        return "Unknown hint name. Available: welcome, overload, loss, moisture, headland, upgrade, hud, trip, chopper, calib_warn, calib_ok, weed, slope, wear (or 1..14)"
+        return "Unknown hint name. Available: welcome, overload, loss, moisture, headland, upgrade, hud, trip, chopper, calib_warn, calib_ok, weed, slope, wear, clog, quality, strategies, probe, overdry, sticky_soil, contract_tier (or 1..21)"
     end
 end
 
@@ -1086,6 +1128,85 @@ function RHM_NotificationManager:update(dt, combineVehicle)
         self:showNotification(title, msg, 0, true, "CLOGGING_INTRO")
         return
     end
+
+    -- TRIGGER 15: Borrowed contract combine Tier 1-4 onboarding
+    if not self.seenTutorials["CONTRACT_TIER"]
+        and RHM_HarvestTracker and RHM_HarvestTracker.isMissionCombine
+        and RHM_HarvestTracker.isMissionCombine(combineVehicle) then
+        self:triggerEventTutorial(
+            "CONTRACT_TIER",
+            "rhm_tut_contract_tier_title", "CONTRACT COMBINE PACKAGE",
+            "rhm_tut_contract_tier_msg",
+            "Borrowed contract combines spawn with their own electronics package (Tier 1–4). Contract grain is protected from elevator quality bonuses and penalties.",
+            0
+        )
+        return
+    end
+
+    -- TRIGGER 16: Grain Quality Classes & Elevator Grading onboarding
+    local qMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.grainQualityMode) or 3
+    if not self.seenTutorials["GRAIN_QUALITY"] and qMode >= 2
+        and (mType == "grain" or mType == "root" or mType == "grape" or mType == "olive")
+        and ((spec.trip and (spec.trip.harvestedLiters or 0) >= 500)
+            or (spec.data and (spec.data.grainGrade or 0) >= 1 and isHarvesting and self.harvestActiveRunTime >= 8000)) then
+        self:triggerEventTutorial(
+            "GRAIN_QUALITY",
+            "rhm_tut_quality_title", "GRAIN QUALITY & GRADING",
+            "rhm_tut_quality_msg",
+            "Harvested grain, roots, and grapes/olives are tracked as Classes 1–4 (+5% / 0% / -8% / -16% at sale). Quality blends cleanly through trailers and silos.",
+            0
+        )
+        return
+    end
+
+    -- TRIGGER 17: Over-dry crop shattering/cracking risk (< minDry)
+    local mMinDry = (spec.data and spec.data.moistureMinDry) or 0
+    if isMoistureEnabled and mType == "grain" and not self.seenTutorials["OVERDRY_CROP"]
+        and isHarvesting and moisture > 0.1 and mMinDry > 0 and moisture < (mMinDry - 0.3) then
+        self:triggerEventTutorial(
+            "OVERDRY_CROP",
+            "rhm_tut_overdry_title", "OVER-DRY CROP RISK",
+            "rhm_tut_overdry_msg",
+            "Crop moisture dropped below the safe drying floor! Over-dry kernels shatter and crack more easily. Lower rotor RPM or open the concave slightly in Shift+K.",
+            0
+        )
+        return
+    end
+
+    -- TRIGGER 18: Sticky/wet soil dirt tare warning for root crops
+    local soilWetRatio = (spec.data and spec.data.soilWetnessRatio) or 0
+    if isMoistureEnabled and mType == "root" and not self.seenTutorials["STICKY_SOIL"]
+        and isHarvesting and soilWetRatio > 0.36 then
+        self:triggerEventTutorial(
+            "STICKY_SOIL",
+            "rhm_tut_sticky_soil_title", "STICKY WET SOIL",
+            "rhm_tut_sticky_soil_msg",
+            "Wet soil clings to tubers and roots, raising Dirt Tare % and dragging down Quality Class. Wait for drier soil or increase cleaning blower/roller speed.",
+            0
+        )
+        return
+    end
+end
+
+---EN: Event-driven one-shot tutorial trigger usable outside the combine tick (probes, Shift+K, etc.).
+---UA: Подієвий одноразовий тригер підказки, придатний поза тіком комбайна (щупи, Shift+K тощо).
+function RHM_NotificationManager:triggerEventTutorial(tutKey, titleKey, titleFallback, msgKey, msgFallback, durationMs)
+    if self.activeNotification ~= nil then
+        return false
+    end
+    if self.settings and self.settings.getEnableTutorials and not self.settings:getEnableTutorials() then
+        return false
+    end
+    if (self.cooldownTimer or 0) > 0 then
+        return false
+    end
+    if self.seenTutorials and self.seenTutorials[tutKey] then
+        return false
+    end
+    local title = (g_i18n and g_i18n:hasText(titleKey)) and g_i18n:getText(titleKey) or titleFallback
+    local msg = (g_i18n and g_i18n:hasText(msgKey)) and g_i18n:getText(msgKey) or msgFallback
+    self:showNotification(title, msg, durationMs or 0, true, tutKey)
+    return true
 end
 
 local function resetNotificationTextState()

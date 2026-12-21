@@ -156,11 +156,11 @@
         <text name="rhm_help_hud_4" text="基礎收割機顯示 '--%' 是真實設定：&#10;- 1級（純機械版）：無電子感測器。&#10;- 2級（損失感測器）：顯示即時損失 %。&#10;- 3級（遙測）與 4級（自動最佳化 Pro）：增加水分感測器。" />
         <text name="rhm_help_calibration_title" text="3. 駕駛艙校準終端（Shift+K）" />
         <text name="rhm_help_calibration_main_sub" text="第 1 級收割機調校與硬體按鍵綁定" />
-        <text name="rhm_help_calibration_main_text" text="在收割機內按 Right Shift + K 開啟校準終端。第 1 級機器為純機械控制：綠色最佳區間、已儲存設定檔及 AI 按鈕均處於鎖定狀態，操作員需依作物種類與引擎負載手動設定參數。&#10;&#10;所有核心控制項（轉子／滾筒轉速、凹板間隙 mm、清選風扇轉速、上／下清選篩 mm 以及目標負載 %）也可以在 FS25 控制選單中綁定至實體鍵盤按鍵、方向盤或搖桿上。" />
-        <text name="rhm_help_calibration_rotor_sub" text="第 2–3 級：綠色最佳區、SEP / CLN 儀表與設定檔儲存" />
-        <text name="rhm_help_calibration_rotor_text" text="升級到第 2 級可解鎖所有滑桿上的亮綠色最佳區間以及自訂作物設定檔儲存功能：&#10;- 平板上的即時 SEP（分離）和 CLN（清選）儀表會立刻指出是滾筒／凹板還是風扇／篩網導致了損失。&#10;- 使用 [-] / [+] 或拖動滑桿進入綠色區間（作物水分升高時區間會自動偏移），隨後點擊 'SAVE PROFILE'（可附加選用備註／標籤），並可隨時在可捲動的 'PROFILES' 分頁中管理已儲存的設定。&#10;- 第 3 級新增即時引擎負載、效率與預測損失卡片。" />
-        <text name="rhm_help_calibration_presets_sub" text="4級 自動最佳化 Pro：一鍵自動調優" />
-        <text name="rhm_help_calibration_presets_text" text="4級收割機解鎖「自動調優」按鈕與動態微調。點擊即可依當前作物和濕度一鍵設定全部參數。&#10;&#10;作業時每2秒自動微調滾筒和風機轉速以適應田間濕度與雜草變化。" />
+        <text name="rhm_help_calibration_main_text" text="Press Right Shift + K inside a combine to open the modern 4-tab OEM Calibration Terminal (Harvest / Settings / Systems / Profiles) — you can also switch to the Classic tablet style in General Settings.&#10;&#10;Tier 1 machines are purely mechanical: live sensor cards, saved profiles, and AI buttons are locked, so you calibrate manually using RPM and mm values. Core controls can also be bound to keyboard keys or steering wheels in FS25 Controls." />
+        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
+        <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
+        <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
+        <text name="rhm_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
         <text name="rhm_help_calibration_nav_sub" text="拖曳、磁吸停靠與 Esc 乾淨關閉" />
         <text name="rhm_help_calibration_nav_text" text="與 HUD 類似，校準終端可透過頂部欄拖曳，並磁吸停靠在右上角時鐘下方。&#10;&#10;再次按 Right Shift + K 或按 Esc 即可乾淨地關閉平板——按 Esc 只會關閉「儲存設定檔」彈窗或平板本身，不會順帶開啟底層的 FS25 暫停選單。" />
         <text name="rhm_help_presets_title" text="4. 作物校準手冊（RPM 與 mm）" />
@@ -170,8 +170,8 @@
         <text name="rhm_help_presets_2" text="對於沒有綠色目標區域指示的入門級收割機（Tier 1），請使用以下原廠基準數值：&#10;&#10;- 小麥：轉子轉速 780–820 RPM | 凹板間隙 5–7 mm | 風機轉速 940–980 RPM | 上篩（魚鱗篩）開度 14–15 mm | 下篩開度 6–8 mm。&#10;&#10;- 大麥：轉子 780–820 RPM | 凹板 6–8 mm | 風機 980–1020 RPM | 上篩 14–15 mm | 下篩 7–9 mm（堅硬麥芒需要強勁風量）。&#10;&#10;- 燕麥：轉子 680–720 RPM | 凹板 5–7 mm | 風機 730–770 RPM | 上篩 14–16 mm | 下篩 6–8 mm（穎殼輕薄；風機 &gt;850 RPM 會吹跑籽粒）。&#10;&#10;- 籽粒玉米：轉子 310–350 RPM | 凹板 28–32 mm | 風機 930–970 RPM | 上篩 19–21 mm | 下篩 11–13 mm（注意：採用最低轉速以防擊碎玉米芯！）。&#10;&#10;- 向日葵：轉子 340–380 RPM | 凹板 23–27 mm | 風機 730–770 RPM | 上篩 17–19 mm | 下篩 9–11 mm（柔和脫粒保護乾脆花盤）。&#10;&#10;- 油菜（Canola）：轉子 480–520 RPM | 凹板 16–19 mm | 風機 680–720 RPM | 上篩 8–10 mm | 下篩 3–5 mm（籽粒細小；風機 &gt;750 RPM 造成嚴重損失）。&#10;&#10;- 大豆：轉子 540–580 RPM | 凹板 17–19 mm | 風機 960–1000 RPM | 上篩 15–17 mm | 下篩 8–10 mm（中等轉速保護脆弱胚芽）。&#10;&#10;- 豌豆、蠶豆：轉子 410–450 RPM | 凹板 14–16 mm | 風機 980–1020 RPM | 上篩 17–19 mm | 下篩 8–10 mm。&#10;&#10;- 水稻與長粒米: 轉子 700–740 RPM | 凹板間隙 6–8 mm | 風扇 1030–1070 RPM | 上篩 15–17 mm | 下篩 6–8 mm (潮濕秸稈耐磨處理).&#10;&#10;- 高粱 (Sorghum): 轉子 580–620 RPM | 凹板間隙 17–19 mm | 風扇 1080–1120 RPM | 上篩 14–16 mm | 下篩 7–8 mm (密實穗部需要強勁氣流排除碎屑).&#10;&#10;- 草籽（罌粟、三葉草）：轉子 780–820 RPM | 凹板 4–6 mm | 風機 430–470 RPM | 上篩 6–8 mm | 下篩 2–4 mm（最小風量！）。" />
         <text name="rhm_help_presets_sub3" text="青貯飼料機、塊根塊莖收穫機與特種機械" />
         <text name="rhm_help_presets_3" text="對於特種機械，Shift+K 會啟用專屬作業部件的調控：&#10;&#10;- 青貯飼料收穫機：籽粒損失始終為零（0%）。青貯玉米 — 拋料風機 1300–1350 RPM，切碎滾筒 1150–1170 RPM，餵入輥 470–500 RPM。撿拾草條（乾草/秸稈） — 風機 1150–1200 RPM，切碎滾筒 1070–1100 RPM，餵入輥 450–470 RPM。直割牧草 — 風機 1230–1270 RPM，切碎滾筒 1120–1140 RPM，餵入輥 410–430 RPM。 楊樹 (木屑) — 鼓風機 1350–1400 RPM, 切碎鼓 1180–1200 RPM, 進料輥 380–400 RPM.&#10;&#10;- 塊根收穫機：馬鈴薯 — 渦輪 600–620 RPM，清選輥 190–210 RPM，篩選輸送帶 300–320 RPM（防止塊莖碰傷）。 甜菜與紅菜頭 (Beetroot) — 鼓風機 630–650 RPM, 清潔輥 230–250 RPM, 升運帶 290–310 RPM.胡蘿蔔 — 渦輪 620–640 RPM，清選輥 200–220 RPM，輸送帶 300–310 RPM。洋蔥 — 渦輪 840–860 RPM，清選輥 200–220 RPM，輸送帶 260–270 RPM。&#10;&#10;- 蔬菜收割機: 四季豆 (Green Beans) — 清理風扇 700–720 RPM, 脫粒鼓 170–190 RPM, 升運機 280–300 RPM. 菠菜 (Spinach) — 風扇 550–580 RPM, 切割滾筒 140–160 RPM, 升運機 270–290 RPM (輕柔收割嫩葉).&#10;&#10;- 棉花收穫機：風機 3600–3800 RPM，採摘錠子 210–230 RPM，餵入滾筒 210–230 RPM。&#10;&#10;- 甘蔗 (Sugar Cane): 主抽風風扇 1150–1200 RPM, 切段鼓 180–200 RPM, 升運輸送帶 280–300 RPM.&#10;&#10;- 葡萄：振動搖桿 450–470 RPM，輸送帶 110–120 RPM，排雜風機 1250–1300 RPM。&#10;&#10;- 橄欖：打擊桿 540–560 RPM，輸送帶 105–115 RPM，排雜風機 1300–1350 RPM。" />
-        <text name="rhm_help_presets_sub4" text="作物水分區間與潮濕作物校準" />
-        <text name="rhm_help_presets_4" text="水分會依據相對於每種作物安全閾值（例如小麥 14.0%、油菜 9.0%、玉米 15.0%）的三個明確區間，影響脫粒阻力與穀粒損失：&#10;- 綠色區間（不超過上限）：乾燥最佳作物；無水分懲罰且維持滿分效率。&#10;- 黃色區間（高於上限 +0.1% 至 +4.0%）：潮濕秸稈增加負載；將滑桿調入偏移後的綠色目標區，可透過承擔更高的引擎負載大幅降低損失。&#10;- 紅色區間（高於上限 &gt; +4.0% 或下雨）：作物非常潮濕；即使最佳設定也無法消除全部水分損失，且引擎阻力急劇攀升。&#10;&#10;收割潮濕穀物（約 14–16%）的經驗法則：提高滾筒轉速（+50–80 RPM）、提高風扇轉速（+30–50 RPM），並略微開大上篩（+1–2 mm）。第 2–4 級平板會自動移動綠色區間。" />
+        <text name="rhm_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
+        <text name="rhm_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
         <text name="rhm_help_presets_sub5" text="模組作物與自定義地圖：預設庫與自動探測" />
         <text name="rhm_help_presets_5" text="1. RHM 數據庫內置模組作物：&#10;&#10;- 黑麥、小黑麥、斯佩爾特小麥：按小麥設定（轉子 780–820 RPM，凹板 5–7 mm，風機 940–980 RPM，篩子 14/7 mm）。&#10;&#10;- 蕎麥：轉子 530–570 RPM，凹板 12–14 mm，風機 730–770 RPM，篩子 12/6 mm。&#10;&#10;- 穀子（小米）：轉子 780–820 RPM，凹板 5–7 mm，風機 850–890 RPM，篩子 14/7 mm。&#10;&#10;- 亞麻、芥菜：轉子 830–870 RPM，凹板 14–16 mm，風機 780–820 RPM，篩子 9/4 mm。&#10;&#10;- 罌粟：轉子 430–470 RPM，凹板 12–14 mm，風機 430–470 RPM，篩子 7/3 mm（微型種子！）。&#10;&#10;- 大麻：轉子 630–670 RPM，凹板 12–14 mm，風機 830–870 RPM，篩子 14/7 mm。&#10;&#10;- 紅花：按向日葵設定（轉子 340–380 RPM，風機 730–770 RPM，篩子 18/10 mm）。&#10;&#10;- 三葉草種子：轉子 780–820 RPM，凹板 4–6 mm，風機 430–470 RPM，篩子 7/3 mm。&#10;&#10;- 苜蓿（青貯）：青貯機 — 風機 ~1250，切碎滾筒 ~1130，餵入輥 ~420 RPM。&#10;&#10;2. 未知作物自動探測引擎：RHM 直接讀取地圖數據中的容重與秸稈條。4 大科別法則（Tier 1）：帶秸稈穀物 = 按小麥；細粒油料 = 按油菜；大粒豆類 = 按豌豆；微粒草籽 = 最小風量。在 Tier 2–4 上，綠色最佳值會全自動計算呈現。" />
         <text name="rhm_help_trip_title" text="5. 田地檔案、作業行程與車隊分析 (Shift+J)" />
@@ -180,23 +180,23 @@
         <text name="rhm_help_trip_sub2" text="當前行程、5 大損失成因與快速重置 (RShift+R)" />
         <text name="rhm_help_trip_2" text="在收割機內，「當前行程」會即時統計已收割面積（ha）、淨重（t）、油耗（L）、作業時間、單產（t/ha）、經濟損失，以及從 [A]（最佳）到 [D] 的機手效率評級。五條診斷條會精確拆解損失原因：速度／過載、校準設定、水分、割台磨損與地形坡度。&#10;&#10;在駕駛室內按住 Right Shift + R 持續 1 秒即可重置行程計數器並歸檔該趟作業，也可在 ESC 設定中選用「自動重置行程」（智慧 / 更換作物時 / 手動）。" />
         <text name="rhm_help_trip_sub3" text="翻新的農場田地列表與原地田地檔案" />
-        <text name="rhm_help_trip_3" text="「農場田地」分頁為每塊田地或合併田塊叢集只顯示一行清晰的彙總紀錄（不再出現重複的作物或秸稈列），並支援依所有權（全部 / 自有 / 合約）、狀態（進行中 / 可收割 / 生長中 / 已收割）及季度／全部時間進行篩選。&#10;&#10;在任意一列按 X（或「開啟田地」）即可開啟詳細的田地檔案：檢視真實掃描面積、合併地塊多種作物切換分頁、專屬秸稈卡片（狀態、利潤率、已拾取重量）、5 項損失原因條、地塊構成以及依機器列出的作業日誌。" />
+        <text name="rhm_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
         <text name="rhm_help_trip_sub4" text="收割機車隊與跨年季度分析" />
-        <text name="rhm_help_trip_4" text="「收割機車隊」讓你在地圖任意位置即時檢視農場的每台收穫機——當前位置（田地編號或停放於基地）、速度、引擎負載、吞吐量（t/h）、糧倉餘量、割台磨損度與電子設備等級。&#10;&#10;「季度分析」彙整多年的農場表現、主力收穫作物以及跨季度的總損失統計。" />
+        <text name="rhm_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
         <text name="rhm_help_croploss_title" text="6. 穀物損失與故障診斷" />
         <text name="rhm_help_croploss_sub1" text="糧倉物理扣減與秸稈鋪放行為" />
         <text name="rhm_help_croploss_1" text="Realistic Harvesting 中的作物損失完全基於物理計算：未脫淨或被吹走的穀粒會直接從進入糧倉的產量中扣除，而不是虛假的裝飾數字。超出最佳負載或使用不佳參數收割會明顯降低實收噸數。&#10;&#10;開啟秸稈鋪放（草壟）模式時，未分離出的穀粒會隨尾部排出落入草壟；在青貯收割機與採棉機上，由於收穫全部生物質，穀粒脫粒損失為 0%。" />
         <text name="rhm_help_croploss_sub2" text="五大根本損失因素與降低方法" />
-        <text name="rhm_help_croploss_2" text="所有損失都會依 Shift+J 中展示的 5 項原因進行追蹤：&#10;1. 速度與過載：將引擎負載推高至 85–95% 以上會壓垮分離室與清選篩。&#10;2. 校準設定：轉子、凹板、風扇或篩網調整不當會打碎穀粒或把乾淨穀粒吹出機尾。&#10;3. 作物水分：在高於安全水分上限的黃色或紅色區間收割時，潮濕秸稈會裹挾穀粒。&#10;4. 割台磨損：鈍化的割刀會在割台處震落麥穗——請定期維修割台。&#10;5. 田地坡度：橫向側傾（&gt;4°）會使物料偏向清選篩一側，降低分離效果。" />
+        <text name="rhm_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
         <text name="rhm_help_croploss_sub3" text="駕駛室過載警報與螢幕診斷" />
         <text name="rhm_help_croploss_3" text="當引擎負載超過 95% 或損失急劇上升時，駕駛室終端會響起過載警報。在推薦的「智慧蜂鳴器」模式下，它會發出三聲短促提示音並伴隨 18 秒冷卻，既能及時提醒又不會持續刺耳喧鬧。&#10;&#10;聽到警報時，請降低行駛速度、檢查 Shift+K 的校準區間（尤其是 SEP/CLN）、檢視堵塞 %，或關閉秸稈切碎器以恢復動力儲備。" />
         <text name="rhm_help_upgrades_title" text="7. 收割機電子套件等級（Tier 1–4）" />
         <text name="rhm_help_upgrades_sub1" text="商店與維修工坊中的四級電子套件" />
-        <text name="rhm_help_upgrades_1" text="每台收割機均可在商店或維修站配置電子套件：&#10;- 1級「純機械版」（€0）&#10;- 2級「損失感測器」（€3,500）&#10;- 3級「產量與濕度遙測」（€8,500）&#10;- 4級「自動最佳化 Pro」（€15,000）" />
+        <text name="rhm_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
         <text name="rhm_help_upgrades_sub2" text="1級（機械版）vs 2級（損失感測器）" />
-        <text name="rhm_help_upgrades_2" text="第 1 級收割機沒有電子感測器：HUD 的損失與水分顯示為「--%」，Shift+K 滑桿上的綠色區間隱藏，且僱用的 AI 工人會產生較大的調校誤差（高達 ±18%）。&#10;&#10;第 2 級（€3,500）在清選篩安裝壓電式損失感測器（HUD 即時顯示損失 %），在所有 Shift+K 滑桿上顯示綠色最佳區間，解鎖 'SAVE PROFILE' / 'PROFILES' 作物記憶庫，並將 AI 工人的校準誤差縮小至 ±10%。" />
+        <text name="rhm_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
         <text name="rhm_help_upgrades_sub3" text="3級（遙測）與 4級（自動最佳化 Pro）" />
-        <text name="rhm_help_upgrades_3" text="3級（€8,500）增加光學水分感測器、即時負載/效率卡片、完整車隊遙測，並將AI誤差降至 ±4%。&#10;&#10;4級（€15,000）解鎖「自動調優」按鈕與每2秒動態微調，AI誤差降至 0%。" />
+        <text name="rhm_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
         <text name="rhm_help_ai_workers_title" text="8. AI 雇工與車隊自動化" />
         <text name="rhm_help_ai_workers_sub1" text="引擎調速控制與 AI 堵塞免疫" />
         <text name="rhm_help_ai_workers_1" text="僱用的 AI 工人與田間自動駕駛會自動受控於收割機的引擎負載控制器，不再以不切實際的高速橫衝直撞並造成巨大損失。調速器將幫手維持在高效的 85–95% 負載區間，一旦損失高於你農場的目標上限便會自動減速。&#10;&#10;為確保自動化幫手在無人看管時可靠運作，AI 工人對過橋餵入堵塞免疫。" />
@@ -210,16 +210,16 @@
         <text name="rhm_help_moisture_sub2" text="晝夜乾燥週期、降雨與田間微氣候" />
         <text name="rhm_help_moisture_2" text="水分會在 24 小時內並隨地形起伏平緩變化：&#10;- 夜間與清晨（03:00–08:30）：露水會推高表面濕度與作物水分。&#10;- 白天日照窗口（11:30–18:30）：風力與陽光將穀粒與秸稈烘乾回最佳的綠色區間。&#10;- 地形與土質：背陰北坡、低窪盆地與黏重土壤比向陽山頂或沙質地塊保水更久。&#10;- 降雨：水分飆升至 22% 以上，使穀物收割變得異常沉重、高損耗且極易發生過橋堵塞。" />
         <text name="rhm_help_moisture_sub3" text="綠、黃、紅三色水分物理機制" />
-        <text name="rhm_help_moisture_3" text="取決於作物水分高出其安全閾值的幅度：&#10;- 綠色區間（不超過安全上限）：正常功率需求，無水分損失。&#10;- 黃色區間（高於上限 +0.1% 至 +4.0%）：功率阻力上升；將 Shift+K 滑桿調入偏移後的綠色目標區可使損失保持極低水準，但引擎負載會升高。&#10;- 紅色區間（高於上限 &gt; +4.0% 或下雨）：浸透的秸稈強烈阻礙脫粒，作業速度下降，即便採用最佳校準仍有部分水分損失無法避免。" />
+        <text name="rhm_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
         <text name="rhm_help_moisture_sub4" text="內建模擬 vs. 外部水分同步" />
         <text name="rhm_help_moisture_4" text="在 ESC → 遊戲設定 → 水分來源中，伺服器管理員可選擇：&#10;- 內建（RHM）：在所有地方（田地、HUD、地圖、探測儀與物理計算）使用原生三層水分引擎。&#10;- 外部同步：從受支援的外部水分模組讀取穀粒／草壟水分數據並接入收割機物理、Shift+K、探測儀與 HUD，同時保留原生的土壤與青貯層。&#10;&#10;如果你執行了不受支援的水分模組或想跳過水分懲罰，也可以在 ESC 設定中關閉水分模擬。" />
         <text name="rhm_help_probes_title" text="10. 水分探測儀與田間水分地圖" />
         <text name="rhm_help_probes_sub1" text="穀物水分測定儀（€450 — 商店 → 手持工具）" />
-        <text name="rhm_help_probes_1" text="在 FS25 商店的「手持工具」欄購買可攜式穀物水分測定儀，即可在開出收割機前步行檢測作物：&#10;- 走入任何可收割的立株作物中並按住掃描鍵（掃描 1.5 秒）。&#10;- 直接在工具的即時 LCD 螢幕與資訊框中讀取精確的穀物水分 %、作物安全閾值、區間狀態（最佳 / 偏潮 / 過濕）以及每小時乾燥窗口預報。&#10;- 注意：穀物測定儀僅掃描可收割的站立作物（忽略已割茬地、空地與草壟）。" />
+        <text name="rhm_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
         <text name="rhm_help_probes_sub2" text="土壤與草壟水分探針（€320 — 商店 → 手持工具）" />
         <text name="rhm_help_probes_2" text="在「手持工具」欄購買土壤與草壟水分探針，用於檢查地面與鋪放草條狀況：&#10;- 在裸露土壤或塊根田地上：進行 1.35 秒探針測試，顯示地下土壤水分 % 和土壤狀態（乾燥 / 最佳 / 黏濕 / 泥濘）——挖掘馬鈴薯或甜菜前至關重要。&#10;- 在秸稈、乾草或牧草的草壟與草捆上：直接在 LCD 顯示幕上測量草壟 / 表面濕度 % 及乾燥趨勢，讓你掌握何時適合打捆或收集。" />
         <text name="rhm_help_probes_sub3" text="互動式水分與掃描田地地圖 (Shift+J → 分頁 5)" />
-        <text name="rhm_help_probes_3" text="開啟 Shift+J 並切換到第 5 個分頁（'RH Map'），即可從空中俯瞰整個農場：&#10;- 表面濕度圖層：視覺化即時田間濕度、積露區、北向背陰坡面與乾燥窗口。&#10;- 土壤水分圖層：顯示影響塊根作物與田地乾燥的地下水分和土壤類型效應。&#10;- 我的田地圖層：顯示自動掃描得到的真實耕作幾何輪廓（包括合併田塊叢集、自開墾田塊與進行中的合約）。懸停任意田地可檢視真實面積（ha）與地上作物。" />
+        <text name="rhm_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
         <text name="rhm_help_clog_title" text="11. 過橋與滾筒堵塞系統" />
         <text name="rhm_help_clog_sub1" text="三個嚴重階段與平衡式自清理" />
         <text name="rhm_help_clog_1" text="在潮濕、多草或校準不當的作物中強行高速作業，會使物料在過橋餵入室和滾筒內越積越多：&#10;- 0–34%（正常）：物流順暢。&#10;- 35–64%（警告）：駕駛室出現吃力轟鳴聲與 HUD 警告條。&#10;- 65–99%（打滑離合器）：保護離合器介入，伴隨選用自動減速與間歇性餵入卸荷。&#10;- 100%（徹底堵死）：脫粒機自動停機，前進收割中止。&#10;&#10;堵塞採用基於平衡的機制，而非固定倒數計時：減速（降低負載）可讓滾筒自行吐出積料回歸平衡，在田頭讓收割機與割台同時空轉能迅速排空堆積。" />
@@ -236,11 +236,18 @@
         <text name="rhm_help_special_3" text="採棉機因高速摘錠滾筒及圓捆液壓壓縮成型腔，每收穫一噸籽棉需消耗高達 55 匹馬力。葡萄與油橄欖收穫機全面核算偏心振動搖動杆與清選風機的功耗阻力。若您使用寬輪距 NEXAT 系統動力底盤（1,100 馬力）搭載 NEXCO 聯合收割機模組，RHM 系統會自動貫穿整條鉸接層級無損傳遞牽引主機的充沛馬力，確保可靠運轉不掉動力。" />
         <text name="rhm_help_difficulty_title" text="13. 難度模式與設定" />
         <text name="rhm_help_difficulty_sub1" text="難度預設與物理開關（ESC → 遊戲設定）" />
-        <text name="rhm_help_difficulty_1" text="在 ESC → 遊戲設定 → Realistic Harvesting 中自訂：&#10;- 難度：街機、普通或擬真。&#10;- 限速模式：自適應（前瞻預測）、依收割機等級或經典。&#10;- 獨立開關：限速器、濕度影響、損失、雜草保護、坡度損失、磨損損失和獨立割台啟動。" />
+        <text name="rhm_help_difficulty_1" text="Customize realism in Escape -&gt; Game Settings -&gt; Realistic Harvesting:&#10;- Engine Limit &amp; Loss Penalty: Arcade, Normal (default), or Realistic.&#10;- Speed Governor Mode: Adaptive (Look-Ahead), By Machine Tier, or Classic.&#10;- Grain Quality Mode: Off, Info Only, or Full (with Elevator Bonuses &amp; Penalties).&#10;- Physics Toggles: Speed Limiter, Moisture (+ Built-in / External Sync), Crop Losses, Weed Resistance, Slope Losses, Wear Losses, Independent Header Start, and Power Boost." />
         <text name="rhm_help_difficulty_sub2" text="堵塞、AI 調校與行程重置選項" />
-        <text name="rhm_help_difficulty_2" text="在遊戲設定中微調自動化程度與機械可靠性：&#10;- 過橋堵塞（6 項）：模式（關閉 / 僅反轉清堵 / 真實）、靈敏度（低 / 標準 / 高）、誘因（僅過載 / 全部因素）以及打滑離合器自動減速。&#10;- AI 工人校準：保留玩家設定（推薦）、始終自動調校或停用。&#10;- 自動重置行程：智慧（切換田地／作物）、僅切換作物或手動（RShift+R）。" />
+        <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
         <text name="rhm_help_difficulty_sub3" text="HUD 顯示、聲音警報、單位與多人連線規則" />
-        <text name="rhm_help_difficulty_3" text="在一般設定中個人化介面（依玩家獨立儲存）：&#10;- HUD 可見性、HUD 佈局（精簡 4 格 vs. 產量監控 8 格）、HUD 樣式、單一儲存格開關以及教學彈窗。&#10;- 計量單位：公制（t/ha, t/h）、英制或蒲式耳。&#10;- 過載警報：智慧蜂鳴器（3 聲脈衝 + 冷卻）、持續鳴響或停用，以及音量（0–100%）。&#10;&#10;在多人遊戲中，所有玩法物理設定僅由伺服器管理員控制。" />
+        <text name="rhm_help_difficulty_3" text="Personalize your interface under General Settings (saved per player):&#10;- HUD Visibility, HUD Layout (Compact 4-cell vs. Yield Monitor 8-cell), HUD Style, individual cell toggles, and Tutorial Popups.&#10;- Calibration Terminal Style: Modern OEM (4 tabs) or Classic.&#10;- Measurement Units: Metric (t/ha, t/h), Imperial, or Bushels.&#10;- Overload Alarm: Smart Buzzer, Continuous, or Disabled, plus Volume (0–100%).&#10;&#10;In Multiplayer, all gameplay physics settings are controlled exclusively by the server admin." />
+        <text name="rhm_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
+        <text name="rhm_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
+        <text name="rhm_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
+        <text name="rhm_help_quality_sub2" text="End-to-End Batch Blending &amp; Elevator Receipts" />
+        <text name="rhm_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
+        <text name="rhm_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
+        <text name="rhm_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
         <text name="rhm_ui_section_separation" text="脫粒與分離" />
         <text name="rhm_ui_section_cleaning" text="清選系統" />
         <text name="rhm_ui_section_discharge" text="排出與拋撒" />
@@ -296,13 +303,13 @@
         <text name="rhm_tut_overload_title" text="引擎嚴重超載" />
         <text name="rhm_tut_overload_msg" text="發動機處於極限負載狀態！流體靜壓傳動正自動減速以防滾筒堵塞。請略微抬升割台或減小割幅。" />
         <text name="rhm_tut_loss_title" text="產量損失過高" />
-        <text name="rhm_tut_loss_msg" text="收割機尾部穀物拋灑過多！當前滾筒轉速或篩網開度與該作物不匹配。請按下（右 Shift + K）進行精細校準。" />
+        <text name="rhm_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
         <text name="rhm_tut_moisture_title" text="作物濕度偏高" />
         <text name="rhm_tut_moisture_msg" text="穀物濕度過高或天降細雨！潮濕的稭稈造成巨大摩擦阻力，大幅增加引擎負載與損失。建議在晴朗乾燥天氣收割。" />
         <text name="rhm_tut_headland_title" text="地頭速度記憶" />
         <text name="rhm_tut_headland_msg" text="在地頭轉彎抬起割台時，系統會自動記住剛才的作業速度。切入新一壟時將平穩提速，毫無頓挫。" />
         <text name="rhm_tut_upgrade_title" text="收割機電子升級" />
-        <text name="rhm_tut_upgrade_msg" text="基礎收割機需手動調整。可在商店或維修站升級：損失感測器（2級）、產量與濕度遙測（3級）或自動最佳化 Pro（4級）。" />
+        <text name="rhm_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
         <text name="rhm_tut_hud_drag_title" text="互動式 HUD" />
         <text name="rhm_tut_hud_drag_msg" text="先按滑鼠中鍵解鎖游標，再按住左鍵拖曳 HUD 或吸附到 F1 選單下方和螢幕邊緣。" />
         <text name="rhm_tut_trip_title" text="田地計數器與日誌" />
@@ -759,6 +766,18 @@
         <text name="rhm_probe_no_stored_data" text="此載貨無水分紀錄" />
         <text name="rhm_tut_ext_moisture_title" text="偵測到外部水分模組" />
         <text name="rhm_tut_ext_moisture_msg" text="此存檔已啟用外部水分模組。Realistic Harvesting 預設使用內建水分系統；若要與外部模組同步穀物水分數值，請在遊戲設定中將水分來源切換為「外部同步」。" />
+        <text name="rhm_tut_quality_title" text="糧食品質與等級" />
+        <text name="rhm_tut_quality_msg" text="收穫的穀物、根莖及葡萄/橄欖按1–4級計價（出售時 +5% / 0% / -8% / -16%），並在拖車和筒倉內自動混合。" />
+        <text name="rhm_tut_strategies_title" text="聯動校準與策略" />
+        <text name="rhm_tut_strategies_msg" text="轉子/凹板與風機/篩網相互影響。Tier 3顯示+/-建議；Tier 4提供平衡、品質與最大吞吐策略及Auto-Trim。" />
+        <text name="rhm_tut_probe_title" text="水分與品質測針" />
+        <text name="rhm_tut_probe_msg" text="按住左鍵掃描作物、糧倉、拖車、筒倉、土壤或草條。穀物測針還可讀取等級、雜質%與破碎%。" />
+        <text name="rhm_tut_overdry_title" text="過乾風險" />
+        <text name="rhm_tut_overdry_msg" text="水分低於安全下限！過乾籽粒更易破碎脫落。請在Shift+K中降低轉子或略微調大凹板間隙。" />
+        <text name="rhm_tut_sticky_soil_title" text="黏濕土壤" />
+        <text name="rhm_tut_sticky_soil_msg" text="濕土會黏附在根莖上並降低品質等級。請等待土壤變乾或提高風機/清理輥轉速。" />
+        <text name="rhm_tut_contract_tier_title" text="合約聯合收割機" />
+        <text name="rhm_tut_contract_tier_msg" text="合約租用的收割機自帶電子包（Tier 1–4）。合約糧食不受收購點品質獎懲影響。" />
         <text name="rhm_indep_launch_short" text="割台獨立啟動" />
         <text name="rhm_indep_launch_long" text="將割台接合與聯合收割機脫粒啟動分離，使割台可獨立啟停。" />
         <text name="rhm_probe_disabled_title" text="水分系統已停用" />
