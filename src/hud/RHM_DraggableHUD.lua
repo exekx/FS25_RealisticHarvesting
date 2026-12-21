@@ -1855,9 +1855,6 @@ function RHMDraggableHUD:buildActiveCells()
                         indColor = {0.35, 0.75, 0.98, 0.95}
                     end
                 else
-                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
-                        mUnit = "DEW"
-                    end
                     if mVal > (mLimit + 4.0) then
                         mColor = {0.95, 0.28, 0.28, 1.0}
                         indColor = {0.95, 0.28, 0.28, 1.0}
@@ -1944,9 +1941,6 @@ function RHMDraggableHUD:buildActiveCells()
                         statusStr = "OPT"
                     end
                 else
-                    if strawRatio >= 0.45 and mVal <= (mLimit + 0.5) then
-                        mUnit = "DEW"
-                    end
                     if mVal > (mLimit + 4.0) then
                         mColor = {0.95, 0.28, 0.28, 1.0}
                         indColor = {0.95, 0.28, 0.28, 1.0}
