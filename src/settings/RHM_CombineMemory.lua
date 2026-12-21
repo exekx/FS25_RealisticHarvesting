@@ -1198,7 +1198,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
     local warnings = nil
     if returnWarnings then
         warnings = {}
-        local opt = self:computeOptimalForStrategy(cropName, ctx, 1)
+        local opt = self:computeOptimalForStrategy(cropName, ctx, self.harvestStrategy or 1)
         if opt then
             local activeParamsList = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
             for _, param in ipairs(activeParamsList) do
@@ -1249,8 +1249,25 @@ function RHM_CombineMemory:computeAdvisorHints(cropName, context)
     for _, p in ipairs(activeParams) do tmpS[p] = cur[p] end
     tmpS.concave = tmpS.feeder
 
+    local strat = self.harvestStrategy or RHM_CombineMemory.STRATEGY_BALANCED
+    local stratOpt = self:computeOptimalForStrategy(cropName, ctx, strat)
+
     local function scoreEval(r)
         if not r then return 0.0 end
+        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+            return r.sepLossPct * 1.4 + r.clnLossPct * 1.4
+                + math.max(0.0, r.impurityPct - 1.0) * 2.2
+                + math.max(0.0, r.crackedPct - 1.0) * 2.2
+                + math.max(0.0, r.tailingsPct - 22.0) * 0.08
+                + r.effPenalty * 0.18
+        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+            return r.sepLossPct * 2.0 + r.clnLossPct * 2.0
+                + math.max(0.0, r.impurityPct - 1.5) * 0.9
+                + math.max(0.0, r.crackedPct - 1.8) * 0.9
+                + math.max(0.0, r.tailingsPct - 22.0) * 0.14
+                + r.effPenalty * 0.45
+                - (r.sieveSpeedBonus or 0.0) * 6.0
+        end
         return r.sepLossPct * 2.4 + r.clnLossPct * 2.4
             + math.max(0.0, r.impurityPct - 1.5) * 1.1
             + math.max(0.0, r.crackedPct - 1.8) * 1.1
@@ -1267,31 +1284,37 @@ function RHM_CombineMemory:computeAdvisorHints(cropName, context)
 
     for _, p in ipairs(activeParams) do
         local orig = tmpS[p] or 50
-        tmpS[p] = math.min(95, orig + 5)
-        if p == "feeder" then tmpS.concave = tmpS[p] end
-        local upR = self:_evaluateCoupled(cropName, tmpS, ctx, self._advEvalBuf)
-        local gUp = baseScore - scoreEval(upR)
+        local tgt = stratOpt and stratOpt[p] or nil
+        if tgt == nil or math.abs(orig - tgt) > 2 then
+            tmpS[p] = math.min(95, orig + 5)
+            if p == "feeder" then tmpS.concave = tmpS[p] end
+            local upR = self:_evaluateCoupled(cropName, tmpS, ctx, self._advEvalBuf)
+            local gUp = baseScore - scoreEval(upR)
 
-        tmpS[p] = math.max(5, orig - 5)
-        if p == "feeder" then tmpS.concave = tmpS[p] end
-        local dnR = self:_evaluateCoupled(cropName, tmpS, ctx, self._advEvalBuf)
-        local gDn = baseScore - scoreEval(dnR)
+            tmpS[p] = math.max(5, orig - 5)
+            if p == "feeder" then tmpS.concave = tmpS[p] end
+            local dnR = self:_evaluateCoupled(cropName, tmpS, ctx, self._advEvalBuf)
+            local gDn = baseScore - scoreEval(dnR)
 
-        tmpS[p] = orig
-        if p == "feeder" then tmpS.concave = orig end
+            tmpS[p] = orig
+            if p == "feeder" then tmpS.concave = orig end
 
-        local dir, gain = 0, 0.0
-        if gUp >= gDn and gUp > 0.25 then
-            dir, gain = 1, gUp
-        elseif gDn > gUp and gDn > 0.25 then
-            dir, gain = -1, gDn
-        end
-        if dir ~= 0 then
-            if gain > best1Gain then
-                best2Param, best2Gain, best2Dir = best1Param, best1Gain, best1Dir
-                best1Param, best1Gain, best1Dir = p, gain, dir
-            elseif gain > best2Gain then
-                best2Param, best2Gain, best2Dir = p, gain, dir
+            local dir, gain = 0, 0.0
+            if gUp >= gDn and gUp > 0.25 then
+                dir, gain = 1, gUp
+            elseif gDn > gUp and gDn > 0.25 then
+                dir, gain = -1, gDn
+            end
+            if tgt ~= nil and ((dir > 0 and tgt < orig - 2) or (dir < 0 and tgt > orig + 2)) then
+                dir, gain = 0, 0.0
+            end
+            if dir ~= 0 then
+                if gain > best1Gain then
+                    best2Param, best2Gain, best2Dir = best1Param, best1Gain, best1Dir
+                    best1Param, best1Gain, best1Dir = p, gain, dir
+                elseif gain > best2Gain then
+                    best2Param, best2Gain, best2Dir = p, gain, dir
+                end
             end
         end
     end
