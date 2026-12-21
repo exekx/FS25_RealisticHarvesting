@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Obc" />
         <text name="rhm_oem_sep_label" text="Separacja" />
         <text name="rhm_oem_cln_label" text="Czyszczenie" />
+        <text name="rhm_oem_wet_cap" text="Wilgoć!" />
         <text name="rhm_oem_manual" text="RĘCZNY" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Wilgotność i pogoda (3 warstwy)" />

@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Last" />
         <text name="rhm_oem_sep_label" text="Separering" />
         <text name="rhm_oem_cln_label" text="Rensning" />
+        <text name="rhm_oem_wet_cap" text="Fukt!" />
         <text name="rhm_oem_manual" text="MANUELL" />
         <text name="rhm_oem_reset" text="Nollställ" />
         <text name="rhm_oem_moisture_3layer" text="Fukt &amp; väder (3 lager)" />

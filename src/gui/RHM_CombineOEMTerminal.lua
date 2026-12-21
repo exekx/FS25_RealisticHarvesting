@@ -1420,13 +1420,36 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
                 string.upper(tr("rhm_quality_grade_title", "QUALITY")) .. " · -- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
         else
             drawCard(gui, qx, qy, qw, qh, C_FILL.cardInner, C_FILL.cardBrd, 5, 1)
-            local gIdx = math.max(1, math.min(4, math.floor(dSpec.grainGrade or 2)))
+            local hasBunker = (rhm_Combine and rhm_Combine.hasBunkerCrop and gui.activeVehicle and rhm_Combine.hasBunkerCrop(gui.activeVehicle)) == true
+            local useBunker = hasBunker and ((dSpec.grainGrade or 0) >= 1)
+            local impVal = useBunker and (dSpec.impurityPct or 0.0) or ((memory and memory.instantImpurityPct) or dSpec.impurityPct or 0.0)
+            local crkVal = useBunker and (dSpec.crackedPct or 0.0) or ((memory and memory.instantCrackedPct) or dSpec.crackedPct or 0.0)
+            local rawGrade = useBunker and dSpec.grainGrade or ((memory and memory.instantGrainGrade) or dSpec.grainGrade)
+            local gIdx = math.max(1, math.min(4, math.floor((rawGrade and rawGrade >= 1) and rawGrade or 2)))
+
+            local isRootQ = (machineType == "root" or dSpec.moistureMode == "soil")
+            local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+            local isMoistOn = not (rhmSets and rhmSets.enableMoisture == false)
+            local ignoreMoist = isRootQ or hasExtMoist or (not isMoistOn)
+            local isMoistCapped = false
+            if (not ignoreMoist) and RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                local dryGrade = RHM_CombineMemory.computeCropQualityGrade(impVal, crkVal, 0.0, (dSpec.moistureLimit or 14.5), true)
+                if gIdx > dryGrade then
+                    isMoistCapped = true
+                end
+            end
+
             local gCol = (gIdx == 1) and C_TXT.limeBright or ((gIdx == 3) and C_TXT.amber or ((gIdx == 4) and C_TXT.red or C_TXT.white))
             local classStr = tr("rhm_quality_class_" .. tostring(gIdx), "Class " .. tostring(gIdx))
             local rightBadge = classStr
             if qMode == 3 then
-                local pModStr = (gIdx == 1) and "+5%" or ((gIdx == 3) and "-8%" or ((gIdx == 4) and "-16%" or "0%"))
-                rightBadge = string.format("%s (%s)", classStr, pModStr)
+                if gIdx == 1 then
+                    rightBadge = string.format("%s (+5%% $)", classStr)
+                elseif gIdx == 3 then
+                    rightBadge = string.format("%s (-8%% $)", classStr)
+                elseif gIdx == 4 then
+                    rightBadge = string.format("%s (-16%% $)", classStr)
+                end
             end
             drawTextAt(qx + qw * 0.05, qy + qh * 0.65, 9.2 * fScale, string.upper(tr("rhm_quality_grade_title", "QUALITY")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
             drawTextAt(qx + qw * 0.95, qy + qh * 0.65, 9.8 * fScale, rightBadge, gCol, RenderText.ALIGN_RIGHT, true)
@@ -1438,8 +1461,12 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
                 impLbl = tr("rhm_quality_impurity_short", "Trash")
                 crkLbl = tr("rhm_quality_cracked_short", "Cracked")
             end
-            local line2 = string.format("%s %.1f%% · %s %.1f%%", impLbl, dSpec.impurityPct or 0.0, crkLbl, dSpec.crackedPct or 0.0)
-            drawTextAt(qx + qw * 0.5, qy + qh * 0.24, 9.8 * fScale, utf8FitText(line2, qw * 0.92, 9.8 * fScale, false), C_TXT.text, RenderText.ALIGN_CENTER, false)
+            local line2 = string.format("%s %.1f%% · %s %.1f%%", impLbl, impVal, crkLbl, crkVal)
+            if isMoistCapped then
+                line2 = string.format("%s · %s", line2, tr("rhm_oem_wet_cap", "Wet!"))
+            end
+            local line2Col = isMoistCapped and C_TXT.amber or C_TXT.text
+            drawTextAt(qx + qw * 0.5, qy + qh * 0.24, 9.6 * fScale, utf8FitText(line2, qw * 0.92, 9.6 * fScale, false), line2Col, RenderText.ALIGN_CENTER, false)
         end
     end
 

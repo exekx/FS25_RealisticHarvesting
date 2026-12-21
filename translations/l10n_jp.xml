@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="負荷" />
         <text name="rhm_oem_sep_label" text="分離ロス" />
         <text name="rhm_oem_cln_label" text="選別ロス" />
+        <text name="rhm_oem_wet_cap" text="高水分!" />
         <text name="rhm_oem_manual" text="手動" />
         <text name="rhm_oem_reset" text="リセット" />
         <text name="rhm_oem_moisture_3layer" text="水分・天候 (3層)" />

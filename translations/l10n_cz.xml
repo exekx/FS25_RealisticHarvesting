@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Zat" />
         <text name="rhm_oem_sep_label" text="Separace" />
         <text name="rhm_oem_cln_label" text="Čištění" />
+        <text name="rhm_oem_wet_cap" text="Vlhko!" />
         <text name="rhm_oem_manual" text="RUČNÍ" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Vlhkost a počasí (3 vrstvy)" />

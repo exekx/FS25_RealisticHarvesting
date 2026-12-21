@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="负载" />
         <text name="rhm_oem_sep_label" text="分离损失" />
         <text name="rhm_oem_cln_label" text="清选损失" />
+        <text name="rhm_oem_wet_cap" text="偏湿!" />
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humedad y clima (3 capas)" />

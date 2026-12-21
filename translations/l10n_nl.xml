@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Last" />
         <text name="rhm_oem_sep_label" text="Scheiding" />
         <text name="rhm_oem_cln_label" text="Reiniging" />
+        <text name="rhm_oem_wet_cap" text="Vocht!" />
         <text name="rhm_oem_manual" text="HANDMATIG" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Vocht &amp; weer (3 lagen)" />

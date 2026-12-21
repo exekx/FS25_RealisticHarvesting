@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="부하" />
         <text name="rhm_oem_sep_label" text="분리 손실" />
         <text name="rhm_oem_cln_label" text="선별 손실" />
+        <text name="rhm_oem_wet_cap" text="고수분!" />
         <text name="rhm_oem_manual" text="수동" />
         <text name="rhm_oem_reset" text="초기화" />
         <text name="rhm_oem_moisture_3layer" text="수분 및 날씨 (3계층)" />

@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Carg" />
         <text name="rhm_oem_sep_label" text="Separação" />
         <text name="rhm_oem_cln_label" text="Limpeza" />
+        <text name="rhm_oem_wet_cap" text="Húmido!" />
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humidade e clima (3 camadas)" />

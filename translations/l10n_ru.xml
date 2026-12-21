@@ -911,6 +911,7 @@
         <text name="rhm_oem_lbl_load" text="Нагр" />
         <text name="rhm_oem_sep_label" text="Сепарация" />
         <text name="rhm_oem_cln_label" text="Очистка" />
+        <text name="rhm_oem_wet_cap" text="Влага!" />
         <text name="rhm_oem_manual" text="РУЧН." />
         <text name="rhm_oem_reset" text="Сброс" />
         <text name="rhm_oem_moisture_3layer" text="Влажность и погода (3 слоя)" />
