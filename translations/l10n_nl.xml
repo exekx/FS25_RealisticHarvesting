@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Vezelig onkruid wikkelt zich om de dorscilinder en verhoogt de mechanische weerstand en motorbelasting (tot +25%). Uitschakelen om invloed op motorvermogen te voorkomen." />
         <text name="rhm_unloading_load_short" text="Losvijzel-belasting" />
         <text name="rhm_unloading_load_long" text="Simuleert het mechanisch vermogensverbruik van de losvijzel of transportband tijdens het lossen (ca. 7–10% motorbelasting), waardoor de rijsnelheid tijdens rijdend lossen licht daalt. Schakel uit om deze belasting te verwijderen." />
+        <text name="rhm_grain_quality_mode_short" text="Kwaliteit &amp; klassen" />
+        <text name="rhm_grain_quality_mode_long" text="Volgt vervuiling, breukkorrels, retour en kwaliteitsklassen (1–4) voor graan, knollen, druiven en olijven. Volledige modus past prijzen aan (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Uit" />
+        <text name="rhm_grain_quality_analytics" text="Alleen analyse" />
+        <text name="rhm_grain_quality_full" text="Volledig (prijs)" />
+        <text name="rhm_strategy_label" text="Strategie" />
+        <text name="rhm_strategy_balanced" text="Gebalanceerd" />
+        <text name="rhm_strategy_purity" text="Zuiverheid" />
+        <text name="rhm_strategy_throughput" text="Capaciteit" />
+        <text name="rhm_quality_grade_title" text="Kwaliteitsklasse" />
+        <text name="rhm_quality_class_1" text="Klasse 1" />
+        <text name="rhm_quality_class_2" text="Klasse 2" />
+        <text name="rhm_quality_class_3" text="Klasse 3" />
+        <text name="rhm_quality_class_4" text="Klasse 4" />
+        <text name="rhm_quality_impurity_short" text="Vuil" />
+        <text name="rhm_quality_cracked_short" text="Breuk" />
+        <text name="rhm_quality_tailings_short" text="Retour" />
+        <text name="rhm_quality_dirt_short" text="Grond" />
+        <text name="rhm_quality_bruise_short" text="Schade" />
+        <text name="rhm_quality_leaves_short" text="Blad" />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Gehuurd]" />
         <text name="rhm_cause_settings" text="Machine-instellingen &amp; kalibratie" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="VOCHTIG" />
         <text name="rhm_oem_status_clods" text="KLUIZEN" />
         <text name="rhm_oem_status_dry" text="TE DROOG" />
+        <text name="rhm_finance_quality_bonus" text="Graankwaliteitsbonus" />
+        <text name="rhm_finance_quality_penalty" text="Graankwaliteitskorting" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Kwaliteitsklasse" />
+        <text name="rhm_quality_analytics_title" text="Seizoensgebonden oogstkwaliteit &amp; silo" />
+        <text name="rhm_quality_elevator_impact" text="Kwaliteitsbonus / -korting" />
+        <text name="rhm_quality_graded_sales" text="%d beoordeelde leveringen" />
+        <text name="rhm_ui_btn_factory" text="Fabriek" />
+        <text name="rhm_oem_badge_factory" text="FABRIEK" />
+        <text name="rhm_oem_base_tick" text="Basis" />
+        <text name="rhm_oem_advisor_t3" text="Adviseur [T3]" />
+        <text name="rhm_adv_optimal" text="Instellingen in balans voor dit veld" />
+        <text name="rhm_adv_fan_up" text="Kaf/vuil hoog: ventilator hoger" />
+        <text name="rhm_adv_fan_dn" text="Uitblaasverlies: ventilator lager" />
+        <text name="rhm_adv_rot_up" text="Onderdorsen: rotor hoger" />
+        <text name="rhm_adv_rot_dn" text="Gebroken graan: rotor lager" />
+        <text name="rhm_adv_conc_up" text="Beschadiging: korf verder open" />
+        <text name="rhm_adv_conc_dn" text="Ondergedorst: korf nauwer" />
+        <text name="rhm_adv_up_open" text="Zeefverlies: bovenzeef open" />
+        <text name="rhm_adv_up_close" text="Veel retour: bovenzeef dicht" />
+        <text name="rhm_adv_lo_open" text="Veel retour: onderzeef open" />
+        <text name="rhm_adv_lo_close" text="Vuil hoog: onderzeef dicht" />
+        <text name="rhm_adv_root_fan_up" text="Veel grond: luchtstroom hoger" />
+        <text name="rhm_adv_root_fan_dn" text="Verlies hoog: luchtstroom lager" />
+        <text name="rhm_adv_root_rot_up" text="Vuile knollen: rollen sneller" />
+        <text name="rhm_adv_root_rot_dn" text="Kneuzingen: rollen langzamer" />
+        <text name="rhm_adv_root_fdr_up" text="Invoer verhogen" />
+        <text name="rhm_adv_root_fdr_dn" text="Invoersnelheid verlagen" />
+        <text name="rhm_adv_spec_rot_up" text="Vruchten blijven: schudder hoger" />
+        <text name="rhm_adv_spec_rot_dn" text="Gekneusde vrucht: schudder lager" />
+        <text name="rhm_adv_spec_fan_up" text="Veel blad: extractor hoger" />
+        <text name="rhm_adv_spec_fan_dn" text="Vruchtverlies: ventilator lager" />
+        <text name="rhm_adv_spec_fdr_up" text="Transportband sneller" />
+        <text name="rhm_adv_spec_fdr_dn" text="Transportband langzamer" />
+        <text name="rhm_adv_forage_up" text="Snelheid verhogen voor biomassa" />
+        <text name="rhm_adv_forage_dn" text="Snelheid verlagen voor vermogen" />
+        <text name="rhm_probe_err_use_soil_probe" text="Wortelgewas: gebruik TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Schone lading binnen de norm" />
+        <text name="rhm_probe_adv_root_dirt" text="Veel grond: lucht / rollen hoger" />
+        <text name="rhm_probe_adv_root_bruise" text="Veel kneuzing: rollen verlagen" />
+        <text name="rhm_probe_adv_root_mixed" text="Controleer luchtstroom en rollen" />
     </texts>
 </l10n>

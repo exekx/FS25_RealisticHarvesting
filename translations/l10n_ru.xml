@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Зеленые и волокнистые сорняки наматываются на барабан и увеличивают механическое сопротивление и нагрузку на двигатель (до +25%). Отключите, чтобы сорняки не влияли на мощность." />
         <text name="rhm_unloading_load_short" text="Нагрузка при выгрузке" />
         <text name="rhm_unloading_load_long" text="Симулирует механический отбор мощности выгрузным шнеком или транспортером (прибл. 7–10% нагрузки двигателя), плавно снижая рабочую скорость при выгрузке на ходу. Выключите, чтобы убрать нагрузку от выгрузки." />
+        <text name="rhm_grain_quality_mode_short" text="Качество и классы урожая" />
+        <text name="rhm_grain_quality_mode_long" text="Отслеживает сор, битое/повреждённое зерно, дообмолот и классы качества (1–4) для зерновых, корнеплодов, винограда и оливок. Полный режим применяет премии/штрафы (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Выкл." />
+        <text name="rhm_grain_quality_analytics" text="Только аналитика" />
+        <text name="rhm_grain_quality_full" text="Полный (цена)" />
+        <text name="rhm_strategy_label" text="Стратегия" />
+        <text name="rhm_strategy_balanced" text="Баланс" />
+        <text name="rhm_strategy_purity" text="Чистота" />
+        <text name="rhm_strategy_throughput" text="Скорость" />
+        <text name="rhm_quality_grade_title" text="Класс качества" />
+        <text name="rhm_quality_class_1" text="Класс 1" />
+        <text name="rhm_quality_class_2" text="Класс 2" />
+        <text name="rhm_quality_class_3" text="Класс 3" />
+        <text name="rhm_quality_class_4" text="Класс 4" />
+        <text name="rhm_quality_impurity_short" text="Сор" />
+        <text name="rhm_quality_cracked_short" text="Битое" />
+        <text name="rhm_quality_tailings_short" text="Дообм." />
+        <text name="rhm_quality_dirt_short" text="Земля" />
+        <text name="rhm_quality_bruise_short" text="Бой" />
+        <text name="rhm_quality_leaves_short" text="Листья" />
         <text name="rhm_fleet_badge_mission" text="[Контракт]" />
         <text name="rhm_fleet_badge_leased" text="[Аренда]" />
         <text name="rhm_cause_settings" text="Настройки и калибровка" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="ВЛАЖНО" />
         <text name="rhm_oem_status_clods" text="КОМЬЯ" />
         <text name="rhm_oem_status_dry" text="ПЕРЕСУШЕНО" />
+        <text name="rhm_finance_quality_bonus" text="Надбавка за качество зерна" />
+        <text name="rhm_finance_quality_penalty" text="Удержание за качество зерна" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Класс качества" />
+        <text name="rhm_quality_analytics_title" text="Сезонное качество урожая и влияние элеватора" />
+        <text name="rhm_quality_elevator_impact" text="Надбавка / удержание элеватора" />
+        <text name="rhm_quality_graded_sales" text="%d оценённых поставок" />
+        <text name="rhm_ui_btn_factory" text="Заводские" />
+        <text name="rhm_oem_badge_factory" text="ЗАВОД" />
+        <text name="rhm_oem_base_tick" text="База" />
+        <text name="rhm_oem_advisor_t3" text="Советник [T3]" />
+        <text name="rhm_adv_optimal" text="Настройки сбалансированы под поле" />
+        <text name="rhm_adv_fan_up" text="Полова/сор: повысь вентилятор" />
+        <text name="rhm_adv_fan_dn" text="Выдувает зерно: снизь вентилятор" />
+        <text name="rhm_adv_rot_up" text="Недомолот: повысь ротор" />
+        <text name="rhm_adv_rot_dn" text="Битое зерно: снизь ротор" />
+        <text name="rhm_adv_conc_up" text="Дробление: раскрой подбарабанье" />
+        <text name="rhm_adv_conc_dn" text="Недомолот: сузь подбарабанье" />
+        <text name="rhm_adv_up_open" text="Потери на решетах: открой верхнее" />
+        <text name="rhm_adv_up_close" text="Много домолота: прикрой верхнее" />
+        <text name="rhm_adv_lo_open" text="Много домолота: открой нижнее" />
+        <text name="rhm_adv_lo_close" text="Сор в бункере: прикрой нижнее" />
+        <text name="rhm_adv_root_fan_up" text="Много земли: добавь обдув" />
+        <text name="rhm_adv_root_fan_dn" text="Потери: снизь обдув" />
+        <text name="rhm_adv_root_rot_up" text="Грязные клубни: ускорь вальцы" />
+        <text name="rhm_adv_root_rot_dn" text="Повреждения: замедли вальцы" />
+        <text name="rhm_adv_root_fdr_up" text="Увеличь подачу массы" />
+        <text name="rhm_adv_root_fdr_dn" text="Снизь скорость подачи" />
+        <text name="rhm_adv_spec_rot_up" text="Остаются плоды: усиль тряску" />
+        <text name="rhm_adv_spec_rot_dn" text="Мнутся плоды: ослабь тряску" />
+        <text name="rhm_adv_spec_fan_up" text="Много листьев: добавь вентилятор" />
+        <text name="rhm_adv_spec_fan_dn" text="Выдувает ягоды: снизь вентилятор" />
+        <text name="rhm_adv_spec_fdr_up" text="Ускорь конвейер" />
+        <text name="rhm_adv_spec_fdr_dn" text="Замедли конвейер" />
+        <text name="rhm_adv_forage_up" text="Повысь скорость под биомассу" />
+        <text name="rhm_adv_forage_dn" text="Снизь скорость для экономии л.с." />
+        <text name="rhm_probe_err_use_soil_probe" text="Корнеплоды: используйте TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Чистая партия в пределах нормы" />
+        <text name="rhm_probe_adv_root_dirt" text="Много земли: добавь обдув / вальцы" />
+        <text name="rhm_probe_adv_root_bruise" text="Сильное травмирование: снизь вальцы" />
+        <text name="rhm_probe_adv_root_mixed" text="Проверь обдув и обороты вальцов" />
     </texts>
 </l10n>

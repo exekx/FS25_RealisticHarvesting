@@ -1,9 +1,9 @@
--- EN: Polished 4-tab OEM Combine Operator Terminal (802x640) matching tablet_frame.dds (#191919):
+-- EN: Polished 4-tab OEM Combine Operator Terminal (802x640) using tablet_mini_chassis 9-slice from rhm_atlas.dds (#191919):
 --     Tab 1 HARVEST (ЖНИВА), Tab 2 SETTINGS (НАЛАШТ.), Tab 3 SYSTEMS (СИСТЕМИ), Tab 4 PROFILES (ПРОФІЛІ).
 --     Matte opaque Linear RGB charcoal surfaces (zero border bleed, zero pitch-black holes),
 --     honest clickability/disabled states, complete hover feedback, native sprite proportions,
 --     and Classic-grade interactive draggable metallic sliders.
--- UA: Допрацьований 4-вкладочний OEM-термінал комбайна (802x640) у стилі tablet_frame.dds (#191919):
+-- UA: Допрацьований 4-вкладочний OEM-термінал комбайна (802x640) на базі 9-slice tablet_mini_chassis з rhm_atlas.dds (#191919):
 --     1 ЖНИВА, 2 НАЛАШТ., 3 СИСТЕМИ, 4 ПРОФІЛІ.
 --     Матові непрозорі графітові поверхні Linear RGB (без просвічування рамок і чорних дір),
 --     коректні клікабельні/неактивні стани, повна підсвітка при наведенні, правильні пропорції спрайтів
@@ -25,12 +25,12 @@ local function hexFill(r, g, b, a)
     return { lin(r / 255), lin(g / 255), lin(b / 255), a or 1.0 }
 end
 
--- Matte charcoal Linear RGB palette calibrated directly to tablet_frame.dds (#191919 interior)
+-- Matte charcoal Linear RGB palette calibrated directly to tablet_mini_chassis (#191919 interior)
 -- ALL surface fills are opaque (alpha = 1.0) so inset borders NEVER bleed inside cards!
 local C_FILL = {
     chassis       = hexFill(34,  34,  34,  1.00),
     chassisBrd    = hexFill(54,  54,  54,  1.00),
-    screen        = hexFill(25,  25,  25,  1.00), -- #191919 (exact tablet_frame.dds interior)
+    screen        = hexFill(25,  25,  25,  1.00), -- #191919 (exact tablet_mini_chassis interior)
     cardBg        = hexFill(21,  21,  21,  1.00), -- #151515 subtle recessed matte card
     cardInner     = hexFill(26,  26,  26,  1.00), -- #1A1A1A profile row
     cardBrd       = hexFill(38,  38,  38,  1.00), -- #262626 subtle hairline
@@ -97,6 +97,71 @@ local function tr(key, fallback)
         return g_i18n:getText(key)
     end
     return fallback
+end
+
+-- UTF-8-safe character counting, substring and width-based truncation (prevents Cyrillic/CJK byte corruption).
+local function utf8CharBounds(s, charCount)
+    local len = #s
+    local i = 1
+    local count = 0
+    while i <= len do
+        local b = string.byte(s, i)
+        if b < 0x80 then i = i + 1
+        elseif b < 0xE0 then i = i + 2
+        elseif b < 0xF0 then i = i + 3
+        else i = i + 4
+        end
+        count = count + 1
+        if charCount ~= nil and count >= charCount then
+            return i - 1
+        end
+    end
+    return (charCount ~= nil) and len or count
+end
+
+local function utf8Truncate(s, maxChars)
+    if not s or maxChars <= 0 then return "" end
+    local total = utf8CharBounds(s, nil)
+    if total <= maxChars then return s end
+    local byteEnd = utf8CharBounds(s, math.max(1, maxChars - 1))
+    return string.sub(s, 1, byteEnd) .. "…"
+end
+
+local function utf8FitText(s, maxW, fontSize, bold)
+    if not s or s == "" or maxW <= 0 then return s or "" end
+    if getTextWidth == nil or setTextBold == nil then
+        return utf8Truncate(s, 22)
+    end
+    setTextBold(bold == true)
+    if getTextWidth(fontSize, s) <= maxW then
+        setTextBold(false)
+        return s
+    end
+    local total = utf8CharBounds(s, nil)
+    local lo, hi, best = 1, total, "…"
+    while lo <= hi do
+        local mid = math.floor((lo + hi) * 0.5)
+        local cand = string.sub(s, 1, utf8CharBounds(s, mid)) .. "…"
+        if getTextWidth(fontSize, cand) <= maxW then
+            best = cand
+            lo = mid + 1
+        else
+            hi = mid - 1
+        end
+    end
+    setTextBold(false)
+    return best
+end
+
+local function getFactoryBaseValue(memory, p, harvestContext)
+    if not memory or not memory.currentCrop or not RHM_CombineSettingsDatabase or not RHM_CombineSettingsDatabase.getFactoryPresetForCrop then
+        return nil
+    end
+    local factory = RHM_CombineSettingsDatabase:getFactoryPresetForCrop(memory.currentCrop, harvestContext)
+    if factory and factory[p] ~= nil then
+        return factory[p]
+    end
+    return nil
 end
 
 local function oemRect(gui, x, y, w, h)
@@ -335,8 +400,8 @@ local function drawCloseBtn(gui, x, y, w, h, cb, fScale)
     registerBtn(gui, rx, ry, rw, rh, cb)
 end
 
--- Interactive draggable metallic slider wired directly into gui.sliders (LMB drag + click + wheel)
-local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, dispTol, isOk, fScale)
+-- Interactive draggable metallic slider wired directly into gui.sliders (NO green zones; single neutral Base tick).
+local function drawInteractiveSlider(gui, x, y, w, param, val, baseTickVal, advDir, fScale)
     local trackH = 10
     local thumbW = 10
     local thumbH = 20
@@ -367,19 +432,10 @@ local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, 
         drawCapsuleBar(gui, tX, tY, tW, tH, C_FILL.trackBg, true, true)
     end
 
-    local optMinR, optMaxR = nil, nil
-    if hasOpt and dispOpt ~= nil then
-        local tol = dispTol or 5
-        local optR = isLoad and ((dispOpt - 70) / 30.0) or (dispOpt / 100.0)
-        local tolR = isLoad and (tol / 30.0) or (tol / 100.0)
-        optMinR = math.max(0.0, math.min(1.0, optR - tolR))
-        optMaxR = math.max(0.0, math.min(1.0, optR + tolR))
-        gui:drawRect(tX + optMinR * tW, tY, math.max(0.002, (optMaxR - optMinR) * tW), tH, C_FILL.sweetBand)
-    end
-
+    local hasAdvice = (advDir ~= nil and advDir ~= 0)
     local fillPx = fillRatio * (w - 2)
     if fillPx >= 1.0 then
-        local useAtlasLime = (isLoad or (not hasOpt) or isOk)
+        local useAtlasLime = (isLoad or not hasAdvice)
             and gui.uiUVs and gui.uiUVs["slider_fill_cap"] and gui.uiUVs["slider_fill_body"]
         if useAtlasLime then
             local capWpx = math.min(4.0, fillPx)
@@ -391,24 +447,14 @@ local function drawInteractiveSlider(gui, x, y, w, param, val, hasOpt, dispOpt, 
             end
         else
             local fx, fy, fw, fh = oemRect(gui, x + 1, y + 1, math.max(2, fillPx), 8)
-            drawCapsuleBar(gui, fx, fy, fw, fh, (hasOpt and not isOk) and C_FILL.amber or C_FILL.lime, true, true)
+            drawCapsuleBar(gui, fx, fy, fw, fh, hasAdvice and C_FILL.amber or C_FILL.lime, true, true)
         end
     end
 
-    if optMinR and optMaxR then
-        local tkMinX, tkY, tkW, tkH = oemRect(gui, x + optMinR * w - 2, y - 3, 4, 16)
-        local tkMaxX, _, _, _ = oemRect(gui, x + optMaxR * w - 2, y - 3, 4, 16)
-        if gui.uiUVs and gui.uiUVs["slider_tick"] then
-            gui:drawUITexture("slider_tick", tkMinX, tkY, tkW, tkH, C_FILL.white)
-            if math.abs(optMaxR - optMinR) > 0.005 then
-                gui:drawUITexture("slider_tick", tkMaxX, tkY, tkW, tkH, C_FILL.white)
-            end
-        else
-            gui:drawRect(tkMinX, tkY, tkW, tkH, C_FILL.lime)
-            if math.abs(optMaxR - optMinR) > 0.005 then
-                gui:drawRect(tkMaxX, tkY, tkW, tkH, C_FILL.lime)
-            end
-        end
+    -- Subtle single neutral Factory Base tick marker
+    if (not isLoad) and baseTickVal ~= nil then
+        local bR = math.max(0.02, math.min(0.98, baseTickVal / 100.0))
+        drawTickMarker(gui, tX + bR * tW, tY, tH, C_FILL.iconDim, 3)
     end
 
     local thumbTex = (isSliderActive and gui.uiUVs and gui.uiUVs["slider_thumb_hover"]) and "slider_thumb_hover" or "slider_thumb"
@@ -645,7 +691,7 @@ local function computeLossSummary(gui, spec, memory, harvestContext, machineType
     if settings and settings.difficultyMotor == 1 then effPenalty = 0 end
     if isCropLossDisabled or isArcadeLoss then lossPenalty = 0 end
     local effVal = math.max(0, 100.0 - math.max(0, effPenalty))
-    local calibLoss = math.max(0, lossPenalty)
+    local calibLoss = math.max(0, lossPenalty) * (isArcadeLoss and 0 or envLossMult)
     local wearLoss = 0
     local moistureLoss = 0
     if not isLossNA and spec and spec.loadCalculator and gui.activeVehicle then
@@ -722,33 +768,19 @@ local function drawToggleButton(gui, x, y, w, h, label, isEnabled, isOn, cb, fSc
     registerBtn(gui, rx, ry, rw, rh, cb)
 end
 
--- Checks if any active parameter is currently off-optimal (pending Auto-Trim convergence)
-local function isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
+-- Checks if Auto-Trim is actively converging toward the strategy target (respects +-2% deadband).
+local function isAutoTrimAdjusting(memory, orderedParams, harvestContext)
     if not (memory and memory.playerAutoTrim == true) then
         return false
     end
-    local now = g_time or 0
-    if memory.lastAutoTrimTime and (now - memory.lastAutoTrimTime) < 2200 then
-        return true
-    end
-    if not (cachedCropSettings and memory.currentSettings and orderedParams) then
-        return false
-    end
-    for _, p in ipairs(orderedParams) do
-        local pSet = cachedCropSettings[p]
-        if pSet ~= nil then
-            local opt = (type(pSet) == "table") and (tonumber(pSet.optimal) or 50) or (tonumber(pSet) or 50)
-            local cur = memory.currentSettings[p] or 50
-            if math.abs(cur - opt) >= 2 then
-                return true
-            end
-        end
+    if memory.isAutoTrimAdjusting then
+        return memory:isAutoTrimAdjusting(memory.currentCrop, harvestContext)
     end
     return false
 end
 
 -- ──────────────────────────────────────────────────────────────────────────────
--- HEADER (directly on tablet_frame.dds #191919, zero outer box/border!)
+-- HEADER (directly on tablet_mini_chassis #191919, zero outer box/border!)
 -- ──────────────────────────────────────────────────────────────────────────────
 local function drawHeader(gui, packageLevel, fScale)
     local nx0, ny0, nw0, nh0 = oemRect(gui, 22, 28, 8, 16)
@@ -762,7 +794,7 @@ local function drawHeader(gui, packageLevel, fScale)
     local tx, ty, _, th = oemRect(gui, 36, 14, 180, 44)
     drawTextAt(tx, ty + (th - fsTitle * 0.72) * 0.5, fsTitle, "REALISTIC HARVESTING", C_TXT.white, RenderText.ALIGN_LEFT, true)
 
-    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.5.5-beta-1")
+    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-1")
     local vx, vy, vw, vh = oemRect(gui, 212, 25, 96, 22)
     drawCard(gui, vx, vy, vw, vh, C_FILL.limeDarkBg, nil, 4)
     drawTextAt(vx + vw * 0.5, vy + (vh - 9.2 * fScale * 0.72) * 0.5, 9.2 * fScale, verStr, C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
@@ -771,9 +803,8 @@ local function drawHeader(gui, packageLevel, fScale)
     gui:drawRect(sx0, sy0, sw0, sh0, C_FILL.divider)
 
     local vehName = (gui.activeVehicle and gui.activeVehicle.getFullName and gui.activeVehicle:getFullName()) or "COMBINE"
-    if #vehName > 21 then vehName = string.sub(vehName, 1, 20) .. "." end
-    local nx, ny, _, nh = oemRect(gui, 326, 14, 168, 44)
-    drawTextAt(nx, ny + (nh - 11.0 * fScale * 0.72) * 0.5, 11.0 * fScale, string.upper(vehName), C_TXT.text, RenderText.ALIGN_LEFT, true)
+    local nx, ny, nw, nh = oemRect(gui, 326, 14, 166, 44)
+    drawTextAt(nx, ny + (nh - 11.0 * fScale * 0.72) * 0.5, 11.0 * fScale, utf8FitText(string.upper(vehName), nw, 11.0 * fScale, true), C_TXT.text, RenderText.ALIGN_LEFT, true)
 
     local clockTempStr = getClockAndTempStr()
     local cx, cy, cw, ch = oemRect(gui, 496, 25, 92, 22)
@@ -858,6 +889,8 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     local nParams = #orderedParams
     local rowStep = (nParams <= 3) and 82 or 52
     local rowStart = (nParams <= 3) and 220 or 216
+    local showAdvisorTab1 = ((not isStrictTier) or (packageLevel >= 3)) and (memory ~= nil and memory.computeAdvisorHints ~= nil)
+    local advTab1 = showAdvisorTab1 and memory:computeAdvisorHints(memory.currentCrop, harvestContext) or nil
 
     for idx, p in ipairs(orderedParams) do
         local ryTop = rowStart + (idx - 1) * rowStep
@@ -865,19 +898,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         local pKey = RHM_CombineSettingsDatabase:getParamLabel(machineType, p)
         local pLbl = tr(pKey, p)
         local physStr = formatParamPhys(machineType, p, val)
-
-        local hasDot, isOk, optDisp = false, true, nil
-        if cachedCropSettings and cachedCropSettings[p] ~= nil and memory and memory.getDisplayOptimalForTier then
-            local pSet = cachedCropSettings[p]
-            local exOpt = (type(pSet) == "table") and (tonumber(pSet.optimal) or 50) or (tonumber(pSet) or 50)
-            local exTol = (type(pSet) == "table") and (tonumber(pSet.tolerance) or 5) or 5
-            local dOpt, dTol = memory:getDisplayOptimalForTier(memory.currentCrop, p, packageLevel, exOpt, exTol)
-            if dOpt ~= nil then
-                hasDot = true
-                optDisp = dOpt
-                isOk = math.abs(val - dOpt) <= (dTol or 5)
-            end
-        end
+        local advDir = (advTab1 and advTab1.dirs and advTab1.dirs[p]) or 0
 
         -- Pure read-only telemetry row (NO hover highlight, NO click action)
         local rowH = (nParams <= 3) and 64 or 42
@@ -887,20 +908,23 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         if nParams <= 3 then
             drawTextAt(rx + (44 / 359) * rw, ry + rh * 0.56, 11.5 * fScale, pLbl, C_TXT.white, RenderText.ALIGN_LEFT, true)
             local subTxt = getParamShortSub(machineType, p)
-            if optDisp ~= nil then
-                subTxt = subTxt .. " · " .. tr("rhm_oem_target_short", "opt") .. " " .. formatParamPhys(machineType, p, optDisp)
-            end
             drawTextAt(rx + (44 / 359) * rw, ry + rh * 0.22, 9.5 * fScale, subTxt, C_TXT.dim, RenderText.ALIGN_LEFT, false)
         else
             drawTextAt(rx + (44 / 359) * rw, ry + (rh - 11.0 * fScale * 0.72) * 0.5, 11.0 * fScale, pLbl, C_TXT.text, RenderText.ALIGN_LEFT, true)
         end
 
-        local pbx, pby, pbw, pbh = oemRect(gui, 268, ryTop + ((nParams <= 3) and 20 or 9), 92, 24)
+        local pbx, pby, pbw, pbh = oemRect(gui, 264, ryTop + ((nParams <= 3) and 20 or 9), 90, 24)
         drawCard(gui, pbx, pby, pbw, pbh, C_FILL.silverBg, C_FILL.silverBrd, 4, 1)
         drawTextAt(pbx + pbw * 0.5, pby + (pbh - 10.2 * fScale * 0.72) * 0.5, 10.2 * fScale, physStr, C_TXT.darkTxt, RenderText.ALIGN_CENTER, true)
 
-        local dx, dy, dw, dh = oemRect(gui, 368, ryTop + ((nParams <= 3) and 27 or 16), 10, 10)
-        drawCard(gui, dx, dy, dw, dh, hasDot and (isOk and C_FILL.lime or C_FILL.amber) or C_FILL.dotOff, nil, 5)
+        if advDir ~= 0 then
+            local ax, ay, aw, ah = oemRect(gui, 361, ryTop + ((nParams <= 3) and 23 or 12), 18, 18)
+            drawCard(gui, ax, ay, aw, ah, (advDir > 0) and C_FILL.cyanBadgeBg or C_FILL.amberBg, (advDir > 0) and C_FILL.cyan or C_FILL.amberBrd, 4, 1)
+            drawTextAt(ax + aw * 0.5, ay + (ah - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, (advDir > 0) and "▲" or "▼", (advDir > 0) and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
+        else
+            local dx, dy, dw, dh = oemRect(gui, 365, ryTop + ((nParams <= 3) and 27 or 16), 10, 10)
+            drawCard(gui, dx, dy, dw, dh, showAdvisorTab1 and C_FILL.lime or C_FILL.dotOff, nil, 5)
+        end
     end
 
     -- Bottom residue / mode strip
@@ -1002,19 +1026,19 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawCard(gui, rx2, ry2, rw2, rh2, C_FILL.cardBg, C_FILL.cardBrd, 6, 1)
 
     local curTarget = (memory and memory.currentSettings and memory.currentSettings.targetEngineLoad) or 90
-    local tlHitX, tlHitY, tlHitW, tlHitH = oemRect(gui, 419, 276, 355, 36)
+    local tlHitX, tlHitY, tlHitW, tlHitH = oemRect(gui, 419, 272, 355, 34)
     if gui:checkHover(tlHitX, tlHitY, tlHitW, tlHitH) then
         gui.hoveredParameter = "targetEngineLoad"
     end
-    drawTextAt(rx2 + rw2 * 0.045, ry2 + rh2 * 0.90, 10.5 * fScale, tr("rhm_target_load", "Target Engine Load"), C_TXT.text, RenderText.ALIGN_LEFT, true)
-    drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.90, 13.0 * fScale, string.format("%d%%", curTarget), C_TXT.limeBright, RenderText.ALIGN_RIGHT, true)
+    drawTextAt(rx2 + rw2 * 0.045, ry2 + rh2 * 0.91, 10.5 * fScale, tr("rhm_target_load", "Target Engine Load"), C_TXT.text, RenderText.ALIGN_LEFT, true)
+    drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.91, 13.0 * fScale, string.format("%d%%", curTarget), C_TXT.limeBright, RenderText.ALIGN_RIGHT, true)
 
-    drawStepGlyphBtn(gui, 422, 282, 30, 24, false, function()
+    drawStepGlyphBtn(gui, 422, 276, 30, 24, false, function()
         local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
         gui:stepParameter("targetEngineLoad", -1, isFast)
     end, fScale)
-    drawInteractiveSlider(gui, 462, 289, 268, "targetEngineLoad", curTarget, false, nil, nil, true, fScale)
-    drawStepGlyphBtn(gui, 740, 282, 30, 24, true, function()
+    drawInteractiveSlider(gui, 462, 283, 268, "targetEngineLoad", curTarget, nil, 0, fScale)
+    drawStepGlyphBtn(gui, 740, 276, 30, 24, true, function()
         local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
         gui:stepParameter("targetEngineLoad", 1, isFast)
     end, fScale)
@@ -1022,7 +1046,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     -- Honest Tier 4 toggles w/ live active-state pills (TRIM / -X% / disabled when clogging OFF)
     local isT4 = (packageLevel >= 4)
     local trimOn = isT4 and memory and memory.playerAutoTrim == true
-    local trimActive = trimOn and isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
+    local trimActive = trimOn and isAutoTrimAdjusting(memory, orderedParams, harvestContext)
     local clogLvl = (d.clogLevel) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogLevel) or 0
     local clogState = (d.clogState) or (spec and spec.cloggingSystem and spec.cloggingSystem.clogState) or 0
     local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
@@ -1033,7 +1057,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         antiActive, _, _, antiReliefPct = lc:getAntiSlugRelief(gui.activeVehicle)
     end
 
-    drawToggleButton(gui, 422, 324, 170, 34, tr("rhm_ui_auto_trim_label", "Auto-Trim"), isT4, trimOn, function()
+    drawToggleButton(gui, 422, 308, 170, 28, tr("rhm_ui_auto_trim_label", "Auto-Trim"), isT4, trimOn, function()
         if memory and memory.requestSetPlayerAutoTrim then
             memory:requestSetPlayerAutoTrim(not (memory.playerAutoTrim == true))
         end
@@ -1043,7 +1067,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         trimActive and C_FILL.amberBrd or nil,
         trimActive and C_TXT.amber or nil)
 
-    drawToggleButton(gui, 600, 324, 170, 34, tr("rhm_ui_anti_slug_label", "Anti-Slug"), isT4 and cloggingEnabled, slugOn, function()
+    drawToggleButton(gui, 600, 308, 170, 28, tr("rhm_ui_anti_slug_label", "Anti-Slug"), isT4 and cloggingEnabled, slugOn, function()
         if memory and memory.requestSetAntiSlug then
             memory:requestSetAntiSlug(not (memory.antiSlugEnabled == true))
         end
@@ -1052,6 +1076,39 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
         antiActive and C_FILL.amberBg or nil,
         antiActive and C_FILL.amberBrd or nil,
         antiActive and C_TXT.amber or nil)
+
+    -- Tier 4 Harvest Strategy 3-way selector (y = 342, h = 24)
+    if isT4 then
+        local curStrat = (memory and memory.harvestStrategy) or 1
+        local stratLbls = {
+            tr("rhm_strategy_balanced", "Balanced"),
+            tr("rhm_strategy_purity", "Purity"),
+            tr("rhm_strategy_throughput", "Throughput"),
+        }
+        for sIdx = 1, 3 do
+            local sx = 422 + (sIdx - 1) * 118
+            local isSel = (curStrat == sIdx)
+            local _, _, btnWNorm = oemRect(gui, sx, 342, 102, 24)
+            local lbl = utf8FitText(stratLbls[sIdx], btnWNorm, 9.2 * fScale, true)
+            drawOemButton(gui, sx, 342, 112, 24, lbl, function()
+                if memory and memory.requestSetHarvestStrategy then
+                    memory:requestSetHarvestStrategy(sIdx)
+                end
+            end,
+                isSel and C_FILL.limeDarkBg or C_FILL.btnBg,
+                isSel and C_FILL.limeDarkBrd or C_FILL.btnBrd,
+                isSel and C_TXT.limeBright or C_TXT.dim,
+                9.2, fScale,
+                isSel and C_FILL.limeDarkHover or C_FILL.btnHover,
+                isSel and C_FILL.limeDarkBrd or C_FILL.btnHoverBrd,
+                C_TXT.white, 4)
+        end
+    else
+        local sx, sy, sw, sh = oemRect(gui, 422, 342, 348, 24)
+        drawCard(gui, sx, sy, sw, sh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 4, 1)
+        drawTextAt(sx + sw * 0.5, sy + (sh - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
+            tr("rhm_strategy_label", "Strategy") .. " · [T4]", C_TXT.muted, RenderText.ALIGN_CENTER, true)
+    end
 
     -- Clogging section
     local cdivx, cdivy, cdivw, cdivh = oemRect(gui, 422, 374, 348, 1)
@@ -1126,7 +1183,7 @@ end
 -- ──────────────────────────────────────────────────────────────────────────────
 -- TAB 2: SETTINGS (НАЛАШТ.)
 -- ──────────────────────────────────────────────────────────────────────────────
-local function drawStepCard(gui, x, y, w, h, p, machineType, packageLevel, memory, cachedCropSettings, isThree, fScale)
+local function drawStepCard(gui, x, y, w, h, p, machineType, memory, harvestContext, advDir, fScale, isThree)
     local rx, ry, rw, rh = oemRect(gui, x, y, w, h)
     if gui:checkHover(rx, ry, rw, rh) then
         gui.hoveredParameter = p
@@ -1137,35 +1194,31 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, packageLevel, memor
     local pKey = RHM_CombineSettingsDatabase:getParamLabel(machineType, p)
     local pLbl = tr(pKey, p)
     local physStr = formatParamPhys(machineType, p, val)
+    local baseVal = getFactoryBaseValue(memory, p, harvestContext)
 
-    local hasOpt, dispOpt, dispTol, isOk = false, 50, 5, true
-    if cachedCropSettings and cachedCropSettings[p] ~= nil and memory and memory.getDisplayOptimalForTier then
-        local pSet = cachedCropSettings[p]
-        local exOpt = (type(pSet) == "table") and (tonumber(pSet.optimal) or 50) or (tonumber(pSet) or 50)
-        local exTol = (type(pSet) == "table") and (tonumber(pSet.tolerance) or 5) or 5
-        local dOpt, dTol = memory:getDisplayOptimalForTier(memory.currentCrop, p, packageLevel, exOpt, exTol)
-        if dOpt ~= nil then
-            hasOpt = true
-            dispOpt = dOpt
-            dispTol = dTol or 5
-            isOk = math.abs(val - dispOpt) <= dispTol
-        end
-    end
-    local dotCol = hasOpt and (isOk and C_FILL.lime or C_FILL.amber) or C_FILL.dotOff
-
-    drawTextAt(rx + rw * 0.06, ry + rh - 20 * fScale, 11.0 * fScale, pLbl, C_TXT.white, RenderText.ALIGN_LEFT, true)
+    local titleMaxW = rw * (advDir ~= 0 and 0.72 or 0.80)
+    drawTextAt(rx + rw * 0.06, ry + rh - 20 * fScale, 10.6 * fScale, utf8FitText(pLbl, titleMaxW, 10.6 * fScale, true), C_TXT.white, RenderText.ALIGN_LEFT, true)
     if isThree then
-        drawTextAt(rx + rw * 0.06, ry + rh - 36 * fScale, 9.5 * fScale, getParamShortSub(machineType, p), C_TXT.dim, RenderText.ALIGN_LEFT, false)
+        drawTextAt(rx + rw * 0.06, ry + rh - 36 * fScale, 9.2 * fScale, utf8FitText(getParamShortSub(machineType, p), rw * 0.88, 9.2 * fScale, false), C_TXT.dim, RenderText.ALIGN_LEFT, false)
     end
-    local dx, dy, dw, dh = oemRect(gui, x + w - 20, y + 12, 10, 10)
-    drawCard(gui, dx, dy, dw, dh, dotCol, nil, 5)
+
+    -- Top-right sleek rounded Advisor pill (Tier 3+) or neutral dot
+    if advDir ~= 0 then
+        local ax, ay, aw, ah = oemRect(gui, x + w - 30, y + 9, 20, 18)
+        local isUp = (advDir > 0)
+        drawCard(gui, ax, ay, aw, ah, isUp and C_FILL.cyanBadgeBg or C_FILL.amberBg, isUp and C_FILL.cyan or C_FILL.amberBrd, 4, 1)
+        drawTextAt(ax + aw * 0.5, ay + (ah - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, isUp and "▲" or "▼", isUp and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
+    else
+        local dx, dy, dw, dh = oemRect(gui, x + w - 20, y + 12, 10, 10)
+        drawCard(gui, dx, dy, dw, dh, C_FILL.dotOff, nil, 5)
+    end
 
     local iconSz = isThree and 56 or 46
     local icCenterY = isThree and (ry + rh * 0.58) or (ry + rh * 0.60)
     drawIconCentered(gui, getMechIconName(machineType, p), rx + rw * 0.5, icCenterY, iconSz, C_FILL.iconLight, fScale)
-    if isThree and hasOpt then
-        local optStr = tr("rhm_oem_target_short", "Target") .. ": " .. formatParamPhys(machineType, p, dispOpt)
-        drawTextAt(rx + rw * 0.5, ry + rh * 0.36, 10.0 * fScale, optStr, C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+    if isThree and baseVal ~= nil then
+        local bStr = tr("rhm_oem_base_tick", "Base") .. ": " .. formatParamPhys(machineType, p, baseVal)
+        drawTextAt(rx + rw * 0.5, ry + rh * 0.36, 9.6 * fScale, bStr, C_TXT.dim, RenderText.ALIGN_CENTER, false)
     end
 
     local btnY = y + h - 72
@@ -1183,11 +1236,29 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, packageLevel, memor
         gui:stepParameter(p, 1, isFast)
     end, fScale)
 
-    drawInteractiveSlider(gui, x + 14, y + h - 28, w - 28, p, val, hasOpt, dispOpt, dispTol, isOk, fScale)
+    drawInteractiveSlider(gui, x + 14, y + h - 28, w - 28, p, val, baseVal, advDir, fScale)
+end
+
+-- Rounded mini instrument row inside Left Monitor Card (ZERO sharp squares!)
+local function drawInstrumentBarRow(gui, x, y, w, h, label, valueText, ratio, fillCol, valTxtCol, fScale)
+    local rx, ry, rw, rh = oemRect(gui, x, y, w, h)
+    drawCard(gui, rx, ry, rw, rh, C_FILL.trackBg, C_FILL.cardBrd, 5, 1)
+    drawTextAt(rx + rw * 0.05, ry + rh * 0.54, 8.8 * fScale, label, C_TXT.dim, RenderText.ALIGN_LEFT, true)
+    drawTextAt(rx + rw * 0.95, ry + rh * 0.54, 9.2 * fScale, valueText, valTxtCol, RenderText.ALIGN_RIGHT, true)
+    local bx, by, bw, bh = oemRect(gui, x + 10, y + h - 10, w - 20, 5)
+    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.cardInner, true, true)
+    local r = math.max(0.0, math.min(1.0, ratio or 0.0))
+    if r > 0.01 then
+        drawCapsuleBar(gui, bx, by, math.max(bh * 0.9, bw * r), bh, fillCol, true, true)
+    end
 end
 
 local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, packageLevel, cachedCropSettings, harvestContext, isStrictTier, fScale)
     local hasT2 = (not isStrictTier) or (packageLevel >= 2)
+    local hasT3 = (not isStrictTier) or (packageLevel >= 3)
+    local isT4 = (packageLevel >= 4)
+    local adv = (hasT3 and memory and memory.computeAdvisorHints) and memory:computeAdvisorHints(memory.currentCrop, harvestContext) or nil
+
     local _, mVal, _, _, _, _, mLbl, mTxtCol, mFillCol = getMoistureDisplay(spec, machineType, isStrictTier, packageLevel)
     local _, tempC = getClockAndTempStr()
     local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
@@ -1198,7 +1269,7 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     drawCard(gui, p1x, p1y, p1w, p1h, C_FILL.cardBg, C_FILL.cardBrd, 5, 1)
     local presetStr = (memory and memory.currentProfile and memory.currentProfile ~= "") and memory.currentProfile
         or ((memory and memory.hasManualTuning) and tr("rhm_oem_preset_custom", "Manual") or tr("rhm_oem_preset_factory", "Factory"))
-    drawTextAt(p1x + p1w * 0.05, p1y + (p1h - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, presetStr, C_TXT.white, RenderText.ALIGN_LEFT, true)
+    drawTextAt(p1x + p1w * 0.05, p1y + (p1h - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, utf8FitText(presetStr, p1w * 0.62, 10.5 * fScale, true), C_TXT.white, RenderText.ALIGN_LEFT, true)
     do
         local cx1, cy1, cw1, ch1 = oemRect(gui, 188, 76, 70, 22)
         local hov = gui:checkHover(cx1, cy1, cw1, ch1)
@@ -1213,7 +1284,7 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     drawCard(gui, p2x, p2y, p2w, p2h, C_FILL.cardBg, C_FILL.cardBrd, 5, 1)
     local c2Txt = (mVal > 0.1) and string.format("%s · %.1f%%", mLbl, mVal) or mLbl
     drawIconCentered(gui, "moisture", p2x + (20 / 250) * p2w, p2y + p2h * 0.5, 18, mFillCol, fScale)
-    drawTextAt(p2x + (36 / 250) * p2w, p2y + (p2h - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, c2Txt, mTxtCol, RenderText.ALIGN_LEFT, true)
+    drawTextAt(p2x + (36 / 250) * p2w, p2y + (p2h - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, utf8FitText(c2Txt, p2w * 0.80, 10.5 * fScale, true), mTxtCol, RenderText.ALIGN_LEFT, true)
 
     local p3x, p3y, p3w, p3h = oemRect(gui, 536, 68, 250, 38)
     drawCard(gui, p3x, p3y, p3w, p3h, C_FILL.cardBg, C_FILL.cardBrd, 5, 1)
@@ -1222,59 +1293,132 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     drawIconCentered(gui, "tab_moisture", p3x + (20 / 250) * p3w, p3y + p3h * 0.5, 18, C_FILL.lime, fScale)
     drawTextAt(p3x + (36 / 250) * p3w, p3y + (p3h - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, c3Txt, C_TXT.white, RenderText.ALIGN_LEFT, true)
 
-    -- Left Loss Monitor Card (16, 116, 246, 436)
+    -- Left Instrument Monitor Card (16, 116, 246, 436) — rounded cards & capsule bars only
     local mx, my, mw, mh = oemRect(gui, 16, 116, 246, 436)
     drawCard(gui, mx, my, mw, mh, C_FILL.cardBg, C_FILL.cardBrd, 6, 1)
 
+    local dSpec = (spec and spec.data) or {}
     local isLossNA, effVal, calibLoss, moistLoss, wearLoss, totalLoss, _, gradeTxt = computeLossSummary(gui, spec, memory, harvestContext, machineType)
     local monTitle = isLossNA and tr("rhm_oem_monitor_work", "Work Monitor") or tr("rhm_oem_monitor_loss", "Loss Monitor")
-    drawTextAt(mx + mw * 0.5, my + mh * 0.79, 10.5 * fScale, string.upper(monTitle), C_TXT.dim, RenderText.ALIGN_CENTER, true)
+    drawTextAt(mx + mw * 0.5, my + mh * 0.92, 9.8 * fScale, string.upper(monTitle), C_TXT.dim, RenderText.ALIGN_CENTER, true)
 
     if isLossNA then
-        drawTextAt(mx + mw * 0.5, my + mh * 0.64, 38.0 * fScale, "N/A", C_TXT.dim, RenderText.ALIGN_CENTER, true)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.56, 11.0 * fScale, string.format("%s %.1f%%", tr("rhm_oem_speed_eff", "Eff."), effVal), C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.80, 32.0 * fScale, string.format("%.0f%%", effVal), C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.75, 9.2 * fScale, tr("rhm_oem_speed_eff", "Throughput Eff."), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     elseif not hasT2 then
-        drawTextAt(mx + mw * 0.5, my + mh * 0.64, 28.0 * fScale, "-- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.56, 9.8 * fScale, tr("rhm_oem_req_t2", "Requires Tier 2"), C_TXT.dim, RenderText.ALIGN_CENTER, false)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.81, 24.0 * fScale, "-- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.75, 8.8 * fScale, tr("rhm_oem_req_t2", "Requires Tier 2"), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     else
-        drawTextAt(mx + mw * 0.5, my + mh * 0.64, 40.0 * fScale, string.format("%.1f%%", totalLoss), gradeTxt, RenderText.ALIGN_CENTER, true)
-        local brk = string.format("%s %.1f%% · %s %.1f%% · %s %.1f%%",
+        drawTextAt(mx + mw * 0.5, my + mh * 0.80, 34.0 * fScale, string.format("%.1f%%", totalLoss), gradeTxt, RenderText.ALIGN_CENTER, true)
+        local brk = string.format("%s %.1f · %s %.1f · %s %.1f",
             tr("rhm_oem_lbl_cal", "Cal"), calibLoss, tr("rhm_oem_lbl_env", "Env"), moistLoss, tr("rhm_oem_lbl_wear", "Wear"), wearLoss)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.56, 9.0 * fScale, brk, C_TXT.dim, RenderText.ALIGN_CENTER, false)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.74, 8.4 * fScale, utf8FitText(brk, mw * 0.92, 8.4 * fScale, false), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     end
 
-    -- Soft borderless read-only SEP / CLN diagnostic badges
-    local sepTxt, sepSev, clnTxt, clnSev = getDiagForTier(memory, harvestContext, packageLevel)
-    local sepBg = (packageLevel < 2) and C_FILL.btnDisabledBg or ((sepSev == 0) and C_FILL.limeDarkBg or C_FILL.amberBg)
-    local sepCol = (packageLevel < 2) and C_TXT.dim or ((sepSev == 0) and C_TXT.limeBright or C_TXT.amber)
-    local sx1, sy1, sw1, sh1 = oemRect(gui, 28, 336, 222, 34)
-    drawCard(gui, sx1, sy1, sw1, sh1, sepBg, nil, 5)
-    drawTextAt(sx1 + sw1 * 0.5, sy1 + (sh1 - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
-        "SEP · " .. ((packageLevel < 2) and tr("rhm_oem_manual", "MANUAL") or (sepTxt or "OK")), sepCol, RenderText.ALIGN_CENTER, true)
+    -- 3 Rounded Capsule Monitor Bars (SEP / CLN / TAILINGS or EFF.)
+    local sepVal = (memory and memory.sepLossPct) or dSpec.sepLossPct or 0.0
+    local clnVal = (memory and memory.clnLossPct) or dSpec.clnLossPct or 0.0
+    local tailVal = (dSpec.tailingsRatio) or (memory and memory.tailingsRatio) or 0.0
 
-    local clnBg = (packageLevel < 2) and C_FILL.btnDisabledBg or ((clnSev == 0) and C_FILL.limeDarkBg or C_FILL.amberBg)
-    local clnCol = (packageLevel < 2) and C_TXT.dim or ((clnSev == 0) and C_TXT.limeBright or C_TXT.amber)
-    local sx2, sy2, sw2, sh2 = oemRect(gui, 28, 378, 222, 34)
-    drawCard(gui, sx2, sy2, sw2, sh2, clnBg, nil, 5)
-    drawTextAt(sx2 + sw2 * 0.5, sy2 + (sh2 - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
-        "CLN · " .. ((packageLevel < 2) and tr("rhm_oem_manual", "MANUAL") or (clnTxt or "OK")), clnCol, RenderText.ALIGN_CENTER, true)
+    local function lossColor(v)
+        if v >= 1.5 then return C_FILL.red, C_TXT.red
+        elseif v >= 0.45 then return C_FILL.amber, C_TXT.amber
+        end
+        return C_FILL.lime, C_TXT.limeBright
+    end
+    local sepFill, sepTxt = lossColor(sepVal)
+    local clnFill, clnTxt = lossColor(clnVal)
+    local tailFill = (tailVal >= 58) and C_FILL.red or ((tailVal >= 28) and C_FILL.amber or C_FILL.lime)
+    local tailTxt = (tailVal >= 58) and C_TXT.red or ((tailVal >= 28) and C_TXT.amber or C_TXT.limeBright)
 
-    -- Live Auto-Trim status pill directly above Reset/Auto-Tune on Tab 2
-    if packageLevel >= 4 and memory and memory.playerAutoTrim == true then
-        local trimActive = isAutoTrimAdjusting(memory, orderedParams, cachedCropSettings)
-        local atx, aty, atw, ath = oemRect(gui, 28, 464, 222, 26)
-        drawCard(gui, atx, aty, atw, ath, trimActive and C_FILL.amberBg or C_FILL.limeDarkBg, nil, 5)
-        drawTextAt(atx + atw * 0.5, aty + (ath - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
-            trimActive and "AUTO-TRIM · TRIM" or "AUTO-TRIM · OK",
-            trimActive and C_TXT.amber or C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+    if hasT2 then
+        drawInstrumentBarRow(gui, 28, 224, 222, 34, "SEP", string.format("%.2f%%", sepVal), sepVal / 3.0, sepFill, sepTxt, fScale)
+        drawInstrumentBarRow(gui, 28, 264, 222, 34, "CLN", string.format("%.2f%%", clnVal), clnVal / 3.0, clnFill, clnTxt, fScale)
+        if machineType == "grain" then
+            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_quality_tailings_short", "Tailings")),
+                string.format("%.0f%%", tailVal), tailVal / 100.0, tailFill, tailTxt, fScale)
+        else
+            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_oem_speed_eff", "Eff.")),
+                string.format("%.0f%%", effVal), effVal / 100.0, C_FILL.lime, C_TXT.limeBright, fScale)
+        end
+    else
+        drawInstrumentBarRow(gui, 28, 224, 222, 34, "SEP", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        drawInstrumentBarRow(gui, 28, 264, 222, 34, "CLN", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        if machineType == "grain" then
+            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_quality_tailings_short", "Tailings")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        else
+            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_oem_speed_eff", "Eff.")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        end
     end
 
-    -- Unstretched procedural Reset & Auto AI buttons (radius=6, crisp hover)
-    drawOemButton(gui, 28, 502, 107, 36, tr("rhm_oem_reset", "Reset"), function()
+    -- Rounded Bunker Quality Card (y = 344, h = 62)
+    local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local qMode = (rhmSets and rhmSets.grainQualityMode) or 3
+    if qMode > 1 and dSpec.hasQualitySupport == true then
+        local qx, qy, qw, qh = oemRect(gui, 28, 344, 222, 62)
+        if not hasT2 then
+            drawCard(gui, qx, qy, qw, qh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
+            drawTextAt(qx + qw * 0.5, qy + (qh - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
+                string.upper(tr("rhm_quality_grade_title", "QUALITY")) .. " · -- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
+        else
+            drawCard(gui, qx, qy, qw, qh, C_FILL.cardInner, C_FILL.cardBrd, 5, 1)
+            local gIdx = math.max(1, math.min(4, math.floor(dSpec.grainGrade or 2)))
+            local gCol = (gIdx == 1) and C_TXT.limeBright or ((gIdx == 3) and C_TXT.amber or ((gIdx == 4) and C_TXT.red or C_TXT.white))
+            local classStr = tr("rhm_quality_class_" .. tostring(gIdx), "Class " .. tostring(gIdx))
+            local rightBadge = classStr
+            if qMode == 3 then
+                local pModStr = (gIdx == 1) and "+5%" or ((gIdx == 3) and "-8%" or ((gIdx == 4) and "-16%" or "0%"))
+                rightBadge = string.format("%s (%s)", classStr, pModStr)
+            end
+            drawTextAt(qx + qw * 0.05, qy + qh * 0.66, 8.6 * fScale, string.upper(tr("rhm_quality_grade_title", "QUALITY")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
+            drawTextAt(qx + qw * 0.95, qy + qh * 0.66, 9.4 * fScale, rightBadge, gCol, RenderText.ALIGN_RIGHT, true)
+
+            local impLbl, crkLbl
+            if RHM_GrainQualityManager and RHM_GrainQualityManager.getQualityLabels then
+                impLbl, crkLbl = RHM_GrainQualityManager.getQualityLabels(machineType)
+            else
+                impLbl = tr("rhm_quality_impurity_short", "Trash")
+                crkLbl = tr("rhm_quality_cracked_short", "Cracked")
+            end
+            local line2 = string.format("%s %.1f%% · %s %.1f%%", impLbl, dSpec.impurityPct or 0.0, crkLbl, dSpec.crackedPct or 0.0)
+            drawTextAt(qx + qw * 0.5, qy + qh * 0.24, 9.2 * fScale, utf8FitText(line2, qw * 0.92, 9.2 * fScale, false), C_TXT.text, RenderText.ALIGN_CENTER, false)
+        end
+    end
+
+    -- Advisor / Sensor Hint Pill (y = 414, h = 42)
+    local hpx, hpy, hpw, hph = oemRect(gui, 28, 414, 222, 42)
+    if hasT3 and adv then
+        local hasHint = (adv.topCount or 0) > 0
+        drawCard(gui, hpx, hpy, hpw, hph, hasHint and C_FILL.cyanBadgeBg or C_FILL.limeDarkBg, hasHint and C_FILL.cyan or C_FILL.limeDarkBrd, 5, 1)
+        local advMsg = tr(adv.msgKey or "rhm_adv_optimal", adv.msgFallback or "Balanced")
+        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 8.6 * fScale * 0.72) * 0.5, 8.6 * fScale,
+            utf8FitText(advMsg, hpw * 0.90, 8.6 * fScale, true), hasHint and C_TXT.cyan or C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+    else
+        drawCard(gui, hpx, hpy, hpw, hph, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
+        local hintStr = hasT2 and tr("rhm_oem_advisor_t3", "Live Advisor [T3]") or tr("rhm_oem_manual", "MANUAL · Factory Base")
+        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 8.8 * fScale * 0.72) * 0.5, 8.8 * fScale, utf8FitText(hintStr, hpw * 0.90, 8.8 * fScale, true), C_TXT.dim, RenderText.ALIGN_CENTER, true)
+    end
+
+    -- Live clickable Auto-Trim pill on Tier 4 (y = 462, h = 30)
+    if isT4 then
+        local trimOn = (memory and memory.playerAutoTrim == true)
+        local trimActive = trimOn and isAutoTrimAdjusting(memory, orderedParams, harvestContext)
+        local atLabel = trimOn and (trimActive and "AUTO-TRIM · TRIM" or "AUTO-TRIM · OK") or "AUTO-TRIM · OFF"
+        local atBg = trimOn and (trimActive and C_FILL.amberBg or C_FILL.limeDarkBg) or C_FILL.btnBg
+        local atBrd = trimOn and (trimActive and C_FILL.amberBrd or C_FILL.limeDarkBrd) or C_FILL.btnBrd
+        local atTxt = trimOn and (trimActive and C_TXT.amber or C_TXT.limeBright) or C_TXT.dim
+        drawOemButton(gui, 28, 462, 222, 30, atLabel, function()
+            if memory and memory.requestSetPlayerAutoTrim then
+                memory:requestSetPlayerAutoTrim(not (memory.playerAutoTrim == true))
+            end
+        end, atBg, atBrd, atTxt, 9.2, fScale, C_FILL.btnHover, C_FILL.lime, C_TXT.white, 5)
+    end
+
+    -- Unstretched procedural Factory Reset & Auto AI buttons (radius=6, crisp hover)
+    drawOemButton(gui, 28, 502, 107, 36, tr("rhm_ui_btn_factory", "Factory"), function()
         if memory and memory.requestResetSettings then memory:requestResetSettings() end
-    end, C_FILL.redBg, C_FILL.redBrd, C_TXT.white, 10.5, fScale, C_FILL.redHover, C_FILL.red, C_TXT.white, 6)
+    end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.white, 10.5, fScale, C_FILL.btnHover, C_FILL.btnHoverBrd, C_TXT.white, 6)
 
-    local isT4 = (packageLevel >= 4)
     if isT4 then
         drawOemButton(gui, 143, 502, 107, 36, tr("rhm_ui_btn_ai_auto", "Auto-Tune"), function()
             if memory and memory.requestAutoSettings then memory:requestAutoSettings() end
@@ -1289,16 +1433,21 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     local nParams = #orderedParams
     if nParams <= 3 then
         for i, p in ipairs(orderedParams) do
-            drawStepCard(gui, 274 + (i - 1) * 174, 116, 164, 436, p, machineType, packageLevel, memory, cachedCropSettings, true, fScale)
+            local advDir = (adv and adv.dirs and adv.dirs[p]) or 0
+            drawStepCard(gui, 274 + (i - 1) * 174, 116, 164, 436, p, machineType, memory, harvestContext, advDir, fScale, true)
         end
     else
         for i = 1, 2 do
             if orderedParams[i] then
-                drawStepCard(gui, 274 + (i - 1) * 261, 116, 251, 213, orderedParams[i], machineType, packageLevel, memory, cachedCropSettings, false, fScale)
+                local p = orderedParams[i]
+                local advDir = (adv and adv.dirs and adv.dirs[p]) or 0
+                drawStepCard(gui, 274 + (i - 1) * 261, 116, 251, 213, p, machineType, memory, harvestContext, advDir, fScale, false)
             end
         end
         for i = 3, math.min(5, nParams) do
-            drawStepCard(gui, 274 + (i - 3) * 174, 339, 164, 213, orderedParams[i], machineType, packageLevel, memory, cachedCropSettings, false, fScale)
+            local p = orderedParams[i]
+            local advDir = (adv and adv.dirs and adv.dirs[p]) or 0
+            drawStepCard(gui, 274 + (i - 3) * 174, 339, 164, 213, p, machineType, memory, harvestContext, advDir, fScale, false)
         end
     end
 end
@@ -1662,21 +1811,16 @@ end
 -- ──────────────────────────────────────────────────────────────────────────────
 -- TAB 4: PROFILES (ПРОФІЛІ)
 -- ──────────────────────────────────────────────────────────────────────────────
-local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
-    if isStrictTier and packageLevel < 2 then
-        drawLockScreen(gui, tr("rhm_oem_lock_t2_title", "Sensors Package Required (Tier 2)"),
-            tr("rhm_oem_lock_t2_desc", "Upgrade this combine in the workshop to save and load crop calibration profiles."), fScale)
-        return
-    end
-
+local function drawProfilesTab(gui, memory, machineType, packageLevel, isStrictTier, fScale)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
-    local allProfiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
     local filterMode = gui.oemProfileFilter or 1
     local curCrop = memory and memory.currentCrop
-
+    local cropFilter = (filterMode == 2 and curCrop) and curCrop or nil
     local profiles = {}
-    for _, pr in ipairs(allProfiles) do
-        if filterMode == 1 or (curCrop and pr.cropName == curCrop) then
+    if pm and pm.getDisplayProfiles then
+        profiles = pm:getDisplayProfiles(cropFilter, machineType, gui.activeVehicle)
+    elseif pm and pm.getNamedProfiles then
+        for _, pr in ipairs(pm:getNamedProfiles(cropFilter)) do
             table.insert(profiles, pr)
         end
     end
@@ -1695,9 +1839,15 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
     end, (filterMode == 2) and C_FILL.lime or C_FILL.btnBg, (filterMode == 2) and C_FILL.lime or C_FILL.btnBrd, (filterMode == 2) and C_TXT.darkTxt or C_TXT.text, 10.5, fScale,
         (filterMode == 2) and C_FILL.limeHover or C_FILL.btnHover, (filterMode == 2) and C_FILL.limeHover or C_FILL.btnHoverBrd, (filterMode == 2) and C_TXT.darkTxt or C_TXT.white)
 
-    drawOemButton(gui, 592, 68, 194, 32, "+ " .. tr("rhm_ui_btn_save_profile", "SAVE PROFILE"), function()
-        gui:openSaveProfileDialog(memory)
-    end, C_FILL.lime, C_FILL.lime, C_TXT.darkTxt, 10.5, fScale, C_FILL.limeHover, C_FILL.limeHover, C_TXT.darkTxt)
+    if (not isStrictTier) or packageLevel >= 2 then
+        drawOemButton(gui, 592, 68, 194, 32, "+ " .. tr("rhm_ui_btn_save_profile", "SAVE PROFILE"), function()
+            gui:openSaveProfileDialog(memory)
+        end, C_FILL.lime, C_FILL.lime, C_TXT.darkTxt, 10.5, fScale, C_FILL.limeHover, C_FILL.limeHover, C_TXT.darkTxt)
+    else
+        local sx, sy, sw, sh = oemRect(gui, 592, 68, 194, 32)
+        drawCard(gui, sx, sy, sw, sh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
+        drawTextAt(sx + sw * 0.5, sy + (sh - 9.4 * fScale * 0.72) * 0.5, 9.4 * fScale, tr("rhm_ui_btn_save_locked", "SAVE [T2]"), C_TXT.muted, RenderText.ALIGN_CENTER, true)
+    end
 
     -- Clean borderless container (no triple-nested boxes!)
     local lx, ly, lw, lh = oemRect(gui, 16, 110, 770, 442)
@@ -1739,39 +1889,27 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
         drawCard(gui, rx, ry, rw, rh, cBg, cBrd, 6, 1)
 
         local pName = tostring(pr.name or pr.cropName or "Preset")
-        if #pName > 24 then pName = string.sub(pName, 1, 23) .. "." end
+        local isFactory = (pr.isFactory == true)
         local cropDisp = tostring(pr.cropName or "")
         if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName and pr.cropName then
             cropDisp = RHM_CombineSettingsDatabase:getCropDisplayName(pr.cropName)
         end
-        drawTextAt(rx + rw * 0.04, ry + rh * 0.70, 11.5 * fScale, pName, C_TXT.white, RenderText.ALIGN_LEFT, true)
+        drawTextAt(rx + rw * 0.04, ry + rh * 0.70, 11.2 * fScale, utf8FitText(pName, rw * 0.62, 11.2 * fScale, true), C_TXT.white, RenderText.ALIGN_LEFT, true)
 
         local bx0, by0, bw0, bh0 = oemRect(gui, px + 246, py + 12, 100, 20)
-        drawCard(gui, bx0, by0, bw0, bh0, isSel and C_FILL.limeDarkBg or C_FILL.btnBg, nil, 4)
-        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, cropDisp, isSel and C_TXT.limeBright or C_TXT.text, RenderText.ALIGN_CENTER, true)
+        drawCard(gui, bx0, by0, bw0, bh0, isFactory and C_FILL.cyanBadgeBg or (isSel and C_FILL.limeDarkBg or C_FILL.btnBg), nil, 4)
+        local badgeTxt = isFactory and tr("rhm_oem_badge_factory", "FACTORY") or cropDisp
+        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 8.6 * fScale * 0.72) * 0.5, 8.6 * fScale, utf8FitText(badgeTxt, bw0 * 0.90, 8.6 * fScale, true), isFactory and C_TXT.cyan or (isSel and C_TXT.limeBright or C_TXT.text), RenderText.ALIGN_CENTER, true)
 
         local s = pr.settings or {}
         local pMType = pr.machineType or machineType or "grain"
-        local sumStr
-        if pMType == "forage" then
-            sumStr = string.format("%s · %s · %d%%",
-                formatParamPhys(pMType, "chopLength", s.chopLength or 50),
-                formatParamPhys(pMType, "blower", s.blower or 50),
-                s.targetEngineLoad or 90)
-        elseif pMType == "root" then
-            sumStr = string.format("%s · %s · %d%%",
-                formatParamPhys(pMType, "shakingIntensity", s.shakingIntensity or 50),
-                formatParamPhys(pMType, "fan", s.fan or 50),
-                s.targetEngineLoad or 90)
-        else
-            sumStr = string.format("%s · %s · %d%%",
-                formatParamPhys(pMType, "rotor", s.rotor or 50),
-                formatParamPhys(pMType, "fan", s.fan or 50),
-                s.targetEngineLoad or 90)
-        end
-        drawTextAt(rx + rw * 0.04, ry + rh * 0.44, 9.2 * fScale, sumStr, C_TXT.dim, RenderText.ALIGN_LEFT, false)
+        local sumStr = string.format("%s · %s · %s",
+            formatParamPhys(pMType, "rotor", s.rotor or 50),
+            formatParamPhys(pMType, "feeder", s.feeder or 50),
+            formatParamPhys(pMType, "fan", s.fan or 50))
+        drawTextAt(rx + rw * 0.04, ry + rh * 0.44, 9.2 * fScale, utf8FitText(sumStr, rw * 0.92, 9.2 * fScale, false), C_TXT.dim, RenderText.ALIGN_LEFT, false)
 
-        drawOemButton(gui, px + 12, py + 54, 102, 28, tr("rhm_oem_load", "Load"), function()
+        drawOemButton(gui, px + 12, py + 54, isFactory and 334 or 102, 28, tr("rhm_oem_load", "Load"), function()
             gui.selectedProfileIndex = i
             if memory and memory.applySettingsProfile then
                 memory:applySettingsProfile(pr.settings, pr.cropName)
@@ -1783,20 +1921,22 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
             gui.oemTab = 2
         end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.white, 10.0, fScale, C_FILL.limeDarkHover, C_FILL.lime, C_TXT.limeBright)
 
-        drawOemButton(gui, px + 122, py + 54, 110, 28, tr("rhm_oem_update", "Update"), function()
-            if pm and memory and memory.saveCurrentProfileNamed then
-                memory:saveCurrentProfileNamed(tostring(pr.name or pr.cropName), tostring(pr.cropName or memory.currentCrop))
-            end
-        end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.text, 10.0, fScale, C_FILL.btnHover, C_FILL.btnHoverBrd, C_TXT.white)
-
-        drawOemButton(gui, px + 240, py + 54, 106, 28, tr("rhm_ui_profile_delete", "Delete"), function()
-            if pm then
-                pm:deleteNamedProfile(pr.id or i)
-                if gui.selectedProfileIndex and gui.selectedProfileIndex > 1 then
-                    gui.selectedProfileIndex = gui.selectedProfileIndex - 1
+        if not isFactory then
+            drawOemButton(gui, px + 122, py + 54, 110, 28, tr("rhm_oem_update", "Update"), function()
+                if pm and memory and memory.saveCurrentProfileNamed then
+                    memory:saveCurrentProfileNamed(tostring(pr.name or pr.cropName), tostring(pr.cropName or memory.currentCrop))
                 end
-            end
-        end, C_FILL.redBg, C_FILL.redBrd, C_TXT.white, 10.0, fScale, C_FILL.redHover, C_FILL.red, C_TXT.white)
+            end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.text, 10.0, fScale, C_FILL.btnHover, C_FILL.btnHoverBrd, C_TXT.white)
+
+            drawOemButton(gui, px + 240, py + 54, 106, 28, tr("rhm_ui_profile_delete", "Delete"), function()
+                if pm and pr.id ~= nil then
+                    pm:deleteNamedProfile(pr.id)
+                    if gui.selectedProfileIndex and gui.selectedProfileIndex > 1 then
+                        gui.selectedProfileIndex = gui.selectedProfileIndex - 1
+                    end
+                end
+            end, C_FILL.redBg, C_FILL.redBrd, C_TXT.white, 10.0, fScale, C_FILL.redHover, C_FILL.red, C_TXT.white)
+        end
 
         -- Card selection click (registered AFTER inner buttons so buttons keep priority)
         registerBtn(gui, rx, ry, rw, rh, function()
@@ -1817,7 +1957,7 @@ local function drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
 end
 
 -- ──────────────────────────────────────────────────────────────────────────────
--- BOTTOM 4-TAB DOCK (directly on tablet_frame.dds #191919, zero outer box!)
+-- BOTTOM 4-TAB DOCK (directly on tablet_mini_chassis #191919, zero outer box!)
 -- ──────────────────────────────────────────────────────────────────────────────
 local DOCK_TABS = {
     { id = 1, icon = "tab_overview",    key = "rhm_oem_tab_run",      def = "HARVEST" },
@@ -1875,15 +2015,10 @@ function RHM_CombineOEMTerminal.draw(gui, spec, memory, activeParams, machineTyp
         and g_realisticHarvestManager.settings.tierProgressionMode == 2)
     local orderedParams = orderParamsForDisplay(machineType, activeParams)
 
-    -- 1. Native Rugged Hardware Chassis (tablet_frame.dds, #191919 interior)
+    -- 1. Native Rugged Hardware Chassis (9-slice tablet_mini_chassis from rhm_atlas.dds, #191919 interior)
     local chX, chY, chW, chH = oemRect(gui, 0, 0, ART_W, ART_H)
-    if gui.frameOverlay then
-        gui.frameOverlay:setPosition(chX, chY)
-        gui.frameOverlay:setDimension(chW, chH)
-        gui.frameOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
-        gui.frameOverlay:setColor(1, 1, 1, 1)
-        gui.frameOverlay:render()
-    else
+    local _, _, cW, cH = oemRect(gui, 0, 0, 12, 12)
+    if not (gui.drawChassis9Slice and gui:drawChassis9Slice(chX, chY, chW, chH, cW, cH)) then
         drawCard(gui, chX, chY, chW, chH, C_FILL.chassis, C_FILL.chassisBrd, 10, 1)
         local scX, scY, scW, scH = oemRect(gui, 6, 6, ART_W - 12, ART_H - 12)
         drawCard(gui, scX, scY, scW, scH, C_FILL.screen, C_FILL.cardBrd, 8, 1)
@@ -1902,7 +2037,7 @@ function RHM_CombineOEMTerminal.draw(gui, spec, memory, activeParams, machineTyp
         elseif tab == 3 then
             drawSystemsTab(gui, spec, memory, machineType, packageLevel, isStrictTier, fScale)
         else
-            drawProfilesTab(gui, memory, packageLevel, isStrictTier, fScale)
+            drawProfilesTab(gui, memory, machineType, packageLevel, isStrictTier, fScale)
         end
     end
 

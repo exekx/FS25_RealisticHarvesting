@@ -233,11 +233,13 @@ end
 -- UA: Зберігає або перезаписує іменований профіль з назвою гравця та культурою.
 function RHM_ProfileManager:saveNamedProfile(name, cropName, settings)
     if not cropName or not settings then return false end
+    if tostring(cropName):sub(1, 8) == "FACTORY_" then return false end
 
     local cleanName = name and name:match("^%s*(.-)%s*$")
     if not cleanName or cleanName == "" then
         cleanName = tostring(cropName)
     end
+    if cleanName:sub(1, 8) == "FACTORY_" then return false end
 
     local settingsCopy = {}
     for k, v in pairs(settings) do
@@ -279,6 +281,9 @@ end
 -- UA: Видаляє іменований профіль за його ID або індексом.
 function RHM_ProfileManager:deleteNamedProfile(idOrIndex)
     if not idOrIndex then return false end
+    if type(idOrIndex) == "string" and idOrIndex:sub(1, 8) == "FACTORY_" then
+        return false
+    end
 
     local removeIdx = nil
     if type(idOrIndex) == "number" and self.namedProfiles[idOrIndex] then
@@ -370,4 +375,60 @@ function RHM_ProfileManager:saveProfile(cropName, settings)
 
     self:saveProfiles()
     return true
+end
+
+-- EN: Generates read-only built-in factory presets dynamically for all crops compatible with the machine.
+--     Never written to profiles.xml and never returned by getProfile().
+-- UA: Динамічно генерує вбудовані заводські пресети (тільки для читання) для всіх культур, сумісних із машиною.
+--     Ніколи не записуються у profiles.xml і не повертаються getProfile().
+function RHM_ProfileManager:getFactoryProfiles(machineType, vehicle, cropFilter)
+    local out = {}
+    if not RHM_CombineSettingsDatabase or not RHM_CombineSettingsDatabase.getCropNamesForMachineType
+        or not RHM_CombineSettingsDatabase.getFactoryPresetForCrop then
+        return out
+    end
+    local mType = machineType or "grain"
+    local filterCanon = nil
+    if cropFilter and cropFilter ~= "" and cropFilter ~= "ALL" then
+        filterCanon = RHM_CombineSettingsDatabase:getCanonicalCropName(cropFilter) or string.upper(tostring(cropFilter))
+    end
+    local cropNames = RHM_CombineSettingsDatabase:getCropNamesForMachineType(mType, vehicle)
+    local ctx = { machineType = mType, skipEnvOffsets = true }
+    for _, cropName in ipairs(cropNames) do
+        local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(cropName) or string.upper(tostring(cropName))
+        if not filterCanon or canonical == filterCanon then
+            local preset = RHM_CombineSettingsDatabase:getFactoryPresetForCrop(canonical, ctx)
+            if preset then
+                local title = canonical
+                if RHM_CombineSettingsDatabase.getCropDisplayName then
+                    title = RHM_CombineSettingsDatabase:getCropDisplayName(canonical) or canonical
+                end
+                table.insert(out, {
+                    id = "FACTORY_" .. canonical,
+                    name = title,
+                    cropName = canonical,
+                    machineType = mType,
+                    isFactory = true,
+                    timestamp = 0,
+                    settings = preset,
+                })
+            end
+        end
+    end
+    return out
+end
+
+-- EN: Returns user-saved named profiles followed by read-only built-in factory presets for GUI lists.
+-- UA: Повертає збережені профілі користувача та вбудовані заводські пресети для відображення у списках GUI.
+function RHM_ProfileManager:getDisplayProfiles(cropFilter, machineType, vehicle)
+    local list = {}
+    local userList = self:getNamedProfiles(cropFilter)
+    for _, prof in ipairs(userList) do
+        table.insert(list, prof)
+    end
+    local factoryList = self:getFactoryProfiles(machineType, vehicle, cropFilter)
+    for _, fProf in ipairs(factoryList) do
+        table.insert(list, fProf)
+    end
+    return list
 end

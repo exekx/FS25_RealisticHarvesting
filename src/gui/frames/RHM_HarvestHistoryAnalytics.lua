@@ -100,6 +100,10 @@ function RHM_HarvestHistoryAnalytics:getActiveTrip()
             end
         end
         if agg then
+            local bio = (agg.harvestedLiters or 0) + (agg.lostLiters or 0)
+            local lossPct = (bio > 0) and (((agg.lostLiters or 0) / bio) * 100.0) or 0
+            agg.efficiencyRank = (RHM_HarvestTracker and RHM_HarvestTracker.calculateEfficiencyRank)
+                and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
             return agg
         end
     end
@@ -115,11 +119,11 @@ function RHM_HarvestHistoryAnalytics:updateData()
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     self._lastDataVersion = (tracker and tracker.dataVersion) or 0
     local trip = self:getActiveTrip()
-    if not trip then return end
 
     local isLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
-    local r = trip.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+    if trip then
+        local r = trip.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
     local totalLost = isLossEnabled and (trip.lostLiters or 0) or 0
     local sumReasons = (r.speed or 0) + (r.settings or 0) + (r.moisture or 0) + (r.wear or 0) + (r.slope or 0)
     if sumReasons <= 0.001 then sumReasons = 1.0 end
@@ -201,5 +205,79 @@ function RHM_HarvestHistoryAnalytics:updateData()
     end
     if self.adviceText and g_i18n and g_i18n:hasText(adviceKey) then
         self.adviceText:setText(g_i18n:getText(adviceKey))
+    end
+    end -- if trip
+
+    -- Seasonal Crop Quality & Elevator Impact Summary (always runs even without active trip)
+    local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
+    local farm = tracker and tracker:getFarmData(farmId)
+    local curYear = (g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear) or 1
+    local yStat = farm and farm.yearlyStats and farm.yearlyStats[curYear] or nil
+    local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    local qMode = (rhmSettings and rhmSettings.grainQualityMode) or 3
+
+    if self.analyticsQualityGradeText then
+        local qVol = (yStat and yStat.qualityVolL) or 0
+        if qMode <= 1 or qVol <= 0.1 then
+            self.analyticsQualityGradeText:setText((qMode <= 1) and "OFF" or "--")
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                RHM_UIColors.applyTextColor(self.analyticsQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            end
+            if self.analyticsQualityBreakdownText then
+                self.analyticsQualityBreakdownText:setText("--")
+            end
+        else
+            local avgImp = (yStat.qualityImpSum or 0) / qVol
+            local avgCrk = (yStat.qualityCrkSum or 0) / qVol
+            local grade, pMod = 2, 0.0
+            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+            end
+            local clsKey = "rhm_quality_class_" .. tostring(grade)
+            local clsLbl = (g_i18n and g_i18n:hasText(clsKey)) and g_i18n:getText(clsKey) or ("Class " .. tostring(grade))
+            local pctMod = math.floor(pMod * 100 + (pMod >= 0 and 0.5 or -0.5))
+            local sign = (pctMod > 0) and "+" or ""
+            self.analyticsQualityGradeText:setText(string.format("%s (%s%d%%)", clsLbl, sign, pctMod))
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                local gCol = RHM_UIColors.WHITE
+                if grade == 1 then gCol = RHM_UIColors.GREEN
+                elseif grade == 3 then gCol = RHM_UIColors.YELLOW
+                elseif grade == 4 then gCol = RHM_UIColors.RED
+                end
+                RHM_UIColors.applyTextColor(self.analyticsQualityGradeText, gCol)
+            end
+            if self.analyticsQualityBreakdownText then
+                local impLbl = (g_i18n and g_i18n:hasText("rhm_quality_impurity_short")) and g_i18n:getText("rhm_quality_impurity_short") or "Trash"
+                local crkLbl = (g_i18n and g_i18n:hasText("rhm_quality_cracked_short")) and g_i18n:getText("rhm_quality_cracked_short") or "Cracked"
+                self.analyticsQualityBreakdownText:setText(string.format("%s %.1f%% · %s %.1f%%", impLbl, avgImp, crkLbl, avgCrk))
+            end
+        end
+    end
+
+    if self.analyticsElevatorDeltaText then
+        if qMode <= 2 then
+            self.analyticsElevatorDeltaText:setText("--")
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                RHM_UIColors.applyTextColor(self.analyticsElevatorDeltaText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            end
+            if self.analyticsElevatorSubText then
+                self.analyticsElevatorSubText:setText((qMode == 2) and "Analytics Only" or "OFF")
+            end
+        else
+            local delta = (yStat and yStat.elevatorQualityDelta) or 0
+            local count = (yStat and yStat.gradedSalesCount) or 0
+            local absDelta = math.abs(delta)
+            local fmtMoney = (g_i18n and g_i18n.formatMoney) and g_i18n:formatMoney(absDelta, 0, true, false) or string.format("%.0f", absDelta)
+            local signStr = (delta > 0.5) and "+" or ((delta < -0.5) and "-" or "")
+            self.analyticsElevatorDeltaText:setText(signStr .. fmtMoney)
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                local dCol = (delta > 0.5) and RHM_UIColors.GREEN or ((delta < -0.5) and RHM_UIColors.RED or RHM_UIColors.WHITE)
+                RHM_UIColors.applyTextColor(self.analyticsElevatorDeltaText, dCol)
+            end
+            if self.analyticsElevatorSubText then
+                local fmt = (g_i18n and g_i18n:hasText("rhm_quality_graded_sales")) and g_i18n:getText("rhm_quality_graded_sales") or "%d graded deliveries"
+                self.analyticsElevatorSubText:setText(string.format(fmt, count))
+            end
+        end
     end
 end

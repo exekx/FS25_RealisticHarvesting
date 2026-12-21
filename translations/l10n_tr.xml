@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Lifli ve sulu yabancı otlar batöre sarılarak mekanik direnci ve motor yükünü artırır (+%25'e kadar). Otların gücü etkilemesini önlemek için kapatın." />
         <text name="rhm_unloading_load_short" text="Boşaltma Helezonu Yükü" />
         <text name="rhm_unloading_load_long" text="Boşaltma sırasında helezon veya konveyörün mekanik güç tüketimini simüle eder (yaklaşık %7–10 motor yükü) ve hareket halinde boşaltırken çalışma hızını biraz düşürür. Bu yükü kaldırmak için kapatın." />
+        <text name="rhm_grain_quality_mode_short" text="Ürün Kalitesi ve Sınıflar" />
+        <text name="rhm_grain_quality_mode_long" text="Tahıl, kök bitkiler, üzüm ve zeytin için yabancı madde, kırık tane, geri dönüş yükü ve kalite sınıflarını (1–4) izler. Tam mod fiyat bonusu/kesintisi uygular (+%5 / %0 / -%8 / -%16)." />
+        <text name="rhm_grain_quality_off" text="Kapalı" />
+        <text name="rhm_grain_quality_analytics" text="Sadece Analiz" />
+        <text name="rhm_grain_quality_full" text="Tam (Fiyat)" />
+        <text name="rhm_strategy_label" text="Strateji" />
+        <text name="rhm_strategy_balanced" text="Dengeli" />
+        <text name="rhm_strategy_purity" text="Saflık" />
+        <text name="rhm_strategy_throughput" text="Kapasite" />
+        <text name="rhm_quality_grade_title" text="Kalite Sınıfı" />
+        <text name="rhm_quality_class_1" text="Sınıf 1" />
+        <text name="rhm_quality_class_2" text="Sınıf 2" />
+        <text name="rhm_quality_class_3" text="Sınıf 3" />
+        <text name="rhm_quality_class_4" text="Sınıf 4" />
+        <text name="rhm_quality_impurity_short" text="Çöp" />
+        <text name="rhm_quality_cracked_short" text="Kırık" />
+        <text name="rhm_quality_tailings_short" text="Geri Dön." />
+        <text name="rhm_quality_dirt_short" text="Toprak" />
+        <text name="rhm_quality_bruise_short" text="Ezilme" />
+        <text name="rhm_quality_leaves_short" text="Yaprak" />
         <text name="rhm_fleet_badge_mission" text="[Sözleşme]" />
         <text name="rhm_fleet_badge_leased" text="[Kiralık]" />
         <text name="rhm_cause_settings" text="Makine Ayarları ve Kalibrasyon" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="NEMLİ" />
         <text name="rhm_oem_status_clods" text="KESEK" />
         <text name="rhm_oem_status_dry" text="AŞIRI KURU" />
+        <text name="rhm_finance_quality_bonus" text="Tahıl Kalite Primi" />
+        <text name="rhm_finance_quality_penalty" text="Tahıl Kalite Kesintisi" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Kalite Sınıfı" />
+        <text name="rhm_quality_analytics_title" text="Sezonluk Ürün Kalitesi ve Silo Etkisi" />
+        <text name="rhm_quality_elevator_impact" text="Kalite Primi / Kesintisi" />
+        <text name="rhm_quality_graded_sales" text="%d derecelendirilmiş teslimat" />
+        <text name="rhm_ui_btn_factory" text="Fabrika" />
+        <text name="rhm_oem_badge_factory" text="FABRİKA" />
+        <text name="rhm_oem_base_tick" text="Temel" />
+        <text name="rhm_oem_advisor_t3" text="Danışman [T3]" />
+        <text name="rhm_adv_optimal" text="Ayarlar tarla için dengeli" />
+        <text name="rhm_adv_fan_up" text="Saman/kirlilik yüksek: fanı artır" />
+        <text name="rhm_adv_fan_dn" text="Üfleme kaybı: fanı azalt" />
+        <text name="rhm_adv_rot_up" text="Yetersiz harman: rotoru artır" />
+        <text name="rhm_adv_rot_dn" text="Kırık dane: rotoru azalt" />
+        <text name="rhm_adv_conc_up" text="Dane ezilmesi: batörü aç" />
+        <text name="rhm_adv_conc_dn" text="Harmanlanmamış başak: batörü daralt" />
+        <text name="rhm_adv_up_open" text="Elek kaybı: üst eleği aç" />
+        <text name="rhm_adv_up_close" text="Yüksek kesmik: üst eleği kapat" />
+        <text name="rhm_adv_lo_open" text="Yüksek kesmik: alt eleği aç" />
+        <text name="rhm_adv_lo_close" text="Kirlilik yüksek: alt eleği kapat" />
+        <text name="rhm_adv_root_fan_up" text="Toprak yüksek: hava akışını artır" />
+        <text name="rhm_adv_root_fan_dn" text="Aşırı kayıp: havayı azalt" />
+        <text name="rhm_adv_root_rot_up" text="Kirli yumru: merdaneleri hızlandır" />
+        <text name="rhm_adv_root_rot_dn" text="Hasar yüksek: merdaneleri yavaşlat" />
+        <text name="rhm_adv_root_fdr_up" text="Besleme akışını artır" />
+        <text name="rhm_adv_root_fdr_dn" text="Besleme hızını azalt" />
+        <text name="rhm_adv_spec_rot_up" text="Toplanmamış ürün: sarsıcıyı artır" />
+        <text name="rhm_adv_spec_rot_dn" text="Ezilmiş ürün: sarsıcıyı azalt" />
+        <text name="rhm_adv_spec_fan_up" text="Yaprak yüksek: emici fanı artır" />
+        <text name="rhm_adv_spec_fan_dn" text="Ürün kaybı: fanı azalt" />
+        <text name="rhm_adv_spec_fdr_up" text="Konveyörü hızlandır" />
+        <text name="rhm_adv_spec_fdr_dn" text="Konveyörü yavaşlat" />
+        <text name="rhm_adv_forage_up" text="Biyokütle için hızı artır" />
+        <text name="rhm_adv_forage_dn" text="Güç tasarrufu için hızı azalt" />
+        <text name="rhm_probe_err_use_soil_probe" text="Kök bitki: TerraProbe S1 kullan" />
+        <text name="rhm_probe_adv_root_ok" text="Temiz yük standart sınırlar içinde" />
+        <text name="rhm_probe_adv_root_dirt" text="Toprak yüksek: fan / merdane artır" />
+        <text name="rhm_probe_adv_root_bruise" text="Hasar yüksek: merdaneleri düşür" />
+        <text name="rhm_probe_adv_root_mixed" text="Hava akışı ve merdane hızını kontrol et" />
     </texts>
 </l10n>

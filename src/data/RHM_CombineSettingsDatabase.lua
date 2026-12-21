@@ -517,66 +517,66 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
 
         if cropName == "BARLEY" then
             -- Tough awns: high drum speed (800 RPM / 67%) to de-awn, concave 12 mm (24%), sieves 14/8 mm
-            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 14; moistLimit = 14.5
+            rotorOpt = 67; concaveOpt = 24; upperOpt = 47; lowerOpt = 32; feederOpt = 24; moistLimit = 14.5
         elseif cropName == "WHEAT" or cropName == "RYE" or cropName == "TRITICALE" or cropName == "SPELT" then
             -- Standard cereal grain: rotor 800 RPM (67%), concave 10 mm (20%), sieves 14/7 mm
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 20; moistLimit = 14.5
         elseif cropName == "MILLET" then
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 12; moistLimit = 14.0
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 20; moistLimit = 14.0
         elseif cropName == "OAT" or cropName == "OATS" then
             -- Loose hulls: gentle rotor 700 RPM (55%), concave 15 mm (30%), sieves 15/7 mm
-            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 12; moistLimit = 14.5
+            rotorOpt = 55; concaveOpt = 30; upperOpt = 50; lowerOpt = 28; feederOpt = 30; moistLimit = 14.5
         elseif cropName == "CANOLA" then
             -- Fragile pods: gentle rotor 500 RPM (33%), concave 20 mm (40%), narrow sieves 9/4 mm
-            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 9.5
+            rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 40; moistLimit = 9.5
         elseif cropName == "MUSTARD" or cropName == "LINSEED" or cropName == "FLAX" then
-            -- Tough fibrous flax/mustard straw: high drum 850 RPM (72%), tight concave 10 mm (20%), sieves 9/4 mm
-            rotorOpt = 72; concaveOpt = 20; upperOpt = 30; lowerOpt = 16; feederOpt = 30; moistLimit = 9.5
+            -- Tough fibrous flax/mustard straw: high drum 850 RPM (72%), tight concave 11 mm (22%), sieves 9/4 mm
+            rotorOpt = 72; concaveOpt = 22; upperOpt = 30; lowerOpt = 16; feederOpt = 22; moistLimit = 9.5
         elseif cropName == "POPPY" then
             -- Fragile heads, ultra-fine seeds: low drum 450 RPM (28%), sieves 7/3 mm
-            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 25; moistLimit = 9.5
+            rotorOpt = 28; concaveOpt = 35; upperOpt = 23; lowerOpt = 12; feederOpt = 35; moistLimit = 9.5
         elseif cropName == "CORN" or cropName == "MAIZE" then
             -- Big cobs, cracking prevention: ultra-low drum 330 RPM (14%), wide concave 30 mm (60%), large sieves 20/12 mm (67/48)
             rotorOpt = 14; concaveOpt = 60; upperOpt = 67; lowerOpt = 48; feederOpt = 60; moistLimit = 22.0
         elseif cropName == "SUNFLOWER" then
-            -- Fragile hulls: low drum 350 RPM (17%), wide concave 35 mm (70%), sieves 18/10 mm (60/40)
-            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.5
+            -- Fragile hulls: low drum 350 RPM (17%), wide concave 34 mm (68%), sieves 18/10 mm (60/40)
+            rotorOpt = 17; concaveOpt = 68; upperOpt = 60; lowerOpt = 40; feederOpt = 68; moistLimit = 10.5
         elseif cropName == "SAFFLOWER" then
-            rotorOpt = 17; concaveOpt = 70; upperOpt = 60; lowerOpt = 40; feederOpt = 50; moistLimit = 10.0
+            rotorOpt = 17; concaveOpt = 68; upperOpt = 60; lowerOpt = 40; feederOpt = 68; moistLimit = 10.0
         elseif cropName == "SOYBEAN" then
             -- Brittle embryo: gentle rotor 560 RPM (40%), medium concave 18 mm (36%), sieves 16/9 mm (53/36)
             rotorOpt = 40; concaveOpt = 36; upperOpt = 53; lowerOpt = 36; feederOpt = 36; moistLimit = 13.5
         elseif cropName == "PEA" or cropName == "PEAS"
             or cropName == "BEANS" or cropName == "BEAN" or cropName == "FABABEAN" then
             -- Large pulses: slow drum 430 RPM (26%), wide concave 22 mm (45%), sieves 18/9 mm (60/36)
-            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.5
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 45; moistLimit = 14.5
         elseif cropName == "LENTIL" or cropName == "CHICKPEA" then
-            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 30; moistLimit = 14.0
+            rotorOpt = 26; concaveOpt = 45; upperOpt = 60; lowerOpt = 36; feederOpt = 45; moistLimit = 14.0
         elseif cropName == "SORGHUM" then
             -- Dense head: rotor 600 RPM (44%), concave 18 mm (36%), sieves 15/7.5 mm (50/30)
-            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 20; moistLimit = 14.5
+            rotorOpt = 44; concaveOpt = 36; upperOpt = 50; lowerOpt = 30; feederOpt = 36; moistLimit = 14.5
         elseif cropName == "RICE" or cropName == "RICE_LONG_GRAIN" then
             -- Tough abrasive rice straw: rotor 720 RPM (58%), concave 15 mm (30%), sieves 16/7 mm (53/28)
-            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 15; moistLimit = 19.5
+            rotorOpt = 58; concaveOpt = 30; upperOpt = 53; lowerOpt = 28; feederOpt = 30; moistLimit = 19.5
         elseif cropName == "GRASS_SEED" or cropName == "CLOVER" then
             -- Rubbing tiny heads: high rotor 800 RPM (67%), tight concave 10 mm (20%), sieves 7/3 mm (23/12)
-            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 10; moistLimit = 12.0
+            rotorOpt = 67; concaveOpt = 20; upperOpt = 23; lowerOpt = 12; feederOpt = 20; moistLimit = 12.0
         elseif cropName == "BUCKWHEAT" then
             -- Fragile hulls: gentle rotor 550 RPM (39%), concave 18 mm (36%), sieves 12/6 mm (40/24)
-            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 25; moistLimit = 14.5
+            rotorOpt = 39; concaveOpt = 36; upperOpt = 40; lowerOpt = 24; feederOpt = 36; moistLimit = 14.5
         elseif cropName == "HEMP" then
             -- Tough fiber: rotor 650 RPM (50%), concave 18 mm (36%), sieves 14/7 mm (47/28)
-            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 25; moistLimit = 11.0
+            rotorOpt = 50; concaveOpt = 36; upperOpt = 47; lowerOpt = 28; feederOpt = 36; moistLimit = 11.0
         else
             -- Dynamic calculation for unlisted custom mod crop
             if hasStraw then
-                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 14; moistLimit = 14.5
+                rotorOpt = 67; concaveOpt = 20; upperOpt = 47; lowerOpt = 28; feederOpt = 20; moistLimit = 14.5
             elseif densityKgPerL < 0.50 then
-                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 35; moistLimit = 10.0
+                rotorOpt = 33; concaveOpt = 40; upperOpt = 30; lowerOpt = 16; feederOpt = 40; moistLimit = 10.0
             elseif densityKgPerL >= 0.70 then
-                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 50; moistLimit = 14.5
+                rotorOpt = 20; concaveOpt = 60; upperOpt = 65; lowerOpt = 45; feederOpt = 60; moistLimit = 14.5
             else
-                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 25; moistLimit = 14.5
+                rotorOpt = 45; concaveOpt = 35; upperOpt = 45; lowerOpt = 28; feederOpt = 35; moistLimit = 14.5
             end
         end
 
@@ -586,7 +586,7 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
             concave    = {optimal = concaveOpt, min = math.max(10, concaveOpt - 20), max = math.min(100, concaveOpt + 20), tolerance = 6},
             upperSieve = {optimal = upperOpt, min = math.max(10, upperOpt - 20), max = math.min(100, upperOpt + 20), tolerance = 5},
             lowerSieve = {optimal = lowerOpt, min = math.max(5, lowerOpt - 15), max = math.min(100, lowerOpt + 20), tolerance = 5},
-            feeder     = {optimal = feederOpt, min = math.max(5, feederOpt - 10), max = math.min(100, feederOpt + 15), tolerance = 4},
+            feeder     = {optimal = feederOpt, min = math.max(10, feederOpt - 20), max = math.min(100, feederOpt + 20), tolerance = 6},
             moistureLimit = moistLimit,
         }
     end
@@ -1992,25 +1992,130 @@ function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings,
     local warnings = {}
 
     for paramName, paramData in pairs(template) do
-        local val = settings[paramName]
-        if val and paramData.optimal then
-            local diff = math.abs(val - paramData.optimal)
-            local tol = paramData.tolerance or 5
-            if diff > tol then
-                local penalty = (diff - tol) * 0.15  -- 0.15% loss per unit above tolerance
-                totalPenalty = totalPenalty + penalty
-                table.insert(warnings, {
-                    param = paramName,
-                    current = val,
-                    optimal = paramData.optimal,
-                    diff = diff,
-                    penalty = penalty,
-                })
+        if paramName ~= "concave" or template.feeder == nil then
+            local val = settings[paramName]
+            if type(paramData) == "table" and val and paramData.optimal then
+                local diff = math.abs(val - paramData.optimal)
+                local tol = paramData.tolerance or 5
+                if diff > tol then
+                    local penalty = (diff - tol) * 0.15  -- 0.15% loss per unit above tolerance
+                    totalPenalty = totalPenalty + penalty
+                    table.insert(warnings, {
+                        param = paramName,
+                        current = val,
+                        optimal = paramData.optimal,
+                        diff = diff,
+                        penalty = penalty,
+                    })
+                end
             end
         end
     end
 
     return math.min(totalPenalty, 25.0), warnings  -- cap at 25%
+end
+
+---EN: Single-source crop physical passport (fragility, buoyancy, chaffK, toughness) for all vanilla and modded crops.
+---UA: Єдиний фізичний паспорт культури (крихкість, летючість, полова, міцність) для всіх ванільних та модових культур.
+function RHM_CombineSettingsDatabase:getCropPhysicalPassport(cropName, densityKgL, hasStraw)
+    local n = (cropName and string.upper(cropName)) or ""
+    local dens = (type(densityKgL) == "number" and densityKgL > 0.05) and densityKgL or 0.75
+    if n:find("SOY", 1, true) or n:find("PEA", 1, true) or n:find("BEAN", 1, true)
+        or n:find("LENTIL", 1, true) or n:find("CHICKPEA", 1, true) then
+        return 1.55, 0.70, 0.90, 0.90
+    elseif n:find("CORN", 1, true) or n:find("MAIZE", 1, true) then
+        return 1.45, 0.55, 0.75, 0.95
+    elseif n:find("SUNFLOWER", 1, true) or n:find("SAFFLOWER", 1, true) then
+        return 1.25, 1.50, 0.95, 0.85
+    elseif n:find("LINSEED", 1, true) or n:find("FLAX", 1, true) then
+        return 0.85, 1.55, 1.15, 1.20
+    elseif n:find("POPPY", 1, true) then
+        return 0.85, 1.60, 1.15, 0.80
+    elseif n:find("CANOLA", 1, true) or n:find("RAPESEED", 1, true) or n:find("MUSTARD", 1, true)
+        or n:find("GRASS_SEED", 1, true) or n:find("CLOVER", 1, true) then
+        return 0.85, 1.60, 1.15, 0.85
+    elseif n:find("HEMP", 1, true) then
+        return 0.95, 1.20, 1.10, 1.15
+    elseif n:find("RICE", 1, true) then
+        return 1.35, 0.90, 1.10, 1.20
+    elseif n:find("BARLEY", 1, true) then
+        return 1.00, 1.12, 1.05, 1.15
+    elseif n:find("BUCKWHEAT", 1, true) then
+        return 1.20, 1.15, 1.15, 0.90
+    elseif n:find("OAT", 1, true) then
+        return 0.85, 1.35, 1.15, 0.90
+    elseif n:find("SORGHUM", 1, true) then
+        return 1.05, 0.92, 1.00, 1.00
+    elseif hasStraw then
+        return 1.00, math.max(0.75, math.min(1.30, 0.78 / math.max(0.35, dens))), 1.05, 1.00
+    end
+    local frag = (dens >= 0.74) and 1.15 or 0.95
+    local buoy = math.max(0.65, math.min(1.55, 0.72 / math.max(0.30, dens)))
+    return frag, buoy, 1.00, 1.00
+end
+
+---EN: Returns the conservative built-in factory starting preset for a crop (dry physical baseline).
+---    Deliberately tuned for average fields (~0.3% loss, Class 2 (0%) on clean field, safe from jamming).
+---UA: Повертає консервативний вбудований заводський пресет для культури (суха фізична база).
+---    Розрахований на середнє поле (~0.3% втрат, Клас 2 (0%) на чистому полі, безпечно щодо забивання).
+function RHM_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
+    local canonical = self:getCanonicalCropName(cropName) or cropName
+    local mType = (context and context.machineType)
+    if not mType and self.crops[canonical] then
+        mType = self.crops[canonical].machineType
+    end
+    mType = mType or "grain"
+    self._factoryCtx = self._factoryCtx or {}
+    local fCtx = self._factoryCtx
+    fCtx.machineType = mType
+    fCtx.skipEnvOffsets = true
+    fCtx.fillType = context and context.fillType or nil
+    fCtx.fruitType = context and context.fruitType or nil
+    fCtx.isPickup = context and context.isPickup or nil
+
+    local base = self:getSettingsForCrop(canonical, fCtx)
+    if not base then return nil end
+
+    local function cl(v)
+        return math.max(5, math.min(95, math.floor(v + 0.5)))
+    end
+
+    local r = (base.rotor and base.rotor.optimal) or 50
+    local c = (base.feeder and base.feeder.optimal) or (base.concave and base.concave.optimal) or 50
+    local f = (base.fan and base.fan.optimal) or 50
+
+    if mType == "grain" then
+        local u = (base.upperSieve and base.upperSieve.optimal) or 50
+        local l = (base.lowerSieve and base.lowerSieve.optimal) or 30
+        local cVal = cl(c + 3)
+        return {
+            rotor = cl(r - 2),
+            feeder = cVal,
+            concave = cVal,
+            fan = cl(f - 4),
+            upperSieve = cl(u + 2),
+            lowerSieve = cl(l + 4),
+            targetEngineLoad = 90,
+        }
+    elseif mType == "root" or mType == "grape" or mType == "olive" then
+        local cVal = cl(c)
+        return {
+            rotor = cl(r - 2),
+            feeder = cVal,
+            concave = cVal,
+            fan = cl(f - 3),
+            targetEngineLoad = 90,
+        }
+    else
+        local cVal = cl(c)
+        return {
+            rotor = cl(r - 2),
+            feeder = cVal,
+            concave = cVal,
+            fan = cl(f - 2),
+            targetEngineLoad = 90,
+        }
+    end
 end
 
 -- EN: Checks if a parameter value is within the allowed range (min-max) for the crop.

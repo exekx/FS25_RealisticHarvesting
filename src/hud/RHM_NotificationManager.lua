@@ -506,6 +506,40 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
             or getProbeL10n("rhm_probe_badge_grain", "GRAIN")
     end
 
+    local hasQuality = (reading.hasQuality == true)
+    local gradeIdx = math.max(1, math.min(4, math.floor(tonumber(reading.grainGrade) or 2)))
+    local priceModPct = math.floor((tonumber(reading.qualityPriceMod) or 0.0) * 100.0 + ((tonumber(reading.qualityPriceMod) or 0.0) >= 0 and 0.5 or -0.5))
+    local priceSign = (priceModPct > 0) and "+" or ""
+    local gradeStr = ""
+    local impLabel = ""
+    local crkLabel = ""
+    local impStr = ""
+    local crkStr = ""
+    if hasQuality then
+        local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local qModeP = (rhmSets and rhmSets.grainQualityMode) or 3
+        local classText = getProbeL10n("rhm_quality_class_" .. tostring(gradeIdx), "Class " .. tostring(gradeIdx))
+        if qModeP == 3 then
+            gradeStr = string.format("%s (%s%d%%)", classText, priceSign, priceModPct)
+        else
+            gradeStr = classText
+        end
+        if RHM_GrainQualityManager ~= nil and RHM_GrainQualityManager.getQualityLabels ~= nil then
+            impLabel, crkLabel = RHM_GrainQualityManager.getQualityLabels(reading.qualityMachineType)
+        elseif reading.qualityMachineType == "root" then
+            impLabel = getProbeL10n("rhm_quality_dirt_short", "Dirt Tare")
+            crkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+        elseif reading.qualityMachineType == "specialty" then
+            impLabel = getProbeL10n("rhm_quality_leaves_short", "Leaves")
+            crkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+        else
+            impLabel = getProbeL10n("rhm_quality_impurity_short", "Trash")
+            crkLabel = getProbeL10n("rhm_quality_cracked_short", "Cracked")
+        end
+        impStr = string.format("%.1f%%", reading.impurityPct or 0.0)
+        crkStr = string.format("%.1f%%", reading.crackedPct or 0.0)
+    end
+
     self.activeNotification = {
         isProbeReport = true,
         isPersistent = false,
@@ -513,7 +547,16 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         timer = 0,
         mode = isSoil and "soil" or "grain",
         isSoil = isSoil,
+        isSoilTool = isSoilTool,
         isContainer = (reading.isContainer == true),
+        hasQuality = hasQuality,
+        grainGrade = gradeIdx,
+        gradeStr = gradeStr,
+        lblGrade = getProbeL10n("rhm_probe_lbl_grade", "Quality Grade"),
+        impLabel = impLabel,
+        crkLabel = crkLabel,
+        impStr = impStr,
+        crkStr = crkStr,
         valid = isValid,
         instrumentTitle = instrumentTitle,
         sourceTag = sourceTag,
@@ -1118,7 +1161,7 @@ function RHM_NotificationManager:drawProbeReport(n)
     end
 
     local cardW = (isValid and 0.258 or 0.244) * uiScale
-    local cardH = (isValid and (isContainer and 0.238 or 0.304) or 0.162) * uiScale
+    local cardH = (isValid and ((isContainer and not n.hasQuality) and 0.238 or 0.304) or 0.162) * uiScale
     local cardX = (1.0 - cardW) * 0.5
     local cardY = (1.0 - cardH) * 0.55
 
@@ -1141,9 +1184,10 @@ function RHM_NotificationManager:drawProbeReport(n)
     self:drawPanelBackground(cardX, cardY, cardW, cardH, self._probeBgColor)
     self:drawProbeRectOutline(cardX, cardY, cardW, cardH, 1.0, 1.0, 1.0, 0.12 * alpha)
 
-    -- 2. Top instrument accent stripe (amber for Grain, green for Soil)
+    -- 2. Top instrument accent stripe (amber for Grain, green for Soil tool)
+    local isSoilVisual = (n.isSoilTool == true) or isSoil
     local accentR, accentG, accentB = nativeAmber[1], nativeAmber[2], nativeAmber[3]
-    if isSoil then
+    if isSoilVisual then
         accentR, accentG, accentB = nativeGreen[1], nativeGreen[2], nativeGreen[3]
     end
     self:drawRect(cardX + 4 * pxW, cardY + cardH - 2 * pxH, cardW - 8 * pxW, 2 * pxH, accentR, accentG, accentB, 0.94 * alpha)
@@ -1157,7 +1201,7 @@ function RHM_NotificationManager:drawProbeReport(n)
     -- 3. Header: instrument icon + bold title + source badge + 1px divider
     local iconH = 0.019 * uiScale
     local iconW = iconH / (g_screenAspectRatio or (16 / 9))
-    local iconOv = isSoil and self.probeSoilIconOverlay or self.probeGrainIconOverlay
+    local iconOv = isSoilVisual and self.probeSoilIconOverlay or self.probeGrainIconOverlay
     if iconOv ~= nil then
         iconOv:setPosition(padX, topY - 0.003 * uiScale)
         iconOv:setDimension(iconW, iconH)
@@ -1249,6 +1293,22 @@ function RHM_NotificationManager:drawProbeReport(n)
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
             rowY = rowY - rowStep
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblSafeLimit, n.limitOnlyStr, 0.94, 0.94, 0.94, alpha, true, innerW)
+            if n.hasQuality == true then
+                rowY = rowY - rowStep
+                local gr, gg, gb = 1.0, 1.0, 1.0
+                if n.grainGrade == 1 then
+                    gr, gg, gb = nativeGreen[1], nativeGreen[2], nativeGreen[3]
+                elseif n.grainGrade == 3 then
+                    gr, gg, gb = nativeAmber[1], nativeAmber[2], nativeAmber[3]
+                elseif n.grainGrade == 4 then
+                    gr, gg, gb = 0.95, 0.28, 0.22
+                end
+                self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblGrade, n.gradeStr, gr, gg, gb, alpha, true, innerW)
+                rowY = rowY - rowStep
+                self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.impLabel, n.impStr, 0.96, 0.96, 0.96, alpha, true, innerW)
+                rowY = rowY - rowStep
+                self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.crkLabel, n.crkStr, 0.96, 0.96, 0.96, alpha, true, innerW)
+            end
         else
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblCrop, n.targetTitle, 1.0, 1.0, 1.0, alpha, false, innerW)
             rowY = rowY - rowStep
@@ -1261,12 +1321,29 @@ function RHM_NotificationManager:drawProbeReport(n)
             self:drawProbeKeyValueRow(padX, rightX, rowY, fsRow, n.lblWindow, n.forecastText, 0.06, 0.56, 0.88, alpha, true, innerW)
         end
 
-        -- Advice strip with left severity bar
+        -- Advice strip with left severity bar (fit text cleanly inside innerW)
         local pillY = cardY + 0.044 * uiScale
         local pillH = 0.025 * uiScale
         self:drawRect(padX, pillY, innerW, pillH, bgR, bgG, bgB, 0.42 * alpha)
         self:drawRect(padX, pillY, 0.0025 * uiScale, pillH, sr, sg, sb, 0.98 * alpha)
-        drawProbeShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, fsSmall, n.adviceText, 0.98, 0.98, 0.98, alpha, RenderText.ALIGN_LEFT, true)
+        local advText = tostring(n.adviceText or "")
+        local advFs = fsSmall
+        local maxAdvW = innerW - 0.014 * uiScale
+        if getTextWidth ~= nil and advText ~= "" and getTextWidth(advFs, advText) > maxAdvW then
+            advFs = fsSmall * 0.88
+            if getTextWidth(advFs, advText) > maxAdvW then
+                local len = (utf8Strlen and utf8Strlen(advText)) or #advText
+                while len > 1 do
+                    len = len - 1
+                    local cand = (utf8Substr and utf8Substr(advText, 0, len) or string.sub(advText, 1, len)) .. "…"
+                    if getTextWidth(advFs, cand) <= maxAdvW then
+                        advText = cand
+                        break
+                    end
+                end
+            end
+        end
+        drawProbeShadowedText(padX + 0.008 * uiScale, pillY + 0.007 * uiScale, advFs, advText, 0.98, 0.98, 0.98, alpha, RenderText.ALIGN_LEFT, true)
     end
 
     -- 4. Footer: subtle divider + [Enter]/[A] OK dismiss prompt + smooth auto-fade progress bar

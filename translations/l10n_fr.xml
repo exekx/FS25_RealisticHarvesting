@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Les adventices fibreuses et humides s'enroulent autour du rotor et augmentent la charge moteur et la résistance mécanique (jusqu'à +25%). Désactiver pour annuler l'impact des mauvaises herbes." />
         <text name="rhm_unloading_load_short" text="Charge de la vis de vidange" />
         <text name="rhm_unloading_load_long" text="Simule la puissance mécanique absorbée par la vis ou le convoyeur de vidange (env. 7–10 % de charge moteur), réduisant légèrement la vitesse de travail lors de la vidange en marche. Désactivez pour supprimer cette charge." />
+        <text name="rhm_grain_quality_mode_short" text="Qualité et classes" />
+        <text name="rhm_grain_quality_mode_long" text="Suit les impuretés, grains cassés, ôtons/retours et classes de qualité (1–4) pour céréales, tubercules, raisins et olives. Le mode complet ajuste le prix (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Désactivé" />
+        <text name="rhm_grain_quality_analytics" text="Analyse seule" />
+        <text name="rhm_grain_quality_full" text="Complet (prix)" />
+        <text name="rhm_strategy_label" text="Stratégie" />
+        <text name="rhm_strategy_balanced" text="Équilibré" />
+        <text name="rhm_strategy_purity" text="Propreté" />
+        <text name="rhm_strategy_throughput" text="Débit" />
+        <text name="rhm_quality_grade_title" text="Classe qualité" />
+        <text name="rhm_quality_class_1" text="Classe 1" />
+        <text name="rhm_quality_class_2" text="Classe 2" />
+        <text name="rhm_quality_class_3" text="Classe 3" />
+        <text name="rhm_quality_class_4" text="Classe 4" />
+        <text name="rhm_quality_impurity_short" text="Impuretés" />
+        <text name="rhm_quality_cracked_short" text="Cassés" />
+        <text name="rhm_quality_tailings_short" text="Ôtons" />
+        <text name="rhm_quality_dirt_short" text="Terre" />
+        <text name="rhm_quality_bruise_short" text="Abîmés" />
+        <text name="rhm_quality_leaves_short" text="Feuilles" />
         <text name="rhm_fleet_badge_mission" text="[Contrat]" />
         <text name="rhm_fleet_badge_leased" text="[Loué]" />
         <text name="rhm_cause_settings" text="Réglages &amp; Étalonnage de la machine" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="HUMIDE" />
         <text name="rhm_oem_status_clods" text="MOTTES" />
         <text name="rhm_oem_status_dry" text="TROP SEC" />
+        <text name="rhm_finance_quality_bonus" text="Prime de qualité du grain" />
+        <text name="rhm_finance_quality_penalty" text="Réfaction de qualité du grain" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Classe de qualité" />
+        <text name="rhm_quality_analytics_title" text="Qualité saisonnière et impact silo" />
+        <text name="rhm_quality_elevator_impact" text="Prime / réfaction qualité (silo)" />
+        <text name="rhm_quality_graded_sales" text="%d livraisons classées" />
+        <text name="rhm_ui_btn_factory" text="Usine" />
+        <text name="rhm_oem_badge_factory" text="USINE" />
+        <text name="rhm_oem_base_tick" text="Base" />
+        <text name="rhm_oem_advisor_t3" text="Conseiller [T3]" />
+        <text name="rhm_adv_optimal" text="Réglages équilibrés pour cette parcelle" />
+        <text name="rhm_adv_fan_up" text="Menue paille élevée : monter le vent." />
+        <text name="rhm_adv_fan_dn" text="Perte soufflage : baisser le vent." />
+        <text name="rhm_adv_rot_up" text="Battage insuffisant : monter le rotor" />
+        <text name="rhm_adv_rot_dn" text="Grains cassés : baisser le rotor" />
+        <text name="rhm_adv_conc_up" text="Grains pincés : ouvrir le contre-batteur" />
+        <text name="rhm_adv_conc_dn" text="Épis non battus : resserrer le contre-b." />
+        <text name="rhm_adv_up_open" text="Perte grille : ouvrir grille sup." />
+        <text name="rhm_adv_up_close" text="Otons élevés : fermer grille sup." />
+        <text name="rhm_adv_lo_open" text="Otons élevés : ouvrir grille inf." />
+        <text name="rhm_adv_lo_close" text="Impuretés : fermer grille inf." />
+        <text name="rhm_adv_root_fan_up" text="Terre élevée : monter le flux d'air" />
+        <text name="rhm_adv_root_fan_dn" text="Perte excessive : réduire l'air" />
+        <text name="rhm_adv_root_rot_up" text="Tubercules sales : accélérer rouleaux" />
+        <text name="rhm_adv_root_rot_dn" text="Meurtrissures : ralentir rouleaux" />
+        <text name="rhm_adv_root_fdr_up" text="Augmenter le débit d'alimentation" />
+        <text name="rhm_adv_root_fdr_dn" text="Réduire la vitesse d'alimentation" />
+        <text name="rhm_adv_spec_rot_up" text="Fruits restants : monter secoueur" />
+        <text name="rhm_adv_spec_rot_dn" text="Fruits écrasés : baisser secoueur" />
+        <text name="rhm_adv_spec_fan_up" text="Feuilles élevées : monter extracteur" />
+        <text name="rhm_adv_spec_fan_dn" text="Expulsion fruits : baisser vent." />
+        <text name="rhm_adv_spec_fdr_up" text="Accélérer le convoyeur" />
+        <text name="rhm_adv_spec_fdr_dn" text="Ralentir le convoyeur" />
+        <text name="rhm_adv_forage_up" text="Augmenter vitesse pour la biomasse" />
+        <text name="rhm_adv_forage_dn" text="Réduire vitesse pour économiser CV" />
+        <text name="rhm_probe_err_use_soil_probe" text="Racines : utiliser TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Chargement propre dans les normes" />
+        <text name="rhm_probe_adv_root_dirt" text="Trop de terre : monter vent. / rouleaux" />
+        <text name="rhm_probe_adv_root_bruise" text="Meurtrissures élevées : réduire rouleaux" />
+        <text name="rhm_probe_adv_root_mixed" text="Vérifier le flux d'air et les rouleaux" />
     </texts>
 </l10n>

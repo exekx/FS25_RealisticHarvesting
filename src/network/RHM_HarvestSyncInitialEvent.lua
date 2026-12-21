@@ -62,6 +62,9 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteUInt32(streamId, trip.avgSpeedCount or 0)
         streamWriteFloat32(streamId, trip.avgLoadSum or 0)
         streamWriteUInt32(streamId, trip.avgLoadCount or 0)
+        streamWriteFloat32(streamId, trip.qualityImpSum or 0)
+        streamWriteFloat32(streamId, trip.qualityCrkSum or 0)
+        streamWriteFloat32(streamId, trip.qualityVolL or 0)
         streamWriteBool(streamId, trip.isActive == true)
         streamWriteBool(streamId, trip.isContract == true)
         streamWriteString(streamId, trip.lastMachineKey or "")
@@ -120,6 +123,9 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
             streamWriteFloat32(streamId, h.sessionDuration or 0)
             streamWriteString(streamId, h.machineName or "")
             streamWriteString(streamId, tostring(h.timestamp or ""))
+            streamWriteFloat32(streamId, h.qualityImpSum or 0)
+            streamWriteFloat32(streamId, h.qualityCrkSum or 0)
+            streamWriteFloat32(streamId, h.qualityVolL or 0)
         end
     end
 
@@ -174,6 +180,9 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteUInt32(streamId, mTrip.avgSpeedCount or 0)
         streamWriteFloat32(streamId, mTrip.avgLoadSum or 0)
         streamWriteUInt32(streamId, mTrip.avgLoadCount or 0)
+        streamWriteFloat32(streamId, mTrip.qualityImpSum or 0)
+        streamWriteFloat32(streamId, mTrip.qualityCrkSum or 0)
+        streamWriteFloat32(streamId, mTrip.qualityVolL or 0)
         local mReasons = mTrip.reasons or {}
         streamWriteFloat32(streamId, mReasons.speed or 0)
         streamWriteFloat32(streamId, mReasons.settings or 0)
@@ -206,6 +215,9 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteBool(streamId, fStat.isContract == true)
         streamWriteString(streamId, fStat.lastCropName or fStat.lastCrop or "--")
         streamWriteInt32(streamId, fStat.lastYear or 1)
+        streamWriteFloat32(streamId, fStat.qualityImpSum or 0)
+        streamWriteFloat32(streamId, fStat.qualityCrkSum or 0)
+        streamWriteFloat32(streamId, fStat.qualityVolL or 0)
         RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, fStat.cropVolumes)
         local fReasons = fStat.reasons or {}
         streamWriteFloat32(streamId, fReasons.speed or 0)
@@ -331,6 +343,9 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         trip.avgSpeedCount = streamReadUInt32(streamId)
         trip.avgLoadSum = streamReadFloat32(streamId)
         trip.avgLoadCount = streamReadUInt32(streamId)
+        trip.qualityImpSum = streamReadFloat32(streamId)
+        trip.qualityCrkSum = streamReadFloat32(streamId)
+        trip.qualityVolL = streamReadFloat32(streamId)
         trip.isActive = streamReadBool(streamId)
         trip.isContract = streamReadBool(streamId)
         local lmk = streamReadString(streamId)
@@ -387,7 +402,10 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
                 fuelUsed = streamReadFloat32(streamId),
                 sessionDuration = streamReadFloat32(streamId),
                 machineName = streamReadString(streamId),
-                timestamp = streamReadString(streamId)
+                timestamp = streamReadString(streamId),
+                qualityImpSum = streamReadFloat32(streamId) or 0,
+                qualityCrkSum = streamReadFloat32(streamId) or 0,
+                qualityVolL = streamReadFloat32(streamId) or 0
             })
         end
     end
@@ -439,6 +457,9 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
             avgSpeedCount = streamReadUInt32(streamId),
             avgLoadSum = streamReadFloat32(streamId),
             avgLoadCount = streamReadUInt32(streamId),
+            qualityImpSum = streamReadFloat32(streamId),
+            qualityCrkSum = streamReadFloat32(streamId),
+            qualityVolL = streamReadFloat32(streamId),
             reasons = {
                 speed = streamReadFloat32(streamId),
                 settings = streamReadFloat32(streamId),
@@ -473,6 +494,9 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
             isContract = streamReadBool(streamId) == true,
             lastCropName = streamReadString(streamId),
             lastYear = streamReadInt32(streamId) or 0,
+            qualityImpSum = streamReadFloat32(streamId) or 0,
+            qualityCrkSum = streamReadFloat32(streamId) or 0,
+            qualityVolL = streamReadFloat32(streamId) or 0,
             avgSpeedSum = 0,
             avgSpeedCount = 0,
             avgLoadSum = 0,
@@ -650,6 +674,11 @@ function RHM_HarvestSyncInitialEvent.writeStatDetails(streamId, stat)
     for _, reason in ipairs({ "speed", "settings", "moisture", "wear", "slope" }) do
         streamWriteFloat32(streamId, reasons[reason] or 0)
     end
+    streamWriteFloat32(streamId, stat.qualityImpSum or 0)
+    streamWriteFloat32(streamId, stat.qualityCrkSum or 0)
+    streamWriteFloat32(streamId, stat.qualityVolL or 0)
+    streamWriteFloat32(streamId, stat.elevatorQualityDelta or 0)
+    streamWriteUInt16(streamId, math.max(0, math.floor(stat.gradedSalesCount or 0)))
     RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, stat.cropVolumes)
 end
 
@@ -658,5 +687,10 @@ function RHM_HarvestSyncInitialEvent.readStatDetails(streamId, stat)
     for _, reason in ipairs({ "speed", "settings", "moisture", "wear", "slope" }) do
         stat.reasons[reason] = streamReadFloat32(streamId)
     end
+    stat.qualityImpSum = streamReadFloat32(streamId) or 0
+    stat.qualityCrkSum = streamReadFloat32(streamId) or 0
+    stat.qualityVolL = streamReadFloat32(streamId) or 0
+    stat.elevatorQualityDelta = streamReadFloat32(streamId) or 0
+    stat.gradedSalesCount = streamReadUInt16(streamId) or 0
     stat.cropVolumes = RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
 end

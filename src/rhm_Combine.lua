@@ -121,6 +121,7 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.STRING, cur .. "#calibratedCrops", "List of calibrated crops", "")
     schema:register(XMLValueType.BOOL,   cur .. "#playerAutoTrim",  "Player Auto-Trim enabled (Tier 4)", false)
     schema:register(XMLValueType.BOOL,   cur .. "#antiSlugEnabled", "Active Anti-Slug enabled (Tier 4)", false)
+    schema:register(XMLValueType.INT,    cur .. "#harvestStrategy", "Tier 4 harvest strategy (1..3)", 1)
     schema:register(XMLValueType.STRING, cur .. "#machineId",       "Persistent machine identifier", "")
 
     local tripKey = basePath .. ".trip"
@@ -142,6 +143,9 @@ function rhm_Combine.registerXMLPaths(schema, basePath)
     schema:register(XMLValueType.FLOAT,  tripKey .. "#avgLoadSum",       "Average load accumulator", 0)
     schema:register(XMLValueType.INT,    tripKey .. "#avgLoadCount",     "Average load samples count", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. "#tankMoisturePct",  "Weighted average moisture of grain in hopper", 0)
+    schema:register(XMLValueType.FLOAT,  tripKey .. "#tankImpurityPct",  "Weighted average impurity of crop in hopper", -1)
+    schema:register(XMLValueType.FLOAT,  tripKey .. "#tankCrackedPct",   "Weighted average cracked/damaged crop in hopper", -1)
+    schema:register(XMLValueType.FLOAT,  tripKey .. "#tankContractRatio","Weighted fraction of contract crop in hopper", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#speed",    "Speed loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#settings", "Settings loss liters", 0)
     schema:register(XMLValueType.FLOAT,  tripKey .. ".reasons#moisture", "Moisture loss liters", 0)
@@ -823,6 +827,12 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         elseif math.abs((data.moisture or 0) - (last.moisture or 0)) > 0.5 then hasSignificantChange = true
         elseif math.abs((spec.tankMoisturePct or 0) - (last.tankMoisturePct or 0)) > 0.3 then hasSignificantChange = true
         elseif math.abs((data.clogLevel or 0) - (last.clogLevel or 0)) > 0.8 then hasSignificantChange = true
+        elseif math.abs((data.tailingsRatio or 0) - (last.tailingsRatio or 0)) > 1.5 then hasSignificantChange = true
+        elseif math.abs((data.sepLossPct or 0) - (last.sepLossPct or 0)) > 0.15 then hasSignificantChange = true
+        elseif math.abs((data.clnLossPct or 0) - (last.clnLossPct or 0)) > 0.15 then hasSignificantChange = true
+        elseif math.abs((spec.tankImpurityPct or -1) - (last.tankImpurityPct or -1)) > 0.15 then hasSignificantChange = true
+        elseif math.abs((spec.tankCrackedPct or -1) - (last.tankCrackedPct or -1)) > 0.15 then hasSignificantChange = true
+        elseif data.grainGrade ~= last.grainGrade then hasSignificantChange = true
         end
     end
 
@@ -842,6 +852,12 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         last.clogState = data.clogState
         last.clogCause = data.clogCause
         last.isClogReversing = data.isClogReversing
+        last.tailingsRatio = data.tailingsRatio or 0
+        last.sepLossPct = data.sepLossPct or 0
+        last.clnLossPct = data.clnLossPct or 0
+        last.tankImpurityPct = spec.tankImpurityPct or -1
+        last.tankCrackedPct = spec.tankCrackedPct or -1
+        last.grainGrade = data.grainGrade or 0
 
         local flag = spec.dirtyFlag
         if type(flag) == "number" and flag > 0 and flag <= 2147483648 then
@@ -1417,7 +1433,18 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
     local r1, r2, r3, r4, r5, r6 = superFunc(self, farmId, fillUnitIndex, fillLevelDelta, fillTypeIndex, toolType, fillPositionData, ...)
     local actualAdded = r1 -- Base game returns actual delta as first arg
 
-    if spec and actualAdded and type(actualAdded) == "number" and actualAdded > 0 then
+    local cSpecHopper = self.spec_combine
+    local isHopperFU = (cSpecHopper == nil or cSpecHopper.fillUnitIndex == nil or fillUnitIndex == cSpecHopper.fillUnitIndex)
+    if isHopperFU and fillTypeIndex and FillType then
+        if fillTypeIndex == FillType.DIESEL or fillTypeIndex == FillType.DEF
+            or fillTypeIndex == FillType.SILAGE_ADDITIVE or fillTypeIndex == FillType.WATER
+            or fillTypeIndex == FillType.AIR or fillTypeIndex == FillType.METHANE
+            or fillTypeIndex == FillType.ELECTRICCHARGE or fillTypeIndex == FillType.GREASE then
+            isHopperFU = false
+        end
+    end
+
+    if spec and isHopperFU and actualAdded and type(actualAdded) == "number" and actualAdded > 0 then
         local isGrapeOrOlive = (spec.machineType == "grape" or spec.machineType == "olive"
             or (spec.combineMemory and (spec.combineMemory.machineType == "grape" or spec.combineMemory.machineType == "olive")))
         local isHarvestingActive = spec._isInsideAddCutterArea
@@ -1445,13 +1472,45 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                         spec.tankMoisturePct = curM
                     end
                 end
+                local lcQ = spec.loadCalculator
+                local qmEnabled = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil
+                    or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
+                local resolvedQMType = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType and fillTypeIndex)
+                    and RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIndex) or nil
+                if qmEnabled and resolvedQMType ~= nil then
+                    if (not lcQ or not lcQ.hasQualitySupport) and spec.combineMemory and spec.combineMemory.currentCrop then
+                        spec.combineMemory:checkSettingsForCrop(spec.combineMemory.currentCrop)
+                    end
+                    local curImp = (lcQ and lcQ.hasQualitySupport and lcQ.impurityPct)
+                        or (spec.combineMemory and spec.combineMemory.hasQualitySupport and spec.combineMemory.instantImpurityPct)
+                        or (spec.tankImpurityPct) or 2.5
+                    local curCrk = (lcQ and lcQ.hasQualitySupport and lcQ.crackedPct)
+                        or (spec.combineMemory and spec.combineMemory.hasQualitySupport and spec.combineMemory.instantCrackedPct)
+                        or (spec.tankCrackedPct) or 2.8
+                    if spec.tankImpurityPct ~= nil and prevFill > 0.1 then
+                        spec.tankImpurityPct = ((prevFill * spec.tankImpurityPct) + (actualAdded * curImp)) / (prevFill + actualAdded)
+                        spec.tankCrackedPct = ((prevFill * (spec.tankCrackedPct or curCrk)) + (actualAdded * curCrk)) / (prevFill + actualAdded)
+                    else
+                        spec.tankImpurityPct = curImp
+                        spec.tankCrackedPct = curCrk
+                    end
+                    local isCont = (spec.trip and spec.trip.isContract == true) and 1.0 or 0.0
+                    if spec.tankContractRatio ~= nil and prevFill > 0.1 then
+                        spec.tankContractRatio = ((prevFill * spec.tankContractRatio) + (actualAdded * isCont)) / (prevFill + actualAdded)
+                    else
+                        spec.tankContractRatio = isCont
+                    end
+                end
             end
         end
-    elseif spec and actualAdded and type(actualAdded) == "number" and actualAdded < 0 then
+    elseif spec and isHopperFU and actualAdded and type(actualAdded) == "number" and actualAdded < 0 then
         if fillUnitIndex and self.getFillUnitFillLevel then
             local rem = self:getFillUnitFillLevel(fillUnitIndex) or 0
             if rem <= 1.0 then
                 spec.tankMoisturePct = nil
+                spec.tankImpurityPct = nil
+                spec.tankCrackedPct = nil
+                spec.tankContractRatio = nil
             end
         end
     end
@@ -1481,7 +1540,8 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
     local dischargedLiters = superFunc(self, dischargeNode, emptyLiters, object, targetFillUnitIndex)
     local transferred = math.abs(dischargedLiters or 0)
 
-    if self.isServer and object ~= nil and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
+    if self.isServer and object ~= nil and type(object.isa) == "function" and Vehicle ~= nil and object:isa(Vehicle)
+        and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
         local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
         local oldM = object.rhmStoredMoisturePct
         if (oldM == nil or oldM <= 0) and ms ~= nil and ms.getContainerMoisture ~= nil and object.uniqueId ~= nil then
@@ -3973,6 +4033,24 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         if isOccupied and spec.combineMemory and spec.combineMemory.playerAutoTrim == true and spec.combineMemory.updateAutoTrim then
             spec.combineMemory:updateAutoTrim(dt)
         end
+        if spec.data then
+            spec.data.tailingsRatio = 0
+            spec.data.sepLossPct = 0
+            spec.data.clnLossPct = 0
+            if spec.tankImpurityPct ~= nil then
+                spec.data.hasQualitySupport = true
+                spec.data.impurityPct = spec.tankImpurityPct
+                spec.data.crackedPct = spec.tankCrackedPct or 0
+                local mTypeIdle = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+                local isRootIdle = (mTypeIdle == "root" or spec.data.moistureMode == "soil")
+                local hasExtIdle = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local isMoistOnIdle = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
+                local mRefIdle = isRootIdle and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
+                if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefIdle, spec.data.moistureLimit or 14.5, isRootIdle or hasExtIdle or not isMoistOnIdle)
+                end
+            end
+        end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec, spec._rhmDormantIdle == false)
         local isClogRev = sys ~= nil and sys.isPlayerReversing == true
@@ -4142,6 +4220,24 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         end
         if spec.combineMemory and spec.combineMemory.playerAutoTrim == true and spec.combineMemory.updateAutoTrim then
             spec.combineMemory:updateAutoTrim(dt)
+        end
+        if spec.data then
+            spec.data.tailingsRatio = 0
+            spec.data.sepLossPct = 0
+            spec.data.clnLossPct = 0
+            if spec.tankImpurityPct ~= nil then
+                spec.data.hasQualitySupport = true
+                spec.data.impurityPct = spec.tankImpurityPct
+                spec.data.crackedPct = spec.tankCrackedPct or 0
+                local mTypeHdl = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+                local isRootHdl = (mTypeHdl == "root" or spec.data.moistureMode == "soil")
+                local hasExtHdl = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local isMoistOnHdl = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
+                local mRefHdl = isRootHdl and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
+                if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefHdl, spec.data.moistureLimit or 14.5, isRootHdl or hasExtHdl or not isMoistOnHdl)
+                end
+            end
         end
         rhm_Combine.updateIdleClogging(self, spec, dt, isTurnedOn)
         rhm_Combine.syncDashboardBridge(self, spec)
@@ -4500,6 +4596,32 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         spec.data.forageFeedPowerHp = (spec.loadCalculator and spec.loadCalculator.lastPowerForageFeed) or 0
         spec.data.forageDrumPowerHp = (spec.loadCalculator and spec.loadCalculator.lastPowerForageDrum) or 0
         spec.data.forageBlowerPowerHp = (spec.loadCalculator and spec.loadCalculator.lastPowerForageBlower) or 0
+        -- Tailings, stage losses & unified crop quality telemetry
+        local lcT = spec.loadCalculator
+        spec.data.tailingsRatio = (lcT and lcT.tailingsRatio) or 0
+        spec.data.sepLossPct = (lcT and lcT.sepLossPct) or 0
+        spec.data.clnLossPct = (lcT and lcT.clnLossPct) or 0
+        local qmOnAct = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil
+            or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
+        spec.data.hasQualitySupport = qmOnAct and (((lcT and lcT.hasQualitySupport == true) or (spec.combineMemory and spec.combineMemory.hasQualitySupport == true)) or false)
+        if spec.data.hasQualitySupport then
+            spec.data.impurityPct = (spec.tankImpurityPct ~= nil and spec.tankImpurityPct) or (lcT and lcT.impurityPct) or (spec.combineMemory and spec.combineMemory.instantImpurityPct) or 0
+            spec.data.crackedPct = (spec.tankCrackedPct ~= nil and spec.tankCrackedPct) or (lcT and lcT.crackedPct) or (spec.combineMemory and spec.combineMemory.instantCrackedPct) or 0
+            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                local isRootAct = (machineType == "root" or spec.data.moistureMode == "soil")
+                local hasExtAct = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local isMoistOnAct = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
+                local mRefAct = isRootAct and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
+                local mLimAct = spec.data.moistureLimit or 14.5
+                spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefAct, mLimAct, isRootAct or hasExtAct or not isMoistOnAct)
+            else
+                spec.data.grainGrade = 0
+            end
+        else
+            spec.data.impurityPct = 0
+            spec.data.crackedPct = 0
+            spec.data.grainGrade = 0
+        end
     end
 
     if self.isServer and spec.cloggingSystem then
@@ -4777,9 +4899,9 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     xmlFile:setValue(cur .. "#upperSieve",         settings.upperSieve or 50)
     xmlFile:setValue(cur .. "#lowerSieve",         settings.lowerSieve or 50)
     xmlFile:setValue(cur .. "#rotor",              settings.rotor or 50)
-    local concaveVal = settings.concave or settings.feeder or 50
-    xmlFile:setValue(cur .. "#feeder",             concaveVal)
-    xmlFile:setValue(cur .. "#concave",            concaveVal)
+    local feederVal = settings.feeder or settings.concave or 50
+    xmlFile:setValue(cur .. "#feeder",             feederVal)
+    xmlFile:setValue(cur .. "#concave",            feederVal)
     xmlFile:setValue(cur .. "#threshingType",      spec.threshingType or "grain")
     if settings.chopLength ~= nil then xmlFile:setValue(cur .. "#chopLength", settings.chopLength) end
     if settings.kernelProcessor ~= nil then xmlFile:setValue(cur .. "#kernelProcessor", settings.kernelProcessor) end
@@ -4803,10 +4925,18 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     end
     xmlFile:setValue(cur .. "#playerAutoTrim",  mem.playerAutoTrim == true)
     xmlFile:setValue(cur .. "#antiSlugEnabled", mem.antiSlugEnabled == true)
+    xmlFile:setValue(cur .. "#harvestStrategy", math.max(1, math.min(3, mem.harvestStrategy or 1)))
 
     if spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") then
         xmlFile:setValue(cur .. "#machineId", spec.machineId)
     end
+
+    -- Persist tank moisture/quality/contract ratio even if spec.trip is nil
+    local tKeyTank = key .. ".trip"
+    xmlFile:setValue(tKeyTank .. "#tankMoisturePct",  spec.tankMoisturePct or 0)
+    xmlFile:setValue(tKeyTank .. "#tankImpurityPct",  (spec.tankImpurityPct ~= nil) and spec.tankImpurityPct or -1)
+    xmlFile:setValue(tKeyTank .. "#tankCrackedPct",   (spec.tankCrackedPct ~= nil) and spec.tankCrackedPct or -1)
+    xmlFile:setValue(tKeyTank .. "#tankContractRatio",spec.tankContractRatio or 0)
 
     -- Save active trip odometer directly in vehicles.xml
     local trip = spec.trip
@@ -4829,7 +4959,6 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
         xmlFile:setValue(tKey .. "#avgSpeedCount",    trip.avgSpeedCount or 0)
         xmlFile:setValue(tKey .. "#avgLoadSum",       trip.avgLoadSum or 0)
         xmlFile:setValue(tKey .. "#avgLoadCount",     trip.avgLoadCount or 0)
-        xmlFile:setValue(tKey .. "#tankMoisturePct",  spec.tankMoisturePct or 0)
         if trip.reasons then
             xmlFile:setValue(tKey .. ".reasons#speed",    trip.reasons.speed or 0)
             xmlFile:setValue(tKey .. ".reasons#settings", trip.reasons.settings or 0)
@@ -5003,12 +5132,12 @@ function rhm_Combine:loadFromSavegame(savegame)
             if loadedUpper ~= nil then curSettings.upperSieve = loadedUpper end
             if loadedLower ~= nil then curSettings.lowerSieve = loadedLower end
             if loadedRotor ~= nil then curSettings.rotor = loadedRotor end
-            if loadedConcave ~= nil then
-                curSettings.concave = loadedConcave
-                curSettings.feeder = loadedConcave
-            elseif loadedFeeder ~= nil then
+            if loadedFeeder ~= nil then
                 curSettings.feeder = loadedFeeder
                 curSettings.concave = loadedFeeder
+            elseif loadedConcave ~= nil then
+                curSettings.concave = loadedConcave
+                curSettings.feeder = loadedConcave
             end
             if loadedChopLength ~= nil then curSettings.chopLength = loadedChopLength end
             if loadedKernel ~= nil then curSettings.kernelProcessor = loadedKernel end
@@ -5052,6 +5181,7 @@ function rhm_Combine:loadFromSavegame(savegame)
         end
         spec.combineMemory.playerAutoTrim = readBool(cur .. "#playerAutoTrim", false)
         spec.combineMemory.antiSlugEnabled = readBool(cur .. "#antiSlugEnabled", false)
+        spec.combineMemory.harvestStrategy = math.max(1, math.min(3, readInt(cur .. "#harvestStrategy", 1)))
 
         local savedMachineId = readString(cur .. "#machineId", nil)
         if savedMachineId and savedMachineId ~= "" and not savedMachineId:find("#%d+$") then
@@ -5098,6 +5228,30 @@ function rhm_Combine:loadFromSavegame(savegame)
         local savedTankM = readFloat(tripKey .. "#tankMoisturePct", 0)
         if savedTankM ~= nil and savedTankM > 0 then
             spec.tankMoisturePct = savedTankM
+        end
+        local savedTankImp = readFloat(tripKey .. "#tankImpurityPct", -1)
+        if savedTankImp ~= nil and savedTankImp >= 0 then
+            spec.tankImpurityPct = savedTankImp
+        end
+        local savedTankCrk = readFloat(tripKey .. "#tankCrackedPct", -1)
+        if savedTankCrk ~= nil and savedTankCrk >= 0 then
+            spec.tankCrackedPct = savedTankCrk
+        end
+        local savedTankCont = readFloat(tripKey .. "#tankContractRatio", 0)
+        if savedTankCont ~= nil and savedTankCont > 0 then
+            spec.tankContractRatio = savedTankCont
+        end
+        if spec.data and spec.tankImpurityPct ~= nil then
+            spec.data.hasQualitySupport = true
+            spec.data.impurityPct = spec.tankImpurityPct
+            spec.data.crackedPct = spec.tankCrackedPct or 0
+            local mTypeLoad = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+            local isRootLoad = (mTypeLoad == "root" or spec.data.moistureMode == "soil")
+            local hasExtLoad = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+            local mRefLoad = isRootLoad and 0.0 or (spec.tankMoisturePct or 0)
+            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefLoad, spec.data.moistureLimit or 14.5, isRootLoad or hasExtLoad)
+            end
         end
 
         local farmId = self:getOwnerFarmId()
@@ -5189,6 +5343,14 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt16(streamId, 0)  -- powerSoilHp
         streamWriteInt16(streamId, 0)   -- bodyRollDeg * 10
         streamWriteInt16(streamId, 0)   -- bodyPitchDeg * 10
+        streamWriteUInt8(streamId, 0)   -- tailingsRatio
+        streamWriteUInt8(streamId, 0)   -- sepLossPct * 10
+        streamWriteUInt8(streamId, 0)   -- clnLossPct * 10
+        streamWriteUInt8(streamId, 0)   -- impurityPct * 10
+        streamWriteUInt8(streamId, 0)   -- crackedPct * 10
+        streamWriteUInt8(streamId, 255) -- tankImpurityPct * 10 (255=nil)
+        streamWriteUInt8(streamId, 255) -- tankCrackedPct * 10 (255=nil)
+        streamWriteUInt8(streamId, 0)   -- grainGrade
         -- RHM_CombineMemory: write defaults
         streamWriteUInt8(streamId, 50)  -- fan
         streamWriteUInt8(streamId, 50)  -- rotor
@@ -5200,6 +5362,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteBool(streamId, false) -- crop calibration
         streamWriteBool(streamId, false)  -- playerAutoTrim
         streamWriteBool(streamId, false)  -- antiSlugEnabled
+        streamWriteUInt8(streamId, 1)    -- harvestStrategy
         streamWriteBool(streamId, false)     -- hasTrip
         return
     end
@@ -5235,6 +5398,14 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerSoil) or spec.data.powerSoilHp or 0)) + 0.5))
     streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyRollDeg) or spec.data.bodyRollDeg or 0)) * 10 + 0.5))
     streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyPitchDeg) or spec.data.bodyPitchDeg or 0)) * 10 + 0.5))
+    streamWriteUInt8(streamId, math.floor(math.max(0, math.min(100, (spec.data and spec.data.tailingsRatio) or 0)) + 0.5))
+    streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, ((spec.data and spec.data.sepLossPct) or 0) * 10)) + 0.5))
+    streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, ((spec.data and spec.data.clnLossPct) or 0) * 10)) + 0.5))
+    streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, ((spec.data and spec.data.impurityPct) or 0) * 10)) + 0.5))
+    streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, ((spec.data and spec.data.crackedPct) or 0) * 10)) + 0.5))
+    streamWriteUInt8(streamId, (spec.tankImpurityPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankImpurityPct * 10)) + 0.5) or 255)
+    streamWriteUInt8(streamId, (spec.tankCrackedPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankCrackedPct * 10)) + 0.5) or 255)
+    streamWriteUInt8(streamId, math.max(0, math.min(4, spec.data.grainGrade or 0)))
 
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
@@ -5249,6 +5420,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
         streamWriteBool(streamId, mem.playerAutoTrim == true)
         streamWriteBool(streamId, mem.antiSlugEnabled == true)
+        streamWriteUInt8(streamId, math.max(1, math.min(3, mem.harvestStrategy or 1)))
     else
         streamWriteUInt8(streamId, 50)
         streamWriteUInt8(streamId, 50)
@@ -5258,8 +5430,9 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 90)
         streamWriteString(streamId, "")
         streamWriteBool(streamId, false)
-        streamWriteBool(streamId, true)
-        streamWriteBool(streamId, true)
+        streamWriteBool(streamId, false)
+        streamWriteBool(streamId, false)
+        streamWriteUInt8(streamId, 1)
     end
 
     -- spec.trip (sync active vehicle trip odometer to connecting client)
@@ -5320,6 +5493,9 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadUInt8(streamId)   -- clogCause
         streamReadBool(streamId)    -- isClogReversing
         streamReadFloat32(streamId) -- tankMoisturePct
+        for _ = 1, 5 do streamReadUInt16(streamId) end -- powerBase/Header/Process/Chopper/Soil
+        for _ = 1, 2 do streamReadInt16(streamId) end  -- bodyRoll/bodyPitch
+        for _ = 1, 8 do streamReadUInt8(streamId) end  -- tailings/sep/cln/imp/crk/tankImp/tankCrk/grade
         -- RHM_CombineMemory defaults (skip)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)
@@ -5331,6 +5507,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         streamReadBool(streamId)
         streamReadBool(streamId) -- playerAutoTrim
         streamReadBool(streamId) -- antiSlugEnabled
+        streamReadUInt8(streamId) -- harvestStrategy
         local hasTrip = streamReadBool(streamId)
         if hasTrip then
             streamReadInt32(streamId)
@@ -5389,6 +5566,19 @@ function rhm_Combine:onReadStream(streamId, connection)
     spec.data.powerSoilHp = streamReadUInt16(streamId) or 0
     spec.data.bodyRollDeg = (streamReadInt16(streamId) or 0) * 0.1
     spec.data.bodyPitchDeg = (streamReadInt16(streamId) or 0) * 0.1
+    spec.data.tailingsRatio = streamReadUInt8(streamId) or 0
+    spec.data.sepLossPct = (streamReadUInt8(streamId) or 0) * 0.1
+    spec.data.clnLossPct = (streamReadUInt8(streamId) or 0) * 0.1
+    spec.data.impurityPct = (streamReadUInt8(streamId) or 0) * 0.1
+    spec.data.crackedPct = (streamReadUInt8(streamId) or 0) * 0.1
+    local initTankImp = streamReadUInt8(streamId)
+    local initTankCrk = streamReadUInt8(streamId)
+    spec.tankImpurityPct = (initTankImp ~= nil and initTankImp < 255) and (initTankImp * 0.1) or nil
+    spec.tankCrackedPct = (initTankCrk ~= nil and initTankCrk < 255) and (initTankCrk * 0.1) or nil
+    spec.data.grainGrade = streamReadUInt8(streamId) or 0
+    local initMT = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+    local initQmOn = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
+    spec.data.hasQualitySupport = initQmOn and (spec.data.grainGrade > 0 or initMT == "grain" or initMT == "root" or initMT == "grape" or initMT == "olive")
     if spec.loadCalculator and (spec.data.lastValidYield or 0) > 0.1 then
         spec.loadCalculator.lastValidYield = spec.data.lastValidYield
     end
@@ -5410,6 +5600,7 @@ function rhm_Combine:onReadStream(streamId, connection)
     local cropCalibrated = streamReadBool(streamId) == true
     local initAutoTrim = streamReadBool(streamId) == true
     local initAntiSlug = streamReadBool(streamId) == true
+    local initStrategy = math.max(1, math.min(3, streamReadUInt8(streamId) or 1))
 
     if machineId == nil or currentCrop == nil then
         local vName = (self.getFullName and self:getFullName()) or tostring(self.configFileName or "unknown")
@@ -5432,6 +5623,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.combineMemory.isCalibrated = cropCalibrated
         spec.combineMemory.playerAutoTrim = initAutoTrim
         spec.combineMemory.antiSlugEnabled = initAntiSlug
+        spec.combineMemory.harvestStrategy = initStrategy
         spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
         if currentCrop ~= nil and currentCrop ~= "" then
             spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
@@ -5514,6 +5706,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 streamReadFloat32(streamId)
                 for _ = 1, 5 do streamReadUInt16(streamId) end
                 for _ = 1, 2 do streamReadInt16(streamId) end
+                for _ = 1, 8 do streamReadUInt8(streamId) end
                 if streamReadBool(streamId) then
                     for _ = 1, 4 do streamReadFloat32(streamId) end
                     streamReadInt32(streamId)
@@ -5526,6 +5719,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 streamReadBool(streamId)
                 streamReadBool(streamId)
                 streamReadBool(streamId)
+                streamReadUInt8(streamId)
             end
             return
         end
@@ -5566,6 +5760,19 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             spec.data.powerSoilHp = streamReadUInt16(streamId) or 0
             spec.data.bodyRollDeg = (streamReadInt16(streamId) or 0) * 0.1
             spec.data.bodyPitchDeg = (streamReadInt16(streamId) or 0) * 0.1
+            spec.data.tailingsRatio = streamReadUInt8(streamId) or 0
+            spec.data.sepLossPct = (streamReadUInt8(streamId) or 0) * 0.1
+            spec.data.clnLossPct = (streamReadUInt8(streamId) or 0) * 0.1
+            spec.data.impurityPct = (streamReadUInt8(streamId) or 0) * 0.1
+            spec.data.crackedPct = (streamReadUInt8(streamId) or 0) * 0.1
+            local updTankImp = streamReadUInt8(streamId)
+            local updTankCrk = streamReadUInt8(streamId)
+            spec.tankImpurityPct = (updTankImp ~= nil and updTankImp < 255) and (updTankImp * 0.1) or nil
+            spec.tankCrackedPct = (updTankCrk ~= nil and updTankCrk < 255) and (updTankCrk * 0.1) or nil
+            spec.data.grainGrade = streamReadUInt8(streamId) or 0
+            local updMT = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
+            local updQmOn = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
+            spec.data.hasQualitySupport = updQmOn and (spec.data.grainGrade > 0 or updMT == "grain" or updMT == "root" or updMT == "grape" or updMT == "olive")
             if spec.loadCalculator and (spec.data.lastValidYield or 0) > 0.1 then
                 spec.loadCalculator.lastValidYield = spec.data.lastValidYield
             end
@@ -5627,6 +5834,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             local cropCalibrated = streamReadBool(streamId) == true
             local updAutoTrim = streamReadBool(streamId) == true
             local updAntiSlug = streamReadBool(streamId) == true
+            local updStrategy = math.max(1, math.min(3, streamReadUInt8(streamId) or 1))
 
             if spec.combineMemory then
                 spec.combineMemory.currentSettings.fan = fan
@@ -5643,6 +5851,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 spec.combineMemory.isCalibrated = cropCalibrated
                 spec.combineMemory.playerAutoTrim = updAutoTrim
                 spec.combineMemory.antiSlugEnabled = updAntiSlug
+                spec.combineMemory.harvestStrategy = updStrategy
                 spec.combineMemory.calibratedCrops = spec.combineMemory.calibratedCrops or {}
                 if currentCrop ~= nil and currentCrop ~= "" then
                     spec.combineMemory.calibratedCrops[currentCrop] = cropCalibrated or nil
@@ -5739,6 +5948,14 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteUInt16(streamId, math.floor(math.max(0, math.min(65535, (spec.loadCalculator and spec.loadCalculator.lastPowerSoil) or data.powerSoilHp or 0)) + 0.5))
             streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyRollDeg) or data.bodyRollDeg or 0)) * 10 + 0.5))
             streamWriteInt16(streamId, math.floor(math.max(-3276, math.min(3276, (spec.loadCalculator and spec.loadCalculator.smoothedBodyPitchDeg) or data.bodyPitchDeg or 0)) * 10 + 0.5))
+            streamWriteUInt8(streamId, math.floor(math.max(0, math.min(100, data.tailingsRatio or 0)) + 0.5))
+            streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, (data.sepLossPct or 0) * 10)) + 0.5))
+            streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, (data.clnLossPct or 0) * 10)) + 0.5))
+            streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, (data.impurityPct or 0) * 10)) + 0.5))
+            streamWriteUInt8(streamId, math.floor(math.max(0, math.min(250, (data.crackedPct or 0) * 10)) + 0.5))
+            streamWriteUInt8(streamId, (spec.tankImpurityPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankImpurityPct * 10)) + 0.5) or 255)
+            streamWriteUInt8(streamId, (spec.tankCrackedPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankCrackedPct * 10)) + 0.5) or 255)
+            streamWriteUInt8(streamId, math.max(0, math.min(4, data.grainGrade or 0)))
 
             -- Active machine trip odometer
             local trip = spec.trip
@@ -5780,6 +5997,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteBool(streamId, mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true or false)
                 streamWriteBool(streamId, mem.playerAutoTrim == true)
                 streamWriteBool(streamId, mem.antiSlugEnabled == true)
+                streamWriteUInt8(streamId, math.max(1, math.min(3, mem.harvestStrategy or 1)))
             else
                 streamWriteUInt8(streamId, 50)
                 streamWriteUInt8(streamId, 50)
@@ -5790,8 +6008,9 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
                 streamWriteUInt8(streamId, 90)
                 streamWriteString(streamId, "")
                 streamWriteBool(streamId, false)
-                streamWriteBool(streamId, true)
-                streamWriteBool(streamId, true)
+                streamWriteBool(streamId, false)
+                streamWriteBool(streamId, false)
+                streamWriteUInt8(streamId, 1)
             end
         end
         if _perfT0 ~= nil and (hasDataUpdate or hasSettingsUpdate) then

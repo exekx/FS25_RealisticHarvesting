@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Juicy and fibrous weeds wrap around threshing cylinders and increase mechanical resistance and engine load (up to +25%). Turn off to prevent weeds from affecting engine power." />
         <text name="rhm_unloading_load_short" text="Unloading Auger Load" />
         <text name="rhm_unloading_load_long" text="Simulates mechanical power draw from the unloading auger or conveyor while discharging (approx. 7–10% engine load), slightly reducing working speed when unloading on the go. Turn off to disable unloading power draw." />
+        <text name="rhm_grain_quality_mode_short" text="Crop Quality &amp; Grades" />
+        <text name="rhm_grain_quality_mode_long" text="Tracks impurity, cracked/damaged crop, tailings return load, and quality grades (Class 1–4) for grain, root, grape, and olive harvests. Full mode applies elevator bonuses/penalties (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Off" />
+        <text name="rhm_grain_quality_analytics" text="Analytics Only" />
+        <text name="rhm_grain_quality_full" text="Full (Pricing)" />
+        <text name="rhm_strategy_label" text="Strategy" />
+        <text name="rhm_strategy_balanced" text="Balanced" />
+        <text name="rhm_strategy_purity" text="Purity" />
+        <text name="rhm_strategy_throughput" text="Throughput" />
+        <text name="rhm_quality_grade_title" text="Quality Grade" />
+        <text name="rhm_quality_class_1" text="Class 1" />
+        <text name="rhm_quality_class_2" text="Class 2" />
+        <text name="rhm_quality_class_3" text="Class 3" />
+        <text name="rhm_quality_class_4" text="Class 4" />
+        <text name="rhm_quality_impurity_short" text="Trash" />
+        <text name="rhm_quality_cracked_short" text="Cracked" />
+        <text name="rhm_quality_tailings_short" text="Tailings" />
+        <text name="rhm_quality_dirt_short" text="Dirt Tare" />
+        <text name="rhm_quality_bruise_short" text="Bruised" />
+        <text name="rhm_quality_leaves_short" text="Leaves" />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Leased]" />
         <text name="rhm_cause_settings" text="Machine Settings &amp; Calibration" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="DAMP" />
         <text name="rhm_oem_status_clods" text="DRY CLODS" />
         <text name="rhm_oem_status_dry" text="OVER-DRY" />
+        <text name="rhm_finance_quality_bonus" text="Grain Quality Bonus" />
+        <text name="rhm_finance_quality_penalty" text="Grain Quality Deduction" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Quality Grade" />
+        <text name="rhm_quality_analytics_title" text="Seasonal Crop Quality &amp; Elevator Impact" />
+        <text name="rhm_quality_elevator_impact" text="Elevator Quality Bonus / Deduction" />
+        <text name="rhm_quality_graded_sales" text="%d graded deliveries" />
+        <text name="rhm_ui_btn_factory" text="Factory" />
+        <text name="rhm_oem_badge_factory" text="FACTORY" />
+        <text name="rhm_oem_base_tick" text="Base" />
+        <text name="rhm_oem_advisor_t3" text="Live Advisor [T3]" />
+        <text name="rhm_adv_optimal" text="Settings balanced for current field" />
+        <text name="rhm_adv_fan_up" text="Chaff/trash high: raise fan" />
+        <text name="rhm_adv_fan_dn" text="Blowout loss: lower fan" />
+        <text name="rhm_adv_rot_up" text="Under-threshed: raise rotor" />
+        <text name="rhm_adv_rot_dn" text="Cracked grain: lower rotor" />
+        <text name="rhm_adv_conc_up" text="Pinched grain: widen concave" />
+        <text name="rhm_adv_conc_dn" text="Unthreshed heads: tighten concave" />
+        <text name="rhm_adv_up_open" text="Shoe spill: open upper sieve" />
+        <text name="rhm_adv_up_close" text="High tailings: close upper sieve" />
+        <text name="rhm_adv_lo_open" text="Tailings high: open lower sieve" />
+        <text name="rhm_adv_lo_close" text="Impurity high: close lower sieve" />
+        <text name="rhm_adv_root_fan_up" text="Dirt tare high: raise airflow" />
+        <text name="rhm_adv_root_fan_dn" text="Excess loss: reduce airflow" />
+        <text name="rhm_adv_root_rot_up" text="Dirty tubers: speed up rollers" />
+        <text name="rhm_adv_root_rot_dn" text="Bruising high: slow rollers" />
+        <text name="rhm_adv_root_fdr_up" text="Increase intake flow" />
+        <text name="rhm_adv_root_fdr_dn" text="Reduce intake speed" />
+        <text name="rhm_adv_spec_rot_up" text="Unpicked fruit: raise shaker" />
+        <text name="rhm_adv_spec_rot_dn" text="Bruised fruit: soften shaker" />
+        <text name="rhm_adv_spec_fan_up" text="Leaves high: raise extractor fan" />
+        <text name="rhm_adv_spec_fan_dn" text="Fruit blowout: lower fan" />
+        <text name="rhm_adv_spec_fdr_up" text="Raise conveyor speed" />
+        <text name="rhm_adv_spec_fdr_dn" text="Slow conveyor speed" />
+        <text name="rhm_adv_forage_up" text="Raise speed for current biomass" />
+        <text name="rhm_adv_forage_dn" text="Lower speed to save power" />
+        <text name="rhm_probe_err_use_soil_probe" text="Root crop: use TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Clean load within standard limits" />
+        <text name="rhm_probe_adv_root_dirt" text="High dirt tare: raise cleaner fan / rollers" />
+        <text name="rhm_probe_adv_root_bruise" text="High bruising: reduce roller speed" />
+        <text name="rhm_probe_adv_root_mixed" text="Check cleaner airflow and roller speed" />
     </texts>
 </l10n>

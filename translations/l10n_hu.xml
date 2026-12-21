@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="A nedvdús és rostos gyomok a dobra tekerednek, növelve a mechanikai ellenállást és a motorterhelést (akár +25%). Kapcsolja ki a motorterhelés mellőzéséhez." />
         <text name="rhm_unloading_load_short" text="Ürítőcsiga terhelése" />
         <text name="rhm_unloading_load_long" text="Szimulálja az ürítőcsiga vagy kihordószalag mechanikai teljesítményfelvételét ürítés közben (kb. 7–10% motorterhelés), ami menet közbeni ürítéskor kissé csökkenti a munkasebességet. Kapcsold ki a terhelés megszüntetéséhez." />
+        <text name="rhm_grain_quality_mode_short" text="Minőség és osztályok" />
+        <text name="rhm_grain_quality_mode_long" text="Követi a szennyeződést, törtszemeket, kalászvisszahordást és minőségi osztályokat (1–4) gabonán, gyökérnövényeken, szőlőn és olíván. Teljes mód az árat is módosítja (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Ki" />
+        <text name="rhm_grain_quality_analytics" text="Csak elemzés" />
+        <text name="rhm_grain_quality_full" text="Teljes (ár)" />
+        <text name="rhm_strategy_label" text="Stratégia" />
+        <text name="rhm_strategy_balanced" text="Kiegyens." />
+        <text name="rhm_strategy_purity" text="Tisztaság" />
+        <text name="rhm_strategy_throughput" text="Tempó" />
+        <text name="rhm_quality_grade_title" text="Minőségosztály" />
+        <text name="rhm_quality_class_1" text="1. osztály" />
+        <text name="rhm_quality_class_2" text="2. osztály" />
+        <text name="rhm_quality_class_3" text="3. osztály" />
+        <text name="rhm_quality_class_4" text="4. osztály" />
+        <text name="rhm_quality_impurity_short" text="Szemét" />
+        <text name="rhm_quality_cracked_short" text="Tört" />
+        <text name="rhm_quality_tailings_short" text="Visszah." />
+        <text name="rhm_quality_dirt_short" text="Föld" />
+        <text name="rhm_quality_bruise_short" text="Sérült" />
+        <text name="rhm_quality_leaves_short" text="Levél" />
         <text name="rhm_fleet_badge_mission" text="[Szerződés]" />
         <text name="rhm_fleet_badge_leased" text="[Bérelt]" />
         <text name="rhm_cause_settings" text="Gépbeállítások és kalibrálás" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="NYIRKOS" />
         <text name="rhm_oem_status_clods" text="RÖGÖS" />
         <text name="rhm_oem_status_dry" text="TÚLSZÁRAZ" />
+        <text name="rhm_finance_quality_bonus" text="Gabonaminőségi prémium" />
+        <text name="rhm_finance_quality_penalty" text="Gabonaminőségi levonás" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Minőségi osztály" />
+        <text name="rhm_quality_analytics_title" text="Szezonális termésminőség és felvásárlás" />
+        <text name="rhm_quality_elevator_impact" text="Minőségi prémium / levonás" />
+        <text name="rhm_quality_graded_sales" text="%d minősített szállítás" />
+        <text name="rhm_ui_btn_factory" text="Gyári" />
+        <text name="rhm_oem_badge_factory" text="GYÁRI" />
+        <text name="rhm_oem_base_tick" text="Alap" />
+        <text name="rhm_oem_advisor_t3" text="Tanácsadó [T3]" />
+        <text name="rhm_adv_optimal" text="Kiegyensúlyozott beállítások" />
+        <text name="rhm_adv_fan_up" text="Pelyva/szennyeződés: vent. fel" />
+        <text name="rhm_adv_fan_dn" text="Kifúvási veszteség: vent. le" />
+        <text name="rhm_adv_rot_up" text="Alulcséplés: rotor fel" />
+        <text name="rhm_adv_rot_dn" text="Tört szem: rotor le" />
+        <text name="rhm_adv_conc_up" text="Szemtörés: kosár nyitása" />
+        <text name="rhm_adv_conc_dn" text="Csépeletlen kalász: kosár szűkítése" />
+        <text name="rhm_adv_up_open" text="Rostaveszteség: felső nyitása" />
+        <text name="rhm_adv_up_close" text="Sok utócséplés: felső zárása" />
+        <text name="rhm_adv_lo_open" text="Sok utócséplés: alsó nyitása" />
+        <text name="rhm_adv_lo_close" text="Szennyeződés: alsó zárása" />
+        <text name="rhm_adv_root_fan_up" text="Sok föld: légáram fel" />
+        <text name="rhm_adv_root_fan_dn" text="Nagy veszteség: légáram le" />
+        <text name="rhm_adv_root_rot_up" text="Sáros gumók: görgők gyorsítása" />
+        <text name="rhm_adv_root_rot_dn" text="Sérülés: görgők lassítása" />
+        <text name="rhm_adv_root_fdr_up" text="Behordás növelése" />
+        <text name="rhm_adv_root_fdr_dn" text="Behordási sebesség csökkentése" />
+        <text name="rhm_adv_spec_rot_up" text="Maradt termés: rázó fel" />
+        <text name="rhm_adv_spec_rot_dn" text="Zúzott termés: rázó le" />
+        <text name="rhm_adv_spec_fan_up" text="Sok levél: elszívó fel" />
+        <text name="rhm_adv_spec_fan_dn" text="Termésveszteség: vent. le" />
+        <text name="rhm_adv_spec_fdr_up" text="Szalag gyorsítása" />
+        <text name="rhm_adv_spec_fdr_dn" text="Szalag lassítása" />
+        <text name="rhm_adv_forage_up" text="Sebesség növelése a biomasszához" />
+        <text name="rhm_adv_forage_dn" text="Sebesség csökkentése teljesítményért" />
+        <text name="rhm_probe_err_use_soil_probe" text="Gyökérnövény: TerraProbe S1 kell" />
+        <text name="rhm_probe_adv_root_ok" text="Tiszta rakomány normán belül" />
+        <text name="rhm_probe_adv_root_dirt" text="Sok föld: légáram / görgők fel" />
+        <text name="rhm_probe_adv_root_bruise" text="Sok sérülés: görgők lassítása" />
+        <text name="rhm_probe_adv_root_mixed" text="Ellenőrizze a légáramot és görgőket" />
     </texts>
 </l10n>

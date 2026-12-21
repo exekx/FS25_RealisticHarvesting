@@ -399,7 +399,7 @@ function RHM_DiagnosticTool:flushSessionFile()
     local header = string.format(
         "=== FS25_RealisticHarvesting Diagnostic Session (v%s) | Snapshots: %d ===\n" ..
         "File: %s\n\n",
-        tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.5-beta-1"),
+        tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"),
         #self.sessionSnapshots,
         path
     )
@@ -1064,10 +1064,10 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     if focusedOnly and not includeAllYard then
         local focusedIdx = activeList[1] and activeList[1].idx or 1
         table.insert(lines, string.format("Info: RHM_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.5-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
     else
         table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.5-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
     end
     table.insert(lines, "================================================================================")
 
@@ -1275,7 +1275,7 @@ function RHM_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.5.5-beta-1"))
+    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"))
     local titleX = x + padX
     local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
     renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)

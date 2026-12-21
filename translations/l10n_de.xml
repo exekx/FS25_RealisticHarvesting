@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Saftige und faserige Unkräuter wickeln sich um Dreschorgane und erhöhen den mechanischen Widerstand sowie die Motorlast (bis zu +25%). Ausschalten, damit Unkraut die Leistung nicht beeinträchtigt." />
         <text name="rhm_unloading_load_short" text="Abtanklast (Schnecke)" />
         <text name="rhm_unloading_load_long" text="Simuliert den mechanischen Leistungsbedarf der Abtank- oder Förderschnecke beim Entladen (ca. 7–10 % Motorlast) und senkt die Arbeitsgeschwindigkeit beim Abtanken während der Fahrt leicht ab. Ausschalten, um diese Last zu deaktivieren." />
+        <text name="rhm_grain_quality_mode_short" text="Erntequalität &amp; Klassen" />
+        <text name="rhm_grain_quality_mode_long" text="Verfolgt Besatz, Bruchkorn, Überkehr und Qualitätsklassen (1–4) für Getreide, Hackfrüchte, Trauben und Oliven. Vollmodus wendet Zu-/Abschläge an (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Aus" />
+        <text name="rhm_grain_quality_analytics" text="Nur Analyse" />
+        <text name="rhm_grain_quality_full" text="Voll (Preise)" />
+        <text name="rhm_strategy_label" text="Strategie" />
+        <text name="rhm_strategy_balanced" text="Ausgewogen" />
+        <text name="rhm_strategy_purity" text="Reinheit" />
+        <text name="rhm_strategy_throughput" text="Durchsatz" />
+        <text name="rhm_quality_grade_title" text="Qualitätsklasse" />
+        <text name="rhm_quality_class_1" text="Klasse 1" />
+        <text name="rhm_quality_class_2" text="Klasse 2" />
+        <text name="rhm_quality_class_3" text="Klasse 3" />
+        <text name="rhm_quality_class_4" text="Klasse 4" />
+        <text name="rhm_quality_impurity_short" text="Besatz" />
+        <text name="rhm_quality_cracked_short" text="Bruch" />
+        <text name="rhm_quality_tailings_short" text="Überkehr" />
+        <text name="rhm_quality_dirt_short" text="Erdanteil" />
+        <text name="rhm_quality_bruise_short" text="Schäden" />
+        <text name="rhm_quality_leaves_short" text="Laub" />
         <text name="rhm_fleet_badge_mission" text="[Vertrag]" />
         <text name="rhm_fleet_badge_leased" text="[Gemietet]" />
         <text name="rhm_cause_settings" text="Maschineneinstellung &amp; Kalibrierung" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="FEUCHT" />
         <text name="rhm_oem_status_clods" text="KLUMPIG" />
         <text name="rhm_oem_status_dry" text="ÜBERTROCKEN" />
+        <text name="rhm_finance_quality_bonus" text="Getreidequalitäts-Bonus" />
+        <text name="rhm_finance_quality_penalty" text="Getreidequalitäts-Abzug" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Qualitätsklasse" />
+        <text name="rhm_quality_analytics_title" text="Saisonale Erntequalität &amp; Annahmebilanz" />
+        <text name="rhm_quality_elevator_impact" text="Qualitätsbonus / -abzug (Annahme)" />
+        <text name="rhm_quality_graded_sales" text="%d bewertete Lieferungen" />
+        <text name="rhm_ui_btn_factory" text="Werk" />
+        <text name="rhm_oem_badge_factory" text="WERK" />
+        <text name="rhm_oem_base_tick" text="Basis" />
+        <text name="rhm_oem_advisor_t3" text="Live-Berater [T3]" />
+        <text name="rhm_adv_optimal" text="Einstellungen für dieses Feld ausgewogen" />
+        <text name="rhm_adv_fan_up" text="Spreu/Schmutz hoch: Gebläse erhöhen" />
+        <text name="rhm_adv_fan_dn" text="Ausblasverlust: Gebläse senken" />
+        <text name="rhm_adv_rot_up" text="Unterdreschung: Rotor erhöhen" />
+        <text name="rhm_adv_rot_dn" text="Bruchkorn: Rotor senken" />
+        <text name="rhm_adv_conc_up" text="Kornbruch: Korb weiter öffnen" />
+        <text name="rhm_adv_conc_dn" text="Unausgedroschen: Korb enger stellen" />
+        <text name="rhm_adv_up_open" text="Siebverlust: Obersieb öffnen" />
+        <text name="rhm_adv_up_close" text="Hohe Überkehr: Obersieb schließen" />
+        <text name="rhm_adv_lo_open" text="Hohe Überkehr: Untersieb öffnen" />
+        <text name="rhm_adv_lo_close" text="Schmutz hoch: Untersieb schließen" />
+        <text name="rhm_adv_root_fan_up" text="Erdanteil hoch: Gebläse erhöhen" />
+        <text name="rhm_adv_root_fan_dn" text="Verlust hoch: Gebläse senken" />
+        <text name="rhm_adv_root_rot_up" text="Schmutzige Knollen: Walzen schneller" />
+        <text name="rhm_adv_root_rot_dn" text="Beschädigung hoch: Walzen langsamer" />
+        <text name="rhm_adv_root_fdr_up" text="Einzugsfluss erhöhen" />
+        <text name="rhm_adv_root_fdr_dn" text="Einzugsgeschwindigkeit senken" />
+        <text name="rhm_adv_spec_rot_up" text="Ungeerntete Früchte: Schüttler erhöhen" />
+        <text name="rhm_adv_spec_rot_dn" text="Gequetschte Früchte: Schüttler senken" />
+        <text name="rhm_adv_spec_fan_up" text="Laub hoch: Gebläse erhöhen" />
+        <text name="rhm_adv_spec_fan_dn" text="Fruchtausblas: Gebläse senken" />
+        <text name="rhm_adv_spec_fdr_up" text="Förderband schneller" />
+        <text name="rhm_adv_spec_fdr_dn" text="Förderband langsamer" />
+        <text name="rhm_adv_forage_up" text="Drehzahl für Biomasse erhöhen" />
+        <text name="rhm_adv_forage_dn" text="Drehzahl zur Kraftstoffersparnis senken" />
+        <text name="rhm_probe_err_use_soil_probe" text="Hackfrucht: TerraProbe S1 nutzen" />
+        <text name="rhm_probe_adv_root_ok" text="Saubere Ladung innerhalb der Norm" />
+        <text name="rhm_probe_adv_root_dirt" text="Hoher Erdanteil: Gebläse / Walzen erhöhen" />
+        <text name="rhm_probe_adv_root_bruise" text="Starke Beschädigung: Walzen senken" />
+        <text name="rhm_probe_adv_root_mixed" text="Reinigungsluft und Walzendrehzahl prüfen" />
     </texts>
 </l10n>

@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Saftig og trevlete ugras tvinner seg rundt tresketrommelen og øker motorbelastningen (opptil +25%). Slå av for å hindre ugrasets påvirkning på motoren." />
         <text name="rhm_unloading_load_short" text="Tømmeskrue-belastning" />
         <text name="rhm_unloading_load_long" text="Simulerer det mekaniske effektforbruket fra tømmeskruen eller transportbåndet ved tømming (ca. 7–10 % motorbelastning), og reduserer arbeidshastigheten noe ved tømming i fart. Slå av for å deaktivere." />
+        <text name="rhm_grain_quality_mode_short" text="Kvalitet og klasser" />
+        <text name="rhm_grain_quality_mode_long" text="Sporer urenheter, knuste kjerner, returmasse og kvalitetsklasser (1–4) for korn, rotvekster, druer og oliven. Full modus justerer priser (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Av" />
+        <text name="rhm_grain_quality_analytics" text="Kun analyse" />
+        <text name="rhm_grain_quality_full" text="Full (pris)" />
+        <text name="rhm_strategy_label" text="Strategi" />
+        <text name="rhm_strategy_balanced" text="Balansert" />
+        <text name="rhm_strategy_purity" text="Renhet" />
+        <text name="rhm_strategy_throughput" text="Kapasitet" />
+        <text name="rhm_quality_grade_title" text="Kvalitetsklasse" />
+        <text name="rhm_quality_class_1" text="Klasse 1" />
+        <text name="rhm_quality_class_2" text="Klasse 2" />
+        <text name="rhm_quality_class_3" text="Klasse 3" />
+        <text name="rhm_quality_class_4" text="Klasse 4" />
+        <text name="rhm_quality_impurity_short" text="Urenhet" />
+        <text name="rhm_quality_cracked_short" text="Knust" />
+        <text name="rhm_quality_tailings_short" text="Retur" />
+        <text name="rhm_quality_dirt_short" text="Jord" />
+        <text name="rhm_quality_bruise_short" text="Skade" />
+        <text name="rhm_quality_leaves_short" text="Blad" />
         <text name="rhm_fleet_badge_mission" text="[Kontrakt]" />
         <text name="rhm_fleet_badge_leased" text="[Leid]" />
         <text name="rhm_cause_settings" text="Maskininnstillinger og kalibrering" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="FUKTIG" />
         <text name="rhm_oem_status_clods" text="KLUMPER" />
         <text name="rhm_oem_status_dry" text="OVERTØRR" />
+        <text name="rhm_finance_quality_bonus" text="Kornkvalitetsbonus" />
+        <text name="rhm_finance_quality_penalty" text="Kornkvalitetsfradrag" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Kvalitetsklasse" />
+        <text name="rhm_quality_analytics_title" text="Sesongbasert avlingskvalitet &amp; silo" />
+        <text name="rhm_quality_elevator_impact" text="Kvalitetsbonus / -fradrag" />
+        <text name="rhm_quality_graded_sales" text="%d vurderte leveranser" />
+        <text name="rhm_ui_btn_factory" text="Fabrikk" />
+        <text name="rhm_oem_badge_factory" text="FABRIKK" />
+        <text name="rhm_oem_base_tick" text="Basis" />
+        <text name="rhm_oem_advisor_t3" text="Rådgiver [T3]" />
+        <text name="rhm_adv_optimal" text="Innstillinger balansert for jordet" />
+        <text name="rhm_adv_fan_up" text="Agn/rusk høyt: øk vifte" />
+        <text name="rhm_adv_fan_dn" text="Blåsetap: senk vifte" />
+        <text name="rhm_adv_rot_up" text="Undertresking: øk rotor" />
+        <text name="rhm_adv_rot_dn" text="Knuste korn: senk rotor" />
+        <text name="rhm_adv_conc_up" text="Kornskade: åpne brua" />
+        <text name="rhm_adv_conc_dn" text="Utreskede aks: stram brua" />
+        <text name="rhm_adv_up_open" text="Soldtap: åpne oversold" />
+        <text name="rhm_adv_up_close" text="Høy retur: lukk oversold" />
+        <text name="rhm_adv_lo_open" text="Høy retur: åpne undersold" />
+        <text name="rhm_adv_lo_close" text="Urenheter: lukk undersold" />
+        <text name="rhm_adv_root_fan_up" text="Mye jord: øk luftstrøm" />
+        <text name="rhm_adv_root_fan_dn" text="For stort tap: senk luftstrøm" />
+        <text name="rhm_adv_root_rot_up" text="Skitne knoller: raskere valser" />
+        <text name="rhm_adv_root_rot_dn" text="Støtskader: tregere valser" />
+        <text name="rhm_adv_root_fdr_up" text="Øk innmating" />
+        <text name="rhm_adv_root_fdr_dn" text="Senk innmatingshastighet" />
+        <text name="rhm_adv_spec_rot_up" text="Uplukket frukt: øk rister" />
+        <text name="rhm_adv_spec_rot_dn" text="Knust frukt: senk rister" />
+        <text name="rhm_adv_spec_fan_up" text="Mye blad: øk vifte" />
+        <text name="rhm_adv_spec_fan_dn" text="Frukttap: senk vifte" />
+        <text name="rhm_adv_spec_fdr_up" text="Raskere transportør" />
+        <text name="rhm_adv_spec_fdr_dn" text="Tregere transportør" />
+        <text name="rhm_adv_forage_up" text="Øk hastighet for biomasse" />
+        <text name="rhm_adv_forage_dn" text="Senk hastighet for effekt" />
+        <text name="rhm_probe_err_use_soil_probe" text="Rotvekst: bruk TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Rent lass innenfor norm" />
+        <text name="rhm_probe_adv_root_dirt" text="Mye jord: øk vifte / valser" />
+        <text name="rhm_probe_adv_root_bruise" text="Støtskader: senk valser" />
+        <text name="rhm_probe_adv_root_mixed" text="Sjekk luftstrøm og valser" />
     </texts>
 </l10n>

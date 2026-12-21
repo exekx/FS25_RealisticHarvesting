@@ -882,6 +882,9 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 grossRevenue = grossRev,
                 fuelExpense = fuelExp,
                 fuelUsedL = fuelUsed,
+                qualityImpSum = f.qualityImpSum or 0,
+                qualityCrkSum = f.qualityCrkSum or 0,
+                qualityVolL = f.qualityVolL or 0,
                 rank = rank,
                 rankDisplay = ((bioVol > 0) or (not isLossEnabled)) and string.format("[%s]", rank) or "--",
                 operationsCount = f.operationsCount or 1,
@@ -1046,6 +1049,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             fuelExpense = 0,
                             sessionDuration = 0,
                             operationsCount = 0,
+                            qualityImpSum = 0,
+                            qualityCrkSum = 0,
+                            qualityVolL = 0,
                             reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                         }
                         table.insert(groupOrder, groupKey)
@@ -1065,6 +1071,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     agg.fuelExpense = agg.fuelExpense + fieldFuel
                     agg.sessionDuration = agg.sessionDuration + (rec.sessionDuration or 0)
                     agg.operationsCount = agg.operationsCount + 1
+                    agg.qualityImpSum = (agg.qualityImpSum or 0) + (rec.qualityImpSum or 0)
+                    agg.qualityCrkSum = (agg.qualityCrkSum or 0) + (rec.qualityCrkSum or 0)
+                    agg.qualityVolL = (agg.qualityVolL or 0) + (rec.qualityVolL or 0)
 
                     if rec.dominantReason then
                         local rk = tostring(rec.dominantReason)
@@ -1189,6 +1198,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                                         fuelExpense = 0,
                                         sessionDuration = 0,
                                         operationsCount = 0,
+                                        qualityImpSum = 0,
+                                        qualityCrkSum = 0,
+                                        qualityVolL = 0,
                                         reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                                     }
                                     fsGrouped[groupKey] = fsAgg
@@ -1210,6 +1222,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                                 fsAgg.fuelExpense = fsAgg.fuelExpense + fieldFuel
                                 fsAgg.sessionDuration = fsAgg.sessionDuration + (fStat.sessionDuration or 0)
                                 fsAgg.operationsCount = fsAgg.operationsCount + math.max(1, fStat.operationsCount or 0)
+                                fsAgg.qualityImpSum = (fsAgg.qualityImpSum or 0) + (fStat.qualityImpSum or 0)
+                                fsAgg.qualityCrkSum = (fsAgg.qualityCrkSum or 0) + (fStat.qualityCrkSum or 0)
+                                fsAgg.qualityVolL = (fsAgg.qualityVolL or 0) + (fStat.qualityVolL or 0)
                                 if fStat.reasons then
                                     for rK, rV in pairs(fStat.reasons) do
                                         fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
@@ -1240,9 +1255,17 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     agg.fuelExpense = fsAgg.fuelExpense
                     agg.sessionDuration = math.max(agg.sessionDuration, fsAgg.sessionDuration)
                     agg.operationsCount = math.max(agg.operationsCount, fsAgg.operationsCount)
+                    agg.qualityImpSum = fsAgg.qualityImpSum or agg.qualityImpSum or 0
+                    agg.qualityCrkSum = fsAgg.qualityCrkSum or agg.qualityCrkSum or 0
+                    agg.qualityVolL = fsAgg.qualityVolL or agg.qualityVolL or 0
                     agg.reasons = fsAgg.reasons
                 else
                     agg.operationsCount = math.max(agg.operationsCount, fsAgg.operationsCount)
+                    if (fsAgg.qualityVolL or 0) > (agg.qualityVolL or 0) then
+                        agg.qualityImpSum = fsAgg.qualityImpSum or 0
+                        agg.qualityCrkSum = fsAgg.qualityCrkSum or 0
+                        agg.qualityVolL = fsAgg.qualityVolL or 0
+                    end
                     if sumReasonValues(fsAgg.reasons) > 0 and fsAgg.harvestedLiters >= agg.harvestedLiters * 0.85 then
                         agg.reasons = fsAgg.reasons
                     end
@@ -1340,6 +1363,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             fuelExpense = 0,
                             sessionDuration = 0,
                             operationsCount = 0,
+                            qualityImpSum = 0,
+                            qualityCrkSum = 0,
+                            qualityVolL = 0,
                             reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                         }
                         liveByGroup[gk] = liveAgg
@@ -1356,6 +1382,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     liveAgg.fuelExpense = liveAgg.fuelExpense + ((fuelUsed > 0 and fuelUsed or (areaHa * 18.0)) * 1.45)
                     liveAgg.sessionDuration = liveAgg.sessionDuration + (mTrip.sessionDuration or 0)
                     liveAgg.operationsCount = liveAgg.operationsCount + 1
+                    liveAgg.qualityImpSum = (liveAgg.qualityImpSum or 0) + (mTrip.qualityImpSum or 0)
+                    liveAgg.qualityCrkSum = (liveAgg.qualityCrkSum or 0) + (mTrip.qualityCrkSum or 0)
+                    liveAgg.qualityVolL = (liveAgg.qualityVolL or 0) + (mTrip.qualityVolL or 0)
                     if mTrip.reasons then
                         for rK, rV in pairs(mTrip.reasons) do
                             liveAgg.reasons[rK] = (liveAgg.reasons[rK] or 0) + (rV or 0)
@@ -1383,11 +1412,21 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     agg.fuelExpense = live.fuelExpense
                     agg.sessionDuration = math.max(agg.sessionDuration or 0, live.sessionDuration)
                     agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
+                    if (live.qualityVolL or 0) > (agg.qualityVolL or 0) then
+                        agg.qualityImpSum = live.qualityImpSum or 0
+                        agg.qualityCrkSum = live.qualityCrkSum or 0
+                        agg.qualityVolL = live.qualityVolL or 0
+                    end
                     if sumReasonValues(live.reasons) > sumReasonValues(agg.reasons) then
                         agg.reasons = live.reasons
                     end
                 else
                     agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
+                    if (live.qualityVolL or 0) > (agg.qualityVolL or 0) then
+                        agg.qualityImpSum = live.qualityImpSum or 0
+                        agg.qualityCrkSum = live.qualityCrkSum or 0
+                        agg.qualityVolL = live.qualityVolL or 0
+                    end
                 end
             elseif live.harvestedLiters >= 250 or live.harvestedAreaHa >= 0.04 then
                 aggregatedMap[gk] = live
@@ -1494,6 +1533,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             isContract = isContract,
                             harvestedLiters = harvL,
                             harvestedMassKg = (f.harvestedMassKg and f.harvestedMassKg > 0) and f.harvestedMassKg or (harvT * 1000.0),
+                            qualityImpSum = f.qualityImpSum or 0,
+                            qualityCrkSum = f.qualityCrkSum or 0,
+                            qualityVolL = f.qualityVolL or 0,
                             harvestedTons = harvT,
                             harvestedAreaHa = area,
                             nominalAreaHa = f.nominalAreaHa or 0,
@@ -1618,6 +1660,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 rankDisplay = ((bioVol > 0) or (not isLossEnabled)) and string.format("[%s]", rk) or "--",
                 operationsCount = agg.operationsCount or 1,
                 sessionDuration = agg.sessionDuration or 0,
+                qualityImpSum = agg.qualityImpSum or 0,
+                qualityCrkSum = agg.qualityCrkSum or 0,
+                qualityVolL = agg.qualityVolL or 0,
                 dominantCauseText = safeL10n(reasonKey, dom or "Speed"),
                 reasons = agg.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 opsLog = opsByGroup[groupKey] or {},
@@ -1962,6 +2007,12 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 strawStateKey = (sumHarvArea > 0.04) and "not_collected" or "expected"
             end
 
+            local sumQImp, sumQCrk, sumQVol = 0, 0, 0
+            for _, c in ipairs(crops) do
+                sumQImp = sumQImp + (c.qualityImpSum or 0)
+                sumQCrk = sumQCrk + (c.qualityCrkSum or 0)
+                sumQVol = sumQVol + (c.qualityVolL or 0)
+            end
             table.insert(result, {
                 isOverview = false,
                 fieldKey = fKey,
@@ -2008,6 +2059,9 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 rankDisplay = ((bioVol > 0) or (not isLossEnabled)) and string.format("[%s]", rk) or "--",
                 operationsCount = sumOps,
                 sessionDuration = sumDur,
+                qualityImpSum = sumQImp,
+                qualityCrkSum = sumQCrk,
+                qualityVolL = sumQVol,
                 dominantCauseText = safeL10n(rKey, dom or "Speed"),
                 reasons = sumReasons,
                 opsLog = mergedOps,
@@ -2591,6 +2645,30 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
     if self.detailHarvYieldVal then
         self.detailHarvYieldVal:setText(item.yield or "--")
+    end
+    if self.detailHarvQualityVal then
+        local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local qMode = (rhmSettings and rhmSettings.grainQualityMode) or 3
+        local qVol = item.qualityVolL or 0
+        if qMode <= 1 or qVol <= 0.1 then
+            self.detailHarvQualityVal:setText("--")
+            RHM_UIColors.applyTextColor(self.detailHarvQualityVal, COLOR_DIM)
+        else
+            local avgImp = (item.qualityImpSum or 0) / qVol
+            local avgCrk = (item.qualityCrkSum or 0) / qVol
+            local grade = 2
+            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                grade = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+            end
+            local clsLbl = safeL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+            self.detailHarvQualityVal:setText(string.format("%s · %.1f%% / %.1f%%", clsLbl, avgImp, avgCrk))
+            local qCol = RHM_UIColors.WHITE
+            if grade == 1 then qCol = COLOR_PROFIT
+            elseif grade == 3 then qCol = COLOR_YELLOW
+            elseif grade == 4 then qCol = COLOR_WARN
+            end
+            RHM_UIColors.applyTextColor(self.detailHarvQualityVal, qCol)
+        end
     end
     if self.detailHarvDurVal then
         self.detailHarvDurVal:setText(formatDurationStr(item.sessionDuration))

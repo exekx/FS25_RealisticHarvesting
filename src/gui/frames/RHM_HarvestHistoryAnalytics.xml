@@ -60,6 +60,18 @@
             <Bitmap id="slopeBarBg" profile="rhmGaugeTrack" position="86px -379px" size="500px 8px" />
             <Bitmap id="slopeBarFill" profile="rhmGaugeFill" position="86px -379px" size="10px 8px" />
             <Text profile="rhmGaugeEdgeLabel" position="596px -376px" size="36px 14px" text="100%" textAlignment="right" />
+
+            <!-- Seasonal Crop Quality & Elevator Impact Summary -->
+            <Bitmap profile="rhmDividerLine" position="24px -404px" size="622px 1px" />
+            <Text profile="rhmCardSubValue" position="24px -414px" size="622px 16px" text="$l10n_rhm_quality_analytics_title" />
+
+            <Text profile="rhmCardDetailText" position="24px -436px" size="300px 14px" text="$l10n_rhm_quality_grade_title" />
+            <Text profile="rhmCardValue" id="analyticsQualityGradeText" position="24px -454px" size="300px 26px" text="--" textSize="20px" />
+            <Text profile="rhmCardDetailText" id="analyticsQualityBreakdownText" position="24px -484px" size="300px 18px" text="--" />
+
+            <Text profile="rhmCardDetailText" position="346px -436px" size="300px 14px" text="$l10n_rhm_quality_elevator_impact" textAlignment="right" />
+            <Text profile="rhmCardValue" id="analyticsElevatorDeltaText" position="346px -454px" size="300px 26px" text="$0" textSize="20px" textAlignment="right" />
+            <Text profile="rhmCardDetailText" id="analyticsElevatorSubText" position="346px -484px" size="300px 18px" text="--" textAlignment="right" />
         </GuiElement>
 
         <!-- RIGHT PANEL: Scorecard & Operator Recommendations -->

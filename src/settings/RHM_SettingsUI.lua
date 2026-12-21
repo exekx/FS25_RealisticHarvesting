@@ -223,6 +223,20 @@ function RHMSettingsUI.inject(settings)
         end)
     RHMSettingsUI.difficultyLossOption = lossOpt
 
+    local qualityModeOptions = {
+        g_i18n:hasText("rhm_grain_quality_off") and g_i18n:getText("rhm_grain_quality_off") or "Off",
+        g_i18n:hasText("rhm_grain_quality_analytics") and g_i18n:getText("rhm_grain_quality_analytics") or "Analytics Only",
+        g_i18n:hasText("rhm_grain_quality_full") and g_i18n:getText("rhm_grain_quality_full") or "Full (Pricing)",
+    }
+    local qualityModeOpt = addMultiRow(settingsPage, gameLayout, "grain_quality_mode", "rhm_grain_quality_mode_short", "rhm_grain_quality_mode_long",
+        qualityModeOptions, settings.grainQualityMode or 3,
+        function(val)
+            if not settings:canChangeServerSettings() then return end
+            settings.grainQualityMode = val
+            settings:saveAndSync("grainQualityMode")
+        end)
+    RHMSettingsUI.grainQualityModeOption = qualityModeOpt
+
     -- === GAME SETTINGS SECTION 2: Environment & Field Factors ===
     addSection(settingsPage, "rhm_section_environment", gameLayout)
 
@@ -577,6 +591,7 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.unloadingLoadOption,     (settings.enableUnloadingLoad ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.cropLossOption,          lossOn and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.difficultyLossOption,    settings.difficultyLoss, (not isAdmin) or (not lossOn))
+    setOpt(RHMSettingsUI.grainQualityModeOption,  settings.grainQualityMode or 3, not isAdmin)
 
     -- Game Settings: Environment & Field
     setOpt(RHMSettingsUI.moistureEnableOption,    moistOn and 2 or 1, not isAdmin)

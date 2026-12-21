@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Buruienile fibroase se înfășoară pe tambur și măresc rezistența mecanică și sarcina motorului (până la +25%). Dezactivați pentru a anula impactul buruienilor." />
         <text name="rhm_unloading_load_short" text="Sarcină șnec de descărcare" />
         <text name="rhm_unloading_load_long" text="Simulează puterea mecanică consumată de șnecul sau banda de descărcare (aprox. 7–10% sarcină motor), reducând ușor viteza de lucru la descărcarea din mers. Dezactivează pentru a elimina această sarcină." />
+        <text name="rhm_grain_quality_mode_short" text="Calitate și clase" />
+        <text name="rhm_grain_quality_mode_long" text="Urmărește impuritățile, boabele sparte, returnarea și clasele de calitate (1–4) la cereale, rădăcinoase, struguri și măsline. Modul complet ajustează prețul (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Oprit" />
+        <text name="rhm_grain_quality_analytics" text="Doar analiză" />
+        <text name="rhm_grain_quality_full" text="Complet (preț)" />
+        <text name="rhm_strategy_label" text="Strategie" />
+        <text name="rhm_strategy_balanced" text="Echilibru" />
+        <text name="rhm_strategy_purity" text="Puritate" />
+        <text name="rhm_strategy_throughput" text="Viteză" />
+        <text name="rhm_quality_grade_title" text="Clasă calitate" />
+        <text name="rhm_quality_class_1" text="Clasa 1" />
+        <text name="rhm_quality_class_2" text="Clasa 2" />
+        <text name="rhm_quality_class_3" text="Clasa 3" />
+        <text name="rhm_quality_class_4" text="Clasa 4" />
+        <text name="rhm_quality_impurity_short" text="Impurit." />
+        <text name="rhm_quality_cracked_short" text="Spart" />
+        <text name="rhm_quality_tailings_short" text="Retur" />
+        <text name="rhm_quality_dirt_short" text="Pământ" />
+        <text name="rhm_quality_bruise_short" text="Deterior." />
+        <text name="rhm_quality_leaves_short" text="Frunze" />
         <text name="rhm_fleet_badge_mission" text="[Contract]" />
         <text name="rhm_fleet_badge_leased" text="[Închiriat]" />
         <text name="rhm_cause_settings" text="Setări și calibrare combină" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="UMED" />
         <text name="rhm_oem_status_clods" text="BULGĂRI" />
         <text name="rhm_oem_status_dry" text="PREA USCAT" />
+        <text name="rhm_finance_quality_bonus" text="Bonus calitate cereale" />
+        <text name="rhm_finance_quality_penalty" text="Deducere calitate cereale" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Clasă de calitate" />
+        <text name="rhm_quality_analytics_title" text="Calitate sezonieră și impact siloz" />
+        <text name="rhm_quality_elevator_impact" text="Bonus / deducere de calitate" />
+        <text name="rhm_quality_graded_sales" text="%d livrări clasificate" />
+        <text name="rhm_ui_btn_factory" text="Fabrică" />
+        <text name="rhm_oem_badge_factory" text="FABRICĂ" />
+        <text name="rhm_oem_base_tick" text="Bază" />
+        <text name="rhm_oem_advisor_t3" text="Consilier [T3]" />
+        <text name="rhm_adv_optimal" text="Setări echilibrate pentru parcelă" />
+        <text name="rhm_adv_fan_up" text="Pleavă/impurități: crește ventilatorul" />
+        <text name="rhm_adv_fan_dn" text="Pierdere suflare: scade ventilatorul" />
+        <text name="rhm_adv_rot_up" text="Treierat slab: crește rotorul" />
+        <text name="rhm_adv_rot_dn" text="Boabe sparte: scade rotorul" />
+        <text name="rhm_adv_conc_up" text="Boabe strivite: deschide contrabătătorul" />
+        <text name="rhm_adv_conc_dn" text="Spice netreierate: strânge contrabătătorul" />
+        <text name="rhm_adv_up_open" text="Pierdere sită: deschide superioară" />
+        <text name="rhm_adv_up_close" text="Retur mare: închide superioară" />
+        <text name="rhm_adv_lo_open" text="Retur mare: deschide inferioară" />
+        <text name="rhm_adv_lo_close" text="Impurități mari: închide inferioară" />
+        <text name="rhm_adv_root_fan_up" text="Mult pământ: crește debitul de aer" />
+        <text name="rhm_adv_root_fan_dn" text="Pierderi mari: scade aerul" />
+        <text name="rhm_adv_root_rot_up" text="Tuberculi murdari: accelerează rolele" />
+        <text name="rhm_adv_root_rot_dn" text="Lovituri mari: încetinește rolele" />
+        <text name="rhm_adv_root_fdr_up" text="Crește fluxul de alimentare" />
+        <text name="rhm_adv_root_fdr_dn" text="Redu viteza de alimentare" />
+        <text name="rhm_adv_spec_rot_up" text="Fructe rămase: crește scuturătorul" />
+        <text name="rhm_adv_spec_rot_dn" text="Fructe strivite: scade scuturătorul" />
+        <text name="rhm_adv_spec_fan_up" text="Multe frunze: crește extractorul" />
+        <text name="rhm_adv_spec_fan_dn" text="Pierdere fructe: scade ventilatorul" />
+        <text name="rhm_adv_spec_fdr_up" text="Accelerează transportorul" />
+        <text name="rhm_adv_spec_fdr_dn" text="Încetinește transportorul" />
+        <text name="rhm_adv_forage_up" text="Crește viteza pentru biomasă" />
+        <text name="rhm_adv_forage_dn" text="Scade viteza pentru putere" />
+        <text name="rhm_probe_err_use_soil_probe" text="Rădăcinoase: folosește TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Încărcătură curată în limite" />
+        <text name="rhm_probe_adv_root_dirt" text="Mult pământ: crește aer / role" />
+        <text name="rhm_probe_adv_root_bruise" text="Lovituri mari: redu rolele" />
+        <text name="rhm_probe_adv_root_mixed" text="Verifică aerul și turația rolelor" />
     </texts>
 </l10n>

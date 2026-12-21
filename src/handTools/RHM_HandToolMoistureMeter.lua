@@ -349,6 +349,12 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         isRaining = false,
         isContainer = false,
         isExternalSource = false,
+        hasQuality = false,
+        impurityPct = 0.0,
+        crackedPct = 0.0,
+        grainGrade = 0,
+        qualityPriceMod = 0.0,
+        qualityMachineType = "grain",
     }
 
     -- Load dedicated 2D probe audio samples
@@ -684,6 +690,12 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
         r.valid = false
         r.isContainer = false
         r.isExternalSource = false
+        r.hasQuality = false
+        r.impurityPct = 0.0
+        r.crackedPct = 0.0
+        r.grainGrade = 0
+        r.qualityPriceMod = 0.0
+        r.qualityMachineType = "grain"
         r.fieldId = 0
         r.title = getL10n("rhm_probe_disabled_title", "Moisture system disabled")
         r.sourceTag = "--"
@@ -729,17 +741,27 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     r.valid = false
     r.isContainer = false
     r.isExternalSource = false
+    r.hasQuality = false
+    r.impurityPct = 0.0
+    r.crackedPct = 0.0
+    r.grainGrade = 0
+    r.qualityPriceMod = 0.0
+    r.qualityMachineType = "grain"
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
 
     local cropName = nil
     local cropTitle = nil
     local cropFillTypeIdx = nil
+    local matchedFuIdx = 1
+    local matchedBatch = nil
+    local matchedCombineSpec = nil
     local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
     local sourceTag = fieldPrefixUpper
     local isContainer = false
     local overrideMoisture = nil
     local isExtSync = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.isUsingExternalProvider ~= nil and RHM_MoistureAdapter.isUsingExternalProvider() == true)
+    local qMgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
 
     -- 1) Vehicle / Combine / Trailer
     if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil then
@@ -761,8 +783,10 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                             cropName = fn
                             cropTitle = ft
                             cropFillTypeIdx = fu.fillType
+                            matchedFuIdx = i
                             if isCombineObj then
                                 local cSpec = obj.spec_rhm_Combine
+                                matchedCombineSpec = cSpec
                                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
                                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
                                     if extObj ~= nil and extObj > 0 then
@@ -777,11 +801,20 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                     end
                                 end
                             else
+                                if qMgr ~= nil and obj.uniqueId ~= nil then
+                                    matchedBatch = qMgr:getVehicleBatch(obj.uniqueId, i)
+                                    if matchedBatch == nil then
+                                        matchedBatch = qMgr:getFirstVehicleBatch(obj.uniqueId)
+                                    end
+                                end
                                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
                                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
                                     if extObj ~= nil and extObj > 0 then
                                         overrideMoisture = extObj
                                     end
+                                end
+                                if overrideMoisture == nil and matchedBatch ~= nil and (matchedBatch.moisture or 0) > 0.1 then
+                                    overrideMoisture = matchedBatch.moisture
                                 end
                                 if overrideMoisture == nil and mSys ~= nil and mSys.getContainerMoisture ~= nil and obj.uniqueId ~= nil then
                                     local storedM = mSys:getContainerMoisture(obj.uniqueId)
@@ -823,20 +856,41 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
             end
 
             if not isCombineObj and overrideMoisture == nil then
-                r.valid = false
-                r.isContainer = true
-                r.title = cropTitle or cropName
-                r.sourceTag = sourceTag
-                r.statusBadge = "--"
-                r.primaryPct = 0.0
-                r.limitPct = 14.5
-                r.strawPct = 0.0
-                r.trendPerHour = 0.0
-                r.microText = "--"
-                r.forecastText = getL10n("rhm_probe_no_stored_data", "No moisture record for this load")
-                r.adviceText = ""
-                r.severity = 1
-                return
+                local resolvedMType = (cropFillTypeIdx ~= nil and RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType)
+                    and RHM_GrainQualityManager.resolveQualityMachineType(cropFillTypeIdx) or nil
+                if resolvedMType == "root" then
+                    r.valid = false
+                    r.isContainer = true
+                    r.title = cropTitle or cropName
+                    r.sourceTag = sourceTag
+                    r.statusBadge = "--"
+                    r.primaryPct = 0.0
+                    r.limitPct = 14.5
+                    r.strawPct = 0.0
+                    r.trendPerHour = 0.0
+                    r.microText = "--"
+                    r.forecastText = getL10n("rhm_probe_err_use_soil_probe", "Root crop: use TerraProbe S1")
+                    r.adviceText = ""
+                    r.severity = 1
+                    return
+                elseif matchedBatch ~= nil then
+                    overrideMoisture = matchedBatch.moisture or 0.0
+                else
+                    r.valid = false
+                    r.isContainer = true
+                    r.title = cropTitle or cropName
+                    r.sourceTag = sourceTag
+                    r.statusBadge = "--"
+                    r.primaryPct = 0.0
+                    r.limitPct = 14.5
+                    r.strawPct = 0.0
+                    r.trendPerHour = 0.0
+                    r.microText = "--"
+                    r.forecastText = getL10n("rhm_probe_no_stored_data", "No moisture record for this load")
+                    r.adviceText = ""
+                    r.severity = 1
+                    return
+                end
             end
         end
     end
@@ -883,6 +937,34 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
         spec, mSys, tx, tz, cropName, cropTitle, cropFillTypeIdx,
         sourceTag, false, isContainer, overrideMoisture, isExtSync, false
     )
+
+    -- Populate container crop quality metrics (Grain / Specialty) when tracking is enabled
+    if r.valid == true and isContainer and qMgr ~= nil and qMgr:getQualityMode() > 1 then
+        local qMType = RHM_GrainQualityManager.resolveQualityMachineType(cropFillTypeIdx)
+        if qMType ~= nil then
+            local imp, crk = nil, nil
+            if matchedCombineSpec ~= nil and (matchedCombineSpec.data == nil or matchedCombineSpec.data.hasQualitySupport ~= false) then
+                imp = (matchedCombineSpec.tankImpurityPct ~= nil and matchedCombineSpec.tankImpurityPct)
+                    or (matchedCombineSpec.data and matchedCombineSpec.data.impurityPct) or nil
+                crk = (matchedCombineSpec.tankCrackedPct ~= nil and matchedCombineSpec.tankCrackedPct)
+                    or (matchedCombineSpec.data and matchedCombineSpec.data.crackedPct) or nil
+            elseif matchedBatch ~= nil then
+                imp = matchedBatch.impurity or 0.0
+                crk = matchedBatch.cracked or 0.0
+                qMType = matchedBatch.machineType or qMType
+            end
+            if imp ~= nil and crk ~= nil then
+                local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+                local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, r.primaryPct, r.limitPct, hasExtMoist)
+                r.hasQuality = true
+                r.impurityPct = imp
+                r.crackedPct = crk
+                r.grainGrade = grade
+                r.qualityPriceMod = priceMod
+                r.qualityMachineType = qMType
+            end
+        end
+    end
 end
 
 function RHM_HandToolMoistureMeter:populateCropReading(
@@ -1009,11 +1091,117 @@ end
 function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     local r = spec.reading
     r.instrumentMode = "soil"
+    r.hasQuality = false
+    r.impurityPct = 0.0
+    r.crackedPct = 0.0
+    r.grainGrade = 0
+    r.qualityPriceMod = 0.0
+    r.qualityMachineType = "root"
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
 
     local isExtSync = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.isUsingExternalProvider ~= nil
         and RHM_MoistureAdapter.isUsingExternalProvider() == true)
+
+    -- 0) Root crop harvester or trailer carrying a tracked root-crop batch (Dirt Tare / Bruised / Grade)
+    local qMgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil
+        and qMgr ~= nil and qMgr:getQualityMode() > 1 then
+        local obj = g_currentMission:getNodeObject(hitObjId)
+        if obj ~= nil and obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
+            local fillUnits = obj:getFillUnits()
+            if fillUnits ~= nil then
+                local isCombineObj = (obj.spec_rhm_Combine ~= nil)
+                for i = 1, #fillUnits do
+                    local fu = fillUnits[i]
+                    if fu ~= nil and fu.fillLevel ~= nil and fu.fillLevel > 1.0 and fu.fillType ~= nil and fu.fillType ~= FillType.UNKNOWN then
+                        local qMType = RHM_GrainQualityManager.resolveQualityMachineType(fu.fillType)
+                        if qMType == "root" then
+                            local fn, ft = resolveCropFillInfo(fu.fillType)
+                            local imp, crk, moist = nil, nil, nil
+                            if isCombineObj then
+                                local cSpec = obj.spec_rhm_Combine
+                                if cSpec.data == nil or cSpec.data.hasQualitySupport ~= false then
+                                    imp = (cSpec.tankImpurityPct ~= nil and cSpec.tankImpurityPct)
+                                        or (cSpec.data and cSpec.data.impurityPct) or 0.0
+                                    crk = (cSpec.tankCrackedPct ~= nil and cSpec.tankCrackedPct)
+                                        or (cSpec.data and cSpec.data.crackedPct) or 0.0
+                                    moist = (cSpec.tankMoisturePct ~= nil and cSpec.tankMoisturePct > 0.1) and cSpec.tankMoisturePct
+                                        or (cSpec.data and cSpec.data.moisture) or 19.0
+                                end
+                            elseif obj.uniqueId ~= nil then
+                                local batch = qMgr:getVehicleBatch(obj.uniqueId, i) or qMgr:getFirstVehicleBatch(obj.uniqueId)
+                                if batch ~= nil and batch.machineType == "root" then
+                                    imp = batch.impurity or 0.0
+                                    crk = batch.cracked or 0.0
+                                    moist = (batch.moisture and batch.moisture > 0.1) and batch.moisture or 19.0
+                                end
+                            end
+                            if imp ~= nil and crk ~= nil then
+                                local sample = (mSys ~= nil) and mSys:sampleInto(spec._sample, tx, tz, fn, "root", false) or nil
+                                local limitPct = (sample and sample.moistureLimitPct) or 22.0
+                                local minDryPct = (sample and sample.moistureMinDryPct) or 14.0
+                                local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
+                                r.mode = "grain"
+                                r.valid = true
+                                r.isContainer = true
+                                r.isExternalSource = false
+                                r.title = ft or fn or "Root Crop"
+                                r.sourceTag = isCombineObj
+                                    and string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
+                                    or string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
+                                r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+                                r.primaryPct = moist
+                                r.limitPct = limitPct
+                                r.minDryPct = minDryPct
+                                r.hasQuality = true
+                                r.impurityPct = imp
+                                r.crackedPct = crk
+                                r.grainGrade = grade
+                                r.qualityPriceMod = priceMod
+                                r.qualityMachineType = "root"
+                                r.trendPerHour = 0.0
+                                r.microText = "--"
+                                r.forecastText = "--"
+                                if grade == 1 or grade == 2 then
+                                    r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                                    r.adviceText = getL10n("rhm_probe_adv_root_ok", "Clean load within standard limits")
+                                    r.severity = 0
+                                else
+                                    r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                                    if (imp or 0) > (crk or 0) + 0.6 then
+                                        r.adviceText = getL10n("rhm_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
+                                    elseif (crk or 0) > (imp or 0) + 0.6 then
+                                        r.adviceText = getL10n("rhm_probe_adv_root_bruise", "High bruising: reduce roller speed")
+                                    else
+                                        r.adviceText = getL10n("rhm_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
+                                    end
+                                    r.severity = (grade == 3) and 2 or 3
+                                end
+                                return
+                            else
+                                r.valid = false
+                                r.isContainer = true
+                                r.title = ft or fn or "Root Crop"
+                                r.sourceTag = isCombineObj
+                                    and string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
+                                    or string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
+                                r.statusBadge = "--"
+                                r.primaryPct = 0.0
+                                r.limitPct = 22.0
+                                r.trendPerHour = 0.0
+                                r.microText = "--"
+                                r.forecastText = getL10n("rhm_probe_no_stored_data", "No quality record for this load")
+                                r.adviceText = ""
+                                r.severity = 1
+                                return
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
 
     -- 1) Spear probe in a Bale (straw / hay / grass silage bales)
     if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil then

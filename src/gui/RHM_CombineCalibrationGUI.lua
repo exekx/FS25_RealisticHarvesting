@@ -554,8 +554,8 @@ local TIER_THEMES = {
         trackGroove  = UI_CONFIG.colors.trackGroove,
         trackFill    = UI_CONFIG.colors.trackFill,
         trackThumb   = UI_CONFIG.colors.thumbBg,
-        hasSweetSpot = true,
-        hasLiveCards = false,
+        hasSweetSpot = false,
+        hasLiveCards = true,
         hasAiAuto    = false,
         badgeKey     = "rhm_ui_tier2_sensors",
         defaultBadge = "TIER 2 - SENSORS",
@@ -758,10 +758,6 @@ function RHMCombineCalibrationGUI.new(modDirectory)
     -- Dedicated Calibration Tablet & Telemetry UI Atlas Slices (from textures/rhm_atlas.dds, 1024x1024)
     self.atlasOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
 
-    -- Full-resolution Rugged Tablet Chassis Frame (Exact 802x573 Figma Asset)
-    local frameTexturePath = Utils.getFilename("textures/tablet_frame.png", self.modDirectory)
-    self.frameOverlay = Overlay.new(frameTexturePath, 0, 0, 1, 1)
-
     -- EN: White sprites and high-contrast indicators for dynamic tinting via overlay:setColor.
     -- UA: Білі спрайти та висококонтрастні індикатори для динамічного тонування через overlay:setColor.
     local uiSlices = {
@@ -864,13 +860,32 @@ function RHMCombineCalibrationGUI:delete()
         self.atlasOverlay:delete()
         self.atlasOverlay = nil
     end
-    if self.frameOverlay then
-        self.frameOverlay:delete()
-        self.frameOverlay = nil
-    end
     self.roundedUVs = nil
     self.iconUVs = nil
     self.uiUVs = nil
+end
+
+---EN: Renders the 9-slice rugged tablet chassis from rhm_atlas.dds (exact corner proportions without stretching).
+---UA: Малює 9-slice корпус планшета з rhm_atlas.dds (чіткі кути без розтягування).
+function RHMCombineCalibrationGUI:drawChassis9Slice(x, y, w, h, cW, cH)
+    if not (self.uiUVs and self.uiUVs["chassis_tl"]) then
+        return false
+    end
+    local midW = math.max(0, w - cW * 2)
+    local midH = math.max(0, h - cH * 2)
+
+    self:drawUITexture("chassis_bl", x, y, cW, cH)
+    self:drawUITexture("chassis_b",  x + cW, y, midW, cH)
+    self:drawUITexture("chassis_br", x + cW + midW, y, cW, cH)
+
+    self:drawUITexture("chassis_l",  x, y + cH, cW, midH)
+    self:drawUITexture("chassis_c",  x + cW, y + cH, midW, midH)
+    self:drawUITexture("chassis_r",  x + cW + midW, y + cH, cW, midH)
+
+    self:drawUITexture("chassis_tl", x, y + cH + midH, cW, cH)
+    self:drawUITexture("chassis_t",  x + cW, y + cH + midH, midW, cH)
+    self:drawUITexture("chassis_tr", x + cW + midW, y + cH + midH, cW, cH)
+    return true
 end
 
 ---EN: Converts Figma absolute pixel coordinates to pixel-snapped normalized screen coordinates.
@@ -1654,15 +1669,10 @@ function RHMCombineCalibrationGUI:draw()
     if isOemStyle then
         RHM_CombineOEMTerminal.draw(self, spec, memory, activeParams, machineType, packageLevel, cachedCropSettings, harvestContext, theme)
     else
-        -- 1. Outer Rugged Tablet Chassis & Screen (no topBarShift)
+        -- 1. Outer Rugged Tablet Chassis & Screen (9-slice from rhm_atlas.dds, no topBarShift)
         local chX, chY, chW, chH = self:figmaToScreen(0, 0, UI_CONFIG.layout.artboardW, UI_CONFIG.layout.artboardH, true)
-        if self.frameOverlay then
-            self.frameOverlay:setPosition(chX, chY)
-            self.frameOverlay:setDimension(chW, chH)
-            self.frameOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
-            self.frameOverlay:setColor(1, 1, 1, 1)
-            self.frameOverlay:render()
-        else
+        local _, _, cW, cH = self:figmaToScreen(0, 0, 12, 12, true)
+        if not self:drawChassis9Slice(chX, chY, chW, chH, cW, cH) then
             self:drawRoundedBox(chX, chY, chW, chH, UI_CONFIG.colors.chassisBg, nil, UI_CONFIG.layout.chassisRadius)
             local bPad = UI_CONFIG.layout.bezelPad
             local scX, scY, scW, scH = self:figmaToScreen(bPad, bPad, UI_CONFIG.layout.artboardW - bPad * 2, UI_CONFIG.layout.artboardH - bPad * 2, true)
@@ -1678,8 +1688,8 @@ function RHMCombineCalibrationGUI:draw()
         -- 5. Main Content depending on Active Tab
         local isStrictTierClassic = (not g_realisticHarvestManager) or (not g_realisticHarvestManager.settings) or (g_realisticHarvestManager.settings.tierProgressionMode ~= 2)
         if self.activeTab == 1 then
-            -- Telemetry Cards (Tier 3+ Live Telemetry Gauge Cards, or unlocked in Free Telemetry mode)
-            if (not isStrictTierClassic) or theme.hasLiveCards then
+            -- Telemetry Cards (Tier 2+ unlocked, Tier 1 Strict locked)
+            if (not isStrictTierClassic) or (packageLevel >= 2) or theme.hasLiveCards then
                 self:drawTelemetryCards(spec, memory, harvestContext, machineType, theme)
             end
 
@@ -1861,7 +1871,7 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
         verText = "v" .. tostring(RHM_Api.VERSION)
         self._cachedVersionText = verText
     end
-    verText = verText or "v1.6.5.5-beta-1"
+    verText = verText or "v1.6.6.0-beta-1"
     local verFontSize = 11.2 * fScale
     local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (170.0 / UI_CONFIG.layout.artboardW * ui.w)
     local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (68.0 / UI_CONFIG.layout.artboardW * ui.w)
@@ -2189,6 +2199,54 @@ function RHMCombineCalibrationGUI:drawHorizontalTabs(theme)
     end
 
     self:drawClogRiskStrip(372)
+
+    -- Tier 4 Harvest Strategy cycle pill (free slot x = 382..498, y = 57, h = 21)
+    local vSpec = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+    local mem = vSpec and vSpec.combineMemory
+    local pkgLvl = (vSpec and vSpec.packageLevel) or 1
+    local sx, sy, sw, sh = self:figmaToScreen(382, UI_CONFIG.layout.tabY + 3, 114, 21)
+    local stratFontSz = 9.4 * fScale
+    if pkgLvl >= 4 and mem ~= nil then
+        local curStrat = mem.harvestStrategy or 1
+        local stratKey = (curStrat == 2 and "rhm_strategy_purity") or (curStrat == 3 and "rhm_strategy_throughput") or "rhm_strategy_balanced"
+        local stratDef = (curStrat == 2 and "PURITY") or (curStrat == 3 and "THROUGHPUT") or "BALANCED"
+        local stratTxt = string.upper((g_i18n and g_i18n:hasText(stratKey)) and g_i18n:getText(stratKey) or stratDef)
+        if utf8Strlen and utf8Substr and utf8Strlen(stratTxt) > 12 then
+            stratTxt = utf8Substr(stratTxt, 0, 11) .. "…"
+        elseif #stratTxt > 13 then
+            stratTxt = string.sub(stratTxt, 1, 12) .. "."
+        end
+        local isHov = self:checkHover(sx, sy, sw, sh)
+        if self.uiUVs and self.uiUVs["pill_status_optimal"] then
+            self:drawUITexture("pill_status_optimal", sx, sy, sw, sh, isHov and {1.15, 1.15, 1.15, 1.0} or {1.0, 1.0, 1.0, 1.0})
+        else
+            self:drawRoundedBox(sx, sy, sw, sh, UI_CONFIG.colors.tabActiveBg, UI_CONFIG.colors.tabActiveBrd, 4)
+        end
+        setTextAlignment(RenderText.ALIGN_CENTER)
+        setTextBold(true)
+        safeSetTextColor(isHov and UI_CONFIG.colors.textWhite or (UI_CONFIG.colors.statusOptimalTxt or UI_CONFIG.colors.activeGreen))
+        renderText(sx + sw * 0.5, sy + (sh - stratFontSz * 0.72) * 0.5, stratFontSz, stratTxt)
+        table.insert(self.buttons, {
+            x = sx, y = sy, w = sw, h = sh,
+            callback = function()
+                if mem and mem.requestSetHarvestStrategy then
+                    local nextStrat = ((mem.harvestStrategy or 1) % 3) + 1
+                    mem:requestSetHarvestStrategy(nextStrat)
+                end
+            end
+        })
+    else
+        if self.uiUVs and self.uiUVs["profile_badge_unsel"] then
+            self:drawUITexture("profile_badge_unsel", sx, sy, sw, sh, {1.0, 1.0, 1.0, 1.0})
+        else
+            self:drawRoundedBox(sx, sy, sw, sh, UI_CONFIG.colors.cardBg, UI_CONFIG.colors.cardBorder, 4)
+        end
+        local lockTxt = string.upper((g_i18n and g_i18n:hasText("rhm_strategy_label")) and g_i18n:getText("rhm_strategy_label") or "STRATEGY") .. " [T4]"
+        setTextAlignment(RenderText.ALIGN_CENTER)
+        setTextBold(true)
+        safeSetTextColor(UI_CONFIG.colors.textDim)
+        renderText(sx + sw * 0.5, sy + (sh - stratFontSz * 0.72) * 0.5, stratFontSz, lockTxt)
+    end
 end
 
 ---EN: Draws the horizontal divider line and live feeder/clog risk pill aligned to the right edge of the tab bar.
@@ -2266,11 +2324,23 @@ function RHMCombineCalibrationGUI:drawClogRiskStrip(lineStartFigmaX)
             end
         end
 
-        -- Right-aligned crisp label to the left of the 79x21 pill
+        -- Right-aligned crisp label constrained so it NEVER collides with Strategy pill (382..496)
         local lblX, lblY, _, _ = self:figmaToScreen(pillX - 8, pillY, 100, pillH)
-        local lblFontSz = 10.0 * fScale
+        local maxLblW = ((pillX - 504) / UI_CONFIG.layout.artboardW) * ui.w
+        local lblFontSz = 9.6 * fScale
         setTextAlignment(RenderText.ALIGN_RIGHT)
         setTextBold(true)
+        if getTextWidth and maxLblW > 0 and getTextWidth(lblFontSz, labelText) > maxLblW then
+            local len = (utf8Strlen and utf8Strlen(labelText)) or #labelText
+            while len > 1 do
+                len = len - 1
+                local cand = (utf8Substr and utf8Substr(labelText, 0, len) or string.sub(labelText, 1, len)) .. "…"
+                if getTextWidth(lblFontSz, cand) <= maxLblW then
+                    labelText = cand
+                    break
+                end
+            end
+        end
         safeSetTextColor((isReversing or (cState >= 2 and clogEnabled)) and textCol or UI_CONFIG.colors.tabInactiveText)
         renderText(lblX, lblY + (pH - lblFontSz * 0.72) * 0.5, lblFontSz, labelText)
 
@@ -2445,6 +2515,25 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
             or ((displayLoss <= 2.5) and UI_CONFIG.colors.criticalOrange or UI_CONFIG.colors.alertRed))
     end
 
+    -- Bunker Quality displays independently of enableCropLoss when grainQualityMode > 1
+    local qModeC3 = (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.grainQualityMode) or 3
+    if qModeC3 > 1 and spec.data and spec.data.hasQualitySupport == true then
+        local gIdx = math.max(1, math.min(4, math.floor(spec.data.grainGrade or 2)))
+        cards[3].title = string.format("%s · C%d", cards[3].title, gIdx)
+        local impLbl, crkLbl
+        if RHM_GrainQualityManager and RHM_GrainQualityManager.getQualityLabels then
+            impLbl, crkLbl = RHM_GrainQualityManager.getQualityLabels(machineType or spec.machineType or "grain")
+        else
+            impLbl = (g_i18n and g_i18n:hasText("rhm_quality_impurity_short")) and g_i18n:getText("rhm_quality_impurity_short") or "Trash"
+            crkLbl = (g_i18n and g_i18n:hasText("rhm_quality_cracked_short")) and g_i18n:getText("rhm_quality_cracked_short") or "Cracked"
+        end
+        cards[3].subStr = string.format("%s %.1f%% · %s %.1f%%", impLbl, spec.data.impurityPct or 0.0, crkLbl, spec.data.crackedPct or 0.0)
+        cards[3].subColor = (gIdx == 1) and UI_CONFIG.colors.activeGreen
+            or ((gIdx == 3) and UI_CONFIG.colors.availableYellow
+            or ((gIdx == 4) and UI_CONFIG.colors.alertRed or UI_CONFIG.colors.textDim))
+    end
+
     local aspect = (g_screenWidth or 1920) / (g_screenHeight or 1080)
 
     for _, c in ipairs(cards) do
@@ -2470,16 +2559,28 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
         local iconSize = ringH * 0.40
         self:drawAtlasIcon(c.icon, dialCenterX - (iconSize / aspect) * 0.5, dialCenterY - iconSize * 0.5, iconSize, c.color)
 
-        -- Right side of card: Metric Title and Large Bold Readout
+        -- Right side of card: Metric Title and Large Bold Readout (with optional quality subline)
         local textStartX = dialCenterX + ringW * 0.5 + (8.0 / 802.0) * ui.w
         setTextAlignment(RenderText.ALIGN_LEFT)
         setTextBold(true)
-        safeSetTextColor(UI_CONFIG.colors.cardTitleText)
-        renderText(textStartX, cY + cH * 0.58, 10.5 * fScale, c.title)
+        if c.subStr ~= nil then
+            safeSetTextColor(UI_CONFIG.colors.cardTitleText)
+            renderText(textStartX, cY + cH * 0.66, 9.6 * fScale, c.title)
 
-        setTextBold(true)
-        safeSetTextColor(c.color)
-        renderText(textStartX, cY + cH * 0.18, 16.0 * fScale, c.valStr)
+            safeSetTextColor(c.color)
+            renderText(textStartX, cY + cH * 0.30, 14.5 * fScale, c.valStr)
+
+            setTextBold(false)
+            safeSetTextColor(c.subColor or UI_CONFIG.colors.textDim)
+            renderText(textStartX, cY + cH * 0.08, 8.2 * fScale, c.subStr)
+        else
+            safeSetTextColor(UI_CONFIG.colors.cardTitleText)
+            renderText(textStartX, cY + cH * 0.58, 10.5 * fScale, c.title)
+
+            setTextBold(true)
+            safeSetTextColor(c.color)
+            renderText(textStartX, cY + cH * 0.18, 16.0 * fScale, c.valStr)
+        end
     end
 
     setTextBold(false)
@@ -2717,23 +2818,8 @@ function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
     local mX, mY, mW, mH = self:figmaToScreen(mFX, mFY, mFW, mFH)
 
     -- 1. Render 9-slice rugged tablet mini-chassis from rhm_atlas.dds (exact 12px bezel corners without stretching)
-    if self.uiUVs and self.uiUVs["chassis_tl"] then
-        local _, _, cW, cH = self:figmaToScreen(0, 0, 12, 12)
-        local midW = math.max(0, mW - cW * 2)
-        local midH = math.max(0, mH - cH * 2)
-
-        self:drawUITexture("chassis_bl", mX, mY, cW, cH)
-        self:drawUITexture("chassis_b",  mX + cW, mY, midW, cH)
-        self:drawUITexture("chassis_br", mX + cW + midW, mY, cW, cH)
-
-        self:drawUITexture("chassis_l",  mX, mY + cH, cW, midH)
-        self:drawUITexture("chassis_c",  mX + cW, mY + cH, midW, midH)
-        self:drawUITexture("chassis_r",  mX + cW + midW, mY + cH, cW, midH)
-
-        self:drawUITexture("chassis_tl", mX, mY + cH + midH, cW, cH)
-        self:drawUITexture("chassis_t",  mX + cW, mY + cH + midH, midW, cH)
-        self:drawUITexture("chassis_tr", mX + cW + midW, mY + cH + midH, cW, cH)
-    else
+    local _, _, cW, cH = self:figmaToScreen(0, 0, 12, 12)
+    if not self:drawChassis9Slice(mX, mY, mW, mH, cW, cH) then
         self:drawRoundedBox(mX, mY, mW, mH, UI_CONFIG.colors.chassisBg, UI_CONFIG.colors.cardBorder, 8, 2)
     end
 
@@ -2806,7 +2892,9 @@ function RHMCombineCalibrationGUI:drawSaveProfileModal(spec, memory, fScale)
     local wetTag = (moist > 0) and string.format("Wet %.0f%%", moist) or "Wet"
     local dryTag = (moist > 0) and string.format("Dry %.0f%%", moist) or "Dry"
     local vehName = (v and v.getName and v:getName()) or "Combine"
-    if string.len(vehName) > 11 then
+    if utf8Strlen and utf8Substr and utf8Strlen(vehName) > 11 then
+        vehName = utf8Substr(vehName, 0, 11)
+    elseif string.len(vehName) > 11 then
         vehName = string.sub(vehName, 1, 11)
     end
     local fieldId = (spec and spec.trip and spec.trip.fieldId and spec.trip.fieldId > 0 and spec.trip.fieldId)
@@ -2913,7 +3001,7 @@ function RHMCombineCalibrationGUI:drawActionFooter(memory, theme, packageLevel)
 
     -- 1. FACTORY RESET at (20, 518, 184, 34)
     local rX, rY, rW, rH = self:figmaToScreen(UI_CONFIG.layout.footerBtn1X, UI_CONFIG.layout.footerY, UI_CONFIG.layout.footerBtn1W, UI_CONFIG.layout.footerH)
-    local resetBtnText = g_i18n:hasText("rhm_ui_btn_reset_defaults") and string.upper(g_i18n:getText("rhm_ui_btn_reset_defaults")) or "RESET TO FACTORY DEFAULTS"
+    local resetBtnText = (g_i18n and g_i18n:hasText("rhm_ui_btn_factory")) and string.upper(g_i18n:getText("rhm_ui_btn_factory")) or "FACTORY"
     self:drawButton(rX, rY, rW, rH, resetBtnText, function()
         if memory and memory.requestResetSettings then memory:requestResetSettings() end
     end, UI_CONFIG.colors.btnResetBg, UI_CONFIG.colors.btnResetBorder, true, 12.0 * fScale, UI_CONFIG.colors.btnResetText, 5, "btn_footer_reset")
@@ -2967,7 +3055,13 @@ end
 ---UA: Малює вкладку [ПРОФІЛІ] відповідно до піксель-перфект макета Figma.
 function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
-    local profiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
+    local mTypeProf = (memory and memory.machineType) or "grain"
+    local profiles = {}
+    if pm and pm.getDisplayProfiles then
+        profiles = pm:getDisplayProfiles(nil, mTypeProf, self.activeVehicle)
+    elseif pm and pm.getNamedProfiles then
+        profiles = pm:getNamedProfiles()
+    end
     local fScale = self.ui.h / UI_CONFIG.layout.artboardH
 
     -- 1. Section Header & Green Notch at (19, 84)
@@ -3113,7 +3207,10 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             safeSetTextColor(titleColor)
             local pNameSize = 13.0 * fScale
             local dispProfileName = tostring(prof.name or prof.cropName)
-            if isProfileActive then
+            if prof.isFactory == true then
+                local fLbl = (g_i18n and g_i18n:hasText("rhm_oem_badge_factory")) and g_i18n:getText("rhm_oem_badge_factory") or "FACTORY"
+                dispProfileName = dispProfileName .. "  [" .. fLbl .. "]"
+            elseif isProfileActive then
                 dispProfileName = dispProfileName .. "  [ACTIVE]"
             end
             renderText(textLeftX, rY + rH * 0.56, pNameSize, dispProfileName)
@@ -3123,20 +3220,16 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
             local cStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("feeder", s.feeder or 50, pMType)) or string.format("%d%%", s.feeder or 50)
             local fStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("fan", s.fan or 50, pMType)) or string.format("%d%%", s.fan or 50)
             local summaryStr
-            if pMType == "forage" then
-                local chStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("chopLength", s.chopLength or 50, pMType)) or string.format("%d%%", s.chopLength or 50)
-                local blStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("blower", s.blower or 50, pMType)) or string.format("%d%%", s.blower or 50)
-                summaryStr = string.format("Chop: %s  |  Blower: %s  |  Load: %d%%", chStr, blStr, s.targetEngineLoad or 90)
-            elseif pMType == "root" then
-                local shStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting and RHM_UnitConverter.formatSetting("shakingIntensity", s.shakingIntensity or 50, pMType)) or string.format("%d%%", s.shakingIntensity or 50)
-                summaryStr = string.format("Shaker: %s  |  Fan: %s  |  Load: %d%%", shStr, fStr, s.targetEngineLoad or 90)
-            else
+            if pMType == "grain" then
                 local uStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
                     and RHM_UnitConverter.formatSetting("upperSieve", s.upperSieve or 50, pMType)) or string.format("%d%%", s.upperSieve or 50)
                 local lStr = (RHM_UnitConverter and RHM_UnitConverter.formatSetting
                     and RHM_UnitConverter.formatSetting("lowerSieve", s.lowerSieve or 50, pMType)) or string.format("%d%%", s.lowerSieve or 50)
                 summaryStr = string.format("Rotor: %s  |  Concave: %s  |  Fan: %s  |  Sieves: %s / %s  |  Load: %d%%",
                     rStr, cStr, fStr, uStr, lStr, s.targetEngineLoad or 90)
+            else
+                summaryStr = string.format("Rotor: %s  |  Feed: %s  |  Fan: %s  |  Load: %d%%",
+                    rStr, cStr, fStr, s.targetEngineLoad or 90)
             end
             setTextBold(isSelected)
             safeSetTextColor(summaryColor)
@@ -3232,7 +3325,8 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     self:drawButton(dX, dY, dW, dH, btnDelText, function()
         if pm and self.selectedProfileIndex and profiles[self.selectedProfileIndex] then
             local toDelete = profiles[self.selectedProfileIndex]
-            pm:deleteNamedProfile(toDelete.id or self.selectedProfileIndex)
+            if toDelete.isFactory == true then return end
+            pm:deleteNamedProfile(toDelete.id)
             if self.selectedProfileIndex > 1 then
                 self.selectedProfileIndex = self.selectedProfileIndex - 1
             end
@@ -3260,6 +3354,7 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
         end
         if pm and self.selectedProfileIndex and profiles[self.selectedProfileIndex] and memory then
             local sel = profiles[self.selectedProfileIndex]
+            if sel.isFactory == true then return end
             local targetName = tostring(sel.name or sel.cropName or memory.currentCrop)
             local targetCrop = tostring(sel.cropName or memory.currentCrop or "WHEAT")
             if memory.saveCurrentProfileNamed then
@@ -3281,7 +3376,8 @@ function RHMCombineCalibrationGUI:drawProfilesTab(memory, theme, packageLevel)
     local btnApplyText = (g_i18n and g_i18n:hasText("rhm_ui_btn_load_preset") and string.upper(g_i18n:getText("rhm_ui_btn_load_preset")))
         or ((g_i18n and g_i18n:hasText("rhm_ui_btn_load_combine") and string.upper(g_i18n:getText("rhm_ui_btn_load_combine"))) or "LOAD PRESET")
     self:drawButton(loadX, loadY, loadW, loadH, btnApplyText, function()
-        if (packageLevel or 1) < 2 then
+        local selCheck = self.selectedProfileIndex and profiles[self.selectedProfileIndex]
+        if (packageLevel or 1) < 2 and (not selCheck or selCheck.isFactory ~= true) then
             local msg = (g_i18n and g_i18n:hasText("rhm_msg_req_tier2") and g_i18n:getText("rhm_msg_req_tier2"))
                      or (g_i18n and g_i18n:hasText("rhm_msg_req_tier3") and g_i18n:getText("rhm_msg_req_tier3"))
                      or "Profiles require Sensors Package (Tier 2)"
@@ -3463,33 +3559,16 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
         end
     end
 
-    -- Sweet Spot Ticks (Sensor / Opti Package)
-    if theme.hasSweetSpot and hasOptimal and optimal then
-        local optRatio = (param == "targetEngineLoad") and ((optimal - 70) / 30.0) or (optimal / 100.0)
-        local tolRatio = (param == "targetEngineLoad") and (tolerance / 30.0) or (tolerance / 100.0)
-        local optMinRatio = math.max(0.0, math.min(1.0, optRatio - tolRatio))
-        local optMaxRatio = math.max(0.0, math.min(1.0, optRatio + tolRatio))
-
-        local tkMinX, tkY, tkW, tkH = self:figmaToScreen(UI_CONFIG.layout.trackX + optMinRatio * trackFWidth - 2, rowTop + 2, 4, 16)
-        local tkMaxX, _, _, _ = self:figmaToScreen(UI_CONFIG.layout.trackX + optMaxRatio * trackFWidth - 2, rowTop + 2, 4, 16)
-
-        if self.uiUVs and self.uiUVs["slider_tick"] then
-            self:drawUITexture("slider_tick", tkMinX, tkY, tkW, tkH)
-            if math.abs(optMaxRatio - optMinRatio) > 0.005 then
-                self:drawUITexture("slider_tick", tkMaxX, tkY, tkW, tkH)
-            end
-        else
-            local function drawProceduralTick(r)
-                local cX = UI_CONFIG.layout.trackX + r * trackFWidth
-                local oX, oY, oW, oH = self:figmaToScreen(cX - 2, rowTop + 2, 4, 16)
-                local iX, iY, iW, iH = self:figmaToScreen(cX - 1, rowTop + 3, 2, 14)
-                self:drawRect(oX, oY, oW, oH, UI_CONFIG.colors.chassisBg)
-                self:drawRect(iX, iY, iW, iH, UI_CONFIG.colors.accent)
-            end
-            drawProceduralTick(optMinRatio)
-            if math.abs(optMaxRatio - optMinRatio) > 0.005 then
-                drawProceduralTick(optMaxRatio)
-            end
+    -- Single subtle neutral Factory Base tick (NO artificial green zones!)
+    if param ~= "targetEngineLoad" and memory and memory.currentCrop
+        and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getFactoryPresetForCrop then
+        local factory = RHM_CombineSettingsDatabase:getFactoryPresetForCrop(memory.currentCrop, { machineType = machineType, skipEnvOffsets = true })
+        local baseVal = factory and factory[param]
+        if baseVal ~= nil then
+            local baseRatio = math.max(0.02, math.min(0.98, baseVal / 100.0))
+            local cX = UI_CONFIG.layout.trackX + baseRatio * trackFWidth
+            local oX, oY, oW, oH = self:figmaToScreen(cX - 1.5, rowTop + 3, 3, 14)
+            self:drawRect(oX, oY, oW, oH, {0.42, 0.44, 0.46, 0.90})
         end
     end
 
@@ -3550,24 +3629,32 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
         local statusTexKey = "pill_status_optimal"
         local statusTextColor = UI_CONFIG.colors.textDim
 
-        if theme.hasSweetSpot and hasOptimal then
-            if isOptimal then
-                statusText = (g_i18n and g_i18n:hasText("rhm_ui_status_optimal")) and g_i18n:getText("rhm_ui_status_optimal") or "OPTIMAL"
+        local isStrictClassic = (not g_realisticHarvestManager) or (not g_realisticHarvestManager.settings) or (g_realisticHarvestManager.settings.tierProgressionMode ~= 2)
+        local hasT3Adv = ((not isStrictClassic) or (packageLevel >= 3)) and (memory ~= nil and memory.computeAdvisorHints ~= nil)
+        if hasT3Adv then
+            local adv = memory:computeAdvisorHints(memory.currentCrop, nil)
+            local dir = (adv and adv.dirs and adv.dirs[param]) or 0
+            if dir > 0 then
+                statusText = "▲ +5%"
+                statusTexKey = "pill_status_warning"
+                statusTextColor = UI_CONFIG.colors.statusWarningTxt
+            elseif dir < 0 then
+                statusText = "▼ -5%"
+                statusTexKey = "pill_status_warning"
+                statusTextColor = UI_CONFIG.colors.statusWarningTxt
+            else
+                statusText = (g_i18n and g_i18n:hasText("rhm_ui_status_optimal")) and g_i18n:getText("rhm_ui_status_optimal") or "OK"
                 statusTexKey = "pill_status_optimal"
                 statusTextColor = UI_CONFIG.colors.statusOptimalTxt
-            elseif val < optimal then
-                statusText = (g_i18n and g_i18n:hasText("rhm_ui_status_low")) and g_i18n:getText("rhm_ui_status_low") or "LOW"
-                local isSevere = (optimal - val) > 20
-                statusTexKey = isSevere and "pill_status_alert" or "pill_status_warning"
-                statusTextColor = isSevere and UI_CONFIG.colors.statusAlertTxt or UI_CONFIG.colors.statusWarningTxt
-            else
-                statusText = (g_i18n and g_i18n:hasText("rhm_ui_status_high")) and g_i18n:getText("rhm_ui_status_high") or "HIGH"
-                local isSevere = (val - optimal) > 20
-                statusTexKey = isSevere and "pill_status_alert" or "pill_status_warning"
-                statusTextColor = isSevere and UI_CONFIG.colors.statusAlertTxt or UI_CONFIG.colors.statusWarningTxt
             end
+        elseif (not isStrictClassic) or (packageLevel >= 2) then
+            statusText = "LIVE"
+            statusTexKey = "profile_badge_unsel"
+            statusTextColor = UI_CONFIG.colors.textDim
         else
-            statusText = "--"
+            statusText = (memory and memory.hasManualTuning) and "MAN" or "BASE"
+            statusTexKey = "profile_badge_unsel"
+            statusTextColor = UI_CONFIG.colors.textDim
         end
 
         if self.uiUVs and self.uiUVs[statusTexKey] then
@@ -3894,25 +3981,23 @@ end
 
 function RHMCombineCalibrationGUI:scrollProfilesList(deltaRows)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
-    local allProfiles = (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
+    local mem = self.activeVehicle and self.activeVehicle.spec_rhm_Combine and self.activeVehicle.spec_rhm_Combine.combineMemory
+    local mTypeScroll = (mem and mem.machineType) or "grain"
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local isOem = (not settings) or (settings.terminalStyle ~= 1)
     local maxOffset
     if isOem then
         local filterMode = self.oemProfileFilter or 1
-        local curCrop = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
-            and self.activeVehicle.spec_rhm_Combine.combineMemory
-            and self.activeVehicle.spec_rhm_Combine.combineMemory.currentCrop
-        local count = 0
-        for _, pr in ipairs(allProfiles) do
-            if filterMode == 1 or (curCrop and pr.cropName == curCrop) then
-                count = count + 1
-            end
-        end
-        local totalRows = math.ceil(count / 2)
+        local curCrop = mem and mem.currentCrop
+        local cropFilter = (filterMode == 2 and curCrop) and curCrop or nil
+        local list = (pm and pm.getDisplayProfiles and pm:getDisplayProfiles(cropFilter, mTypeScroll, self.activeVehicle))
+            or (pm and pm.getNamedProfiles and pm:getNamedProfiles(cropFilter)) or {}
+        local totalRows = math.ceil(#list / 2)
         maxOffset = math.max(0, totalRows - 4)
     else
-        maxOffset = math.max(0, #allProfiles - 7)
+        local list = (pm and pm.getDisplayProfiles and pm:getDisplayProfiles(nil, mTypeScroll, self.activeVehicle))
+            or (pm and pm.getNamedProfiles and pm:getNamedProfiles()) or {}
+        maxOffset = math.max(0, #list - 7)
     end
     local cur = self.profileScrollOffset or 0
     self.profileScrollOffset = math.max(0, math.min(maxOffset, cur + (deltaRows or 0)))

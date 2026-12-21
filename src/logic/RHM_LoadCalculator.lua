@@ -207,6 +207,11 @@ function RHM_LoadCalculator.new(modDirectory)
     self.lastPowerForageBlower = 0 -- EN: Forage discharge accelerator power (HP) / UA: Потужність прискорювача викиду (к.с.)
     self.lastPowerUnload = 0       -- EN: Unloading auger/conveyor power draw (HP) / UA: Потужність шнека/транспортера вивантаження (к.с.)
     self.smoothedUnloadPowerHp = 0 -- EN: Clutch-smoothed unloading power draw (HP) / UA: Згладжена потужність вивантаження (к.с.)
+    self.tailingsRatio = 0.0       -- EN: Smoothed tailings return elevator load (0..100%) / UA: Завантаження колосового елеватора дообмолоту
+    self.impurityPct = 0.0         -- EN: Smoothed tank impurity/trash/dirt/leaves (%) / UA: Сміттєва домішка/земля/листя (%)
+    self.crackedPct = 0.0          -- EN: Smoothed cracked/bruised/damaged crop (%) / UA: Бите/пошкоджене зерно (%)
+    self.grainGrade = 0            -- EN: Current quality grade (0=N/A, 1..4) / UA: Поточний клас якості (0=Н/Д, 1..4)
+    self.hasQualitySupport = false -- EN: True for grain, root, grape, olive / UA: True для зернових, коренеплодів, винограду й оливок
 
     -- EN: Pre-allocated circular ring buffers for rolling metrics (zero runtime table allocations)
     -- UA: Попередньо виділені кільцеві буфери для ковзних метрик (без виділення пам'яті в рантаймі)
@@ -1512,42 +1517,17 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     self.lastPowerChopper = pChopper
 
     if isActivelyHarvesting then
-        -- Crop processing power: Threshing/chopping/cleaning scaled by settings efficiency
+        -- Crop processing power: Threshing/chopping/cleaning scaled by settings efficiency and sieve throughput bonus
         local eff = math.max(0.25, self.settingsEfficiency or 1.0)
+        local sieveBonusMult = 1.0 + math.max(0.0, self.sieveSpeedBonus or 0.0) * 0.01
         local pRotorExtra = 1.0
 
-        if machineType == "grain" and rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.currentSettings then
+        -- For non-grain machines keep mild rotor over-rev scaling; grain over-rev HP is already modeled in settingsEfficiency.
+        if machineType ~= "grain" and rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.currentSettings then
             local currentRotor = rhmSpec.combineMemory.currentSettings.rotor
-            if currentRotor and currentRotor > 0 then
-                local optRotor = 55
-                if self.currentCrop and RHM_CombineSettingsDatabase then
-                    self._rotorCtx = self._rotorCtx or {}
-                    local ctx = self._rotorCtx
-                    local d = rhmSpec.data
-                    ctx.machineType = machineType
-                    ctx.moisture = (d and d.moisture) or self.currentMoisture or 0
-                    ctx.moistureLimit = (d and d.moistureLimit) or self.currentMoistureLimit
-                    ctx.moistureMinDry = (d and d.moistureMinDry) or self.currentMoistureMinDry or 0.0
-                    ctx.soilFrost = (d and d.soilFrost) or self.currentSoilFrost or 0.0
-                    ctx.moistureMode = (d and d.moistureMode) or self.currentMoistureMode
-                    ctx.strawWetnessRatio = (d and d.strawWetnessRatio) or self.currentStrawWetnessRatio
-                    ctx.soilMoisturePct = (d and d.soilMoisturePct) or self.currentSoilMoisturePct
-                    ctx.yield = (d and d.yield) or self.currentYield or 0
-                    ctx.weedRatio = (d and d.weedRatio) or self.currentWeedRatio or 0
-                    ctx.isPickup = (d and d.isPickup) or self.isPickup or false
-                    ctx.fillType = rhmSpec.lastFillType
-                    ctx.fruitType = rhmSpec.lastFruitType
-                    local cropOpt = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop, ctx)
-                    if cropOpt and cropOpt.rotor then
-                        optRotor = cropOpt.rotor.optimal or 55
-                    end
-                end
-
-                if currentRotor > optRotor then
-                    -- Elevated rotor speed increases mechanical power consumption (+0..10% at max over-rev)
-                    local overRevRatio = math.min(1.0, (currentRotor - optRotor) / 45.0)
-                    pRotorExtra = 1.0 + (0.10 * overRevRatio)
-                end
+            if currentRotor and currentRotor > 75 then
+                local overRevRatio = math.min(1.0, (currentRotor - 75) / 25.0)
+                pRotorExtra = 1.0 + (0.06 * overRevRatio)
             end
         end
 
@@ -1560,7 +1540,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastWeedDrumMult = weedFactor
         self.lastRotorOverRevMult = pRotorExtra
 
-        local processUnitHp = ((eSpec * moistureFactor * weedFactor) / eff) * pRotorExtra
+        local processUnitHp = ((eSpec * moistureFactor * weedFactor) / (eff * sieveBonusMult)) * pRotorExtra
         local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
         if powerDemandFactor ~= nil then
             processUnitHp = processUnitHp * math.max(1.0, powerDemandFactor)
@@ -1596,7 +1576,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
             if isPickup then
                 local isDryWindrow = (self.currentCrop and (string.find(string.upper(self.currentCrop), "HAY") or string.find(string.upper(self.currentCrop), "STRAW") or
                     string.find(string.upper(self.currentCrop), "DRYGRASS")))
-                local scaledPickupHp = effectiveEngineHp * boostFactor
+                local scaledPickupHp = effectiveEngineHp / math.max(0.1, demandScale)
                 local pickupIntakeLimitTph = isDryWindrow and math.max(160.0, (scaledPickupHp * 0.24) + 40.0) or math.max(280.0, (scaledPickupHp * 0.40) + 60.0)
                 if avgTph > pickupIntakeLimitTph then
                     local surgeRatio = (avgTph - pickupIntakeLimitTph) / pickupIntakeLimitTph
@@ -1946,6 +1926,15 @@ function RHM_LoadCalculator:getEffectiveTargetLoad(vehicle)
         baseTargetLoad = math.max(0.58, baseTargetLoad - (wFactor * 0.14))
     end
     local veh = vehicle or (self.combineMemory and self.combineMemory.combine)
+    local rhmSpecT = veh and veh.spec_rhm_Combine
+    if rhmSpecT and (rhmSpecT.packageLevel or 1) >= 4 and self.combineMemory then
+        local strat = self.combineMemory.harvestStrategy or 1
+        if strat == 2 then
+            baseTargetLoad = math.max(0.70, baseTargetLoad - 0.04)
+        elseif strat == 3 then
+            baseTargetLoad = math.min(0.96, baseTargetLoad + 0.04)
+        end
+    end
     local antiOn, loadDrop = self:getAntiSlugRelief(veh)
     if antiOn and loadDrop > 0 then
         baseTargetLoad = math.max(0.55, baseTargetLoad - loadDrop)
@@ -2283,6 +2272,7 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     end
 
     local predEff = math.max(0.25, self.settingsEfficiency or 1.0)
+    local predSieveMult = 1.0 + math.max(0.0, self.sieveSpeedBonus or 0.0) * 0.01
     local pSoil = (machineType == "root" and not isSurfaceCrop) and (width * 26.0 * predWetSoilMult * demandScale) or 0
     local pHeaderFixed = (self.headerHp or headerHp or 0) * 0.20 * demandScale
     local pUnload = self.lastPowerUnload or 0
@@ -2291,7 +2281,7 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local vPred = minSpeed
     if pVariable > 0 then
         local kHeader = (((self.headerHp or headerHp or 0) * 0.80) / math.max(1.0, maxWorkingSpeed)) * demandScale
-        local unitCropHp = ((eSpec * predMoistureFactor) / predEff)
+        local unitCropHp = ((eSpec * predMoistureFactor) / (predEff * predSieveMult))
             + (eChopper * predYieldFactor * predMoistureFactor * predChopperMult)
         local kCropPred = ((width * yRef) / 10.0) * unitCropHp * demandScale
         vPred = pVariable / math.max(0.5, kHeader + kCropPred)
@@ -3117,6 +3107,13 @@ function RHM_LoadCalculator:reset()
     self.lastPowerSoil = 0
     self.lastPowerUnload = 0
     self.lastPowerTotal = 0
+    self.tailingsRatio = 0.0
+    self.sepLossPct = 0.0
+    self.clnLossPct = 0.0
+    self.sieveSpeedBonus = 0.0
+    self.impurityPct = 0.0
+    self.crackedPct = 0.0
+    self.grainGrade = 0
     self.lastPowerChopper = 0
     self.lastPowerForageFeed = 0
     self.lastPowerForageDrum = 0
@@ -3243,6 +3240,36 @@ function RHM_LoadCalculator:updateSettingsImpact()
         self.settingsLoss = 0
     else
         self.settingsLoss = math.max(0.0, lossPenalty or 0)
+    end
+
+    -- Smooth tailings return load & crop quality metrics (zero allocations)
+    local mem = self.combineMemory
+    local dtQ = math.max(0.05, math.min(2.0, (self.lastUpdateInterval or 800) / 1000.0))
+    local alphaTail = 1.0 - math.exp(-dtQ / 2.0)
+    local alphaQual = 1.0 - math.exp(-dtQ / 1.2)
+    self.hasQualitySupport = (mem.hasQualitySupport == true)
+    self.sepLossPct = (self.sepLossPct or 0.0) + ((mem.sepLossPct or 0.0) - (self.sepLossPct or 0.0)) * alphaTail
+    self.clnLossPct = (self.clnLossPct or 0.0) + ((mem.clnLossPct or 0.0) - (self.clnLossPct or 0.0)) * alphaTail
+    self.sieveSpeedBonus = mem.sieveSpeedBonus or 0.0
+    self.tailingsRatio = (self.tailingsRatio or 0.0) + ((mem.tailingsRatio or 0.0) - (self.tailingsRatio or 0.0)) * alphaTail
+    if self.hasQualitySupport then
+        self.impurityPct = (self.impurityPct or 0.0) + ((mem.instantImpurityPct or 0.0) - (self.impurityPct or 0.0)) * alphaQual
+        self.crackedPct = (self.crackedPct or 0.0) + ((mem.instantCrackedPct or 0.0) - (self.crackedPct or 0.0)) * alphaQual
+        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+        local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
+        local isRootOrSoil = (machineType == "root" or self.currentMoistureMode == "soil")
+        local ignoreMoist = isRootOrSoil or hasExtMoist or (not isMoistOn)
+        local gradeMoist = isRootOrSoil and 0.0 or (self.currentMoisture or 0)
+        if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+            local g = RHM_CombineMemory.computeCropQualityGrade(self.impurityPct, self.crackedPct, gradeMoist, self.currentMoistureLimit or 14.5, ignoreMoist)
+            self.grainGrade = g
+        else
+            self.grainGrade = mem.instantGrainGrade or 1
+        end
+    else
+        self.impurityPct = 0.0
+        self.crackedPct = 0.0
+        self.grainGrade = 0
     end
 end
 

@@ -159,6 +159,7 @@
 
                 <Text profile="rhmCardSubValue" position="225px -118px" size="195px 13px" text="$l10n_rhm_col_yield" />
                 <Text profile="rhmDetailMetricValueLg" id="detailHarvYieldVal" position="225px -134px" size="195px 24px" text="--" />
+                <Text profile="rhmCardDetailText" id="detailHarvQualityVal" position="225px -160px" size="195px 16px" text="--" />
 
                 <Text profile="rhmCardSubValue" position="20px -188px" size="195px 13px" text="$l10n_rhm_session_duration" />
                 <Text profile="rhmDetailMetricValue" id="detailHarvDurVal" position="20px -204px" size="195px 24px" text="--" />

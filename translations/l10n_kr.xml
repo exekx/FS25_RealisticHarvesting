@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="수분이 많고 질긴 잡초가 탈곡 드럼에 감겨 기계적 저항과 엔진 부하를 증가시킵니다 (최대 +25%). 잡초가 엔진 출력에 영향을 주지 않도록 하려면 끄십시오." />
         <text name="rhm_unloading_load_short" text="배출 오거 부하" />
         <text name="rhm_unloading_load_long" text="배출 중 오거 또는 컨베이어의 기계적 동력 소모(엔진 부하의 약 7~10%)를 시뮬레이션하여 주행 중 배출 시 작업 속도를 약간 낮춥니다. 끄면 배출 부하가 비활성화됩니다." />
+        <text name="rhm_grain_quality_mode_short" text="수확 품질 및 등급" />
+        <text name="rhm_grain_quality_mode_long" text="곡물·뿌리작물·포도·올리브의 이물질, 손상립, 재탈곡 부하 및 품질 등급(1~4등급)을 추적합니다. 전체 모드는 가격 보너스/페널티(+5% / 0% / -8% / -16%)를 적용합니다." />
+        <text name="rhm_grain_quality_off" text="끄기" />
+        <text name="rhm_grain_quality_analytics" text="분석만" />
+        <text name="rhm_grain_quality_full" text="전체(가격)" />
+        <text name="rhm_strategy_label" text="전략" />
+        <text name="rhm_strategy_balanced" text="균형" />
+        <text name="rhm_strategy_purity" text="청결도" />
+        <text name="rhm_strategy_throughput" text="처리량" />
+        <text name="rhm_quality_grade_title" text="품질 등급" />
+        <text name="rhm_quality_class_1" text="1등급" />
+        <text name="rhm_quality_class_2" text="2등급" />
+        <text name="rhm_quality_class_3" text="3등급" />
+        <text name="rhm_quality_class_4" text="4등급" />
+        <text name="rhm_quality_impurity_short" text="이물질" />
+        <text name="rhm_quality_cracked_short" text="파손" />
+        <text name="rhm_quality_tailings_short" text="재탈곡" />
+        <text name="rhm_quality_dirt_short" text="흙" />
+        <text name="rhm_quality_bruise_short" text="멍/손상" />
+        <text name="rhm_quality_leaves_short" text="잎" />
         <text name="rhm_fleet_badge_mission" text="[계약]" />
         <text name="rhm_fleet_badge_leased" text="[임대]" />
         <text name="rhm_cause_settings" text="기계 설정 및 보정" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="습함" />
         <text name="rhm_oem_status_clods" text="흙덩이" />
         <text name="rhm_oem_status_dry" text="과건조" />
+        <text name="rhm_finance_quality_bonus" text="곡물 품질 보너스" />
+        <text name="rhm_finance_quality_penalty" text="곡물 품질 차감" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="품질 등급" />
+        <text name="rhm_quality_analytics_title" text="시즌 작물 품질 및 사일로 정산" />
+        <text name="rhm_quality_elevator_impact" text="품질 보너스 / 차감" />
+        <text name="rhm_quality_graded_sales" text="%d회 등급 평가 납품" />
+        <text name="rhm_ui_btn_factory" text="공장값" />
+        <text name="rhm_oem_badge_factory" text="공장" />
+        <text name="rhm_oem_base_tick" text="기준" />
+        <text name="rhm_oem_advisor_t3" text="어드바이저 [T3]" />
+        <text name="rhm_adv_optimal" text="현재 필드에 균형 잡힌 설정" />
+        <text name="rhm_adv_fan_up" text="검불/이물질 높음: 팬 올리기" />
+        <text name="rhm_adv_fan_dn" text="비산 손실: 팬 낮추기" />
+        <text name="rhm_adv_rot_up" text="탈곡 부족: 로터 올리기" />
+        <text name="rhm_adv_rot_dn" text="깨진 곡물: 로터 낮추기" />
+        <text name="rhm_adv_conc_up" text="곡물 손상: 컨케이브 넓히기" />
+        <text name="rhm_adv_conc_dn" text="미탈곡: 컨케이브 좁히기" />
+        <text name="rhm_adv_up_open" text="체 손실: 상부 체 열기" />
+        <text name="rhm_adv_up_close" text="환원 과다: 상부 체 닫기" />
+        <text name="rhm_adv_lo_open" text="환원 과다: 하부 체 열기" />
+        <text name="rhm_adv_lo_close" text="이물질 높음: 하부 체 닫기" />
+        <text name="rhm_adv_root_fan_up" text="흙 혼입 높음: 풍량 올리기" />
+        <text name="rhm_adv_root_fan_dn" text="과도 손실: 풍량 낮추기" />
+        <text name="rhm_adv_root_rot_up" text="더러운 작물: 롤러 속도 올리기" />
+        <text name="rhm_adv_root_rot_dn" text="멍/손상 높음: 롤러 낮추기" />
+        <text name="rhm_adv_root_fdr_up" text="투입량 늘리기" />
+        <text name="rhm_adv_root_fdr_dn" text="투입 속도 줄이기" />
+        <text name="rhm_adv_spec_rot_up" text="미수확 열매: 셰이커 올리기" />
+        <text name="rhm_adv_spec_rot_dn" text="열매 손상: 셰이커 낮추기" />
+        <text name="rhm_adv_spec_fan_up" text="잎 혼입 높음: 팬 올리기" />
+        <text name="rhm_adv_spec_fan_dn" text="열매 비산: 팬 낮추기" />
+        <text name="rhm_adv_spec_fdr_up" text="컨베이어 속도 올리기" />
+        <text name="rhm_adv_spec_fdr_dn" text="컨베이어 속도 줄이기" />
+        <text name="rhm_adv_forage_up" text="작물량에 맞춰 속도 올리기" />
+        <text name="rhm_adv_forage_dn" text="출력 절약을 위해 속도 줄이기" />
+        <text name="rhm_probe_err_use_soil_probe" text="뿌리작물: TerraProbe S1 사용" />
+        <text name="rhm_probe_adv_root_ok" text="기준 이내의 깨끗한 적재물" />
+        <text name="rhm_probe_adv_root_dirt" text="흙 혼입 높음: 팬/롤러 올리기" />
+        <text name="rhm_probe_adv_root_bruise" text="손상 높음: 롤러 속도 줄이기" />
+        <text name="rhm_probe_adv_root_mixed" text="풍량과 롤러 속도를 확인하세요" />
     </texts>
 </l10n>

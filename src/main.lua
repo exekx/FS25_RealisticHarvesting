@@ -48,6 +48,12 @@ source(modDirectory .. "src/data/RHM_CombineSettingsDatabase.lua")
 source(modDirectory .. "src/settings/RHM_ProfileManager.lua")
 source(modDirectory .. "src/settings/RHM_CombineMemory.lua")
 source(modDirectory .. "src/network/RHM_CombineSettingsEvent.lua")
+source(modDirectory .. "src/network/RHM_ContainerQualityEvent.lua")
+source(modDirectory .. "src/network/RHM_ElevatorReceiptEvent.lua")
+source(modDirectory .. "src/logic/RHM_GrainQualityManager.lua")
+if RHM_GrainQualityManager and RHM_GrainQualityManager.installGlobalHooks then
+    RHM_GrainQualityManager.installGlobalHooks()
+end
 source(modDirectory .. "src/logic/RHM_HarvestTracker.lua")
 source(modDirectory .. "src/network/RHM_HarvestSyncInitialEvent.lua")
 source(modDirectory .. "src/network/RHM_HarvestUpdateStatsEvent.lua")
@@ -178,6 +184,7 @@ local function loadedMission(mission)
     local isServer = (mission and mission.getIsServer and mission:getIsServer()) or (g_server ~= nil)
     local saveDir = resolveSavegameDirectory(mission)
     local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
+    local qualityMgr = (rhm and rhm.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
     if isServer and saveDir then
         local xmlPath = getSavegameFilePath(saveDir, "realisticHarvestingData.xml")
         local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
@@ -188,6 +195,9 @@ local function loadedMission(mission)
                 if moistureSys and moistureSys.loadFromXMLFile then
                     moistureSys:loadFromXMLFile(xmlFile, "realisticHarvesting")
                 end
+                if qualityMgr and qualityMgr.loadFromXMLFile then
+                    qualityMgr:loadFromXMLFile(xmlFile, "realisticHarvesting")
+                end
                 delete(xmlFile)
                 rhm_log(string.format("RHM: [LOAD] Successfully restored harvest tracker data from %s", xmlPath))
             end
@@ -197,6 +207,9 @@ local function loadedMission(mission)
     end
     if isServer and moistureSys and moistureSys.onMissionLoaded then
         moistureSys:onMissionLoaded()
+    end
+    if isServer and qualityMgr and qualityMgr.onMissionLoaded then
+        qualityMgr:onMissionLoaded()
     end
 
     if RHM_ModCompatibility and RHM_ModCompatibility.init then
@@ -371,6 +384,10 @@ local function saveRealisticHarvestingData(savegameDirectory)
         if moistureSys and moistureSys.saveToXMLFile then
             moistureSys:saveToXMLFile(xmlFile, "realisticHarvesting")
         end
+        local qualityMgr = (rhm and rhm.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
+        if qualityMgr and qualityMgr.saveToXMLFile then
+            qualityMgr:saveToXMLFile(xmlFile, "realisticHarvesting")
+        end
         saveXMLFile(xmlFile)
         delete(xmlFile)
         lastSavedDir = savegameDirectory
@@ -428,6 +445,10 @@ local function onSendInitialClientState(mission, connection)
         -- Sync authoritative 3-layer moisture state
         if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
             manager.moistureSystem:sendInitialStateToClient(connection)
+        end
+        -- Sync authoritative container crop quality batches
+        if manager.grainQualityManager and manager.grainQualityManager.sendInitialStateToClient then
+            manager.grainQualityManager:sendInitialStateToClient(connection)
         end
         -- Sync all farm statistics, combine trips, and season history
         if tracker.farms then

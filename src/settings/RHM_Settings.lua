@@ -78,6 +78,12 @@ RHMSettings.HUD_LAYOUT_CARD = 2       -- EN: Precision Farming Card (micro-heade
 RHMSettings.TERMINAL_STYLE_CLASSIC = 1 -- EN: Classic Tablet (802x603 sliders) / UA: Класичний планшет
 RHMSettings.TERMINAL_STYLE_OEM = 2     -- EN: OEM Terminal (802x640, 4-tab unified) / UA: OEM-термінал (4 вкладки)
 
+-- EN: Grain/crop quality & elevator grading mode constants (server-side).
+-- UA: Константи режиму якості врожаю та класності елеватора (серверні).
+RHMSettings.GRAIN_QUALITY_OFF = 1       -- EN: Disabled / UA: Вимкнено
+RHMSettings.GRAIN_QUALITY_ANALYTICS = 2 -- EN: Analytics only (no price impact) / UA: Лише аналітика (без впливу на ціну)
+RHMSettings.GRAIN_QUALITY_FULL = 3      -- EN: Full (elevator bonus/penalty) / UA: Повна (вплив на ціну)
+
 -- EN: Creates and initializes a new RHMSettings instance with default values.
 -- UA: Створює та ініціалізує новий екземпляр RHMSettings зі значеннями за замовчуванням.
 function RHMSettings.new(manager)
@@ -98,6 +104,7 @@ function RHMSettings.new(manager)
     self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
     self.enableUnloadingLoad = true    -- EN: Unloading auger power draw on the go / UA: Навантаження на двигун від шнека при вивантаженні
     self.enableCropLoss = true
+    self.grainQualityMode = RHMSettings.GRAIN_QUALITY_FULL -- EN: 1=Off, 2=Analytics only, 3=Full elevator pricing / UA: 1=Вимк, 2=Аналітика, 3=Повна
     self.enableWearLoss = true
     self.enableSlopeLoss = true        -- EN: Slope-induced shoe sieve crop loss / UA: Втрати врожаю від нахилу решітного стану
     self.enableWeedLoad = true         -- EN: Weed resistance and motor load / UA: Опір та навантаження на двигун від бур'янів
@@ -353,6 +360,7 @@ function RHMSettings:resetToDefaults()
         self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
         self.enableUnloadingLoad = true
         self.enableCropLoss = true
+        self.grainQualityMode = RHMSettings.GRAIN_QUALITY_FULL
         self.enableWearLoss = true
         self.enableSlopeLoss = true
         self.enableWeedLoad = true
@@ -461,6 +469,21 @@ function RHMSettings:setEnableUnloadingLoad(enabled)
     if not self:canChangeServerSettings() then return end
     self.enableUnloadingLoad = enabled
     self:saveAndSync("enableUnloadingLoad")
+end
+
+---EN: Gets active grain/crop quality mode (1=Off, 2=Analytics only, 3=Full elevator pricing)
+---UA: Повертає активний режим якості врожаю (1=Вимк, 2=Аналітика, 3=Повна)
+function RHMSettings:getGrainQualityMode()
+    return self.grainQualityMode or RHMSettings.GRAIN_QUALITY_FULL
+end
+
+---EN: Sets active grain/crop quality mode (1=Off, 2=Analytics only, 3=Full elevator pricing)
+---UA: Встановлює активний режим якості врожаю (1=Вимк, 2=Аналітика, 3=Повна)
+function RHMSettings:setGrainQualityMode(mode)
+    if not self:canChangeServerSettings() then return end
+    local m = math.max(1, math.min(3, math.floor((tonumber(mode) or 3) + 0.5)))
+    self.grainQualityMode = m
+    self:saveAndSync("grainQualityMode")
 end
 
 ---EN: Gets whether preventive target-load relief in weeds and early AI slowdown are enabled

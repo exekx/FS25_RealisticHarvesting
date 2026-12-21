@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="水分の多い繊維質の雑草が脱穀胴に巻き付き、機械的抵抗とエンジン負荷を増加させます（最大+25%）。雑草が動力に影響しないようにするにはオフにしてください。" />
         <text name="rhm_unloading_load_short" text="排出オーガー負荷" />
         <text name="rhm_unloading_load_long" text="排出中のオーガーやコンベアによる機械的動力消費（エンジン負荷の約7〜10%）を再現し、走行中の排出時に作業速度をわずかに低下させます。オフにすると排出負荷を無効にします。" />
+        <text name="rhm_grain_quality_mode_short" text="収穫品質と等級" />
+        <text name="rhm_grain_quality_mode_long" text="穀物・根菜・ブドウ・オリーブの夾雑物、割れ粒、再脱穀負荷、品質等級（1〜4等）を追跡します。フルモードでは価格調整（+5% / 0% / -8% / -16%）を適用します。" />
+        <text name="rhm_grain_quality_off" text="オフ" />
+        <text name="rhm_grain_quality_analytics" text="分析のみ" />
+        <text name="rhm_grain_quality_full" text="フル（価格反映）" />
+        <text name="rhm_strategy_label" text="戦略" />
+        <text name="rhm_strategy_balanced" text="バランス" />
+        <text name="rhm_strategy_purity" text="清浄度" />
+        <text name="rhm_strategy_throughput" text="処理量" />
+        <text name="rhm_quality_grade_title" text="品質等級" />
+        <text name="rhm_quality_class_1" text="1等" />
+        <text name="rhm_quality_class_2" text="2等" />
+        <text name="rhm_quality_class_3" text="3等" />
+        <text name="rhm_quality_class_4" text="4等" />
+        <text name="rhm_quality_impurity_short" text="夾雑物" />
+        <text name="rhm_quality_cracked_short" text="割れ粒" />
+        <text name="rhm_quality_tailings_short" text="再脱穀" />
+        <text name="rhm_quality_dirt_short" text="土砂" />
+        <text name="rhm_quality_bruise_short" text="傷み" />
+        <text name="rhm_quality_leaves_short" text="葉屑" />
         <text name="rhm_fleet_badge_mission" text="[契約]" />
         <text name="rhm_fleet_badge_leased" text="[リース]" />
         <text name="rhm_cause_settings" text="機械設定とキャリブレーション" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="やや湿" />
         <text name="rhm_oem_status_clods" text="土塊" />
         <text name="rhm_oem_status_dry" text="過乾燥" />
+        <text name="rhm_finance_quality_bonus" text="穀物品質ボーナス" />
+        <text name="rhm_finance_quality_penalty" text="穀物品質減額" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="品質等級" />
+        <text name="rhm_quality_analytics_title" text="年間作物品質とサイロ評価額" />
+        <text name="rhm_quality_elevator_impact" text="品質ボーナス / 減額" />
+        <text name="rhm_quality_graded_sales" text="%d 件の等級査定済み納品" />
+        <text name="rhm_ui_btn_factory" text="工場設定" />
+        <text name="rhm_oem_badge_factory" text="工場" />
+        <text name="rhm_oem_base_tick" text="基準" />
+        <text name="rhm_oem_advisor_t3" text="アドバイザー [T3]" />
+        <text name="rhm_adv_optimal" text="現在の圃場に最適なバランス" />
+        <text name="rhm_adv_fan_up" text="ゴミ/わら過多：ファンを上げる" />
+        <text name="rhm_adv_fan_dn" text="飛散ロス：ファンを下げる" />
+        <text name="rhm_adv_rot_up" text="脱穀不足：ローターを上げる" />
+        <text name="rhm_adv_rot_dn" text="割れ粒：ローターを下げる" />
+        <text name="rhm_adv_conc_up" text="粒損傷：コンケーブを広げる" />
+        <text name="rhm_adv_conc_dn" text="未脱穀：コンケーブを狭める" />
+        <text name="rhm_adv_up_open" text="ふるいロス：上ふるいを開く" />
+        <text name="rhm_adv_up_close" text="戻し過多：上ふるいを閉じる" />
+        <text name="rhm_adv_lo_open" text="戻し過多：下ふるいを開く" />
+        <text name="rhm_adv_lo_close" text="夾雑物過多：下ふるいを閉じる" />
+        <text name="rhm_adv_root_fan_up" text="土付着多：風量を上げる" />
+        <text name="rhm_adv_root_fan_dn" text="ロス過多：風量を下げる" />
+        <text name="rhm_adv_root_rot_up" text="汚れ過多：ローラーを上げる" />
+        <text name="rhm_adv_root_rot_dn" text="傷過多：ローラーを下げる" />
+        <text name="rhm_adv_root_fdr_up" text="供給量を増やす" />
+        <text name="rhm_adv_root_fdr_dn" text="供給速度を下げる" />
+        <text name="rhm_adv_spec_rot_up" text="取り残し：シェーカーを上げる" />
+        <text name="rhm_adv_spec_rot_dn" text="果実損傷：シェーカーを下げる" />
+        <text name="rhm_adv_spec_fan_up" text="葉混入多：ファンを上げる" />
+        <text name="rhm_adv_spec_fan_dn" text="飛散ロス：ファンを下げる" />
+        <text name="rhm_adv_spec_fdr_up" text="コンベアを速く" />
+        <text name="rhm_adv_spec_fdr_dn" text="コンベアを遅く" />
+        <text name="rhm_adv_forage_up" text="作物量に合わせ速度を上げる" />
+        <text name="rhm_adv_forage_dn" text="出力節約のため速度を下げる" />
+        <text name="rhm_probe_err_use_soil_probe" text="根菜類：TerraProbe S1 を使用" />
+        <text name="rhm_probe_adv_root_ok" text="基準内のクリーンな積荷" />
+        <text name="rhm_probe_adv_root_dirt" text="土付着多：ファン/ローラーを上げる" />
+        <text name="rhm_probe_adv_root_bruise" text="傷過多：ローラー速度を下げる" />
+        <text name="rhm_probe_adv_root_mixed" text="風量とローラー速度を確認" />
     </texts>
 </l10n>

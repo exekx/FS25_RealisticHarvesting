@@ -73,6 +73,12 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         self.moistureSystem = RHM_MoistureSystem.new()
     end
 
+    -- EN: Initialize transport, storage & elevator crop quality grading manager
+    -- UA: Ініціалізуємо менеджер якості партій у транспорті, сховищах та на елеваторі
+    if RHM_GrainQualityManager then
+        self.grainQualityManager = RHM_GrainQualityManager.new()
+    end
+
     -- EN: Create the draggable HUD overlay (client only, handles display of live data).
     -- UA: Створюємо перетягуваний HUD (тільки клієнт, відображає живі дані).
     if mission:getIsClient() then
@@ -529,6 +535,9 @@ function RHM_RealisticHarvestManager:update(dt)
         else
             self.moistureSystem:update(dt)
         end
+    end
+    if self.grainQualityManager and self.grainQualityManager.update then
+        self.grainQualityManager:update(dt)
     end
     if self.fieldScanner and self.fieldScanner.update then
         self.fieldScanner:update(dt)
@@ -1321,6 +1330,10 @@ function RHM_RealisticHarvestManager:delete()
     if self.moistureMap then
         self.moistureMap:delete()
         self.moistureMap = nil
+    end
+    if self.grainQualityManager then
+        self.grainQualityManager:delete()
+        self.grainQualityManager = nil
     end
     if self.moistureSystem then
         self.moistureSystem:delete()

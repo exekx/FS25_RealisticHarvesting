@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.5.5-beta-1"
+RHM_Api.VERSION = "1.6.6.0-beta-1"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -1950,6 +1950,196 @@ end
 ---@return boolean
 function RHM_Api.isClogAutoSlowdownEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown ~= false) or false
+end
+
+-- ============================================================================
+-- 9C. GRAIN QUALITY, TAILINGS & TIER 4 HARVEST STRATEGY
+-- ============================================================================
+
+---EN: Returns global grain/crop quality mode (1=Off, 2=Analytics only, 3=Full elevator pricing).
+---UA: Повертає глобальний режим якості врожаю (1=Вимк, 2=Аналітика, 3=Повна).
+---@return number mode
+function RHM_Api.getGrainQualityMode()
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.grainQualityMode) or 3
+end
+
+---EN: Returns true if grain/crop quality tracking is enabled (mode > 1).
+---UA: Повертає true, якщо відстеження якості врожаю увімкнено (mode > 1).
+---@return boolean
+function RHM_Api.isGrainQualityEnabled()
+    return RHM_Api.getGrainQualityMode() > 1
+end
+
+---EN: Returns active Tier 4 harvest strategy (1=Balanced, 2=Purity, 3=Throughput).
+---UA: Повертає активну стратегію збирання Tier 4 (1=Баланс, 2=Чистота, 3=Продуктивність).
+---@param vehicle table|nil
+---@return number strategy
+function RHM_Api.getHarvestStrategy(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+    return (mem and mem.harvestStrategy) or 1
+end
+
+---EN: Requests setting Tier 4 harvest strategy (1=Balanced, 2=Purity, 3=Throughput).
+---UA: Надсилає запит на зміну стратегії збирання Tier 4.
+---@param vehicle table|nil
+---@param strategy number
+---@return boolean success
+function RHM_Api.setHarvestStrategy(vehicle, strategy)
+    local combine = RHM_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+    if mem and mem.requestSetHarvestStrategy then
+        return mem:requestSetHarvestStrategy(strategy) == true
+    end
+    return false
+end
+
+---EN: Returns current tailings return elevator load (0..100%).
+---UA: Повертає поточне завантаження колосового елеватора дообмолоту (0..100%).
+---@param vehicle table|nil
+---@return number tailingsPct
+function RHM_Api.getTailingsLoad(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
+        return combine.spec_rhm_Combine.data.tailingsRatio or 0.0
+    end
+    return 0.0
+end
+
+---EN: Returns current tank/instant impurity (trash/dirt/leaves) percentage.
+---UA: Повертає поточний відсоток сміття/домішок (або землі/листя).
+---@param vehicle table|nil
+---@return number impurityPct
+function RHM_Api.getGrainImpurity(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rhm_Combine
+    if not spec then return 0.0 end
+    if spec.tankImpurityPct ~= nil and spec.tankImpurityPct > 0 then
+        return spec.tankImpurityPct
+    end
+    return (spec.data and spec.data.impurityPct) or 0.0
+end
+
+---EN: Returns current tank/instant cracked or bruised crop percentage.
+---UA: Повертає поточний відсоток битого/пошкодженого врожаю.
+---@param vehicle table|nil
+---@return number crackedPct
+function RHM_Api.getCrackedGrain(vehicle)
+    local combine = RHM_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rhm_Combine
+    if not spec then return 0.0 end
+    if spec.tankCrackedPct ~= nil and spec.tankCrackedPct > 0 then
+        return spec.tankCrackedPct
+    end
+    return (spec.data and spec.data.crackedPct) or 0.0
+end
+
+---EN: Returns current crop quality grade (1..4, 0=N/A) and elevator price modifier fraction.
+---UA: Повертає поточний клас якості (1..4, 0=Н/Д) та коефіцієнт ціни елеватора.
+---@param vehicle table|nil
+---@return number grade
+---@return number priceMod
+function RHM_Api.getGrainGrade(vehicle)
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if qm ~= nil and qm.getQualityMode ~= nil and qm:getQualityMode() <= 1 then
+        return 0, 0.0
+    end
+    local combine = RHM_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rhm_Combine
+    if not spec or not spec.data or spec.data.hasQualitySupport ~= true then
+        return 0, 0.0
+    end
+    local g = spec.data.grainGrade or 0
+    if g == 1 then return 1, 0.05
+    elseif g == 2 then return 2, 0.0
+    elseif g == 3 then return 3, -0.08
+    elseif g == 4 then return 4, -0.16
+    end
+    return 0, 0.0
+end
+
+---EN: Returns tracked crop quality batch for a combine or trailer/wagon compartment.
+---UA: Повертає відстежувану якість партії в бункері комбайна або секції причепа/вагона.
+---@param vehicle table
+---@param fillUnitIndex number|nil
+---@return table|nil quality `{ fillType, moisture, impurity, cracked, grade, priceModifier, machineType }`
+function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
+    if vehicle == nil then
+        return nil
+    end
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if qm ~= nil and qm.getQualityMode ~= nil and qm:getQualityMode() <= 1 then
+        return nil
+    end
+    local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+    local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
+
+    if vehicle.spec_rhm_Combine ~= nil then
+        local spec = vehicle.spec_rhm_Combine
+        if spec.data == nil or spec.data.hasQualitySupport ~= true then
+            return nil
+        end
+        local ft = spec.lastFillType or 0
+        if ft == 0 then
+            return nil
+        end
+        local cSpec = vehicle.spec_combine
+        if cSpec and cSpec.fillUnitIndex and vehicle.getFillUnitFillLevel then
+            if (vehicle:getFillUnitFillLevel(cSpec.fillUnitIndex) or 0) <= 0.1 then
+                return nil
+            end
+        end
+        local rawMT = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType(ft)) or spec.machineType or "grain"
+        local mType = (rawMT == "grape" or rawMT == "olive") and "specialty" or rawMT
+        local isRootOrSoil = (mType == "root" or spec.data.moistureMode == "soil")
+        local moist = isRootOrSoil and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0.0))
+        local imp = (spec.tankImpurityPct ~= nil and spec.tankImpurityPct) or (spec.data.impurityPct or 0.0)
+        local crk = (spec.tankCrackedPct ~= nil and spec.tankCrackedPct) or (spec.data.crackedPct or 0.0)
+        local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and ft > 0) and g_fillTypeManager:getFillTypeNameByIndex(ft) or nil
+        local limit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
+            and RHM_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
+        local grade, priceMod = 0, 0.0
+        if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+            grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, moist, limit, isRootOrSoil or hasExtMoist or not isMoistOn)
+        end
+        return {
+            fillType = ft,
+            moisture = moist,
+            impurity = imp,
+            cracked = crk,
+            grade = grade,
+            priceModifier = priceMod,
+            machineType = mType,
+        }
+    end
+
+    if qm == nil or type(vehicle.uniqueId) ~= "string" or vehicle.uniqueId == "" then
+        return nil
+    end
+    local batch = (fillUnitIndex ~= nil)
+        and qm:getVehicleBatch(vehicle.uniqueId, fillUnitIndex)
+        or qm:getFirstVehicleBatch(vehicle.uniqueId)
+    if batch == nil then
+        return nil
+    end
+    local ft = batch.fillType or 0
+    local mType = batch.machineType or "grain"
+    local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and ft > 0) and g_fillTypeManager:getFillTypeNameByIndex(ft) or nil
+    local limit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
+        and RHM_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
+    local grade, priceMod = 0, 0.0
+    if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+        grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(batch.impurity, batch.cracked, batch.moisture, limit, hasExtMoist)
+    end
+    return {
+        fillType = ft,
+        moisture = batch.moisture or 0.0,
+        impurity = batch.impurity or 0.0,
+        cracked = batch.cracked or 0.0,
+        grade = grade,
+        priceModifier = priceMod,
+        machineType = mType,
+    }
 end
 
 -- ============================================================================

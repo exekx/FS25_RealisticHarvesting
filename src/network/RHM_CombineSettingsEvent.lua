@@ -18,7 +18,7 @@ end
 
 -- EN: Creates a new event targeting a specific vehicle and carrying setting change data.
 -- UA: Створює нову подію, що цілить на конкретний транспорт і несе дані зміни налаштувань.
-function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted, playerAutoTrim, antiSlugEnabled)
+function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted, playerAutoTrim, antiSlugEnabled, harvestStrategy)
     local self = RHM_CombineSettingsEvent.emptyNew()
     local mem = vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.combineMemory
     self.vehicle = vehicle
@@ -39,6 +39,11 @@ function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, 
         self.antiSlugEnabled = antiSlugEnabled == true
     else
         self.antiSlugEnabled = (mem ~= nil and mem.antiSlugEnabled == true)
+    end
+    if harvestStrategy ~= nil then
+        self.harvestStrategy = math.max(1, math.min(3, math.floor((tonumber(harvestStrategy) or 1) + 0.5)))
+    else
+        self.harvestStrategy = (mem and mem.harvestStrategy) or 1
     end
     return self
 end
@@ -63,6 +68,7 @@ function RHM_CombineSettingsEvent:readStream(streamId, connection)
         self.cropCalibrated = streamReadBool(streamId)
         self.playerAutoTrim = streamReadBool(streamId)
         self.antiSlugEnabled = streamReadBool(streamId)
+        self.harvestStrategy = math.max(1, math.min(3, streamReadUInt8(streamId) or 1))
         self.parameter = streamReadString(streamId)
         if self.parameter == "AUTO_SET" then self.autoAccepted = streamReadBool(streamId) end
     else
@@ -97,6 +103,7 @@ function RHM_CombineSettingsEvent:writeStream(streamId, connection)
         streamWriteBool(streamId, self.cropCalibrated == true)
         streamWriteBool(streamId, self.playerAutoTrim == true)
         streamWriteBool(streamId, self.antiSlugEnabled == true)
+        streamWriteUInt8(streamId, math.max(1, math.min(3, self.harvestStrategy or 1)))
         streamWriteString(streamId, self.parameter or "")
         if self.parameter == "AUTO_SET" then streamWriteBool(streamId, self.autoAccepted == true) end
     else
@@ -230,6 +237,16 @@ function RHM_CombineSettingsEvent:run(connection)
                 if pkgLevel >= 4 then
                     mem.antiSlugEnabled = (self.value == 1)
                 end
+            elseif self.parameter == "STRATEGY" then
+                local spec = self.vehicle.spec_rhm_Combine
+                local pkgLevel = spec and (spec.packageLevel or 1) or 1
+                if pkgLevel >= 4 then
+                    local nextStrat = math.max(1, math.min(3, math.floor((tonumber(self.value) or 1) + 0.5)))
+                    mem.harvestStrategy = nextStrat
+                    if mem.playerAutoTrim == true and mem.updateAutoTrim then
+                        mem:updateAutoTrim(0, true)
+                    end
+                end
             elseif self.parameter == "RESET_SET" then
                 -- EN: Client requested RESET — revert all settings to neutral 50%.
                 -- UA: Клієнт запросив RESET — скидаємо всі налаштування до нейтральних 50%.
@@ -260,12 +277,12 @@ function RHM_CombineSettingsEvent:run(connection)
         }
         local calibrated = mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true
         local state = RHM_CombineSettingsEvent.new(self.vehicle, "", 0, true, fullSettings,
-            mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled == true)
+            mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled == true, mem.harvestStrategy or 1)
         if self.parameter == "AUTO_SET" and connection then
             -- Match the native request/response pattern: only the requester receives the result.
             g_server:broadcastEvent(state, nil, connection, self.vehicle)
             connection:sendEvent(RHM_CombineSettingsEvent.new(self.vehicle, "AUTO_SET", 0, true, fullSettings,
-                mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled == true))
+                mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled == true, mem.harvestStrategy or 1))
         else
             g_server:broadcastEvent(state, nil, nil, self.vehicle)
             if self.parameter == "AUTO_SET" and autoAccepted and g_currentMission:getIsClient() then
@@ -298,6 +315,7 @@ function RHM_CombineSettingsEvent:run(connection)
             mem.isCalibrated = self.cropCalibrated == true
             mem.playerAutoTrim = (self.playerAutoTrim == true)
             mem.antiSlugEnabled = (self.antiSlugEnabled == true)
+            mem.harvestStrategy = math.max(1, math.min(3, self.harvestStrategy or 1))
             if not mem.isCalibrated then mem.hasManualTuning = false end
             if mem.currentCrop and mem.currentCrop ~= "" then
                 mem.calibratedCrops = mem.calibratedCrops or {}
@@ -314,6 +332,8 @@ function RHM_CombineSettingsEvent:run(connection)
             mem.playerAutoTrim = (self.value == 1)
         elseif self.parameter == "ANTI_SLUG" then
             mem.antiSlugEnabled = (self.value == 1)
+        elseif self.parameter == "STRATEGY" then
+            mem.harvestStrategy = math.max(1, math.min(3, math.floor((tonumber(self.value) or 1) + 0.5)))
         elseif self.parameter == "RESET_SET" then
             mem.currentSettings.targetEngineLoad = 90
             mem.isCalibrated = false
@@ -325,7 +345,13 @@ function RHM_CombineSettingsEvent:run(connection)
             if self.parameter ~= nil and mem.currentSettings[self.parameter] ~= nil then
                 local minVal = self.parameter == "targetEngineLoad" and 70 or 0
                 local maxVal = 100
-                mem.currentSettings[self.parameter] = math.max(minVal, math.min(maxVal, self.value))
+                local clamped = math.max(minVal, math.min(maxVal, self.value))
+                mem.currentSettings[self.parameter] = clamped
+                if self.parameter == "feeder" then
+                    mem.currentSettings.concave = clamped
+                elseif self.parameter == "concave" and mem.currentSettings.feeder ~= nil then
+                    mem.currentSettings.feeder = clamped
+                end
                 mem.aiTunedCrop = nil
                 mem.isCalibrated = true
                 mem.hasManualTuning = true

@@ -10,6 +10,7 @@ InitEventClass(RHM_SettingsSyncEvent, "RHM_SettingsSyncEvent")
 local integerSettings = {
     difficultyMotor = 3,
     difficultyLoss = 3,
+    grainQualityMode = 3,
     aiHelperTuning = 3,
     tierProgressionMode = 2,
     autoResetTripMode = 3,

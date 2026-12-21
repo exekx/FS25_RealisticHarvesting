@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Mehevät ja sitkeät rikkakasvit kietoutuvat puintikelan ympärille lisäten moottorin kuormitusta (jopa +25%). Kytke pois estääksesi tehohäviöt." />
         <text name="rhm_unloading_load_short" text="Tyhjennysruuvin kuormitus" />
         <text name="rhm_unloading_load_long" text="Simuloi tyhjennysruuvin tai kuljettimen mekaanista tehontarvetta purun aikana (n. 7–10 % moottorin kuormituksesta) ja laskee työskentelynopeutta hieman ajon aikana purettaessa. Kytke pois käytöstä poistaaksesi kuormituksen." />
+        <text name="rhm_grain_quality_mode_short" text="Laatu ja luokat" />
+        <text name="rhm_grain_quality_mode_long" text="Seuraa epäpuhtauksia, vaurioituneita jyviä, rajapuintia ja laatuluokkia (1–4) viljalla, juureksilla, viinirypäleillä ja oliiveilla. Täysi tila muuttaa hintoja (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Pois" />
+        <text name="rhm_grain_quality_analytics" text="Vain analyysi" />
+        <text name="rhm_grain_quality_full" text="Täysi (hinta)" />
+        <text name="rhm_strategy_label" text="Strategia" />
+        <text name="rhm_strategy_balanced" text="Tasapaino" />
+        <text name="rhm_strategy_purity" text="Puhtaus" />
+        <text name="rhm_strategy_throughput" text="Teho" />
+        <text name="rhm_quality_grade_title" text="Laatuluokka" />
+        <text name="rhm_quality_class_1" text="Luokka 1" />
+        <text name="rhm_quality_class_2" text="Luokka 2" />
+        <text name="rhm_quality_class_3" text="Luokka 3" />
+        <text name="rhm_quality_class_4" text="Luokka 4" />
+        <text name="rhm_quality_impurity_short" text="Roska" />
+        <text name="rhm_quality_cracked_short" text="Rikki" />
+        <text name="rhm_quality_tailings_short" text="Palautus" />
+        <text name="rhm_quality_dirt_short" text="Multa" />
+        <text name="rhm_quality_bruise_short" text="Kolhut" />
+        <text name="rhm_quality_leaves_short" text="Lehdet" />
         <text name="rhm_fleet_badge_mission" text="[Sopimus]" />
         <text name="rhm_fleet_badge_leased" text="[Vuokrattu]" />
         <text name="rhm_cause_settings" text="Koneen asetukset ja kalibrointi" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="KOSTEA" />
         <text name="rhm_oem_status_clods" text="KOKKAR." />
         <text name="rhm_oem_status_dry" text="YLIKUIVA" />
+        <text name="rhm_finance_quality_bonus" text="Viljan laatubonus" />
+        <text name="rhm_finance_quality_penalty" text="Viljan laatuvähennys" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Laatuluokka" />
+        <text name="rhm_quality_analytics_title" text="Kauden sadon laatu ja viljavarasto" />
+        <text name="rhm_quality_elevator_impact" text="Laatubonus / -vähennys" />
+        <text name="rhm_quality_graded_sales" text="%d luokiteltua toimitusta" />
+        <text name="rhm_ui_btn_factory" text="Tehdas" />
+        <text name="rhm_oem_badge_factory" text="TEHDAS" />
+        <text name="rhm_oem_base_tick" text="Perus" />
+        <text name="rhm_oem_advisor_t3" text="Neuvoja [T3]" />
+        <text name="rhm_adv_optimal" text="Asetukset tasapainossa lohkolle" />
+        <text name="rhm_adv_fan_up" text="Ruumen/roska korkea: lisää puhallinta" />
+        <text name="rhm_adv_fan_dn" text="Puhallushäviö: laske puhallinta" />
+        <text name="rhm_adv_rot_up" text="Alipuinti: lisää roottoria" />
+        <text name="rhm_adv_rot_dn" text="Rikkijyvät: laske roottoria" />
+        <text name="rhm_adv_conc_up" text="Jyvävaurio: avaa varstasiltaa" />
+        <text name="rhm_adv_conc_dn" text="Puimattomat tähkät: kiristä varstasiltaa" />
+        <text name="rhm_adv_up_open" text="Seulahäviö: avaa yläseulaa" />
+        <text name="rhm_adv_up_close" text="Korkea paluu: sulje yläseulaa" />
+        <text name="rhm_adv_lo_open" text="Korkea paluu: avaa alaseulaa" />
+        <text name="rhm_adv_lo_close" text="Epäpuhtaus: sulje alaseulaa" />
+        <text name="rhm_adv_root_fan_up" text="Paljon multaa: lisää ilmavirtaa" />
+        <text name="rhm_adv_root_fan_dn" text="Liika häviö: laske ilmavirtaa" />
+        <text name="rhm_adv_root_rot_up" text="Likaiset mukulat: nopeuta teloja" />
+        <text name="rhm_adv_root_rot_dn" text="Kolhut: hidasta teloja" />
+        <text name="rhm_adv_root_fdr_up" text="Lisää syöttövirtausta" />
+        <text name="rhm_adv_root_fdr_dn" text="Hidasta syöttönopeutta" />
+        <text name="rhm_adv_spec_rot_up" text="Poimimattomat: lisää ravistinta" />
+        <text name="rhm_adv_spec_rot_dn" text="Murskaantuneet: vähennä ravistinta" />
+        <text name="rhm_adv_spec_fan_up" text="Paljon lehtiä: lisää puhallinta" />
+        <text name="rhm_adv_spec_fan_dn" text="Marjahäviö: laske puhallinta" />
+        <text name="rhm_adv_spec_fdr_up" text="Nopeuta kuljetinta" />
+        <text name="rhm_adv_spec_fdr_dn" text="Hidasta kuljetinta" />
+        <text name="rhm_adv_forage_up" text="Nosta nopeutta biomassalle" />
+        <text name="rhm_adv_forage_dn" text="Laske nopeutta tehon säästämiseksi" />
+        <text name="rhm_probe_err_use_soil_probe" text="Juurikas: käytä TerraProbe S1:tä" />
+        <text name="rhm_probe_adv_root_ok" text="Puhdas kuorma rajoissa" />
+        <text name="rhm_probe_adv_root_dirt" text="Paljon multaa: lisää puhallinta / teloja" />
+        <text name="rhm_probe_adv_root_bruise" text="Paljon kolhuja: hidasta teloja" />
+        <text name="rhm_probe_adv_root_mixed" text="Tarkista ilmavirta ja telat" />
     </texts>
 </l10n>

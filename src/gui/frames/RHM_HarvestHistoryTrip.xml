@@ -49,7 +49,11 @@
             <!-- Row 5: Fleet Throughput -->
             <Text profile="rhmCardSubValue" position="20px -356px" size="400px 14px" text="$l10n_rhm_fleet_throughput" />
             <Text profile="rhmCardValue" id="avgThroughputText" position="20px -374px" size="400px 32px" text="0.0 t/h" textSize="28px" />
-            <Text profile="rhmCardDetailText" position="20px -410px" size="400px 14px" text="$l10n_rhm_detail_throughput" />
+            <Text profile="rhmCardDetailText" id="avgThroughputSubText" position="20px -410px" size="400px 14px" text="$l10n_rhm_detail_throughput" />
+
+            <!-- Row 6: Harvest Crop Quality Grade -->
+            <Text profile="rhmCardSubValue" position="20px -432px" size="400px 14px" text="$l10n_rhm_quality_grade_title" />
+            <Text profile="rhmCardDetailText" id="tripQualityGradeText" position="20px -448px" size="400px 26px" text="--" textSize="16px" />
         </GuiElement>
 
         <!-- CARD 2: Combine Performance & Telemetry -->

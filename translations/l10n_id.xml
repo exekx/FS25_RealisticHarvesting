@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Gulma berserat dan basah melilit silinder perontok sehingga meningkatkan beban mesin (hingga +25%). Matikan agar gulma tidak membebani mesin." />
         <text name="rhm_unloading_load_short" text="Beban Auger Bongkar" />
         <text name="rhm_unloading_load_long" text="Mensimulasikan konsumsi daya mekanis dari auger atau konveyor saat membongkar muatan (sekitar 7–10% beban mesin), sedikit menurunkan kecepatan kerja saat membongkar sambil jalan. Matikan untuk menonaktifkan beban ini." />
+        <text name="rhm_grain_quality_mode_short" text="Kualitas &amp; Kelas Panen" />
+        <text name="rhm_grain_quality_mode_long" text="Melacak kotoran, biji pecah/rusak, beban balik perontokan, dan kelas kualitas (1–4) untuk biji-bijian, umbi, anggur, dan zaitun. Mode penuh menyesuaikan harga (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Mati" />
+        <text name="rhm_grain_quality_analytics" text="Analitik Saja" />
+        <text name="rhm_grain_quality_full" text="Penuh (Harga)" />
+        <text name="rhm_strategy_label" text="Strategi" />
+        <text name="rhm_strategy_balanced" text="Seimbang" />
+        <text name="rhm_strategy_purity" text="Kemurnian" />
+        <text name="rhm_strategy_throughput" text="Kapasitas" />
+        <text name="rhm_quality_grade_title" text="Kelas Kualitas" />
+        <text name="rhm_quality_class_1" text="Kelas 1" />
+        <text name="rhm_quality_class_2" text="Kelas 2" />
+        <text name="rhm_quality_class_3" text="Kelas 3" />
+        <text name="rhm_quality_class_4" text="Kelas 4" />
+        <text name="rhm_quality_impurity_short" text="Kotoran" />
+        <text name="rhm_quality_cracked_short" text="Pecah" />
+        <text name="rhm_quality_tailings_short" text="Balik" />
+        <text name="rhm_quality_dirt_short" text="Tanah" />
+        <text name="rhm_quality_bruise_short" text="Memar" />
+        <text name="rhm_quality_leaves_short" text="Daun" />
         <text name="rhm_fleet_badge_mission" text="[Kontrak]" />
         <text name="rhm_fleet_badge_leased" text="[Sewa]" />
         <text name="rhm_cause_settings" text="Pengaturan &amp; Kalibrasi Mesin" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="LEMBAP" />
         <text name="rhm_oem_status_clods" text="GUMPALAN" />
         <text name="rhm_oem_status_dry" text="TERLALU KERING" />
+        <text name="rhm_finance_quality_bonus" text="Bonus Kualitas Gabah" />
+        <text name="rhm_finance_quality_penalty" text="Potongan Kualitas Gabah" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Kelas Kualitas" />
+        <text name="rhm_quality_analytics_title" text="Kualitas Panen Musiman &amp; Dampak Silo" />
+        <text name="rhm_quality_elevator_impact" text="Bonus / Potongan Kualitas" />
+        <text name="rhm_quality_graded_sales" text="%d pengiriman dinilai" />
+        <text name="rhm_ui_btn_factory" text="Pabrik" />
+        <text name="rhm_oem_badge_factory" text="PABRIK" />
+        <text name="rhm_oem_base_tick" text="Dasar" />
+        <text name="rhm_oem_advisor_t3" text="Penasihat [T3]" />
+        <text name="rhm_adv_optimal" text="Pengaturan seimbang untuk lahan" />
+        <text name="rhm_adv_fan_up" text="Sekam/kotoran tinggi: naikkan kipas" />
+        <text name="rhm_adv_fan_dn" text="Terbang/hilang: turunkan kipas" />
+        <text name="rhm_adv_rot_up" text="Kurang rontok: naikkan rotor" />
+        <text name="rhm_adv_rot_dn" text="Biji pecah: turunkan rotor" />
+        <text name="rhm_adv_conc_up" text="Biji terjepit: lebarkan concave" />
+        <text name="rhm_adv_conc_dn" text="Belum rontok: rapatkan concave" />
+        <text name="rhm_adv_up_open" text="Tumpah saringan: buka atas" />
+        <text name="rhm_adv_up_close" text="Balik tinggi: tutup atas" />
+        <text name="rhm_adv_lo_open" text="Balik tinggi: buka bawah" />
+        <text name="rhm_adv_lo_close" text="Kotoran tinggi: tutup bawah" />
+        <text name="rhm_adv_root_fan_up" text="Tanah tinggi: naikkan udara" />
+        <text name="rhm_adv_root_fan_dn" text="Kehilangan tinggi: turunkan udara" />
+        <text name="rhm_adv_root_rot_up" text="Umbi kotor: percepat rol" />
+        <text name="rhm_adv_root_rot_dn" text="Memar tinggi: pelankan rol" />
+        <text name="rhm_adv_root_fdr_up" text="Tingkatkan aliran masuk" />
+        <text name="rhm_adv_root_fdr_dn" text="Kurangi kecepatan masuk" />
+        <text name="rhm_adv_spec_rot_up" text="Buah tersisa: naikkan pengocok" />
+        <text name="rhm_adv_spec_rot_dn" text="Buah memar: turunkan pengocok" />
+        <text name="rhm_adv_spec_fan_up" text="Daun tinggi: naikkan kipas" />
+        <text name="rhm_adv_spec_fan_dn" text="Buah terbuang: turunkan kipas" />
+        <text name="rhm_adv_spec_fdr_up" text="Percepat konveyor" />
+        <text name="rhm_adv_spec_fdr_dn" text="Pelankan konveyor" />
+        <text name="rhm_adv_forage_up" text="Naikkan kecepatan untuk biomassa" />
+        <text name="rhm_adv_forage_dn" text="Turunkan kecepatan hemat tenaga" />
+        <text name="rhm_probe_err_use_soil_probe" text="Tanaman akar: pakai TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Muatan bersih sesuai standar" />
+        <text name="rhm_probe_adv_root_dirt" text="Tanah tinggi: naikkan kipas / rol" />
+        <text name="rhm_probe_adv_root_bruise" text="Memar tinggi: kurangi rol" />
+        <text name="rhm_probe_adv_root_mixed" text="Periksa udara dan kecepatan rol" />
     </texts>
 </l10n>

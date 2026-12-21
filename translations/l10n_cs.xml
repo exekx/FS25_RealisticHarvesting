@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="多汁且多纤维的杂草缠绕脱粒滚筒，增加机械阻力及引擎负载（最高+25%）。关闭以防止杂草影响引擎功率。" />
         <text name="rhm_unloading_load_short" text="Zátěž výsypného šneku" />
         <text name="rhm_unloading_load_long" text="Simuluje mechanický odběr výkonu výsypným šnekem nebo dopravníkem při vykládání (cca 7–10 % zatížení motoru), čímž mírně snižuje pracovní rychlost při vykládce za jízdy. Vypnutím tuto zátěž zrušíte." />
+        <text name="rhm_grain_quality_mode_short" text="Kvalita a třídy sklizně" />
+        <text name="rhm_grain_quality_mode_long" text="Sleduje nečistoty, poškozené zrno, úhrabky a třídy kvality (1–4) pro obiloviny, okopaniny, víno a olivy. Plný režim upravuje ceny (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Vypnuto" />
+        <text name="rhm_grain_quality_analytics" text="Pouze analýza" />
+        <text name="rhm_grain_quality_full" text="Plný (cena)" />
+        <text name="rhm_strategy_label" text="Strategie" />
+        <text name="rhm_strategy_balanced" text="Vyvážená" />
+        <text name="rhm_strategy_purity" text="Čistota" />
+        <text name="rhm_strategy_throughput" text="Výkon" />
+        <text name="rhm_quality_grade_title" text="Třída kvality" />
+        <text name="rhm_quality_class_1" text="Třída 1" />
+        <text name="rhm_quality_class_2" text="Třída 2" />
+        <text name="rhm_quality_class_3" text="Třída 3" />
+        <text name="rhm_quality_class_4" text="Třída 4" />
+        <text name="rhm_quality_impurity_short" text="Nečist." />
+        <text name="rhm_quality_cracked_short" text="Poškoz." />
+        <text name="rhm_quality_tailings_short" text="Úhrabky" />
+        <text name="rhm_quality_dirt_short" text="Hlína" />
+        <text name="rhm_quality_bruise_short" text="Otlač." />
+        <text name="rhm_quality_leaves_short" text="Listí" />
         <text name="rhm_fleet_badge_mission" text="[合约]" />
         <text name="rhm_fleet_badge_leased" text="[租赁]" />
         <text name="rhm_cause_settings" text="机器设置与校准" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="HÚMEDO" />
         <text name="rhm_oem_status_clods" text="TERRONES" />
         <text name="rhm_oem_status_dry" text="RESECO" />
+        <text name="rhm_finance_quality_bonus" text="粮食质量奖励" />
+        <text name="rhm_finance_quality_penalty" text="粮食质量扣款" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="质量等级" />
+        <text name="rhm_quality_analytics_title" text="当季作物质量与粮仓收益影响" />
+        <text name="rhm_quality_elevator_impact" text="粮仓质量奖励 / 扣款" />
+        <text name="rhm_quality_graded_sales" text="%d 笔分级交货" />
+        <text name="rhm_ui_btn_factory" text="出厂设置" />
+        <text name="rhm_oem_badge_factory" text="出厂" />
+        <text name="rhm_oem_base_tick" text="基准" />
+        <text name="rhm_oem_advisor_t3" text="顾问 [T3]" />
+        <text name="rhm_adv_optimal" text="当前地块设置已平衡" />
+        <text name="rhm_adv_fan_up" text="颖壳/杂质高：提高风机" />
+        <text name="rhm_adv_fan_dn" text="吹失损耗：降低风机" />
+        <text name="rhm_adv_rot_up" text="脱粒不足：提高滚筒" />
+        <text name="rhm_adv_rot_dn" text="碎粒：降低滚筒" />
+        <text name="rhm_adv_conc_up" text="挤压破损：调宽凹板" />
+        <text name="rhm_adv_conc_dn" text="未脱净：调窄凹板" />
+        <text name="rhm_adv_up_open" text="筛面流失：开大上筛" />
+        <text name="rhm_adv_up_close" text="杂余过高：关小上筛" />
+        <text name="rhm_adv_lo_open" text="杂余过高：开大下筛" />
+        <text name="rhm_adv_lo_close" text="杂质过高：关小下筛" />
+        <text name="rhm_adv_root_fan_up" text="含土量高：提高风量" />
+        <text name="rhm_adv_root_fan_dn" text="损耗过大：降低风量" />
+        <text name="rhm_adv_root_rot_up" text="块茎沾泥：加快辊速" />
+        <text name="rhm_adv_root_rot_dn" text="损伤偏高：减慢辊速" />
+        <text name="rhm_adv_root_fdr_up" text="增大喂入流量" />
+        <text name="rhm_adv_root_fdr_dn" text="降低喂入速度" />
+        <text name="rhm_adv_spec_rot_up" text="漏摘果实：增强振摇" />
+        <text name="rhm_adv_spec_rot_dn" text="果实破损：减弱振摇" />
+        <text name="rhm_adv_spec_fan_up" text="叶片过多：提高吸风" />
+        <text name="rhm_adv_spec_fan_dn" text="果实吹失：降低风机" />
+        <text name="rhm_adv_spec_fdr_up" text="加快输送带" />
+        <text name="rhm_adv_spec_fdr_dn" text="减慢输送带" />
+        <text name="rhm_adv_forage_up" text="按生物量提高速度" />
+        <text name="rhm_adv_forage_dn" text="降低速度节省功率" />
+        <text name="rhm_probe_err_use_soil_probe" text="根茎作物：请使用 TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="干净装载，符合标准" />
+        <text name="rhm_probe_adv_root_dirt" text="含土量高：提高风机/辊速" />
+        <text name="rhm_probe_adv_root_bruise" text="损伤过高：降低辊速" />
+        <text name="rhm_probe_adv_root_mixed" text="检查清选风量与辊速" />
     </texts>
 </l10n>

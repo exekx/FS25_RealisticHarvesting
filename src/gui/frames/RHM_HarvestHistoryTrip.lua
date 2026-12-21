@@ -116,6 +116,9 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
                 avgSpeedCount = 0,
                 avgLoadSum = 0,
                 avgLoadCount = 0,
+                qualityImpSum = 0,
+                qualityCrkSum = 0,
+                qualityVolL = 0,
                 efficiencyRank = RHM_HarvestTracker.RANK_A,
                 reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 isActive = false
@@ -516,6 +519,64 @@ function RHM_HarvestHistoryTrip:updateData()
             self.avgThroughputText:setText(string.format("%s (%s)", avgStr, liveStr))
         else
             self.avgThroughputText:setText(avgStr)
+        end
+    end
+
+    -- Harvest Crop Quality Grade
+    if self.tripQualityGradeText then
+        local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local qMode = (rhmSettings and rhmSettings.grainQualityMode) or 3
+        local isStrictTierTrip = (not rhmSettings) or (rhmSettings.tierProgressionMode ~= 2)
+        local pkgLvlTrip = (activeCombine and activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.packageLevel) or 1
+        local qVol = trip.qualityVolL or 0
+        if qMode <= 1 then
+            self.tripQualityGradeText:setText("OFF")
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            end
+        elseif isStrictTierTrip and pkgLvlTrip < 2 then
+            self.tripQualityGradeText:setText("-- [T2]")
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            end
+        elseif qVol <= 0.1 then
+            self.tripQualityGradeText:setText("--")
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            end
+        else
+            local avgImp = (trip.qualityImpSum or 0) / qVol
+            local avgCrk = (trip.qualityCrkSum or 0) / qVol
+            local grade, pMod = 2, 0.0
+            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+            end
+            local clsKey = "rhm_quality_class_" .. tostring(grade)
+            local clsLbl = (g_i18n and g_i18n:hasText(clsKey)) and g_i18n:getText(clsKey) or ("Class " .. tostring(grade))
+            local ftResolve = trip.fillTypeIndex
+            if (ftResolve == nil or ftResolve == 0 or ftResolve == FillType.UNKNOWN) and trip.cropName and g_fillTypeManager and g_fillTypeManager.getFillTypeIndexByName then
+                ftResolve = g_fillTypeManager:getFillTypeIndexByName(string.upper(tostring(trip.cropName))) or ftResolve
+            end
+            local mType = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType and RHM_GrainQualityManager.resolveQualityMachineType(ftResolve)) or "grain"
+            local impLbl, crkLbl = "Trash", "Cracked"
+            if RHM_GrainQualityManager and RHM_GrainQualityManager.getQualityLabels then
+                impLbl, crkLbl = RHM_GrainQualityManager.getQualityLabels(mType)
+            end
+            local gradeDisp = clsLbl
+            if qMode == 3 then
+                local pctMod = math.floor(pMod * 100 + (pMod >= 0 and 0.5 or -0.5))
+                local sign = (pctMod > 0) and "+" or ""
+                gradeDisp = string.format("%s (%s%d%%)", clsLbl, sign, pctMod)
+            end
+            self.tripQualityGradeText:setText(string.format("%s · %s %.1f%% · %s %.1f%%", gradeDisp, impLbl, avgImp, crkLbl, avgCrk))
+            if RHM_UIColors and RHM_UIColors.applyTextColor then
+                local gCol = RHM_UIColors.WHITE
+                if grade == 1 then gCol = RHM_UIColors.GREEN
+                elseif grade == 3 then gCol = RHM_UIColors.YELLOW
+                elseif grade == 4 then gCol = RHM_UIColors.RED
+                end
+                RHM_UIColors.applyTextColor(self.tripQualityGradeText, gCol)
+            end
         end
     end
 

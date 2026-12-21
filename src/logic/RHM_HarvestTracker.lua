@@ -488,6 +488,9 @@ function RHM_HarvestTracker:createDefaultFarmData()
             avgSpeedCount = 0,
             avgLoadSum = 0,
             avgLoadCount = 0,
+            qualityImpSum = 0,
+            qualityCrkSum = 0,
+            qualityVolL = 0,
             efficiencyRank = RHM_HarvestTracker.RANK_A,
             isActive = false,
             lastMachineKey = nil
@@ -1498,6 +1501,9 @@ local function insertOrMergeSeasonHistory(farm, record)
                 existing.fuelUsed = (existing.fuelUsed or 0) + (record.fuelUsed or 0)
                 existing.areaHa = (existing.areaHa or 0) + (record.areaHa or 0)
                 existing.sessionDuration = (existing.sessionDuration or 0) + (record.sessionDuration or 0)
+                existing.qualityImpSum = (existing.qualityImpSum or 0) + (record.qualityImpSum or 0)
+                existing.qualityCrkSum = (existing.qualityCrkSum or 0) + (record.qualityCrkSum or 0)
+                existing.qualityVolL = (existing.qualityVolL or 0) + (record.qualityVolL or 0)
                 local bio = (existing.harvested or 0) + (existing.lost or 0)
                 local lPct = (bio > 0) and (((existing.lost or 0) / bio) * 100.0) or 0
                 existing.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
@@ -1536,6 +1542,9 @@ function RHM_HarvestTracker.compactUnnamedSeasonHistory(history)
                 ex.fuelUsed = (ex.fuelUsed or 0) + (rec.fuelUsed or 0)
                 ex.areaHa = (ex.areaHa or 0) + (rec.areaHa or 0)
                 ex.sessionDuration = (ex.sessionDuration or 0) + (rec.sessionDuration or 0)
+                ex.qualityImpSum = (ex.qualityImpSum or 0) + (rec.qualityImpSum or 0)
+                ex.qualityCrkSum = (ex.qualityCrkSum or 0) + (rec.qualityCrkSum or 0)
+                ex.qualityVolL = (ex.qualityVolL or 0) + (rec.qualityVolL or 0)
                 local bio = (ex.harvested or 0) + (ex.lost or 0)
                 local lPct = (bio > 0) and (((ex.lost or 0) / bio) * 100.0) or 0
                 ex.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
@@ -2294,7 +2303,13 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         fuelThisTick = (carrier.spec_motorized.lastFuelUsage / 3600000.0) * dt
     end
 
-    -- Accumulate harvest throughput and fuel
+    -- Accumulate harvest throughput, fuel, and volume-weighted crop quality
+    local cSpec = combine and combine.spec_rhm_Combine
+    local lcQual = cSpec and cSpec.loadCalculator
+    local hasQual = (liters > 0 and ((lcQual ~= nil and lcQual.hasQualitySupport == true) or (cSpec ~= nil and cSpec.data ~= nil and cSpec.data.hasQualitySupport == true)))
+    local curImp = hasQual and ((lcQual ~= nil and lcQual.hasQualitySupport and lcQual.impurityPct) or (cSpec and cSpec.data and cSpec.data.impurityPct) or 0) or 0
+    local curCrk = hasQual and ((lcQual ~= nil and lcQual.hasQualitySupport and lcQual.crackedPct) or (cSpec and cSpec.data and cSpec.data.crackedPct) or 0) or 0
+
     if updateFarmTrip then
         trip.harvestedLiters = trip.harvestedLiters + liters
         trip.harvestedMassKg = trip.harvestedMassKg + massKg
@@ -2302,6 +2317,11 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         trip.fuelUsedL = (trip.fuelUsedL or 0) + fuelThisTick
         trip.sessionDuration = trip.sessionDuration + (dt * 0.001)
         trip.isActive = true
+        if hasQual then
+            trip.qualityImpSum = (trip.qualityImpSum or 0) + curImp * liters
+            trip.qualityCrkSum = (trip.qualityCrkSum or 0) + curCrk * liters
+            trip.qualityVolL = (trip.qualityVolL or 0) + liters
+        end
     end
 
     mTrip.harvestedLiters = mTrip.harvestedLiters + liters
@@ -2310,6 +2330,11 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     mTrip.fuelUsedL = (mTrip.fuelUsedL or 0) + fuelThisTick
     mTrip.sessionDuration = mTrip.sessionDuration + (dt * 0.001)
     mTrip.isActive = true
+    if hasQual then
+        mTrip.qualityImpSum = (mTrip.qualityImpSum or 0) + curImp * liters
+        mTrip.qualityCrkSum = (mTrip.qualityCrkSum or 0) + curCrk * liters
+        mTrip.qualityVolL = (mTrip.qualityVolL or 0) + liters
+    end
 
     if combine and combine.spec_rhm_Combine then
         combine.spec_rhm_Combine.trip = mTrip
@@ -2475,6 +2500,11 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     yStat.sessionDuration = yStat.sessionDuration + (dt * 0.001)
     yStat.lostLiters = yStat.lostLiters + lostLiters
     yStat.lossMoney = yStat.lossMoney + lossMoneyThisTick
+    if hasQual then
+        yStat.qualityImpSum = (yStat.qualityImpSum or 0) + curImp * liters
+        yStat.qualityCrkSum = (yStat.qualityCrkSum or 0) + curCrk * liters
+        yStat.qualityVolL = (yStat.qualityVolL or 0) + liters
+    end
 
     if speedKmh and speedKmh > 0.5 then
         yStat.avgSpeedSum = yStat.avgSpeedSum + speedKmh
@@ -2557,6 +2587,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         fuelUsed = fStat.fuelUsedL or 0,
                         sessionDuration = fStat.sessionDuration or 0,
                         areaHa = fStat.harvestedAreaHa or 0,
+                        qualityImpSum = fStat.qualityImpSum or 0,
+                        qualityCrkSum = fStat.qualityCrkSum or 0,
+                        qualityVolL = fStat.qualityVolL or 0,
                         efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
                         dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
                         timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
@@ -2597,6 +2630,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 fStat.avgSpeedCount = 0
                 fStat.avgLoadSum = 0
                 fStat.avgLoadCount = 0
+                fStat.qualityImpSum = 0
+                fStat.qualityCrkSum = 0
+                fStat.qualityVolL = 0
                 fStat.isContract = isContract
                 fStat.lastCrop = (not isStrawTick and activeCropName) or "--"
                 fStat.lastCropName = fStat.lastCrop
@@ -2631,6 +2667,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                     fStat.fuelUsedL = 0
                     fStat.sessionDuration = 0
                     fStat._lastDurationTimeMs = nil
+                    fStat.qualityImpSum = 0
+                    fStat.qualityCrkSum = 0
+                    fStat.qualityVolL = 0
                     fStat.lastCrop = activeCropName or "--"
                     fStat.lastCropName = fStat.lastCrop
                     fStat.operationsCount = 0
@@ -2655,6 +2694,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                                 fuelUsed = fStat.fuelUsedL or 0,
                                 sessionDuration = fStat.sessionDuration or 0,
                                 areaHa = fStat.harvestedAreaHa or 0,
+                                qualityImpSum = fStat.qualityImpSum or 0,
+                                qualityCrkSum = fStat.qualityCrkSum or 0,
+                                qualityVolL = fStat.qualityVolL or 0,
                                 efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
                                 dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
                                 timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
@@ -2673,6 +2715,9 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         fStat.avgSpeedCount = 0
                         fStat.avgLoadSum = 0
                         fStat.avgLoadCount = 0
+                        fStat.qualityImpSum = 0
+                        fStat.qualityCrkSum = 0
+                        fStat.qualityVolL = 0
                         fStat.isContract = isContract
                         fStat.lastCrop = activeCropName or "--"
                         fStat.lastCropName = fStat.lastCrop
@@ -2732,6 +2777,11 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
             fStat.sessionDuration = (fStat.sessionDuration or 0) + (fieldDtMs * 0.001)
             fStat.lostLiters = (fStat.lostLiters or 0) + lostLiters
             fStat.lossMoney = (fStat.lossMoney or 0) + lossMoneyThisTick
+            if hasQual then
+                fStat.qualityImpSum = (fStat.qualityImpSum or 0) + curImp * liters
+                fStat.qualityCrkSum = (fStat.qualityCrkSum or 0) + curCrk * liters
+                fStat.qualityVolL = (fStat.qualityVolL or 0) + liters
+            end
             fStat.reasons = fStat.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
             if lossReasons and lostLiters > 0 then
                 local sumPcts = (lossReasons.speedPct or 0) + (lossReasons.settingsPct or 0)
@@ -2867,6 +2917,9 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
             fuelUsed = trip.fuelUsedL or 0,
             sessionDuration = trip.sessionDuration or 0,
             areaHa = trip.harvestedAreaHa,
+            qualityImpSum = trip.qualityImpSum or 0,
+            qualityCrkSum = trip.qualityCrkSum or 0,
+            qualityVolL = trip.qualityVolL or 0,
             efficiencyRank = trip.efficiencyRank,
             dominantReason = RHM_HarvestTracker.getDominantLossFactor(trip.reasons),
             timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
@@ -2891,6 +2944,9 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
         avgSpeedCount = 0,
         avgLoadSum = 0,
         avgLoadCount = 0,
+        qualityImpSum = 0,
+        qualityCrkSum = 0,
+        qualityVolL = 0,
         efficiencyRank = RHM_HarvestTracker.RANK_A,
         isActive = false
     }
@@ -2963,6 +3019,9 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
             fuelUsed = mTrip.fuelUsedL or 0,
             sessionDuration = mTrip.sessionDuration or 0,
             areaHa = mTrip.harvestedAreaHa or 0,
+            qualityImpSum = mTrip.qualityImpSum or 0,
+            qualityCrkSum = mTrip.qualityCrkSum or 0,
+            qualityVolL = mTrip.qualityVolL or 0,
             efficiencyRank = mTrip.efficiencyRank or "A",
             dominantReason = RHM_HarvestTracker.getDominantLossFactor(mTrip.reasons),
             machineName = (combine and combine.getFullName and combine:getFullName()) or machineKey,
@@ -3003,6 +3062,9 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     mTrip.avgSpeedCount = 0
     mTrip.avgLoadSum = 0
     mTrip.avgLoadCount = 0
+    mTrip.qualityImpSum = 0
+    mTrip.qualityCrkSum = 0
+    mTrip.qualityVolL = 0
     mTrip.efficiencyRank = RHM_HarvestTracker.RANK_A
     mTrip.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
     mTrip.isActive = false
@@ -3032,6 +3094,9 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
         farm.currentTrip.avgSpeedCount = 0
         farm.currentTrip.avgLoadSum = 0
         farm.currentTrip.avgLoadCount = 0
+        farm.currentTrip.qualityImpSum = 0
+        farm.currentTrip.qualityCrkSum = 0
+        farm.currentTrip.qualityVolL = 0
         farm.currentTrip.efficiencyRank = RHM_HarvestTracker.RANK_A
         farm.currentTrip.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
         farm.currentTrip.isActive = false
@@ -3563,6 +3628,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         lossMoney = totalMoney,
                         fuelUsedL = (fStat and fStat.fuelUsedL) or 0,
                         sessionDuration = totalDuration,
+                        qualityImpSum = (fStat and fStat.qualityImpSum) or 0,
+                        qualityCrkSum = (fStat and fStat.qualityCrkSum) or 0,
+                        qualityVolL = (fStat and fStat.qualityVolL) or 0,
                         lastCrop = cropName,
                         cropVolumes = (fStat and fStat.cropVolumes) or {},
                         operationsCount = ops,
@@ -3640,6 +3708,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                     lossMoney = totalMoney,
                     fuelUsedL = (fStat and fStat.fuelUsedL) or 0,
                     sessionDuration = totalDuration,
+                    qualityImpSum = (fStat and fStat.qualityImpSum) or 0,
+                    qualityCrkSum = (fStat and fStat.qualityCrkSum) or 0,
+                    qualityVolL = (fStat and fStat.qualityVolL) or 0,
                     lastCrop = cropName,
                     cropVolumes = (fStat and fStat.cropVolumes) or {},
                     operationsCount = ops,
@@ -3709,6 +3780,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         lossMoney = totalMoney,
                         fuelUsedL = fStat.fuelUsedL or 0,
                         sessionDuration = totalDuration,
+                        qualityImpSum = fStat.qualityImpSum or 0,
+                        qualityCrkSum = fStat.qualityCrkSum or 0,
+                        qualityVolL = fStat.qualityVolL or 0,
                         lastCrop = cropName,
                         cropVolumes = fStat.cropVolumes or {},
                         operationsCount = ops,
@@ -3791,6 +3865,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         lossMoney = liveMoney,
                         fuelUsedL = (farm.currentTrip and farm.currentTrip.fieldId == fid and farm.currentTrip.fuelUsedL) or 0,
                         sessionDuration = liveDuration,
+                        qualityImpSum = (fStat and fStat.qualityImpSum) or 0,
+                        qualityCrkSum = (fStat and fStat.qualityCrkSum) or 0,
+                        qualityVolL = (fStat and fStat.qualityVolL) or 0,
                         lastCrop = cropName,
                         cropVolumes = {},
                         operationsCount = (liveHarvL > 0 and 1) or 0,
@@ -3849,6 +3926,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                     master.lossMoney = (master.lossMoney or 0) + (child.lossMoney or 0)
                     master.fuelUsedL = (master.fuelUsedL or 0) + (child.fuelUsedL or 0)
                     master.sessionDuration = (master.sessionDuration or 0) + (child.sessionDuration or 0)
+                    master.qualityImpSum = (master.qualityImpSum or 0) + (child.qualityImpSum or 0)
+                    master.qualityCrkSum = (master.qualityCrkSum or 0) + (child.qualityCrkSum or 0)
+                    master.qualityVolL = (master.qualityVolL or 0) + (child.qualityVolL or 0)
                     master.operationsCount = math.max(master.operationsCount or 0, child.operationsCount or 0)
                     if (not master.lastCrop or master.lastCrop == "--") and child.lastCrop and child.lastCrop ~= "--" then
                         master.lastCrop = child.lastCrop
@@ -3959,6 +4039,9 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                             master.harvestedAreaHa = (master.harvestedAreaHa or 0) + (child.harvestedAreaHa or 0)
                             master.harvestedLiters = (master.harvestedLiters or 0) + (child.harvestedLiters or 0)
                             master.harvestedMassKg = (master.harvestedMassKg or 0) + (child.harvestedMassKg or 0)
+                            master.qualityImpSum = (master.qualityImpSum or 0) + (child.qualityImpSum or 0)
+                            master.qualityCrkSum = (master.qualityCrkSum or 0) + (child.qualityCrkSum or 0)
+                            master.qualityVolL = (master.qualityVolL or 0) + (child.qualityVolL or 0)
                             master.lostLiters = (master.lostLiters or 0) + (child.lostLiters or 0)
                             master.lossMoney = (master.lossMoney or 0) + (child.lossMoney or 0)
                             master.fuelUsedL = (master.fuelUsedL or 0) + (child.fuelUsedL or 0)
@@ -4098,6 +4181,42 @@ function RHM_HarvestTracker:resetTripForCombine(farmId, combine, user)
     return self:resetTrip(farmId, user)
 end
 
+---EN: Records elevator grading bonus/deduction delta onto the current year's farm statistics.
+---UA: Записує надбавку або утримання елеватора за якість у річну статистику ферми.
+function RHM_HarvestTracker:recordElevatorQualityDelta(farmId, deltaMoney, grade, liters)
+    if farmId == nil or farmId <= 0 then
+        return
+    end
+    local farm = self:getFarmData(farmId)
+    if farm == nil then
+        return
+    end
+    local currentYear = 1
+    if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
+        currentYear = g_currentMission.environment.currentYear
+    end
+    farm.yearlyStats = farm.yearlyStats or {}
+    local yStat = farm.yearlyStats[currentYear]
+    if yStat == nil then
+        yStat = {
+            year = currentYear,
+            harvestedLiters = 0, harvestedMassKg = 0, harvestedAreaHa = 0,
+            lostLiters = 0, lossMoney = 0, fuelUsedL = 0, sessionDuration = 0,
+            avgSpeedSum = 0, avgSpeedCount = 0, avgLoadSum = 0, avgLoadCount = 0,
+            fieldOperations = 0,
+            qualityImpSum = 0, qualityCrkSum = 0, qualityVolL = 0,
+            elevatorQualityDelta = 0, gradedSalesCount = 0,
+            reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
+            cropVolumes = {}
+        }
+        farm.yearlyStats[currentYear] = yStat
+    end
+    yStat.elevatorQualityDelta = (yStat.elevatorQualityDelta or 0) + (deltaMoney or 0)
+    yStat.gradedSalesCount = (yStat.gradedSalesCount or 0) + 1
+    self:getPendingFarmSync(farmId).yearlyStats[currentYear] = yStat
+    self:markDataDirty()
+end
+
 ---Updates farm settings
 function RHM_HarvestTracker:updateFarmSettings(farmId, newSettings, user)
     if farmId == nil or newSettings == nil then return false end
@@ -4160,6 +4279,9 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
         setXMLInt(xmlFile, tripKey .. "#avgSpeedCount", trip.avgSpeedCount or 0)
         setXMLFloat(xmlFile, tripKey .. "#avgLoadSum", trip.avgLoadSum or 0)
         setXMLInt(xmlFile, tripKey .. "#avgLoadCount", trip.avgLoadCount or 0)
+        setXMLFloat(xmlFile, tripKey .. "#qualityImpSum", trip.qualityImpSum or 0)
+        setXMLFloat(xmlFile, tripKey .. "#qualityCrkSum", trip.qualityCrkSum or 0)
+        setXMLFloat(xmlFile, tripKey .. "#qualityVolL", trip.qualityVolL or 0)
         setXMLString(xmlFile, tripKey .. "#efficiencyRank", trip.efficiencyRank or "A")
         setXMLBool(xmlFile, tripKey .. "#isActive", trip.isActive == true)
         setXMLBool(xmlFile, tripKey .. "#isContract", trip.isContract == true)
@@ -4195,6 +4317,9 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
                 setXMLInt(xmlFile, mKey .. "#avgSpeedCount", mTrip.avgSpeedCount or 0)
                 setXMLFloat(xmlFile, mKey .. "#avgLoadSum", mTrip.avgLoadSum or 0)
                 setXMLInt(xmlFile, mKey .. "#avgLoadCount", mTrip.avgLoadCount or 0)
+                setXMLFloat(xmlFile, mKey .. "#qualityImpSum", mTrip.qualityImpSum or 0)
+                setXMLFloat(xmlFile, mKey .. "#qualityCrkSum", mTrip.qualityCrkSum or 0)
+                setXMLFloat(xmlFile, mKey .. "#qualityVolL", mTrip.qualityVolL or 0)
                 setXMLString(xmlFile, mKey .. "#efficiencyRank", mTrip.efficiencyRank or "A")
                 setXMLBool(xmlFile, mKey .. "#isActive", mTrip.isActive == true)
                 setXMLBool(xmlFile, mKey .. "#isContract", mTrip.isContract == true)
@@ -4254,6 +4379,11 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
                 setXMLFloat(xmlFile, sKey .. "#avgLoadSum", yStat.avgLoadSum or 0)
                 setXMLInt(xmlFile, sKey .. "#avgLoadCount", yStat.avgLoadCount or 0)
                 setXMLInt(xmlFile, sKey .. "#fieldOperations", yStat.fieldOperations or 0)
+                setXMLFloat(xmlFile, sKey .. "#qualityImpSum", yStat.qualityImpSum or 0)
+                setXMLFloat(xmlFile, sKey .. "#qualityCrkSum", yStat.qualityCrkSum or 0)
+                setXMLFloat(xmlFile, sKey .. "#qualityVolL", yStat.qualityVolL or 0)
+                setXMLFloat(xmlFile, sKey .. "#elevatorQualityDelta", yStat.elevatorQualityDelta or 0)
+                setXMLInt(xmlFile, sKey .. "#gradedSalesCount", yStat.gradedSalesCount or 0)
 
                 if yStat.reasons then
                     setXMLFloat(xmlFile, sKey .. ".reasons#speed", yStat.reasons.speed or 0)
@@ -4298,6 +4428,9 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
                 setXMLFloat(xmlFile, fKey .. "#avgLoadSum", fStat.avgLoadSum or 0)
                 setXMLInt(xmlFile, fKey .. "#avgLoadCount", fStat.avgLoadCount or 0)
                 setXMLInt(xmlFile, fKey .. "#lastYear", fStat.lastYear or 1)
+                setXMLFloat(xmlFile, fKey .. "#qualityImpSum", fStat.qualityImpSum or 0)
+                setXMLFloat(xmlFile, fKey .. "#qualityCrkSum", fStat.qualityCrkSum or 0)
+                setXMLFloat(xmlFile, fKey .. "#qualityVolL", fStat.qualityVolL or 0)
                 local r = fStat.reasons or {}
                 setXMLFloat(xmlFile, fKey .. "#reasonSpeed", r.speed or 0)
                 setXMLFloat(xmlFile, fKey .. "#reasonSettings", r.settings or 0)
@@ -4344,6 +4477,9 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
             setXMLFloat(xmlFile, eKey .. "#fuelUsed", entry.fuelUsed or 0)
             setXMLFloat(xmlFile, eKey .. "#duration", entry.sessionDuration or 0)
             setXMLFloat(xmlFile, eKey .. "#areaHa", entry.areaHa or 0)
+            setXMLFloat(xmlFile, eKey .. "#qualityImpSum", entry.qualityImpSum or 0)
+            setXMLFloat(xmlFile, eKey .. "#qualityCrkSum", entry.qualityCrkSum or 0)
+            setXMLFloat(xmlFile, eKey .. "#qualityVolL", entry.qualityVolL or 0)
             setXMLString(xmlFile, eKey .. "#efficiencyRank", entry.efficiencyRank or "A")
             setXMLString(xmlFile, eKey .. "#dominantReason", entry.dominantReason or "speed")
             setXMLString(xmlFile, eKey .. "#machineName", entry.machineName or "")
@@ -4450,6 +4586,9 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             farm.currentTrip.avgSpeedCount = getXMLInt(xmlFile, tripKey .. "#avgSpeedCount") or 0
             farm.currentTrip.avgLoadSum = getXMLFloat(xmlFile, tripKey .. "#avgLoadSum") or 0
             farm.currentTrip.avgLoadCount = getXMLInt(xmlFile, tripKey .. "#avgLoadCount") or 0
+            farm.currentTrip.qualityImpSum = getXMLFloat(xmlFile, tripKey .. "#qualityImpSum") or 0
+            farm.currentTrip.qualityCrkSum = getXMLFloat(xmlFile, tripKey .. "#qualityCrkSum") or 0
+            farm.currentTrip.qualityVolL = getXMLFloat(xmlFile, tripKey .. "#qualityVolL") or 0
             farm.currentTrip.efficiencyRank = getXMLString(xmlFile, tripKey .. "#efficiencyRank") or "A"
             local isAct = getXMLBool(xmlFile, tripKey .. "#isActive")
             if isAct ~= nil then farm.currentTrip.isActive = false end
@@ -4491,6 +4630,9 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     avgSpeedCount = getXMLInt(xmlFile, mKey .. "#avgSpeedCount") or 0,
                     avgLoadSum = getXMLFloat(xmlFile, mKey .. "#avgLoadSum") or 0,
                     avgLoadCount = getXMLInt(xmlFile, mKey .. "#avgLoadCount") or 0,
+                    qualityImpSum = getXMLFloat(xmlFile, mKey .. "#qualityImpSum") or 0,
+                    qualityCrkSum = getXMLFloat(xmlFile, mKey .. "#qualityCrkSum") or 0,
+                    qualityVolL = getXMLFloat(xmlFile, mKey .. "#qualityVolL") or 0,
                     efficiencyRank = getXMLString(xmlFile, mKey .. "#efficiencyRank") or "A",
                     isActive = false,
                     isContract = getXMLBool(xmlFile, mKey .. "#isContract") or false,
@@ -4572,6 +4714,11 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 avgLoadSum = getXMLFloat(xmlFile, sKey .. "#avgLoadSum") or 0,
                 avgLoadCount = getXMLInt(xmlFile, sKey .. "#avgLoadCount") or 0,
                 fieldOperations = getXMLInt(xmlFile, sKey .. "#fieldOperations") or 0,
+                qualityImpSum = getXMLFloat(xmlFile, sKey .. "#qualityImpSum") or 0,
+                qualityCrkSum = getXMLFloat(xmlFile, sKey .. "#qualityCrkSum") or 0,
+                qualityVolL = getXMLFloat(xmlFile, sKey .. "#qualityVolL") or 0,
+                elevatorQualityDelta = getXMLFloat(xmlFile, sKey .. "#elevatorQualityDelta") or 0,
+                gradedSalesCount = getXMLInt(xmlFile, sKey .. "#gradedSalesCount") or 0,
                 reasons = {
                     speed = getXMLFloat(xmlFile, sKey .. ".reasons#speed") or 0,
                     settings = getXMLFloat(xmlFile, sKey .. ".reasons#settings") or 0,
@@ -4617,6 +4764,9 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 fuelUsed = getXMLFloat(xmlFile, eKey .. "#fuelUsed") or 0,
                 sessionDuration = getXMLFloat(xmlFile, eKey .. "#duration") or 0,
                 areaHa = getXMLFloat(xmlFile, eKey .. "#areaHa") or 0,
+                qualityImpSum = getXMLFloat(xmlFile, eKey .. "#qualityImpSum") or 0,
+                qualityCrkSum = getXMLFloat(xmlFile, eKey .. "#qualityCrkSum") or 0,
+                qualityVolL = getXMLFloat(xmlFile, eKey .. "#qualityVolL") or 0,
                 efficiencyRank = getXMLString(xmlFile, eKey .. "#efficiencyRank") or "A",
                 dominantReason = getXMLString(xmlFile, eKey .. "#dominantReason") or "speed",
                 machineName = getXMLString(xmlFile, eKey .. "#machineName") or ""
@@ -4652,6 +4802,9 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     avgLoadSum = getXMLFloat(xmlFile, fKey .. "#avgLoadSum") or 0,
                     avgLoadCount = getXMLInt(xmlFile, fKey .. "#avgLoadCount") or 0,
                     lastYear = getXMLInt(xmlFile, fKey .. "#lastYear") or 1,
+                    qualityImpSum = getXMLFloat(xmlFile, fKey .. "#qualityImpSum") or 0,
+                    qualityCrkSum = getXMLFloat(xmlFile, fKey .. "#qualityCrkSum") or 0,
+                    qualityVolL = getXMLFloat(xmlFile, fKey .. "#qualityVolL") or 0,
                     reasons = {
                         speed = getXMLFloat(xmlFile, fKey .. "#reasonSpeed") or 0,
                         settings = getXMLFloat(xmlFile, fKey .. "#reasonSettings") or 0,

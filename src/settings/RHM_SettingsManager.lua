@@ -26,6 +26,7 @@ RHMSettingsManager.SERVER_SETTINGS = {
     "speedGovernorMode",
     "enableUnloadingLoad",
     "enableCropLoss",
+    "grainQualityMode",
     "enableWearLoss",
     "enableSlopeLoss",
     "enableWeedLoad",
@@ -81,6 +82,7 @@ RHMSettingsManager.defaultConfig = {
     speedGovernorMode = 1,
     enableUnloadingLoad = true,
     enableCropLoss = true,
+    grainQualityMode = 3,
     enableWearLoss = true,
     enableSlopeLoss = true,
     enableWeedLoad = true,
@@ -169,7 +171,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
+                if key == "difficultyMotor" or key == "difficultyLoss" or key == "grainQualityMode" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
                     or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
                     or key == "speedGovernorMode" or key == "moistureSource" then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
@@ -298,7 +300,7 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
             local xmlKey = self.XMLTAG.."."..key
             if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
                 or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
-                or key == "speedGovernorMode" or key == "moistureSource" then
+                or key == "speedGovernorMode" or key == "moistureSource" or key == "grainQualityMode" then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else
                 xml:setBool(xmlKey, settingsObject[key])

@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Šťavnatý a vláknitý plevel se namotává na mláticí buben a zvyšuje mechanický odpor i zatížení motoru (až +25%). Vypněte pro eliminaci vlivu plevelů na výkon." />
         <text name="rhm_unloading_load_short" text="Zátěž výsypného šneku" />
         <text name="rhm_unloading_load_long" text="Simuluje mechanický odběr výkonu výsypným šnekem nebo dopravníkem při vykládání (cca 7–10 % zatížení motoru), čímž mírně snižuje pracovní rychlost při vykládce za jízdy. Vypnutím tuto zátěž zrušíte." />
+        <text name="rhm_grain_quality_mode_short" text="Kvalita a třídy sklizně" />
+        <text name="rhm_grain_quality_mode_long" text="Sleduje nečistoty, poškozené zrno, úhrabky a třídy kvality (1–4) pro obiloviny, okopaniny, víno a olivy. Plný režim upravuje ceny (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rhm_grain_quality_off" text="Vypnuto" />
+        <text name="rhm_grain_quality_analytics" text="Pouze analýza" />
+        <text name="rhm_grain_quality_full" text="Plný (cena)" />
+        <text name="rhm_strategy_label" text="Strategie" />
+        <text name="rhm_strategy_balanced" text="Vyvážená" />
+        <text name="rhm_strategy_purity" text="Čistota" />
+        <text name="rhm_strategy_throughput" text="Výkon" />
+        <text name="rhm_quality_grade_title" text="Třída kvality" />
+        <text name="rhm_quality_class_1" text="Třída 1" />
+        <text name="rhm_quality_class_2" text="Třída 2" />
+        <text name="rhm_quality_class_3" text="Třída 3" />
+        <text name="rhm_quality_class_4" text="Třída 4" />
+        <text name="rhm_quality_impurity_short" text="Nečist." />
+        <text name="rhm_quality_cracked_short" text="Poškoz." />
+        <text name="rhm_quality_tailings_short" text="Úhrabky" />
+        <text name="rhm_quality_dirt_short" text="Hlína" />
+        <text name="rhm_quality_bruise_short" text="Otlač." />
+        <text name="rhm_quality_leaves_short" text="Listí" />
         <text name="rhm_fleet_badge_mission" text="[Zakázka]" />
         <text name="rhm_fleet_badge_leased" text="[Pronajato]" />
         <text name="rhm_cause_settings" text="Nastavení a kalibrace stroje" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="VLHKÉ" />
         <text name="rhm_oem_status_clods" text="HROUDY" />
         <text name="rhm_oem_status_dry" text="PŘESUŠENÉ" />
+        <text name="rhm_finance_quality_bonus" text="Příplatek za kvalitu zrna" />
+        <text name="rhm_finance_quality_penalty" text="Srážka za kvalitu zrna" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Třída kvality" />
+        <text name="rhm_quality_analytics_title" text="Sezónní kvalita sklizně a vliv výkupu" />
+        <text name="rhm_quality_elevator_impact" text="Příplatek / srážka ve výkupu" />
+        <text name="rhm_quality_graded_sales" text="%d hodnocených dodávek" />
+        <text name="rhm_ui_btn_factory" text="Tovární" />
+        <text name="rhm_oem_badge_factory" text="TOVÁRNA" />
+        <text name="rhm_oem_base_tick" text="Základ" />
+        <text name="rhm_oem_advisor_t3" text="Poradce [T3]" />
+        <text name="rhm_adv_optimal" text="Nastavení vyvážené pro toto pole" />
+        <text name="rhm_adv_fan_up" text="Plevy/nečistoty: zvýšit ventilátor" />
+        <text name="rhm_adv_fan_dn" text="Ztráty odfukem: snížit ventilátor" />
+        <text name="rhm_adv_rot_up" text="Nedovymlat: zvýšit rotor" />
+        <text name="rhm_adv_rot_dn" text="Prasklé zrno: snížit rotor" />
+        <text name="rhm_adv_conc_up" text="Poškození zrna: otevřít koš" />
+        <text name="rhm_adv_conc_dn" text="Nevymlácené klasy: přivřít koš" />
+        <text name="rhm_adv_up_open" text="Ztráty síta: otevřít horní" />
+        <text name="rhm_adv_up_close" text="Vysoký vrat: přivřít horní" />
+        <text name="rhm_adv_lo_open" text="Vysoký vrat: otevřít dolní" />
+        <text name="rhm_adv_lo_close" text="Nečistoty: přivřít dolní" />
+        <text name="rhm_adv_root_fan_up" text="Hodně hlíny: zvýšit ofuk" />
+        <text name="rhm_adv_root_fan_dn" text="Vysoké ztráty: snížit ofuk" />
+        <text name="rhm_adv_root_rot_up" text="Špinavé hlízy: zrychlit válce" />
+        <text name="rhm_adv_root_rot_dn" text="Poškození: zpomalit válce" />
+        <text name="rhm_adv_root_fdr_up" text="Zvýšit průtok podavače" />
+        <text name="rhm_adv_root_fdr_dn" text="Snížit rychlost podavače" />
+        <text name="rhm_adv_spec_rot_up" text="Nesesbírané plody: zvýšit setřásání" />
+        <text name="rhm_adv_spec_rot_dn" text="Pomačkané plody: snížit setřásání" />
+        <text name="rhm_adv_spec_fan_up" text="Hodně listí: zvýšit odsávání" />
+        <text name="rhm_adv_spec_fan_dn" text="Ztráta plodů: snížit ventilátor" />
+        <text name="rhm_adv_spec_fdr_up" text="Zrychlit dopravník" />
+        <text name="rhm_adv_spec_fdr_dn" text="Zpomalit dopravník" />
+        <text name="rhm_adv_forage_up" text="Zvýšit rychlost pro biomasu" />
+        <text name="rhm_adv_forage_dn" text="Snížit rychlost pro úsporu výkonu" />
+        <text name="rhm_probe_err_use_soil_probe" text="Okopaniny: použijte TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Čistá fůra v normě" />
+        <text name="rhm_probe_adv_root_dirt" text="Hodně hlíny: zvýšit ofuk / válce" />
+        <text name="rhm_probe_adv_root_bruise" text="Velké otlaky: zpomalit válce" />
+        <text name="rhm_probe_adv_root_mixed" text="Zkontrolujte ofuk a otáčky válců" />
     </texts>
 </l10n>

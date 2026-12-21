@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="多汁且多纖維的雜草纏繞脫粒滾筒，增加機械阻力及引擎負載（最高+25%）。關閉以防止雜草影響引擎功率。" />
         <text name="rhm_unloading_load_short" text="卸料絞龍負載" />
         <text name="rhm_unloading_load_long" text="模擬卸料時絞龍或輸送帶的機械動力消耗（約佔引擎負載 7–10%），在行進卸料時略微降低作業速度。關閉即可停用卸料負載。" />
+        <text name="rhm_grain_quality_mode_short" text="收穫品質與等級" />
+        <text name="rhm_grain_quality_mode_long" text="追蹤穀物、根莖類、葡萄與橄欖的雜質、破碎粒、回脫負荷與品質等級（1–4 級）。完整模式會套用價格加減（+5% / 0% / -8% / -16%）。" />
+        <text name="rhm_grain_quality_off" text="關閉" />
+        <text name="rhm_grain_quality_analytics" text="僅分析" />
+        <text name="rhm_grain_quality_full" text="完整（計價）" />
+        <text name="rhm_strategy_label" text="策略" />
+        <text name="rhm_strategy_balanced" text="平衡" />
+        <text name="rhm_strategy_purity" text="潔淨" />
+        <text name="rhm_strategy_throughput" text="效率" />
+        <text name="rhm_quality_grade_title" text="品質等級" />
+        <text name="rhm_quality_class_1" text="一等" />
+        <text name="rhm_quality_class_2" text="二等" />
+        <text name="rhm_quality_class_3" text="三等" />
+        <text name="rhm_quality_class_4" text="四等" />
+        <text name="rhm_quality_impurity_short" text="雜質" />
+        <text name="rhm_quality_cracked_short" text="破碎" />
+        <text name="rhm_quality_tailings_short" text="回脫" />
+        <text name="rhm_quality_dirt_short" text="泥土" />
+        <text name="rhm_quality_bruise_short" text="損傷" />
+        <text name="rhm_quality_leaves_short" text="葉屑" />
         <text name="rhm_fleet_badge_mission" text="[合約]" />
         <text name="rhm_fleet_badge_leased" text="[租賃]" />
         <text name="rhm_cause_settings" text="機器設定與校準" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="微濕" />
         <text name="rhm_oem_status_clods" text="土塊" />
         <text name="rhm_oem_status_dry" text="過乾" />
+        <text name="rhm_finance_quality_bonus" text="糧食品質獎勵" />
+        <text name="rhm_finance_quality_penalty" text="糧食品質扣款" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="品質等級" />
+        <text name="rhm_quality_analytics_title" text="當季作物品質與糧倉收益影響" />
+        <text name="rhm_quality_elevator_impact" text="糧倉品質獎勵 / 扣款" />
+        <text name="rhm_quality_graded_sales" text="%d 筆分級交貨" />
+        <text name="rhm_ui_btn_factory" text="原廠設定" />
+        <text name="rhm_oem_badge_factory" text="原廠" />
+        <text name="rhm_oem_base_tick" text="基準" />
+        <text name="rhm_oem_advisor_t3" text="顧問 [T3]" />
+        <text name="rhm_adv_optimal" text="目前田區設定已平衡" />
+        <text name="rhm_adv_fan_up" text="糠殼/雜質高：提高風機" />
+        <text name="rhm_adv_fan_dn" text="吹失損耗：降低風機" />
+        <text name="rhm_adv_rot_up" text="脫粒不足：提高滾筒" />
+        <text name="rhm_adv_rot_dn" text="碎粒：降低滾筒" />
+        <text name="rhm_adv_conc_up" text="擠壓破損：調寬凹板" />
+        <text name="rhm_adv_conc_dn" text="未脫淨：調窄凹板" />
+        <text name="rhm_adv_up_open" text="篩面流失：開大上篩" />
+        <text name="rhm_adv_up_close" text="雜餘過高：關小上篩" />
+        <text name="rhm_adv_lo_open" text="雜餘過高：開大下篩" />
+        <text name="rhm_adv_lo_close" text="雜質過高：關小下篩" />
+        <text name="rhm_adv_root_fan_up" text="含土量高：提高風量" />
+        <text name="rhm_adv_root_fan_dn" text="損耗過大：降低風量" />
+        <text name="rhm_adv_root_rot_up" text="塊莖沾泥：加快輥速" />
+        <text name="rhm_adv_root_rot_dn" text="損傷偏高：減慢輥速" />
+        <text name="rhm_adv_root_fdr_up" text="增大餵入流量" />
+        <text name="rhm_adv_root_fdr_dn" text="降低餵入速度" />
+        <text name="rhm_adv_spec_rot_up" text="漏摘果實：增強振搖" />
+        <text name="rhm_adv_spec_rot_dn" text="果實破損：減弱振搖" />
+        <text name="rhm_adv_spec_fan_up" text="葉片過多：提高吸風" />
+        <text name="rhm_adv_spec_fan_dn" text="果實吹失：降低風機" />
+        <text name="rhm_adv_spec_fdr_up" text="加快輸送帶" />
+        <text name="rhm_adv_spec_fdr_dn" text="減慢輸送帶" />
+        <text name="rhm_adv_forage_up" text="依生物量提高速度" />
+        <text name="rhm_adv_forage_dn" text="降低速度節省功率" />
+        <text name="rhm_probe_err_use_soil_probe" text="根莖作物：請使用 TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="乾淨裝載，符合標準" />
+        <text name="rhm_probe_adv_root_dirt" text="含土量高：提高風機/輥速" />
+        <text name="rhm_probe_adv_root_bruise" text="損傷過高：降低輥速" />
+        <text name="rhm_probe_adv_root_mixed" text="檢查清選風量與輥速" />
     </texts>
 </l10n>

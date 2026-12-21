@@ -495,6 +495,26 @@
         <text name="rhm_weedload_long" text="Le infestanti verdi e fibrose aumentano la resistenza meccanica e il carico del motore (fino a +25%). Disattiva per escludere l'impatto delle infestanti sulla potenza." />
         <text name="rhm_unloading_load_short" text="Carico coclea di scarico" />
         <text name="rhm_unloading_load_long" text="Simula la potenza meccanica assorbita dalla coclea o dal nastro di scarico (circa 7–10% del carico motore), riducendo leggermente la velocità di lavoro durante lo scarico in movimento. Disattiva per rimuovere questo carico." />
+        <text name="rhm_grain_quality_mode_short" text="Qualità e classi" />
+        <text name="rhm_grain_quality_mode_long" text="Traccia impurità, chicchi spezzati, recupero e classi di qualità (1–4) per cereali, radici, uva e olive. La modalità completa applica bonus/penalità (+5% / 0% / -8% / -16%)." />
+        <text name="rhm_grain_quality_off" text="Disattivato" />
+        <text name="rhm_grain_quality_analytics" text="Solo analisi" />
+        <text name="rhm_grain_quality_full" text="Completo (prezzo)" />
+        <text name="rhm_strategy_label" text="Strategia" />
+        <text name="rhm_strategy_balanced" text="Bilanciato" />
+        <text name="rhm_strategy_purity" text="Purezza" />
+        <text name="rhm_strategy_throughput" text="Resa" />
+        <text name="rhm_quality_grade_title" text="Classe qualità" />
+        <text name="rhm_quality_class_1" text="Classe 1" />
+        <text name="rhm_quality_class_2" text="Classe 2" />
+        <text name="rhm_quality_class_3" text="Classe 3" />
+        <text name="rhm_quality_class_4" text="Classe 4" />
+        <text name="rhm_quality_impurity_short" text="Impurità" />
+        <text name="rhm_quality_cracked_short" text="Spezzati" />
+        <text name="rhm_quality_tailings_short" text="Recupero" />
+        <text name="rhm_quality_dirt_short" text="Terra" />
+        <text name="rhm_quality_bruise_short" text="Danni" />
+        <text name="rhm_quality_leaves_short" text="Foglie" />
         <text name="rhm_fleet_badge_mission" text="[Contratto]" />
         <text name="rhm_fleet_badge_leased" text="[Noleggiata]" />
         <text name="rhm_cause_settings" text="Impostazioni e calibrazione macchina" />
@@ -928,5 +948,48 @@
         <text name="rhm_oem_status_damp" text="UMIDO" />
         <text name="rhm_oem_status_clods" text="ZOLLE" />
         <text name="rhm_oem_status_dry" text="TROPPO SECCO" />
+        <text name="rhm_finance_quality_bonus" text="Bonus qualità granella" />
+        <text name="rhm_finance_quality_penalty" text="Detrazione qualità granella" />
+        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rhm_probe_lbl_grade" text="Classe di qualità" />
+        <text name="rhm_quality_analytics_title" text="Qualità stagionale e impatto sili" />
+        <text name="rhm_quality_elevator_impact" text="Bonus / detrazione qualità" />
+        <text name="rhm_quality_graded_sales" text="%d consegne classificate" />
+        <text name="rhm_ui_btn_factory" text="Fabbrica" />
+        <text name="rhm_oem_badge_factory" text="FABBRICA" />
+        <text name="rhm_oem_base_tick" text="Base" />
+        <text name="rhm_oem_advisor_t3" text="Consulente [T3]" />
+        <text name="rhm_adv_optimal" text="Impostazioni bilanciate per il campo" />
+        <text name="rhm_adv_fan_up" text="Pula/impurità alte: alza ventola" />
+        <text name="rhm_adv_fan_dn" text="Perdita aria: abbassa ventola" />
+        <text name="rhm_adv_rot_up" text="Trebbiatura scarsa: alza rotore" />
+        <text name="rhm_adv_rot_dn" text="Grano rotto: abbassa rotore" />
+        <text name="rhm_adv_conc_up" text="Grano schiacciato: apri controbattitore" />
+        <text name="rhm_adv_conc_dn" text="Spighe intere: chiudi controbattitore" />
+        <text name="rhm_adv_up_open" text="Perdita crivello: apri superiore" />
+        <text name="rhm_adv_up_close" text="Recuperi alti: chiudi superiore" />
+        <text name="rhm_adv_lo_open" text="Recuperi alti: apri inferiore" />
+        <text name="rhm_adv_lo_close" text="Impurità alte: chiudi inferiore" />
+        <text name="rhm_adv_root_fan_up" text="Molta terra: alza flusso d'aria" />
+        <text name="rhm_adv_root_fan_dn" text="Perdite elevate: abbassa aria" />
+        <text name="rhm_adv_root_rot_up" text="Tuberi sporchi: accelera rulli" />
+        <text name="rhm_adv_root_rot_dn" text="Ammaccature: rallenta rulli" />
+        <text name="rhm_adv_root_fdr_up" text="Aumenta flusso di alimentazione" />
+        <text name="rhm_adv_root_fdr_dn" text="Riduci velocità alimentazione" />
+        <text name="rhm_adv_spec_rot_up" text="Frutti rimasti: alza scuotitore" />
+        <text name="rhm_adv_spec_rot_dn" text="Frutti ammaccati: abbassa scuotitore" />
+        <text name="rhm_adv_spec_fan_up" text="Molte foglie: alza estrattore" />
+        <text name="rhm_adv_spec_fan_dn" text="Espulsione frutti: abbassa ventola" />
+        <text name="rhm_adv_spec_fdr_up" text="Accelera convogliatore" />
+        <text name="rhm_adv_spec_fdr_dn" text="Rallenta convogliatore" />
+        <text name="rhm_adv_forage_up" text="Alza velocità per biomassa attuale" />
+        <text name="rhm_adv_forage_dn" text="Riduci velocità per risparmiare CV" />
+        <text name="rhm_probe_err_use_soil_probe" text="Radici: usa TerraProbe S1" />
+        <text name="rhm_probe_adv_root_ok" text="Carico pulito nella norma" />
+        <text name="rhm_probe_adv_root_dirt" text="Molta terra: alza aria / rulli" />
+        <text name="rhm_probe_adv_root_bruise" text="Ammaccature alte: rallenta rulli" />
+        <text name="rhm_probe_adv_root_mixed" text="Controlla aria e velocità dei rulli" />
     </texts>
 </l10n>
