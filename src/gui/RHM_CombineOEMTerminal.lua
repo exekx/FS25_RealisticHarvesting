@@ -30,16 +30,17 @@ end
 local C_FILL = {
     chassis       = hexFill(34,  34,  34,  1.00),
     chassisBrd    = hexFill(54,  54,  54,  1.00),
-    screen        = hexFill(25,  25,  25,  1.00), -- #191919 (exact tablet_mini_chassis interior)
+    screen        = hexFill(24,  24,  24,  1.00), -- exact neutral RGB565 tablet_mini_chassis interior
     cardBg        = hexFill(21,  21,  21,  1.00), -- #151515 subtle recessed matte card
     cardInner     = hexFill(26,  26,  26,  1.00), -- #1A1A1A profile row
-    cardBrd       = hexFill(38,  38,  38,  1.00), -- #262626 subtle hairline
-    btnBg         = hexFill(28,  28,  28,  1.00), -- #1C1C1C
+    cardBrd       = hexFill(41,  41,  41,  1.00), -- neutral RGB565 hairline
+    btnBg         = hexFill(30,  30,  30,  1.00),
     btnHover      = hexFill(42,  42,  42,  1.00), -- #2A2A2A
-    btnBrd        = hexFill(48,  48,  48,  1.00), -- #303030
+    btnBrd        = hexFill(49,  49,  49,  1.00),
     btnHoverBrd   = hexFill(74,  74,  74,  1.00), -- #4A4A4A
     btnDisabledBg = hexFill(22,  22,  22,  1.00), -- flat muted non-clickable surface
-    trackBg       = hexFill(15,  15,  15,  1.00), -- borderless recessed groove
+    trackBg       = hexFill(16,  16,  16,  1.00), -- recessed groove
+    trackEmpty    = hexFill(33,  33,  33,  1.00), -- clearly visible empty track at 0%
     divider       = { 1.0, 1.0, 1.0, 0.08 },
     lime          = hexFill(134, 181, 0,   1.00), -- #86B500
     limeHover     = hexFill(156, 208, 0,   1.00), -- #9CD000
@@ -79,17 +80,17 @@ local C_FILL = {
 -- Calibrated text colors (renderText handles gamma natively in FS25)
 local C_TXT = {
     white         = { 0.980, 0.980, 0.980, 1.00 },
-    text          = { 0.851, 0.851, 0.851, 1.00 },
-    dim           = { 0.560, 0.590, 0.630, 1.00 },
-    muted         = { 0.430, 0.460, 0.500, 1.00 },
-    darkTxt       = { 0.050, 0.070, 0.050, 1.00 },
+    text          = { 0.880, 0.880, 0.880, 1.00 },
+    dim           = { 0.650, 0.680, 0.720, 1.00 },
+    muted         = { 0.490, 0.520, 0.560, 1.00 },
+    darkTxt       = { 0.020, 0.020, 0.020, 1.00 },
     lime          = { 0.525, 0.710, 0.000, 1.00 },
     limeBright    = { 0.635, 0.859, 0.000, 1.00 },
     amber         = { 0.902, 0.635, 0.098, 1.00 },
     orange        = { 0.980, 0.561, 0.161, 1.00 },
     red           = { 0.890, 0.300, 0.300, 1.00 },
-    cyan          = { 0.350, 0.780, 0.980, 1.00 },
-    ice           = { 0.500, 0.880, 1.000, 1.00 },
+    cyan          = { 0.420, 0.840, 1.000, 1.00 },
+    ice           = { 0.520, 0.890, 1.000, 1.00 },
 }
 
 local function tr(key, fallback)
@@ -435,20 +436,8 @@ local function drawInteractiveSlider(gui, x, y, w, param, val, baseTickVal, advD
     local hasAdvice = (advDir ~= nil and advDir ~= 0)
     local fillPx = fillRatio * (w - 2)
     if fillPx >= 1.0 then
-        local useAtlasLime = (isLoad or not hasAdvice)
-            and gui.uiUVs and gui.uiUVs["slider_fill_cap"] and gui.uiUVs["slider_fill_body"]
-        if useAtlasLime then
-            local capWpx = math.min(4.0, fillPx)
-            local cx, cy, cw, ch = oemRect(gui, x + 1, y + 1, capWpx, 8)
-            gui:drawUITexture("slider_fill_cap", cx, cy, cw, ch, C_FILL.white)
-            if fillPx > 4.0 then
-                local bx, by, bw, bh = oemRect(gui, x + 5, y + 1, fillPx - 4.0, 8)
-                gui:drawUITexture("slider_fill_body", bx, by, bw, bh, C_FILL.white)
-            end
-        else
-            local fx, fy, fw, fh = oemRect(gui, x + 1, y + 1, math.max(2, fillPx), 8)
-            drawCapsuleBar(gui, fx, fy, fw, fh, hasAdvice and C_FILL.amber or C_FILL.lime, true, true)
-        end
+        local fx, fy, fw, fh = oemRect(gui, x + 1, y + 1, math.max(2, fillPx), 8)
+        drawCapsuleBar(gui, fx, fy, fw, fh, (hasAdvice and not isLoad) and C_FILL.amber or C_FILL.lime, true, true)
     end
 
     -- Subtle single neutral Factory Base tick marker
@@ -691,20 +680,34 @@ local function computeLossSummary(gui, spec, memory, harvestContext, machineType
     if settings and settings.difficultyMotor == 1 then effPenalty = 0 end
     if isCropLossDisabled or isArcadeLoss then lossPenalty = 0 end
     local effVal = math.max(0, 100.0 - math.max(0, effPenalty))
-    local calibLoss = math.max(0, lossPenalty) * (isArcadeLoss and 0 or envLossMult)
+    local calibLoss = math.min(30.0, math.max(0, lossPenalty) * (isArcadeLoss and 0 or envLossMult))
     local wearLoss = 0
     local moistureLoss = 0
+    local loadLoss = 0
+    local slopeLoss = 0
     if not isLossNA and spec and spec.loadCalculator and gui.activeVehicle then
         if (not isWearLossDisabled) and (not isArcadeLoss) then
-            wearLoss = (spec.loadCalculator:calculateWearLoss(gui.activeVehicle) or 0) * envLossMult
+            wearLoss = spec.loadCalculator:calculateWearLoss(gui.activeVehicle) or 0
         end
         if (not isArcadeLoss) and spec.loadCalculator.computeMoistureLossPct then
             local liveClogRisk = (memory and memory.settingsClogRisk) or 0.0
-            moistureLoss = (spec.loadCalculator:computeMoistureLossPct(
-                gui.activeVehicle, calibLoss, liveClogRisk, harvestContext) or 0) * envLossMult
+            moistureLoss = math.min(13.5, (spec.loadCalculator:computeMoistureLossPct(
+                gui.activeVehicle, calibLoss, liveClogRisk, harvestContext) or 0) * envLossMult)
         end
     end
-    local total = isLossNA and 0 or (calibLoss + wearLoss + moistureLoss)
+    if not isLossNA and not isArcadeLoss then
+        local lc = spec and spec.loadCalculator
+        local dSpec = spec and spec.data
+        local isServer = (not gui.activeVehicle) or (gui.activeVehicle.isServer ~= false)
+        if isServer and lc then
+            loadLoss = math.max(0, lc.baseLoss or 0)
+            slopeLoss = math.max(0, lc.slopeLoss or 0)
+        elseif dSpec and (dSpec.cropLoss or 0) > 0.001 then
+            loadLoss = math.max(0, (dSpec.cropLoss or 0) - (calibLoss + moistureLoss + wearLoss))
+        end
+    end
+    local envLoss = moistureLoss + slopeLoss
+    local total = isLossNA and 0 or math.min(50.0, calibLoss + loadLoss + envLoss + wearLoss)
     local grade = "A"
     local gradeTxt = C_TXT.limeBright
     if total > 3.0 then
@@ -714,7 +717,7 @@ local function computeLossSummary(gui, spec, memory, harvestContext, machineType
     elseif total > 0.6 then
         grade = "B"; gradeTxt = C_TXT.amber
     end
-    return isLossNA, effVal, calibLoss, moistureLoss, wearLoss, total, grade, gradeTxt
+    return isLossNA, effVal, calibLoss, envLoss, wearLoss, total, grade, gradeTxt, loadLoss, slopeLoss
 end
 
 local function getDiagForTier(memory, harvestContext, packageLevel)
@@ -915,12 +918,12 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
 
         local pbx, pby, pbw, pbh = oemRect(gui, 264, ryTop + ((nParams <= 3) and 20 or 9), 90, 24)
         drawCard(gui, pbx, pby, pbw, pbh, C_FILL.silverBg, C_FILL.silverBrd, 4, 1)
-        drawTextAt(pbx + pbw * 0.5, pby + (pbh - 10.2 * fScale * 0.72) * 0.5, 10.2 * fScale, physStr, C_TXT.darkTxt, RenderText.ALIGN_CENTER, true)
+        drawTextAt(pbx + pbw * 0.5, pby + (pbh - 11.8 * fScale * 0.72) * 0.5, 11.8 * fScale, physStr, C_TXT.darkTxt, RenderText.ALIGN_CENTER, true)
 
         if advDir ~= 0 then
             local ax, ay, aw, ah = oemRect(gui, 361, ryTop + ((nParams <= 3) and 23 or 12), 18, 18)
             drawCard(gui, ax, ay, aw, ah, (advDir > 0) and C_FILL.cyanBadgeBg or C_FILL.amberBg, (advDir > 0) and C_FILL.cyan or C_FILL.amberBrd, 4, 1)
-            drawTextAt(ax + aw * 0.5, ay + (ah - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, (advDir > 0) and "▲" or "▼", (advDir > 0) and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
+            drawTextAt(ax + aw * 0.5, ay + (ah - 11.5 * fScale * 0.72) * 0.5, 11.5 * fScale, (advDir > 0) and "+" or "-", (advDir > 0) and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
         else
             local dx, dy, dw, dh = oemRect(gui, 365, ryTop + ((nParams <= 3) and 27 or 16), 10, 10)
             drawCard(gui, dx, dy, dw, dh, showAdvisorTab1 and C_FILL.lime or C_FILL.dotOff, nil, 5)
@@ -986,7 +989,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx1 + rw1 * 0.955, ry1 + rh1 * 0.54, 19.0 * fScale, spdStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local lbx, lby, lbw, lbh = oemRect(gui, 424, 158, 345, 10)
-    drawCapsuleBar(gui, lbx, lby, lbw, lbh, C_FILL.trackBg, true, true)
+    drawCapsuleBar(gui, lbx, lby, lbw, lbh, C_FILL.trackEmpty, true, true)
     local loadFillRatio = math.max(0, math.min(1, loadVal / 100))
     if loadFillRatio > 0.005 then
         drawCapsuleBar(gui, lbx, lby, lbw * loadFillRatio, lbh, loadFillCol, true, true)
@@ -1124,7 +1127,7 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.50, 11.5 * fScale, string.format("%.0f%%", clogLvl), clogTxtCol, RenderText.ALIGN_RIGHT, true)
 
     local cbx2, cby2, cbw2, cbh2 = oemRect(gui, 422, 410, 348, 10)
-    drawCapsuleBar(gui, cbx2, cby2, cbw2, cbh2, C_FILL.trackBg, true, true)
+    drawCapsuleBar(gui, cbx2, cby2, cbw2, cbh2, C_FILL.trackEmpty, true, true)
     if clogLvl > 0.5 then
         drawCapsuleBar(gui, cbx2, cby2, cbw2 * math.min(1, clogLvl / 100), cbh2, clogFillCol, true, true)
     end
@@ -1207,7 +1210,7 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, memory, harvestCont
         local ax, ay, aw, ah = oemRect(gui, x + w - 30, y + 9, 20, 18)
         local isUp = (advDir > 0)
         drawCard(gui, ax, ay, aw, ah, isUp and C_FILL.cyanBadgeBg or C_FILL.amberBg, isUp and C_FILL.cyan or C_FILL.amberBrd, 4, 1)
-        drawTextAt(ax + aw * 0.5, ay + (ah - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale, isUp and "▲" or "▼", isUp and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
+        drawTextAt(ax + aw * 0.5, ay + (ah - 11.5 * fScale * 0.72) * 0.5, 11.5 * fScale, isUp and "+" or "-", isUp and C_TXT.cyan or C_TXT.amber, RenderText.ALIGN_CENTER, true)
     else
         local dx, dy, dw, dh = oemRect(gui, x + w - 20, y + 12, 10, 10)
         drawCard(gui, dx, dy, dw, dh, C_FILL.dotOff, nil, 5)
@@ -1229,7 +1232,7 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, memory, harvestCont
 
     local vx, vy, vw, vh = oemRect(gui, x + 44, btnY, w - 88, 26)
     drawCard(gui, vx, vy, vw, vh, C_FILL.silverBg, C_FILL.silverBrd, 4, 1)
-    drawTextAt(vx + vw * 0.5, vy + (vh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, physStr, C_TXT.darkTxt, RenderText.ALIGN_CENTER, true)
+    drawTextAt(vx + vw * 0.5, vy + (vh - 11.8 * fScale * 0.72) * 0.5, 11.8 * fScale, physStr, C_TXT.darkTxt, RenderText.ALIGN_CENTER, true)
 
     drawStepGlyphBtn(gui, x + w - 40, btnY, 30, 26, true, function()
         local isFast = Input.isKeyPressed(Input.KEY_lshift) or Input.isKeyPressed(Input.KEY_rshift)
@@ -1243,10 +1246,10 @@ end
 local function drawInstrumentBarRow(gui, x, y, w, h, label, valueText, ratio, fillCol, valTxtCol, fScale)
     local rx, ry, rw, rh = oemRect(gui, x, y, w, h)
     drawCard(gui, rx, ry, rw, rh, C_FILL.trackBg, C_FILL.cardBrd, 5, 1)
-    drawTextAt(rx + rw * 0.05, ry + rh * 0.54, 8.8 * fScale, label, C_TXT.dim, RenderText.ALIGN_LEFT, true)
-    drawTextAt(rx + rw * 0.95, ry + rh * 0.54, 9.2 * fScale, valueText, valTxtCol, RenderText.ALIGN_RIGHT, true)
-    local bx, by, bw, bh = oemRect(gui, x + 10, y + h - 10, w - 20, 5)
-    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.cardInner, true, true)
+    drawTextAt(rx + rw * 0.05, ry + rh * 0.50, 9.8 * fScale, label, C_TXT.dim, RenderText.ALIGN_LEFT, true)
+    drawTextAt(rx + rw * 0.95, ry + rh * 0.50, 10.2 * fScale, valueText, valTxtCol, RenderText.ALIGN_RIGHT, true)
+    local bx, by, bw, bh = oemRect(gui, x + 10, y + h - 9, w - 20, 5)
+    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.trackEmpty, true, true)
     local r = math.max(0.0, math.min(1.0, ratio or 0.0))
     if r > 0.01 then
         drawCapsuleBar(gui, bx, by, math.max(bh * 0.9, bw * r), bh, fillCol, true, true)
@@ -1298,26 +1301,49 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     drawCard(gui, mx, my, mw, mh, C_FILL.cardBg, C_FILL.cardBrd, 6, 1)
 
     local dSpec = (spec and spec.data) or {}
-    local isLossNA, effVal, calibLoss, moistLoss, wearLoss, totalLoss, _, gradeTxt = computeLossSummary(gui, spec, memory, harvestContext, machineType)
+    local isLossNA, effVal, calibLoss, envLoss, wearLoss, totalLoss, _, gradeTxt, loadLoss, slopeLoss = computeLossSummary(gui, spec, memory, harvestContext, machineType)
     local monTitle = isLossNA and tr("rhm_oem_monitor_work", "Work Monitor") or tr("rhm_oem_monitor_loss", "Loss Monitor")
-    drawTextAt(mx + mw * 0.5, my + mh * 0.92, 9.8 * fScale, string.upper(monTitle), C_TXT.dim, RenderText.ALIGN_CENTER, true)
+    drawTextAt(mx + mw * 0.5, my + mh * 0.935, 10.2 * fScale, string.upper(monTitle), C_TXT.dim, RenderText.ALIGN_CENTER, true)
 
     if isLossNA then
-        drawTextAt(mx + mw * 0.5, my + mh * 0.80, 32.0 * fScale, string.format("%.0f%%", effVal), C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.75, 9.2 * fScale, tr("rhm_oem_speed_eff", "Throughput Eff."), C_TXT.dim, RenderText.ALIGN_CENTER, false)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.835, 32.0 * fScale, string.format("%.0f%%", effVal), C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.772, 9.6 * fScale, tr("rhm_oem_speed_eff", "Throughput Eff."), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     elseif not hasT2 then
-        drawTextAt(mx + mw * 0.5, my + mh * 0.81, 24.0 * fScale, "-- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.75, 8.8 * fScale, tr("rhm_oem_req_t2", "Requires Tier 2"), C_TXT.dim, RenderText.ALIGN_CENTER, false)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.835, 24.0 * fScale, "-- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.772, 9.4 * fScale, tr("rhm_oem_req_t2", "Requires Tier 2"), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     else
-        drawTextAt(mx + mw * 0.5, my + mh * 0.80, 34.0 * fScale, string.format("%.1f%%", totalLoss), gradeTxt, RenderText.ALIGN_CENTER, true)
-        local brk = string.format("%s %.1f · %s %.1f · %s %.1f",
-            tr("rhm_oem_lbl_cal", "Cal"), calibLoss, tr("rhm_oem_lbl_env", "Env"), moistLoss, tr("rhm_oem_lbl_wear", "Wear"), wearLoss)
-        drawTextAt(mx + mw * 0.5, my + mh * 0.74, 8.4 * fScale, utf8FitText(brk, mw * 0.92, 8.4 * fScale, false), C_TXT.dim, RenderText.ALIGN_CENTER, false)
+        drawTextAt(mx + mw * 0.5, my + mh * 0.835, 32.0 * fScale, string.format("%.1f%%", totalLoss), gradeTxt, RenderText.ALIGN_CENTER, true)
+        local brk
+        local brkFont = 9.4 * fScale
+        if (loadLoss or 0) >= 0.05 then
+            if (wearLoss or 0) >= 0.05 then
+                brkFont = 8.5 * fScale
+                brk = string.format("%s %.1f · %s %.1f · %s %.1f · %s %.1f",
+                    tr("rhm_oem_lbl_cal", "Cal"), calibLoss,
+                    tr("rhm_oem_lbl_load", "Load"), loadLoss,
+                    tr("rhm_oem_lbl_env", "Env"), envLoss,
+                    tr("rhm_oem_lbl_wear", "Wear"), wearLoss)
+            else
+                brkFont = 9.2 * fScale
+                brk = string.format("%s %.1f · %s %.1f · %s %.1f",
+                    tr("rhm_oem_lbl_cal", "Cal"), calibLoss,
+                    tr("rhm_oem_lbl_load", "Load"), loadLoss,
+                    tr("rhm_oem_lbl_env", "Env"), envLoss)
+            end
+        else
+            brk = string.format("%s %.1f · %s %.1f · %s %.1f",
+                tr("rhm_oem_lbl_cal", "Cal"), calibLoss, tr("rhm_oem_lbl_env", "Env"), envLoss, tr("rhm_oem_lbl_wear", "Wear"), wearLoss)
+        end
+        drawTextAt(mx + mw * 0.5, my + mh * 0.772, brkFont, utf8FitText(brk, mw * 0.92, brkFont, false), C_TXT.dim, RenderText.ALIGN_CENTER, false)
     end
 
     -- 3 Rounded Capsule Monitor Bars (SEP / CLN / TAILINGS or EFF.)
     local sepVal = (memory and memory.sepLossPct) or dSpec.sepLossPct or 0.0
     local clnVal = (memory and memory.clnLossPct) or dSpec.clnLossPct or 0.0
+    if not isLossNA then
+        sepVal = sepVal + (loadLoss or 0) * 0.65 + (slopeLoss or 0) * 0.30
+        clnVal = clnVal + (loadLoss or 0) * 0.35 + (slopeLoss or 0) * 0.70
+    end
     local tailVal = (dSpec.tailingsRatio) or (memory and memory.tailingsRatio) or 0.0
 
     local function lossColor(v)
@@ -1332,33 +1358,35 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     local tailTxt = (tailVal >= 58) and C_TXT.red or ((tailVal >= 28) and C_TXT.amber or C_TXT.limeBright)
 
     if hasT2 then
-        drawInstrumentBarRow(gui, 28, 224, 222, 34, "SEP", string.format("%.2f%%", sepVal), sepVal / 3.0, sepFill, sepTxt, fScale)
-        drawInstrumentBarRow(gui, 28, 264, 222, 34, "CLN", string.format("%.2f%%", clnVal), clnVal / 3.0, clnFill, clnTxt, fScale)
+        drawInstrumentBarRow(gui, 28, 230, 222, 32, "SEP", string.format("%.2f%%", sepVal), sepVal / 3.0, sepFill, sepTxt, fScale)
+        drawInstrumentBarRow(gui, 28, 268, 222, 32, "CLN", string.format("%.2f%%", clnVal), clnVal / 3.0, clnFill, clnTxt, fScale)
         if machineType == "grain" then
-            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_quality_tailings_short", "Tailings")),
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_quality_tailings_short", "Tailings")),
                 string.format("%.0f%%", tailVal), tailVal / 100.0, tailFill, tailTxt, fScale)
         else
-            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_oem_speed_eff", "Eff.")),
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_oem_speed_eff", "Eff.")),
                 string.format("%.0f%%", effVal), effVal / 100.0, C_FILL.lime, C_TXT.limeBright, fScale)
         end
     else
-        drawInstrumentBarRow(gui, 28, 224, 222, 34, "SEP", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
-        drawInstrumentBarRow(gui, 28, 264, 222, 34, "CLN", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        drawInstrumentBarRow(gui, 28, 230, 222, 32, "SEP", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        drawInstrumentBarRow(gui, 28, 268, 222, 32, "CLN", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         if machineType == "grain" then
-            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_quality_tailings_short", "Tailings")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_quality_tailings_short", "Tailings")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         else
-            drawInstrumentBarRow(gui, 28, 304, 222, 34, string.upper(tr("rhm_oem_speed_eff", "Eff.")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_oem_speed_eff", "Eff.")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         end
     end
 
-    -- Rounded Bunker Quality Card (y = 344, h = 62)
+    -- Rounded Bunker Quality Card (y = 344, h = 62) — stays visible when idle on grain/supported crops
     local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local qMode = (rhmSets and rhmSets.grainQualityMode) or 3
-    if qMode > 1 and dSpec.hasQualitySupport == true then
+    local qSupported = (dSpec.hasQualitySupport == true) or (machineType == "grain")
+        or (RHM_GrainQualityManager and RHM_GrainQualityManager.isCropQualitySupported and memory and memory.currentCrop and RHM_GrainQualityManager.isCropQualitySupported(memory.currentCrop))
+    if qMode > 1 and qSupported then
         local qx, qy, qw, qh = oemRect(gui, 28, 344, 222, 62)
         if not hasT2 then
             drawCard(gui, qx, qy, qw, qh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
-            drawTextAt(qx + qw * 0.5, qy + (qh - 9.0 * fScale * 0.72) * 0.5, 9.0 * fScale,
+            drawTextAt(qx + qw * 0.5, qy + (qh - 9.6 * fScale * 0.72) * 0.5, 9.6 * fScale,
                 string.upper(tr("rhm_quality_grade_title", "QUALITY")) .. " · -- [T2]", C_TXT.dim, RenderText.ALIGN_CENTER, true)
         else
             drawCard(gui, qx, qy, qw, qh, C_FILL.cardInner, C_FILL.cardBrd, 5, 1)
@@ -1370,8 +1398,8 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
                 local pModStr = (gIdx == 1) and "+5%" or ((gIdx == 3) and "-8%" or ((gIdx == 4) and "-16%" or "0%"))
                 rightBadge = string.format("%s (%s)", classStr, pModStr)
             end
-            drawTextAt(qx + qw * 0.05, qy + qh * 0.66, 8.6 * fScale, string.upper(tr("rhm_quality_grade_title", "QUALITY")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
-            drawTextAt(qx + qw * 0.95, qy + qh * 0.66, 9.4 * fScale, rightBadge, gCol, RenderText.ALIGN_RIGHT, true)
+            drawTextAt(qx + qw * 0.05, qy + qh * 0.65, 9.2 * fScale, string.upper(tr("rhm_quality_grade_title", "QUALITY")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
+            drawTextAt(qx + qw * 0.95, qy + qh * 0.65, 9.8 * fScale, rightBadge, gCol, RenderText.ALIGN_RIGHT, true)
 
             local impLbl, crkLbl
             if RHM_GrainQualityManager and RHM_GrainQualityManager.getQualityLabels then
@@ -1381,7 +1409,7 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
                 crkLbl = tr("rhm_quality_cracked_short", "Cracked")
             end
             local line2 = string.format("%s %.1f%% · %s %.1f%%", impLbl, dSpec.impurityPct or 0.0, crkLbl, dSpec.crackedPct or 0.0)
-            drawTextAt(qx + qw * 0.5, qy + qh * 0.24, 9.2 * fScale, utf8FitText(line2, qw * 0.92, 9.2 * fScale, false), C_TXT.text, RenderText.ALIGN_CENTER, false)
+            drawTextAt(qx + qw * 0.5, qy + qh * 0.24, 9.8 * fScale, utf8FitText(line2, qw * 0.92, 9.8 * fScale, false), C_TXT.text, RenderText.ALIGN_CENTER, false)
         end
     end
 
@@ -1391,12 +1419,12 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
         local hasHint = (adv.topCount or 0) > 0
         drawCard(gui, hpx, hpy, hpw, hph, hasHint and C_FILL.cyanBadgeBg or C_FILL.limeDarkBg, hasHint and C_FILL.cyan or C_FILL.limeDarkBrd, 5, 1)
         local advMsg = tr(adv.msgKey or "rhm_adv_optimal", adv.msgFallback or "Balanced")
-        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 8.6 * fScale * 0.72) * 0.5, 8.6 * fScale,
-            utf8FitText(advMsg, hpw * 0.90, 8.6 * fScale, true), hasHint and C_TXT.cyan or C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
+        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 9.8 * fScale * 0.72) * 0.5, 9.8 * fScale,
+            utf8FitText(advMsg, hpw * 0.92, 9.8 * fScale, true), hasHint and C_TXT.cyan or C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
     else
         drawCard(gui, hpx, hpy, hpw, hph, C_FILL.btnDisabledBg, C_FILL.cardBrd, 5, 1)
         local hintStr = hasT2 and tr("rhm_oem_advisor_t3", "Live Advisor [T3]") or tr("rhm_oem_manual", "MANUAL · Factory Base")
-        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 8.8 * fScale * 0.72) * 0.5, 8.8 * fScale, utf8FitText(hintStr, hpw * 0.90, 8.8 * fScale, true), C_TXT.dim, RenderText.ALIGN_CENTER, true)
+        drawTextAt(hpx + hpw * 0.5, hpy + (hph - 9.6 * fScale * 0.72) * 0.5, 9.6 * fScale, utf8FitText(hintStr, hpw * 0.92, 9.6 * fScale, true), C_TXT.dim, RenderText.ALIGN_CENTER, true)
     end
 
     -- Live clickable Auto-Trim pill on Tier 4 (y = 462, h = 30)
@@ -1411,18 +1439,18 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
             if memory and memory.requestSetPlayerAutoTrim then
                 memory:requestSetPlayerAutoTrim(not (memory.playerAutoTrim == true))
             end
-        end, atBg, atBrd, atTxt, 9.2, fScale, C_FILL.btnHover, C_FILL.lime, C_TXT.white, 5)
+        end, atBg, atBrd, atTxt, 10.0, fScale, C_FILL.btnHover, C_FILL.lime, C_TXT.white, 5)
     end
 
     -- Unstretched procedural Factory Reset & Auto AI buttons (radius=6, crisp hover)
     drawOemButton(gui, 28, 502, 107, 36, tr("rhm_ui_btn_factory", "Factory"), function()
         if memory and memory.requestResetSettings then memory:requestResetSettings() end
-    end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.white, 10.5, fScale, C_FILL.btnHover, C_FILL.btnHoverBrd, C_TXT.white, 6)
+    end, C_FILL.btnBg, C_FILL.btnBrd, C_TXT.white, 10.8, fScale, C_FILL.btnHover, C_FILL.btnHoverBrd, C_TXT.white, 6)
 
     if isT4 then
         drawOemButton(gui, 143, 502, 107, 36, tr("rhm_ui_btn_ai_auto", "Auto-Tune"), function()
             if memory and memory.requestAutoSettings then memory:requestAutoSettings() end
-        end, C_FILL.lime, C_FILL.lime, C_TXT.darkTxt, 10.5, fScale, C_FILL.limeHover, C_FILL.limeHover, C_TXT.darkTxt, 6)
+        end, C_FILL.lime, C_FILL.lime, C_TXT.darkTxt, 10.8, fScale, C_FILL.limeHover, C_FILL.limeHover, C_TXT.darkTxt, 6)
     else
         local bx, by, bw, bh = oemRect(gui, 143, 502, 107, 36)
         drawCard(gui, bx, by, bw, bh, C_FILL.btnDisabledBg, C_FILL.cardBrd, 6, 1)
@@ -1568,10 +1596,11 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local span = math.max(1, maxS - minS)
     local wlx, wly, wlw, wlh = oemRect(gui, 34, 112, 734, 16)
     drawTextAt(wlx, wly + (wlh - 9.8 * fScale * 0.72) * 0.5, 9.8 * fScale, string.format("%s (%.0f..%.0f%%)", tr("rhm_oem_window", "Window"), minS, maxS), C_TXT.dim, RenderText.ALIGN_LEFT, false)
-    drawTextAt(wlx + wlw, wly + (wlh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, string.format("%.1f%% (%.1f - %.1f%%)", mVal, mMinDry, mLimit), C_TXT.white, RenderText.ALIGN_RIGHT, true)
+    local winRngStr = (mMinDry > 0.01) and string.format("%.1f%% (%.1f - %.1f%%)", mVal, mMinDry, mLimit) or string.format("%.1f%% (<= %.1f%%)", mVal, mLimit)
+    drawTextAt(wlx + wlw, wly + (wlh - 10.5 * fScale * 0.72) * 0.5, 10.5 * fScale, winRngStr, C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     local bx, by, bw, bh = oemRect(gui, 34, 134, 734, 12)
-    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.trackBg, true, true)
+    drawCapsuleBar(gui, bx, by, bw, bh, C_FILL.trackEmpty, true, true)
     local tMax = math.max(0, math.min(1, (mLimit - minS) / span))
     local tMin = (mMinDry > 0) and math.max(0, math.min(1, (mMinDry - minS) / span)) or 0
     if tMax > tMin then
@@ -1657,9 +1686,9 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     drawTextAt(phx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), phy + (phh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale, string.upper(tr("rhm_oem_power_balance", "POWER BALANCE")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
     drawTextAt(phx + phw, phy + (phh - 11.2 * fScale * 0.72) * 0.5, 11.2 * fScale, string.format("%.0f / %.0f HP", pTot, effHp), C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
-    -- Thick 20px stacked HP capsule bar + targetEngineLoad tick (zero allocations, pixel-joined segments)
+    -- Thick 20px stacked HP capsule bar + targetEngineLoad tick (visible empty track even at 0 HP)
     local sbx2, sby2, sbw2, sbh2 = oemRect(gui, 30, 362, 349, 20)
-    drawCapsuleBar(gui, sbx2, sby2, sbw2, sbh2, C_FILL.trackBg, true, true)
+    drawCapsuleBar(gui, sbx2, sby2, sbw2, sbh2, C_FILL.trackEmpty, true, true)
     local denom = math.max(pTot, effHp, 1)
     local swPx = g_screenWidth or 1920
     local barStartPx = math.floor(sbx2 * swPx + 0.5)
@@ -1899,7 +1928,7 @@ local function drawProfilesTab(gui, memory, machineType, packageLevel, isStrictT
         local bx0, by0, bw0, bh0 = oemRect(gui, px + 246, py + 12, 100, 20)
         drawCard(gui, bx0, by0, bw0, bh0, isFactory and C_FILL.cyanBadgeBg or (isSel and C_FILL.limeDarkBg or C_FILL.btnBg), nil, 4)
         local badgeTxt = isFactory and tr("rhm_oem_badge_factory", "FACTORY") or cropDisp
-        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 8.6 * fScale * 0.72) * 0.5, 8.6 * fScale, utf8FitText(badgeTxt, bw0 * 0.90, 8.6 * fScale, true), isFactory and C_TXT.cyan or (isSel and C_TXT.limeBright or C_TXT.text), RenderText.ALIGN_CENTER, true)
+        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 9.6 * fScale * 0.72) * 0.5, 9.6 * fScale, utf8FitText(badgeTxt, bw0 * 0.90, 9.6 * fScale, true), isFactory and C_TXT.cyan or (isSel and C_TXT.limeBright or C_TXT.text), RenderText.ALIGN_CENTER, true)
 
         local s = pr.settings or {}
         local pMType = pr.machineType or machineType or "grain"
@@ -1907,7 +1936,7 @@ local function drawProfilesTab(gui, memory, machineType, packageLevel, isStrictT
             formatParamPhys(pMType, "rotor", s.rotor or 50),
             formatParamPhys(pMType, "feeder", s.feeder or 50),
             formatParamPhys(pMType, "fan", s.fan or 50))
-        drawTextAt(rx + rw * 0.04, ry + rh * 0.44, 9.2 * fScale, utf8FitText(sumStr, rw * 0.92, 9.2 * fScale, false), C_TXT.dim, RenderText.ALIGN_LEFT, false)
+        drawTextAt(rx + rw * 0.04, ry + rh * 0.44, 10.2 * fScale, utf8FitText(sumStr, rw * 0.92, 10.2 * fScale, false), C_TXT.dim, RenderText.ALIGN_LEFT, false)
 
         drawOemButton(gui, px + 12, py + 54, isFactory and 334 or 102, 28, tr("rhm_oem_load", "Load"), function()
             gui.selectedProfileIndex = i

@@ -2507,7 +2507,20 @@ function RHMCombineCalibrationGUI:drawTelemetryCards(spec, memory, harvestContex
             settingsLoss = math.min(30.0, settingsLoss * envLossMult)
             moistureLoss = math.min(13.5, moistureLoss * envLossMult)
         end
-        local displayLoss = settingsLoss + wearLoss + moistureLoss
+        local loadLoss = 0
+        local slopeLoss = 0
+        if not isArcadeLoss then
+            local lc = spec and spec.loadCalculator
+            local dSpec = spec and spec.data
+            local isServer = (not self.activeVehicle) or (self.activeVehicle.isServer ~= false)
+            if isServer and lc then
+                loadLoss = math.max(0, lc.baseLoss or 0)
+                slopeLoss = math.max(0, lc.slopeLoss or 0)
+            elseif dSpec and (dSpec.cropLoss or 0) > 0.001 then
+                loadLoss = math.max(0, (dSpec.cropLoss or 0) - (settingsLoss + moistureLoss + wearLoss))
+            end
+        end
+        local displayLoss = math.min(50.0, settingsLoss + loadLoss + wearLoss + moistureLoss + slopeLoss)
         cards[3].valStr = string.format("%.1f%%", displayLoss)
         cards[3].ratio = math.max(0, math.min(1, displayLoss / 3.0))
         cards[3].color = (displayLoss <= 0.05) and UI_CONFIG.colors.activeGreen
@@ -3635,11 +3648,11 @@ function RHMCombineCalibrationGUI:drawParameterRowFigma(rowTop, param, label, me
             local adv = memory:computeAdvisorHints(memory.currentCrop, nil)
             local dir = (adv and adv.dirs and adv.dirs[param]) or 0
             if dir > 0 then
-                statusText = "▲ +5%"
+                statusText = "+5%"
                 statusTexKey = "pill_status_warning"
                 statusTextColor = UI_CONFIG.colors.statusWarningTxt
             elseif dir < 0 then
-                statusText = "▼ -5%"
+                statusText = "-5%"
                 statusTexKey = "pill_status_warning"
                 statusTextColor = UI_CONFIG.colors.statusWarningTxt
             else

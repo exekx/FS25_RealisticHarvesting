@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Okolí" />
         <text name="rhm_oem_lbl_wear" text="Opotř" />
+        <text name="rhm_oem_lbl_load" text="Zat" />
         <text name="rhm_oem_manual" text="RUČNÍ" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Vlhkost a počasí (3 vrstvy)" />

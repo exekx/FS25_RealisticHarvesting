@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="보정" />
         <text name="rhm_oem_lbl_env" text="환경" />
         <text name="rhm_oem_lbl_wear" text="마모" />
+        <text name="rhm_oem_lbl_load" text="부하" />
         <text name="rhm_oem_manual" text="수동" />
         <text name="rhm_oem_reset" text="초기화" />
         <text name="rhm_oem_moisture_3layer" text="수분 및 날씨 (3계층)" />

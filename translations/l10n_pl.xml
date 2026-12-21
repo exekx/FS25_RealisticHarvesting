@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Środ" />
         <text name="rhm_oem_lbl_wear" text="Zuż" />
+        <text name="rhm_oem_lbl_load" text="Obc" />
         <text name="rhm_oem_manual" text="RĘCZNY" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Wilgotność i pogoda (3 warstwy)" />

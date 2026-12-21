@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Lingk" />
         <text name="rhm_oem_lbl_wear" text="Aus" />
+        <text name="rhm_oem_lbl_load" text="Beb" />
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Kelembapan &amp; Cuaca (3 Lapis)" />

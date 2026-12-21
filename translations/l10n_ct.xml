@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="校準" />
         <text name="rhm_oem_lbl_env" text="環境" />
         <text name="rhm_oem_lbl_wear" text="磨損" />
+        <text name="rhm_oem_lbl_load" text="負載" />
         <text name="rhm_oem_manual" text="手動" />
         <text name="rhm_oem_reset" text="重置" />
         <text name="rhm_oem_moisture_3layer" text="水分與天氣 (3 層)" />

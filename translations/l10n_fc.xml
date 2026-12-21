@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Cal" />
         <text name="rhm_oem_lbl_env" text="Env" />
         <text name="rhm_oem_lbl_wear" text="Usure" />
+        <text name="rhm_oem_lbl_load" text="Chg" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Réinit." />
         <text name="rhm_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />

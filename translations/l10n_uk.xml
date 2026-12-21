@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Кал" />
         <text name="rhm_oem_lbl_env" text="Пог" />
         <text name="rhm_oem_lbl_wear" text="Знос" />
+        <text name="rhm_oem_lbl_load" text="Нав" />
         <text name="rhm_oem_manual" text="РУЧН." />
         <text name="rhm_oem_reset" text="Скинути" />
         <text name="rhm_oem_moisture_3layer" text="Вологість і погода (3 шари)" />

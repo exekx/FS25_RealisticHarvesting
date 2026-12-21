@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Körn" />
         <text name="rhm_oem_lbl_wear" text="Kopás" />
+        <text name="rhm_oem_lbl_load" text="Terh" />
         <text name="rhm_oem_manual" text="KÉZI" />
         <text name="rhm_oem_reset" text="Alaphelyzet" />
         <text name="rhm_oem_moisture_3layer" text="Nedvesség &amp; időjárás (3 réteg)" />

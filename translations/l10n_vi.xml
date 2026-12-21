@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Cân" />
         <text name="rhm_oem_lbl_env" text="MT" />
         <text name="rhm_oem_lbl_wear" text="Mòn" />
+        <text name="rhm_oem_lbl_load" text="Tải" />
         <text name="rhm_oem_manual" text="THỦ CÔNG" />
         <text name="rhm_oem_reset" text="Đặt lại" />
         <text name="rhm_oem_moisture_3layer" text="Độ ẩm &amp; Thời tiết (3 lớp)" />

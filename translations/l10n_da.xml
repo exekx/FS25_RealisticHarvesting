@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Miljø" />
         <text name="rhm_oem_lbl_wear" text="Slid" />
+        <text name="rhm_oem_lbl_load" text="Last" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Nulstil" />
         <text name="rhm_oem_moisture_3layer" text="Fugt &amp; vejr (3 lag)" />

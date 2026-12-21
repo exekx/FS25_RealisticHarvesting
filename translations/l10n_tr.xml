@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Kal" />
         <text name="rhm_oem_lbl_env" text="Çevre" />
         <text name="rhm_oem_lbl_wear" text="Aşın." />
+        <text name="rhm_oem_lbl_load" text="Yük" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Sıfırla" />
         <text name="rhm_oem_moisture_3layer" text="Nem ve Hava (3 Katman)" />

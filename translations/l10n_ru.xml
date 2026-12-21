@@ -908,6 +908,7 @@
         <text name="rhm_oem_lbl_cal" text="Кал" />
         <text name="rhm_oem_lbl_env" text="Среда" />
         <text name="rhm_oem_lbl_wear" text="Износ" />
+        <text name="rhm_oem_lbl_load" text="Нагр" />
         <text name="rhm_oem_manual" text="РУЧН." />
         <text name="rhm_oem_reset" text="Сброс" />
         <text name="rhm_oem_moisture_3layer" text="Влажность и погода (3 слоя)" />
