@@ -649,6 +649,13 @@ function RHM_DiagnosticTool:collectHarvesters()
                 calc:getGovTraceLines(govTraceLines, 6)
             end
 
+            local mSpec = carrier and carrier.spec_motorized
+            local safeFuelLh = (mSpec and mSpec.lastFuelUsage) or 0
+            if safeFuelLh > 600.0 then
+                local dispFuel = (mSpec and mSpec.lastFuelUsageDisplay) or 0
+                safeFuelLh = (dispFuel <= 600.0) and dispFuel or 0
+            end
+
             local item = {
                 vehicle = veh,
                 carrier = carrier,
@@ -702,7 +709,7 @@ function RHM_DiagnosticTool:collectHarvesters()
                 genLimit = (calc and calc.genuineSpeedLimit and calc.genuineSpeedLimit > 0 and calc.genuineSpeedLimit) or 0,
                 engineLoad = engineLoad,
                 targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 90,
-                fuelUsageLh = (carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage) or 0,
+                fuelUsageLh = safeFuelLh,
                 effHp = (spec.data and spec.data.effectiveHp) or (calc and calc.lastEffectiveHp) or (calc and calc:getEnginePowerHp(veh)) or 0,
                 diffMode = MOTOR_DIFF_NAMES[(settings and settings.difficultyMotor) or 2] or "Normal",
                 lossDiffMode = LOSS_DIFF_NAMES[(settings and settings.difficultyLoss) or 2] or "Normal",

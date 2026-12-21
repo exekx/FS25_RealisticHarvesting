@@ -1569,10 +1569,49 @@ local function getMachineWearAndFuel(vehicle)
     return combineWearPct, cutterWearPct, fuelLh
 end
 
--- Realistic ECU-style fuel readout: EMA rolling average + 500 ms stepped digital update (zero allocations)
+-- Computes physical max valid fuel burn rate (L/h) from vehicle consumer specs to reject
+-- engine 1-liter flush frame spikes (100,000+ L/h) in Motorized:updateConsumers.
+local function getMaxValidFuelLh(carrier)
+    local bestUsage = 0
+    local consumers = carrier and carrier.spec_motorized and carrier.spec_motorized.consumers
+    if consumers then
+        for _, c in pairs(consumers) do
+            if c and c.permanentConsumption and (c.usage or 0) > bestUsage then
+                local ft = c.fillType
+                if ft == FillType.DIESEL or ft == FillType.ELECTRICCHARGE or ft == FillType.METHANE then
+                    bestUsage = c.usage
+                end
+            end
+        end
+    end
+    local ratedLh = bestUsage * 3600000.0
+    return math.max(450.0, ratedLh * 4.5)
+end
+
+-- Realistic ECU-style fuel readout: spike-filtered EMA rolling average + 500 ms stepped digital update (zero allocations)
 local function getSmoothedFuelLh(gui, vehicle, rawFuelLh)
     local raw = math.max(0, rawFuelLh or 0)
     local now = g_time or 0
+    local carrier = (vehicle and ((vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle)) or vehicle
+    local maxValidLh = getMaxValidFuelLh(carrier)
+
+    -- Reject single-frame 1-liter flush spike from Motorized:updateConsumers
+    if raw > maxValidLh then
+        if gui._oemFuelVeh == vehicle and gui._oemFuelSmooth ~= nil then
+            gui._oemFuelLastTime = now
+            return gui._oemFuelDisp or gui._oemFuelSmooth
+        end
+        return 0
+    end
+
+    -- Reject single-frame 0 L/h dip when AI worker has helperBuyFuel enabled on the flush frame
+    if raw < 0.001
+        and carrier and carrier.spec_motorized and carrier.spec_motorized.isMotorStarted
+        and gui._oemFuelVeh == vehicle and (gui._oemFuelSmooth or 0) > 1.0 then
+        gui._oemFuelLastTime = now
+        return gui._oemFuelDisp or gui._oemFuelSmooth
+    end
+
     if gui._oemFuelVeh ~= vehicle
         or gui._oemFuelLastTime == nil
         or (now - gui._oemFuelLastTime) > 5000

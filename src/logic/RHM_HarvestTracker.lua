@@ -2298,8 +2298,10 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         else
             carrier._rhmLastHarvestFuel = currentFuel
         end
-    elseif carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage and carrier.spec_motorized.lastFuelUsage > 0 then
-        -- Secondary fallback only if tank fillUnit level is unavailable
+    elseif carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage
+        and carrier.spec_motorized.lastFuelUsage > 0
+        and carrier.spec_motorized.lastFuelUsage <= 600.0 then
+        -- Secondary fallback only if tank fillUnit level is unavailable (reject engine 1-liter flush spikes)
         fuelThisTick = (carrier.spec_motorized.lastFuelUsage / 3600000.0) * dt
     end
 
