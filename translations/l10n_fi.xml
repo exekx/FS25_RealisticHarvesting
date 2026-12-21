@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Raja &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Turva-alue" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Maa" />
         <text name="rhm_probe_lbl_soiltype" text="Maa" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d peltoa (%d yhdist.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Vie osoitin korostetun pellon päälle nähdäksesi alan ja kasvit." />
         <text name="rhm_map_field_custom_fmt" text="Oma pelto #%d" />
-        <text name="rhm_map_crop_state_ready" text="Valmis" />
+        <text name="rhm_map_crop_state_ready" text="Kypsä" />
         <text name="rhm_map_crop_state_growing" text="Kasvaa" />
         <text name="rhm_map_crop_state_cut" text="Puittu" />
         <text name="rhm_map_crop_state_withered" text="Lakastunut" />

@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Aman &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Aman" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Tanah" />
         <text name="rhm_probe_lbl_soiltype" text="Tanah" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d Lahan (%d Gabung) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Arahkan kursor ke lahan tersorot untuk melihat luas dan tanaman." />
         <text name="rhm_map_field_custom_fmt" text="Lahan Khusus #%d" />
-        <text name="rhm_map_crop_state_ready" text="Siap Panen" />
+        <text name="rhm_map_crop_state_ready" text="Matang" />
         <text name="rhm_map_crop_state_growing" text="Tumbuh" />
         <text name="rhm_map_crop_state_cut" text="Dipanen" />
         <text name="rhm_map_crop_state_withered" text="Layu" />

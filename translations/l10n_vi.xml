@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="An toàn &lt;=" />
+        <text name="rhm_probe_lbl_range" text="An toàn" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Đất" />
         <text name="rhm_probe_lbl_soiltype" text="Đất" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d ruộng (%d gộp) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Di chuột lên ruộng bất kỳ để xem diện tích và cây trồng." />
         <text name="rhm_map_field_custom_fmt" text="Ruộng tự tạo #%d" />
-        <text name="rhm_map_crop_state_ready" text="Sẵn sàng" />
+        <text name="rhm_map_crop_state_ready" text="Chín" />
         <text name="rhm_map_crop_state_growing" text="Đang mọc" />
         <text name="rhm_map_crop_state_cut" text="Đã thu hoạch" />
         <text name="rhm_map_crop_state_withered" text="Héo úa" />

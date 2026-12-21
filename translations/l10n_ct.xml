@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="安全 &lt;=" />
+        <text name="rhm_probe_lbl_range" text="安全範圍" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="土壤" />
         <text name="rhm_probe_lbl_soiltype" text="土壤" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d 塊農田 (%d 合併) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="將游標移至高亮農田上檢視面積與作物。" />
         <text name="rhm_map_field_custom_fmt" text="自建農田 #%d" />
-        <text name="rhm_map_crop_state_ready" text="可收穫" />
+        <text name="rhm_map_crop_state_ready" text="成熟" />
         <text name="rhm_map_crop_state_growing" text="生長中" />
         <text name="rhm_map_crop_state_cut" text="已收穫" />
         <text name="rhm_map_crop_state_withered" text="枯萎" />

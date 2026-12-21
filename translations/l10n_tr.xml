@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Güvenli &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Güvenli" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Toprak" />
         <text name="rhm_probe_lbl_soiltype" text="Toprak" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d tarla (%d birleşik) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Alan ve ürünleri görmek için vurgulu bir tarlanın üzerine gelin." />
         <text name="rhm_map_field_custom_fmt" text="Özel Tarla #%d" />
-        <text name="rhm_map_crop_state_ready" text="Hazır" />
+        <text name="rhm_map_crop_state_ready" text="Olgun" />
         <text name="rhm_map_crop_state_growing" text="Büyüyor" />
         <text name="rhm_map_crop_state_cut" text="Hasat edildi" />
         <text name="rhm_map_crop_state_withered" text="Solmuş" />

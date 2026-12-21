@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="기준 &lt;=" />
+        <text name="rhm_probe_lbl_range" text="안전 범위" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="토양" />
         <text name="rhm_probe_lbl_soiltype" text="토양" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="필지 %d개 (병합 %d) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="강조된 필지 위에 커서를 올려 면적과 작물을 확인하세요." />
         <text name="rhm_map_field_custom_fmt" text="개간 필지 #%d" />
-        <text name="rhm_map_crop_state_ready" text="수확 가능" />
+        <text name="rhm_map_crop_state_ready" text="수확기" />
         <text name="rhm_map_crop_state_growing" text="성장 중" />
         <text name="rhm_map_crop_state_cut" text="수확 완료" />
         <text name="rhm_map_crop_state_withered" text="시듦" />

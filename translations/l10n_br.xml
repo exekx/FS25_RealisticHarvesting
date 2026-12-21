@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Palha / Orvalho" />
         <text name="rhm_probe_lbl_drag" text="Arrasto relhas" />
         <text name="rhm_probe_lbl_limit" text="Limite &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Faixa segura" />
         <text name="rhm_probe_lbl_micro" text="Microclima" />
         <text name="rhm_probe_lbl_soil" text="Solo" />
         <text name="rhm_probe_lbl_soiltype" text="Solo" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d campos (%d unidos) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Passe o cursor sobre um campo para ver área real e culturas." />
         <text name="rhm_map_field_custom_fmt" text="Campo próprio #%d" />
-        <text name="rhm_map_crop_state_ready" text="Pronto" />
+        <text name="rhm_map_crop_state_ready" text="Maduro" />
         <text name="rhm_map_crop_state_growing" text="Crescendo" />
         <text name="rhm_map_crop_state_cut" text="Colhido" />
         <text name="rhm_map_crop_state_withered" text="Murcho" />

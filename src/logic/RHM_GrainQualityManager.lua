@@ -153,9 +153,14 @@ function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
     if upper == "GRAPE" or upper == "OLIVE" then
         resolved = "specialty"
     else
+        local lookupKey = upper
+        if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.canonicalCropNames
+            and RHM_CombineSettingsDatabase.canonicalCropNames[upper] then
+            lookupKey = RHM_CombineSettingsDatabase.canonicalCropNames[upper]
+        end
         local dbCrop = RHM_CombineSettingsDatabase
             and RHM_CombineSettingsDatabase.crops
-            and RHM_CombineSettingsDatabase.crops[upper]
+            and (RHM_CombineSettingsDatabase.crops[upper] or RHM_CombineSettingsDatabase.crops[lookupKey])
         if dbCrop ~= nil and dbCrop.machineType ~= nil then
             local mt = dbCrop.machineType
             if mt == "grain" or mt == "root" or mt == "specialty" then
@@ -822,7 +827,8 @@ function RHM_GrainQualityManager:prune()
         for key, entry in pairs(self.vehicleBatches) do
             local veh = entry and byUid[entry.uid]
             local keep = false
-            if veh ~= nil and veh.getFillUnitFillLevel ~= nil then
+            if veh ~= nil and veh.getFillUnitFillLevel ~= nil
+                and RHM_GrainQualityManager.resolveQualityMachineType(entry.fillType) ~= nil then
                 local fl = veh:getFillUnitFillLevel(entry.fuIdx or 1) or 0
                 local curFt = (veh.getFillUnitFillType ~= nil and veh:getFillUnitFillType(entry.fuIdx or 1)) or 0
                 if fl > 1.0 and (curFt == 0 or curFt == entry.fillType) then
@@ -832,6 +838,13 @@ function RHM_GrainQualityManager:prune()
             if not keep then
                 self.vehicleBatches[key] = nil
             end
+        end
+    end
+
+    -- Always drop non-crop/factory fillTypes from storage batches
+    for key, entry in pairs(self.storageBatches) do
+        if entry == nil or RHM_GrainQualityManager.resolveQualityMachineType(entry.fillType) == nil then
+            self.storageBatches[key] = nil
         end
     end
 
@@ -908,6 +921,8 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
     self.storageBatches = {}
 
     local cIdx = 0
+    local cKept = 0
+    local cSkipped = 0
     while true do
         local k = string.format("%s.containers.container(%d)", rootKey, cIdx)
         if not hasXMLProperty(xmlFile, k .. "#uniqueId") then
@@ -923,7 +938,8 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
         if ft <= 0 then
             ft = getXMLInt(xmlFile, k .. "#fillType") or 0
         end
-        if type(uid) == "string" and uid ~= "" and ft > 0 then
+        local resolvedMt = (ft > 0) and RHM_GrainQualityManager.resolveQualityMachineType(ft) or nil
+        if type(uid) == "string" and uid ~= "" and ft > 0 and resolvedMt ~= nil then
             self.vehicleBatches[makeVehicleKey(uid, fuIdx)] = {
                 uid = uid,
                 fuIdx = fuIdx,
@@ -932,17 +948,22 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
                 impurity = getXMLFloat(xmlFile, k .. "#impurity") or 0.0,
                 cracked = getXMLFloat(xmlFile, k .. "#cracked") or 0.0,
                 contractRatio = getXMLFloat(xmlFile, k .. "#contractRatio") or 0.0,
-                machineType = getXMLString(xmlFile, k .. "#machineType") or "grain",
+                machineType = resolvedMt,
                 lastSyncTime = 0,
                 lastSyncImp = -1,
                 lastSyncCrk = -1,
                 lastSyncMoist = -1,
             }
+            cKept = cKept + 1
+        else
+            cSkipped = cSkipped + 1
         end
         cIdx = cIdx + 1
     end
 
     local sIdx = 0
+    local sKept = 0
+    local sSkipped = 0
     while true do
         local k = string.format("%s.storages.storage(%d)", rootKey, sIdx)
         if not hasXMLProperty(xmlFile, k .. "#storageKey") then
@@ -957,7 +978,8 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
         if ft <= 0 then
             ft = getXMLInt(xmlFile, k .. "#fillType") or 0
         end
-        if type(sKey) == "string" and sKey ~= "" and ft > 0 then
+        local resolvedMt = (ft > 0) and RHM_GrainQualityManager.resolveQualityMachineType(ft) or nil
+        if type(sKey) == "string" and sKey ~= "" and ft > 0 and resolvedMt ~= nil then
             self.storageBatches[makeStorageKey(sKey, ft)] = {
                 storageKey = sKey,
                 fillType = ft,
@@ -965,13 +987,20 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
                 impurity = getXMLFloat(xmlFile, k .. "#impurity") or 0.0,
                 cracked = getXMLFloat(xmlFile, k .. "#cracked") or 0.0,
                 contractRatio = getXMLFloat(xmlFile, k .. "#contractRatio") or 0.0,
-                machineType = getXMLString(xmlFile, k .. "#machineType") or "grain",
+                machineType = resolvedMt,
             }
+            sKept = sKept + 1
+        else
+            sSkipped = sSkipped + 1
         end
         sIdx = sIdx + 1
     end
 
-    rhm_log(string.format("RHM [Quality]: Restored %d container batches and %d storage batches", cIdx, sIdx))
+    if cSkipped > 0 or sSkipped > 0 then
+        rhm_log(string.format("RHM [Quality]: Restored %d container and %d storage batches (pruned %d container, %d storage non-crop entries)", cKept, sKept, cSkipped, sSkipped))
+    else
+        rhm_log(string.format("RHM [Quality]: Restored %d container batches and %d storage batches", cKept, sKept))
+    end
     return true
 end
 

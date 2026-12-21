@@ -125,6 +125,19 @@ local function resolveCropDensity(cName, isStraw)
     return isStraw and 0.00018 or 0.00075
 end
 
+local function resolveSafeMassKg(liters, savedMassKg, densityTonsPerL, isStraw)
+    local l = liters or 0
+    local m = savedMassKg or 0
+    if isStraw and l > 0 and (m <= 0 or (m / l) > 0.25) then
+        local d = (densityTonsPerL and densityTonsPerL > 0 and densityTonsPerL <= 0.00025) and densityTonsPerL or 0.00006
+        return l * d * 1000.0
+    end
+    if m > 0 then
+        return m
+    end
+    return l * (densityTonsPerL or 0.00075) * 1000.0
+end
+
 local function isStrawRecordCrop(cropName)
     if not cropName or cropName == "--" or cropName == "UNKNOWN" then
         return false
@@ -153,7 +166,16 @@ local function isStrawProducingCrop(cropName)
         local ft = g_fruitTypeManager:getFruitTypeByName(u) or g_fruitTypeManager:getFruitTypeByName(cropName)
         if ft ~= nil and ft.index ~= nil and g_fruitTypeManager.getWindrowFillTypeIndexByFruitTypeIndex and FillType then
             local windrowFtIdx = g_fruitTypeManager:getWindrowFillTypeIndexByFruitTypeIndex(ft.index)
-            return windrowFtIdx == FillType.STRAW
+            if windrowFtIdx == FillType.STRAW then
+                return true
+            end
+            if windrowFtIdx ~= nil and windrowFtIdx ~= FillType.UNKNOWN and g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex then
+                local wName = g_fillTypeManager:getFillTypeNameByIndex(windrowFtIdx)
+                if type(wName) == "string" and string.find(string.upper(wName), "STRAW", 1, true) ~= nil then
+                    return true
+                end
+            end
+            return false
         end
     end
     return FALLBACK_STRAW_CROPS[u] == true
@@ -691,7 +713,8 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
             local harvL = rec.harvested or 0
             local lostL = isLossEnabled and (rec.lost or 0) or 0
             local cDen = resolveCropDensity(cName, isStraw)
-            local harvT = (rec.harvestedMassKg and rec.harvestedMassKg > 0) and (rec.harvestedMassKg * 0.001) or (harvL * cDen)
+            local harvMassKg = resolveSafeMassKg(harvL, rec.harvestedMassKg, cDen, isStraw)
+            local harvT = harvMassKg * 0.001
             local rawRecName = (rec.machineName and rec.machineName ~= "") and rec.machineName or nil
             local cleanRecName = rawRecName and ((RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) and RHM_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
             local mLbl = cleanRecName
@@ -720,7 +743,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                     isContract = isContract,
                     isOwned = not isContract,
                     liters = harvL,
-                    massKg = (rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or (harvT * 1000.0),
+                    massKg = harvMassKg,
                     tons = harvT,
                     areaHa = rec.areaHa or 0,
                     lostL = lostL,
@@ -750,7 +773,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 local harvL = mTrip.harvestedLiters or 0
                 local lostL = isLossEnabled and (mTrip.lostLiters or 0) or 0
                 local cDen = resolveCropDensity(cName, isStraw)
-                local harvT = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and (mTrip.harvestedMassKg * 0.001) or (harvL * cDen)
+                local harvT = resolveSafeMassKg(harvL, mTrip.harvestedMassKg, cDen, isStraw) * 0.001
                 local opEntry = {
                     isStraw = isStraw,
                     isLive = false,
@@ -789,7 +812,8 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
         local lostL = isLossEnabled and (f.lostLiters or 0) or 0
         local money = isLossEnabled and (f.lossMoney or 0) or 0
         local cDen = resolveCropDensity(cName, isStraw)
-        local harvT = (f.harvestedMassKg and f.harvestedMassKg > 0) and (f.harvestedMassKg * 0.001) or (harvL * cDen)
+        local harvMassKg = resolveSafeMassKg(harvL, f.harvestedMassKg, cDen, isStraw)
+        local harvT = harvMassKg * 0.001
         local price = resolveCropPricePerLiter(cName, isStraw)
         local grossRev = (f.grossRevenue and f.grossRevenue > 0) and f.grossRevenue or (harvL * price)
         local fuelUsed = f.fuelUsedL or (hArea * 18.0)
@@ -803,7 +827,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 isContract = isContract,
                 isOwned = isOwned,
                 liters = harvL,
-                massKg = (f.harvestedMassKg and f.harvestedMassKg > 0) and f.harvestedMassKg or (harvT * 1000.0),
+                massKg = harvMassKg,
                 tons = harvT,
                 areaHa = hArea,
                 lostL = lostL,
@@ -907,7 +931,8 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
         if ss and ((ss.harvestedLiters or 0) >= 250 or (ss.harvestedAreaHa or 0) >= 0.04) then
             local sL = ss.harvestedLiters or 0
             local sDen = resolveCropDensity("STRAW", true)
-            local sT = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and (ss.harvestedMassKg * 0.001) or (sL * sDen)
+            local sMassKg = resolveSafeMassKg(sL, ss.harvestedMassKg, sDen, true)
+            local sT = sMassKg * 0.001
             local sFuel = ss.fuelUsedL or ((ss.harvestedAreaHa or 0) * 18.0)
             local sPrice = resolveCropPricePerLiter("STRAW", true)
             accumulateStrawBucket(strawBuckets, f.fieldId, {
@@ -917,7 +942,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 isContract = isContract,
                 isOwned = isOwned,
                 liters = sL,
-                massKg = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and ss.harvestedMassKg or (sT * 1000.0),
+                massKg = sMassKg,
                 tons = sT,
                 areaHa = ss.harvestedAreaHa or 0,
                 lostL = isLossEnabled and (ss.lostLiters or 0) or 0,
@@ -1003,7 +1028,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local lostL = isLossEnabled and (rec.lost or 0) or 0
                 local money = isLossEnabled and (rec.lossMoney or 0) or 0
                 local cDen = resolveCropDensity(cName, isStraw)
-                local harvT = (rec.harvestedMassKg and rec.harvestedMassKg > 0) and (rec.harvestedMassKg * 0.001) or (harvL * cDen)
+                local harvMassKg = resolveSafeMassKg(harvL, rec.harvestedMassKg, cDen, isStraw)
+                local harvT = harvMassKg * 0.001
                 local fuelUsed = rec.fuelUsed or rec.fuelUsedL or 0
                 local price = resolveCropPricePerLiter(cName, isStraw)
                 local fieldGross = harvL * price
@@ -1037,7 +1063,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         isContract = isContract,
                         isOwned = isOwned,
                         liters = harvL,
-                        massKg = (rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or (harvT * 1000.0),
+                        massKg = harvMassKg,
                         tons = harvT,
                         areaHa = area,
                         lostL = lostL,
@@ -1087,7 +1113,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
 
                     local agg = targetMap[groupKey]
                     agg.harvestedLiters = agg.harvestedLiters + harvL
-                    agg.harvestedMassKg = agg.harvestedMassKg + ((rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or (harvT * 1000.0))
+                    agg.harvestedMassKg = agg.harvestedMassKg + harvMassKg
                     agg.harvestedTons = agg.harvestedTons + harvT
                     agg.harvestedAreaHa = agg.harvestedAreaHa + area
                     agg.lostLiters = agg.lostLiters + lostL
@@ -1129,9 +1155,13 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 chosen = uAgg
             else
                 chosen = nAgg
+                chosen._fromNamedHistory = true
             end
         else
             chosen = nAgg or uAgg
+            if chosen == nAgg and chosen ~= nil then
+                chosen._fromNamedHistory = true
+            end
         end
         if chosen then
             aggregatedMap[groupKey] = chosen
@@ -1172,8 +1202,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             local sLost = isLossEnabled and (ss.lostLiters or 0) or 0
                             local sMoney = isLossEnabled and (ss.lossMoney or 0) or 0
                             local sDen = resolveCropDensity("STRAW", true)
-                            local sT = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and (ss.harvestedMassKg * 0.001) or (sL * sDen)
-                            local sMassKg = (ss.harvestedMassKg and ss.harvestedMassKg > 0) and ss.harvestedMassKg or (sT * 1000.0)
+                            local sMassKg = resolveSafeMassKg(sL, ss.harvestedMassKg, sDen, true)
+                            local sT = sMassKg * 0.001
                             local sFuel = ss.fuelUsedL or (sArea * 18.0)
                             local sPrice = resolveCropPricePerLiter("STRAW", true)
                             accumulateStrawBucket(fsStrawGrouped, masterFid, {
@@ -1200,8 +1230,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             local lostL = isLossEnabled and (fStat.lostLiters or 0) or 0
                             local money = isLossEnabled and (fStat.lossMoney or 0) or 0
                             local cDen = resolveCropDensity(cName, isStraw)
-                            local harvT = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or (harvL * cDen)
-                            local harvMassKg = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and fStat.harvestedMassKg or (harvT * 1000.0)
+                            local harvMassKg = resolveSafeMassKg(harvL, fStat.harvestedMassKg, cDen, isStraw)
+                            local harvT = harvMassKg * 0.001
                             local fuelUsed = fStat.fuelUsedL or (area * 18.0)
                             local price = resolveCropPricePerLiter(cName, isStraw)
                             local fieldGross = harvL * price
@@ -1296,9 +1326,9 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
             local fsAgg = fsGrouped[groupKey]
             if aggregatedMap[groupKey] then
                 local agg = aggregatedMap[groupKey]
-                agg._fromFieldStats = true
                 agg.clusterMembers = fsAgg.clusterMembers or agg.clusterMembers
                 if fsAgg.harvestedLiters > agg.harvestedLiters or fsAgg.harvestedAreaHa > agg.harvestedAreaHa then
+                    agg._fromFieldStats = true
                     agg.harvestedLiters = fsAgg.harvestedLiters
                     agg.harvestedMassKg = fsAgg.harvestedMassKg
                     agg.harvestedTons = fsAgg.harvestedTons
@@ -1373,8 +1403,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local lostL = isLossEnabled and (mTrip.lostLiters or 0) or 0
                 local lossM = isLossEnabled and (mTrip.lossMoney or 0) or 0
                 local cDen = resolveCropDensity(cName, isStraw)
-                local harvT = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and (mTrip.harvestedMassKg * 0.001) or (harvL * cDen)
-                local harvMassKg = (mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0) and mTrip.harvestedMassKg or (harvT * 1000.0)
+                local harvMassKg = resolveSafeMassKg(harvL, mTrip.harvestedMassKg, cDen, isStraw)
+                local harvT = harvMassKg * 0.001
                 local fuelUsed = mTrip.fuelUsedL or (areaHa * 18.0)
                 local price = resolveCropPricePerLiter(cName, isStraw)
                 local opEntry = {
@@ -1456,41 +1486,77 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
         for _, gk in ipairs(liveOrder) do
             local live = liveByGroup[gk]
             local agg = aggregatedMap[gk]
+            local nArch = namedAggMap[gk]
+            -- Archived named seasonHistory records and active unarchived combineTrips are strictly disjoint
+            -- (combineTrips is zeroed when archived into seasonHistory), so sum them before comparing against agg.
+            local candidate = live
+            if nArch ~= nil then
+                local mergedReasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
+                for rK, rV in pairs(nArch.reasons or {}) do
+                    mergedReasons[rK] = (mergedReasons[rK] or 0) + (rV or 0)
+                end
+                for rK, rV in pairs(live.reasons or {}) do
+                    mergedReasons[rK] = (mergedReasons[rK] or 0) + (rV or 0)
+                end
+                candidate = {
+                    fieldId = nArch.fieldId or live.fieldId,
+                    clusterMembers = live.clusterMembers or nArch.clusterMembers,
+                    cropName = nArch.cropName or live.cropName,
+                    isOwned = live.isOwned,
+                    isContract = live.isContract,
+                    harvestedLiters = (nArch.harvestedLiters or 0) + (live.harvestedLiters or 0),
+                    harvestedMassKg = (nArch.harvestedMassKg or 0) + (live.harvestedMassKg or 0),
+                    harvestedTons = (nArch.harvestedTons or 0) + (live.harvestedTons or 0),
+                    harvestedAreaHa = (nArch.harvestedAreaHa or 0) + (live.harvestedAreaHa or 0),
+                    lostLiters = (nArch.lostLiters or 0) + (live.lostLiters or 0),
+                    lossMoney = (nArch.lossMoney or 0) + (live.lossMoney or 0),
+                    fuelUsedL = (nArch.fuelUsedL or 0) + (live.fuelUsedL or 0),
+                    grossRevenue = (nArch.grossRevenue or 0) + (live.grossRevenue or 0),
+                    fuelExpense = (nArch.fuelExpense or 0) + (live.fuelExpense or 0),
+                    sessionDuration = (nArch.sessionDuration or 0) + (live.sessionDuration or 0),
+                    operationsCount = (nArch.operationsCount or 0) + (live.operationsCount or 0),
+                    qualityImpSum = (nArch.qualityImpSum or 0) + (live.qualityImpSum or 0),
+                    qualityCrkSum = (nArch.qualityCrkSum or 0) + (live.qualityCrkSum or 0),
+                    qualityVolL = (nArch.qualityVolL or 0) + (live.qualityVolL or 0),
+                    qualityWetExSum = (nArch.qualityWetExSum or 0) + (live.qualityWetExSum or 0),
+                    reasons = mergedReasons,
+                }
+            end
             if agg then
-                if live.harvestedLiters > (agg.harvestedLiters or 0) or live.harvestedAreaHa > (agg.harvestedAreaHa or 0) then
+                if candidate.harvestedLiters > (agg.harvestedLiters or 0) or candidate.harvestedAreaHa > (agg.harvestedAreaHa or 0) then
                     agg._fromFieldStats = true
-                    agg.clusterMembers = live.clusterMembers or agg.clusterMembers
-                    agg.harvestedLiters = live.harvestedLiters
-                    agg.harvestedMassKg = live.harvestedMassKg
-                    agg.harvestedTons = live.harvestedTons
-                    agg.harvestedAreaHa = live.harvestedAreaHa
-                    agg.lostLiters = live.lostLiters
-                    agg.lossMoney = live.lossMoney
-                    agg.fuelUsedL = live.fuelUsedL
-                    agg.grossRevenue = live.grossRevenue
-                    agg.fuelExpense = live.fuelExpense
-                    agg.sessionDuration = math.max(agg.sessionDuration or 0, live.sessionDuration)
-                    agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
-                    if (live.qualityVolL or 0) > (agg.qualityVolL or 0) then
-                        agg.qualityImpSum = live.qualityImpSum or 0
-                        agg.qualityCrkSum = live.qualityCrkSum or 0
-                        agg.qualityVolL = live.qualityVolL or 0
-                        agg.qualityWetExSum = live.qualityWetExSum or 0
+                    agg.clusterMembers = candidate.clusterMembers or agg.clusterMembers
+                    agg.harvestedLiters = candidate.harvestedLiters
+                    agg.harvestedMassKg = candidate.harvestedMassKg
+                    agg.harvestedTons = candidate.harvestedTons
+                    agg.harvestedAreaHa = candidate.harvestedAreaHa
+                    agg.lostLiters = candidate.lostLiters
+                    agg.lossMoney = candidate.lossMoney
+                    agg.fuelUsedL = candidate.fuelUsedL
+                    agg.grossRevenue = candidate.grossRevenue
+                    agg.fuelExpense = candidate.fuelExpense
+                    agg.sessionDuration = math.max(agg.sessionDuration or 0, candidate.sessionDuration)
+                    agg.operationsCount = math.max(agg.operationsCount or 0, candidate.operationsCount)
+                    if (candidate.qualityVolL or 0) > (agg.qualityVolL or 0) then
+                        agg.qualityImpSum = candidate.qualityImpSum or 0
+                        agg.qualityCrkSum = candidate.qualityCrkSum or 0
+                        agg.qualityVolL = candidate.qualityVolL or 0
+                        agg.qualityWetExSum = candidate.qualityWetExSum or 0
                     end
-                    if sumReasonValues(live.reasons) > sumReasonValues(agg.reasons) then
-                        agg.reasons = live.reasons
+                    if sumReasonValues(candidate.reasons) > sumReasonValues(agg.reasons) then
+                        agg.reasons = candidate.reasons
                     end
                 else
-                    agg.operationsCount = math.max(agg.operationsCount or 0, live.operationsCount)
-                    if (live.qualityVolL or 0) > (agg.qualityVolL or 0) then
-                        agg.qualityImpSum = live.qualityImpSum or 0
-                        agg.qualityCrkSum = live.qualityCrkSum or 0
-                        agg.qualityVolL = live.qualityVolL or 0
-                        agg.qualityWetExSum = live.qualityWetExSum or 0
+                    agg.operationsCount = math.max(agg.operationsCount or 0, candidate.operationsCount)
+                    if (candidate.qualityVolL or 0) > (agg.qualityVolL or 0) then
+                        agg.qualityImpSum = candidate.qualityImpSum or 0
+                        agg.qualityCrkSum = candidate.qualityCrkSum or 0
+                        agg.qualityVolL = candidate.qualityVolL or 0
+                        agg.qualityWetExSum = candidate.qualityWetExSum or 0
                     end
                 end
-            elseif live.harvestedLiters >= 250 or live.harvestedAreaHa >= 0.04 then
-                aggregatedMap[gk] = live
+            elseif candidate.harvestedLiters >= 250 or candidate.harvestedAreaHa >= 0.04 then
+                aggregatedMap[gk] = candidate
                 table.insert(groupOrder, gk)
             end
         end
@@ -1580,7 +1646,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         local lostL = isLossEnabled and (f.lostLiters or 0) or 0
                         local money = isLossEnabled and (f.lossMoney or 0) or 0
                         local cDen = resolveCropDensity(cName, false)
-                        local harvT = (f.harvestedMassKg and f.harvestedMassKg > 0) and (f.harvestedMassKg * 0.001) or (harvL * cDen)
+                        local harvMassKg = resolveSafeMassKg(harvL, f.harvestedMassKg, cDen, false)
+                        local harvT = harvMassKg * 0.001
                         local fuelUsed = f.fuelUsedL or (area * 18.0)
                         local price = resolveCropPricePerLiter(cName, false)
                         aggregatedMap[groupKey] = {
@@ -1593,7 +1660,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             isOwned = isOwned,
                             isContract = isContract,
                             harvestedLiters = harvL,
-                            harvestedMassKg = (f.harvestedMassKg and f.harvestedMassKg > 0) and f.harvestedMassKg or (harvT * 1000.0),
+                            harvestedMassKg = harvMassKg,
                             qualityImpSum = f.qualityImpSum or 0,
                             qualityCrkSum = f.qualityCrkSum or 0,
                             qualityVolL = f.qualityVolL or 0,
@@ -2659,7 +2726,7 @@ function RHM_HarvestHistoryFields:populateDetailView()
         if self.btnDetailAllCrops then
             if self.btnDetailAllCrops.setVisible then self.btnDetailAllCrops:setVisible(true) end
             applyPillStyle(self.btnDetailAllCrops, self.detailActiveCropIdx == 0, "rhmPillFilterActive", "rhmPillFilter",
-                string.format("%s (%s)", safeL10n("rhm_fields_all_crops", "All Crops"), item.area or "--"))
+                string.format("%s (%s)", safeL10n("rhm_fields_all_crops", "All Crops"), (self.detailFieldRow and self.detailFieldRow.area) or item.area or "--"))
         end
         for i, btn in ipairs(cropBtns) do
             if btn then

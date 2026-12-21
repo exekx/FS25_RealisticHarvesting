@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Stroh / Tau" />
         <text name="rhm_probe_lbl_drag" text="Scharwiderstand" />
         <text name="rhm_probe_lbl_limit" text="Sicher &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Sicher" />
         <text name="rhm_probe_lbl_micro" text="Mikroklima" />
         <text name="rhm_probe_lbl_soil" text="Boden" />
         <text name="rhm_probe_lbl_soiltype" text="Boden" />

@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Солома/Роса" />
         <text name="rhm_probe_lbl_drag" text="Опір лемешів" />
         <text name="rhm_probe_lbl_limit" text="Норма &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Норма" />
         <text name="rhm_probe_lbl_micro" text="Мікроклімат" />
         <text name="rhm_probe_lbl_soil" text="Ґрунт" />
         <text name="rhm_probe_lbl_soiltype" text="Ґрунт" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d полів (%d об'єдн.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Наведіть на будь-яке поле для перегляду площі та культур." />
         <text name="rhm_map_field_custom_fmt" text="Нове поле #%d" />
-        <text name="rhm_map_crop_state_ready" text="Готово" />
+        <text name="rhm_map_crop_state_ready" text="Достигло" />
         <text name="rhm_map_crop_state_growing" text="Росте" />
         <text name="rhm_map_crop_state_cut" text="Зібрано" />
         <text name="rhm_map_crop_state_withered" text="Зів'яло" />

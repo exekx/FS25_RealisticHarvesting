@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Limită &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Sigur" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Sol" />
         <text name="rhm_probe_lbl_soiltype" text="Sol" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d terenuri (%d unite) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Plasați cursorul peste un teren pentru suprafață și culturi." />
         <text name="rhm_map_field_custom_fmt" text="Teren propriu #%d" />
-        <text name="rhm_map_crop_state_ready" text="Pregătit" />
+        <text name="rhm_map_crop_state_ready" text="Copt" />
         <text name="rhm_map_crop_state_growing" text="În creștere" />
         <text name="rhm_map_crop_state_cut" text="Recoltat" />
         <text name="rhm_map_crop_state_withered" text="Ofilit" />

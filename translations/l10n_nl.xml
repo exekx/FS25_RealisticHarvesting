@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Stro / Dauw" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Grens &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Veilig" />
         <text name="rhm_probe_lbl_micro" text="Microklimaat" />
         <text name="rhm_probe_lbl_soil" text="Bodem" />
         <text name="rhm_probe_lbl_soiltype" text="Bodem" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d velden (%d sameng.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Beweeg over een gemarkeerd veld voor oppervlakte en gewassen." />
         <text name="rhm_map_field_custom_fmt" text="Eigen veld #%d" />
-        <text name="rhm_map_crop_state_ready" text="Klaar" />
+        <text name="rhm_map_crop_state_ready" text="Rijp" />
         <text name="rhm_map_crop_state_growing" text="Groeiend" />
         <text name="rhm_map_crop_state_cut" text="Geoogst" />
         <text name="rhm_map_crop_state_withered" text="Verdord" />

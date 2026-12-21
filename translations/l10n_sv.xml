@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Gräns &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Säker" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Jord" />
         <text name="rhm_probe_lbl_soiltype" text="Jord" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d åkrar (%d sammansl.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Håll över en markerad åker för areal och grödor." />
         <text name="rhm_map_field_custom_fmt" text="Egen åker #%d" />
-        <text name="rhm_map_crop_state_ready" text="Redo" />
+        <text name="rhm_map_crop_state_ready" text="Mogen" />
         <text name="rhm_map_crop_state_growing" text="Växer" />
         <text name="rhm_map_crop_state_cut" text="Skördad" />
         <text name="rhm_map_crop_state_withered" text="Vissnad" />

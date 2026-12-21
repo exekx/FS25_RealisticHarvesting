@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Határ &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Biztonságos" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="Talaj" />
         <text name="rhm_probe_lbl_soiltype" text="Talaj" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d tábla (%d összevont) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Vigye az egeret egy táblára a terület és a vetések megtekintéséhez." />
         <text name="rhm_map_field_custom_fmt" text="Saját tábla #%d" />
-        <text name="rhm_map_crop_state_ready" text="Betakarítható" />
+        <text name="rhm_map_crop_state_ready" text="Érett" />
         <text name="rhm_map_crop_state_growing" text="Növekvő" />
         <text name="rhm_map_crop_state_cut" text="Betakarítva" />
         <text name="rhm_map_crop_state_withered" text="Elszáradt" />

@@ -1504,13 +1504,8 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
 
     local cSpecHopper = self.spec_combine
     local isHopperFU = (cSpecHopper == nil or cSpecHopper.fillUnitIndex == nil or fillUnitIndex == cSpecHopper.fillUnitIndex)
-    if isHopperFU and fillTypeIndex and FillType then
-        if fillTypeIndex == FillType.DIESEL or fillTypeIndex == FillType.DEF
-            or fillTypeIndex == FillType.SILAGE_ADDITIVE or fillTypeIndex == FillType.WATER
-            or fillTypeIndex == FillType.AIR or fillTypeIndex == FillType.METHANE
-            or fillTypeIndex == FillType.ELECTRICCHARGE or fillTypeIndex == FillType.GREASE then
-            isHopperFU = false
-        end
+    if isHopperFU and rhm_Combine.isNonCropUtilityFillType(fillTypeIndex) then
+        isHopperFU = false
     end
 
     if spec and isHopperFU and actualAdded and type(actualAdded) == "number" and actualAdded > 0 then
@@ -1898,16 +1893,25 @@ function rhm_Combine:addCutterArea(superFunc, ...)
         --     If the hopper already contains grain (e.g. > 50 L of Sorghum), that is the authoritative
         --     crop being harvested. A momentary brush of a wide header against weeds or an adjacent field
         --     (e.g. brushing Field 28 Flax while harvesting Field 26 Sorghum) must NEVER override the active crop.
+        --     Forage harvesters have no grain hopper (spec_combine.fillUnitIndex == nil), so never fall back to unit 1 (diesel tank).
         -- UA: БЕЗУМОВНА ІСТИНА БУНКЕРА:
         --     У FS25 бункер комбайна може містити лише один тип врожаю.
         --     Якщо в бункері вже є зерно (> 50 л), це авторитетна культура збирання.
         --     Випадковий дотик краю широкої жатки до бур'янів чи сусіднього поля
         --     НІКОЛИ не повинен підміняти активну культуру.
-        local fillUnitIndex = (self.spec_combine and self.spec_combine.fillUnitIndex) or 1
-        local tankFillType = self:getFillUnitFillType(fillUnitIndex)
-        local tankFillLevel = self:getFillUnitFillLevel(fillUnitIndex) or 0
-        if (tankFillType == nil or tankFillType == FillType.UNKNOWN) and self.getFillUnitLastValidFillType then
-            tankFillType = self:getFillUnitLastValidFillType(fillUnitIndex)
+        local fillUnitIndex = (self.spec_combine and self.spec_combine.fillUnitIndex) or nil
+        local tankFillType = nil
+        local tankFillLevel = 0
+        if fillUnitIndex ~= nil and machineType ~= "forage" then
+            tankFillType = self:getFillUnitFillType(fillUnitIndex)
+            tankFillLevel = self:getFillUnitFillLevel(fillUnitIndex) or 0
+            if (tankFillType == nil or tankFillType == FillType.UNKNOWN) and self.getFillUnitLastValidFillType then
+                tankFillType = self:getFillUnitLastValidFillType(fillUnitIndex)
+            end
+            if tankFillType ~= nil and rhm_Combine.isNonCropUtilityFillType(tankFillType) then
+                tankFillType = nil
+                tankFillLevel = 0
+            end
         end
 
         local tankCropName = nil
@@ -4784,19 +4788,16 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
         --     than currentCrop while cutting crop, synchronize currentCrop to match what is in the tank.
         -- UA: Перевірка бункера під час активного збирання: якщо під час скошування в бункері вже є зерно іншого типу,
         --     негайно синхронізуємо currentCrop, щоб налаштування відповідали зерну в бункері.
-        if isHarvestingNow and spec.combineMemory then
-            local fillUnitIndex = (self.spec_combine and self.spec_combine.fillUnitIndex) or 1
-            local tankFillLevel = self:getFillUnitFillLevel(fillUnitIndex) or 0
-            if tankFillLevel > 50 then
+        if isHarvestingNow and spec.combineMemory and spec.combineMemory.machineType ~= "forage" then
+            local fillUnitIndex = (self.spec_combine and self.spec_combine.fillUnitIndex) or nil
+            local tankFillLevel = (fillUnitIndex ~= nil and self:getFillUnitFillLevel(fillUnitIndex)) or 0
+            if fillUnitIndex ~= nil and tankFillLevel > 50 then
                 local tankFillType = self:getFillUnitFillType(fillUnitIndex)
                 if (tankFillType == nil or tankFillType == FillType.UNKNOWN) and self.getFillUnitLastValidFillType then
                     tankFillType = self:getFillUnitLastValidFillType(fillUnitIndex)
                 end
-                if tankFillType and tankFillType ~= FillType.UNKNOWN then
+                if tankFillType and tankFillType ~= FillType.UNKNOWN and not rhm_Combine.isNonCropUtilityFillType(tankFillType) then
                     local tankCrop = RHM_CombineSettingsDatabase:getCropNameFromFillType(tankFillType)
-                    if spec.combineMemory and spec.combineMemory.machineType == "forage" and (tankCrop == "MAIZE" or tankCrop == "CORN") then
-                        tankCrop = "MAIZE_FORAGE"
-                    end
                     if tankCrop and tankCrop ~= spec.combineMemory.currentCrop then
                         rhm_log(string.format("RHM [Combine]: RHM: [TICK] Hopper sync detected: %s (in tank: %d L) vs current %s", tankCrop, math.floor(tankFillLevel),
                             tostring(spec.combineMemory.currentCrop)))
@@ -4969,6 +4970,38 @@ end
 --     Directly serializes to the registered savegame XML schema.
 -- UA: Зберігає налаштування комбайна (режим, поточна культура, значення вентилятора/ротора/решета/подачі) у XML файл збереження.
 --     Безпосередньо записує в зареєстровану XML-схему збереження.
+local NON_CROP_UTILITY_NAMES = {
+    DIESEL = true,
+    DEF = true,
+    WATER = true,
+    AIR = true,
+    SILAGE_ADDITIVE = true,
+    METHANE = true,
+    ELECTRICCHARGE = true,
+    GREASE = true,
+}
+
+function rhm_Combine.isNonCropUtilityFillType(fillTypeIndex)
+    if fillTypeIndex == nil or (FillType ~= nil and fillTypeIndex == FillType.UNKNOWN) then
+        return false
+    end
+    if FillType ~= nil then
+        if fillTypeIndex == FillType.DIESEL or fillTypeIndex == FillType.DEF
+            or fillTypeIndex == FillType.SILAGE_ADDITIVE or fillTypeIndex == FillType.WATER
+            or fillTypeIndex == FillType.AIR or fillTypeIndex == FillType.METHANE
+            or fillTypeIndex == FillType.ELECTRICCHARGE or fillTypeIndex == FillType.GREASE then
+            return true
+        end
+    end
+    if g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeNameByIndex ~= nil then
+        local name = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex)
+        if type(name) == "string" and NON_CROP_UTILITY_NAMES[string.upper(name)] then
+            return true
+        end
+    end
+    return false
+end
+
 function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     local spec = self.spec_rhm_Combine
     if not spec or not spec.combineMemory then return end
@@ -5010,7 +5043,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
     xmlFile:setValue(cur .. "#antiSlugEnabled", mem.antiSlugEnabled == true)
     xmlFile:setValue(cur .. "#harvestStrategy", math.max(1, math.min(3, mem.harvestStrategy or 1)))
 
-    if spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") then
+    if spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") and not spec.machineId:find("_net%d+$") then
         xmlFile:setValue(cur .. "#machineId", spec.machineId)
     end
 
@@ -5267,7 +5300,7 @@ function rhm_Combine:loadFromSavegame(savegame)
         spec.combineMemory.harvestStrategy = math.max(1, math.min(3, readInt(cur .. "#harvestStrategy", 1)))
 
         local savedMachineId = readString(cur .. "#machineId", nil)
-        if savedMachineId and savedMachineId ~= "" and not savedMachineId:find("#%d+$") then
+        if savedMachineId and savedMachineId ~= "" and not savedMachineId:find("#%d+$") and not savedMachineId:find("_net%d+$") then
             spec.machineId = savedMachineId
         end
 

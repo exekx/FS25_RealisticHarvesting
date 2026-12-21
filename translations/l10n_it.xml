@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Paglia / Rugiada" />
         <text name="rhm_probe_lbl_drag" text="Resistenza vomeri" />
         <text name="rhm_probe_lbl_limit" text="Limite &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Sicuro" />
         <text name="rhm_probe_lbl_micro" text="Microclima" />
         <text name="rhm_probe_lbl_soil" text="Suolo" />
         <text name="rhm_probe_lbl_soiltype" text="Suolo" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d campi (%d uniti) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Passa su un campo evidenziato per area e colture." />
         <text name="rhm_map_field_custom_fmt" text="Campo proprio #%d" />
-        <text name="rhm_map_crop_state_ready" text="Pronto" />
+        <text name="rhm_map_crop_state_ready" text="Maturo" />
         <text name="rhm_map_crop_state_growing" text="In crescita" />
         <text name="rhm_map_crop_state_cut" text="Raccolto" />
         <text name="rhm_map_crop_state_withered" text="Appassito" />

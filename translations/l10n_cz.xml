@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Sláma / Rosa" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="Limit &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Norma" />
         <text name="rhm_probe_lbl_micro" text="Mikroklima" />
         <text name="rhm_probe_lbl_soil" text="Půda" />
         <text name="rhm_probe_lbl_soiltype" text="Půda" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d polí (%d slouč.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Najeďte na zvýrazněné pole pro zobrazení plochy a plodin." />
         <text name="rhm_map_field_custom_fmt" text="Vlastní pole #%d" />
-        <text name="rhm_map_crop_state_ready" text="Připraveno" />
+        <text name="rhm_map_crop_state_ready" text="Zralé" />
         <text name="rhm_map_crop_state_growing" text="Roste" />
         <text name="rhm_map_crop_state_cut" text="Sklizeno" />
         <text name="rhm_map_crop_state_withered" text="Uschlé" />

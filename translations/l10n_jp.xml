@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
         <text name="rhm_probe_lbl_drag" text="Share Drag" />
         <text name="rhm_probe_lbl_limit" text="基準 &lt;=" />
+        <text name="rhm_probe_lbl_range" text="安全範囲" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
         <text name="rhm_probe_lbl_soil" text="土壌" />
         <text name="rhm_probe_lbl_soiltype" text="土壌" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d 圃場 (%d 結合) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="ハイライトされた圃場にカーソルを合わせると面積と作物を表示します。" />
         <text name="rhm_map_field_custom_fmt" text="開拓圃場 #%d" />
-        <text name="rhm_map_crop_state_ready" text="収穫可能" />
+        <text name="rhm_map_crop_state_ready" text="収穫期" />
         <text name="rhm_map_crop_state_growing" text="生育中" />
         <text name="rhm_map_crop_state_cut" text="収穫済み" />
         <text name="rhm_map_crop_state_withered" text="枯死" />

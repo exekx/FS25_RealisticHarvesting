@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Słoma / Rosa" />
         <text name="rhm_probe_lbl_drag" text="Opór lemieszy" />
         <text name="rhm_probe_lbl_limit" text="Norma &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Norma" />
         <text name="rhm_probe_lbl_micro" text="Mikroklimat" />
         <text name="rhm_probe_lbl_soil" text="Gleba" />
         <text name="rhm_probe_lbl_soiltype" text="Gleba" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d pól (%d połącz.) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Najedź na dowolne podświetlone pole, aby sprawdzić powierzchnię i uprawy." />
         <text name="rhm_map_field_custom_fmt" text="Własne pole #%d" />
-        <text name="rhm_map_crop_state_ready" text="Gotowe" />
+        <text name="rhm_map_crop_state_ready" text="Dojrzałe" />
         <text name="rhm_map_crop_state_growing" text="Rośnie" />
         <text name="rhm_map_crop_state_cut" text="Zebrane" />
         <text name="rhm_map_crop_state_withered" text="Uschnięte" />

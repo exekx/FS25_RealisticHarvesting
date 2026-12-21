@@ -179,6 +179,7 @@ local CROP_FAMILY_PATTERNS = {
     { "FORAGE",         "MAIZE_FORAGE" },
     { "CHAFF",          "MAIZE_FORAGE" },
     { "DRYGRASS",       "DRYGRASS_WINDROW" },
+    { "DRYALFALFA",     "DRYGRASS_WINDROW" },
     { "HAY",            "DRYGRASS_WINDROW" },
     { "STRAW",          "STRAW_WINDROW" },
     { "WINDROW",        "GRASS_WINDROW" },

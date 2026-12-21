@@ -687,6 +687,7 @@
         <text name="rhm_probe_lbl_dew" text="Paja / Rocío" />
         <text name="rhm_probe_lbl_drag" text="Arrastre rejas" />
         <text name="rhm_probe_lbl_limit" text="Límite &lt;=" />
+        <text name="rhm_probe_lbl_range" text="Rango seguro" />
         <text name="rhm_probe_lbl_micro" text="Microclima" />
         <text name="rhm_probe_lbl_soil" text="Suelo" />
         <text name="rhm_probe_lbl_soiltype" text="Suelo" />
@@ -800,7 +801,7 @@
         <text name="rhm_map_fields_summary_line" text="%d campos (%d unidos) | %s" />
         <text name="rhm_map_fields_hover_prompt" text="Pasa el cursor sobre un campo resaltado para ver área y cultivos." />
         <text name="rhm_map_field_custom_fmt" text="Campo propio #%d" />
-        <text name="rhm_map_crop_state_ready" text="Listo" />
+        <text name="rhm_map_crop_state_ready" text="Maduro" />
         <text name="rhm_map_crop_state_growing" text="Creciendo" />
         <text name="rhm_map_crop_state_cut" text="Cosechado" />
         <text name="rhm_map_crop_state_withered" text="Marchito" />

@@ -259,13 +259,24 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
             or (g_currentMission and g_currentMission.vehicles)
             or {}
         local liveKeys = {}
+        local missionKeys = {}
         for _, veh in pairs(liveVehicles) do
             if type(veh) == "table" then
-                liveKeys[RHM_HarvestTracker.getMachineKey(veh)] = true
+                local vKey = RHM_HarvestTracker.getMachineKey(veh)
+                liveKeys[vKey] = true
                 local k = veh.configFileName
                 if k then liveKeys[k] = true end
                 if veh.getFullName and veh:getFullName() then liveKeys[veh:getFullName()] = true end
                 if veh.getName and veh:getName() then liveKeys[veh:getName()] = true end
+                if RHM_HarvestTracker.isMissionCombine(veh) then
+                    missionKeys[vKey] = true
+                    local netId = (NetworkUtil and NetworkUtil.getObjectId and NetworkUtil.getObjectId(veh))
+                        or (veh.rootVehicle and NetworkUtil and NetworkUtil.getObjectId and NetworkUtil.getObjectId(veh.rootVehicle))
+                        or veh.id
+                    if k and netId and type(netId) == "number" and netId > 0 then
+                        missionKeys[string.format("%s_net%d", k, netId)] = true
+                    end
+                end
             end
         end
 
@@ -287,13 +298,17 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
             end
         end
 
-        -- Prune orphaned machine odometers for vehicles no longer present on map
+        -- Prune orphaned machine odometers for vehicles no longer present on map,
+        -- mission combines, and empty volatile _net keys
         if farm.combineTrips then
             for mKey, mTrip in pairs(farm.combineTrips) do
                 mTrip.isActive = false
                 local baseHash = string.match(mKey, "^([^#]+)") or mKey
                 local baseNet = string.match(mKey, "^(.+)_net%d+$") or mKey
-                if not liveKeys[mKey] and not liveKeys[baseHash] and not liveKeys[baseNet] then
+                local isEmptyNet = (mKey:find("_net%d+$") ~= nil)
+                    and ((mTrip.harvestedLiters or 0) <= 0.1)
+                    and ((mTrip.harvestedAreaHa or 0) <= 0.001)
+                if missionKeys[mKey] or isEmptyNet or (not liveKeys[mKey] and not liveKeys[baseHash] and not liveKeys[baseNet]) then
                     farm.combineTrips[mKey] = nil
                     local pending = self:getPendingFarmSync(farmId or 1)
                     pending.fleetStats = farm.fleetStats
@@ -407,11 +422,11 @@ end
 function RHM_HarvestTracker.getMachineKey(combine)
     if not combine then return "Harvester" end
     local spec = combine.spec_rhm_Combine
-    if spec and spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") then
+    if spec and spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") and not spec.machineId:find("_net%d+$") then
         return spec.machineId
     end
 
-    local rawName = (combine.getName and combine:getName()) or (combine.getFullName and combine:getFullName()) or "Harvester"
+    local rawName = (combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName()) or "Harvester"
     local cleanName = RHM_HarvestTracker.stripHelperSuffix(rawName)
     local baseKey = combine.configFileName or cleanName
 
@@ -438,7 +453,7 @@ function RHM_HarvestTracker.getMachineKey(combine)
         end
     end
 
-    if spec and not machineKey:find("#%d+$") then
+    if spec and not machineKey:find("#%d+$") and not machineKey:find("_net%d+$") then
         spec.machineId = machineKey
     end
     return machineKey
@@ -1478,6 +1493,44 @@ function RHM_HarvestTracker:getClusterMembers(farmId, masterId)
     return list
 end
 
+local NON_CROP_UTILITY_NAMES = {
+    DIESEL = true,
+    DEF = true,
+    WATER = true,
+    AIR = true,
+    SILAGE_ADDITIVE = true,
+    METHANE = true,
+    ELECTRICCHARGE = true,
+    GREASE = true,
+}
+
+---@param name string|nil
+---@return boolean
+function RHM_HarvestTracker.isNonCropUtilityName(name)
+    if type(name) ~= "string" or name == "" then
+        return false
+    end
+    return NON_CROP_UTILITY_NAMES[string.upper(name)] == true
+end
+
+---@param liters number|nil
+---@param massKg number|nil
+---@param cropName string|nil
+---@return number
+function RHM_HarvestTracker.sanitizeStrawMassKg(liters, massKg, cropName)
+    local l = tonumber(liters) or 0
+    local m = tonumber(massKg) or 0
+    if l > 0 and (m <= 0 or (m / l) > 0.25) then
+        local dKgPerL = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter
+            and RHM_UnitConverter.getCropDensityKgPerLiter(cropName or "STRAW")) or 0.06
+        if dKgPerL > 0.25 then
+            dKgPerL = 0.06
+        end
+        return l * dKgPerL
+    end
+    return m
+end
+
 ---@param cropName string|nil
 ---@return boolean isStraw
 function RHM_HarvestTracker.isStrawCropName(cropName)
@@ -2271,14 +2324,16 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         mTrip.isContract = isContract
     end
 
-    -- Update crop type
+    -- Update crop type (never record utility liquids like DIESEL/DEF/WATER as harvested crop)
     local fillTypeIndex = combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType or FillType.UNKNOWN
     if fillTypeIndex ~= FillType.UNKNOWN then
-        if updateFarmTrip then trip.fillTypeIndex = fillTypeIndex end
-        mTrip.fillTypeIndex = fillTypeIndex
         local desc = g_fillTypeManager:getFillTypeByIndex(fillTypeIndex)
-        if desc and desc.name then
-            if updateFarmTrip then trip.cropName = desc.name end
+        if desc and desc.name and not RHM_HarvestTracker.isNonCropUtilityName(desc.name) then
+            if updateFarmTrip then
+                trip.fillTypeIndex = fillTypeIndex
+                trip.cropName = desc.name
+            end
+            mTrip.fillTypeIndex = fillTypeIndex
             mTrip.cropName = desc.name
         end
     end
@@ -2470,7 +2525,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
 
     -- Update fleet statistics for this combine
     local isMission, isLeased = RHM_HarvestTracker.getVehicleRentalState(combine)
-    local rawName = (combine.getName and combine:getName()) or (combine.getFullName and combine:getFullName()) or "Harvester"
+    local rawName = (combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName()) or "Harvester"
     local cleanName = RHM_HarvestTracker.stripHelperSuffix(rawName)
     local machineKey = RHM_HarvestTracker.getMachineKey(combine)
     if not farm.fleetStats[machineKey] then
@@ -2558,7 +2613,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     local activeCropName = (mCrop and mCrop ~= "" and mCrop ~= "--" and mCrop ~= "UNKNOWN" and mCrop)
         or (tCrop and tCrop ~= "" and tCrop ~= "--" and tCrop ~= "UNKNOWN" and tCrop)
         or mCrop or tCrop
-    if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= "" then
+    if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= ""
+        and not RHM_HarvestTracker.isNonCropUtilityName(activeCropName) then
         yStat.cropVolumes = yStat.cropVolumes or {}
         yStat.cropVolumes[activeCropName] = (yStat.cropVolumes[activeCropName] or 0) + liters
     end
@@ -2843,7 +2899,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                     fStat.reasons.speed = (fStat.reasons.speed or 0) + lostLiters
                 end
             end
-            if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= "" then
+            if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= ""
+                and not RHM_HarvestTracker.isNonCropUtilityName(activeCropName) then
                 fStat.lastCrop = activeCropName
                 fStat.lastCropName = activeCropName
                 fStat.cropVolumes = fStat.cropVolumes or {}
@@ -3058,7 +3115,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
 
         local fInfoArch = farm.fleetStats and farm.fleetStats[machineKey]
         local rawArchName = (fInfoArch and fInfoArch.name and fInfoArch.name ~= "" and fInfoArch.name)
-            or (combine and ((combine.getName and combine:getName()) or (combine.getFullName and combine:getFullName())))
+            or (combine and ((combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName())))
             or machineKey
         local cleanArchName = RHM_HarvestTracker.stripHelperSuffix(rawArchName)
 
@@ -4687,37 +4744,50 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             if not hasXMLProperty(xmlFile, mKey) then break end
             local machineKey = getXMLString(xmlFile, mKey .. "#machineKey")
             if machineKey and machineKey ~= "" then
-                local mTrip = {
-                    fieldId = getXMLInt(xmlFile, mKey .. "#fieldId") or 0,
-                    cropName = getXMLString(xmlFile, mKey .. "#cropName") or "--",
-                    fillTypeIndex = getXMLInt(xmlFile, mKey .. "#fillTypeIndex") or FillType.UNKNOWN,
-                    harvestedLiters = getXMLFloat(xmlFile, mKey .. "#harvested") or 0,
-                    harvestedMassKg = getXMLFloat(xmlFile, mKey .. "#harvestedMass") or 0,
-                    harvestedAreaHa = getXMLFloat(xmlFile, mKey .. "#harvestedArea") or 0,
-                    lostLiters = getXMLFloat(xmlFile, mKey .. "#lost") or 0,
-                    lossMoney = getXMLFloat(xmlFile, mKey .. "#lossMoney") or 0,
-                    fuelUsedL = getXMLFloat(xmlFile, mKey .. "#fuelUsedL") or 0,
-                    sessionDuration = getXMLFloat(xmlFile, mKey .. "#duration") or 0,
-                    avgSpeedSum = getXMLFloat(xmlFile, mKey .. "#avgSpeedSum") or 0,
-                    avgSpeedCount = getXMLInt(xmlFile, mKey .. "#avgSpeedCount") or 0,
-                    avgLoadSum = getXMLFloat(xmlFile, mKey .. "#avgLoadSum") or 0,
-                    avgLoadCount = getXMLInt(xmlFile, mKey .. "#avgLoadCount") or 0,
-                    qualityImpSum = getXMLFloat(xmlFile, mKey .. "#qualityImpSum") or 0,
-                    qualityCrkSum = getXMLFloat(xmlFile, mKey .. "#qualityCrkSum") or 0,
-                    qualityVolL = getXMLFloat(xmlFile, mKey .. "#qualityVolL") or 0,
-                    qualityWetExSum = getXMLFloat(xmlFile, mKey .. "#qualityWetExSum") or 0,
-                    efficiencyRank = getXMLString(xmlFile, mKey .. "#efficiencyRank") or "A",
-                    isActive = false,
-                    isContract = getXMLBool(xmlFile, mKey .. "#isContract") or false,
-                    reasons = {
-                        speed = getXMLFloat(xmlFile, mKey .. ".reasons#speed") or 0,
-                        settings = getXMLFloat(xmlFile, mKey .. ".reasons#settings") or 0,
-                        moisture = getXMLFloat(xmlFile, mKey .. ".reasons#moisture") or 0,
-                        wear = getXMLFloat(xmlFile, mKey .. ".reasons#wear") or 0,
-                        slope = getXMLFloat(xmlFile, mKey .. ".reasons#slope") or 0
+                local mCrop = getXMLString(xmlFile, mKey .. "#cropName") or "--"
+                local mHarvL = getXMLFloat(xmlFile, mKey .. "#harvested") or 0
+                local mAreaHa = getXMLFloat(xmlFile, mKey .. "#harvestedArea") or 0
+                local isEmptyNet = (machineKey:find("_net%d+$") ~= nil) and mHarvL <= 0.1 and mAreaHa <= 0.001
+                if not isEmptyNet then
+                    local mMassKg = getXMLFloat(xmlFile, mKey .. "#harvestedMass") or 0
+                    if RHM_HarvestTracker.isStrawCropName(mCrop) then
+                        mMassKg = RHM_HarvestTracker.sanitizeStrawMassKg(mHarvL, mMassKg, mCrop)
+                    end
+                    if RHM_HarvestTracker.isNonCropUtilityName(mCrop) then
+                        mCrop = "--"
+                    end
+                    local mTrip = {
+                        fieldId = getXMLInt(xmlFile, mKey .. "#fieldId") or 0,
+                        cropName = mCrop,
+                        fillTypeIndex = getXMLInt(xmlFile, mKey .. "#fillTypeIndex") or FillType.UNKNOWN,
+                        harvestedLiters = mHarvL,
+                        harvestedMassKg = mMassKg,
+                        harvestedAreaHa = mAreaHa,
+                        lostLiters = getXMLFloat(xmlFile, mKey .. "#lost") or 0,
+                        lossMoney = getXMLFloat(xmlFile, mKey .. "#lossMoney") or 0,
+                        fuelUsedL = getXMLFloat(xmlFile, mKey .. "#fuelUsedL") or 0,
+                        sessionDuration = getXMLFloat(xmlFile, mKey .. "#duration") or 0,
+                        avgSpeedSum = getXMLFloat(xmlFile, mKey .. "#avgSpeedSum") or 0,
+                        avgSpeedCount = getXMLInt(xmlFile, mKey .. "#avgSpeedCount") or 0,
+                        avgLoadSum = getXMLFloat(xmlFile, mKey .. "#avgLoadSum") or 0,
+                        avgLoadCount = getXMLInt(xmlFile, mKey .. "#avgLoadCount") or 0,
+                        qualityImpSum = getXMLFloat(xmlFile, mKey .. "#qualityImpSum") or 0,
+                        qualityCrkSum = getXMLFloat(xmlFile, mKey .. "#qualityCrkSum") or 0,
+                        qualityVolL = getXMLFloat(xmlFile, mKey .. "#qualityVolL") or 0,
+                        qualityWetExSum = getXMLFloat(xmlFile, mKey .. "#qualityWetExSum") or 0,
+                        efficiencyRank = getXMLString(xmlFile, mKey .. "#efficiencyRank") or "A",
+                        isActive = false,
+                        isContract = getXMLBool(xmlFile, mKey .. "#isContract") or false,
+                        reasons = {
+                            speed = getXMLFloat(xmlFile, mKey .. ".reasons#speed") or 0,
+                            settings = getXMLFloat(xmlFile, mKey .. ".reasons#settings") or 0,
+                            moisture = getXMLFloat(xmlFile, mKey .. ".reasons#moisture") or 0,
+                            wear = getXMLFloat(xmlFile, mKey .. ".reasons#wear") or 0,
+                            slope = getXMLFloat(xmlFile, mKey .. ".reasons#slope") or 0
+                        }
                     }
-                }
-                farm.combineTrips[machineKey] = mTrip
+                    farm.combineTrips[machineKey] = mTrip
+                end
             end
             cIdx = cIdx + 1
         end
@@ -4809,7 +4879,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 if not hasXMLProperty(xmlFile, cKey) then break end
                 local cName = getXMLString(xmlFile, cKey .. "#name")
                 local cLit = getXMLFloat(xmlFile, cKey .. "#liters") or 0
-                if cName and cName ~= "" then
+                if cName and cName ~= "" and not RHM_HarvestTracker.isNonCropUtilityName(cName) then
                     stat.cropVolumes[cName] = cLit
                 end
                 cIdx = cIdx + 1
@@ -4826,13 +4896,19 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
         while true do
             local eKey = string.format("%s.entry(%d)", histKey, hIdx)
             if not hasXMLProperty(xmlFile, eKey) then break end
+            local eCrop = getXMLString(xmlFile, eKey .. "#cropName") or "UNKNOWN"
+            local eHarv = getXMLFloat(xmlFile, eKey .. "#harvested") or 0
+            local eMass = getXMLFloat(xmlFile, eKey .. "#harvestedMass") or 0
+            if RHM_HarvestTracker.isStrawCropName(eCrop) then
+                eMass = RHM_HarvestTracker.sanitizeStrawMassKg(eHarv, eMass, eCrop)
+            end
             table.insert(farm.seasonHistory, {
                 year = getXMLInt(xmlFile, eKey .. "#year") or 1,
                 fieldId = getXMLInt(xmlFile, eKey .. "#fieldId") or 0,
                 isContract = getXMLBool(xmlFile, eKey .. "#isContract") or false,
-                cropName = getXMLString(xmlFile, eKey .. "#cropName") or "UNKNOWN",
-                harvested = getXMLFloat(xmlFile, eKey .. "#harvested") or 0,
-                harvestedMassKg = getXMLFloat(xmlFile, eKey .. "#harvestedMass") or 0,
+                cropName = eCrop,
+                harvested = eHarv,
+                harvestedMassKg = eMass,
                 lost = getXMLFloat(xmlFile, eKey .. "#lost") or 0,
                 lossMoney = getXMLFloat(xmlFile, eKey .. "#lossMoney") or 0,
                 fuelUsed = getXMLFloat(xmlFile, eKey .. "#fuelUsed") or 0,
@@ -4898,7 +4974,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     if not hasXMLProperty(xmlFile, cKey) then break end
                     local cName = getXMLString(xmlFile, cKey .. "#name")
                     local cLit = getXMLFloat(xmlFile, cKey .. "#liters") or 0
-                    if cName and cName ~= "" then
+                    if cName and cName ~= "" and not RHM_HarvestTracker.isNonCropUtilityName(cName) then
                         farm.fieldStats[fId].cropVolumes[cName] = cLit
                     end
                     cvIdx = cvIdx + 1
@@ -4906,9 +4982,12 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
 
                 local sPath = fKey .. ".straw"
                 if hasXMLProperty(xmlFile, sPath) then
+                    local sHarv = getXMLFloat(xmlFile, sPath .. "#harvested") or 0
+                    local sMass = getXMLFloat(xmlFile, sPath .. "#harvestedMass") or 0
+                    sMass = RHM_HarvestTracker.sanitizeStrawMassKg(sHarv, sMass, "STRAW")
                     farm.fieldStats[fId].strawStats = {
-                        harvestedLiters = getXMLFloat(xmlFile, sPath .. "#harvested") or 0,
-                        harvestedMassKg = getXMLFloat(xmlFile, sPath .. "#harvestedMass") or 0,
+                        harvestedLiters = sHarv,
+                        harvestedMassKg = sMass,
                         harvestedAreaHa = getXMLFloat(xmlFile, sPath .. "#harvestedArea") or 0,
                         lostLiters = getXMLFloat(xmlFile, sPath .. "#lost") or 0,
                         lossMoney = getXMLFloat(xmlFile, sPath .. "#lossMoney") or 0,
