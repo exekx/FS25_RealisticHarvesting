@@ -661,7 +661,9 @@ local function buildCombineDisplayNames(farm)
     local modelCount = {}
     for _, k in ipairs(keys) do
         local fInfo = farm.fleetStats and farm.fleetStats[k]
-        local baseName = (fInfo and fInfo.name and fInfo.name ~= "" and fInfo.name) or k
+        local rawBase = (fInfo and fInfo.name and fInfo.name ~= "" and fInfo.name) or k
+        local baseName = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix)
+            and RHM_HarvestTracker.stripHelperSuffix(rawBase) or rawBase
         modelCount[baseName] = (modelCount[baseName] or 0) + 1
         if modelCount[baseName] > 1 then
             displayNames[k] = string.format("%s #%d", baseName, modelCount[baseName])
@@ -690,12 +692,15 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
             local lostL = isLossEnabled and (rec.lost or 0) or 0
             local cDen = resolveCropDensity(cName, isStraw)
             local harvT = (rec.harvestedMassKg and rec.harvestedMassKg > 0) and (rec.harvestedMassKg * 0.001) or (harvL * cDen)
-            local mLbl = (rec.machineName and rec.machineName ~= "") and rec.machineName
+            local rawRecName = (rec.machineName and rec.machineName ~= "") and rec.machineName or nil
+            local cleanRecName = rawRecName and ((RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) and RHM_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
+            local mLbl = cleanRecName
                 or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rhm_fields_op_archived", "Archived"))
             local opEntry = {
                 isStraw = isStraw,
                 isLive = false,
-                hasMachineName = (rec.machineName ~= nil and rec.machineName ~= ""),
+                hasMachineName = (cleanRecName ~= nil and cleanRecName ~= ""),
+                machineKey = rec.machineKey or "",
                 cropName = cName,
                 cropDisplay = formatCropDisplayName(cName),
                 typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -750,6 +755,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                     isStraw = isStraw,
                     isLive = false,
                     hasMachineName = true,
+                    machineKey = machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
                     typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -885,6 +891,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 qualityImpSum = f.qualityImpSum or 0,
                 qualityCrkSum = f.qualityCrkSum or 0,
                 qualityVolL = f.qualityVolL or 0,
+                qualityWetExSum = f.qualityWetExSum or 0,
                 rank = rank,
                 rankDisplay = ((bioVol > 0) or (not isLossEnabled)) and string.format("[%s]", rank) or "--",
                 operationsCount = f.operationsCount or 1,
@@ -972,7 +979,16 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
     local strawBuckets = {}
     local opsByGroup = {}
 
-    -- 1. Aggregate archived trips from seasonHistory for this season
+    -- 1. Aggregate archived trips from seasonHistory for this season,
+    --    keeping named combine records and legacy unnamed fieldStats rollups strictly separate
+    --    so they are never double-counted together on multi-crop merged fields.
+    local namedAggMap = {}
+    local unnamedAggMap = {}
+    local namedOpsByGroup = {}
+    local unnamedOpsByGroup = {}
+    local histGroupOrder = {}
+    local histGroupSeen = {}
+
     for _, rec in ipairs(rawHistory) do
         if rec.year == numYear and rec.fieldId and rec.fieldId ~= 0 then
             local fId = rec.fieldId
@@ -993,12 +1009,16 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local fieldGross = harvL * price
                 local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
 
-                local mLbl = (rec.machineName and rec.machineName ~= "") and rec.machineName
+                local rawRecName = (rec.machineName and rec.machineName ~= "") and rec.machineName or nil
+                local cleanRecName = rawRecName and ((RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) and RHM_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
+                local hasNamed = (cleanRecName ~= nil and cleanRecName ~= "")
+                local mLbl = cleanRecName
                     or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rhm_fields_op_archived", "Archived"))
                 local opEntry = {
                     isStraw = isStraw,
                     isLive = false,
-                    hasMachineName = (rec.machineName ~= nil and rec.machineName ~= ""),
+                    hasMachineName = hasNamed,
+                    machineKey = rec.machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
                     typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -1031,8 +1051,14 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     })
                 else
                     local groupKey = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
-                    if not aggregatedMap[groupKey] then
-                        aggregatedMap[groupKey] = {
+                    if not histGroupSeen[groupKey] then
+                        histGroupSeen[groupKey] = true
+                        table.insert(histGroupOrder, groupKey)
+                    end
+                    local targetMap = hasNamed and namedAggMap or unnamedAggMap
+                    local targetOps = hasNamed and namedOpsByGroup or unnamedOpsByGroup
+                    if not targetMap[groupKey] then
+                        targetMap[groupKey] = {
                             fieldId = masterFid,
                             clusterMembers = liveMems,
                             cropName = cName,
@@ -1052,14 +1078,14 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             qualityImpSum = 0,
                             qualityCrkSum = 0,
                             qualityVolL = 0,
+                            qualityWetExSum = 0,
                             reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                         }
-                        table.insert(groupOrder, groupKey)
                     elseif liveMems and #liveMems > 1 then
-                        aggregatedMap[groupKey].clusterMembers = liveMems
+                        targetMap[groupKey].clusterMembers = liveMems
                     end
 
-                    local agg = aggregatedMap[groupKey]
+                    local agg = targetMap[groupKey]
                     agg.harvestedLiters = agg.harvestedLiters + harvL
                     agg.harvestedMassKg = agg.harvestedMassKg + ((rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or (harvT * 1000.0))
                     agg.harvestedTons = agg.harvestedTons + harvT
@@ -1074,6 +1100,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     agg.qualityImpSum = (agg.qualityImpSum or 0) + (rec.qualityImpSum or 0)
                     agg.qualityCrkSum = (agg.qualityCrkSum or 0) + (rec.qualityCrkSum or 0)
                     agg.qualityVolL = (agg.qualityVolL or 0) + (rec.qualityVolL or 0)
+                    agg.qualityWetExSum = (agg.qualityWetExSum or 0) + (rec.qualityWetExSum or 0)
 
                     if rec.dominantReason then
                         local rk = tostring(rec.dominantReason)
@@ -1084,10 +1111,36 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         end
                     end
 
-                    opsByGroup[groupKey] = opsByGroup[groupKey] or {}
-                    table.insert(opsByGroup[groupKey], opEntry)
+                    targetOps[groupKey] = targetOps[groupKey] or {}
+                    table.insert(targetOps[groupKey], opEntry)
                 end
             end
+        end
+    end
+
+    for _, groupKey in ipairs(histGroupOrder) do
+        local nAgg = namedAggMap[groupKey]
+        local uAgg = unnamedAggMap[groupKey]
+        local chosen = nil
+        if nAgg and uAgg then
+            -- Never sum named combine archives with unnamed fieldStats rollups for the same field+crop.
+            -- Prefer named records unless legacy unnamed data holds a strictly larger volume.
+            if (uAgg.harvestedLiters or 0) > (nAgg.harvestedLiters or 0) then
+                chosen = uAgg
+            else
+                chosen = nAgg
+            end
+        else
+            chosen = nAgg or uAgg
+        end
+        if chosen then
+            aggregatedMap[groupKey] = chosen
+            table.insert(groupOrder, groupKey)
+        end
+        if namedOpsByGroup[groupKey] and #namedOpsByGroup[groupKey] > 0 then
+            opsByGroup[groupKey] = namedOpsByGroup[groupKey]
+        elseif unnamedOpsByGroup[groupKey] then
+            opsByGroup[groupKey] = unnamedOpsByGroup[groupKey]
         end
     end
 
@@ -1201,6 +1254,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                                         qualityImpSum = 0,
                                         qualityCrkSum = 0,
                                         qualityVolL = 0,
+                                        qualityWetExSum = 0,
                                         reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                                     }
                                     fsGrouped[groupKey] = fsAgg
@@ -1225,6 +1279,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                                 fsAgg.qualityImpSum = (fsAgg.qualityImpSum or 0) + (fStat.qualityImpSum or 0)
                                 fsAgg.qualityCrkSum = (fsAgg.qualityCrkSum or 0) + (fStat.qualityCrkSum or 0)
                                 fsAgg.qualityVolL = (fsAgg.qualityVolL or 0) + (fStat.qualityVolL or 0)
+                                fsAgg.qualityWetExSum = (fsAgg.qualityWetExSum or 0) + (fStat.qualityWetExSum or 0)
                                 if fStat.reasons then
                                     for rK, rV in pairs(fStat.reasons) do
                                         fsAgg.reasons[rK] = (fsAgg.reasons[rK] or 0) + (rV or 0)
@@ -1258,6 +1313,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     agg.qualityImpSum = fsAgg.qualityImpSum or agg.qualityImpSum or 0
                     agg.qualityCrkSum = fsAgg.qualityCrkSum or agg.qualityCrkSum or 0
                     agg.qualityVolL = fsAgg.qualityVolL or agg.qualityVolL or 0
+                    agg.qualityWetExSum = fsAgg.qualityWetExSum or agg.qualityWetExSum or 0
                     agg.reasons = fsAgg.reasons
                 else
                     agg.operationsCount = math.max(agg.operationsCount, fsAgg.operationsCount)
@@ -1265,6 +1321,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         agg.qualityImpSum = fsAgg.qualityImpSum or 0
                         agg.qualityCrkSum = fsAgg.qualityCrkSum or 0
                         agg.qualityVolL = fsAgg.qualityVolL or 0
+                        agg.qualityWetExSum = fsAgg.qualityWetExSum or 0
                     end
                     if sumReasonValues(fsAgg.reasons) > 0 and fsAgg.harvestedLiters >= agg.harvestedLiters * 0.85 then
                         agg.reasons = fsAgg.reasons
@@ -1324,6 +1381,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     isStraw = isStraw,
                     isLive = false,
                     hasMachineName = true,
+                    machineKey = machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
                     typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
@@ -1385,6 +1443,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     liveAgg.qualityImpSum = (liveAgg.qualityImpSum or 0) + (mTrip.qualityImpSum or 0)
                     liveAgg.qualityCrkSum = (liveAgg.qualityCrkSum or 0) + (mTrip.qualityCrkSum or 0)
                     liveAgg.qualityVolL = (liveAgg.qualityVolL or 0) + (mTrip.qualityVolL or 0)
+                    liveAgg.qualityWetExSum = (liveAgg.qualityWetExSum or 0) + (mTrip.qualityWetExSum or 0)
                     if mTrip.reasons then
                         for rK, rV in pairs(mTrip.reasons) do
                             liveAgg.reasons[rK] = (liveAgg.reasons[rK] or 0) + (rV or 0)
@@ -1416,6 +1475,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         agg.qualityImpSum = live.qualityImpSum or 0
                         agg.qualityCrkSum = live.qualityCrkSum or 0
                         agg.qualityVolL = live.qualityVolL or 0
+                        agg.qualityWetExSum = live.qualityWetExSum or 0
                     end
                     if sumReasonValues(live.reasons) > sumReasonValues(agg.reasons) then
                         agg.reasons = live.reasons
@@ -1426,6 +1486,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         agg.qualityImpSum = live.qualityImpSum or 0
                         agg.qualityCrkSum = live.qualityCrkSum or 0
                         agg.qualityVolL = live.qualityVolL or 0
+                        agg.qualityWetExSum = live.qualityWetExSum or 0
                     end
                 end
             elseif live.harvestedLiters >= 250 or live.harvestedAreaHa >= 0.04 then
@@ -1536,6 +1597,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                             qualityImpSum = f.qualityImpSum or 0,
                             qualityCrkSum = f.qualityCrkSum or 0,
                             qualityVolL = f.qualityVolL or 0,
+                            qualityWetExSum = f.qualityWetExSum or 0,
                             harvestedTons = harvT,
                             harvestedAreaHa = area,
                             nominalAreaHa = f.nominalAreaHa or 0,
@@ -1663,6 +1725,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 qualityImpSum = agg.qualityImpSum or 0,
                 qualityCrkSum = agg.qualityCrkSum or 0,
                 qualityVolL = agg.qualityVolL or 0,
+                qualityWetExSum = agg.qualityWetExSum or 0,
                 dominantCauseText = safeL10n(reasonKey, dom or "Speed"),
                 reasons = agg.reasons or { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 opsLog = opsByGroup[groupKey] or {},
@@ -2007,11 +2070,12 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 strawStateKey = (sumHarvArea > 0.04) and "not_collected" or "expected"
             end
 
-            local sumQImp, sumQCrk, sumQVol = 0, 0, 0
+            local sumQImp, sumQCrk, sumQVol, sumQWetEx = 0, 0, 0, 0
             for _, c in ipairs(crops) do
                 sumQImp = sumQImp + (c.qualityImpSum or 0)
                 sumQCrk = sumQCrk + (c.qualityCrkSum or 0)
                 sumQVol = sumQVol + (c.qualityVolL or 0)
+                sumQWetEx = sumQWetEx + (c.qualityWetExSum or 0)
             end
             table.insert(result, {
                 isOverview = false,
@@ -2062,6 +2126,7 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 qualityImpSum = sumQImp,
                 qualityCrkSum = sumQCrk,
                 qualityVolL = sumQVol,
+                qualityWetExSum = sumQWetEx,
                 dominantCauseText = safeL10n(rKey, dom or "Speed"),
                 reasons = sumReasons,
                 opsLog = mergedOps,
@@ -2622,7 +2687,9 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
 
     -- ROW 1 CARD A: Main Harvest
-    local nomHa = math.max(item.nominalAreaHa or 0, item.harvestedAreaHa or 0)
+    local nomHa = (item.rawCrop == "ALL" and item.realFieldAreaHa and item.realFieldAreaHa > 0.01)
+        and item.realFieldAreaHa
+        or ((item.nominalAreaHa and item.nominalAreaHa > 0.01) and item.nominalAreaHa or (item.harvestedAreaHa or 0))
     local harvHa = item.harvestedAreaHa or 0
     local covPct = math.max(0, math.min(100.0, item.progressPct or 0))
     if self.detailHarvCardTitle then
@@ -2656,9 +2723,11 @@ function RHM_HarvestHistoryFields:populateDetailView()
         else
             local avgImp = (item.qualityImpSum or 0) / qVol
             local avgCrk = (item.qualityCrkSum or 0) / qVol
+            local avgWetEx = (item.qualityWetExSum or 0) / qVol
             local grade = 2
             if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                grade = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+                local ignoreMoist = (avgWetEx <= 0.001)
+                grade = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
             end
             local clsLbl = safeL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
             self.detailHarvQualityVal:setText(string.format("%s · %.1f%% / %.1f%%", clsLbl, avgImp, avgCrk))
@@ -2809,25 +2878,55 @@ function RHM_HarvestHistoryFields:populateDetailView()
     applyPillStyle(self.btnOpsFilterHarvest, opsMode == "harvest", "rhmPillSmallActive", "rhmPillSmall")
     applyPillStyle(self.btnOpsFilterStraw, opsMode == "straw", "rhmPillSmallActive", "rhmPillSmall")
 
-    -- Compact legacy unnamed archived passes (e.g. old straw/grain ping-pong) and sort Live -> Named -> Archive
+    -- Deduplicate & merge repeated passes of the same combine per field+crop,
+    -- stripping AI helper suffixes and hiding redundant unnamed archives when named passes exist.
     local compactOps = {}
-    local unnamedGroups = {}
+    local groupedOps = {}
+    local bucketHasNamed = {}
+    local curTracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
+    local curFarm = curTracker and curTracker.getFarmData and curTracker:getFarmData(self.activeFarmId or 1)
+    local combineDisplayNames = curFarm and buildCombineDisplayNames(curFarm) or {}
+
     for _, op in ipairs(item.opsLog or {}) do
         if op.isLive or op.hasMachineName then
-            table.insert(compactOps, op)
-        else
             local cUp = string.upper(tostring(op.cropName or op.cropDisplay or "--"))
-            local uKey = string.format("%s_%s", (op.isStraw == true) and "S" or "H", cUp)
-            local ex = unnamedGroups[uKey]
+            bucketHasNamed[string.format("%s_%s", (op.isStraw == true) and "S" or "H", cUp)] = true
+        end
+    end
+
+    for _, op in ipairs(item.opsLog or {}) do
+        local isStrawOp = (op.isStraw == true)
+        local cUp = string.upper(tostring(op.cropName or op.cropDisplay or "--"))
+        local bKey = string.format("%s_%s", isStrawOp and "S" or "H", cUp)
+        local isNamed = (op.isLive or op.hasMachineName)
+        if isNamed or not bucketHasNamed[bKey] then
+            local mKey = op.machineKey
+            local rawMachine = op.machine or "--"
+            local cleanMachine = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix)
+                and RHM_HarvestTracker.stripHelperSuffix(rawMachine) or rawMachine
+            local displayMachine = (mKey and mKey ~= "" and combineDisplayNames[mKey]) or cleanMachine
+            local gKey
+            if isNamed then
+                if mKey and mKey ~= "" then
+                    gKey = string.format("%s_MK_%s", bKey, tostring(mKey))
+                else
+                    gKey = string.format("%s_NM_%s", bKey, string.upper(tostring(cleanMachine)))
+                end
+            else
+                gKey = string.format("%s_AR", bKey)
+            end
+
+            local ex = groupedOps[gKey]
             if not ex then
                 ex = {
-                    isStraw = op.isStraw == true,
-                    isLive = false,
-                    hasMachineName = false,
+                    isStraw = isStrawOp,
+                    isLive = op.isLive == true,
+                    hasMachineName = isNamed,
+                    machineKey = mKey or "",
                     cropName = op.cropName,
                     cropDisplay = op.cropDisplay,
                     typeLabel = op.typeLabel,
-                    machine = op.machine,
+                    machine = displayMachine,
                     areaHa = op.areaHa or 0,
                     harvL = op.harvL or 0,
                     harvT = op.harvT or 0,
@@ -2835,9 +2934,10 @@ function RHM_HarvestHistoryFields:populateDetailView()
                     bioVol = op.bioVol or ((op.harvL or 0) + (op.lostL or 0)),
                     rank = op.rank or "A",
                 }
-                unnamedGroups[uKey] = ex
+                groupedOps[gKey] = ex
                 table.insert(compactOps, ex)
             else
+                ex.isLive = ex.isLive or (op.isLive == true)
                 ex.areaHa = ex.areaHa + (op.areaHa or 0)
                 ex.harvL = ex.harvL + (op.harvL or 0)
                 ex.harvT = ex.harvT + (op.harvT or 0)

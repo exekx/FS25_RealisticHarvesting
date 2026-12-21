@@ -60,6 +60,8 @@ function RHM_HarvestResetTripEvent:writeStream(streamId, connection)
         streamWriteFloat32(streamId, rec.qualityImpSum or 0)
         streamWriteFloat32(streamId, rec.qualityCrkSum or 0)
         streamWriteFloat32(streamId, rec.qualityVolL or 0)
+        streamWriteFloat32(streamId, rec.qualityWetExSum or 0)
+        streamWriteString(streamId, rec.machineKey or "")
     end
 end
 
@@ -86,7 +88,9 @@ function RHM_HarvestResetTripEvent:readStream(streamId, connection)
             timestamp = streamReadString(streamId),
             qualityImpSum = streamReadFloat32(streamId) or 0,
             qualityCrkSum = streamReadFloat32(streamId) or 0,
-            qualityVolL = streamReadFloat32(streamId) or 0
+            qualityVolL = streamReadFloat32(streamId) or 0,
+            qualityWetExSum = streamReadFloat32(streamId) or 0,
+            machineKey = streamReadString(streamId) or ""
         }
     end
     self:run(connection)
@@ -96,7 +100,7 @@ local function clearTrip(trip, keepField)
     if not trip then return end
     for _, field in ipairs({ "harvestedLiters", "harvestedMassKg", "harvestedAreaHa", "lostLiters", "lossMoney", "fuelUsedL",
         "sessionDuration", "avgSpeedSum", "avgSpeedCount", "avgLoadSum", "avgLoadCount",
-        "qualityImpSum", "qualityCrkSum", "qualityVolL" }) do
+        "qualityImpSum", "qualityCrkSum", "qualityVolL", "qualityWetExSum" }) do
         trip[field] = 0
     end
     trip.efficiencyRank = RHM_HarvestTracker.RANK_A

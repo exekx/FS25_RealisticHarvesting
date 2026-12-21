@@ -115,3 +115,56 @@ if g_vehicleConfigurationManager.configurations["rhmPackage"] == nil then
     g_vehicleConfigurationManager:addConfigurationType("rhmPackage", g_i18n:getText("rhm_configuration_title"), "rhmPackage", VehicleConfigurationItem)
     ConfigurationUtil.getConfigurationsFromXML = Utils.overwrittenFunction(ConfigurationUtil.getConfigurationsFromXML, addNewStoreConfig)
 end
+
+-- EN: Assign realistic Tier 1-4 telemetry packages to contract/mission combines on server spawn
+--     based on store price/class with weighted randomness (persisted & MP-synced natively by FS25).
+-- UA: Призначає реалістичний рівень телеметрії Tier 1-4 контрактним комбайнам при спавні на сервері.
+local function pickContractCombineTier(storeItem, mission)
+    local price = (storeItem and tonumber(storeItem.price)) or 0
+    local vSize = (mission and mission.getVehicleSize and mission:getVehicleSize()) or "medium"
+    local r = math.random()
+    if (price > 0 and price < 200000) or (price <= 0 and vSize == "small") then
+        return (r < 0.60) and 1 or 2
+    elseif (price > 0 and price <= 420000) or (price <= 0 and vSize == "medium") then
+        if r < 0.10 then return 1
+        elseif r < 0.60 then return 2
+        else return 3 end
+    else
+        if r < 0.10 then return 2
+        elseif r < 0.65 then return 3
+        else return 4 end
+    end
+end
+
+if AbstractMission ~= nil and AbstractMission.spawnVehicle ~= nil and not AbstractMission._rhmTierHooked then
+    AbstractMission._rhmTierHooked = true
+    AbstractMission.spawnVehicle = Utils.overwrittenFunction(AbstractMission.spawnVehicle, function(self, superFunc, info)
+        if self.isServer and info ~= nil and info.filename ~= nil and g_storeManager ~= nil then
+            local storeItem = g_storeManager:getItemByXMLFilename(info.filename)
+            local pkgConfigs = storeItem and storeItem.configurations and storeItem.configurations["rhmPackage"]
+            if pkgConfigs ~= nil and #pkgConfigs >= 4 then
+                local existingPkg = info.configurations and info.configurations["rhmPackage"]
+                if existingPkg == nil then
+                    local tier = pickContractCombineTier(storeItem, self)
+                    local patchedConfigs = {}
+                    if info.configurations ~= nil then
+                        for k, v in pairs(info.configurations) do
+                            patchedConfigs[k] = v
+                        end
+                    end
+                    patchedConfigs["rhmPackage"] = tier
+                    local patchedInfo = {}
+                    for k, v in pairs(info) do
+                        patchedInfo[k] = v
+                    end
+                    patchedInfo.configurations = patchedConfigs
+                    if rhm_log then
+                        rhm_log(string.format("RHM [Config]: Assigned Tier %d to contract combine %s (price=%.0f)", tier, tostring(storeItem.name or info.filename), tonumber(storeItem.price) or 0))
+                    end
+                    return superFunc(self, patchedInfo)
+                end
+            end
+        end
+        return superFunc(self, info)
+    end)
+end

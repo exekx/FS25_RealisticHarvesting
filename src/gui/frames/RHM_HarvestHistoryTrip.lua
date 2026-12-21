@@ -119,6 +119,7 @@ function RHM_HarvestHistoryTrip:getActiveTrip()
                 qualityImpSum = 0,
                 qualityCrkSum = 0,
                 qualityVolL = 0,
+                qualityWetExSum = 0,
                 efficiencyRank = RHM_HarvestTracker.RANK_A,
                 reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 isActive = false
@@ -547,9 +548,11 @@ function RHM_HarvestHistoryTrip:updateData()
         else
             local avgImp = (trip.qualityImpSum or 0) / qVol
             local avgCrk = (trip.qualityCrkSum or 0) / qVol
+            local avgWetEx = (trip.qualityWetExSum or 0) / qVol
             local grade, pMod = 2, 0.0
             if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+                local ignoreMoist = (avgWetEx <= 0.001)
+                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
             end
             local clsKey = "rhm_quality_class_" .. tostring(grade)
             local clsLbl = (g_i18n and g_i18n:hasText(clsKey)) and g_i18n:getText(clsKey) or ("Class " .. tostring(grade))
@@ -565,8 +568,10 @@ function RHM_HarvestHistoryTrip:updateData()
             local gradeDisp = clsLbl
             if qMode == 3 then
                 local pctMod = math.floor(pMod * 100 + (pMod >= 0 and 0.5 or -0.5))
-                local sign = (pctMod > 0) and "+" or ""
-                gradeDisp = string.format("%s (%s%d%%)", clsLbl, sign, pctMod)
+                if pctMod ~= 0 then
+                    local sign = (pctMod > 0) and "+" or ""
+                    gradeDisp = string.format("%s (%s%d%%)", clsLbl, sign, pctMod)
+                end
             end
             self.tripQualityGradeText:setText(string.format("%s · %s %.1f%% · %s %.1f%%", gradeDisp, impLbl, avgImp, crkLbl, avgCrk))
             if RHM_UIColors and RHM_UIColors.applyTextColor then

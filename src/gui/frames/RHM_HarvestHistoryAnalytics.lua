@@ -229,15 +229,21 @@ function RHM_HarvestHistoryAnalytics:updateData()
         else
             local avgImp = (yStat.qualityImpSum or 0) / qVol
             local avgCrk = (yStat.qualityCrkSum or 0) / qVol
+            local avgWetEx = (yStat.qualityWetExSum or 0) / qVol
             local grade, pMod = 2, 0.0
             if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 0.0, 14.5, true)
+                local ignoreMoist = (avgWetEx <= 0.001)
+                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
             end
             local clsKey = "rhm_quality_class_" .. tostring(grade)
             local clsLbl = (g_i18n and g_i18n:hasText(clsKey)) and g_i18n:getText(clsKey) or ("Class " .. tostring(grade))
             local pctMod = math.floor(pMod * 100 + (pMod >= 0 and 0.5 or -0.5))
-            local sign = (pctMod > 0) and "+" or ""
-            self.analyticsQualityGradeText:setText(string.format("%s (%s%d%%)", clsLbl, sign, pctMod))
+            if pctMod ~= 0 then
+                local sign = (pctMod > 0) and "+" or ""
+                self.analyticsQualityGradeText:setText(string.format("%s (%s%d%%)", clsLbl, sign, pctMod))
+            else
+                self.analyticsQualityGradeText:setText(clsLbl)
+            end
             if RHM_UIColors and RHM_UIColors.applyTextColor then
                 local gCol = RHM_UIColors.WHITE
                 if grade == 1 then gCol = RHM_UIColors.GREEN
