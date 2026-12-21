@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="드럼 속도" />
         <text name="rhm_ui_roller_speed" text="롤러 속도" />
         <text name="rhm_ui_picker_speed" text="피커 속도" />
+        <text name="rhm_ui_cotton_doffer" text="도퍼 드럼" />
         <text name="rhm_ui_forage_fan" text="블로어 속도" />
         <text name="rhm_ui_forage_drum" text="세절 드럼" />
         <text name="rhm_ui_forage_feeder" text="공급 롤러" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="스핀들 드럼 RPM" />
+        <text name="rhm_ui_sub_cotton_doffer" text="도퍼 드럼 RPM" />
+        <text name="rhm_ui_sub_cotton_fan" text="송풍 덕트 RPM" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: 자동 설정 적용 (티어 4)" />

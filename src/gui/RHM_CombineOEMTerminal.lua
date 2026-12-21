@@ -518,9 +518,9 @@ local function getParamShortSub(machineType, param)
         if param == "feeder" then return tr("rhm_ui_sub_root_feeder", "Intake Web Speed") end
         if param == "fan" then return tr("rhm_ui_sub_root_blower", "Cleaning Blower") end
     elseif machineType == "cotton" then
-        if param == "rotor" then return tr("rhm_ui_picker_speed", "Spindle Speed") end
-        if param == "feeder" then return tr("rhm_ui_feeder_speed", "Intake") end
-        if param == "fan" then return tr("rhm_ui_fan_speed", "Air System") end
+        if param == "rotor" then return tr("rhm_ui_sub_cotton_spindle", "Spindle Drum RPM") end
+        if param == "feeder" then return tr("rhm_ui_sub_cotton_doffer", "Doffer Drum RPM") end
+        if param == "fan" then return tr("rhm_ui_sub_cotton_fan", "Air Duct Blower RPM") end
     elseif machineType == "grape" then
         if param == "rotor" then return tr("rhm_ui_grape_shaker", "Shaker Rods") end
         if param == "feeder" then return tr("rhm_ui_grape_conveyor", "Bucket Conveyor") end
@@ -1363,8 +1363,8 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     end
 
     -- 3 Rounded Capsule Monitor Bars (SEP / CLN / TAILINGS or EFF.)
-    local sepVal = (memory and memory.sepLossPct) or dSpec.sepLossPct or 0.0
-    local clnVal = (memory and memory.clnLossPct) or dSpec.clnLossPct or 0.0
+    local sepVal = (not isLossNA) and ((memory and memory.sepLossPct) or dSpec.sepLossPct or 0.0) or 0.0
+    local clnVal = (not isLossNA) and ((memory and memory.clnLossPct) or dSpec.clnLossPct or 0.0) or 0.0
     if not isLossNA then
         sepVal = sepVal + (loadLoss or 0) * 0.65 + (slopeLoss or 0) * 0.30
         clnVal = clnVal + (loadLoss or 0) * 0.35 + (slopeLoss or 0) * 0.70

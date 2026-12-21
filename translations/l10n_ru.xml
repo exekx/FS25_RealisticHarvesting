@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Скорость барабана" />
         <text name="rhm_ui_roller_speed" text="Очистительные вальцы" />
         <text name="rhm_ui_picker_speed" text="Обороты шпинделей" />
+        <text name="rhm_ui_cotton_doffer" text="Съёмные барабаны" />
         <text name="rhm_ui_forage_fan" text="Обороты ускорителя" />
         <text name="rhm_ui_forage_drum" text="Измельчающий барабан" />
         <text name="rhm_ui_forage_feeder" text="Питающие вальцы" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Обороты очистных вальцов" />
         <text name="rhm_ui_sub_root_feeder" text="Скорость приемного транспортера" />
         <text name="rhm_ui_sub_root_blower" text="Скорость очистного вентилятора" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Обороты барабана шпинделей" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Обороты съёмного барабана" />
+        <text name="rhm_ui_sub_cotton_fan" text="Обороты воздуховода" />
         <text name="rhm_ui_sub_shaking_intensity" text="Интенсивность встряхивания элеватора %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Механическая калибровка" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Применить автонастройку (Уровень 4)" />

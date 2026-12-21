@@ -953,9 +953,11 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
 
     elseif isRoot then
         -- Root / Veg coupled model: feeder (digger speed) x rotor (roller) x fan (cleaner airflow)
-        local R_req = math.max(10.0, math.min(92.0, R_b + soilWetRatio * 8.0 + weedF * 6.0 - soilFrost * 6.0))
-        local F_req = math.max(10.0, math.min(92.0, F_b + soilWetRatio * 10.0 + weedF * 8.0))
-        local C_req = math.max(10.0, math.min(92.0, C_b + flowNorm * 4.0 - soilWetRatio * 6.0))
+        -- Sticky dirt adhesion ramps only once soil passes optimal moisture (~19.8%, soilWetRatio > 0.30)
+        local soilSticky = math.max(0.0, (soilWetRatio - 0.30) / 0.70)
+        local R_req = math.max(10.0, math.min(92.0, R_b + soilSticky * 8.0 + weedF * 6.0 - soilFrost * 6.0))
+        local F_req = math.max(10.0, math.min(92.0, F_b + soilSticky * 10.0 + weedF * 8.0))
+        local C_req = math.max(10.0, math.min(92.0, C_b + flowNorm * 4.0 - soilSticky * 6.0))
 
         local rDef = math.max(0.0, R_req - rotor)
         local rExc = math.max(0.0, rotor - R_req)
@@ -973,7 +975,7 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
         if isQualityOn and not isSugarcane then
             hasQual = true
             local isSubterranean = (moistMode == "soil")
-            local dirtSoil = isSubterranean and (soilWetRatio * 5.2) or 0.0
+            local dirtSoil = isSubterranean and (soilSticky * 6.5) or 0.0
             local frostBruise = isSubterranean and (soilFrost * 4.5) or 0.0
             local impRelief = math.min(0.45, fExc * 0.05 + rExc * 0.04)
             local crkRelief = math.min(0.40, rDef * 0.04)
@@ -1020,13 +1022,12 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
         effPenalty = math.max(0.0, math.min(25.0, math.max(0.0, dR - 6) * 0.24 + math.max(0.0, dF - 6) * 0.22 + math.max(0.0, dC - 6) * 0.28))
         clogRisk = math.min(1.5, (math.max(0.0, R_req - rotor - 8.0) / 28.0) * 0.90 + (math.max(0.0, Fn_req - fan - 8.0) / 28.0) * 0.85)
     else
-        -- Cotton / fallback
+        -- Cotton / fallback (no grain separation/cleaning loss)
         local dR = math.abs(rotor - R_b)
-        local dF = math.abs(fan - F_b)
         local dC = math.abs(feeder - C_b)
-        sepLossPct = 0.05 + math.max(0.0, dR - 8) * 0.14
-        clnLossPct = 0.05 + math.max(0.0, dF - 8) * 0.14
-        lossPenalty = math.max(0.0, math.min(25.0, (sepLossPct + clnLossPct) - 0.10))
+        sepLossPct = 0.0
+        clnLossPct = 0.0
+        lossPenalty = 0.0
         effPenalty = math.max(0.0, math.min(25.0, math.max(0.0, dC - 8) * 0.28 + math.max(0.0, dR - 8) * 0.18))
         clogRisk = math.min(1.5, (math.max(0.0, R_b - rotor - 10.0) / 28.0) * 0.70 + (math.max(0.0, C_b - feeder - 10.0) / 28.0) * 0.65)
     end
@@ -1141,9 +1142,10 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
         out.upperSieve = cl(upper)
         out.lowerSieve = cl(lower)
     elseif mType == "root" then
-        local rotor = R_b + soilWetRatio * 8.0 + weedF * 6.0 - soilFrost * 6.0
-        local fan = F_b + soilWetRatio * 10.0 + weedF * 8.0
-        local feeder = C_b + flowNorm * 4.0 - soilWetRatio * 6.0
+        local soilSticky = math.max(0.0, (soilWetRatio - 0.30) / 0.70)
+        local rotor = R_b + soilSticky * 8.0 + weedF * 6.0 - soilFrost * 6.0
+        local fan = F_b + soilSticky * 10.0 + weedF * 8.0
+        local feeder = C_b + flowNorm * 4.0 - soilSticky * 6.0
         if strat == RHM_CombineMemory.STRATEGY_PURITY then
             rotor = rotor - 3.0; fan = fan + 4.0
         elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then

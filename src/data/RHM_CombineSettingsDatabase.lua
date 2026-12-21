@@ -50,7 +50,7 @@ RHM_CombineSettingsDatabase.machineParamLabels = {
     cotton = {
         fan    = "rhm_ui_fan_speed",
         rotor  = "rhm_ui_picker_speed",  -- Picker/spindle
-        feeder = "rhm_ui_feeder_speed",
+        feeder = "rhm_ui_cotton_doffer", -- Doffer drums
     },
     grape = {
         rotor  = "rhm_ui_grape_shaker",   -- Shaker rods / Струшувачі

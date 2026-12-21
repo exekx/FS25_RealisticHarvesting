@@ -128,6 +128,7 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
         mapMgr:ensureUpToDate(self.activeLayer, false)
     end
     self:refreshStatusText()
+    self:updateRefreshButtonState()
     self.statusRefreshTimer = 0
     self._wasStatusBusy = nil
     self.cursorRefreshTimer = 0
@@ -197,18 +198,18 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
         mapMgr:update(dt)
     end
 
-    local isStatusBusy = (mapMgr ~= nil and (mapMgr.isBaking == true or mapMgr._visGenerating == true
-        or mapMgr._fieldsPass1Job ~= nil or mapMgr._fieldsBorderJob ~= nil or mapMgr._fieldsVisGenerating == true))
-        or (scanner ~= nil and scanner.isClientScanning ~= nil and scanner:isClientScanning() == true)
+    local isStatusBusy = self:isAnyScanBusy()
     if isStatusBusy ~= self._wasStatusBusy then
         self._wasStatusBusy = isStatusBusy
         self.statusRefreshTimer = 0
         self:refreshStatusText()
+        self:updateRefreshButtonState(isStatusBusy)
     elseif isStatusBusy then
         self.statusRefreshTimer = (self.statusRefreshTimer or 0) + (dt or 0)
         if self.statusRefreshTimer >= 200 then
             self.statusRefreshTimer = 0
             self:refreshStatusText()
+            self:updateRefreshButtonState(isStatusBusy)
         end
     end
 
@@ -814,6 +815,40 @@ function RHM_HarvestHistoryMoistureMap:onClickLayerSoil()
     self:selectLayer(RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2)
 end
 
+function RHM_HarvestHistoryMoistureMap:isAnyScanBusy()
+    local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    return (mapMgr ~= nil and (mapMgr.isBaking == true or mapMgr._visGenerating == true
+        or mapMgr._fieldsPass1Job ~= nil or mapMgr._fieldsBorderJob ~= nil or mapMgr._fieldsVisGenerating == true))
+        or (scanner ~= nil and scanner.isClientScanning ~= nil and scanner:isClientScanning() == true)
+end
+
+function RHM_HarvestHistoryMoistureMap:updateRefreshButtonState(isBusy)
+    if self.btnRefresh == nil then
+        return
+    end
+    local busy = (isBusy ~= nil) and (isBusy == true) or self:isAnyScanBusy()
+    if self.btnRefresh.setDisabled ~= nil then
+        self.btnRefresh:setDisabled(busy)
+    end
+    if busy then
+        local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
+        local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+        local pct = 0
+        if scanner ~= nil and scanner.isClientScanning ~= nil and scanner:isClientScanning() then
+            pct = math.floor((scanner:getClientScanProgress() or 0) * 100 + 0.5)
+        elseif mapMgr ~= nil and mapMgr.isBaking then
+            pct = math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
+        else
+            pct = 99
+        end
+        local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+        self.btnRefresh:setText(string.format(fmt, pct))
+    else
+        self.btnRefresh:setText(safeL10n("rhm_map_btn_refresh", "Refresh"))
+    end
+end
+
 function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
     self.activeLayer = layer
     self._lastInspectKey = nil
@@ -825,10 +860,14 @@ function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
         mapMgr:ensureUpToDate(layer, false)
     end
     self:refreshStatusText()
+    self:updateRefreshButtonState()
     self:refreshCursorReadout()
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()
+    if self:isAnyScanBusy() then
+        return
+    end
     self._lastInspectKey = nil
     self._lastInspectTimeMs = 0
     self._lastMoistReadoutKey = nil
@@ -837,4 +876,5 @@ function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()
         mapMgr:ensureUpToDate(self.activeLayer, true)
     end
     self:refreshStatusText()
+    self:updateRefreshButtonState(true)
 end

@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="ドラム回転数" />
         <text name="rhm_ui_roller_speed" text="ローラー回転数" />
         <text name="rhm_ui_picker_speed" text="ピッカー速度" />
+        <text name="rhm_ui_cotton_doffer" text="ドッファードラム" />
         <text name="rhm_ui_forage_fan" text="ブロワー速度" />
         <text name="rhm_ui_forage_drum" text="細断ドラム" />
         <text name="rhm_ui_forage_feeder" text="供給ロール" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="スピンドル回転数" />
+        <text name="rhm_ui_sub_cotton_doffer" text="ドッファー回転数" />
+        <text name="rhm_ui_sub_cotton_fan" text="送風ダクト回転数" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: 自動調整を実行 (T4)" />

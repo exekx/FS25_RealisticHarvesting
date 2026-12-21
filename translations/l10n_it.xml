@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Velocità tamburo" />
         <text name="rhm_ui_roller_speed" text="Velocità rullo" />
         <text name="rhm_ui_picker_speed" text="Velocità raccoglitore" />
+        <text name="rhm_ui_cotton_doffer" text="Tamburi staccatori" />
         <text name="rhm_ui_forage_fan" text="Acceleratore" />
         <text name="rhm_ui_forage_drum" text="Tamburo trinciante" />
         <text name="rhm_ui_forage_feeder" text="Rulli di alimentazione" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Giri tamburo fusi" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Giri tamburo staccatore" />
+        <text name="rhm_ui_sub_cotton_fan" text="Giri soffiatore aria" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Applica autotaratura (Liv. 4)" />

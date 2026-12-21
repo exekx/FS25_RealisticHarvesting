@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="滾筒轉速" />
         <text name="rhm_ui_roller_speed" text="壓輥速度" />
         <text name="rhm_ui_picker_speed" text="摘穗速度" />
+        <text name="rhm_ui_cotton_doffer" text="脫棉滾筒" />
         <text name="rhm_ui_forage_fan" text="拋料風機速度" />
         <text name="rhm_ui_forage_drum" text="切碎滾筒" />
         <text name="rhm_ui_forage_feeder" text="喂入輥" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="摘錠滾筒轉速" />
+        <text name="rhm_ui_sub_cotton_doffer" text="脫棉滾筒轉速" />
+        <text name="rhm_ui_sub_cotton_fan" text="風道風機轉速" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH：套用自動調優（4級）" />

@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Vitesse du tambour" />
         <text name="rhm_ui_roller_speed" text="Vitesse du rouleau" />
         <text name="rhm_ui_picker_speed" text="Vitesse du cueilleur" />
+        <text name="rhm_ui_cotton_doffer" text="Tambours débourreurs" />
         <text name="rhm_ui_forage_fan" text="Accélérateur" />
         <text name="rhm_ui_forage_drum" text="Tambour hacheur" />
         <text name="rhm_ui_forage_feeder" text="Rouleaux d'alimentation" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Régime tambour broches" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Régime débourreur" />
+        <text name="rhm_ui_sub_cotton_fan" text="Régime soufflerie air" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH : Appliquer auto-réglage (Niv. 4)" />

@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Velocidad del tambor" />
         <text name="rhm_ui_roller_speed" text="Velocidad del rodillo" />
         <text name="rhm_ui_picker_speed" text="Velocidad del recolector" />
+        <text name="rhm_ui_cotton_doffer" text="Tambores despojadores" />
         <text name="rhm_ui_forage_fan" text="Acelerador" />
         <text name="rhm_ui_forage_drum" text="Tambor picador" />
         <text name="rhm_ui_forage_feeder" text="Rodillos de alimentación" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="RPM rodillos de limpieza" />
         <text name="rhm_ui_sub_root_feeder" text="Velocidad cinta de entrada" />
         <text name="rhm_ui_sub_root_blower" text="Velocidad soplador limpieza" />
+        <text name="rhm_ui_sub_cotton_spindle" text="RPM tambor de husillos" />
+        <text name="rhm_ui_sub_cotton_doffer" text="RPM tambor despojador" />
+        <text name="rhm_ui_sub_cotton_fan" text="RPM soplador de aire" />
         <text name="rhm_ui_sub_shaking_intensity" text="Frecuencia agitación %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Calibración mecánica" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Aplicar autoajuste (Nivel 4)" />

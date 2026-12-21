@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Trommelgeschwindigkeit" />
         <text name="rhm_ui_roller_speed" text="Rollengeschwindigkeit" />
         <text name="rhm_ui_picker_speed" text="Pflückergeschwindigkeit" />
+        <text name="rhm_ui_cotton_doffer" text="Abnehmer-Trommeln" />
         <text name="rhm_ui_forage_fan" text="Beschleuniger" />
         <text name="rhm_ui_forage_drum" text="Häckseltrommel" />
         <text name="rhm_ui_forage_feeder" text="Einzugswalzen" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Reinigungswalzen U/min" />
         <text name="rhm_ui_sub_root_feeder" text="Siebband-Geschwindigkeit" />
         <text name="rhm_ui_sub_root_blower" text="Reinigungsgebläse-Geschwindigkeit" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Spindeltrommel-Drehzahl" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Abnehmer-Drehzahl" />
+        <text name="rhm_ui_sub_cotton_fan" text="Luftkanal-Gebläse RPM" />
         <text name="rhm_ui_sub_shaking_intensity" text="Siebband-Schüttelintensität %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanische Kalibrierung" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Auto-Abstimmung anwenden (Stufe 4)" />

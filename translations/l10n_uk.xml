@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Швидкість барабана" />
         <text name="rhm_ui_roller_speed" text="Очисні вальці" />
         <text name="rhm_ui_picker_speed" text="Оберти шпинделів" />
+        <text name="rhm_ui_cotton_doffer" text="Знімальні барабани" />
         <text name="rhm_ui_forage_fan" text="Оберти прискорювача" />
         <text name="rhm_ui_forage_drum" text="Подрібнюючий барабан" />
         <text name="rhm_ui_forage_feeder" text="Живильні вальці" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Оберти очисних турбін" />
         <text name="rhm_ui_sub_root_feeder" text="Швидкість підбирача" />
         <text name="rhm_ui_sub_root_blower" text="Потік очисного обдуву" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Оберти барабана шпинделів" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Оберти знімального барабана" />
+        <text name="rhm_ui_sub_cotton_fan" text="Оберти повітроводу" />
         <text name="rhm_ui_sub_shaking_intensity" text="Частота струшування, %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Механічне калібрування" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Застосувати автоналаштування (Рівень 4)" />

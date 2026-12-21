@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Prędkość bębna" />
         <text name="rhm_ui_roller_speed" text="Prędkość walca" />
         <text name="rhm_ui_picker_speed" text="Prędkość zbieracza" />
+        <text name="rhm_ui_cotton_doffer" text="Bębny zdejmujące" />
         <text name="rhm_ui_forage_fan" text="Przyspieszacz" />
         <text name="rhm_ui_forage_drum" text="Bęben tnący" />
         <text name="rhm_ui_forage_feeder" text="Walce wciągające" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Obroty rolek czyszczących" />
         <text name="rhm_ui_sub_root_feeder" text="Prędkość taśmy podającej" />
         <text name="rhm_ui_sub_root_blower" text="Prędkość dmuchawy czyszczącej" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Obroty bębna wrzecion" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Obroty bębna zdejmującego" />
+        <text name="rhm_ui_sub_cotton_fan" text="Obroty dmuchawy kanału" />
         <text name="rhm_ui_sub_shaking_intensity" text="Częstotliwość wstrząsania taśmy %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Kalibracja mechaniczna" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Zastosuj autodostrojenie (Poz. 4)" />

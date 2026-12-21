@@ -103,6 +103,7 @@
         <text name="rhm_ui_drum_speed" text="Tốc độ trống đập" />
         <text name="rhm_ui_roller_speed" text="Tốc độ con lăn" />
         <text name="rhm_ui_picker_speed" text="Tốc độ bẻ bắp" />
+        <text name="rhm_ui_cotton_doffer" text="Trống tách bông" />
         <text name="rhm_ui_forage_fan" text="Tốc độ quạt thổi" />
         <text name="rhm_ui_forage_drum" text="Trống băm nghiền" />
         <text name="rhm_ui_forage_feeder" text="Trục cuốn nạp" />
@@ -594,6 +595,9 @@
         <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
         <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
         <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rhm_ui_sub_cotton_spindle" text="Tốc độ trống trục quay" />
+        <text name="rhm_ui_sub_cotton_doffer" text="Tốc độ trống tách bông" />
+        <text name="rhm_ui_sub_cotton_fan" text="Tốc độ quạt ống gió" />
         <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Áp dụng tự chỉnh (Cấp 4)" />

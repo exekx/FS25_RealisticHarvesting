@@ -1281,14 +1281,15 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     end
 
     local contractSig, contractFmls = RHM_FieldScanner.getActiveContractSignature(farmId)
+    local contractChanged = (contractSig ~= (self._lastClientContractSig or ""))
 
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
         local curTime = g_time or 0
-        if contractSig == (self._lastClientContractSig or "") and (curTime - (self._clientLastCompletedMs or 0)) < CLIENT_OVERVIEW_TTL_MS then
+        if (not contractChanged) and (curTime - (self._clientLastCompletedMs or 0)) < CLIENT_OVERVIEW_TTL_MS then
             return
         end
     end
-    if self.clientPhase ~= "idle" and self.clientFarmId == farmId and not forceRebuild then
+    if self.clientPhase ~= "idle" and self.clientFarmId == farmId and not forceRebuild and not contractChanged then
         return
     end
 
@@ -1500,6 +1501,15 @@ function RHM_FieldScanner:finalizeClientOverview(job)
     self.clientScanVersion = self.clientScanVersion + 1
     self._clientLastCompletedMs = g_time or 0
     self:notifyClientScanCompleted()
+
+    -- If another contract was accepted/finished while this scan was running, immediately queue a fresh scan.
+    local postSig = RHM_FieldScanner.getActiveContractSignature(job.farmId)
+    if postSig ~= (self._lastClientContractSig or "") then
+        self._bgRefreshPending = true
+        self._bgRefreshImmediate = true
+        self._bgRefreshIfContractChanged = true
+        self._bgRefreshDelayMs = 150
+    end
 end
 
 function RHM_FieldScanner:stepClientScan(job, unbudgeted)

@@ -1470,6 +1470,11 @@ function RHM_MoistureMap:ensureUpToDate(layer, forceRebuild)
         return
     end
 
+    local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
+    if scanner ~= nil and scanner.ensureClientFarmOverview ~= nil then
+        scanner:ensureClientFarmOverview(resolveActiveFarmId(), false)
+    end
+
     local sys = self:getMoistureSystem()
     local straw = sys and sys.strawWetness or 0.0
     local grain = sys and sys.cropRainRetention or 0.0
@@ -1554,10 +1559,8 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                 local farmChanged = (activeFarm ~= (scanner.clientFarmId or -1))
                 local immediate = (scanner._bgRefreshImmediate == true)
                 if delay <= 0 and (farmChanged or immediate or (nowMs - (self._lastBgFieldRefreshMs or 0)) >= BG_FIELD_MIN_INTERVAL_MS) then
+                    local scannerBusy = (scanner.isClientScanning and scanner:isClientScanning()) == true
                     local checkContractSigOnly = (scanner._bgRefreshIfContractChanged == true)
-                    scanner._bgRefreshPending = false
-                    scanner._bgRefreshImmediate = false
-                    scanner._bgRefreshIfContractChanged = false
                     local shouldRun = (activeFarm > 0)
                     if shouldRun and checkContractSigOnly and not farmChanged and scanner.clientSummary ~= nil then
                         local curSig = RHM_FieldScanner.getActiveContractSignature(activeFarm)
@@ -1565,12 +1568,21 @@ function RHM_MoistureMap:_updateStep(dt, nowMs)
                             shouldRun = false
                         end
                     end
-                    if shouldRun then
+                    if not shouldRun then
+                        scanner._bgRefreshPending = false
+                        scanner._bgRefreshImmediate = false
+                        scanner._bgRefreshIfContractChanged = false
+                    elseif immediate or (not scannerBusy) then
+                        -- Immediate contract/farm changes restart even a stale in-flight scan so no field is dropped.
+                        scanner._bgRefreshPending = false
+                        scanner._bgRefreshImmediate = false
+                        scanner._bgRefreshIfContractChanged = false
                         self._lastBgFieldRefreshMs = nowMs
-                        if scanner.ensureClientFarmOverview and not (scanner.isClientScanning and scanner:isClientScanning()) then
+                        if scanner.ensureClientFarmOverview then
                             scanner:ensureClientFarmOverview(activeFarm, true)
                         end
                     end
+                    -- Non-immediate refresh while busy stays pending until the active scan finishes.
                 end
             end
         end
