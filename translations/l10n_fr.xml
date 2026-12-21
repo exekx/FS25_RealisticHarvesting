@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Env" />
         <text name="rhm_oem_lbl_wear" text="Usure" />
         <text name="rhm_oem_lbl_load" text="Chg" />
+        <text name="rhm_oem_sep_label" text="Séparation" />
+        <text name="rhm_oem_cln_label" text="Nettoyage" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Réinit." />
         <text name="rhm_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />

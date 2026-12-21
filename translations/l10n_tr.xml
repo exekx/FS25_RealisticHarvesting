@@ -511,7 +511,7 @@
         <text name="rhm_quality_class_4" text="Sınıf 4" />
         <text name="rhm_quality_impurity_short" text="Çöp" />
         <text name="rhm_quality_cracked_short" text="Kırık" />
-        <text name="rhm_quality_tailings_short" text="Geri Dön." />
+        <text name="rhm_quality_tailings_short" text="Geri Dönüş" />
         <text name="rhm_quality_dirt_short" text="Toprak" />
         <text name="rhm_quality_bruise_short" text="Ezilme" />
         <text name="rhm_quality_leaves_short" text="Yaprak" />
@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Çevre" />
         <text name="rhm_oem_lbl_wear" text="Aşın." />
         <text name="rhm_oem_lbl_load" text="Yük" />
+        <text name="rhm_oem_sep_label" text="Ayırma" />
+        <text name="rhm_oem_cln_label" text="Temizleme" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Sıfırla" />
         <text name="rhm_oem_moisture_3layer" text="Nem ve Hava (3 Katman)" />

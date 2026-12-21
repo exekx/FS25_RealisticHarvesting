@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Mediu" />
         <text name="rhm_oem_lbl_wear" text="Uzură" />
         <text name="rhm_oem_lbl_load" text="Sarc" />
+        <text name="rhm_oem_sep_label" text="Separare" />
+        <text name="rhm_oem_cln_label" text="Curățare" />
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Umiditate &amp; meteo (3 straturi)" />

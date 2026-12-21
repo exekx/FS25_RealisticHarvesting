@@ -511,7 +511,7 @@
         <text name="rhm_quality_class_4" text="4. osztály" />
         <text name="rhm_quality_impurity_short" text="Szemét" />
         <text name="rhm_quality_cracked_short" text="Tört" />
-        <text name="rhm_quality_tailings_short" text="Visszah." />
+        <text name="rhm_quality_tailings_short" text="Visszahordás" />
         <text name="rhm_quality_dirt_short" text="Föld" />
         <text name="rhm_quality_bruise_short" text="Sérült" />
         <text name="rhm_quality_leaves_short" text="Levél" />
@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Körn" />
         <text name="rhm_oem_lbl_wear" text="Kopás" />
         <text name="rhm_oem_lbl_load" text="Terh" />
+        <text name="rhm_oem_sep_label" text="Leválasztás" />
+        <text name="rhm_oem_cln_label" text="Tisztítás" />
         <text name="rhm_oem_manual" text="KÉZI" />
         <text name="rhm_oem_reset" text="Alaphelyzet" />
         <text name="rhm_oem_moisture_3layer" text="Nedvesség &amp; időjárás (3 réteg)" />

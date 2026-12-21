@@ -511,7 +511,7 @@
         <text name="rhm_quality_class_4" text="Klasa 4" />
         <text name="rhm_quality_impurity_short" text="Śmieci" />
         <text name="rhm_quality_cracked_short" text="Połam." />
-        <text name="rhm_quality_tailings_short" text="Niedomł." />
+        <text name="rhm_quality_tailings_short" text="Niedomłoty" />
         <text name="rhm_quality_dirt_short" text="Ziemia" />
         <text name="rhm_quality_bruise_short" text="Obicia" />
         <text name="rhm_quality_leaves_short" text="Liście" />
@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Środ" />
         <text name="rhm_oem_lbl_wear" text="Zuż" />
         <text name="rhm_oem_lbl_load" text="Obc" />
+        <text name="rhm_oem_sep_label" text="Separacja" />
+        <text name="rhm_oem_cln_label" text="Czyszczenie" />
         <text name="rhm_oem_manual" text="RĘCZNY" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Wilgotność i pogoda (3 warstwy)" />

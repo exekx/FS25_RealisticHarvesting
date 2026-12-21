@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Miljø" />
         <text name="rhm_oem_lbl_wear" text="Slid" />
         <text name="rhm_oem_lbl_load" text="Last" />
+        <text name="rhm_oem_sep_label" text="Udskillelse" />
+        <text name="rhm_oem_cln_label" text="Rensning" />
         <text name="rhm_oem_manual" text="MANUEL" />
         <text name="rhm_oem_reset" text="Nulstil" />
         <text name="rhm_oem_moisture_3layer" text="Fugt &amp; vejr (3 lag)" />

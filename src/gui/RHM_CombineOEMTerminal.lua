@@ -1382,23 +1382,28 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
     local tailFill = (tailVal >= 58) and C_FILL.red or ((tailVal >= 28) and C_FILL.amber or C_FILL.lime)
     local tailTxt = (tailVal >= 58) and C_TXT.red or ((tailVal >= 28) and C_TXT.amber or C_TXT.limeBright)
 
+    local sepLbl = tr("rhm_oem_sep_label", "Separation")
+    local clnLbl = tr("rhm_oem_cln_label", "Cleaning")
+    local tailLbl = tr("rhm_quality_tailings_short", "Tailings")
+    local effLbl = tr("rhm_oem_speed_eff", "Throughput Eff.")
+
     if hasT2 then
-        drawInstrumentBarRow(gui, 28, 230, 222, 32, "SEP", string.format("%.2f%%", sepVal), sepVal / 3.0, sepFill, sepTxt, fScale)
-        drawInstrumentBarRow(gui, 28, 268, 222, 32, "CLN", string.format("%.2f%%", clnVal), clnVal / 3.0, clnFill, clnTxt, fScale)
+        drawInstrumentBarRow(gui, 28, 230, 222, 32, sepLbl, string.format("%.2f%%", sepVal), sepVal / 3.0, sepFill, sepTxt, fScale)
+        drawInstrumentBarRow(gui, 28, 268, 222, 32, clnLbl, string.format("%.2f%%", clnVal), clnVal / 3.0, clnFill, clnTxt, fScale)
         if machineType == "grain" then
-            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_quality_tailings_short", "Tailings")),
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, tailLbl,
                 string.format("%.0f%%", tailVal), tailVal / 100.0, tailFill, tailTxt, fScale)
         else
-            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_oem_speed_eff", "Eff.")),
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, effLbl,
                 string.format("%.0f%%", effVal), effVal / 100.0, C_FILL.lime, C_TXT.limeBright, fScale)
         end
     else
-        drawInstrumentBarRow(gui, 28, 230, 222, 32, "SEP", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
-        drawInstrumentBarRow(gui, 28, 268, 222, 32, "CLN", "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        drawInstrumentBarRow(gui, 28, 230, 222, 32, sepLbl, "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+        drawInstrumentBarRow(gui, 28, 268, 222, 32, clnLbl, "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         if machineType == "grain" then
-            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_quality_tailings_short", "Tailings")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, tailLbl, "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         else
-            drawInstrumentBarRow(gui, 28, 306, 222, 32, string.upper(tr("rhm_oem_speed_eff", "Eff.")), "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
+            drawInstrumentBarRow(gui, 28, 306, 222, 32, effLbl, "-- [T2]", 0.0, C_FILL.dotOff, C_TXT.dim, fScale)
         end
     end
 

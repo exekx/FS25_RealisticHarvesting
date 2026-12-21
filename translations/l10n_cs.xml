@@ -511,7 +511,7 @@
         <text name="rhm_quality_class_4" text="Třída 4" />
         <text name="rhm_quality_impurity_short" text="Nečist." />
         <text name="rhm_quality_cracked_short" text="Poškoz." />
-        <text name="rhm_quality_tailings_short" text="Úhrabky" />
+        <text name="rhm_quality_tailings_short" text="回脱" />
         <text name="rhm_quality_dirt_short" text="Hlína" />
         <text name="rhm_quality_bruise_short" text="Otlač." />
         <text name="rhm_quality_leaves_short" text="Listí" />
@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Amb" />
         <text name="rhm_oem_lbl_wear" text="Desg" />
         <text name="rhm_oem_lbl_load" text="负载" />
+        <text name="rhm_oem_sep_label" text="分离损失" />
+        <text name="rhm_oem_cln_label" text="清选损失" />
         <text name="rhm_oem_manual" text="MANUAL" />
         <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humedad y clima (3 capas)" />

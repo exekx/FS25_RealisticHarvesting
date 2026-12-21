@@ -511,7 +511,7 @@
         <text name="rhm_quality_class_4" text="Клас 4" />
         <text name="rhm_quality_impurity_short" text="Сміття" />
         <text name="rhm_quality_cracked_short" text="Бите" />
-        <text name="rhm_quality_tailings_short" text="Дообм." />
+        <text name="rhm_quality_tailings_short" text="Дообмолот" />
         <text name="rhm_quality_dirt_short" text="Земля" />
         <text name="rhm_quality_bruise_short" text="Побиття" />
         <text name="rhm_quality_leaves_short" text="Листя" />
@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="Пог" />
         <text name="rhm_oem_lbl_wear" text="Знос" />
         <text name="rhm_oem_lbl_load" text="Нав" />
+        <text name="rhm_oem_sep_label" text="Сепарація" />
+        <text name="rhm_oem_cln_label" text="Очищення" />
         <text name="rhm_oem_manual" text="РУЧН." />
         <text name="rhm_oem_reset" text="Скинути" />
         <text name="rhm_oem_moisture_3layer" text="Вологість і погода (3 шари)" />

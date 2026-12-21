@@ -909,6 +909,8 @@
         <text name="rhm_oem_lbl_env" text="MT" />
         <text name="rhm_oem_lbl_wear" text="Mòn" />
         <text name="rhm_oem_lbl_load" text="Tải" />
+        <text name="rhm_oem_sep_label" text="Phân tách" />
+        <text name="rhm_oem_cln_label" text="Làm sạch" />
         <text name="rhm_oem_manual" text="THỦ CÔNG" />
         <text name="rhm_oem_reset" text="Đặt lại" />
         <text name="rhm_oem_moisture_3layer" text="Độ ẩm &amp; Thời tiết (3 lớp)" />
