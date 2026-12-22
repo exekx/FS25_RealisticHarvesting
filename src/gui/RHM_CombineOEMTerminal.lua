@@ -1607,8 +1607,10 @@ local function getSmoothedFuelLh(gui, vehicle, rawFuelLh)
     end
 
     -- Reject single-frame 0 L/h dip when AI worker has helperBuyFuel enabled on the flush frame
+    local isMotorRunning = (carrier ~= nil and carrier.getIsMotorStarted ~= nil and carrier:getIsMotorStarted() == true)
+        or (carrier ~= nil and carrier.spec_motorized ~= nil and MotorState ~= nil and carrier.spec_motorized.motorState == MotorState.ON)
     if raw < 0.001
-        and carrier and carrier.spec_motorized and carrier.spec_motorized.isMotorStarted
+        and isMotorRunning
         and gui._oemFuelVeh == vehicle and (gui._oemFuelSmooth or 0) > 1.0 then
         gui._oemFuelLastTime = now
         return gui._oemFuelDisp or gui._oemFuelSmooth

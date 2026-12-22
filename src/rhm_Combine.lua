@@ -872,7 +872,9 @@ function rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
     local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle))
         or vehicle.rootVehicle or vehicle
     local mSpec = carrier and carrier.spec_motorized
-    if mSpec == nil or not mSpec.isMotorStarted then
+    local isMotorStarted = (carrier ~= nil and carrier.getIsMotorStarted ~= nil and carrier:getIsMotorStarted() == true)
+        or (mSpec ~= nil and MotorState ~= nil and mSpec.motorState == MotorState.ON)
+    if mSpec == nil or not isMotorStarted then
         spec.data.fuelUsageLh = 0
         return
     end

@@ -14,10 +14,14 @@ local modName = g_currentModName
 local modDirectory = g_currentModDirectory
 local SPEC_NAME = "spec_" .. modName .. ".rhmMoistureProbe"
 
-local RAYCAST_MASK = (CollisionFlag.VEHICLE or 0)
-    + (CollisionFlag.DYNAMIC_OBJECT or 0)
-    + (CollisionFlag.TERRAIN or 0)
-    + (CollisionFlag.STATIC_WORLD or 0)
+local RAYCAST_MASK = bit32.bor(
+    CollisionFlag.VEHICLE or 0,
+    CollisionFlag.DYNAMIC_OBJECT or 0,
+    CollisionFlag.TERRAIN or 0,
+    CollisionFlag.STATIC_OBJECT or 0,
+    CollisionFlag.BUILDING or 0,
+    CollisionFlag.DEFAULT or 0
+)
 
 local SOIL_TYPE_LABELS = {
     [1] = "rhm_probe_soiltype_loamy_sand",
@@ -767,6 +771,41 @@ local function formatSiloVolume(liters)
     return string.format("%d L", rounded)
 end
 
+local function resolveHitObject(hitObjId)
+    if hitObjId == nil or hitObjId == 0 or g_currentMission == nil or g_currentMission.getNodeObject == nil then
+        return nil
+    end
+    local node = hitObjId
+    for _ = 1, 8 do
+        local obj = g_currentMission:getNodeObject(node)
+        if obj ~= nil then
+            return obj
+        end
+        if getParent == nil or entityExists == nil or not entityExists(node) then
+            break
+        end
+        node = getParent(node)
+        if node == nil or node == 0 then
+            break
+        end
+    end
+    return nil
+end
+
+local function findActiveInfoTriggerSilo()
+    local placeables = g_currentMission and g_currentMission.placeableSystem and g_currentMission.placeableSystem.placeables
+    if placeables == nil then
+        return nil
+    end
+    for _, p in ipairs(placeables) do
+        if p ~= nil and p.spec_infoTrigger ~= nil and p.spec_infoTrigger.showInfo == true
+            and (p.spec_silo ~= nil or p.spec_siloExtension ~= nil) then
+            return p
+        end
+    end
+    return nil
+end
+
 local function collectPlaceableStorages(placeable)
     local storages = {}
     local seen = {}
@@ -838,7 +877,10 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
 
     -- 1) Vehicle / Combine / Trailer
     if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil then
-        local obj = g_currentMission:getNodeObject(hitObjId)
+        local obj = resolveHitObject(hitObjId)
+        if obj == nil and (g_currentMission == nil or hitObjId ~= g_currentMission.terrainRootNode) then
+            obj = findActiveInfoTriggerSilo()
+        end
         if obj ~= nil and obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
             isContainer = true
             local isCombineObj = (obj.spec_rhm_Combine ~= nil)
@@ -1361,7 +1403,11 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
     local qMgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
     if hitObjId ~= nil and hitObjId ~= 0 and g_currentMission ~= nil and g_currentMission.getNodeObject ~= nil
         and qMgr ~= nil and qMgr:getQualityMode() > 1 then
-        local obj = g_currentMission:getNodeObject(hitObjId)
+        local obj = resolveHitObject(hitObjId)
+        if obj == nil and hitObjId ~= nil and hitObjId ~= 0
+            and (g_currentMission == nil or hitObjId ~= g_currentMission.terrainRootNode) then
+            obj = findActiveInfoTriggerSilo()
+        end
         if obj ~= nil and obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
             local fillUnits = obj:getFillUnits()
             if fillUnits ~= nil then
