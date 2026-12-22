@@ -42,7 +42,7 @@
       <Custommap name="detailDiffuse" fileId="13"/>
       <CustomParameter name="smoothnessScale" value="0.78"/>
     </Material>
-    <Material name="rhmLcdInkMat" materialId="8" diffuseColor="0.0196078 0.0431373 0.0196078 1" emissiveColor="0.0117647 0.027451 0.0117647 1">
+    <Material name="rhmLcdInkMat" materialId="8" diffuseColor="0.0196078 0.0431373 0.0196078 1">
     </Material>
   </Materials>
 
