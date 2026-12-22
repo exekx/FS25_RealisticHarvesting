@@ -1,6 +1,6 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
-[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.5-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Next Cycle](https://img.shields.io/badge/next_cycle-v1.6.5.x-blue?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
@@ -19,7 +19,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.4` (`2026-01-19` – `2026-12-19`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & 27 languages | ✅ Released |
+| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.5` (`2026-01-19` – `2026-12-22`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope, 27 languages & Dedicated Server MP HUD fix | ✅ Released |
 | **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |
@@ -69,7 +69,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 ---
 
-## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.5.4`)
+## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.5.5`)
 
 ### Development Eras Summary
 
@@ -78,7 +78,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Era 1** | `v1.0.0.0` – `v1.3.2.0` | Jan – Feb 2026 | Core motor load physics, MP settings sync, Yield Monitor, mass-flow model & physical crop loss |
 | **Era 2** | `v1.4.0.0` – `v1.5.4.1` | Mar – Sep 2026 | `Shift+K` Calibration Terminal, 4 electronics tiers, ASABE power-balance model, NEXAT & 27-language handbook |
 | **Era 3** | `v1.6.0.0` – `v1.6.4.3` | Sep – Oct 2026 | `Shift+J` Harvest Records, fleet/field ledger, diurnal moisture, native `rhm_Cutter` spec & root/specialty crops |
-| **Era 4** | `v1.6.5.0` – `v1.6.5.4` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier & 3D gyroscope |
+| **Era 4** | `v1.6.5.0` – `v1.6.5.5` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & MP HUD hotfix |
 
 ---
 
@@ -196,6 +196,9 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 - [x] **Redesigned `Farm Fields` & In-Place `Field Dossier`:** Deduplicated cards, lifecycle statuses, `[Active Contract]` / `[Past Contract]` ownership separation, nested straw tracking, and synced MP field duration.
 - [x] **Universal 3D Body Gyroscope & Tramline Hysteresis:** Directional `Roll`/`Pitch` slope losses with hillside leveling detection (`AL`), `RHM_Api.getSlopeTelemetry`, and `9.0 m` look-ahead tramline hysteresis in `Adaptive (Look-Ahead)`.
 - [x] **Equilibrium Clogging, Multi-Crop Physics & UX Polish:** Equilibrium clogging curve, removed ground pile drop on reverse and made AI workers immune to clogging, reorganized ESC settings into thematic sections, delayed bunker accounting fix, sorghum/sunflower chopper scaling, `Independent Header Start`, consistent `Esc`/keybind closing (`#92`), post-AI stop telemetry reset fix (`#90`), isolated 2D text render state across all overlays, hardened MP streams & single-bit `dirtyFlag`, **13-page ESC Help Guide**, and **27-language terminology overhaul (`827` keys)**, plus GIANTS TestRunner compliance.
+
+#### `v1.6.5.5` *(2026-12-22)*
+- [x] **Dedicated Server / Remote MP Client Mini-HUD Hotfix:** Added `RHM_MoistureSystem.isNativeWeatherReady()` across all native weather queries to prevent `Weather.lua:903` crashes before network forecast sync completes, deferred MP client sensor seeding until forecast data arrives, removed sticky `isUpdating`/`isDrawing` latches in `src/main.lua` by hooking `FSBaseMission` directly, added a per-frame `_hudLayerDrawn` fallback in `RHM_RealisticHarvestManager`, aligned `RHM_DraggableHUD` pre-draw hook priority, nil-guarded `g_currentMission` in `RHM_SettingsManager:loadSettings`, and snapped/refreshed the live HUD in `rhmResetHUD`.
 
 ---
 

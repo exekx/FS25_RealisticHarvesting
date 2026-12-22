@@ -3474,10 +3474,11 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
         end
 
         -- Extra wet weather penalty if actively raining on exposed grain / surface crops
+        local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
         local isRaining = (contextOverride and contextOverride.isRaining == true)
-            or (g_currentMission and g_currentMission.environment
-                and g_currentMission.environment.weather
-                and g_currentMission.environment.weather:getIsRaining() == true)
+            or (weather and weather.getIsRaining
+                and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather))
+                and weather:getIsRaining() == true)
         if isRaining then
             moistureLoss = math.min(10.0, moistureLoss + 1.8)
         end

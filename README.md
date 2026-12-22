@@ -1,6 +1,6 @@
 # Realistic Harvesting — Farming Simulator 25
 
-[![Version](https://img.shields.io/badge/version-1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Version](https://img.shields.io/badge/version-1.6.5.5-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![FS25](https://img.shields.io/badge/FS25-Compatible-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-Supported-brightgreen?style=for-the-badge&logo=users)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge&logo=gnu)](LICENSE)
@@ -42,7 +42,7 @@ When engine demand climbs toward capacity, the speed governor smoothly regulates
 
 ---
 
-### 🌟 Key Feature Highlights (v1.6.5.4)
+### 🌟 Key Feature Highlights (v1.6.5.5)
 
 - **3-Layer Moisture, Microclimate & Handheld Probes:** Built-in diurnal & terrain-microclimate moisture engine (`Grain`, `Straw/Dew`, `Soil`) with a unified `+4.0%` 3-zone Yellow -> Red balance, combine hopper & trailer moisture tracking, selectable **`Built-in (RHM)` / `External Sync`** source, and two 3D handheld probes (**`RHM ProGrain M1`** & **`RHM TerraProbe S1`**).
 - **3-Mode Speed Governor (`Adaptive (Look-Ahead)`, `By Machine Tier`, `Classic`):** Choose between **Adaptive (Look-Ahead)** (scans up to `9.0 m` ahead including pre-topped root crops, tramline hysteresis with `2.4s` clear-space confirmation, `dLoad/dt` Lead Damper & raw-flow feedforward), **By Machine Tier** (physical bogging `>=94%` on player Tier 1–2; Adaptive on Tier 3–4 & AI), or **Classic**.

@@ -2,7 +2,7 @@
 <modDesc descVersion="116">
     <author>exekx</author>
     <contributors>Squallqt</contributors>
-    <version>1.6.5.4</version>
+    <version>1.6.5.5</version>
     <modName>FS25_RealisticHarvesting</modName>
     <title>
         <en>Realistic Harvesting</en>
@@ -23,6 +23,10 @@ Features:
 - 4-Tier Electronics Packages (Mechanical, Loss Sensors, Yield & Moisture Telemetry, Auto-Optimize Pro + AUTO-TUNE) and multi-tier AI helper auto-tuning
 - Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
 - Full multiplayer sync, native cab dashboard channels (rhm.*), 21 actions (13 mappable calibration inputs), 13-page ESC help guide & 27 languages
+
+Changelog 1.6.5.5:
+- FIXED: Fixed missing Mini-HUD on Dedicated Servers and remote multiplayer clients caused by querying native Weather methods before network forecast sync completed (Weather.lua:903)
+- FIXED: Removed sticky update/draw re-entry latches in main.lua (hooking FSBaseMission directly), added per-frame Mini-HUD draw fallback, and improved rhmResetHUD snap reset
 
 Changelog 1.6.5.4:
 - ADDED: Native 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with 3-zone +4.0% threshold balance, Built-in (RHM) / External Sync source toggle, hopper & trailer tracking, and 3D handheld probes (RHM ProGrain M1 & RHM TerraProbe S1)
@@ -47,6 +51,10 @@ Funktionen:
 - Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
 - Voller Multiplayer-Sync, native Kabinen-Kanäle (rhm.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 13-seitige ESC-Hilfe & 27 Sprachen
 
+Changelog 1.6.5.5:
+- BEHOBEN: Fehlendes Mini-HUD auf Dedicated Servern und entfernten Multiplayer-Clients behoben, ausgelöst durch zu frühe native Wetterabfragen vor Abschluss der Netzwerk-Synchronisation (Weather.lua:903)
+- BEHOBEN: Blockierende Update-/Draw-Sperren in main.lua entfernt (direkte FSBaseMission-Hooks), bildweises Mini-HUD-Fallback ergänzt und rhmResetHUD-Zurücksetzen verbessert
+
 Changelog 1.6.5.4:
 - HINZUGEFÜGT: Integriertes 3-Schichten-Feuchtigkeits- & Mikroklimasystem (Korn, Stroh/Tau, Boden) mit 3-Zonen-Schwelle (+4,0%), Quellenwahl (Integriert / Extern), Bunker-/Anhänger-Tracking & 3D-Messsonden (RHM ProGrain M1 & RHM TerraProbe S1)
 - HINZUGEFÜGT: Vollbild-3-Schichten-RH-Karte (Oberflächenfeuchte, Bodenfeuchte, Meine Felder) mit Scanner für zusammengelegte/eigene Felder & zweiphasigem Vorladen
@@ -69,6 +77,10 @@ Fonctionnalités :
 - 4 niveaux d'électronique (Mécanique, Capteurs de pertes, Télémétrie rendement & humidité, Auto-Optimize Pro + AUTO-TUNE) et réglage automatique multi-niveaux des ouvriers IA
 - Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
 - Synchronisation multijoueur complète, canaux cabine natifs (rhm.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 13 pages & 27 langues
+
+Changelog 1.6.5.5 :
+- CORRECTION : Correction de l'absence du Mini-HUD sur serveurs dédiés et clients multijoueur distants causée par des appels météo natifs avant la fin de la synchronisation réseau (Weather.lua:903)
+- CORRECTION : Suppression des verrous bloquants update/draw dans main.lua (hooks directs FSBaseMission), ajout d'un repli d'affichage Mini-HUD par image et amélioration de rhmResetHUD
 
 Changelog 1.6.5.4 :
 - AJOUT : Système intégré d'humidité & microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec seuil 3 zones (+4,0%), choix Intégré / Externe, suivi trémie/benne et sondes 3D (RHM ProGrain M1 & RHM TerraProbe S1)

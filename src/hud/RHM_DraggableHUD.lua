@@ -304,12 +304,12 @@ local function rhm_initHudHooks()
     end
 
     if not RHMDraggableHUD.mission00Hooked then
-        if Mission00 and Mission00.draw then
-            RHMDraggableHUD.mission00Hooked = true
-            Mission00.draw = Utils.prependedFunction(Mission00.draw, rhm_onPreDraw)
-        elseif FSBaseMission and FSBaseMission.draw then
+        if FSBaseMission and FSBaseMission.draw then
             RHMDraggableHUD.mission00Hooked = true
             FSBaseMission.draw = Utils.prependedFunction(FSBaseMission.draw, rhm_onPreDraw)
+        elseif Mission00 and Mission00.draw then
+            RHMDraggableHUD.mission00Hooked = true
+            Mission00.draw = Utils.prependedFunction(Mission00.draw, rhm_onPreDraw)
         end
     end
 

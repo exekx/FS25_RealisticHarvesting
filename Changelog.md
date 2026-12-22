@@ -1,5 +1,10 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.5.5:
+- FIXED: Fixed missing Mini-HUD on Dedicated Servers and remote multiplayer clients (`isServer == false`) caused by querying native `Weather` methods before network forecast sync completed (`Weather.lua:903` error before `Joined network game`). Added `RHM_MoistureSystem.isNativeWeatherReady()` across all native weather queries and deferred MP client sensor seeding until forecast data is synced.
+- FIXED: Removed sticky `isUpdating` and `isDrawing` re-entry latches in `src/main.lua` by hooking `FSBaseMission.update` / `FSBaseMission.draw` directly, preventing any single-frame error from permanently halting manager updates and Mini-HUD rendering for the session.
+- FIXED: Replaced the static `controlledHudHooked` draw fallback with a per-frame `_hudLayerDrawn` check in `RHM_RealisticHarvestManager`, aligned `RHM_DraggableHUD` pre-draw hook with `FSBaseMission.draw`, nil-guarded `g_currentMission` in `RHM_SettingsManager:loadSettings`, and snapped/refreshed the live HUD on `rhmResetHUD`.
+
 Changelog 1.6.5.4:
 - ADDED: Native 3-layer moisture & terrain microclimate system (`Grain`, `Straw/Dew`, `Soil`) with diurnal weather curves, elevation/slope/edge microclimate adjustments, drying window forecasts, selectable `Built-in (RHM)` / `External Sync` source toggle, combine hopper & trailer moisture tracking (`RHM_ContainerMoistureEvent`, persisted in `realisticHarvestingData.xml`), and full `OFF` enforcement across probes, HUD, `Shift+K`, Green Zones, and `RHM_Api`.
 - ADDED: Two redesigned 3D handheld moisture probes (`RHM ProGrain M1` & `RHM TerraProbe S1`) with 1024px PBR textures, external binary `.i3d.shapes` geometry, animated screw-down lid on `ProGrain M1`, backlit zero-lag 3D LCD readouts, custom 2D audio, and centered result popups. `TerraProbe S1` samples soil, windrows, and bales (filtering out non-crop heaps), while `ProGrain M1` ignores harvested stubble.

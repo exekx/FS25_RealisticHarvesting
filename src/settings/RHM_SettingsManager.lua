@@ -255,7 +255,7 @@ end
 function RHMSettingsManager:loadSettings(settingsObject)
     self:loadServerSettings(settingsObject)
 
-    if g_currentMission:getIsClient() then
+    if g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
         self:loadClientSettings(settingsObject)
     end
 end
