@@ -1575,6 +1575,10 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                 spec.tankImpurityPct = nil
                 spec.tankCrackedPct = nil
                 spec.tankContractRatio = nil
+                spec._rhmDormantIdle = false
+                if rhm_Combine and rhm_Combine.raiseDataDirty then
+                    rhm_Combine.raiseDataDirty(self)
+                end
             end
         end
     end
@@ -5703,6 +5707,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         spec.cloggingSystem.clogLevel = spec.data.clogLevel
         spec.cloggingSystem.clogState = spec.data.clogState
         spec.cloggingSystem.clogCause = spec.data.clogCause
+        spec.cloggingSystem.isPlayerReversing = (spec.data.isClogReversing == true)
     end
     rhm_Combine.notifyBlockedState(self, spec)
 

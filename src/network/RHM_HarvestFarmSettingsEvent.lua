@@ -56,7 +56,15 @@ function RHM_HarvestFarmSettingsEvent:run(connection)
             user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
         end
         if connection and not connection:getIsServer() and user == nil and userId == nil then return end
-        tracker:updateFarmSettings(self.farmId, self.settings, user or { userId = userId })
+        local lossPct = tonumber(self.settings.aiMaxLossPct)
+        if lossPct == nil or lossPct ~= lossPct then
+            lossPct = 2.0
+        end
+        self.settings.aiMaxLossPct = math.max(0.5, math.min(10.0, lossPct))
+        local arMode = math.floor((tonumber(self.settings.autoResetMode) or 1) + 0.5)
+        self.settings.autoResetMode = math.max(1, math.min(3, arMode))
+        local senderUser = user or (userId ~= nil and { userId = userId } or nil)
+        tracker:updateFarmSettings(self.farmId, self.settings, senderUser)
     else
         local farm = tracker:getFarmData(self.farmId)
         if farm and farm.farmSettings then

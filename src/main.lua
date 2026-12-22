@@ -175,7 +175,11 @@ local function loadedMission(mission)
 
     -- EN: Register unified RHM texture atlas (Help tabs, HUD telemetry, and Shift+J UI icons)
     -- UA: Реєструємо єдиний атлас іконок RHM (вкладки довідки, HUD телеметрія та іконки Shift+J)
-    g_overlayManager:addTextureConfigFile(modDirectory .. "textures/rhm_atlas.xml", "rhmUi")
+    if mission ~= nil and mission:getIsClient() and g_overlayManager ~= nil and g_overlayManager.addTextureConfigFile ~= nil then
+        if not (g_overlayManager.textureConfigs and g_overlayManager.textureConfigs["rhmUi"] ~= nil) then
+            g_overlayManager:addTextureConfigFile(modDirectory .. "textures/rhm_atlas.xml", "rhmUi")
+        end
+    end
 
     rhm:onMissionLoaded()
 
@@ -208,7 +212,7 @@ local function loadedMission(mission)
     if isServer and moistureSys and moistureSys.onMissionLoaded then
         moistureSys:onMissionLoaded()
     end
-    if isServer and qualityMgr and qualityMgr.onMissionLoaded then
+    if qualityMgr and qualityMgr.onMissionLoaded then
         qualityMgr:onMissionLoaded()
     end
 
@@ -226,6 +230,10 @@ end
 -- UA: Викликається при початку завантаження місії.
 --     Створює головний екземпляр менеджера та ініціалізує RHM_ProfileManager.
 local function loadMission(mission)
+    if RHM_Api ~= nil then
+        getfenv(0)["RHM_API"] = RHM_Api
+        getfenv(0)["RHM_Api"] = RHM_Api
+    end
     if rhm == nil then
         rhm = RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         -- EN: Expose manager globally so other scripts can access it via g_realisticHarvestManager.
@@ -419,6 +427,10 @@ end
 -- EN: Hook dedicated server autosave & career XML serialization (Dedicated Server)
 -- UA: Підключаємось до збереження виділеного сервера (Dedicated Server)
 local function onCareerMissionInfoSaveToXMLFile(missionInfo, customSavegameDirectory)
+    local isServer = (g_server ~= nil) or (g_currentMission ~= nil and g_currentMission.getIsServer ~= nil and g_currentMission:getIsServer())
+    if not isServer then
+        return
+    end
     local saveDir = (customSavegameDirectory and customSavegameDirectory ~= "" and customSavegameDirectory)
         or resolveSavegameDirectory(missionInfo)
     if saveDir then
@@ -437,16 +449,16 @@ end
 local function onSendInitialClientState(mission, connection)
     local manager = rhm or g_realisticHarvestManager
     local tracker = manager and manager.harvestTracker
-    if mission and connection and tracker and (g_server ~= nil or (mission.missionDynamicInfo and mission.missionDynamicInfo.isMultiplayer)) then
+    if mission and connection and tracker and mission:getIsServer() and not connection:getIsServer() then
+        -- Sync authoritative 3-layer moisture state before settings so moisture telemetry refreshes with live data
+        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
+            manager.moistureSystem:sendInitialStateToClient(connection)
+        end
         -- Sync active global physics & farm settings
         if manager.settings and RHM_SettingsSyncEvent then
             connection:sendEvent(RHM_SettingsSyncEvent.new(manager.settings))
         end
-        -- Sync authoritative 3-layer moisture state
-        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
-            manager.moistureSystem:sendInitialStateToClient(connection)
-        end
-        -- Sync authoritative container crop quality batches
+        -- Sync authoritative container & storage crop quality batches
         if manager.grainQualityManager and manager.grainQualityManager.sendInitialStateToClient then
             manager.grainQualityManager:sendInitialStateToClient(connection)
         end

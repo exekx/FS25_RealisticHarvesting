@@ -384,11 +384,11 @@ end
 -- EN: Main save method — saves server settings if on server, client settings if on client.
 -- UA: Головний метод збереження — зберігає серверні налаштування якщо на сервері, клієнтські якщо на клієнті.
 function RHMSettingsManager:saveSettings(settingsObject)
-    if g_currentMission:getIsServer() then
+    if g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer() then
         self:saveServerSettings(settingsObject)
     end
 
-    if g_currentMission:getIsClient() then
+    if g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
         self:saveClientSettings(settingsObject)
     end
 end

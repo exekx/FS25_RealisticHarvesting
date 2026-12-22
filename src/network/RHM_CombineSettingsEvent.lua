@@ -121,6 +121,39 @@ end
 --     After applying, the server broadcasts the change to all other clients.
 -- UA: Застосовує дані події до RHM_CombineMemory цільового комбайна на сервері.
 --     Після застосування сервер транслює зміну всім іншим клієнтам.
+local function canConnectionModifyVehicle(connection, vehicle)
+    if connection == nil or connection:getIsServer() then
+        return true
+    end
+    local user, userId = nil, nil
+    if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+        user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+    elseif g_currentMission and g_currentMission.userManager and g_currentMission.userManager.getUserIdByConnection then
+        userId = g_currentMission.userManager:getUserIdByConnection(connection)
+    end
+    if user == nil and userId == nil then
+        return false
+    end
+    local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
+        or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
+    local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+    if farm == nil or farm.farmId == nil or farm.farmId == 0 or (spectatorId ~= nil and farm.farmId == spectatorId) then
+        return false
+    end
+    local ah = g_currentMission and g_currentMission.accessHandler
+    if ah and ah.canFarmAccess then
+        return ah:canFarmAccess(farm.farmId, vehicle) == true
+    end
+    local vehicleFarmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or AccessHandler.EVERYONE
+    if vehicleFarmId == AccessHandler.EVERYONE or vehicleFarmId == 0 or farm.farmId == vehicleFarmId then
+        return true
+    end
+    if ah and ah.canFarmAccessOtherId then
+        return ah:canFarmAccessOtherId(farm.farmId, vehicleFarmId) == true
+    end
+    return false
+end
+
 function RHM_CombineSettingsEvent:run(connection)
     -- EN: Safety checks for vehicle and components
     -- UA: Перевірки безпеки для транспорту та компонентів
@@ -135,20 +168,29 @@ function RHM_CombineSettingsEvent:run(connection)
     local mem = self.vehicle.spec_rhm_Combine.combineMemory
 
     if g_server ~= nil then
+        if not canConnectionModifyVehicle(connection, self.vehicle) then
+            return
+        end
         local autoAccepted = false
         if self.isFullProfile and self.parameter == "AI_PRESET" then
-            local user, userId = nil, nil
-            if connection and not connection:getIsServer() and RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-                user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+            local farmId = nil
+            if connection and not connection:getIsServer() then
+                local user, userId = nil, nil
+                if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+                    user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+                end
+                local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
+                    or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
+                farmId = farm and farm.farmId or nil
+            elseif RHM_Api and RHM_Api.getActiveFarmId then
+                farmId = RHM_Api.getActiveFarmId()
             end
-            local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
-                or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
             local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
             local crop = mem.currentCrop
             local isProtected = mem.hasManualTuning and (not mem.manualTunedCrop or mem.manualTunedCrop == crop)
                 or self.vehicle._rhmSettingsLoadedFromSavegame
                 or ((mem.isCalibrated or (mem.calibratedCrops and mem.calibratedCrops[crop])) and mem.aiTunedCrop ~= crop)
-            if farm and farm.farmId == self.vehicle:getOwnerFarmId() and crop and self.cropName == crop
+            if farmId ~= nil and farmId > 0 and farmId == self.vehicle:getOwnerFarmId() and crop and self.cropName == crop
                 and rhm_Combine.isAiWorkerActive(self.vehicle) and (not settings or settings.aiHelperTuning ~= 3)
                 and not isProtected then
                 local profile = self.fullSettings
@@ -288,9 +330,6 @@ function RHM_CombineSettingsEvent:run(connection)
             if self.parameter == "AUTO_SET" and autoAccepted and g_currentMission:getIsClient() then
                 mem:showAutoSettingsApplied()
             end
-        end
-        if rhm_Combine and rhm_Combine.raiseSettingsDirty then
-            rhm_Combine.raiseSettingsDirty(self.vehicle)
         end
 
     else

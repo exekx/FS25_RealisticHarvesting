@@ -18,9 +18,10 @@ function RHM_ContainerQualityEvent.emptyNew()
     return Event.new(RHM_ContainerQualityEvent_mt)
 end
 
----Creates a single or batch container quality synchronization event.
----@param entriesOrUid table|string Either an array of batch entries or a single vehicle uniqueId
----@param fuIdx number|nil FillUnit index (1..255)
+---Creates a single or batch container/storage quality synchronization event.
+---For storage/silo entries, pass fuIdx=0 and uid=storageKey (fillType=0 clears entire storage; moisture<-0.5 clears single fillType).
+---@param entriesOrUid table|string Either an array of batch entries or a single vehicle uniqueId / storageKey
+---@param fuIdx number|nil FillUnit index (1..255 for vehicle, 0 for storage/silo)
 ---@param fillType number|nil FillType index (`0` clears entry)
 ---@param moisture number|nil Weighted moisture (%)
 ---@param impurity number|nil Weighted impurity / dirt tare / leaves (%)
@@ -34,7 +35,7 @@ function RHM_ContainerQualityEvent.new(entriesOrUid, fuIdx, fillType, moisture, 
             if type(e) == "table" and type(e.uid) == "string" and e.uid ~= "" then
                 table.insert(self.entries, {
                     uid = e.uid,
-                    fuIdx = math.max(1, math.min(255, math.floor(tonumber(e.fuIdx) or 1))),
+                    fuIdx = math.max(0, math.min(255, math.floor(tonumber(e.fuIdx) or 0))),
                     fillType = math.max(0, math.floor(tonumber(e.fillType) or 0)),
                     moisture = tonumber(e.moisture) or 0.0,
                     impurity = tonumber(e.impurity) or 0.0,
@@ -46,7 +47,7 @@ function RHM_ContainerQualityEvent.new(entriesOrUid, fuIdx, fillType, moisture, 
     elseif type(entriesOrUid) == "string" and entriesOrUid ~= "" then
         table.insert(self.entries, {
             uid = entriesOrUid,
-            fuIdx = math.max(1, math.min(255, math.floor(tonumber(fuIdx) or 1))),
+            fuIdx = math.max(0, math.min(255, math.floor(tonumber(fuIdx) or 0))),
             fillType = math.max(0, math.floor(tonumber(fillType) or 0)),
             moisture = tonumber(moisture) or 0.0,
             impurity = tonumber(impurity) or 0.0,
@@ -63,7 +64,7 @@ function RHM_ContainerQualityEvent:writeStream(streamId, connection)
     for i = 1, count do
         local e = self.entries[i]
         streamWriteString(streamId, e.uid or "")
-        streamWriteUInt8(streamId, math.max(1, math.min(255, math.floor(e.fuIdx or 1))))
+        streamWriteUInt8(streamId, math.max(0, math.min(255, math.floor(e.fuIdx or 0))))
         streamWriteUInt16(streamId, math.max(0, math.floor(e.fillType or 0)))
         streamWriteFloat32(streamId, e.moisture or 0.0)
         streamWriteFloat32(streamId, e.impurity or 0.0)
@@ -105,9 +106,25 @@ function RHM_ContainerQualityEvent:run(connection)
     end
     local manager = g_realisticHarvestManager
     local qm = manager and manager.grainQualityManager
-    if qm ~= nil and qm.applySyncedVehicleBatch ~= nil and self.entries ~= nil then
+    if qm ~= nil and self.entries ~= nil then
         for _, e in ipairs(self.entries) do
-            qm:applySyncedVehicleBatch(e.uid, e.fuIdx, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode)
+            if (e.fuIdx or 0) == 0 then
+                if (e.fillType or 0) <= 0 then
+                    if qm.applySyncedStorageClear ~= nil then
+                        qm:applySyncedStorageClear(e.uid)
+                    end
+                elseif (e.moisture or 0.0) < -0.5 then
+                    if qm.applySyncedStorageBatch ~= nil then
+                        qm:applySyncedStorageBatch(e.uid, e.fillType, nil)
+                    end
+                else
+                    if qm.applySyncedStorageBatch ~= nil then
+                        qm:applySyncedStorageBatch(e.uid, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode)
+                    end
+                end
+            elseif qm.applySyncedVehicleBatch ~= nil then
+                qm:applySyncedVehicleBatch(e.uid, e.fuIdx, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode)
+            end
         end
     end
 end

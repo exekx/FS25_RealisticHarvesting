@@ -1656,7 +1656,7 @@ end
 local function getForecastWeatherTypeAt(hoursAhead)
     local env = g_currentMission and g_currentMission.environment
     local weather = env and env.weather
-    if not weather or not weather.forecastItems or not weather.getWeatherObjectByIndex then
+    if not RHM_MoistureSystem.isNativeWeatherReady(weather) or not weather.getWeatherObjectByIndex then
         return nil
     end
 
@@ -1666,7 +1666,8 @@ local function getForecastWeatherTypeAt(hoursAhead)
 
     for i = 1, #weather.forecastItems do
         local item = weather.forecastItems[i]
-        if item and item.startDay ~= nil and item.startDayTime ~= nil and item.duration ~= nil then
+        if item and item.startDay ~= nil and item.startDayTime ~= nil and item.duration ~= nil
+            and item.season ~= nil and item.objectIndex ~= nil then
             local startMs = ((item.startDay - 1) * 86400000) + item.startDayTime
             local endMs = startMs + item.duration
             if targetTotalMs >= startMs and targetTotalMs < endMs then

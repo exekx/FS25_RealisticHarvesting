@@ -5,6 +5,19 @@ RHMSettingsUI.controls = {}
 RHMSettingsUI.callbacks = {}
 RHMSettingsUI._onChangeFns = {}   -- per-option lambdas, dispatched from shared callback
 RHMSettingsUI.injected = false
+RHMSettingsUI._injectedSettingsPage = nil
+
+local function getLiveSettings()
+    return (g_realisticHarvestManager and g_realisticHarvestManager.settings) or RHMSettingsUI._settings
+end
+
+function RHMSettingsUI.onMissionUnload()
+    RHMSettingsUI._settings = nil
+    if g_inGameMenu == nil then
+        RHMSettingsUI.injected = false
+        RHMSettingsUI._injectedSettingsPage = nil
+    end
+end
 
 -- EN: Shared option changed callback.
 --     FS25 calls: target.rhmOnOptionChanged(target, state, menuOption)
@@ -122,7 +135,7 @@ end
 -- EN: Main injection function. Called once from onMissionLoaded
 -- UA: Головна функція ін'єкції. Викликається один раз з onMissionLoaded.
 function RHMSettingsUI.inject(settings)
-    if RHMSettingsUI.injected then return end
+    RHMSettingsUI._settings = settings
 
     local inGameMenu = (g_gui and g_gui.screenControllers and g_gui.screenControllers[InGameMenu]) or g_inGameMenu
     if not inGameMenu then
@@ -133,6 +146,12 @@ function RHMSettingsUI.inject(settings)
     if not settingsPage then
         return
     end
+
+    if RHMSettingsUI.injected and RHMSettingsUI._injectedSettingsPage == settingsPage then
+        return
+    end
+    RHMSettingsUI.injected = false
+    RHMSettingsUI._injectedSettingsPage = nil
 
     local gameLayout = settingsPage.gameSettingsLayout
     if not gameLayout then
@@ -165,19 +184,21 @@ function RHMSettingsUI.inject(settings)
     local motorOpt = addMultiRow(settingsPage, gameLayout, "diff_motor", "rhm_difficulty_motor", "rhm_difficulty_motor_long",
         diffOptions, settings.difficultyMotor,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.difficultyMotor = val
-            settings:saveAndSync("difficultyMotor")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.difficultyMotor = val
+            s:saveAndSync("difficultyMotor")
         end)
     RHMSettingsUI.difficultyMotorOption = motorOpt
 
     local speedOpt = addBinaryRow(settingsPage, gameLayout, "speedlimit", "rhm_speedlimit_short", "rhm_speedlimit_long",
         settings.enableSpeedLimit,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableSpeedLimit = val
-            settings:saveAndSync("enableSpeedLimit")
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableSpeedLimit = val
+            s:saveAndSync("enableSpeedLimit")
+            RHMSettingsUI.refreshUI(s)
         end)
     RHMSettingsUI.speedLimitOption = speedOpt
 
@@ -189,37 +210,41 @@ function RHMSettingsUI.inject(settings)
     local govModeOpt = addMultiRow(settingsPage, gameLayout, "speed_governor_mode", "rhm_speed_governor_mode_short", "rhm_speed_governor_mode_long",
         govModeOptions, settings.speedGovernorMode or 1,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.speedGovernorMode = val
-            settings:saveAndSync("speedGovernorMode")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.speedGovernorMode = val
+            s:saveAndSync("speedGovernorMode")
         end)
     RHMSettingsUI.speedGovernorModeOption = govModeOpt
 
     local unloadingLoadOpt = addBinaryRow(settingsPage, gameLayout, "unloading_load", "rhm_unloading_load_short", "rhm_unloading_load_long",
         settings.enableUnloadingLoad ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableUnloadingLoad = val
-            settings:saveAndSync("enableUnloadingLoad")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableUnloadingLoad = val
+            s:saveAndSync("enableUnloadingLoad")
         end)
     RHMSettingsUI.unloadingLoadOption = unloadingLoadOpt
 
     local cropLossOpt = addBinaryRow(settingsPage, gameLayout, "croploss", "rhm_croploss_short", "rhm_croploss_long",
         settings.enableCropLoss,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableCropLoss = val
-            settings:saveAndSync("enableCropLoss")
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableCropLoss = val
+            s:saveAndSync("enableCropLoss")
+            RHMSettingsUI.refreshUI(s)
         end)
     RHMSettingsUI.cropLossOption = cropLossOpt
 
     local lossOpt = addMultiRow(settingsPage, gameLayout, "diff_loss", "rhm_difficulty_loss", "rhm_difficulty_loss_long",
         diffOptions, settings.difficultyLoss,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.difficultyLoss = val
-            settings:saveAndSync("difficultyLoss")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.difficultyLoss = val
+            s:saveAndSync("difficultyLoss")
         end)
     RHMSettingsUI.difficultyLossOption = lossOpt
 
@@ -231,9 +256,10 @@ function RHMSettingsUI.inject(settings)
     local qualityModeOpt = addMultiRow(settingsPage, gameLayout, "grain_quality_mode", "rhm_grain_quality_mode_short", "rhm_grain_quality_mode_long",
         qualityModeOptions, settings.grainQualityMode or 3,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.grainQualityMode = val
-            settings:saveAndSync("grainQualityMode")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.grainQualityMode = val
+            s:saveAndSync("grainQualityMode")
         end)
     RHMSettingsUI.grainQualityModeOption = qualityModeOpt
 
@@ -243,10 +269,11 @@ function RHMSettingsUI.inject(settings)
     local moistureEnableOpt = addBinaryRow(settingsPage, gameLayout, "moisture_enable", "rhm_moisture_enable_short", "rhm_moisture_enable_long",
         settings.enableMoisture,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableMoisture = val
-            settings:saveAndSync("enableMoisture")
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableMoisture = val
+            s:saveAndSync("enableMoisture")
+            RHMSettingsUI.refreshUI(s)
         end)
     RHMSettingsUI.moistureEnableOption = moistureEnableOpt
 
@@ -257,46 +284,51 @@ function RHMSettingsUI.inject(settings)
     local moistureSourceOpt = addMultiRow(settingsPage, gameLayout, "moisture_source", "rhm_moisture_source_title", "rhm_moisture_source_desc",
         moistureSourceOptions, (settings.moistureSource == 2) and 2 or 1,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.moistureSource = val
-            settings:saveAndSync("moistureSource")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.moistureSource = val
+            s:saveAndSync("moistureSource")
         end)
     RHMSettingsUI.moistureSourceOption = moistureSourceOpt
 
     local weedLoadOpt = addBinaryRow(settingsPage, gameLayout, "weed_load", "rhm_weedload_short", "rhm_weedload_long",
         settings.enableWeedLoad ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableWeedLoad = val
-            settings:saveAndSync("enableWeedLoad")
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableWeedLoad = val
+            s:saveAndSync("enableWeedLoad")
+            RHMSettingsUI.refreshUI(s)
         end)
     RHMSettingsUI.weedLoadOption = weedLoadOpt
 
     local weedSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "weed_slowdown", "rhm_setting_weed_slowdown_title", "rhm_setting_weed_slowdown_desc",
         settings.enableWeedSlowdown ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableWeedSlowdown = val
-            settings:saveAndSync("enableWeedSlowdown")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableWeedSlowdown = val
+            s:saveAndSync("enableWeedSlowdown")
         end)
     RHMSettingsUI.weedSlowdownOption = weedSlowdownOpt
 
     local slopeLossOpt = addBinaryRow(settingsPage, gameLayout, "slope_loss", "rhm_slopeloss_short", "rhm_slopeloss_long",
         settings.enableSlopeLoss ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableSlopeLoss = val
-            settings:saveAndSync("enableSlopeLoss")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableSlopeLoss = val
+            s:saveAndSync("enableSlopeLoss")
         end)
     RHMSettingsUI.slopeLossOption = slopeLossOpt
 
     local wearLossOpt = addBinaryRow(settingsPage, gameLayout, "wear_loss", "rhm_setting_wear_loss_short", "rhm_setting_wear_loss_long",
         settings.enableWearLoss ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableWearLoss = val
-            settings:saveAndSync("enableWearLoss")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableWearLoss = val
+            s:saveAndSync("enableWearLoss")
         end)
     RHMSettingsUI.wearLossOption = wearLossOpt
 
@@ -311,10 +343,11 @@ function RHMSettingsUI.inject(settings)
     local clogModeOpt = addMultiRow(settingsPage, gameLayout, "clog_mode", "rhm_setting_clog_mode_title", "rhm_setting_clog_mode_desc",
         clogModeOptions, settings.cloggingMode or 2,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.cloggingMode = val
-            settings:saveAndSync("cloggingMode")
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.cloggingMode = val
+            s:saveAndSync("cloggingMode")
+            RHMSettingsUI.refreshUI(s)
         end)
     RHMSettingsUI.cloggingModeOption = clogModeOpt
 
@@ -326,9 +359,10 @@ function RHMSettingsUI.inject(settings)
     local clogSensOpt = addMultiRow(settingsPage, gameLayout, "clog_sens", "rhm_setting_clog_sens_title", "rhm_setting_clog_sens_desc",
         clogSensOptions, settings.clogSensitivity or 2,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.clogSensitivity = val
-            settings:saveAndSync("clogSensitivity")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.clogSensitivity = val
+            s:saveAndSync("clogSensitivity")
         end)
     RHMSettingsUI.clogSensitivityOption = clogSensOpt
 
@@ -339,18 +373,20 @@ function RHMSettingsUI.inject(settings)
     local clogFactorsOpt = addMultiRow(settingsPage, gameLayout, "clog_factors", "rhm_setting_clog_factors_title", "rhm_setting_clog_factors_desc",
         clogFactorsOptions, settings.clogFactors or 2,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.clogFactors = val
-            settings:saveAndSync("clogFactors")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.clogFactors = val
+            s:saveAndSync("clogFactors")
         end)
     RHMSettingsUI.clogFactorsOption = clogFactorsOpt
 
     local clogSlowdownOpt = addBinaryRow(settingsPage, gameLayout, "clog_slowdown", "rhm_setting_clog_slowdown_title", "rhm_setting_clog_slowdown_desc",
         settings.clogAutoSlowdown ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.clogAutoSlowdown = val
-            settings:saveAndSync("clogAutoSlowdown")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.clogAutoSlowdown = val
+            s:saveAndSync("clogAutoSlowdown")
         end)
     RHMSettingsUI.clogAutoSlowdownOption = clogSlowdownOpt
 
@@ -364,9 +400,10 @@ function RHMSettingsUI.inject(settings)
     local tierProgOpt = addMultiRow(settingsPage, gameLayout, "tier_progression_mode", "rhm_setting_tier_prog_title", "rhm_setting_tier_prog_desc",
         tierProgOptions, (settings.tierProgressionMode == 2) and 2 or 1,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.tierProgressionMode = val
-            settings:saveAndSync("tierProgressionMode")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.tierProgressionMode = val
+            s:saveAndSync("tierProgressionMode")
             if g_realisticHarvestManager and g_realisticHarvestManager.hud then
                 g_realisticHarvestManager.hud.cachedCells = nil
             end
@@ -381,18 +418,20 @@ function RHMSettingsUI.inject(settings)
     local aiTuningOpt = addMultiRow(settingsPage, gameLayout, "ai_tuning", "rhm_setting_ai_tuning", "rhm_setting_ai_tuning_long",
         aiTuningOptions, settings.aiHelperTuning or 1,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.aiHelperTuning = val
-            settings:saveAndSync("aiHelperTuning")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.aiHelperTuning = val
+            s:saveAndSync("aiHelperTuning")
         end)
     RHMSettingsUI.aiTuningOption = aiTuningOpt
 
     local indepLaunchOpt = addBinaryRow(settingsPage, gameLayout, "indep_launch", "rhm_indep_launch_short", "rhm_indep_launch_long",
         settings.enableIndependentLaunch ~= false,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.enableIndependentLaunch = val
-            settings:saveAndSync("enableIndependentLaunch")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.enableIndependentLaunch = val
+            s:saveAndSync("enableIndependentLaunch")
         end)
     RHMSettingsUI.independentLaunchOption = indepLaunchOpt
 
@@ -404,9 +443,10 @@ function RHMSettingsUI.inject(settings)
     local autoResetOpt = addMultiRow(settingsPage, gameLayout, "autoreset_mode", "rhm_setting_autoreset_title", "rhm_setting_autoreset_desc",
         autoResetOptions, settings.autoResetTripMode or 1,
         function(val)
-            if not settings:canChangeServerSettings() then return end
-            settings.autoResetTripMode = val
-            settings:saveAndSync("autoResetTripMode")
+            local s = getLiveSettings()
+            if not s or not s:canChangeServerSettings() then return end
+            s.autoResetTripMode = val
+            s:saveAndSync("autoResetTripMode")
         end)
     RHMSettingsUI.autoResetOption = autoResetOpt
 
@@ -415,9 +455,11 @@ function RHMSettingsUI.inject(settings)
 
     RHMSettingsUI.hudOption = addBinaryRow(settingsPage, generalLayout, "show_hud", "rhm_hud_short", "rhm_hud_long",
         settings.showHUD, function(val)
-            settings.showHUD = val
-            settings:save()
-            RHMSettingsUI.refreshUI(settings)
+            local s = getLiveSettings()
+            if not s then return end
+            s.showHUD = val
+            s:save()
+            RHMSettingsUI.refreshUI(s)
         end)
 
     local hudStyleOptions = {
@@ -427,8 +469,10 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.hudStyleOption = addMultiRow(settingsPage, generalLayout, "hud_style", "rhm_hud_style_title", "rhm_hud_style_desc",
         hudStyleOptions, settings.hudStyle or 2,
         function(val)
-            settings.hudStyle = val
-            settings:save()
+            local s = getLiveSettings()
+            if not s then return end
+            s.hudStyle = val
+            s:save()
             if g_realisticHarvestManager and g_realisticHarvestManager.hud and g_realisticHarvestManager.hud.updateLayout then
                 g_realisticHarvestManager.hud:updateLayout()
             end
@@ -441,7 +485,9 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.hudLayoutOption = addMultiRow(settingsPage, generalLayout, "hud_layout", "rhm_hud_layout_title", "rhm_hud_layout_desc",
         hudLayoutOptions, (settings.hudLayout == 2) and 2 or 1,
         function(val)
-            settings:setHudLayout(val)
+            local s = getLiveSettings()
+            if not s then return end
+            s:setHudLayout(val)
         end)
 
     local termStyleOptions = {
@@ -451,26 +497,28 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.terminalStyleOption = addMultiRow(settingsPage, generalLayout, "terminal_style", "rhm_terminal_style_title", "rhm_terminal_style_desc",
         termStyleOptions, (settings.terminalStyle == 1) and 1 or 2,
         function(val)
-            settings:setTerminalStyle(val)
+            local s = getLiveSettings()
+            if not s then return end
+            s:setTerminalStyle(val)
         end)
 
     RHMSettingsUI.loadOption = addBinaryRow(settingsPage, generalLayout, "show_load", "rhm_show_load_short", "rhm_show_load_long",
-        settings.showLoad, function(val) settings.showLoad = val; settings:save() end)
+        settings.showLoad, function(val) local s = getLiveSettings(); if s then s.showLoad = val; s:save() end end)
 
     RHMSettingsUI.speedDisplayOption = addBinaryRow(settingsPage, generalLayout, "show_speed", "rhm_show_speed_short", "rhm_show_speed_long",
-        settings.showSpeed, function(val) settings.showSpeed = val; settings:save() end)
+        settings.showSpeed, function(val) local s = getLiveSettings(); if s then s.showSpeed = val; s:save() end end)
 
     RHMSettingsUI.cropLossVisOption = addBinaryRow(settingsPage, generalLayout, "show_croploss", "rhm_show_croploss_short", "rhm_show_croploss_long",
-        settings.showCropLoss, function(val) settings.showCropLoss = val; settings:save() end)
+        settings.showCropLoss, function(val) local s = getLiveSettings(); if s then s.showCropLoss = val; s:save() end end)
 
     RHMSettingsUI.moistureVisOption = addBinaryRow(settingsPage, generalLayout, "show_moisture", "rhm_show_moisture_short", "rhm_show_moisture_long",
-        settings.showMoisture, function(val) settings.showMoisture = val; settings:save() end)
+        settings.showMoisture, function(val) local s = getLiveSettings(); if s then s.showMoisture = val; s:save() end end)
 
     RHMSettingsUI.yieldOption = addBinaryRow(settingsPage, generalLayout, "show_yield", "rhm_show_yield_short", "rhm_show_yield_long",
-        settings.showYield, function(val) settings.showYield = val; settings:save() end)
+        settings.showYield, function(val) local s = getLiveSettings(); if s then s.showYield = val; s:save() end end)
 
     RHMSettingsUI.prodOption = addBinaryRow(settingsPage, generalLayout, "show_prod", "rhm_show_productivity_short", "rhm_show_productivity_long",
-        settings.showProductivity, function(val) settings.showProductivity = val; settings:save() end)
+        settings.showProductivity, function(val) local s = getLiveSettings(); if s then s.showProductivity = val; s:save() end end)
 
     -- === GENERAL SETTINGS SECTION 2: Units & Hints ===
     addSection(settingsPage, "rhm_section_units_hints", generalLayout)
@@ -482,10 +530,10 @@ function RHMSettingsUI.inject(settings)
     }
     RHMSettingsUI.unitOption = addMultiRow(settingsPage, generalLayout, "units", "rhm_units_short", "rhm_units_long",
         unitOptions, settings.unitSystem,
-        function(val) settings.unitSystem = val; settings:save() end)
+        function(val) local s = getLiveSettings(); if s then s.unitSystem = val; s:save() end end)
 
     RHMSettingsUI.tutorialsOption = addBinaryRow(settingsPage, generalLayout, "enable_tutorials", "rhm_setting_enableTutorials", "rhm_setting_enableTutorials_long",
-        settings.enableTutorials, function(val) settings.enableTutorials = val; settings:save() end)
+        settings.enableTutorials, function(val) local s = getLiveSettings(); if s then s.enableTutorials = val; s:save() end end)
 
     -- === GENERAL SETTINGS SECTION 3: Audio ===
     addSection(settingsPage, "rhm_section_audio", generalLayout)
@@ -501,9 +549,11 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.alarmSoundOption = addMultiRow(settingsPage, generalLayout, "alarm_sounds", "rhm_alarm_sounds_short", "rhm_alarm_sounds_long",
         alarmModeOptions, currentAlarmMode,
         function(idx)
-            settings.alarmMode = idx
-            settings.enableAlarmSound = (idx ~= 3)
-            settings:save()
+            local s = getLiveSettings()
+            if not s then return end
+            s.alarmMode = idx
+            s.enableAlarmSound = (idx ~= 3)
+            s:save()
         end)
 
     local volumeOptions = {"0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"}
@@ -522,16 +572,21 @@ function RHMSettingsUI.inject(settings)
     RHMSettingsUI.soundVolumeOption = addMultiRow(settingsPage, generalLayout, "sound_volume", "rhm_sound_volume_short", "rhm_sound_volume_long",
         volumeOptions, currentVolIndex,
         function(idx)
-            settings.soundVolume = volumeValues[idx] or 1.0
-            settings:save()
+            local s = getLiveSettings()
+            if not s then return end
+            s.soundVolume = volumeValues[idx] or 1.0
+            s:save()
 
             -- EN: Play audio preview beep so player immediately hears the volume level
             -- UA: Програємо тестовий біп, щоб гравець одразу почув рівень гучності
-            if settings.soundVolume > 0.01 and rhm_Combine and rhm_Combine.playAlarmSample then
-                local vehicle = g_currentMission and g_currentMission.controlledVehicle
+            if s.soundVolume > 0.01 and rhm_Combine and rhm_Combine.playAlarmSample then
+                local vehicle = (g_localPlayer and g_localPlayer.getCurrentVehicle and g_localPlayer:getCurrentVehicle())
+                    or (g_currentMission and g_currentMission.controlledVehicle)
                 if not (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.samples and vehicle.spec_rhm_Combine.samples.overloadAlarm) then
-                    if g_currentMission and g_currentMission.vehicles then
-                        for _, v in ipairs(g_currentMission.vehicles) do
+                    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+                        or (g_currentMission and g_currentMission.vehicles)
+                    if vehicles then
+                        for _, v in ipairs(vehicles) do
                             if v.spec_rhm_Combine and v.spec_rhm_Combine.samples and v.spec_rhm_Combine.samples.overloadAlarm then
                                 vehicle = v
                                 break
@@ -543,13 +598,14 @@ function RHMSettingsUI.inject(settings)
                     local sample = vehicle.spec_rhm_Combine.samples.overloadAlarm
                     local prevGroup = sample.audioGroup
                     sample.audioGroup = AudioGroup.GUI or prevGroup
-                    rhm_Combine.playAlarmSample(vehicle, vehicle.spec_rhm_Combine, settings.soundVolume)
+                    rhm_Combine.playAlarmSample(vehicle, vehicle.spec_rhm_Combine, s.soundVolume)
                     sample.audioGroup = prevGroup
                 end
             end
         end)
 
     RHMSettingsUI.injected = true
+    RHMSettingsUI._injectedSettingsPage = settingsPage
     RHMSettingsUI._settings = settings
     RHMSettingsUI.refreshUI(settings)
 

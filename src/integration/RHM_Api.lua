@@ -142,28 +142,34 @@ end
 ---UA: Надійно визначає ID активної ферми поточного гравця в FS25.
 ---@return number farmId
 function RHM_Api.getActiveFarmId()
-    local farmId = 1
     local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+    local isMP = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
     local function isValidFarm(id)
         return id ~= nil and id ~= 0 and (spectatorId == nil or id ~= spectatorId)
+    end
+    local function isSpectatorFarm(id)
+        return id ~= nil and (id == 0 or (spectatorId ~= nil and id == spectatorId))
     end
 
     if g_currentMission ~= nil then
         local pFarm = nil
-        if g_currentMission.player ~= nil then
-            pFarm = (g_currentMission.player.getFarmId ~= nil and g_currentMission.player:getFarmId()) or g_currentMission.player.farmId
-        end
-        if not isValidFarm(pFarm) and g_localPlayer ~= nil then
+        if g_localPlayer ~= nil then
             pFarm = (g_localPlayer.getFarmId ~= nil and g_localPlayer:getFarmId()) or g_localPlayer.farmId
         end
-        if not isValidFarm(pFarm) and g_currentMission.getFarmId ~= nil then
+        if pFarm == nil and g_currentMission.player ~= nil then
+            pFarm = (g_currentMission.player.getFarmId ~= nil and g_currentMission.player:getFarmId()) or g_currentMission.player.farmId
+        end
+        if pFarm == nil and g_currentMission.getFarmId ~= nil then
             pFarm = g_currentMission:getFarmId()
         end
         if isValidFarm(pFarm) then
-            farmId = pFarm
+            return tonumber(pFarm)
+        end
+        if isMP and isSpectatorFarm(pFarm) then
+            return 0
         end
     end
-    return tonumber(farmId) or 1
+    return 1
 end
 
 ---EN: Finds any actively operating combine harvester belonging to the farm.
@@ -327,17 +333,32 @@ end
 ---@return table
 function RHM_Api.getPowerBreakdown(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local calc = combine.spec_rhm_Combine.loadCalculator
-        return {
-            pTotal      = calc.lastPowerTotal or 0.0,
-            effectiveHp = calc.lastEffectiveHp or calc.lastPowerEngine or 0.0,
-            pBase       = calc.lastPowerBase or 0.0,
-            pHeader     = calc.lastPowerHeader or 0.0,
-            pProcess    = calc.lastPowerProcess or 0.0,
-            pChopper    = calc.lastPowerChopper or 0.0,
-            pSoil       = calc.lastPowerSoil or 0.0
-        }
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.data then
+            local d = spec.data
+            return {
+                pTotal      = d.totalDemandHp or 0.0,
+                effectiveHp = d.effectiveEngineHp or 0.0,
+                pBase       = d.basePowerHp or 0.0,
+                pHeader     = d.headerPowerHp or 0.0,
+                pProcess    = d.processPowerHp or 0.0,
+                pChopper    = d.chopperPowerHp or 0.0,
+                pSoil       = d.soilPowerHp or 0.0
+            }
+        end
+        if spec.loadCalculator then
+            local calc = spec.loadCalculator
+            return {
+                pTotal      = calc.lastPowerTotal or 0.0,
+                effectiveHp = calc.lastEffectiveHp or calc.lastPowerEngine or 0.0,
+                pBase       = calc.lastPowerBase or 0.0,
+                pHeader     = calc.lastPowerHeader or 0.0,
+                pProcess    = calc.lastPowerProcess or 0.0,
+                pChopper    = calc.lastPowerChopper or 0.0,
+                pSoil       = calc.lastPowerSoil or 0.0
+            }
+        end
     end
     return {
         pTotal      = 0.0,
@@ -463,8 +484,14 @@ end
 ---@return boolean
 function RHM_Api.isActivelyHarvesting(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.isActivelyHarvesting == true
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.data then
+            return (spec.data.tonPerHour or 0) > 0.05
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator.isActivelyHarvesting == true
+        end
     end
     return false
 end
@@ -475,8 +502,17 @@ end
 ---@return boolean
 function RHM_Api.isCutterActive(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.isCutterActive == true
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer then
+            if combine.getIsTurnedOn and combine:getIsTurnedOn() then
+                return (spec.data and (spec.data.tonPerHour or 0) > 0.01) or (combine.isLowered == true)
+            end
+            return false
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator.isCutterActive == true
+        end
     end
     return false
 end
@@ -487,8 +523,14 @@ end
 ---@return number speedKmh
 function RHM_Api.getRecommendedSpeed(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator:getSpeedLimit() or 0.0
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.data and spec.data.recommendedSpeed ~= nil then
+            return spec.data.recommendedSpeed
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator:getSpeedLimit() or 0.0
+        end
     end
     return 0.0
 end
@@ -706,8 +748,14 @@ end
 ---@return number massKg
 function RHM_Api.getTotalHarvestedMass(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.totalOutputMass or 0.0
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.trip and spec.trip.harvestedMassKg ~= nil then
+            return spec.trip.harvestedMassKg
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator.totalOutputMass or 0.0
+        end
     end
     return 0.0
 end
@@ -1202,8 +1250,14 @@ end
 ---@return number|nil efficiency or nil if unmanaged
 function RHM_Api.getSettingsEfficiency(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.settingsEfficiency or 1.0
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.data and spec.data.settingsEfficiency ~= nil then
+            return spec.data.settingsEfficiency
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator.settingsEfficiency or 1.0
+        end
     end
     return nil
 end

@@ -473,6 +473,9 @@ function RHMSettingsGUI:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
     if not ms or not manager.settings then
         return "[X] RHM_MoistureSystem is not initialized"
     end
+    if g_server == nil then
+        return "[X] Server/host only (run on server console)"
+    end
     if not manager.settings:canChangeServerSettings() then
         return "[X] Admin/server only"
     end

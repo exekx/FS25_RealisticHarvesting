@@ -522,116 +522,161 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
     local isValid = (reading.valid == true)
     local isSoil = (reading.mode == "soil")
     local isSoilTool = ((reading.instrumentMode or reading.mode) == "soil")
+    local function buildProbePageData(pageReading, persistentFlag, pageDuration)
+        local pIsSoil = (pageReading.mode == "soil")
+        local pIsSoilTool = (pageReading.instrumentMode == "soil") or pIsSoil
+        local pIsValid = (pageReading.valid == true)
+        local pPrimary = pageReading.primaryPct or 0.0
+        local pLimit = pageReading.limitPct or 14.5
+        local pMinDry = pageReading.minDryPct or 0.0
+        local pTrend = pageReading.trendPerHour or 0.0
+        local pDrag = pageReading.dragPct or 0.0
+        local pSign = (pTrend >= 0) and "+" or ""
+        local pLimitTrend = (pMinDry > 0.0)
+            and string.format("%.1f–%.1f%% (%s%.1f%%/h)", pMinDry, pLimit, pSign, pTrend)
+            or string.format("<= %.1f%%  (%s%.1f%%/h)", pLimit, pSign, pTrend)
+        local pLimitOnly = (pMinDry > 0.0)
+            and string.format("%.1f–%.1f%%", pMinDry, pLimit)
+            or string.format("%.1f%%", pLimit)
+
+        local pInstrument = pIsSoilTool
+            and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
+            or getProbeL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
+        local pSource = tostring(pageReading.sourceTag or "")
+        if pSource == "" then
+            pSource = pIsSoil
+                and getProbeL10n("rhm_probe_badge_soil", "SOIL")
+                or getProbeL10n("rhm_probe_badge_grain", "GRAIN")
+        end
+
+        local pHasQ = (pageReading.hasQuality == true)
+        local pGrade = math.max(1, math.min(4, math.floor(tonumber(pageReading.grainGrade) or 2)))
+        local pMod = math.floor((tonumber(pageReading.qualityPriceMod) or 0.0) * 100.0 + ((tonumber(pageReading.qualityPriceMod) or 0.0) >= 0 and 0.5 or -0.5))
+        local pModSign = (pMod > 0) and "+" or ""
+        local pGradeStr, pImpLabel, pCrkLabel, pImpStr, pCrkStr = "", "", "", "", ""
+        if pHasQ then
+            local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local qModeP = (rhmSets and rhmSets.grainQualityMode) or 3
+            local classText = getProbeL10n("rhm_quality_class_" .. tostring(pGrade), "Class " .. tostring(pGrade))
+            if qModeP == 3 then
+                pGradeStr = string.format("%s (%s%d%%)", classText, pModSign, pMod)
+            else
+                pGradeStr = classText
+            end
+            if RHM_GrainQualityManager ~= nil and RHM_GrainQualityManager.getQualityLabels ~= nil then
+                pImpLabel, pCrkLabel = RHM_GrainQualityManager.getQualityLabels(pageReading.qualityMachineType)
+            elseif pageReading.qualityMachineType == "root" then
+                pImpLabel = getProbeL10n("rhm_quality_dirt_short", "Dirt Tare")
+                pCrkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+            elseif pageReading.qualityMachineType == "specialty" then
+                pImpLabel = getProbeL10n("rhm_quality_leaves_short", "Leaves")
+                pCrkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+            else
+                pImpLabel = getProbeL10n("rhm_quality_impurity_short", "Trash")
+                pCrkLabel = getProbeL10n("rhm_quality_cracked_short", "Cracked")
+            end
+            pImpStr = string.format("%.1f%%", pageReading.impurityPct or 0.0)
+            pCrkStr = string.format("%.1f%%", pageReading.crackedPct or 0.0)
+        end
+
+        return {
+            isProbeReport = true,
+            isPersistent = (persistentFlag == true),
+            durationMs = pageDuration,
+            timer = 0,
+            mode = pIsSoil and "soil" or "grain",
+            isSoil = pIsSoil,
+            isSoilTool = pIsSoilTool,
+            isContainer = (pageReading.isContainer == true),
+            hasQuality = pHasQ,
+            grainGrade = pGrade,
+            gradeStr = pGradeStr,
+            lblGrade = getProbeL10n("rhm_probe_lbl_grade", "Quality Grade"),
+            impLabel = pImpLabel,
+            crkLabel = pCrkLabel,
+            impStr = pImpStr,
+            crkStr = pCrkStr,
+            valid = pIsValid,
+            instrumentTitle = pInstrument,
+            sourceTag = pSource,
+            targetTitle = tostring(pageReading.title or ""),
+            primaryLabel = tostring(pageReading.primaryLabel or "GRAIN MOISTURE"),
+            primaryPct = pPrimary,
+            limitPct = pLimit,
+            minDryPct = pMinDry,
+            heroStr = string.format("%.1f%%", pPrimary),
+            limitAndTrend = pLimitTrend,
+            limitOnlyStr = pLimitOnly,
+            strawText = tostring(pageReading.strawText or "--"),
+            dragPct = pDrag,
+            dragStr = string.format("+%.0f%%", pDrag),
+            microText = tostring(pageReading.microText or "--"),
+            forecastText = tostring(pageReading.forecastText or ""),
+            adviceText = tostring(pageReading.adviceText or ""),
+            statusBadge = tostring(pageReading.statusBadge or ""),
+            severity = pageReading.severity or 0,
+            lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
+            lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
+            lblSafeLimit = (pMinDry > 0.0)
+                and getProbeL10n("rhm_probe_lbl_range", "Safe")
+                or getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
+            lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
+            lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
+            lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
+            lblMicro = getProbeL10n("rhm_probe_lbl_micro", "Microclimate"),
+            lblWindow = getProbeL10n("rhm_probe_lbl_window", "Drying Window"),
+        }
+    end
+
     local parsedDuration = tonumber(durationMs)
-    local displayDuration = math.max(1500, parsedDuration or (isValid and 8000 or 4500))
+    local isPersistent = (reading.isPersistent == true) or (parsedDuration ~= nil and parsedDuration <= 0)
+    local displayDuration = isPersistent and 60000 or math.max(1500, parsedDuration or (isValid and 8000 or 4500))
 
-    local primaryPct = reading.primaryPct or 0.0
-    local limitPct = reading.limitPct or 14.5
-    local minDryPct = reading.minDryPct or 0.0
-    local trendPerHour = reading.trendPerHour or 0.0
-    local dragPct = reading.dragPct or 0.0
-    local trSign = (trendPerHour >= 0) and "+" or ""
-    local limitAndTrendStr = (minDryPct > 0.0)
-        and string.format("%.1f–%.1f%% (%s%.1f%%/h)", minDryPct, limitPct, trSign, trendPerHour)
-        or string.format("<= %.1f%%  (%s%.1f%%/h)", limitPct, trSign, trendPerHour)
-    local limitOnlyStr = (minDryPct > 0.0)
-        and string.format("%.1f–%.1f%%", minDryPct, limitPct)
-        or string.format("%.1f%%", limitPct)
-
-    local instrumentTitle = isSoilTool
-        and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
-        or getProbeL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
-    local sourceTag = tostring(reading.sourceTag or "")
-    if sourceTag == "" then
-        sourceTag = isSoil
-            and getProbeL10n("rhm_probe_badge_soil", "SOIL")
-            or getProbeL10n("rhm_probe_badge_grain", "GRAIN")
-    end
-
-    local hasQuality = (reading.hasQuality == true)
-    local gradeIdx = math.max(1, math.min(4, math.floor(tonumber(reading.grainGrade) or 2)))
-    local priceModPct = math.floor((tonumber(reading.qualityPriceMod) or 0.0) * 100.0 + ((tonumber(reading.qualityPriceMod) or 0.0) >= 0 and 0.5 or -0.5))
-    local priceSign = (priceModPct > 0) and "+" or ""
-    local gradeStr = ""
-    local impLabel = ""
-    local crkLabel = ""
-    local impStr = ""
-    local crkStr = ""
-    if hasQuality then
-        local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local qModeP = (rhmSets and rhmSets.grainQualityMode) or 3
-        local classText = getProbeL10n("rhm_quality_class_" .. tostring(gradeIdx), "Class " .. tostring(gradeIdx))
-        if qModeP == 3 then
-            gradeStr = string.format("%s (%s%d%%)", classText, priceSign, priceModPct)
-        else
-            gradeStr = classText
+    if type(reading.siloPages) == "table" and #reading.siloPages > 0 then
+        local pages = {}
+        for i = 1, #reading.siloPages do
+            pages[i] = buildProbePageData(reading.siloPages[i], true, 60000)
         end
-        if RHM_GrainQualityManager ~= nil and RHM_GrainQualityManager.getQualityLabels ~= nil then
-            impLabel, crkLabel = RHM_GrainQualityManager.getQualityLabels(reading.qualityMachineType)
-        elseif reading.qualityMachineType == "root" then
-            impLabel = getProbeL10n("rhm_quality_dirt_short", "Dirt Tare")
-            crkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
-        elseif reading.qualityMachineType == "specialty" then
-            impLabel = getProbeL10n("rhm_quality_leaves_short", "Leaves")
-            crkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
-        else
-            impLabel = getProbeL10n("rhm_quality_impurity_short", "Trash")
-            crkLabel = getProbeL10n("rhm_quality_cracked_short", "Cracked")
+        local pageIdx = math.max(1, math.min(#pages, math.floor(tonumber(reading.siloPageIdx) or 1)))
+        local active = {}
+        for k, v in pairs(pages[pageIdx]) do
+            active[k] = v
         end
-        impStr = string.format("%.1f%%", reading.impurityPct or 0.0)
-        crkStr = string.format("%.1f%%", reading.crackedPct or 0.0)
+        active.pages = pages
+        active.pageIndex = pageIdx
+        active.pageCount = #pages
+        active.isPersistent = true
+        active.durationMs = 60000
+        active.timer = 0
+        self.activeNotification = active
+        rhm_log(string.format("RHM [NotificationManager]: Displaying persistent silo probe report (%d pages)", #pages))
+    else
+        local single = buildProbePageData(reading, isPersistent, displayDuration)
+        single.pageIndex = 1
+        single.pageCount = 1
+        self.activeNotification = single
+        rhm_log(string.format("RHM [NotificationManager]: Displaying probe report (mode=%s, valid=%s, persistent=%s, duration=%dms)",
+            tostring(reading.mode), tostring(isValid), tostring(isPersistent), displayDuration))
     end
+end
 
-    self.activeNotification = {
-        isProbeReport = true,
-        isPersistent = false,
-        durationMs = displayDuration,
-        timer = 0,
-        mode = isSoil and "soil" or "grain",
-        isSoil = isSoil,
-        isSoilTool = isSoilTool,
-        isContainer = (reading.isContainer == true),
-        hasQuality = hasQuality,
-        grainGrade = gradeIdx,
-        gradeStr = gradeStr,
-        lblGrade = getProbeL10n("rhm_probe_lbl_grade", "Quality Grade"),
-        impLabel = impLabel,
-        crkLabel = crkLabel,
-        impStr = impStr,
-        crkStr = crkStr,
-        valid = isValid,
-        instrumentTitle = instrumentTitle,
-        sourceTag = sourceTag,
-        targetTitle = tostring(reading.title or ""),
-        primaryLabel = tostring(reading.primaryLabel or "GRAIN MOISTURE"),
-        primaryPct = primaryPct,
-        limitPct = limitPct,
-        minDryPct = minDryPct,
-        heroStr = string.format("%.1f%%", primaryPct),
-        limitAndTrend = limitAndTrendStr,
-        limitOnlyStr = limitOnlyStr,
-        strawText = tostring(reading.strawText or "--"),
-        dragPct = dragPct,
-        dragStr = string.format("+%.0f%%", dragPct),
-        microText = tostring(reading.microText or "--"),
-        forecastText = tostring(reading.forecastText or ""),
-        adviceText = tostring(reading.adviceText or ""),
-        statusBadge = tostring(reading.statusBadge or ""),
-        severity = reading.severity or 0,
-        lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
-        lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
-        lblSafeLimit = (minDryPct > 0.0)
-            and getProbeL10n("rhm_probe_lbl_range", "Safe")
-            or getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
-        lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
-        lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
-        lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
-        lblMicro = getProbeL10n("rhm_probe_lbl_micro", "Microclimate"),
-        lblWindow = getProbeL10n("rhm_probe_lbl_window", "Drying Window"),
-    }
-
-    rhm_log(string.format("RHM [NotificationManager]: Displaying probe report (mode=%s, valid=%s, duration=%dms)",
-        tostring(reading.mode), tostring(isValid), displayDuration))
+function RHM_NotificationManager:stepProbePage(delta)
+    local n = self.activeNotification
+    if not (n and n.isProbeReport == true and n.pages ~= nil and (n.pageCount or 0) > 1) then
+        return false
+    end
+    local nextIdx = ((n.pageIndex - 1 + delta) % n.pageCount) + 1
+    local src = n.pages[nextIdx]
+    if src == nil then
+        return false
+    end
+    for k, v in pairs(src) do
+        n[k] = v
+    end
+    n.pageIndex = nextIdx
+    n.isPersistent = true
+    n.timer = math.max(n.timer or 0, 200)
+    return true
 end
 
 ---EN: Dismisses the current notification only if it is an active moisture probe report
@@ -1278,7 +1323,7 @@ function RHM_NotificationManager:drawProbeReport(n)
     local durationMs = math.max(1, n.durationMs or 8000)
     local fadeIn = math.min(1.0, timer / 160.0)
     local remaining = math.max(0.0, durationMs - timer)
-    local fadeOut = math.min(1.0, remaining / 450.0)
+    local fadeOut = (n.isPersistent == true) and 1.0 or math.min(1.0, remaining / 450.0)
     local alpha = math.max(0.0, math.min(1.0, math.min(fadeIn, fadeOut)))
     if alpha <= 0.005 then
         return
@@ -1483,10 +1528,16 @@ function RHM_NotificationManager:drawProbeReport(n)
     local okTextW = getTextWidth ~= nil and getTextWidth(okSize, okText) or (#okText * okSize * 0.5)
     local footerY = cardY + 0.013 * uiScale
 
+    local hasPager = (n.pageCount or 1) > 1
+    if hasPager then
+        local pagerStr = string.format("< %d / %d >", n.pageIndex or 1, n.pageCount or 1)
+        drawProbeShadowedText(padX, footerY + glyphH * 0.20, okSize, pagerStr, accentR, accentG, accentB, alpha, RenderText.ALIGN_LEFT, true)
+    end
+
     if glyph ~= nil then
         local gw = glyph:getGlyphWidth()
         local totalW = gw + textSpacing + okTextW
-        local gx = centerX - totalW * 0.5
+        local gx = hasPager and (rightX - totalW) or (centerX - totalW * 0.5)
         glyph:setPosition(gx, footerY)
         glyph:draw()
         drawProbeShadowedText(gx + gw + textSpacing, footerY + glyphH * 0.20, okSize, okText, 0.96, 0.96, 0.96, alpha, RenderText.ALIGN_LEFT, true)
@@ -1494,15 +1545,17 @@ function RHM_NotificationManager:drawProbeReport(n)
         local mW = self:scalePixelToScreenWidth(16)
         local mH = glyphH
         local totalW = mW + textSpacing + okTextW
-        local mX = centerX - totalW * 0.5
+        local mX = hasPager and (rightX - totalW) or (centerX - totalW * 0.5)
         self:drawBorderedRect(mX, footerY, mW, mH, COLOR_BUTTON_BG[1], COLOR_BUTTON_BG[2], COLOR_BUTTON_BG[3], COLOR_BUTTON_BG[4] * alpha,
             COLOR_BUTTON_BORDER[1], COLOR_BUTTON_BORDER[2], COLOR_BUTTON_BORDER[3], COLOR_BUTTON_BORDER[4] * alpha)
         drawProbeShadowedText(mX + mW + textSpacing, footerY + mH * 0.20, okSize, okText, 0.96, 0.96, 0.96, alpha, RenderText.ALIGN_LEFT, true)
     end
 
-    -- Sleek 2px bottom countdown progress bar
-    local remFrac = math.max(0.0, math.min(1.0, remaining / durationMs))
-    self:drawRect(padX, cardY + 0.005 * uiScale, innerW * remFrac, 2 * pxH, accentR, accentG, accentB, 0.85 * alpha)
+    -- Sleek 2px bottom countdown progress bar (hidden for persistent silo pager views)
+    if not n.isPersistent then
+        local remFrac = math.max(0.0, math.min(1.0, remaining / durationMs))
+        self:drawRect(padX, cardY + 0.005 * uiScale, innerW * remFrac, 2 * pxH, accentR, accentG, accentB, 0.85 * alpha)
+    end
 
     resetNotificationTextState()
 end
@@ -1647,6 +1700,15 @@ function RHM_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.activeNotification then return false end
 
     if self.activeNotification.isProbeReport == true then
+        if isDown and (self.activeNotification.pageCount or 1) > 1 then
+            if button == Input.MOUSE_BUTTON_WHEEL_UP then
+                self:stepProbePage(-1)
+                return true
+            elseif button == Input.MOUSE_BUTTON_WHEEL_DOWN then
+                self:stepProbePage(1)
+                return true
+            end
+        end
         if isDown and button == Input.MOUSE_BUTTON_RIGHT then
             self:dismissNotification()
             return true
@@ -1669,6 +1731,16 @@ end
 
 function RHM_NotificationManager:keyEvent(unicode, sym, modifier, isDown)
     if not self.activeNotification then return false end
+
+    if isDown and self.activeNotification.isProbeReport == true and (self.activeNotification.pageCount or 1) > 1 then
+        if sym == Input.KEY_left or sym == Input.KEY_a or sym == Input.KEY_pageup then
+            self:stepProbePage(-1)
+            return true
+        elseif sym == Input.KEY_right or sym == Input.KEY_d or sym == Input.KEY_pagedown then
+            self:stepProbePage(1)
+            return true
+        end
+    end
 
     if isDown and (sym == Input.KEY_return or sym == Input.KEY_space or sym == Input.KEY_esc) then
         self:dismissNotification()

@@ -8,6 +8,15 @@
 RHM_CombineMemory = {}
 local CombineMemory_mt = Class(RHM_CombineMemory)
 
+local function sendEventToServer(event)
+    local conn = g_client and g_client.getServerConnection and g_client:getServerConnection()
+    if conn ~= nil then
+        conn:sendEvent(event)
+        return true
+    end
+    return false
+end
+
 -- EN: Tier 4 harvest automation strategy constants.
 -- UA: Константи стратегій автоналаштування Tier 4.
 RHM_CombineMemory.STRATEGY_BALANCED = 1
@@ -165,7 +174,7 @@ function RHM_CombineMemory:saveCurrentProfile(cropName)
                 rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
-                g_client:getServerConnection():sendEvent(event)
+                sendEventToServer(event)
             end
         end
         rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [OK] Profile saved globally: %s", cropName))
@@ -195,7 +204,7 @@ function RHM_CombineMemory:saveCurrentProfileNamed(name, cropName)
                 rhm_Combine.raiseSettingsDirty(self.combine)
             elseif g_client then
                 local event = RHM_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
-                g_client:getServerConnection():sendEvent(event)
+                sendEventToServer(event)
             end
         end
         rhm_log(string.format("RHM [RHM_CombineMemory]: RHM: [OK] Named profile '%s' (%s) saved globally", tostring(name), tostring(cropName)))
@@ -214,10 +223,9 @@ function RHM_CombineMemory:applySettingsProfile(profile, cropName)
     if g_client and self.combine then
         local event = RHM_CombineSettingsEvent.new(self.combine, "", 0, true, profile, targetCrop, "MANUAL")
         if not g_server then
-            g_client:getServerConnection():sendEvent(event)
+            sendEventToServer(event)
         else
-            local conn = g_currentMission and g_currentMission.player and g_currentMission.player.serverConnection or nil
-            event:run(conn)
+            event:run(nil)
         end
     else
         if targetCrop and targetCrop ~= "" and self.currentCrop ~= targetCrop then
@@ -620,7 +628,7 @@ function RHM_CombineMemory:requestAutoSettings()
     if g_server then
         event:run(nil)
     else
-        g_client:getServerConnection():sendEvent(event)
+        sendEventToServer(event)
     end
     return true
 end
@@ -648,7 +656,7 @@ function RHM_CombineMemory:requestResetSettings()
     if g_client and self.combine then
         local event = RHM_CombineSettingsEvent.new(self.combine, "RESET_SET", 1)
         if not g_server then
-            g_client:getServerConnection():sendEvent(event)
+            sendEventToServer(event)
         else
             event:run(nil)
         end
@@ -674,10 +682,9 @@ function RHM_CombineMemory:loadUserPreset(forAiWorker)
             local event = RHM_CombineSettingsEvent.new(self.combine, forAiWorker and "AI_PRESET" or "",
                 0, true, profile, self.currentCrop, "MANUAL")
             if not g_server then
-                g_client:getServerConnection():sendEvent(event)
+                sendEventToServer(event)
             else
-                local conn = g_currentMission and g_currentMission.player and g_currentMission.player.serverConnection or nil
-                event:run(conn)
+                event:run(nil)
             end
         else
             -- EN: Direct application (single player without g_client). Dynamically apply all active params.
@@ -1485,16 +1492,8 @@ function RHM_CombineMemory:loadProfile(profileName)
             if self.applyNamedProfile then
                 self:applyNamedProfile(prof)
             elseif prof.settings then
-                for k, v in pairs(prof.settings) do
-                    self.currentSettings[k] = v
-                end
-                if self.currentSettings.feeder ~= nil then
-                    self.currentSettings.concave = self.currentSettings.feeder
-                end
+                self:applySettingsProfile(prof.settings, prof.crop or self.currentCrop)
                 self.currentProfile = prof.name
-                if self.combine and rhm_Combine and rhm_Combine.raiseSettingsDirty then
-                    rhm_Combine.raiseSettingsDirty(self.combine)
-                end
             end
             return true
         end
@@ -1624,7 +1623,7 @@ function RHM_CombineMemory:switchCrop(newCropName)
     if self.combine then
         if g_client and not g_server then
             local event = RHM_CombineSettingsEvent.new(self.combine, "CROP", 0, false, nil, newCropName)
-            g_client:getServerConnection():sendEvent(event)
+            sendEventToServer(event)
         elseif g_server and rhm_Combine and rhm_Combine.raiseSettingsDirty then
             rhm_Combine.raiseSettingsDirty(self.combine)
         end
@@ -1653,10 +1652,9 @@ function RHM_CombineMemory:updateSetting(param, value)
         if (g_client or g_server) and self.combine then
             local event = RHM_CombineSettingsEvent.new(self.combine, param, self.currentSettings[param], false, nil)
             if not g_server then
-                g_client:getServerConnection():sendEvent(event)
+                sendEventToServer(event)
             else
-                local conn = g_currentMission and g_currentMission.player and g_currentMission.player.serverConnection or nil
-                event:run(conn)
+                event:run(nil)
             end
         end
     end
@@ -1808,7 +1806,7 @@ function RHM_CombineMemory:requestSetPlayerAutoTrim(enabled)
     if g_server then
         event:run(nil)
     else
-        g_client:getServerConnection():sendEvent(event)
+        sendEventToServer(event)
     end
     return true
 end
@@ -1826,7 +1824,7 @@ function RHM_CombineMemory:requestSetAntiSlug(enabled)
     if g_server then
         event:run(nil)
     else
-        g_client:getServerConnection():sendEvent(event)
+        sendEventToServer(event)
     end
     return true
 end
@@ -1882,7 +1880,7 @@ function RHM_CombineMemory:requestSetHarvestStrategy(strategy)
     if g_server then
         event:run(nil)
     else
-        g_client:getServerConnection():sendEvent(event)
+        sendEventToServer(event)
     end
     return true
 end

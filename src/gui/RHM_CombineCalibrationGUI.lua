@@ -1076,7 +1076,9 @@ function RHMCombineCalibrationGUI:open(vehicle)
         if mem.currentCrop and mapCrops then
             for _, c in ipairs(mapCrops) do
                 if c == mem.currentCrop or (canonicalCurrent and c == canonicalCurrent) then
-                    mem.currentCrop = c
+                    if mem.currentCrop ~= c then
+                        mem:switchCrop(c)
+                    end
                     isValidCrop = true
                     break
                 end
@@ -1087,7 +1089,7 @@ function RHMCombineCalibrationGUI:open(vehicle)
                     local canonicalAlias = RHM_CombineSettingsDatabase:getCanonicalCropName(alias)
                     for _, c in ipairs(mapCrops) do
                         if c == alias or (canonicalAlias and c == canonicalAlias) then
-                            mem.currentCrop = c
+                            mem:switchCrop(c)
                             isValidCrop = true
                             break
                         end
@@ -1112,7 +1114,9 @@ function RHMCombineCalibrationGUI:open(vehicle)
                     end
                 end
             end
-            mem.currentCrop = defaultCrop
+            if mem.currentCrop ~= defaultCrop then
+                mem:switchCrop(defaultCrop)
+            end
             if combineVehicle.spec_rhm_Combine.loadCalculator then
                 combineVehicle.spec_rhm_Combine.loadCalculator.currentCrop = defaultCrop
             end

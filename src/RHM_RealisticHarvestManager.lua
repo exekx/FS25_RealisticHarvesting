@@ -200,14 +200,16 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
         return
     end
 
-    if not self._globalActionEventsHooked then
-        self._globalActionEventsHooked = true
+    if not RHM_RealisticHarvestManager._globalActionEventsHooked then
+        RHM_RealisticHarvestManager._globalActionEventsHooked = true
 
         -- Hook PlayerInputComponent for on-foot player context (FS25/FS22)
         if PlayerInputComponent and PlayerInputComponent.registerActionEvents then
             PlayerInputComponent.registerActionEvents = Utils.appendedFunction(
                 PlayerInputComponent.registerActionEvents,
                 function(inputComponent)
+                    local mgr = g_realisticHarvestManager
+                    if mgr == nil then return end
                     if not (inputComponent and inputComponent.player and inputComponent.player.isOwner) then
                         return
                     end
@@ -219,8 +221,8 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
                     g_inputBinding:beginActionEventsModification(contextName)
                     local _, eventId = g_inputBinding:registerActionEvent(
                         InputAction.RHM_OPEN_HARVEST_MENU,
-                        self,
-                        self.onGlobalActionOpenHarvestMenu,
+                        mgr,
+                        mgr.onGlobalActionOpenHarvestMenu,
                         false, -- triggerUp
                         true,  -- triggerDown
                         false, -- triggerAlways
@@ -238,8 +240,8 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
                     if InputAction.RHM_CLEAR_CLOG then
                         local _, clearEventId = g_inputBinding:registerActionEvent(
                             InputAction.RHM_CLEAR_CLOG,
-                            self,
-                            self.onGlobalActionClearClog,
+                            mgr,
+                            mgr.onGlobalActionClearClog,
                             true,  -- triggerUp
                             true,  -- triggerDown
                             false, -- triggerAlways
@@ -248,8 +250,8 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
                             true
                         )
                         if clearEventId then
-                            self._clearClogEventId = clearEventId
-                            self._lastClearClogPromptVisible = false
+                            mgr._clearClogEventId = clearEventId
+                            mgr._lastClearClogPromptVisible = false
                             g_inputBinding:setActionEventTextPriority(clearEventId, GS_PRIO_VERY_HIGH)
                             if g_i18n and g_i18n:hasText("input_RHM_CLEAR_CLOG") then
                                 g_inputBinding:setActionEventText(clearEventId, g_i18n:getText("input_RHM_CLEAR_CLOG"))
@@ -267,14 +269,16 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
             FSBaseMission.registerActionEvents = Utils.appendedFunction(
                 FSBaseMission.registerActionEvents,
                 function(mission)
+                    local mgr = g_realisticHarvestManager
+                    if mgr == nil then return end
                     if not (mission and mission:getIsClient()) then return end
                     if not (g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU) then
                         return
                     end
                     local _, eventId = g_inputBinding:registerActionEvent(
                         InputAction.RHM_OPEN_HARVEST_MENU,
-                        self,
-                        self.onGlobalActionOpenHarvestMenu,
+                        mgr,
+                        mgr.onGlobalActionOpenHarvestMenu,
                         false,
                         true,
                         false,
@@ -300,7 +304,8 @@ function RHM_RealisticHarvestManager:registerGlobalActionEvents()
     end
 
     -- If player is already active on foot during post-load, ensure immediate binding
-    if g_currentMission and g_currentMission.player and g_currentMission.player.isOwner and g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
+    local lp = g_localPlayer or (g_currentMission and g_currentMission.player)
+    if lp and lp.isOwner and g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
         local contextName = (PlayerInputComponent and PlayerInputComponent.INPUT_CONTEXT_NAME) or "PLAYER"
         g_inputBinding:beginActionEventsModification(contextName)
         local _, eventId = g_inputBinding:registerActionEvent(
@@ -417,26 +422,36 @@ function RHM_RealisticHarvestManager:setupSettingsHooks()
         ensureAdditionalGameSettings()
     end
 
-    -- 1. Hook InGameMenu.onMenuOpened (Global menu hook, completely immune to pageSettings shadowing)
-    if InGameMenu and InGameMenu.onMenuOpened and not self._inGameMenuOpenedHooked then
+    -- 1. Hook InGameMenu.onMenuOpened (Global class-level hook, completely immune to pageSettings shadowing & rejoin stacking)
+    if InGameMenu and InGameMenu.onMenuOpened and not RHM_RealisticHarvestManager._inGameMenuOpenedHooked then
         InGameMenu.onMenuOpened = Utils.appendedFunction(
             InGameMenu.onMenuOpened,
             function()
-                RHMSettingsUI.inject(settings)
-                RHMSettingsUI.refreshUI(settings)
-                ensureAdditionalGameSettings()
+                local mgr = g_realisticHarvestManager
+                if mgr and mgr.settings then
+                    RHMSettingsUI.inject(mgr.settings)
+                    RHMSettingsUI.refreshUI(mgr.settings)
+                    ensureAdditionalGameSettings()
+                end
             end
         )
-        self._inGameMenuOpenedHooked = true
+        RHM_RealisticHarvestManager._inGameMenuOpenedHooked = true
     end
 
     -- 2. Hook InGameMenuSettingsFrame.onFrameOpen (Class-level hook)
-    if InGameMenuSettingsFrame and InGameMenuSettingsFrame.onFrameOpen and not self._settingsFrameClassHooked then
+    if InGameMenuSettingsFrame and InGameMenuSettingsFrame.onFrameOpen and not RHM_RealisticHarvestManager._settingsFrameClassHooked then
         InGameMenuSettingsFrame.onFrameOpen = Utils.prependedFunction(
             InGameMenuSettingsFrame.onFrameOpen,
-            onSettingsFrameOpen
+            function()
+                local mgr = g_realisticHarvestManager
+                if mgr and mgr.settings then
+                    RHMSettingsUI.inject(mgr.settings)
+                    RHMSettingsUI.refreshUI(mgr.settings)
+                    ensureAdditionalGameSettings()
+                end
+            end
         )
-        self._settingsFrameClassHooked = true
+        RHM_RealisticHarvestManager._settingsFrameClassHooked = true
     end
 end
 
@@ -1324,6 +1339,13 @@ end
 -- EN: Cleans up all HUD and GUI resources on mission end.
 -- UA: Очищає всі ресурси HUD і GUI при завершенні місії.
 function RHM_RealisticHarvestManager:delete()
+    if self._activeManualClearSample ~= nil and g_soundManager ~= nil and g_soundManager.stopSample ~= nil then
+        g_soundManager:stopSample(self._activeManualClearSample)
+    end
+    self._activeManualClearSample = nil
+    if RHMSettingsUI and RHMSettingsUI.onMissionUnload then
+        RHMSettingsUI.onMissionUnload()
+    end
     self.blockedCombines = {}
     self.nearbyBlockedCombine = nil
     if self.harvestTracker then g_messageCenter:unsubscribeAll(self.harvestTracker) end

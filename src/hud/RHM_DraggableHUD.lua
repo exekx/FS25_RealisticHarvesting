@@ -11,7 +11,7 @@
 --     Динамічно відстежує відкриття/закриття F1 через g_gameSettings showHelpMenu.
 --     Підтримує інтерактивне перемикання показників кліком (т/ч <-> га/ч, Втрати <-> Швидкість, Волога <-> Урожайність).
 
-local HUD_BG_COLOR = HUD.COLOR.BACKGROUND
+local HUD_BG_COLOR = (HUD ~= nil and HUD.COLOR ~= nil and HUD.COLOR.BACKGROUND) or {0.02, 0.02, 0.02, 0.82}
 local DOCK_INNER_BG = {0.04, 0.08, 0.02, 0.60}
 local SNAP_OUTER_COLOR = {0.0, 0.0, 0.0, 0.88}
 local SNAP_GREEN_FALLBACK = {0.61, 0.85, 0.15, 1.0}
@@ -492,8 +492,10 @@ local function rhm_initHudHooks()
     end
 end
 
--- Attempt immediate hook
-rhm_initHudHooks()
+-- Attempt immediate hook (skip on headless dedicated server)
+if g_dedicatedServer == nil then
+    rhm_initHudHooks()
+end
 
 local function getPfHudExtension(vehicle)
     if not vehicle then return nil end

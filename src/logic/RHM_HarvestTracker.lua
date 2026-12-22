@@ -531,7 +531,15 @@ end
 
 ---Returns the farm data table for the given farmId, initializing if necessary
 function RHM_HarvestTracker:getFarmData(farmId)
-    if farmId == nil or farmId == FarmManager.SPECTATOR_FARM_ID then
+    local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+    local isMP = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
+    if isMP and (farmId == 0 or (spectatorId ~= nil and farmId == spectatorId)) then
+        if self._spectatorDummyFarm == nil then
+            self._spectatorDummyFarm = self:createDefaultFarmData()
+        end
+        return self._spectatorDummyFarm
+    end
+    if farmId == nil or farmId == 0 or (spectatorId ~= nil and farmId == spectatorId) then
         farmId = 1
     end
     if not self.farms[farmId] then

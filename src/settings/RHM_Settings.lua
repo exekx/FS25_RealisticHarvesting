@@ -227,7 +227,10 @@ end
 -- UA: Повертає true, якщо поточний гравець є адміністратором (сервер або майстер-користувач).
 --     В однокористувацькій грі завжди повертає true.
 function RHMSettings:isAdmin()
-    if not g_currentMission.missionDynamicInfo.isMultiplayer then
+    if g_currentMission == nil then
+        return false
+    end
+    if not (g_currentMission.missionDynamicInfo and g_currentMission.missionDynamicInfo.isMultiplayer) then
         return true
     end
 
@@ -340,7 +343,7 @@ function RHMSettings:saveAndSync(settingName)
         end
     end
     self:save()
-    if g_currentMission.missionDynamicInfo.isMultiplayer and
+    if g_currentMission and g_currentMission.missionDynamicInfo and g_currentMission.missionDynamicInfo.isMultiplayer and
        self:isAdmin() and
        RHM_SettingsSync then
         RHM_SettingsSync:sendToClients(self, settingName)

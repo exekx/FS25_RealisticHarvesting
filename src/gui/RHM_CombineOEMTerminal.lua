@@ -1863,7 +1863,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local whx, why, whw, whh = oemRect(gui, 421, 330, 349, 20)
     drawIconCentered(gui, "weed", whx + (10 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), why + whh * 0.5, 16, C_FILL.lime, fScale)
     drawTextAt(whx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), why + (whh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale, string.upper(tr("rhm_oem_field_mech", "SLOPE, WEEDS & WEAR")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
-    if lc and lc.hasSlopeCompensation then
+    if (lc and lc.hasSlopeCompensation) or (gui.activeVehicle and gui.activeVehicle.spec_slopeCompensation ~= nil) then
         local alx, aly, alw, alh = oemRect(gui, 682, 329, 88, 20)
         drawCard(gui, alx, aly, alw, alh, C_FILL.limeDarkBg, nil, 4)
         drawTextAt(alx + alw * 0.5, aly + (alh - 8.8 * fScale * 0.72) * 0.5, 8.8 * fScale, "AUTO-LEVEL", C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
@@ -1872,7 +1872,7 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local rollDeg = (d.bodyRollDeg ~= nil and d.bodyRollDeg ~= 0 and d.bodyRollDeg) or (lc and lc.smoothedBodyRollDeg) or 0
     local pitchDeg = (d.bodyPitchDeg ~= nil and d.bodyPitchDeg ~= 0 and d.bodyPitchDeg) or (lc and lc.smoothedBodyPitchDeg) or 0
     local weedPct = ((d.weedRatio) or 0) * 100
-    if lc and lc.calculateWearLoss and gui.activeVehicle and ((lc.cutterWearLoss or 0) == 0 and (lc.combineWearLoss or 0) == 0) then
+    if lc and lc.calculateWearLoss and gui.activeVehicle and ((not gui.activeVehicle.isServer) or ((lc.cutterWearLoss or 0) == 0 and (lc.combineWearLoss or 0) == 0)) then
         lc:calculateWearLoss(gui.activeVehicle)
     end
     local cWearLoss = (lc and lc.cutterWearLoss) or 0

@@ -1132,6 +1132,9 @@ end
 -- ============================================================================
 
 function RHM_DiagnosticTool:ensureOverlay()
+    if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
+        return nil
+    end
     if self.pixelOverlay == nil then
         self.pixelOverlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
         self.pixelOverlay:setUVs({0, 0, 0, 1, 1, 0, 1, 1})
@@ -1911,6 +1914,11 @@ function RHM_DiagnosticTool:consoleDumpState()
 end
 
 function RHM_DiagnosticTool:consoleClearHistory()
+    local isServer = (g_server ~= nil) or (g_currentMission ~= nil and g_currentMission.getIsServer ~= nil and g_currentMission:getIsServer())
+    if not isServer then
+        print("Warning: RHM_Diag: rhmClearHistory can only be executed on the server/host.")
+        return
+    end
     local tracker = self:getTracker()
     if not tracker then
         print("Warning: RHM_Diag: HarvestTracker singleton not found!")
@@ -1918,6 +1926,10 @@ function RHM_DiagnosticTool:consoleClearHistory()
     end
 
     local farmId = self:getFarmId()
+    if farmId == nil or farmId <= 0 then
+        print("Warning: RHM_Diag: No active farm selected for rhmClearHistory.")
+        return
+    end
     local farm = tracker:getFarmData(farmId)
     if farm then
         farm.currentTrip = {
@@ -1939,6 +1951,10 @@ function RHM_DiagnosticTool:consoleClearHistory()
 end
 
 function RHM_DiagnosticTool:consoleToggleWindow()
+    if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
+        print("Info: RHM_Diag: Diagnostic overlay window is client-only.")
+        return
+    end
     self.isWindowOpen = not self.isWindowOpen
     if self.isWindowOpen then
         self.cacheTimer = 999
@@ -2067,8 +2083,19 @@ function RHM_DiagnosticTool:delete()
         self.pixelOverlay:delete()
         self.pixelOverlay = nil
     end
+    if removeConsoleCommand then
+        for _, cmd in ipairs({
+            "rhmDiag", "rhmUI", "rhmDiagSelect", "rhmDiagClearFile",
+            "rhmDump", "rhmClearHistory", "rhmLogToggle", "rhmSnap", "rhmPerf"
+        }) do
+            removeConsoleCommand(cmd)
+        end
+    end
     self.isWindowOpen = false
     self.isDragging = false
+    self.isPeriodicLoggingEnabled = false
+    self.isPerfEnabled = false
+    self.cachedHarvesters = {}
     self.buttons = {}
 end
 

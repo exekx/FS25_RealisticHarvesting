@@ -574,7 +574,7 @@ function RHM_HarvestHistoryFields:onFrameOpen()
         if scanner.setForeground ~= nil then
             scanner:setForeground(true)
         end
-        if scanner.ensureClientFarmOverview then
+        if farmId > 0 and scanner.ensureClientFarmOverview then
             scanner:ensureClientFarmOverview(farmId, false)
         end
         self._lastClientScanVersion = scanner.clientScanVersion or 0

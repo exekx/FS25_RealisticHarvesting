@@ -280,6 +280,15 @@ function RHM_MoistureMap:tryStartBackgroundMoistureBake(isHourEvent)
     if not self.isInitialized or self.isMenuOpen or not self._prewarmDone then
         return
     end
+    local forceInitialSync = (self._awaitingInitialClientSync == true)
+    if forceInitialSync then
+        self._awaitingInitialClientSync = false
+        if self:isMoistureEnabled() and not (self.isBaking or self._fieldsPass1Job ~= nil or self._fieldsBorderJob ~= nil or self._fieldsVisGenerating or self._visGenerating) then
+            self._bgMoistureDirty = false
+            self:startBake()
+            return
+        end
+    end
     if not self:isMoistureEnabled() or not self.hasBakedOnce then
         self._bgMoistureDirty = false
         return
@@ -1703,6 +1712,10 @@ function RHM_MoistureMap:prewarmOnMissionLoad()
 
     self._prewarmStage = 2
     self._prewarmDone = true
+    if g_server == nil then
+        -- Force an immediate rebake once the server sends the authoritative initial moisture sync
+        self._awaitingInitialClientSync = true
+    end
 
     local elapsed = math.max(0.0, nowSec() - t0)
     if Logging and Logging.info then

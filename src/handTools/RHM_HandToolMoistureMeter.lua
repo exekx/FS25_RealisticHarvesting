@@ -369,7 +369,9 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
         end
     end
 
-    self:updateProbeLcd3D(spec)
+    if self.isClient then
+        self:updateProbeLcd3D(spec)
+    end
 end
 
 function RHM_HandToolMoistureMeter:onDelete()
@@ -436,7 +438,9 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
         setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
         setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
     end
-    self:updateLidPose(spec, 1.0) -- seat lid neatly closed when stowed away
+    if self.isClient then
+        self:updateLidPose(spec, 1.0) -- seat lid neatly closed when stowed away
+    end
 end
 
 function RHM_HandToolMoistureMeter:onRegisterActionEvents()
@@ -616,7 +620,8 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
             self:playProbeSound(spec.reading.valid and "complete" or "invalid")
             local notifMgr = RHM_NotificationManager and RHM_NotificationManager.INSTANCE
             if notifMgr ~= nil and notifMgr.showProbeReport ~= nil then
-                notifMgr:showProbeReport(spec.reading, spec.reading.valid and 8000 or 4500)
+                local durMs = (spec.reading.isPersistent == true) and 0 or (spec.reading.valid and 8000 or 4500)
+                notifMgr:showProbeReport(spec.reading, durMs)
             end
             -- Hold lid closed briefly, then auto-unscrew back open to expose steel chamber
             if spec.lidNode ~= nil then
@@ -745,12 +750,69 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
     self:updateProbeLcd3D(spec)
 end
 
+local SILO_EXCLUDED_FILLS = {
+    DIESEL = true, DEF = true, AIR = true, ELECTRICCHARGE = true,
+    STRAW = true, GRASS = true, GRASS_WINDROW = true, DRYGRASS = true, DRYGRASS_WINDROW = true,
+    HAY = true, SILAGE = true, CHAFF = true, MANURE = true, LIQUIDMANURE = true, DIGESTATE = true,
+    LIME = true, FERTILIZER = true, LIQUIDFERTILIZER = true, HERBICIDE = true, SEEDS = true,
+    WATER = true, MILK = true, WOODCHIPS = true, FORAGE = true, FORAGE_MIXING = true,
+    MINERAL_FEED = true, PIGFOOD = true, ROAD_SALT = true, SNOW = true, STONE = true,
+}
+
+local function formatSiloVolume(liters)
+    local rounded = math.floor((tonumber(liters) or 0) + 0.5)
+    if g_i18n ~= nil and g_i18n.formatVolume ~= nil then
+        return g_i18n:formatVolume(rounded, 0)
+    end
+    return string.format("%d L", rounded)
+end
+
+local function collectPlaceableStorages(placeable)
+    local storages = {}
+    local seen = {}
+    local function addStorage(st)
+        if st ~= nil and not seen[st] then
+            seen[st] = true
+            table.insert(storages, st)
+        end
+    end
+    if placeable.spec_silo ~= nil then
+        if placeable.spec_silo.storages ~= nil then
+            for _, st in ipairs(placeable.spec_silo.storages) do
+                addStorage(st)
+            end
+        end
+        if placeable.spec_silo.loadingStation ~= nil and placeable.spec_silo.loadingStation.sourceStorages ~= nil then
+            for _, st in pairs(placeable.spec_silo.loadingStation.sourceStorages) do
+                addStorage(st)
+            end
+        end
+    end
+    if placeable.spec_siloExtension ~= nil and placeable.spec_siloExtension.storage ~= nil then
+        addStorage(placeable.spec_siloExtension.storage)
+    end
+    return storages
+end
+
+local function cloneReadingShallow(src)
+    local copy = {}
+    for k, v in pairs(src) do
+        if k ~= "siloPages" then
+            copy[k] = v
+        end
+    end
+    return copy
+end
+
 function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId)
     local r = spec.reading
     r.mode = "grain"
     r.instrumentMode = "grain"
     r.valid = false
     r.isContainer = false
+    r.isPersistent = false
+    r.siloPages = nil
+    r.siloPageIdx = 1
     r.isExternalSource = false
     r.hasQuality = false
     r.impurityPct = 0.0
@@ -902,6 +964,166 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                     r.severity = 1
                     return
                 end
+            end
+        elseif obj ~= nil then
+            local placeable = (obj.spec_silo ~= nil or obj.spec_siloExtension ~= nil) and obj or obj.placeable
+            if placeable ~= nil and (placeable.spec_silo ~= nil or placeable.spec_siloExtension ~= nil) then
+                isContainer = true
+                local siloLabel = (placeable.getName and placeable:getName())
+                    or (g_i18n and g_i18n:hasText("category_silos") and g_i18n:getText("category_silos"))
+                    or "SILO"
+                sourceTag = string.upper(tostring(siloLabel))
+
+                local storages = collectPlaceableStorages(placeable)
+                local byFt = {}
+                for _, st in ipairs(storages) do
+                    local levels = (st.getFillLevels ~= nil and st:getFillLevels()) or st.fillLevels
+                    if levels ~= nil then
+                        for ftIdx, lvl in pairs(levels) do
+                            if lvl ~= nil and lvl > 1.0 and ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
+                                local fn, ft = resolveCropFillInfo(ftIdx)
+                                if fn ~= nil and not SILO_EXCLUDED_FILLS[string.upper(fn)] then
+                                    local b = nil
+                                    if qMgr ~= nil and qMgr.getStorageBatch ~= nil then
+                                        local sKey = qMgr:resolveStorageKey(st)
+                                        if sKey ~= nil then
+                                            b = qMgr:getStorageBatch(sKey, ftIdx)
+                                        end
+                                    end
+                                    local rec = byFt[ftIdx]
+                                    if rec == nil then
+                                        rec = {
+                                            ftIdx = ftIdx,
+                                            cropName = fn,
+                                            cropTitle = ft or fn,
+                                            totalLiters = 0.0,
+                                            batch = nil,
+                                            mType = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType)
+                                                and RHM_GrainQualityManager.resolveQualityMachineType(ftIdx) or "grain",
+                                        }
+                                        byFt[ftIdx] = rec
+                                    end
+                                    rec.totalLiters = rec.totalLiters + lvl
+                                    if rec.batch == nil and b ~= nil then
+                                        rec.batch = b
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+
+                local grainCandidates = {}
+                local rootCandidates = {}
+                for _, rec in pairs(byFt) do
+                    if rec.mType == "root" then
+                        table.insert(rootCandidates, rec)
+                    else
+                        table.insert(grainCandidates, rec)
+                    end
+                end
+
+                if #grainCandidates == 0 then
+                    if #rootCandidates > 0 then
+                        table.sort(rootCandidates, function(a, b)
+                            if a.totalLiters ~= b.totalLiters then return a.totalLiters > b.totalLiters end
+                            return a.ftIdx < b.ftIdx
+                        end)
+                        local c0 = rootCandidates[1]
+                        r.valid = false
+                        r.isContainer = true
+                        r.isPersistent = true
+                        r.title = string.format("%s (%s)", c0.cropTitle, formatSiloVolume(c0.totalLiters))
+                        r.sourceTag = sourceTag
+                        r.statusBadge = "--"
+                        r.primaryPct = 0.0
+                        r.limitPct = 22.0
+                        r.strawPct = 0.0
+                        r.trendPerHour = 0.0
+                        r.microText = "--"
+                        r.forecastText = getL10n("rhm_probe_err_use_soil_probe", "Root crop: use TerraProbe S1")
+                        r.adviceText = ""
+                        r.severity = 1
+                        return
+                    end
+                    r.valid = false
+                    r.isContainer = true
+                    r.isPersistent = false
+                    r.title = getL10n("rhm_probe_empty_container", "Container is empty")
+                    r.sourceTag = sourceTag
+                    r.statusBadge = "--"
+                    r.primaryPct = 0.0
+                    r.limitPct = 14.5
+                    r.strawPct = 0.0
+                    r.trendPerHour = 0.0
+                    r.microText = "--"
+                    r.forecastText = getL10n("rhm_probe_empty_hint", "No harvested grain inside to sample")
+                    r.adviceText = ""
+                    r.severity = 1
+                    return
+                end
+
+                table.sort(grainCandidates, function(a, b)
+                    if a.totalLiters ~= b.totalLiters then return a.totalLiters > b.totalLiters end
+                    return a.ftIdx < b.ftIdx
+                end)
+
+                local pages = {}
+                local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+                for _, c in ipairs(grainCandidates) do
+                    local dispTitle = string.format("%s (%s)", c.cropTitle, formatSiloVolume(c.totalLiters))
+                    r.hasQuality = false
+                    r.impurityPct = 0.0
+                    r.crackedPct = 0.0
+                    r.grainGrade = 0
+                    r.qualityPriceMod = 0.0
+                    r.qualityMachineType = c.mType or "grain"
+                    if c.batch ~= nil then
+                        local ovM = (c.batch.moisture ~= nil and c.batch.moisture > 0.1) and c.batch.moisture or 0.0
+                        self:populateCropReading(
+                            spec, mSys, tx, tz, c.cropName, dispTitle, c.ftIdx,
+                            sourceTag, false, true, ovM, isExtSync, false
+                        )
+                        if r.valid == true and qMgr ~= nil and qMgr:getQualityMode() > 1 then
+                            local qMType = c.batch.machineType or c.mType
+                            if qMType ~= nil then
+                                local imp = c.batch.impurity or 0.0
+                                local crk = c.batch.cracked or 0.0
+                                local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, r.primaryPct, r.limitPct, hasExtMoist)
+                                r.hasQuality = true
+                                r.impurityPct = imp
+                                r.crackedPct = crk
+                                r.grainGrade = grade
+                                r.qualityPriceMod = priceMod
+                                r.qualityMachineType = qMType
+                            end
+                        end
+                    else
+                        r.valid = false
+                        r.isContainer = true
+                        r.title = dispTitle
+                        r.sourceTag = sourceTag
+                        r.statusBadge = "--"
+                        r.primaryPct = 0.0
+                        r.limitPct = 14.5
+                        r.strawPct = 0.0
+                        r.trendPerHour = 0.0
+                        r.microText = "--"
+                        r.forecastText = getL10n("rhm_probe_no_stored_data", "No moisture record for this load")
+                        r.adviceText = ""
+                        r.severity = 1
+                    end
+                    table.insert(pages, cloneReadingShallow(r))
+                end
+
+                local firstPage = pages[1]
+                for k, v in pairs(firstPage) do
+                    r[k] = v
+                end
+                r.isPersistent = true
+                r.siloPages = pages
+                r.siloPageIdx = 1
+                return
             end
         end
     end
@@ -1102,6 +1324,9 @@ end
 function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     local r = spec.reading
     r.instrumentMode = "soil"
+    r.isPersistent = false
+    r.siloPages = nil
+    r.siloPageIdx = 1
     r.hasQuality = false
     r.impurityPct = 0.0
     r.crackedPct = 0.0
@@ -1209,6 +1434,125 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
                             end
                         end
                     end
+                end
+            end
+        elseif obj ~= nil then
+            local placeable = (obj.spec_silo ~= nil or obj.spec_siloExtension ~= nil) and obj or obj.placeable
+            if placeable ~= nil and (placeable.spec_silo ~= nil or placeable.spec_siloExtension ~= nil) then
+                local storages = collectPlaceableStorages(placeable)
+                local siloLabel = (placeable.getName and placeable:getName())
+                    or (g_i18n and g_i18n:hasText("category_silos") and g_i18n:getText("category_silos"))
+                    or "SILO"
+                local sourceTag = string.upper(tostring(siloLabel))
+                local byFt = {}
+                for _, st in ipairs(storages) do
+                    local levels = (st.getFillLevels ~= nil and st:getFillLevels()) or st.fillLevels
+                    if levels ~= nil then
+                        for ftIdx, lvl in pairs(levels) do
+                            if lvl ~= nil and lvl > 1.0 and ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
+                                local qMType = RHM_GrainQualityManager.resolveQualityMachineType(ftIdx)
+                                if qMType == "root" then
+                                    local sKey = qMgr:resolveStorageKey(st)
+                                    local b = (sKey ~= nil and qMgr.getStorageBatch ~= nil) and qMgr:getStorageBatch(sKey, ftIdx) or nil
+                                    local rec = byFt[ftIdx]
+                                    if rec == nil then
+                                        local fn, ft = resolveCropFillInfo(ftIdx)
+                                        rec = {
+                                            ftIdx = ftIdx,
+                                            cropName = fn,
+                                            cropTitle = ft or fn or "Root Crop",
+                                            totalLiters = 0.0,
+                                            batch = nil,
+                                        }
+                                        byFt[ftIdx] = rec
+                                    end
+                                    rec.totalLiters = rec.totalLiters + lvl
+                                    if rec.batch == nil and b ~= nil then
+                                        rec.batch = b
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                local rootCandidates = {}
+                for _, rec in pairs(byFt) do
+                    table.insert(rootCandidates, rec)
+                end
+                if #rootCandidates > 0 then
+                    table.sort(rootCandidates, function(a, b)
+                        if a.totalLiters ~= b.totalLiters then return a.totalLiters > b.totalLiters end
+                        return a.ftIdx < b.ftIdx
+                    end)
+                    local pages = {}
+                    for _, c in ipairs(rootCandidates) do
+                        local dispTitle = string.format("%s (%s)", c.cropTitle, formatSiloVolume(c.totalLiters))
+                        local sample = (mSys ~= nil) and mSys:sampleInto(spec._sample, tx, tz, c.cropName, "root", false) or nil
+                        local limitPct = (sample and sample.moistureLimitPct) or 22.0
+                        local minDryPct = (sample and sample.moistureMinDryPct) or 14.0
+                        if c.batch ~= nil then
+                            local imp = c.batch.impurity or 0.0
+                            local crk = c.batch.cracked or 0.0
+                            local moist = (c.batch.moisture and c.batch.moisture > 0.1) and c.batch.moisture or 19.0
+                            local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
+                            r.mode = "grain"
+                            r.valid = true
+                            r.isContainer = true
+                            r.isExternalSource = false
+                            r.title = dispTitle
+                            r.sourceTag = sourceTag
+                            r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+                            r.primaryPct = moist
+                            r.limitPct = limitPct
+                            r.minDryPct = minDryPct
+                            r.hasQuality = true
+                            r.impurityPct = imp
+                            r.crackedPct = crk
+                            r.grainGrade = grade
+                            r.qualityPriceMod = priceMod
+                            r.qualityMachineType = "root"
+                            r.trendPerHour = 0.0
+                            r.microText = "--"
+                            r.forecastText = "--"
+                            r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                            if grade == 1 or grade == 2 then
+                                r.adviceText = getL10n("rhm_probe_adv_root_ok", "Clean load within standard limits")
+                                r.severity = 0
+                            else
+                                if imp > crk + 0.6 then
+                                    r.adviceText = getL10n("rhm_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
+                                elseif crk > imp + 0.6 then
+                                    r.adviceText = getL10n("rhm_probe_adv_root_bruise", "High bruising: reduce roller speed")
+                                else
+                                    r.adviceText = getL10n("rhm_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
+                                end
+                                r.severity = (grade == 3) and 2 or 3
+                            end
+                        else
+                            r.valid = false
+                            r.isContainer = true
+                            r.hasQuality = false
+                            r.title = dispTitle
+                            r.sourceTag = sourceTag
+                            r.statusBadge = "--"
+                            r.primaryPct = 0.0
+                            r.limitPct = limitPct
+                            r.trendPerHour = 0.0
+                            r.microText = "--"
+                            r.forecastText = getL10n("rhm_probe_no_stored_data", "No quality record for this load")
+                            r.adviceText = ""
+                            r.severity = 1
+                        end
+                        table.insert(pages, cloneReadingShallow(r))
+                    end
+                    local firstPage = pages[1]
+                    for k, v in pairs(firstPage) do
+                        r[k] = v
+                    end
+                    r.isPersistent = true
+                    r.siloPages = pages
+                    r.siloPageIdx = 1
+                    return
                 end
             end
         end

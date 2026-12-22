@@ -60,16 +60,32 @@ function RHM_ClogActionEvent:run(connection)
     local spec = vehicle.spec_rhm_Combine
     local clogSys = spec.cloggingSystem
 
-    -- Verify sender has farm access to this vehicle when sender connection is resolved
-    if connection ~= nil and g_currentMission ~= nil and g_currentMission.getHasPlayerPermission ~= nil then
-        local userManager = g_currentMission.userManager
-        local userId = userManager and userManager.getUserIdByConnection and userManager:getUserIdByConnection(connection)
-        if userId ~= nil then
-            local farm = g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId)
+    -- Fail-closed farm access verification for remote senders
+    if connection ~= nil and not connection:getIsServer() then
+        local user, userId = nil, nil
+        if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
+            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+        elseif g_currentMission and g_currentMission.userManager and g_currentMission.userManager.getUserIdByConnection then
+            userId = g_currentMission.userManager:getUserIdByConnection(connection)
+        end
+        if user == nil and userId == nil then
+            return
+        end
+        local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
+            or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
+        local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
+        if farm == nil or farm.farmId == nil or farm.farmId == 0 or (spectatorId ~= nil and farm.farmId == spectatorId) then
+            return
+        end
+        local ah = g_currentMission and g_currentMission.accessHandler
+        if ah and ah.canFarmAccess then
+            if not ah:canFarmAccess(farm.farmId, vehicle) then
+                return
+            end
+        else
             local vehicleFarmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or AccessHandler.EVERYONE
-            if farm ~= nil and vehicleFarmId ~= AccessHandler.EVERYONE and farm.farmId ~= vehicleFarmId then
-                local canTrade = g_currentMission.accessHandler and g_currentMission.accessHandler:canFarmAccessOtherId(farm.farmId, vehicleFarmId)
-                if not canTrade then
+            if vehicleFarmId ~= AccessHandler.EVERYONE and vehicleFarmId ~= 0 and farm.farmId ~= vehicleFarmId then
+                if not (ah and ah.canFarmAccessOtherId and ah:canFarmAccessOtherId(farm.farmId, vehicleFarmId)) then
                     return
                 end
             end
@@ -85,8 +101,28 @@ function RHM_ClogActionEvent:run(connection)
         if clogSys.clogState == RHM_CloggingSystem.STATE_BLOCKED and cloggingMode == 3 then
             return
         end
+        local speedKmh = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
+        if speedKmh > 3.0 or (clogSys.clogState < RHM_CloggingSystem.STATE_SLIP_CLUTCH and (clogSys.clogLevel or 0) <= 5.0) then
+            return
+        end
         clogSys:clearBlockage(vehicle)
     elseif self.actionType == RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE then
+        if clogSys.clogState ~= RHM_CloggingSystem.STATE_BLOCKED and (clogSys.clogLevel or 0) < 65.0 then
+            return
+        end
+        if connection ~= nil and not connection:getIsServer() and g_currentMission and g_currentMission.playerSystem and g_currentMission.playerSystem.getPlayerByConnection then
+            local player = g_currentMission.playerSystem:getPlayerByConnection(connection)
+            local pNode = player and player.rootNode
+            local vNode = vehicle.rootNode
+            if pNode ~= nil and pNode ~= 0 and vNode ~= nil and vNode ~= 0 and entityExists(pNode) and entityExists(vNode) then
+                local px, py, pz = getWorldTranslation(pNode)
+                local vx, vy, vz = getWorldTranslation(vNode)
+                local distSq = (px - vx) ^ 2 + (py - vy) ^ 2 + (pz - vz) ^ 2
+                if distSq > (16.0 * 16.0) then
+                    return
+                end
+            end
+        end
         clogSys:clearBlockage(vehicle)
     end
 
