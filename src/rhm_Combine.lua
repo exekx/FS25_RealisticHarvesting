@@ -4138,7 +4138,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 local isMoistOnIdle = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
                 local mRefIdle = isRootIdle and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
                 if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefIdle, spec.data.moistureLimit or 14.5, isRootIdle or hasExtIdle or not isMoistOnIdle)
+                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(
+                        spec.data.impurityPct, spec.data.crackedPct, mRefIdle, spec.data.moistureLimit or 14.5,
+                        isRootIdle or hasExtIdle or not isMoistOnIdle)
                 end
             end
         end
@@ -4326,7 +4328,9 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 local isMoistOnHdl = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
                 local mRefHdl = isRootHdl and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
                 if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefHdl, spec.data.moistureLimit or 14.5, isRootHdl or hasExtHdl or not isMoistOnHdl)
+                    spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(
+                        spec.data.impurityPct, spec.data.crackedPct, mRefHdl, spec.data.moistureLimit or 14.5,
+                        isRootHdl or hasExtHdl or not isMoistOnHdl)
                 end
             end
         end

@@ -610,7 +610,9 @@ function RHM_HarvestHistoryTrip:updateData()
 
     -- Enable / disable Reset Trip button based on user permissions
     local canManage = true
-    local localUserId = (g_localPlayer and g_localPlayer.userId) or (g_currentMission and g_currentMission.playerUserId) or (g_currentMission and g_currentMission.player and g_currentMission.player.userId)
+    local localUserId = (g_localPlayer and g_localPlayer.userId)
+        or (g_currentMission and g_currentMission.playerUserId)
+        or (g_currentMission and g_currentMission.player and g_currentMission.player.userId)
     if g_currentMission and g_currentMission.missionDynamicInfo.isMultiplayer and localUserId and g_farmManager then
         local user = g_currentMission.userManager and g_currentMission.userManager:getUserByUserId(localUserId)
         local realFarm = g_farmManager:getFarmById(farmId)

@@ -1030,7 +1030,9 @@ function RHMCombineCalibrationGUI:open(vehicle)
                 "ASYM_STRATEGIES",
                 "rhm_tut_strategies_title", "COUPLED CALIBRATION & STRATEGIES",
                 "rhm_tut_strategies_msg",
-                "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but increases cracked grain; stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim.",
+                "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but increases cracked grain; "
+                .. "stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; "
+                .. "Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim.",
                 0
             )
         end
@@ -4139,7 +4141,9 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
             self.lastScrollTimeStamp = g_time
             local isOemProf = (g_realisticHarvestManager and g_realisticHarvestManager.settings
                 and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (self.oemTab == 4)
-            if (isOemProf or (not isOemProf and self.activeTab == 2 and not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1))) and not self.isSaveModalOpen then
+            local isClassicTab2 = (not isOemProf and self.activeTab == 2
+                and not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1))
+            if (isOemProf or isClassicTab2) and not self.isSaveModalOpen then
                 local step = isFast and 3 or 1
                 self:scrollProfilesList(wheelUp and -step or step)
             elseif self.hoveredParameter then
@@ -4154,7 +4158,8 @@ function RHMCombineCalibrationGUI:mouseEvent(posX, posY, isDown, isUp, button)
         local sb = self.profileScrollbar
         local isOemProfSb = (g_realisticHarvestManager and g_realisticHarvestManager.settings
             and g_realisticHarvestManager.settings.terminalStyle ~= 1) and (self.oemTab == 4)
-        local isProfTabActive = isOemProfSb or (self.activeTab == 2 and (not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1)))
+        local isProfTabActive = isOemProfSb or (self.activeTab == 2
+            and not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.terminalStyle ~= 1))
         if sb and isProfTabActive and not self.isSaveModalOpen and
            posX >= sb.x and posX <= (sb.x + sb.w) and
            posY >= sb.y and posY <= (sb.y + sb.h) then

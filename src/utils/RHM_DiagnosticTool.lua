@@ -934,7 +934,8 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 5. Conditions, Weeds & Wear Breakdown
     table.insert(outLines, string.format(
         "Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Win=%.1f-%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, "
-        .. "Trend=%+.2f%%/h, Tag=%s, Rain=%s, Temp=%.1fC, Dry=%.2f, Frost=%.2f) | Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
+        .. "Trend=%+.2f%%/h, Tag=%s, Rain=%s, Temp=%.1fC, Dry=%.2f, Frost=%.2f) | "
+        .. "Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
         tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
         tonumber(c.mMinDry) or 0, tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
         fmtBool(c.isRaining), tonumber(c.ambientTempC) or 18.0, tonumber(c.drynessIndex) or 0.0, tonumber(c.soilFrost) or 0.0,

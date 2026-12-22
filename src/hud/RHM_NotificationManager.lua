@@ -134,7 +134,10 @@ function RHM_NotificationManager:load()
         self.probeSoilIconOverlay:setUVs(GuiUtils.getUVs({64, 320, 64, 64}, {1024, 1024}))
     end
 
-    addConsoleCommand("rhm_hint", "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade|hud|trip|chopper|calib_warn|calib_ok|weed|slope|wear|clog|quality|strategies|probe|overdry|sticky_soil|contract_tier]", "consoleCommandShowHint", self)
+    addConsoleCommand("rhm_hint",
+        "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade|hud|trip|chopper|"
+        .. "calib_warn|calib_ok|weed|slope|wear|clog|quality|strategies|probe|overdry|sticky_soil|contract_tier]",
+        "consoleCommandShowHint", self)
     addConsoleCommand("rhm_reset_hints", "Reset seen tutorial hints so they appear again", "consoleCommandResetHints", self)
 end
 
@@ -307,7 +310,9 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
     elseif name == "STRATEGIES" or name == "ASYM_STRATEGIES" or name == "17" then
         local title = g_i18n:hasText("rhm_tut_strategies_title") and g_i18n:getText("rhm_tut_strategies_title") or "COUPLED CALIBRATION & STRATEGIES"
         local msg = g_i18n:hasText("rhm_tut_strategies_msg") and g_i18n:getText("rhm_tut_strategies_msg") or
-            "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but raises cracked grain; stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim."
+            "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but raises cracked grain; "
+            .. "stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; "
+            .. "Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim."
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: ASYM_STRATEGIES"
     elseif name == "PROBE" or name == "HANDHELD_PROBE" or name == "18" then
@@ -335,7 +340,8 @@ function RHM_NotificationManager:consoleCommandShowHint(name)
         self:showNotification(title, msg, 0, false)
         return "Displayed hint: CONTRACT_TIER"
     else
-        return "Unknown hint name. Available: welcome, overload, loss, moisture, headland, upgrade, hud, trip, chopper, calib_warn, calib_ok, weed, slope, wear, clog, quality, strategies, probe, overdry, sticky_soil, contract_tier (or 1..21)"
+        return "Unknown hint name. Available: welcome, overload, loss, moisture, headland, upgrade, hud, trip, chopper, "
+            .. "calib_warn, calib_ok, weed, slope, wear, clog, quality, strategies, probe, overdry, sticky_soil, contract_tier (or 1..21)"
     end
 end
 

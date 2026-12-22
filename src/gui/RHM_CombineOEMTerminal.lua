@@ -1729,18 +1729,23 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
     local tiles
     if isRoot then
         tiles = {
-            { lbl = tr("rhm_oem_soil", "Soil"),   val = string.format("%.1f%%", soilPct), txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.cyan, barR = (soilPct - 10) / 28, barCol = (frostIdx >= 0.28) and C_FILL.ice or C_FILL.cyan, icon = "moisture" },
-            { lbl = tr("rhm_oem_frost", "Frost"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, frostIdx)) * 100 + 0.5)),  txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.text, barR = frostIdx, barCol = C_FILL.ice, icon = nil },
+            { lbl = tr("rhm_oem_soil", "Soil"),   val = string.format("%.1f%%", soilPct),
+              txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.cyan, barR = (soilPct - 10) / 28,
+              barCol = (frostIdx >= 0.28) and C_FILL.ice or C_FILL.cyan, icon = "moisture" },
+            { lbl = tr("rhm_oem_frost", "Frost"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, frostIdx)) * 100 + 0.5)),
+              txtCol = (frostIdx >= 0.28) and C_TXT.ice or C_TXT.text, barR = frostIdx, barCol = C_FILL.ice, icon = nil },
             { lbl = tr("rhm_oem_dew", "Dew"),     val = string.format("%d%%", dewPct),    txtCol = C_TXT.white, barR = dewPct / 100, barCol = C_FILL.cyan, icon = "tab_moisture" },
             { lbl = tr("rhm_oem_air", "Air"),     val = string.format("%s%.0f°C", tempC > 0 and "+" or "", tempC), txtCol = C_TXT.white, barR = tempRatio, barCol = tempCol, icon = nil },
         }
     else
         local moistMax = math.max(25, mLimit * 1.5)
         tiles = {
-            { lbl = tr("rhm_hud_hdr_moisture", "MOISTURE"), val = (mVal > 0.1) and string.format("%.1f%%", mVal) or "--", txtCol = mTxtCol, barR = (mVal > 0.1) and (mVal / moistMax) or 0, barCol = mFillCol, icon = "moisture" },
+            { lbl = tr("rhm_hud_hdr_moisture", "MOISTURE"), val = (mVal > 0.1) and string.format("%.1f%%", mVal) or "--",
+              txtCol = mTxtCol, barR = (mVal > 0.1) and (mVal / moistMax) or 0, barCol = mFillCol, icon = "moisture" },
             { lbl = tr("rhm_oem_dew", "Dew"),     val = string.format("%d%%", dewPct),   txtCol = C_TXT.white, barR = dewPct / 100, barCol = C_FILL.cyan, icon = "tab_moisture" },
             { lbl = tr("rhm_oem_air", "Air"),     val = string.format("%s%.0f°C", tempC > 0 and "+" or "", tempC), txtCol = C_TXT.white, barR = tempRatio, barCol = tempCol, icon = nil },
-            { lbl = tr("rhm_oem_dry_idx", "Dryness"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, dryIdx)) * 100 + 0.5)),   txtCol = (dryIdx > 0.15) and C_TXT.orange or C_TXT.text, barR = dryIdx, barCol = C_FILL.orange, icon = nil },
+            { lbl = tr("rhm_oem_dry_idx", "Dryness"), val = string.format("%d%%", math.floor(math.max(0, math.min(1, dryIdx)) * 100 + 0.5)),
+              txtCol = (dryIdx > 0.15) and C_TXT.orange or C_TXT.text, barR = dryIdx, barCol = C_FILL.orange, icon = nil },
         }
     end
 
@@ -1783,7 +1788,9 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
 
     local phx, phy, phw, phh = oemRect(gui, 30, 330, 349, 20)
     drawIconCentered(gui, "load", phx + (10 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), phy + phh * 0.5, 16, C_FILL.lime, fScale)
-    drawTextAt(phx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), phy + (phh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale, string.upper(tr("rhm_oem_power_balance", "POWER BALANCE")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
+    drawTextAt(phx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)),
+        phy + (phh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale,
+        string.upper(tr("rhm_oem_power_balance", "POWER BALANCE")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
     drawTextAt(phx + phw, phy + (phh - 11.2 * fScale * 0.72) * 0.5, 11.2 * fScale, string.format("%.0f / %.0f HP", pTot, effHp), C_TXT.white, RenderText.ALIGN_RIGHT, true)
 
     -- Thick 20px stacked HP capsule bar + targetEngineLoad tick (visible empty track even at 0 HP)
@@ -1862,7 +1869,9 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
 
     local whx, why, whw, whh = oemRect(gui, 421, 330, 349, 20)
     drawIconCentered(gui, "weed", whx + (10 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), why + whh * 0.5, 16, C_FILL.lime, fScale)
-    drawTextAt(whx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)), why + (whh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale, string.upper(tr("rhm_oem_field_mech", "SLOPE, WEEDS & WEAR")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
+    drawTextAt(whx + (26 * fScale) * ((g_screenHeight or 1080) / (g_screenWidth or 1920)),
+        why + (whh - 10.8 * fScale * 0.72) * 0.5, 10.8 * fScale,
+        string.upper(tr("rhm_oem_field_mech", "SLOPE, WEEDS & WEAR")), C_TXT.dim, RenderText.ALIGN_LEFT, true)
     if (lc and lc.hasSlopeCompensation) or (gui.activeVehicle and gui.activeVehicle.spec_slopeCompensation ~= nil) then
         local alx, aly, alw, alh = oemRect(gui, 682, 329, 88, 20)
         drawCard(gui, alx, aly, alw, alh, C_FILL.limeDarkBg, nil, 4)
@@ -1931,7 +1940,8 @@ local function drawSystemsTab(gui, spec, memory, machineType, packageLevel, isSt
         local tx, ty, tw, th = oemRect(gui, txArt, tyArt, 169, 82)
         drawCard(gui, tx, ty, tw, th, C_FILL.cardInner, nil, 5)
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.72, 9.2 * fScale, unitWearLbl, C_TXT.dim, RenderText.ALIGN_LEFT, false)
-        drawTextAt(tx + tw - (12 / 169) * tw, ty + th * 0.72, 9.2 * fScale, string.format("%.0f%%", combineWearPct), (combineWearPct >= 25) and C_TXT.amber or C_TXT.muted, RenderText.ALIGN_RIGHT, true)
+        drawTextAt(tx + tw - (12 / 169) * tw, ty + th * 0.72, 9.2 * fScale,
+            string.format("%.0f%%", combineWearPct), (combineWearPct >= 25) and C_TXT.amber or C_TXT.muted, RenderText.ALIGN_RIGHT, true)
         drawTextAt(tx + (12 / 169) * tw, ty + th * 0.38, 15.5 * fScale, string.format("+%.2f%%", mWearLoss), C_TXT.white, RenderText.ALIGN_LEFT, true)
         drawMiniBar(gui, txArt + 12, tyArt + 64, 145, 6, combineWearPct / 100.0, wearBarCol(combineWearPct))
     end
@@ -2028,7 +2038,9 @@ local function drawProfilesTab(gui, memory, machineType, packageLevel, isStrictT
         local bx0, by0, bw0, bh0 = oemRect(gui, px + 246, py + 12, 100, 20)
         drawCard(gui, bx0, by0, bw0, bh0, isFactory and C_FILL.cyanBadgeBg or (isSel and C_FILL.limeDarkBg or C_FILL.btnBg), nil, 4)
         local badgeTxt = isFactory and tr("rhm_oem_badge_factory", "FACTORY") or cropDisp
-        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 9.6 * fScale * 0.72) * 0.5, 9.6 * fScale, utf8FitText(badgeTxt, bw0 * 0.90, 9.6 * fScale, true), isFactory and C_TXT.cyan or (isSel and C_TXT.limeBright or C_TXT.text), RenderText.ALIGN_CENTER, true)
+        drawTextAt(bx0 + bw0 * 0.5, by0 + (bh0 - 9.6 * fScale * 0.72) * 0.5, 9.6 * fScale,
+            utf8FitText(badgeTxt, bw0 * 0.90, 9.6 * fScale, true),
+            isFactory and C_TXT.cyan or (isSel and C_TXT.limeBright or C_TXT.text), RenderText.ALIGN_CENTER, true)
 
         local s = pr.settings or {}
         local pMType = pr.machineType or machineType or "grain"
