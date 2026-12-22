@@ -863,12 +863,61 @@ function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
     rhm_Combine.syncCloggingData(vehicle, spec)
 end
 
+---EN: Captures spike-filtered live fuel consumption (L/h) on the server for MP client telemetry.
+---UA: Зчитує відфільтровану від спайків поточну витрату палива (л/год) на сервері для MP-клієнтів.
+function rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
+    if vehicle == nil or not vehicle.isServer or spec == nil or spec.data == nil then
+        return
+    end
+    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle))
+        or vehicle.rootVehicle or vehicle
+    local mSpec = carrier and carrier.spec_motorized
+    if mSpec == nil or not mSpec.isMotorStarted then
+        spec.data.fuelUsageLh = 0
+        return
+    end
+    local maxValidLh = spec._rhmMaxValidFuelLh
+    if maxValidLh == nil then
+        local bestUsage = 0
+        local consumers = mSpec.consumers
+        if consumers ~= nil then
+            for _, c in pairs(consumers) do
+                if c ~= nil and c.permanentConsumption and (c.usage or 0) > bestUsage then
+                    local ft = c.fillType
+                    if ft == FillType.DIESEL or ft == FillType.ELECTRICCHARGE or ft == FillType.METHANE then
+                        bestUsage = c.usage
+                    end
+                end
+            end
+        end
+        maxValidLh = math.max(450.0, bestUsage * 3600000.0 * 4.5)
+        spec._rhmMaxValidFuelLh = maxValidLh
+    end
+
+    local raw = mSpec.lastFuelUsage or 0
+    local disp = mSpec.lastFuelUsageDisplay or 0
+    if raw > maxValidLh then
+        if (spec.data.fuelUsageLh or 0) <= 0 then
+            spec.data.fuelUsageLh = (disp > 0 and disp <= maxValidLh) and disp or 0
+        end
+    elseif raw < 0.001 then
+        if (spec.data.fuelUsageLh or 0) > 1.0 and disp > 0.1 then
+            -- Hold previous value across single-frame helperBuyFuel 0 L/h dip
+        else
+            spec.data.fuelUsageLh = 0
+        end
+    else
+        spec.data.fuelUsageLh = raw
+    end
+end
+
 ---EN: Throttled server dirty-flag synchronization shared across active, headland, and idle states.
 ---UA: Тротлінгова синхронізація dirty-прапорців сервера, спільна для активного, розворотного та неактивного станів.
 function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowIdleHeartbeat, perfDiag, perfT0)
     if vehicle == nil or not vehicle.isServer or spec == nil then
         return false
     end
+    rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
     local now = g_currentMission and g_currentMission.time or g_time or 0
     local interval = spec.dataUpdateInterval or 200
     local lastUpdate = spec.lastDataUpdateTime or 0
@@ -902,6 +951,7 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         elseif math.abs((spec.tankImpurityPct or -1) - (last.tankImpurityPct or -1)) > 0.15 then hasSignificantChange = true
         elseif math.abs((spec.tankCrackedPct or -1) - (last.tankCrackedPct or -1)) > 0.15 then hasSignificantChange = true
         elseif data.grainGrade ~= last.grainGrade then hasSignificantChange = true
+        elseif math.abs((data.fuelUsageLh or 0) - (last.fuelUsageLh or 0)) > 0.8 then hasSignificantChange = true
         end
     end
 
@@ -927,6 +977,7 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
         last.tankImpurityPct = spec.tankImpurityPct or -1
         last.tankCrackedPct = spec.tankCrackedPct or -1
         last.grainGrade = data.grainGrade or 0
+        last.fuelUsageLh = data.fuelUsageLh or 0
 
         local flag = spec.dirtyFlag
         if type(flag) == "number" and flag > 0 and flag <= 2147483648 then
@@ -1266,7 +1317,8 @@ function rhm_Combine:onLoad(savegame)
         clogLevel = 0,         -- EN: Feeder/drum clogging buildup (0-100%) / UA: Рівень забивання молотарки (0-100%)
         clogState = 0,         -- EN: 0=normal, 1=warning, 2=slipClutch, 3=blocked / UA: 0=норма, 1=попередження, 2=муфта, 3=забито
         clogCause = 0,         -- EN: Primary clogging cause code / UA: Код причини забивання
-        isClogReversing = false
+        isClogReversing = false,
+        fuelUsageLh = 0        -- EN: Server-synced live fuel burn rate (L/h) / UA: Синхронізована витрата палива (л/год)
     }
     spec._moistureSample = {}
     spec._idleMoistureTimer = 0
@@ -5476,6 +5528,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
         streamWriteUInt8(streamId, 255) -- tankImpurityPct * 10 (255=nil)
         streamWriteUInt8(streamId, 255) -- tankCrackedPct * 10 (255=nil)
         streamWriteUInt8(streamId, 0)   -- grainGrade
+        streamWriteUInt16(streamId, 0)  -- fuelUsageLh * 10
         -- RHM_CombineMemory: write defaults
         streamWriteUInt8(streamId, 50)  -- fan
         streamWriteUInt8(streamId, 50)  -- rotor
@@ -5531,6 +5584,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
     streamWriteUInt8(streamId, (spec.tankImpurityPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankImpurityPct * 10)) + 0.5) or 255)
     streamWriteUInt8(streamId, (spec.tankCrackedPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankCrackedPct * 10)) + 0.5) or 255)
     streamWriteUInt8(streamId, math.max(0, math.min(4, spec.data.grainGrade or 0)))
+    streamWriteUInt16(streamId, math.floor(math.max(0, math.min(6553.5, spec.data.fuelUsageLh or 0)) * 10 + 0.5))
 
     -- RHM_CombineMemory settings (sync on initial connect)
     local mem = spec.combineMemory
@@ -5621,6 +5675,7 @@ function rhm_Combine:onReadStream(streamId, connection)
         for _ = 1, 5 do streamReadUInt16(streamId) end -- powerBase/Header/Process/Chopper/Soil
         for _ = 1, 2 do streamReadInt16(streamId) end  -- bodyRoll/bodyPitch
         for _ = 1, 8 do streamReadUInt8(streamId) end  -- tailings/sep/cln/imp/crk/tankImp/tankCrk/grade
+        streamReadUInt16(streamId)                     -- fuelUsageLh * 10
         -- RHM_CombineMemory defaults (skip)
         streamReadUInt8(streamId)
         streamReadUInt8(streamId)
@@ -5701,6 +5756,7 @@ function rhm_Combine:onReadStream(streamId, connection)
     spec.tankImpurityPct = (initTankImp ~= nil and initTankImp < 255) and (initTankImp * 0.1) or nil
     spec.tankCrackedPct = (initTankCrk ~= nil and initTankCrk < 255) and (initTankCrk * 0.1) or nil
     spec.data.grainGrade = streamReadUInt8(streamId) or 0
+    spec.data.fuelUsageLh = (streamReadUInt16(streamId) or 0) * 0.1
     local initMT = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
     local initQmOn = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
     spec.data.hasQualitySupport = initQmOn and (spec.data.grainGrade > 0 or initMT == "grain" or initMT == "root" or initMT == "grape" or initMT == "olive")
@@ -5896,6 +5952,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
             spec.tankImpurityPct = (updTankImp ~= nil and updTankImp < 255) and (updTankImp * 0.1) or nil
             spec.tankCrackedPct = (updTankCrk ~= nil and updTankCrk < 255) and (updTankCrk * 0.1) or nil
             spec.data.grainGrade = streamReadUInt8(streamId) or 0
+            spec.data.fuelUsageLh = (streamReadUInt16(streamId) or 0) * 0.1
             local updMT = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
             local updQmOn = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
             spec.data.hasQualitySupport = updQmOn and (spec.data.grainGrade > 0 or updMT == "grain" or updMT == "root" or updMT == "grape" or updMT == "olive")
@@ -6082,6 +6139,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
             streamWriteUInt8(streamId, (spec.tankImpurityPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankImpurityPct * 10)) + 0.5) or 255)
             streamWriteUInt8(streamId, (spec.tankCrackedPct ~= nil) and math.floor(math.max(0, math.min(250, spec.tankCrackedPct * 10)) + 0.5) or 255)
             streamWriteUInt8(streamId, math.max(0, math.min(4, data.grainGrade or 0)))
+            streamWriteUInt16(streamId, math.floor(math.max(0, math.min(6553.5, data.fuelUsageLh or 0)) * 10 + 0.5))
 
             -- Active machine trip odometer
             local trip = spec.trip

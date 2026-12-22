@@ -657,6 +657,9 @@ function RHM_DiagnosticTool:collectHarvesters()
                 local dispFuel = (mSpec and mSpec.lastFuelUsageDisplay) or 0
                 safeFuelLh = (dispFuel <= 600.0) and dispFuel or 0
             end
+            if safeFuelLh <= 0.001 and spec and spec.data and (spec.data.fuelUsageLh or 0) > 0 then
+                safeFuelLh = spec.data.fuelUsageLh
+            end
 
             local item = {
                 vehicle = veh,

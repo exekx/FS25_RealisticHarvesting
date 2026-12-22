@@ -1563,8 +1563,10 @@ local function getMachineWearAndFuel(vehicle)
         end
     end
     local carrier = (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle or vehicle
-    if carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage then
-        fuelLh = math.max(0, carrier.spec_motorized.lastFuelUsage)
+    if carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage and carrier.spec_motorized.lastFuelUsage > 0 then
+        fuelLh = carrier.spec_motorized.lastFuelUsage
+    elseif vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.data and (vehicle.spec_rhm_Combine.data.fuelUsageLh or 0) > 0 then
+        fuelLh = vehicle.spec_rhm_Combine.data.fuelUsageLh
     end
     return combineWearPct, cutterWearPct, fuelLh
 end
