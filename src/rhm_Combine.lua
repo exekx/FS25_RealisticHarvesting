@@ -1639,7 +1639,7 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
                 or math.abs(newM - lastSyncVal) >= 0.25
                 or (now - lastSyncTime) >= 1500
             )
-            ms:setContainerMoisture(object.uniqueId, newM, targetFt, shouldBroadcast)
+            ms:setContainerMoisture(object.uniqueId, newM, targetFt, shouldBroadcast, object)
             if shouldBroadcast then
                 object._rhmLastMoistSyncVal = newM
                 object._rhmLastMoistSyncTime = now

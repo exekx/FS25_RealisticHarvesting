@@ -874,7 +874,12 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                     end
                                 end
                             else
-                                if qMgr ~= nil and obj.uniqueId ~= nil then
+                                if qMgr ~= nil and qMgr.getVehicleBatchForObject ~= nil then
+                                    matchedBatch = qMgr:getVehicleBatchForObject(obj, i)
+                                    if matchedBatch == nil and qMgr.getFirstVehicleBatchForObject ~= nil then
+                                        matchedBatch = qMgr:getFirstVehicleBatchForObject(obj)
+                                    end
+                                elseif qMgr ~= nil and obj.uniqueId ~= nil then
                                     matchedBatch = qMgr:getVehicleBatch(obj.uniqueId, i)
                                     if matchedBatch == nil then
                                         matchedBatch = qMgr:getFirstVehicleBatch(obj.uniqueId)
@@ -889,8 +894,13 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                 if overrideMoisture == nil and matchedBatch ~= nil and (matchedBatch.moisture or 0) > 0.1 then
                                     overrideMoisture = matchedBatch.moisture
                                 end
-                                if overrideMoisture == nil and mSys ~= nil and mSys.getContainerMoisture ~= nil and obj.uniqueId ~= nil then
-                                    local storedM = mSys:getContainerMoisture(obj.uniqueId)
+                                if overrideMoisture == nil and mSys ~= nil then
+                                    local storedM = nil
+                                    if mSys.getContainerMoistureForVehicle ~= nil then
+                                        storedM = mSys:getContainerMoistureForVehicle(obj)
+                                    elseif mSys.getContainerMoisture ~= nil and obj.uniqueId ~= nil then
+                                        storedM = mSys:getContainerMoisture(obj.uniqueId)
+                                    end
                                     if storedM ~= nil and storedM > 0 then
                                         overrideMoisture = storedM
                                     end
@@ -908,8 +918,12 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
             if cropName == nil then
                 if not isCombineObj then
                     obj.rhmStoredMoisturePct = nil
-                    if mSys ~= nil and mSys.setContainerMoisture ~= nil and obj.uniqueId ~= nil then
-                        mSys:setContainerMoisture(obj.uniqueId, nil, nil, g_server ~= nil)
+                    if mSys ~= nil then
+                        if mSys.clearContainerMoistureForVehicle ~= nil then
+                            mSys:clearContainerMoistureForVehicle(obj, g_server ~= nil)
+                        elseif mSys.setContainerMoisture ~= nil and obj.uniqueId ~= nil then
+                            mSys:setContainerMoisture(obj.uniqueId, nil, nil, g_server ~= nil, obj)
+                        end
                     end
                 end
                 r.valid = false
@@ -984,10 +998,14 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                 local fn, ft = resolveCropFillInfo(ftIdx)
                                 if fn ~= nil and not SILO_EXCLUDED_FILLS[string.upper(fn)] then
                                     local b = nil
-                                    if qMgr ~= nil and qMgr.getStorageBatch ~= nil then
-                                        local sKey = qMgr:resolveStorageKey(st)
-                                        if sKey ~= nil then
-                                            b = qMgr:getStorageBatch(sKey, ftIdx)
+                                    if qMgr ~= nil then
+                                        if qMgr.getStorageBatchForObject ~= nil then
+                                            b = qMgr:getStorageBatchForObject(st, ftIdx)
+                                        elseif qMgr.getStorageBatch ~= nil then
+                                            local sKey = qMgr:resolveStorageKey(st)
+                                            if sKey ~= nil then
+                                                b = qMgr:getStorageBatch(sKey, ftIdx)
+                                            end
                                         end
                                     end
                                     local rec = byFt[ftIdx]
@@ -1365,8 +1383,11 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
                                     moist = (cSpec.tankMoisturePct ~= nil and cSpec.tankMoisturePct > 0.1) and cSpec.tankMoisturePct
                                         or (cSpec.data and cSpec.data.moisture) or 19.0
                                 end
-                            elseif obj.uniqueId ~= nil then
-                                local batch = qMgr:getVehicleBatch(obj.uniqueId, i) or qMgr:getFirstVehicleBatch(obj.uniqueId)
+                            else
+                                local batch = (qMgr.getVehicleBatchForObject ~= nil)
+                                    and (qMgr:getVehicleBatchForObject(obj, i) or qMgr:getFirstVehicleBatchForObject(obj))
+                                    or (obj.uniqueId ~= nil and (qMgr:getVehicleBatch(obj.uniqueId, i) or qMgr:getFirstVehicleBatch(obj.uniqueId)))
+                                    or nil
                                 if batch ~= nil and batch.machineType == "root" then
                                     imp = batch.impurity or 0.0
                                     crk = batch.cracked or 0.0
@@ -1452,8 +1473,13 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
                             if lvl ~= nil and lvl > 1.0 and ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
                                 local qMType = RHM_GrainQualityManager.resolveQualityMachineType(ftIdx)
                                 if qMType == "root" then
-                                    local sKey = qMgr:resolveStorageKey(st)
-                                    local b = (sKey ~= nil and qMgr.getStorageBatch ~= nil) and qMgr:getStorageBatch(sKey, ftIdx) or nil
+                                    local b = nil
+                                    if qMgr.getStorageBatchForObject ~= nil then
+                                        b = qMgr:getStorageBatchForObject(st, ftIdx)
+                                    else
+                                        local sKey = qMgr:resolveStorageKey(st)
+                                        b = (sKey ~= nil and qMgr.getStorageBatch ~= nil) and qMgr:getStorageBatch(sKey, ftIdx) or nil
+                                    end
                                     local rec = byFt[ftIdx]
                                     if rec == nil then
                                         local fn, ft = resolveCropFillInfo(ftIdx)

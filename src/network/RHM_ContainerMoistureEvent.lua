@@ -3,9 +3,9 @@
 -- Realistic Harvesting Mod - Trailer / Container Moisture Sync Event (FS25)
 -- ============================================================================
 -- EN: Server-to-client synchronization event replicating weighted moisture records
---     for trailers and transport containers (by vehicle uniqueId).
+--     for trailers and transport containers keyed by native network object ID.
 -- UA: Сервер->клієнт подія синхронізації зваженої вологості зерна в причепах
---     та контейнерах (за uniqueId техніки).
+--     та контейнерах (за нативним мережевим ID двигуна).
 -- ============================================================================
 
 RHM_ContainerMoistureEvent = {}
@@ -18,28 +18,32 @@ function RHM_ContainerMoistureEvent.emptyNew()
 end
 
 ---Creates a single or batch container moisture synchronization event.
----@param entriesOrUid table|string Either an array of `{ uid, moisture, fillType }` entries or a single uniqueId string
----@param moisturePct number|nil Moisture % (`<= 0` clears the entry) when passing a single uniqueId
----@param fillTypeIdx number|nil Optional FillType index when passing a single uniqueId
-function RHM_ContainerMoistureEvent.new(entriesOrUid, moisturePct, fillTypeIdx)
+---@param entriesOrNetObjId table|number Either an array of `{ netObjId, moisture, fillType }` entries or a single netObjId
+---@param moisturePct number|nil Moisture % (`<= 0` clears the entry) when passing a single netObjId
+---@param fillTypeIdx number|nil Optional FillType index when passing a single netObjId
+function RHM_ContainerMoistureEvent.new(entriesOrNetObjId, moisturePct, fillTypeIdx)
     local self = RHM_ContainerMoistureEvent.emptyNew()
     self.entries = {}
-    if type(entriesOrUid) == "table" then
-        for _, e in ipairs(entriesOrUid) do
-            if type(e) == "table" and type(e.uid) == "string" and e.uid ~= "" then
+    if type(entriesOrNetObjId) == "table" then
+        for _, e in ipairs(entriesOrNetObjId) do
+            local nid = (type(e) == "table") and tonumber(e.netObjId) or nil
+            if nid ~= nil and nid > 0 then
                 table.insert(self.entries, {
-                    uid = e.uid,
+                    netObjId = nid,
                     moisture = tonumber(e.moisture) or 0.0,
                     fillType = tonumber(e.fillType) or 0
                 })
             end
         end
-    elseif type(entriesOrUid) == "string" and entriesOrUid ~= "" then
-        table.insert(self.entries, {
-            uid = entriesOrUid,
-            moisture = tonumber(moisturePct) or 0.0,
-            fillType = tonumber(fillTypeIdx) or 0
-        })
+    else
+        local nid = tonumber(entriesOrNetObjId)
+        if nid ~= nil and nid > 0 then
+            table.insert(self.entries, {
+                netObjId = nid,
+                moisture = tonumber(moisturePct) or 0.0,
+                fillType = tonumber(fillTypeIdx) or 0
+            })
+        end
     end
     return self
 end
@@ -49,7 +53,7 @@ function RHM_ContainerMoistureEvent:writeStream(streamId, connection)
     streamWriteUInt16(streamId, count)
     for i = 1, count do
         local e = self.entries[i]
-        streamWriteString(streamId, e.uid or "")
+        NetworkUtil.writeNodeObjectId(streamId, e.netObjId)
         streamWriteFloat32(streamId, e.moisture or 0.0)
         streamWriteUInt16(streamId, math.max(0, math.floor(e.fillType or 0)))
     end
@@ -59,12 +63,12 @@ function RHM_ContainerMoistureEvent:readStream(streamId, connection)
     local count = streamReadUInt16(streamId) or 0
     self.entries = {}
     for _ = 1, count do
-        local uid = streamReadString(streamId)
+        local netObjId = NetworkUtil.readNodeObjectId(streamId)
         local moisture = streamReadFloat32(streamId)
         local fillType = streamReadUInt16(streamId)
-        if uid ~= nil and uid ~= "" then
+        if netObjId ~= nil and netObjId > 0 then
             table.insert(self.entries, {
-                uid = uid,
+                netObjId = netObjId,
                 moisture = moisture,
                 fillType = fillType
             })
@@ -80,9 +84,9 @@ function RHM_ContainerMoistureEvent:run(connection)
     end
     local manager = g_realisticHarvestManager
     local ms = manager and manager.moistureSystem
-    if ms ~= nil and ms.applySyncedContainerMoisture ~= nil and self.entries ~= nil then
+    if ms ~= nil and ms.applySyncedContainerMoistureByNetId ~= nil and self.entries ~= nil then
         for _, e in ipairs(self.entries) do
-            ms:applySyncedContainerMoisture(e.uid, e.moisture, e.fillType)
+            ms:applySyncedContainerMoistureByNetId(e.netObjId, e.moisture, e.fillType)
         end
     end
 end

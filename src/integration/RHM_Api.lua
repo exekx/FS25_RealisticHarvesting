@@ -2167,12 +2167,19 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
         }
     end
 
-    if qm == nil or type(vehicle.uniqueId) ~= "string" or vehicle.uniqueId == "" then
+    if qm == nil then
         return nil
     end
-    local batch = (fillUnitIndex ~= nil)
-        and qm:getVehicleBatch(vehicle.uniqueId, fillUnitIndex)
-        or qm:getFirstVehicleBatch(vehicle.uniqueId)
+    local batch = nil
+    if fillUnitIndex ~= nil then
+        batch = (qm.getVehicleBatchForObject ~= nil)
+            and qm:getVehicleBatchForObject(vehicle, fillUnitIndex)
+            or qm:getVehicleBatch(vehicle.uniqueId, fillUnitIndex)
+    else
+        batch = (qm.getFirstVehicleBatchForObject ~= nil)
+            and qm:getFirstVehicleBatchForObject(vehicle)
+            or qm:getFirstVehicleBatch(vehicle.uniqueId)
+    end
     if batch == nil then
         return nil
     end

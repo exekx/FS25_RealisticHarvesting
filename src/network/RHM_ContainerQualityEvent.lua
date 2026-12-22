@@ -3,10 +3,10 @@
 -- Realistic Harvesting Mod - Trailer / Container Quality Sync Event (FS25)
 -- ============================================================================
 -- EN: Server-to-client synchronization event replicating volume-weighted crop
---     quality and moisture batches for trailers and transport containers
---     keyed by (vehicle uniqueId, fillUnitIndex).
+--     quality and moisture batches for trailers and silo storages keyed by
+--     native GIANTS Engine 10 network object ID (NetworkUtil.getObjectId).
 -- UA: Сервер->клієнт подія синхронізації зваженої якості та вологості врожаю
---     в причепах та транспортних контейнерах (за uniqueId та індексом секції).
+--     в причепах і силосних сховищах (за нативним мережевим ID двигуна).
 -- ============================================================================
 
 RHM_ContainerQualityEvent = {}
@@ -19,22 +19,24 @@ function RHM_ContainerQualityEvent.emptyNew()
 end
 
 ---Creates a single or batch container/storage quality synchronization event.
----For storage/silo entries, pass fuIdx=0 and uid=storageKey (fillType=0 clears entire storage; moisture<-0.5 clears single fillType).
----@param entriesOrUid table|string Either an array of batch entries or a single vehicle uniqueId / storageKey
+---For storage/silo entries, pass fuIdx=0 and netObjId=NetworkUtil.getObjectId(storage)
+---(fillType=0 clears entire storage; moisture<-0.5 clears single fillType).
+---@param entriesOrNetObjId table|number Either an array of batch entries or a single network object ID
 ---@param fuIdx number|nil FillUnit index (1..255 for vehicle, 0 for storage/silo)
 ---@param fillType number|nil FillType index (`0` clears entry)
 ---@param moisture number|nil Weighted moisture (%)
 ---@param impurity number|nil Weighted impurity / dirt tare / leaves (%)
 ---@param cracked number|nil Weighted cracked / bruised (%)
 ---@param mTypeCode number|nil 1=grain, 2=root, 3=specialty
-function RHM_ContainerQualityEvent.new(entriesOrUid, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
+function RHM_ContainerQualityEvent.new(entriesOrNetObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
     local self = RHM_ContainerQualityEvent.emptyNew()
     self.entries = {}
-    if type(entriesOrUid) == "table" then
-        for _, e in ipairs(entriesOrUid) do
-            if type(e) == "table" and type(e.uid) == "string" and e.uid ~= "" then
+    if type(entriesOrNetObjId) == "table" then
+        for _, e in ipairs(entriesOrNetObjId) do
+            local nid = (type(e) == "table") and tonumber(e.netObjId) or nil
+            if nid ~= nil and nid > 0 then
                 table.insert(self.entries, {
-                    uid = e.uid,
+                    netObjId = nid,
                     fuIdx = math.max(0, math.min(255, math.floor(tonumber(e.fuIdx) or 0))),
                     fillType = math.max(0, math.floor(tonumber(e.fillType) or 0)),
                     moisture = tonumber(e.moisture) or 0.0,
@@ -44,16 +46,19 @@ function RHM_ContainerQualityEvent.new(entriesOrUid, fuIdx, fillType, moisture, 
                 })
             end
         end
-    elseif type(entriesOrUid) == "string" and entriesOrUid ~= "" then
-        table.insert(self.entries, {
-            uid = entriesOrUid,
-            fuIdx = math.max(0, math.min(255, math.floor(tonumber(fuIdx) or 0))),
-            fillType = math.max(0, math.floor(tonumber(fillType) or 0)),
-            moisture = tonumber(moisture) or 0.0,
-            impurity = tonumber(impurity) or 0.0,
-            cracked = tonumber(cracked) or 0.0,
-            mTypeCode = math.max(1, math.min(3, math.floor(tonumber(mTypeCode) or 1)))
-        })
+    else
+        local nid = tonumber(entriesOrNetObjId)
+        if nid ~= nil and nid > 0 then
+            table.insert(self.entries, {
+                netObjId = nid,
+                fuIdx = math.max(0, math.min(255, math.floor(tonumber(fuIdx) or 0))),
+                fillType = math.max(0, math.floor(tonumber(fillType) or 0)),
+                moisture = tonumber(moisture) or 0.0,
+                impurity = tonumber(impurity) or 0.0,
+                cracked = tonumber(cracked) or 0.0,
+                mTypeCode = math.max(1, math.min(3, math.floor(tonumber(mTypeCode) or 1)))
+            })
+        end
     end
     return self
 end
@@ -63,7 +68,7 @@ function RHM_ContainerQualityEvent:writeStream(streamId, connection)
     streamWriteUInt16(streamId, count)
     for i = 1, count do
         local e = self.entries[i]
-        streamWriteString(streamId, e.uid or "")
+        NetworkUtil.writeNodeObjectId(streamId, e.netObjId)
         streamWriteUInt8(streamId, math.max(0, math.min(255, math.floor(e.fuIdx or 0))))
         streamWriteUInt16(streamId, math.max(0, math.floor(e.fillType or 0)))
         streamWriteFloat32(streamId, e.moisture or 0.0)
@@ -77,16 +82,16 @@ function RHM_ContainerQualityEvent:readStream(streamId, connection)
     local count = streamReadUInt16(streamId) or 0
     self.entries = {}
     for _ = 1, count do
-        local uid = streamReadString(streamId)
+        local netObjId = NetworkUtil.readNodeObjectId(streamId)
         local fuIdx = streamReadUInt8(streamId)
         local fillType = streamReadUInt16(streamId)
         local moisture = streamReadFloat32(streamId)
         local impurity = streamReadFloat32(streamId)
         local cracked = streamReadFloat32(streamId)
         local mTypeCode = streamReadUInt8(streamId)
-        if uid ~= nil and uid ~= "" then
+        if netObjId ~= nil and netObjId > 0 then
             table.insert(self.entries, {
-                uid = uid,
+                netObjId = netObjId,
                 fuIdx = fuIdx,
                 fillType = fillType,
                 moisture = moisture,
@@ -108,22 +113,28 @@ function RHM_ContainerQualityEvent:run(connection)
     local qm = manager and manager.grainQualityManager
     if qm ~= nil and self.entries ~= nil then
         for _, e in ipairs(self.entries) do
-            if (e.fuIdx or 0) == 0 then
-                if (e.fillType or 0) <= 0 then
-                    if qm.applySyncedStorageClear ~= nil then
-                        qm:applySyncedStorageClear(e.uid)
+            if (e.netObjId or 0) > 0 then
+                if (e.fuIdx or 0) == 0 then
+                    if (e.fillType or 0) <= 0 then
+                        if qm.applySyncedStorageClearByNetId ~= nil then
+                            qm:applySyncedStorageClearByNetId(e.netObjId)
+                        end
+                    elseif (e.moisture or 0.0) < -0.5 then
+                        if qm.applySyncedStorageBatchByNetId ~= nil then
+                            qm:applySyncedStorageBatchByNetId(e.netObjId, e.fillType, nil)
+                        end
+                    else
+                        if qm.applySyncedStorageBatchByNetId ~= nil then
+                            qm:applySyncedStorageBatchByNetId(
+                                e.netObjId, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode
+                            )
+                        end
                     end
-                elseif (e.moisture or 0.0) < -0.5 then
-                    if qm.applySyncedStorageBatch ~= nil then
-                        qm:applySyncedStorageBatch(e.uid, e.fillType, nil)
-                    end
-                else
-                    if qm.applySyncedStorageBatch ~= nil then
-                        qm:applySyncedStorageBatch(e.uid, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode)
-                    end
+                elseif qm.applySyncedVehicleBatchByNetId ~= nil then
+                    qm:applySyncedVehicleBatchByNetId(
+                        e.netObjId, e.fuIdx, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode
+                    )
                 end
-            elseif qm.applySyncedVehicleBatch ~= nil then
-                qm:applySyncedVehicleBatch(e.uid, e.fuIdx, e.fillType, e.moisture, e.impurity, e.cracked, e.mTypeCode)
             end
         end
     end

@@ -615,6 +615,8 @@ function RHM_MoistureSystem.new()
 
     -- Stored trailer / container moisture records keyed by vehicle.uniqueId
     self.containerMoisture = {}
+    -- Client-side replicated container moisture records keyed by native NetworkUtil objectId
+    self.clientContainerMoistureByNetId = {}
 
     -- Cached environmental trend snapshot (updated every simulation tick)
     self.lastPrecipIntensity = 0.0
@@ -647,6 +649,7 @@ function RHM_MoistureSystem:delete()
     self.siteCacheCount = 0
     self.profileCache = {}
     self.containerMoisture = {}
+    self.clientContainerMoistureByNetId = {}
     self._engineCategoryBuilt = false
     self._engineGrainSet = {}
     self._engineForageSet = {}
@@ -934,11 +937,15 @@ function RHM_MoistureSystem:sendInitialStateToClient(connection)
         local batch = {}
         for uid, entry in pairs(self.containerMoisture) do
             if type(entry) == "table" and (entry.moisture or 0) > 0 then
-                table.insert(batch, {
-                    uid = uid,
-                    moisture = entry.moisture,
-                    fillType = entry.fillType or 0
-                })
+                local veh = findVehicleByUniqueId(uid)
+                local netId = getVehicleNetObjId(veh)
+                if netId ~= nil and netId > 0 then
+                    table.insert(batch, {
+                        netObjId = netId,
+                        moisture = entry.moisture,
+                        fillType = entry.fillType or 0
+                    })
+                end
             end
         end
         if #batch > 0 then
@@ -982,6 +989,16 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
     end
 end
 
+local function getVehicleNetObjId(veh)
+    if veh ~= nil and NetworkUtil ~= nil and NetworkUtil.getObjectId ~= nil then
+        local nid = NetworkUtil.getObjectId(veh)
+        if nid ~= nil and nid > 0 then
+            return nid
+        end
+    end
+    return nil
+end
+
 local function findVehicleByUniqueId(uid)
     if type(uid) ~= "string" or uid == "" then
         return nil
@@ -999,16 +1016,16 @@ local function findVehicleByUniqueId(uid)
     return nil
 end
 
-function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx)
+function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx, vehicleObj)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return
     end
     self.containerMoisture = self.containerMoisture or {}
     local m = tonumber(moisturePct) or 0.0
     local ft = tonumber(fillTypeIdx) or 0
+    local veh = vehicleObj or findVehicleByUniqueId(uniqueId)
     if m <= 0.01 then
         self.containerMoisture[uniqueId] = nil
-        local veh = findVehicleByUniqueId(uniqueId)
         if veh ~= nil then
             veh.rhmStoredMoisturePct = nil
         end
@@ -1017,22 +1034,57 @@ function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, 
             moisture = m,
             fillType = ft
         }
-        local veh = findVehicleByUniqueId(uniqueId)
         if veh ~= nil then
             veh.rhmStoredMoisturePct = m
         end
     end
 end
 
-function RHM_MoistureSystem:setContainerMoisture(uniqueId, moisturePct, fillTypeIdx, shouldBroadcast)
+function RHM_MoistureSystem:applySyncedContainerMoistureByNetId(netObjId, moisturePct, fillTypeIdx)
+    if netObjId == nil or netObjId <= 0 then
+        return
+    end
+    self.clientContainerMoistureByNetId = self.clientContainerMoistureByNetId or {}
+    self.containerMoisture = self.containerMoisture or {}
+    local m = tonumber(moisturePct) or 0.0
+    local ft = tonumber(fillTypeIdx) or 0
+    if m <= 0.01 then
+        self.clientContainerMoistureByNetId[netObjId] = nil
+    else
+        self.clientContainerMoistureByNetId[netObjId] = {
+            moisture = m,
+            fillType = ft
+        }
+    end
+    local veh = (NetworkUtil ~= nil and NetworkUtil.getObject ~= nil) and NetworkUtil.getObject(netObjId) or nil
+    if veh ~= nil then
+        veh.rhmStoredMoisturePct = (m > 0.01) and m or nil
+        if type(veh.uniqueId) == "string" and veh.uniqueId ~= "" then
+            if m <= 0.01 then
+                self.containerMoisture[veh.uniqueId] = nil
+            else
+                self.containerMoisture[veh.uniqueId] = {
+                    moisture = m,
+                    fillType = ft
+                }
+            end
+        end
+    end
+end
+
+function RHM_MoistureSystem:setContainerMoisture(uniqueId, moisturePct, fillTypeIdx, shouldBroadcast, vehicleObj)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return
     end
     local m = tonumber(moisturePct) or 0.0
     local ft = tonumber(fillTypeIdx) or 0
-    self:applySyncedContainerMoisture(uniqueId, m, ft)
+    self:applySyncedContainerMoisture(uniqueId, m, ft, vehicleObj)
     if shouldBroadcast and g_server ~= nil and RHM_ContainerMoistureEvent ~= nil then
-        g_server:broadcastEvent(RHM_ContainerMoistureEvent.new(uniqueId, m, ft))
+        local veh = vehicleObj or findVehicleByUniqueId(uniqueId)
+        local netId = getVehicleNetObjId(veh)
+        if netId ~= nil and netId > 0 then
+            g_server:broadcastEvent(RHM_ContainerMoistureEvent.new(netId, m, ft))
+        end
     end
 end
 
@@ -1045,6 +1097,38 @@ function RHM_MoistureSystem:getContainerMoisture(uniqueId)
         return entry.moisture, entry.fillType
     end
     return nil, nil
+end
+
+function RHM_MoistureSystem:getContainerMoistureForVehicle(vehicle)
+    if vehicle == nil then
+        return nil, nil
+    end
+    local m, ft = self:getContainerMoisture(vehicle.uniqueId)
+    if m ~= nil then
+        return m, ft
+    end
+    local netId = getVehicleNetObjId(vehicle)
+    if netId ~= nil and self.clientContainerMoistureByNetId ~= nil then
+        local entry = self.clientContainerMoistureByNetId[netId]
+        if type(entry) == "table" and (entry.moisture or 0) > 0.01 then
+            return entry.moisture, entry.fillType
+        end
+    end
+    return nil, nil
+end
+
+function RHM_MoistureSystem:clearContainerMoistureForVehicle(vehicle, shouldBroadcast)
+    if vehicle == nil then
+        return
+    end
+    vehicle.rhmStoredMoisturePct = nil
+    local netId = getVehicleNetObjId(vehicle)
+    if netId ~= nil and self.clientContainerMoistureByNetId ~= nil then
+        self.clientContainerMoistureByNetId[netId] = nil
+    end
+    if type(vehicle.uniqueId) == "string" and vehicle.uniqueId ~= "" then
+        self:setContainerMoisture(vehicle.uniqueId, 0, 0, shouldBroadcast, vehicle)
+    end
 end
 
 function RHM_MoistureSystem:pruneContainerMoisture()
