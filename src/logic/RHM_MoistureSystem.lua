@@ -365,10 +365,31 @@ local function getMultiDayTimeScale()
     return 1.0 / math.sqrt(clamped)
 end
 
+---EN: Returns true when native FS25 Weather has been synced and has forecast entries safe to query.
+---UA: Повертає true, коли нативний Weather у FS25 синхронізований та має прогноз, безпечний для опитування.
+---@param weather table|nil
+---@return boolean
+function RHM_MoistureSystem.isNativeWeatherReady(weather)
+    local env = g_currentMission and g_currentMission.environment
+    weather = weather or (env and env.weather)
+    if weather == nil then
+        return false
+    end
+    local mission = g_currentMission
+    local isServer = (mission and mission.getIsServer and mission:getIsServer()) or (g_server ~= nil)
+    if not isServer and (mission == nil or mission.isMissionStarted ~= true) then
+        return false
+    end
+    if weather.forecastItems == nil or weather.forecastItems[1] == nil then
+        return false
+    end
+    return true
+end
+
 local function getSnowScaleFromWeather()
     local env = g_currentMission and g_currentMission.environment
     local weather = env and env.weather
-    if weather and weather.getSnowFallScale then
+    if RHM_MoistureSystem.isNativeWeatherReady(weather) and weather.getSnowFallScale then
         return math.max(0.0, weather:getSnowFallScale() or 0.0)
     end
     return 0.0
@@ -396,7 +417,7 @@ local function readNativeWeatherSensors()
     local groundWetness = 0.0
     local timeSinceRainMin = 9999.0
 
-    if weather then
+    if RHM_MoistureSystem.isNativeWeatherReady(weather) then
         if weather.getRainFallScale then
             rainScale = math.max(0.0, weather:getRainFallScale() or 0.0)
         end
@@ -815,7 +836,10 @@ end
 function RHM_MoistureSystem:update(dt)
     local isServer = (g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer()) or (g_server ~= nil)
     if not isServer then
-        -- MP client: keep local engine weather sensors fresh for handheld probes, forecasts, and ambient display
+        -- MP client: wait until network weather forecast is synced before reading native weather sensors
+        if not RHM_MoistureSystem.isNativeWeatherReady() then
+            return
+        end
         self.clientSensorAccumMs = (self.clientSensorAccumMs or 0) + (dt or 0)
         if not self._clientSensorsSeeded or self.clientSensorAccumMs >= 2000 then
             self.clientSensorAccumMs = 0
@@ -942,7 +966,7 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
     if type(soilFrost) == "number" then
         self.soilFrost = clamp(soilFrost, 0.0, 1.0)
     end
-    if not self._clientSensorsSeeded then
+    if not self._clientSensorsSeeded and RHM_MoistureSystem.isNativeWeatherReady() then
         self._clientSensorsSeeded = true
         local precip, isRaining, tempC, weatherType, windSpeed = readNativeWeatherSensors()
         self.lastPrecipIntensity = precip

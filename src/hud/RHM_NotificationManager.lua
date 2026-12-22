@@ -1001,7 +1001,10 @@ function RHM_NotificationManager:update(dt, combineVehicle)
     -- TRIGGER 5: High Moisture / Muddy Soil (respects per-crop limits and enableMoisture)
     local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false)
-    local isRaining = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather and g_currentMission.environment.weather:getIsRaining()
+    local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
+    local isRaining = weather and weather.getIsRaining
+        and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather))
+        and weather:getIsRaining() or false
     local mType = spec.machineType or (spec.combineMemory and spec.combineMemory.machineType) or "grain"
     if isMoistureEnabled and mType ~= "forage" and mType ~= "cotton" and not self.seenTutorials["MOISTURE"] and isHarvesting then
         local mLimit = (spec.data and spec.data.moistureLimit) or 14.5

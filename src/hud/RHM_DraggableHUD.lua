@@ -25,7 +25,7 @@ local function getHudVersionText()
     if cachedHudVersionText == nil and RHM_Api ~= nil and RHM_Api.VERSION ~= nil then
         cachedHudVersionText = "v" .. tostring(RHM_Api.VERSION)
     end
-    return cachedHudVersionText or "v1.6.6.0-beta-1"
+    return cachedHudVersionText or "v1.6.6.0-beta-2"
 end
 
 local function renderPanelSlice(overlay, sx, sy, sw, sh, uvs)
@@ -322,12 +322,12 @@ local function rhm_initHudHooks()
     end
 
     if not RHMDraggableHUD.mission00Hooked then
-        if Mission00 and Mission00.draw then
-            RHMDraggableHUD.mission00Hooked = true
-            Mission00.draw = Utils.prependedFunction(Mission00.draw, rhm_onPreDraw)
-        elseif FSBaseMission and FSBaseMission.draw then
+        if FSBaseMission and FSBaseMission.draw then
             RHMDraggableHUD.mission00Hooked = true
             FSBaseMission.draw = Utils.prependedFunction(FSBaseMission.draw, rhm_onPreDraw)
+        elseif Mission00 and Mission00.draw then
+            RHMDraggableHUD.mission00Hooked = true
+            Mission00.draw = Utils.prependedFunction(Mission00.draw, rhm_onPreDraw)
         end
     end
 

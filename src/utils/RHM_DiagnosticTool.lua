@@ -399,7 +399,7 @@ function RHM_DiagnosticTool:flushSessionFile()
     local header = string.format(
         "=== FS25_RealisticHarvesting Diagnostic Session (v%s) | Snapshots: %d ===\n" ..
         "File: %s\n\n",
-        tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"),
+        tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-2"),
         #self.sessionSnapshots,
         path
     )
@@ -631,8 +631,10 @@ function RHM_DiagnosticTool:collectHarvesters()
             local subDiag = (mem and mem.getSubsystemDiagnostics and mem:getSubsystemDiagnostics(currentCrop)) or nil
             local lossBreakdown = (veh.isServer and calc and calc.getLossBreakdown and calc:getLossBreakdown()) or nil
             local sys = spec.cloggingSystem
-            local isRaining = (g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
-                and g_currentMission.environment.weather.getIsRaining and g_currentMission.environment.weather:getIsRaining() == true) or false
+            local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
+            local isRaining = (weather and weather.getIsRaining
+                and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather))
+                and weather:getIsRaining() == true) or false
             local powerBoostPct = (settings and settings.getPowerBoost and settings:getPowerBoost()) or 0
             local lossMult = (settings and settings.getLossMultiplier and settings:getLossMultiplier()) or 1.0
             local clogSensIdx = (settings and settings.clogSensitivity) or 2
@@ -1071,10 +1073,10 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     if focusedOnly and not includeAllYard then
         local focusedIdx = activeList[1] and activeList[1].idx or 1
         table.insert(lines, string.format("Info: RHM_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
     else
         table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-2"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
     end
     table.insert(lines, "================================================================================")
 
@@ -1282,7 +1284,7 @@ function RHM_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-1"))
+    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-2"))
     local titleX = x + padX
     local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
     renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)

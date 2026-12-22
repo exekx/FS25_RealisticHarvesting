@@ -200,6 +200,13 @@ function RHMSettingsGUI:consoleCommandResetHUD()
         settings.hudPosY = nil
         settings:save()
 
+        if g_realisticHarvestManager.hud then
+            g_realisticHarvestManager.hud.isSnapped = true
+            if g_realisticHarvestManager.hud.updateLayout then
+                g_realisticHarvestManager.hud:updateLayout()
+            end
+        end
+
         return "RHM: HUD position reset to default."
     end
     return "Error: RHM not initialized"

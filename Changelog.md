@@ -1,5 +1,10 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.6.0-beta-2:
+- FIXED: Fixed missing Mini-HUD on Dedicated Server and remote multiplayer clients (`isServer == false`) caused by querying native `Weather` methods before network forecast sync completed (`Weather.lua:903` error before `Joined network game`), guarded all native weather queries (`RHM_MoistureSystem.isNativeWeatherReady`), and deferred client sensor seeding until forecast data is synced.
+- FIXED: Removed sticky `isUpdating` and `isDrawing` re-entry latches in `src/main.lua` by hooking `FSBaseMission.update` / `FSBaseMission.draw` directly, preventing any single-frame error from permanently halting manager updates and HUD rendering for the session.
+- FIXED: Replaced the static `controlledHudHooked` draw fallback with a per-frame `_hudLayerDrawn` check in `RHM_RealisticHarvestManager`, aligned `RHM_DraggableHUD` pre-draw hook with `FSBaseMission.draw`, nil-guarded `g_currentMission` in `RHM_SettingsManager:loadSettings`, and snapped/refreshed the live HUD on `rhmResetHUD`.
+
 Changelog 1.6.6.0-beta-1:
 - ADDED: Realistic coupled 2-stage combine calibration physics (removing artificial slider green zones) across `grain` (`rotor` <-> `concave/feeder`, `fan` <-> `upperSieve` <-> `lowerSieve` + `tailings` feedback loop + `sieveSpeedBonus`), `root` (excluding `SUGARCANE` from quality), `grape`/`olive`, `forage`, and `cotton`, with `O(1)` analytical Tier 4 strategy optimizer (`Balanced` / `Purity` / `Throughput`), EMA-damped `Auto-Trim` (`±2%` deadband hysteresis), and Tier 3+ live directional Advisor (`▲`/`▼` + root cause).
 - ADDED: Built-in dynamic read-only `[FACTORY]` starting presets (`RHM_ProfileManager:getFactoryProfiles` / `getDisplayProfiles`) generated for all compatible vanilla and modded map crops, loadable from Tier 1 in both OEM Terminal (`Tab 4`) and Classic Tablet (`PROFILES`), plus `Factory` reset buttons.

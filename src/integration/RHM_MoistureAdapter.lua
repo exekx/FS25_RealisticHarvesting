@@ -363,8 +363,10 @@ function RHM_MoistureAdapter.getEnvironmentContext()
         elseif g_currentMission.environment.currentHour then
             dayTimeHours = g_currentMission.environment.currentHour + (g_currentMission.environment.currentMinute or 0) / 60
         end
-        if g_currentMission.environment.weather then
-            isRaining = g_currentMission.environment.weather:getIsRaining()
+        local weather = g_currentMission.environment.weather
+        if weather and weather.getIsRaining
+            and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather)) then
+            isRaining = weather:getIsRaining()
         end
     end
     return dayTimeHours, isRaining

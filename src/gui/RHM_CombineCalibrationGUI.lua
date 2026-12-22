@@ -1885,7 +1885,7 @@ function RHMCombineCalibrationGUI:drawHeader(spec, memory, theme, packageLevel)
         verText = "v" .. tostring(RHM_Api.VERSION)
         self._cachedVersionText = verText
     end
-    verText = verText or "v1.6.6.0-beta-1"
+    verText = verText or "v1.6.6.0-beta-2"
     local verFontSize = 11.2 * fScale
     local brandTextW = (getTextWidth and getTextWidth(brandFontSize, brandText)) or (170.0 / UI_CONFIG.layout.artboardW * ui.w)
     local verTextW = (getTextWidth and getTextWidth(verFontSize, verText)) or (68.0 / UI_CONFIG.layout.artboardW * ui.w)

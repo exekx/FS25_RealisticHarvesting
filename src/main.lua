@@ -463,16 +463,10 @@ end
 FSBaseMission.sendInitialClientState = Utils.appendedFunction(FSBaseMission.sendInitialClientState, onSendInitialClientState)
 
 -- EN: Update hook — runs every game frame to update HUD data and calibration GUI state.
---     Guarded against re-entrant calls when Mission00 calls superClass().update.
+--     Hooked directly onto FSBaseMission.update to avoid Mission00 superClass re-entry without sticky latches.
 -- UA: Хук оновлення — виконується кожен кадр для оновлення даних HUD та стану GUI калібрування.
---     Захищений від повторного виклику коли Mission00 викликає superClass().update.
-local isUpdating = false
+--     Підключається напряму до FSBaseMission.update без повторного виклику Mission00 superClass та без липких прапорців.
 local function onMissionUpdate(_, dt)
-    if isUpdating then
-        return
-    end
-    isUpdating = true
-
     local diag = RHM_DiagnosticTool
     local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
 
@@ -489,26 +483,18 @@ local function onMissionUpdate(_, dt)
     if diag and diag.update then
         diag:update(dt)
     end
-
-    isUpdating = false
 end
-if Mission00 ~= nil then
-    Mission00.update = Utils.appendedFunction(Mission00.update, onMissionUpdate)
-elseif FSBaseMission ~= nil then
+if FSBaseMission ~= nil then
     FSBaseMission.update = Utils.appendedFunction(FSBaseMission.update, onMissionUpdate)
+elseif Mission00 ~= nil then
+    Mission00.update = Utils.appendedFunction(Mission00.update, onMissionUpdate)
 end
 
 -- EN: Draw hook — runs every game frame to render HUD overlays.
 --     IMPORTANT: renderOverlay() only works within draw callbacks, not update!
 -- UA: Хук малювання — виконується кожен кадр для рендерингу HUD оверлеїв.
 --     ВАЖЛИВО: renderOverlay() працює ТІЛЬКИ в draw callbacks, не в update!
-local isDrawing = false
 local function onMissionDraw()
-    if isDrawing then
-        return
-    end
-    isDrawing = true
-
     local diag = RHM_DiagnosticTool
     local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
 
@@ -531,13 +517,11 @@ local function onMissionDraw()
             diag:draw()
         end
     end
-
-    isDrawing = false
 end
-if Mission00 ~= nil then
-    Mission00.draw = Utils.appendedFunction(Mission00.draw, onMissionDraw)
-elseif FSBaseMission ~= nil then
+if FSBaseMission ~= nil then
     FSBaseMission.draw = Utils.appendedFunction(FSBaseMission.draw, onMissionDraw)
+elseif Mission00 ~= nil then
+    Mission00.draw = Utils.appendedFunction(Mission00.draw, onMissionDraw)
 end
 
 -- EN: Mouse event hook — captures mouse input for calibration GUI and HUD dragging.

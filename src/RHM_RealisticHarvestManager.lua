@@ -1251,6 +1251,7 @@ function RHM_RealisticHarvestManager:drawHUDLayer()
     else
         self.hud:draw()
     end
+    self._hudLayerDrawn = true
 end
 
 -- EN: Called every game frame to draw the HUD and calibration GUI.
@@ -1260,6 +1261,9 @@ end
 --     Пригнічує всі малювання коли відкрите будь-яке меню гри, коли HUD гри прихований,
 --     або коли гравець не в транспортному засобі.
 function RHM_RealisticHarvestManager:draw()
+    local hudLayerDrawn = (self._hudLayerDrawn == true)
+    self._hudLayerDrawn = false
+
     if not self.mission:getIsClient() then
         return
     end
@@ -1309,9 +1313,9 @@ function RHM_RealisticHarvestManager:draw()
         return
     end
 
-    -- Draw on top only while actively dragging or if base HUD layer hook did not run
+    -- Draw on top only while actively dragging or if base HUD layer did not run this frame
     if self.settings and self.settings.showHUD then
-        if self.hud.isDragging or not RHMDraggableHUD.controlledHudHooked then
+        if self.hud.isDragging or not hudLayerDrawn then
             self.hud:draw()
         end
     end
