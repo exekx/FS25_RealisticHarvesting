@@ -25,7 +25,7 @@ local function getHudVersionText()
     if cachedHudVersionText == nil and RHM_Api ~= nil and RHM_Api.VERSION ~= nil then
         cachedHudVersionText = "v" .. tostring(RHM_Api.VERSION)
     end
-    return cachedHudVersionText or "v1.6.6.0-beta-2"
+    return cachedHudVersionText or "v1.6.6.0-beta-3"
 end
 
 local function renderPanelSlice(overlay, sx, sy, sw, sh, uvs)

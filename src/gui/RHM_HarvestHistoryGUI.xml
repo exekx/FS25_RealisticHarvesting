@@ -14,7 +14,7 @@
     <Bitmap profile="rhmMenuBrandNotch" position="12px -8px" size="3px 18px" />
     <Text id="rhmBrandTitleText" profile="rhmMenuBrandTitle" position="24px 0px" size="200px 34px" text="REALISTIC HARVESTING" />
     <Bitmap profile="rhmMenuBrandSep" position="228px -9px" size="1px 16px" />
-    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="236px 0px" size="114px 34px" text="v1.6.6.0-beta-2" />
+    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="236px 0px" size="114px 34px" text="v1.6.6.0-beta-3" />
   </GuiElement>
   <Bitmap profile="fs25_tabListContainer" id="header">
     <MultiTextOption profile="uiInGameMenuHeaderSelector" onClick="onClickPageSelection" id="pageSelector" soundDisabled="true" />

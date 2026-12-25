@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.6.0-beta-2"
+RHM_Api.VERSION = "1.6.6.0-beta-3"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -1339,6 +1339,59 @@ function RHM_Api.getWearProviderValue(name, vehicle)
         return nil
     end
     return provider[name](vehicle)
+end
+
+---EN: Registers an external moisture provider table used when Moisture Source is set to External Sync.
+---    Accepts either (providerTable) or (idString, providerTable). Higher `priority` wins (default 100).
+---    Optional callbacks: getMoistureAtPosition, getVehicleMoisture, getObjectMoisture,
+---    getCropMoistureLimit, getCropMoistureMinDry. Return nil from any callback to fall back to RHM.
+---    Native SOIL and FORAGE channels stay protected unless supportsSoil / supportsForage is true.
+---UA: Реєструє таблицю зовнішнього провайдера вологості для режиму External Sync.
+---    Приймає (providerTable) або (idString, providerTable). Вищий `priority` має перевагу (за замовч. 100).
+---    Необов'язкові callback-и повертають nil для fallback на RHM; канали SOIL/FORAGE захищені без прапорців.
+---@param idOrProvider string|table
+---@param provider table|nil
+---@return boolean ok
+---@return string|nil providerId
+function RHM_Api.registerMoistureProvider(idOrProvider, provider)
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.registerProvider ~= nil then
+        return RHM_MoistureAdapter.registerProvider(idOrProvider, provider)
+    end
+    return false, nil
+end
+
+---EN: Unregisters a previously registered external moisture provider by ID or table reference.
+---UA: Видаляє раніше зареєстрованого зовнішнього провайдера вологості за ID або посиланням на таблицю.
+---@param idOrProvider string|table
+---@return boolean removed
+function RHM_Api.unregisterMoistureProvider(idOrProvider)
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.unregisterProvider ~= nil then
+        return RHM_MoistureAdapter.unregisterProvider(idOrProvider)
+    end
+    return false
+end
+
+---EN: Returns the highest-priority registered API moisture provider and its ID, or nil if none.
+---UA: Повертає найпріоритетнішого зареєстрованого API-провайдера вологості та його ID, або nil.
+---@return table|nil provider
+---@return string|nil providerId
+function RHM_Api.getMoistureProvider()
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getRegisteredProvider ~= nil then
+        return RHM_MoistureAdapter.getRegisteredProvider()
+    end
+    return nil, nil
+end
+
+---EN: Returns the currently active moisture source kind, provider ID, and whether External Sync is active.
+---UA: Повертає тип активного джерела вологості, ID провайдера та чи активний режим External Sync.
+---@return string sourceKind ("rhm", "api", "global", or "grain")
+---@return string providerId
+---@return boolean isExternalActive
+function RHM_Api.getActiveMoistureSource()
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getActiveSourceInfo ~= nil then
+        return RHM_MoistureAdapter.getActiveSourceInfo()
+    end
+    return "rhm", "rhm", false
 end
 
 ---EN: Unregisters an existing callback listener.

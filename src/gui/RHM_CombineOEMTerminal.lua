@@ -822,7 +822,7 @@ local function drawHeader(gui, packageLevel, fScale)
     local tx, ty, _, th = oemRect(gui, 36, 14, 180, 44)
     drawTextAt(tx, ty + (th - fsTitle * 0.72) * 0.5, fsTitle, "REALISTIC HARVESTING", C_TXT.white, RenderText.ALIGN_LEFT, true)
 
-    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-2")
+    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-3")
     local vx, vy, vw, vh = oemRect(gui, 212, 25, 96, 22)
     drawCard(gui, vx, vy, vw, vh, C_FILL.limeDarkBg, nil, 4)
     drawTextAt(vx + vw * 0.5, vy + (vh - 9.2 * fScale * 0.72) * 0.5, 9.2 * fScale, verStr, C_TXT.limeBright, RenderText.ALIGN_CENTER, true)

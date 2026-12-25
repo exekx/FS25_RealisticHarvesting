@@ -903,7 +903,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                 local cSpec = obj.spec_rhm_Combine
                                 matchedCombineSpec = cSpec
                                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
-                                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
+                                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType, i)
                                     if extObj ~= nil and extObj > 0 then
                                         overrideMoisture = extObj
                                     end
@@ -928,7 +928,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                     end
                                 end
                                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
-                                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType)
+                                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType, i)
                                     if extObj ~= nil and extObj > 0 then
                                         overrideMoisture = extObj
                                     end
@@ -1138,13 +1138,21 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                     r.grainGrade = 0
                     r.qualityPriceMod = 0.0
                     r.qualityMachineType = c.mType or "grain"
-                    if c.batch ~= nil then
-                        local ovM = (c.batch.moisture ~= nil and c.batch.moisture > 0.1) and c.batch.moisture or 0.0
+                    local extSiloM = nil
+                    if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
+                        local extObj = RHM_MoistureAdapter.getObjectMoisture(placeable, c.ftIdx, nil)
+                        if extObj ~= nil and extObj > 0 then
+                            extSiloM = extObj
+                        end
+                    end
+                    if c.batch ~= nil or extSiloM ~= nil then
+                        local ovM = extSiloM
+                            or ((c.batch ~= nil and c.batch.moisture ~= nil and c.batch.moisture > 0.1) and c.batch.moisture or 0.0)
                         self:populateCropReading(
                             spec, mSys, tx, tz, c.cropName, dispTitle, c.ftIdx,
                             sourceTag, false, true, ovM, isExtSync, false
                         )
-                        if r.valid == true and qMgr ~= nil and qMgr:getQualityMode() > 1 then
+                        if r.valid == true and c.batch ~= nil and qMgr ~= nil and qMgr:getQualityMode() > 1 then
                             local qMType = c.batch.machineType or c.mType
                             if qMType ~= nil then
                                 local imp = c.batch.impurity or 0.0

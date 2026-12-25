@@ -1,5 +1,11 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.6.0-beta-3:
+- ADDED: Official External Moisture Provider API (`RHM_Api.registerMoistureProvider`, `unregisterMoistureProvider`, `getMoistureProvider`, `getActiveMoistureSource`) with priority ordering (`api > global > grain`), per-channel `supportsSoil`/`supportsForage` gating, reusable zero-allocation context table, `RH Map` isolation, and Developer & Modder API integration guide in `README.md`.
+- FIXED: Fixed crash in external grain moisture bridge (`invalid argument #1 to 'upper'`) caused by incorrect method-call syntax on `cropByName`, added `getLoad(vehicle, fillUnitIndex)` trailer/container moisture lookup, and corrected high-moisture harvest limit selection (using `max(limit, harvest)` for crops harvested above dry storage base such as maize and rice).
+- FIXED: Improved external field/global moisture bridge with silo-extension parent lookup (`getParentSiloForExtension`), numeric `fillTypeIndex` container queries, and lower optimal moisture threshold (`idealMin` / `minDry`) synchronization across HUD, diagnostics, and calibration UI.
+- IMPROVED: Upgraded `ProGrain M1` external sync mode to pass `fillUnitIndex` for combine hoppers and trailers and query external container moisture for farm silos; hardened external moisture sanitizers against `NaN` / `±inf` and removed silent `pcall` wrappers so external provider errors report directly with full stack trace.
+
 Changelog 1.6.6.0-beta-2:
 - FIXED: Fixed missing Mini-HUD on Dedicated Server and remote multiplayer clients (`isServer == false`) caused by querying native `Weather` methods before network forecast sync completed (`Weather.lua:903` error before `Joined network game`), guarded all native weather queries including `getForecastWeatherTypeAt()` (`RHM_MoistureSystem.isNativeWeatherReady`), and deferred client sensor seeding until forecast data is synced.
 - FIXED: Removed sticky `isUpdating` and `isDrawing` re-entry latches in `src/main.lua` by hooking `FSBaseMission.update` / `FSBaseMission.draw` directly, prevented single-frame errors from permanently halting manager updates/HUD, replaced static `controlledHudHooked` fallback with per-frame `_hudLayerDrawn`, aligned `RHM_DraggableHUD` pre-draw hook, and snapped/refreshed the live HUD on `rhmResetHUD`.

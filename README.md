@@ -1,6 +1,6 @@
 # Realistic Harvesting — Farming Simulator 25
 
-[![Version](https://img.shields.io/badge/version-1.6.6.0--beta--2-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Version](https://img.shields.io/badge/version-1.6.6.0--beta--3-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![FS25](https://img.shields.io/badge/FS25-Compatible-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-Supported-brightgreen?style=for-the-badge&logo=users)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge&logo=gnu)](LICENSE)
@@ -16,7 +16,7 @@
 - 🌐 **Official Download:** **[kingmods.net by exekx](https://www.kingmods.net/en/fs25/mods/73932/realistic-harvesting)**
 - 💬 **Community & Support:** [Discord Server](https://discord.gg/Dc2CvZJqU4)
 - 🐛 **Bugs & Suggestions:** [GitHub Issues](https://github.com/exekx/FS25_RealisticHarvesting/issues)
-- 🌾 **Recommended Integrations:** [Precision Farming](https://www.farming-simulator.com/mod.php?mod_id=318936) · [Moisture System](https://www.farming-simulator.com/mod.php?mod_id=354130&title=fs2025) · [Realistic Mechanical Systems](https://github.com/Squallqt/FS25_RealisticMechanicalSystems)
+- 🌾 **Recommended Integrations:** [Precision Farming](https://www.farming-simulator.com/mod.php?mod_id=318936) · [Realistic Mechanical Systems](https://github.com/Squallqt/FS25_RealisticMechanicalSystems)
 
 ---
 
@@ -42,7 +42,7 @@ When engine demand climbs toward capacity, the speed governor smoothly regulates
 
 ---
 
-### 🌟 Key Feature Highlights (v1.6.6.0-beta-2)
+### 🌟 Key Feature Highlights (v1.6.6.0-beta-3)
 
 - **3-Layer Moisture, Microclimate & Handheld Probes:** Built-in diurnal & terrain-microclimate moisture engine (`Grain`, `Straw/Dew`, `Soil`) with a unified `+4.0%` 3-zone Yellow -> Red balance, combine hopper & trailer moisture tracking, selectable **`Built-in (RHM)` / `External Sync`** source, and two 3D handheld probes (**`RHM ProGrain M1`** & **`RHM TerraProbe S1`**).
 - **3-Mode Speed Governor (`Adaptive (Look-Ahead)`, `By Machine Tier`, `Classic`):** Choose between **Adaptive (Look-Ahead)** (scans up to `9.0 m` ahead including pre-topped root crops, tramline hysteresis with `2.4s` clear-space confirmation, `dLoad/dt` Lead Damper & raw-flow feedforward), **By Machine Tier** (physical bogging `>=94%` on player Tier 1–2; Adaptive on Tier 3–4 & AI), or **Classic**.
@@ -337,6 +337,95 @@ Realistic Harvesting includes an interactive **13-chapter handbook** under `ESC 
 - **3D Cab Dashboard Bridge (`RHM_DashboardBridge`):** Exposes live `rhm.*` dashboard channels (`load`, `targetLoad`, `moisture`, `flow`, `losses`, `clogging`, etc.) for custom 3D cab displays.
 - **Modular Platforms (NEXAT) & Windrow Pickups:** Hierarchy-aware power resolution and zero-cutter-drag swath intake.
 - **In-Game Live Diagnostics (`rhmDiag`):** Open via game console (`~`) for real-time telemetry, gate status, governor trace, and focused single-harvester session recording (`modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt`).
+
+---
+
+### 🔌 Developer & Modder API (`RHM_Api`)
+
+Realistic Harvesting exposes a global read/integration table (`RHM_Api`, also aliased as `RHM_API`) via `getfenv(0)`. Because FS25 loads mods alphabetically, always access it lazily inside mission lifecycle hooks (`loadMap` / `FSBaseMission.loadMapFinished`) and clean up mission-scoped providers in `deleteMap`.
+
+#### Integrating a Custom External Moisture Provider
+
+Third-party moisture mods can plug directly into RHM's **`ESC → Game Settings → Moisture Source`** switch via `RHM_Api.registerMoistureProvider`:
+
+- **`Built-in (RHM)`:** RHM keeps using its native 3-layer moisture simulation and notifies the player that an external moisture provider is available.
+- **`External Sync`:** RHM automatically queries the highest-priority registered provider across combines, HUD, calibration terminal, and handheld probes. **`RH Map` remains strictly RHM's internal terrain/field map** (it shows an external-source status banner without querying external callbacks per pixel).
+- **Channel Protection & `ctx.moistureMode`:** Native RHM `SOIL` (root crops / topsoil) and `FORAGE` moisture channels stay protected unless the provider explicitly sets `supportsSoil = true` / `supportsForage = true`. Use `ctx.moistureMode` (`"grain"`, `"soil"`, `"surface"`, `"forage"`, `"windrow"`) to selectively override only the channels/crops your mod models (and supply matching `getCropMoistureLimit` for overridden crops).
+- **Multiplayer (Server + Client):** Combine physics, engine load, losses, and clogging run on the server, while handheld probes and UI previews also query providers on clients. Register your provider on both sides (handled automatically by `addModEventListener`).
+- **Safe Fallback & Quality Pricing:** At least one supported callback is required; all others are optional. Returning `nil` (or any non-numeric, `NaN`, or infinite value) falls back cleanly to RHM's built-in value for that query. When an external moisture provider is active, RHM automatically suppresses duplicate wet-grain deductions in its elevator quality grading.
+- **Direct Errors (No Silent `pcall`):** Provider callbacks are called directly (matching `RHM_Api.registerWearProvider` and `RHM_Api.dispatch`), so any Lua error inside a provider surfaces directly in `log.txt` with the provider's exact file and line number. Invalid registrations are rejected with a warning.
+
+```lua
+local myProvider = {
+    id = "my_moisture_mod",     -- unique string ID (re-registering same ID replaces it)
+    priority = 100,             -- optional, higher wins (default: 100)
+    supportsSoil = false,       -- optional, opt in to override SOIL/root channel
+    supportsForage = false,     -- optional, opt in to override FORAGE channel
+
+    -- Optional: moisture (%) at world coordinates (x, z).
+    -- Values in (0, 1] are treated as fractions (* 100); clamped to 4..92%. nil falls back to RHM.
+    -- NOTE: ctx is a reused internal table — do NOT store a reference to ctx across calls!
+    -- ctx = { x, z, preferFieldPosition, machineType, isPickup, vehicle, cropName, moistureMode }
+    -- ctx.isPickup == true indicates windrow/swath pickup.
+    getMoistureAtPosition = function(x, z, cropName, fillTypeIdx, ctx)
+        return 15.2 -- or nil
+    end,
+
+    -- Optional: moisture (%) for a combine/harvester (takes priority over position).
+    getVehicleMoisture = function(vehicle, fillTypeIdx, ctx)
+        return 15.2 -- or nil
+    end,
+
+    -- Optional: stored moisture (%) for a combine/trailer, bale, or silo placeable.
+    -- fillUnitIndex is a numeric unit index for vehicles, or nil for bales/silos/generic queries.
+    getObjectMoisture = function(object, fillTypeIdx, fillUnitIndex)
+        return 14.8 -- or nil
+    end,
+
+    -- Optional: upper safe HARVESTING moisture limit (%) for a crop (clamped to 5..85%).
+    -- Return the field-harvesting threshold (e.g. 14.5 wheat, 9.0 canola, 22-25 corn),
+    -- NOT the dry-storage threshold used for grain dryers.
+    getCropMoistureLimit = function(cropName, fillTypeIdx, ctx)
+        return 14.5 -- or nil
+    end,
+
+    -- Optional: lower optimal moisture floor (%) before over-dry shatter losses apply.
+    -- Clamped to 0..50% (0 disables over-dry loss).
+    getCropMoistureMinDry = function(cropName, fillTypeIdx, ctx)
+        return 10.5 -- or nil
+    end,
+}
+
+-- Register safely inside loadMap (works regardless of alphabetical mod load order):
+local myRhmBridge = {}
+function myRhmBridge:loadMap(name)
+    local rhmApi = getfenv(0).RHM_Api
+    if rhmApi and rhmApi.registerMoistureProvider then
+        rhmApi.registerMoistureProvider("my_moisture_mod", myProvider)
+    end
+end
+function myRhmBridge:deleteMap()
+    local rhmApi = getfenv(0).RHM_Api
+    if rhmApi and rhmApi.unregisterMoistureProvider then
+        rhmApi.unregisterMoistureProvider("my_moisture_mod")
+    end
+end
+addModEventListener(myRhmBridge)
+```
+
+#### Key `RHM_Api` Reference
+
+| Function | Description |
+|:---|:---|
+| `registerMoistureProvider(idOrProvider, provider)` | Register (or replace by ID) an external moisture provider for `External Sync` mode. Returns `ok, providerId`. |
+| `unregisterMoistureProvider(idOrProvider)` | Remove a registered moisture provider by ID or table reference. Returns `removed`. |
+| `getMoistureProvider()` | Returns `provider, providerId` for the highest-priority API provider, or `nil, nil`. |
+| `getActiveMoistureSource()` | Returns `sourceKind` (`"rhm"`, `"api"`, `"global"`, `"grain"`), `providerId`, and `isExternalActive`. |
+| `getMoisture(vehicle)` / `getMoistureSnapshot(vehicle, fillType)` | Read active crop moisture (%) or full 3-layer moisture/microclimate snapshot. |
+| `getEngineLoad(vehicle)` / `getPowerBreakdown(vehicle)` | Read live engine load (%) and HP distribution (`pTotal`, `effectiveHp`, `pHeader`, `pProcess`, `pSoil`). |
+| `getGrainGrade(vehicle)` / `getContainerQuality(vehicle, fillUnitIdx)` | Read tracked crop quality class (`1–4`), trash %, cracked %, moisture %, and price modifier. |
+| `registerWearProvider(provider)` | Replace mechanical wear inputs (`getWearLoss`, `getEnginePowerHp`, `getPowerDemandFactor`). |
+| `registerEventListener(eventName, callback)` | Subscribe to RHM events (`"onOverload"`, `"onCropChanged"`, `"onSettingsChanged"`). |
 
 ---
 
