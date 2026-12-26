@@ -46,73 +46,8 @@ function RHM_HarvestHistoryAnalytics:update(dt)
 end
 
 function RHM_HarvestHistoryAnalytics:getActiveTrip()
-    local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
-
-    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
-    local farm = tracker and tracker:getFarmData(farmId)
-
-    local activeCombine = RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine and RHM_HarvestTracker.findPlayerEnteredCombine()
-    if activeCombine then
-        local vehFarmId = (activeCombine.getOwnerFarmId and activeCombine:getOwnerFarmId()) or farmId
-        if vehFarmId and vehFarmId > 0 and vehFarmId ~= farmId then
-            farmId = vehFarmId
-            farm = tracker and tracker:getFarmData(farmId)
-        end
-        local trip = nil
-        if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.trip then
-            trip = activeCombine.spec_rhm_Combine.trip
-        end
-        if farm and farm.combineTrips then
-            local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(activeCombine)) or activeCombine.configFileName or "Harvester"
-            if farm.combineTrips[machineKey] then
-                trip = farm.combineTrips[machineKey]
-            end
-        end
-        if trip then
-            return trip
-        end
-    end
-
-    if farm and farm.combineTrips then
-        local agg = nil
-        for _, mTrip in pairs(farm.combineTrips) do
-            if mTrip.isActive or (mTrip.sessionDuration and mTrip.sessionDuration > 0) or (mTrip.harvestedLiters and mTrip.harvestedLiters > 0) then
-                if not agg then
-                    agg = {
-                        harvestedLiters = 0,
-                        lostLiters = 0,
-                        lossMoney = 0,
-                        sessionDuration = 0,
-                        reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
-                    }
-                end
-                agg.harvestedLiters = agg.harvestedLiters + (mTrip.harvestedLiters or 0)
-                agg.lostLiters = agg.lostLiters + (mTrip.lostLiters or 0)
-                agg.lossMoney = agg.lossMoney + (mTrip.lossMoney or 0)
-                agg.sessionDuration = agg.sessionDuration + (mTrip.sessionDuration or 0)
-                if mTrip.reasons then
-                    agg.reasons.speed = agg.reasons.speed + (mTrip.reasons.speed or 0)
-                    agg.reasons.settings = agg.reasons.settings + (mTrip.reasons.settings or 0)
-                    agg.reasons.moisture = agg.reasons.moisture + (mTrip.reasons.moisture or 0)
-                    agg.reasons.wear = agg.reasons.wear + (mTrip.reasons.wear or 0)
-                    agg.reasons.slope = agg.reasons.slope + (mTrip.reasons.slope or 0)
-                end
-            end
-        end
-        if agg then
-            local bio = (agg.harvestedLiters or 0) + (agg.lostLiters or 0)
-            local lossPct = (bio > 0) and (((agg.lostLiters or 0) / bio) * 100.0) or 0
-            agg.efficiencyRank = (RHM_HarvestTracker and RHM_HarvestTracker.calculateEfficiencyRank)
-                and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
-            return agg
-        end
-    end
-
-    if farm and farm.currentTrip then
-        return farm.currentTrip
-    end
-
-    return nil
+    local trip = RH_TripResolver.getActiveTrip(self, true)
+    return trip
 end
 
 function RHM_HarvestHistoryAnalytics:updateData()

@@ -435,3 +435,59 @@ function RHM_UnitConverter.formatSetting(paramName, percentage, machineType)
     local fmt = "%." .. tostring(range.decimals) .. "f %s"
     return string.format(fmt, physVal, range.unit)
 end
+
+-- Shared localized unit lookup tables (zero allocations per call)
+local LOCALIZED_UNITS_UK = {
+    ["t/ha"] = "т/га", ["t/h"] = "т/год", ["ha/h"] = "га/год", ["km/h"] = "км/год",
+    ["kg/s"] = "кг/с", ["lbs/s"] = "фунт/с", ["bu/min"] = "буш/хв", ["bu/h"] = "буш/год",
+    ["bu/ac"] = "буш/акр", ["ac/h"] = "акр/год", ["t"] = "т", ["ha"] = "га",
+    ["ac"] = "акр", ["bu"] = "буш", ["kL"] = "кЛ", ["L"] = "л",
+    ["h"] = "год", ["min"] = "хв", ["HP"] = "к.с.",
+}
+local LOCALIZED_UNITS_RU = {
+    ["t/ha"] = "т/га", ["t/h"] = "т/ч", ["ha/h"] = "га/ч", ["km/h"] = "км/ч",
+    ["kg/s"] = "кг/с", ["lbs/s"] = "фунт/с", ["bu/min"] = "буш/мин", ["bu/h"] = "буш/ч",
+    ["bu/ac"] = "буш/акр", ["ac/h"] = "акр/ч", ["t"] = "т", ["ha"] = "га",
+    ["ac"] = "акр", ["bu"] = "буш", ["kL"] = "кЛ", ["L"] = "л",
+    ["h"] = "ч", ["min"] = "мин", ["HP"] = "л.с.",
+}
+
+function RHM_UnitConverter.getLocalizedUnit(unitKey)
+    if not unitKey or unitKey == "" then return "" end
+    local lang = g_languageShort or (g_i18n and g_i18n.languageShort) or "en"
+    if lang == "uk" then
+        local loc = LOCALIZED_UNITS_UK[unitKey]
+        if loc then return loc end
+    elseif lang == "ru" then
+        local loc = LOCALIZED_UNITS_RU[unitKey]
+        if loc then return loc end
+    end
+    if unitKey == "t/h" and g_i18n and g_i18n:hasText("rhm_unit_t_per_hour") then
+        return g_i18n:getText("rhm_unit_t_per_hour")
+    elseif unitKey == "ha/h" and g_i18n and g_i18n:hasText("rhm_unit_ha_per_hour") then
+        return g_i18n:getText("rhm_unit_ha_per_hour")
+    end
+    return unitKey
+end
+
+function RHM_UnitConverter.formatMoneySigned(val)
+    local v = tonumber(val) or 0
+    if g_i18n and g_i18n.formatMoney then
+        if v >= 0 then
+            return "+" .. g_i18n:formatMoney(v, nil, true, true)
+        end
+        return "-" .. g_i18n:formatMoney(math.abs(v), nil, true, true)
+    end
+    return string.format("%s$%.0f", (v >= 0 and "+" or "-"), math.abs(v))
+end
+
+function RHM_UnitConverter.formatDurationStr(totalSecs)
+    local s = math.floor(math.max(0, tonumber(totalSecs) or 0))
+    local hrs = math.floor(s / 3600)
+    local mins = math.floor((s % 3600) / 60)
+    local secs = math.floor(s % 60)
+    if hrs > 0 then
+        return string.format("%02d:%02d:%02d", hrs, mins, secs)
+    end
+    return string.format("%02d:%02d", mins, secs)
+end

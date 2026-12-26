@@ -54,104 +54,7 @@ function RHM_HarvestHistoryTrip:update(dt)
 end
 
 function RHM_HarvestHistoryTrip:getActiveTrip()
-    local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
-
-    local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
-    local farm = tracker and tracker:getFarmData(farmId)
-
-    -- 1. If player is currently driving or sitting in a combine, track THIS specific combine!
-    local activeCombine = self.targetCombine or (RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine and RHM_HarvestTracker.findPlayerEnteredCombine())
-    if activeCombine then
-        if activeCombine.getOwnerFarmId then
-            local cFarmId = activeCombine:getOwnerFarmId()
-            if cFarmId and cFarmId ~= 0 and (not FarmManager or cFarmId ~= FarmManager.SPECTATOR_FARM_ID) then
-                farmId = cFarmId
-                farm = tracker and tracker:getFarmData(farmId)
-            end
-        end
-        local trip = nil
-        local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(activeCombine)) or activeCombine.configFileName or "Harvester"
-
-        -- First check if combine spec itself already holds an active isolated trip
-        if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.trip then
-            trip = activeCombine.spec_rhm_Combine.trip
-        end
-
-        -- Second check persistent per-machine trip table
-        if not trip and farm and farm.combineTrips then
-            if farm.combineTrips[machineKey] then
-                trip = farm.combineTrips[machineKey]
-            end
-        end
-
-        -- Third check: fallback to farm.currentTrip ONLY if trip is still nil
-        if not trip and farm and farm.currentTrip then
-            local isMatchingMachine = farm.currentTrip.lastMachineKey == machineKey
-            if isMatchingMachine then
-                trip = farm.currentTrip
-                farm.combineTrips = farm.combineTrips or {}
-                farm.combineTrips[machineKey] = farm.currentTrip
-            end
-        end
-
-        -- If still nil, fallback to spec.trip
-        if not trip and activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.trip then
-            trip = activeCombine.spec_rhm_Combine.trip
-        end
-
-        -- Fourth check: create a fresh isolated trip for this combine if none exists
-        if not trip then
-            trip = {
-                fieldId = 0,
-                isContract = false,
-                cropName = "--",
-                fillTypeIndex = FillType.UNKNOWN,
-                harvestedAreaHa = 0,
-                harvestedLiters = 0,
-                harvestedMassKg = 0,
-                lostLiters = 0,
-                lossMoney = 0,
-                sessionDuration = 0,
-                avgSpeedSum = 0,
-                avgSpeedCount = 0,
-                avgLoadSum = 0,
-                avgLoadCount = 0,
-                qualityImpSum = 0,
-                qualityCrkSum = 0,
-                qualityVolL = 0,
-                qualityWetExSum = 0,
-                efficiencyRank = RHM_HarvestTracker.RANK_A,
-                reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
-                isActive = false
-            }
-            if farm then
-                farm.combineTrips = farm.combineTrips or {}
-                farm.combineTrips[machineKey] = trip
-            end
-        end
-
-        if trip and activeCombine.spec_rhm_Combine then
-            activeCombine.spec_rhm_Combine.trip = trip
-        end
-        return trip, activeCombine, farmId
-    end
-
-    -- 2. If player is not in a combine, check if there is an active combine in the fleet
-    if farm and farm.combineTrips then
-        for machineKey, mTrip in pairs(farm.combineTrips) do
-            if mTrip.isActive or (mTrip.sessionDuration and mTrip.sessionDuration > 0) or (mTrip.harvestedLiters and mTrip.harvestedLiters > 0) then
-                mTrip.lastMachineKey = machineKey
-                return mTrip, nil, farmId
-            end
-        end
-    end
-
-    -- 3. Fallback to farm's combined trip
-    if farm and farm.currentTrip then
-        return farm.currentTrip, nil, farmId
-    end
-
-    return nil, nil, farmId
+    return RH_TripResolver.getActiveTrip(self, false)
 end
 
 function RHM_HarvestHistoryTrip:updateData()
@@ -378,19 +281,6 @@ function RHM_HarvestHistoryTrip:updateData()
         else
             self.lossPercentText:setText("OFF")
             RHM_UIColors.applyTextColor(self.lossPercentText, RHM_UIColors.GRAY)
-        end
-    end
-    if self.lossRatingSubText then
-        if isCropLossEnabled then
-            local ratingKey = "rhm_rating_normal"
-            if lossPct >= 4.5 then ratingKey = "rhm_rating_critical"
-            elseif lossPct >= 3.0 then ratingKey = "rhm_rating_elevated"
-            elseif lossPct >= 1.5 then ratingKey = "rhm_rating_moderate"
-            end
-            local ratingStr = (g_i18n and g_i18n:hasText(ratingKey)) and g_i18n:getText(ratingKey) or "< 1.5%"
-            self.lossRatingSubText:setText(ratingStr)
-        else
-            self.lossRatingSubText:setText(g_i18n:getText("rhm_loss_disabled") or "Disabled")
         end
     end
 

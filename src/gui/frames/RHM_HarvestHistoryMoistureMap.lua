@@ -14,12 +14,7 @@
 RHM_HarvestHistoryMoistureMap = {}
 local HarvestHistoryMoistureMap_mt = Class(RHM_HarvestHistoryMoistureMap, TabbedMenuFrameElement)
 
-local function safeL10n(key, fallback)
-    if g_i18n and g_i18n.hasText and g_i18n:hasText(key) then
-        return g_i18n:getText(key)
-    end
-    return fallback or key
-end
+local safeL10n = RH_UIWidgets.tr
 
 local function setRoundColor(elem, r, g, b, a)
     if elem == nil then
@@ -404,12 +399,6 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         if self.cursorMicroText then
             self.cursorMicroText:setText(self.cursorMicroLabel and "--" or (microLbl .. ": --"))
         end
-        if self.cursorSwatch then
-            self.cursorSwatch:setVisible(false)
-        end
-        if self.cursorZoneText then
-            self.cursorZoneText:setText("")
-        end
         self:applyHoveredTier(0)
     end
 
@@ -745,17 +734,6 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         self.cursorMicroText:setText(self.cursorMicroLabel and microText or (microLbl .. ": " .. microText))
     end
 
-    local col = RHM_MoistureMap.getGradientColor(self.activeLayer, level)
-    if self.cursorSwatch then
-        setRoundColor(self.cursorSwatch, col[1], col[2], col[3], 1.0)
-        self.cursorSwatch:setVisible(true)
-    end
-
-    local isSoil = (self.activeLayer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
-    local zoneKey = (isSoil and "rhm_map_soil_tier_" or "rhm_map_crop_tier_") .. tostring(tier or 1)
-    if self.cursorZoneText then
-        self.cursorZoneText:setText(safeL10n(zoneKey, ""))
-    end
     self:applyHoveredTier(tier)
 end
 
@@ -777,10 +755,6 @@ function RHM_HarvestHistoryMoistureMap:onClickNextLayer()
     local count = (RHM_MoistureMap and RHM_MoistureMap.LAYER_COUNT) or 3
     local nextLayer = (cur % count) + 1
     self:selectLayer(nextLayer)
-end
-
-function RHM_HarvestHistoryMoistureMap:onClickToggleLayer()
-    self:onClickNextLayer()
 end
 
 function RHM_HarvestHistoryMoistureMap:onClickToggleSidebar()
@@ -805,14 +779,6 @@ function RHM_HarvestHistoryMoistureMap:onClickToggleSidebar()
     end
 
     self:updateCursorDeadzones()
-end
-
-function RHM_HarvestHistoryMoistureMap:onClickLayerCrop()
-    self:selectLayer(RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1)
-end
-
-function RHM_HarvestHistoryMoistureMap:onClickLayerSoil()
-    self:selectLayer(RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2)
 end
 
 function RHM_HarvestHistoryMoistureMap:isAnyScanBusy()

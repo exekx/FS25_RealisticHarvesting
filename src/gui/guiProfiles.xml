@@ -85,17 +85,6 @@
         <cornerSize value="0.08"/>
     </Profile>
 
-    <Profile name="rhmSectionAccent" extends="baseReference" with="anchorTopLeft">
-        <size value="4px 20px"/>
-        <color value="$preset_fs25_colorMainHighlight"/>
-        <cornerSize value="0.05"/>
-    </Profile>
-
-    <Profile name="rhmSectionLine" extends="baseReference" with="anchorTopLeft">
-        <color value="$preset_fs25_colorGreyLight_50"/>
-        <cornerSize value="0"/>
-    </Profile>
-
     <Profile name="rhmMachineHeaderBox" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorGreyDark_50"/>
         <cornerSize value="0.10"/>
@@ -136,27 +125,6 @@
         <textSize value="26px" />
         <textBold value="true" />
         <textColor value="$preset_fs25_colorMainLight" />
-        <textAlignment value="left" />
-    </Profile>
-
-    <Profile name="rhmCardHighlightValue" extends="baseReference" with="anchorTopLeft">
-        <textSize value="26px" />
-        <textBold value="true" />
-        <textColor value="$preset_fs25_colorMainHighlight" />
-        <textAlignment value="left" />
-    </Profile>
-
-    <Profile name="rhmCardWarningValue" extends="baseReference" with="anchorTopLeft">
-        <textSize value="26px" />
-        <textBold value="true" />
-        <textColor value="$preset_fs25_colorOrangeDark" />
-        <textAlignment value="left" />
-    </Profile>
-
-    <Profile name="rhmCardAlertValue" extends="baseReference" with="anchorTopLeft">
-        <textSize value="26px" />
-        <textBold value="true" />
-        <textColor value="0.95 0.25 0.22 1.0" />
         <textAlignment value="left" />
     </Profile>
 
@@ -223,49 +191,6 @@
     </Profile>
 
     <!-- Sub-Tab Button Profiles -->
-    <Profile name="rhmSubTabFleet" extends="baseReference" with="anchorTopLeft">
-        <size value="280px 34px" />
-        <imageSliceId value="gui.colorPreset" />
-        <imageColor value="$preset_fs25_colorGreyDark_50" />
-        <imageSelectedColor value="$preset_fs25_colorMainHighlight" />
-        <textSize value="13px" />
-        <textBold value="true" />
-        <textUpperCase value="true" />
-        <textColor value="$preset_fs25_colorMainLight" />
-        <textFocusedColor value="$preset_fs25_colorMainHighlight" />
-        <textHighlightedColor value="$preset_fs25_colorMainHighlight" />
-        <textDisabledColor value="$preset_colorDisabled" />
-        <textAlignment value="center" />
-    </Profile>
-
-    <Profile name="rhmSubTabFleetActive" extends="rhmSubTabFleet">
-        <imageColor value="$preset_fs25_colorMainHighlight" />
-        <textColor value="$preset_fs25_colorMainDark" />
-        <textFocusedColor value="$preset_fs25_colorMainDark" />
-        <textHighlightedColor value="$preset_fs25_colorMainDark" />
-    </Profile>
-
-    <Profile name="rhmSubTabHistory" extends="baseReference" with="anchorTopLeft">
-        <size value="480px 34px" />
-        <imageSliceId value="gui.colorPreset" />
-        <imageColor value="$preset_fs25_colorGreyDark_50" />
-        <imageSelectedColor value="$preset_fs25_colorMainHighlight" />
-        <textSize value="13px" />
-        <textBold value="true" />
-        <textUpperCase value="true" />
-        <textColor value="$preset_fs25_colorMainLight" />
-        <textFocusedColor value="$preset_fs25_colorMainHighlight" />
-        <textHighlightedColor value="$preset_fs25_colorMainHighlight" />
-        <textDisabledColor value="$preset_colorDisabled" />
-        <textAlignment value="center" />
-    </Profile>
-
-    <Profile name="rhmSubTabHistoryActive" extends="rhmSubTabHistory">
-        <imageColor value="$preset_fs25_colorMainHighlight" />
-        <textColor value="$preset_fs25_colorMainDark" />
-        <textFocusedColor value="$preset_fs25_colorMainDark" />
-        <textHighlightedColor value="$preset_fs25_colorMainDark" />
-    </Profile>
 
     <!-- Sub-Tab Filter Button Profiles (For Active / All / Sold fleet filters) -->
     <Profile name="rhmSubTabFilter" extends="baseReference" with="anchorTopLeft">
@@ -460,17 +385,6 @@
     </Profile>
 
     <!-- Farm Fields Redesign & Field Dossier Profiles -->
-    <Profile name="rhmStatusFilterBtn" extends="rhmSubTabFilter">
-        <size value="130px 32px" />
-        <textSize value="12px" />
-        <textLayoutMode value="resize" />
-    </Profile>
-
-    <Profile name="rhmStatusFilterBtnActive" extends="rhmSubTabFilterActive">
-        <size value="130px 32px" />
-        <textSize value="12px" />
-        <textLayoutMode value="resize" />
-    </Profile>
 
     <Profile name="rhmKpiValueCompact" extends="rhmCardValue">
         <textSize value="22px" />
