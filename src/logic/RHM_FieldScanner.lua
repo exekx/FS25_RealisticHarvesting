@@ -939,45 +939,6 @@ end
 -- SERVER TARGETED HARVEST SCANNER
 -- ============================================================================
 
-function RHM_FieldScanner:refreshComponentStandingCrop(comp, cropKey)
-    if comp == nil or cropKey == nil then
-        return
-    end
-    local scList = comp.standingCellsByCrop and comp.standingCellsByCrop[cropKey]
-    local cEntry = comp.crops and comp.crops[cropKey]
-    if scList == nil or cEntry == nil then
-        return
-    end
-
-    local gridDim = self.gridDim
-    local keepCount = 0
-    for i = 1, #scList do
-        local idx = scList[i]
-        local z0 = math.floor((idx - 1) / gridDim)
-        local x0 = (idx - 1) - z0 * gridDim
-        local wx, wz = self:gridToWorld(x0, z0)
-        local cKey, state = self:classifyFruitAt(wx, wz)
-        if state == "harvestable" and cKey == cropKey then
-            keepCount = keepCount + 1
-            scList[keepCount] = idx
-        end
-    end
-    for i = #scList, keepCount + 1, -1 do
-        scList[i] = nil
-    end
-
-    cEntry.harvestableCells = keepCount
-    cEntry.harvestableAreaHa = keepCount * self.cellAreaHa
-    local inferredCut = math.max(cEntry.cutCells or 0, (cEntry.totalCells or 0) - keepCount - (cEntry.growingCells or 0) - (cEntry.witheredCells or 0))
-    cEntry.cutCells = inferredCut
-    cEntry.cutAreaHa = inferredCut * self.cellAreaHa
-    if keepCount > 0 then
-        cEntry.stateKey = "ready"
-    elseif cEntry.totalCells > 0 then
-        cEntry.stateKey = "cut"
-    end
-end
-
 function RHM_FieldScanner:startStandingRefreshJob(farmId, comp, cropKey)
     if comp == nil or cropKey == nil or self.serverStandingJobs[farmId] ~= nil then
         return

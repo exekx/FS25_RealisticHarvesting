@@ -408,7 +408,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     </handToolSpecializations>
 
     <handToolTypes>
-        <type name="rhmMoistureProbe" parent="base" className="HandTool" filename="src/handTools/RHM_HandToolBase.lua">
+        <type name="rhmMoistureProbe" parent="base">
             <specialization name="rhmMoistureProbe"/>
         </type>
     </handToolTypes>
