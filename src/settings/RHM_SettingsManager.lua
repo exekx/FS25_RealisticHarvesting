@@ -76,7 +76,11 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
                 if RH_SettingsSchema.SERVER_INT_MAX[key] then
-                    settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
+                    local val = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
+                    if key == "speedGovernorMode" and (val < 1 or val > 2) then
+                        val = 1
+                    end
+                    settingsObject[key] = val
                 else
                     settingsObject[key] = xml:getBool(xmlKey, self.defaultConfig[key])
                 end

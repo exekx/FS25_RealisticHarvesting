@@ -1487,29 +1487,6 @@ function RHM_CombineSettingsDatabase:getCropTitle(cropName)
     return self:getCropDisplayName(cropName)
 end
 
--- EN: Returns the full crop data record (template, machineType, group, fillType, names).
--- UA: Повертає повний запис даних культури (шаблон, тип машини, група, fillType, назви).
-function RHM_CombineSettingsDatabase:getCropData(cropName)
-    if not cropName then return nil end
-    if not self._mapCropsInitialized then
-        self:initMapCrops()
-    end
-    local rawUpper = cropName:upper()
-    local crop = self.crops[cropName] or self.crops[rawUpper]
-    if crop then
-        if not crop.template then
-            crop.template = self:calculatePhysicalOptimalSettings(cropName)
-        end
-        -- Dynamic backward compatibility for external consumers expecting .name or .nameEN
-        if not crop.name or crop.name:upper() == rawUpper then
-            crop.name = self:getCropDisplayName(cropName)
-            crop.nameEN = crop.name
-            crop.title = crop.name
-        end
-    end
-    return crop
-end
-
 -- EN: Returns a sorted list of all registered crop names in the database.
 -- UA: Повертає відсортований список всіх зареєстрованих назв культур у базі даних.
 function RHM_CombineSettingsDatabase:getAllCropNames()
@@ -1990,43 +1967,6 @@ function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, veh
     return names
 end
 
--- EN: Calculates a preview of total crop loss for arbitrary settings without applying them.
---     Used in the calibration GUI to show color-coded feedback before the player commits.
---     Loss = 0.15% per unit of deviation above tolerance, capped at 25%.
--- UA: Розраховує попередній перегляд загальних втрат врожаю для довільних налаштувань без їх застосування.
---     Використовується в GUI калібрування для кольорового зворотного зв'язку до підтвердження гравцем.
---     Втрати = 0.15% за одиницю відхилення понад допуск, обмежено до 25%.
-function RHM_CombineSettingsDatabase:calcSettingsLossPreview(cropName, settings, context)
-    local template = self:getSettingsForCrop(cropName, context)
-    if not template then return 0, {} end
-
-    local totalPenalty = 0
-    local warnings = {}
-
-    for paramName, paramData in pairs(template) do
-        if paramName ~= "concave" or template.feeder == nil then
-            local val = settings[paramName]
-            if type(paramData) == "table" and val and paramData.optimal then
-                local diff = math.abs(val - paramData.optimal)
-                local tol = paramData.tolerance or 5
-                if diff > tol then
-                    local penalty = (diff - tol) * 0.15  -- 0.15% loss per unit above tolerance
-                    totalPenalty = totalPenalty + penalty
-                    table.insert(warnings, {
-                        param = paramName,
-                        current = val,
-                        optimal = paramData.optimal,
-                        diff = diff,
-                        penalty = penalty,
-                    })
-                end
-            end
-        end
-    end
-
-    return math.min(totalPenalty, 25.0), warnings  -- cap at 25%
-end
-
 ---EN: Single-source crop physical passport (fragility, buoyancy, chaffK, toughness) for all vanilla and modded crops.
 ---UA: Єдиний фізичний паспорт культури (крихкість, летючість, полова, міцність) для всіх ванільних та модових культур.
 function RHM_CombineSettingsDatabase:getCropPhysicalPassport(cropName, densityKgL, hasStraw)
@@ -2128,20 +2068,6 @@ function RHM_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
             targetEngineLoad = 90,
         }
     end
-end
-
--- EN: Checks if a parameter value is within the allowed range (min-max) for the crop.
---     Values outside this range are physically unrealistic and blocked by the GUI.
--- UA: Перевіряє чи значення параметру знаходиться в допустимому діапазоні (min-max) для культури.
---     Значення поза цим діапазоном є фізично нереалістичними і блокуються GUI.
-function RHM_CombineSettingsDatabase:isValueValid(cropName, paramName, value, context)
-    local settings = self:getSettingsForCrop(cropName, context)
-    if not settings or not settings[paramName] then
-        return false
-    end
-
-    local param = settings[paramName]
-    return value >= param.min and value <= param.max
 end
 
 rhm_log("[OK] RHM_CombineSettingsDatabase loaded with " .. #RHM_CombineSettingsDatabase:getAllCropNames() .. " crops")

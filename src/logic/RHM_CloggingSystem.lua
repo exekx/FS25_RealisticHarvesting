@@ -83,14 +83,12 @@ function RHM_CloggingSystem:reset()
 
     self.isPlayerReversing = false
     self.isActivelyReversing = false
-    self.reverseProgress = 0.0          -- 0.0 to 1.0
     self.manualClearProgress = 0.0      -- 0.0 to 1.0
 
     self.reingestCooldownTimer = 0.0    -- Brief protection after clearing
     self.smoothedMassKgS = 0.0
     self.justHitSlipClutch = false
     self.justHitBlocked = false
-    self.isActivelyReversing = false
 end
 
 function RHM_CloggingSystem:getState()
@@ -126,9 +124,6 @@ end
 
 function RHM_CloggingSystem:setPlayerReversing(vehicle, isReversing)
     self.isPlayerReversing = isReversing == true
-    if not self.isPlayerReversing then
-        self.reverseProgress = 0.0
-    end
 end
 
 function RHM_CloggingSystem:clearBlockage(vehicle)
@@ -137,7 +132,6 @@ function RHM_CloggingSystem:clearBlockage(vehicle)
     self.clogCause = RHM_CloggingSystem.CAUSE_NONE
     self.isPlayerReversing = false
     self.isActivelyReversing = false
-    self.reverseProgress = 0.0
     self.manualClearProgress = 0.0
     self.reingestCooldownTimer = math.max(self.reingestCooldownTimer or 0.0, 1.5)
 end

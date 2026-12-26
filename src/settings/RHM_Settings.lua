@@ -56,7 +56,6 @@ RHMSettings.MOISTURE_SOURCE_EXTERNAL = 2 -- EN: Sync grain from external provide
 -- UA: Режими роботи регулятора швидкості.
 RHMSettings.SPEED_GOVERNOR_PREDICTIVE = 1 -- EN: Predictive PI (look-ahead + single-loop PI) / UA: Прогнозований PI
 RHMSettings.SPEED_GOVERNOR_TIER_BASED = 2 -- EN: Tier-Based (graduated T1-T4 accuracy, Look-Ahead T3-T4) / UA: За рівнем електроніки
-RHMSettings.SPEED_GOVERNOR_CLASSIC = 3    -- EN: Classic (legacy fixed entry & dual-loop controller) / UA: Класичний
 
 -- EN: Electronics tier progression mode constants.
 -- UA: Константи режиму прогресії датчиків за рівнем електроніки.
@@ -270,6 +269,10 @@ function RHMSettings:load()
     if type(self.difficultyMotor) ~= "number" then self.difficultyMotor = RHMSettings.DIFFICULTY_NORMAL end
     if type(self.moistureSource) ~= "number" or (self.moistureSource ~= 1 and self.moistureSource ~= 2) then
         self.moistureSource = RHMSettings.MOISTURE_SOURCE_NATIVE
+    end
+    -- Migrate removed Classic governor mode (3) cleanly to Adaptive (1)
+    if type(self.speedGovernorMode) ~= "number" or self.speedGovernorMode < 1 or self.speedGovernorMode > 2 then
+        self.speedGovernorMode = RHMSettings.SPEED_GOVERNOR_PREDICTIVE
     end
 end
 

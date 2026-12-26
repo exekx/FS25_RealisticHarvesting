@@ -205,10 +205,10 @@ function RHMSettingsUI.inject(settings)
     local govModeOptions = {
         g_i18n:hasText("rhm_speed_governor_predictive") and g_i18n:getText("rhm_speed_governor_predictive") or "Predictive PI",
         g_i18n:hasText("rhm_speed_governor_tier_based") and g_i18n:getText("rhm_speed_governor_tier_based") or "Tier-Based",
-        g_i18n:hasText("rhm_speed_governor_classic") and g_i18n:getText("rhm_speed_governor_classic") or "Classic",
     }
+    local initGovMode = math.min(2, math.max(1, settings.speedGovernorMode or 1))
     local govModeOpt = addMultiRow(settingsPage, gameLayout, "speed_governor_mode", "rhm_speed_governor_mode_short", "rhm_speed_governor_mode_long",
-        govModeOptions, settings.speedGovernorMode or 1,
+        govModeOptions, initGovMode,
         function(val)
             local s = getLiveSettings()
             if not s or not s:canChangeServerSettings() then return end
@@ -633,7 +633,7 @@ function RHMSettingsUI.refreshUI(settings)
     -- Game Settings: Physics & Speed
     setOpt(RHMSettingsUI.difficultyMotorOption,   settings.difficultyMotor, not isAdmin)
     setOpt(RHMSettingsUI.speedLimitOption,        speedOn and 2 or 1, not isAdmin)
-    setOpt(RHMSettingsUI.speedGovernorModeOption, settings.speedGovernorMode or 1, (not isAdmin) or (not speedOn))
+    setOpt(RHMSettingsUI.speedGovernorModeOption, math.min(2, math.max(1, settings.speedGovernorMode or 1)), (not isAdmin) or (not speedOn))
     setOpt(RHMSettingsUI.unloadingLoadOption,     (settings.enableUnloadingLoad ~= false) and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.cropLossOption,          lossOn and 2 or 1, not isAdmin)
     setOpt(RHMSettingsUI.difficultyLossOption,    settings.difficultyLoss, (not isAdmin) or (not lossOn))

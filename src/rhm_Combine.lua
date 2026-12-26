@@ -4912,12 +4912,10 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                     end
 
                     if currentLimit and currentLimit > 0 and currentLimit ~= math.huge then
-                        -- EN: Continuous frame-level hydrostatic ramping prevents chunky speed staircase steps (Classic mode or active clog braking)
-                        -- UA: Безперервне пофреймове згладжування гідростатики запобігає драбинчастим ривкам (Classic або активне забивання)
-                        local govSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-                        local govMode = (govSettings and govSettings.speedGovernorMode) or 1
+                        -- EN: Continuous frame-level hydrostatic ramping during active clog braking
+                        -- UA: Безперервне пофреймове згладжування гідростатики під час активного забивання
                         local smoothed = spec._rhmSmoothedMotorLimit
-                        if smoothed == nil or (govMode ~= 3 and clogLvlNow < 45.0) then
+                        if smoothed == nil or clogLvlNow < 45.0 then
                             smoothed = currentLimit
                         else
                             local dtSec = math.min(0.1, dt * 0.001)

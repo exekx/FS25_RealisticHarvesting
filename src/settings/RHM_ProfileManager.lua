@@ -339,10 +339,10 @@ function RHM_ProfileManager:getProfile(cropName)
     prof = self.profiles[rawUpper]
     if prof then return prof end
 
-    if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.cropAliases then
-        local alias = RHM_CombineSettingsDatabase.cropAliases[cropName] or RHM_CombineSettingsDatabase.cropAliases[rawUpper]
-        if alias then
-            prof = self.profiles[alias] or self.profiles[alias:upper()]
+    if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
+        local canon = RHM_CombineSettingsDatabase:getCanonicalCropName(cropName)
+        if canon then
+            prof = self.profiles[canon] or self.profiles[canon:upper()]
             if prof then return prof end
         end
     end
@@ -364,7 +364,7 @@ end
 function RHM_ProfileManager:saveProfile(cropName, settings)
     if not cropName or not settings then return false end
 
-    self.profiles[cropName] = {
+    local saved = {
         fan = settings.fan or 50,
         rotor = settings.rotor or 50,
         upperSieve = settings.upperSieve or 50,
@@ -372,6 +372,12 @@ function RHM_ProfileManager:saveProfile(cropName, settings)
         feeder = settings.feeder or 50,
         targetEngineLoad = settings.targetEngineLoad or 90
     }
+    if settings.drumSpeed ~= nil then saved.drumSpeed = settings.drumSpeed end
+    if settings.rollerSpeed ~= nil then saved.rollerSpeed = settings.rollerSpeed end
+    if settings.pickerSpeed ~= nil then saved.pickerSpeed = settings.pickerSpeed end
+    if settings.blowerSpeed ~= nil then saved.blowerSpeed = settings.blowerSpeed end
+    if settings.conveyorSpeed ~= nil then saved.conveyorSpeed = settings.conveyorSpeed end
+    self.profiles[cropName] = saved
 
     self:saveProfiles()
     return true
