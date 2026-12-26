@@ -8,6 +8,7 @@ local BAKE_BUDGET_SEC = 0.0045
 local BG_BAKE_BUDGET_SEC = 0.0014
 local nowSec = function() return RHM_MoistureMap._nowSec() end
 local resolveActiveFarmId = function() return RHM_MoistureMap._resolveActiveFarmId() end
+local isFieldGroundAt = RHM_MoistureMap.isFieldGroundAt
 
 function RHM_MoistureMap.getFieldCategory(comp)
     if comp == nil then

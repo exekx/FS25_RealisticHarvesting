@@ -4,6 +4,15 @@
 local HUD_HEADER_HEIGHT_BASE = 0.0205
 local HUD_BODY_HEIGHT_COMPACT = 0.042
 local HUD_BODY_HEIGHT_EXPANDED = 0.082
+local rhm_currentDrawFrame = 0
+local rhm_hooksInitialized = false
+local rhm_activeInputHelpDisplay = nil
+local rhm_extraPrintCountThisFrame = 0
+local rhm_lastExtraPrintCount = 0
+
+function RHMDraggableHUD.getCurrentDrawFrame()
+    return rhm_currentDrawFrame
+end
 
 local function rhm_wrapHudExtension(ext)
     if not ext or ext.rhm_drawHooked then return end

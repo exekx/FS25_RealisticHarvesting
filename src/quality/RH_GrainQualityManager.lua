@@ -79,6 +79,7 @@ end
 local function makeStorageKey(sKey, fillTypeIdx)
     return sKey .. "#" .. tostring(fillTypeIdx)
 end
+RHM_GrainQualityManager.makeStorageKey = makeStorageKey
 
 local function makeNetKey(netObjId, subIdx)
     return tostring(netObjId) .. "#" .. tostring(subIdx or 1)

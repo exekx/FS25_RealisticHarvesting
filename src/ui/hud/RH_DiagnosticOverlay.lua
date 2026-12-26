@@ -4,6 +4,14 @@
 --     Перевикористовує RH_UIWidgets.resetTextState().
 
 local resetDiagTextState = RH_UIWidgets.resetTextState
+local COL = RHM_DiagnosticTool.COL
+local CLOG_STATE_NAMES = RHM_DiagnosticTool.CLOG_STATE_NAMES
+local CLOG_CAUSE_NAMES = RHM_DiagnosticTool.CLOG_CAUSE_NAMES
+local fmtBool = RHM_DiagnosticTool._fmtBool
+local clamp = RHM_DiagnosticTool._clamp
+local function formatParamReadout(...)
+    return RHM_DiagnosticTool._formatParamReadout(...)
+end
 
 -- ============================================================================
 -- LIVE DIAGNOSTIC OVERLAY WINDOW (CONSOLE: rhmDiag / rhmUI)

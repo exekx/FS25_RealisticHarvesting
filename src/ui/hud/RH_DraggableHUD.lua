@@ -227,13 +227,6 @@ function RHMDraggableHUD:loadIcons(uiScale)
     self.settings.hudDocked = true
 end
 
--- Frame tracking for dynamic HUD docking
-local rhm_currentDrawFrame = 0
-local rhm_hooksInitialized = false
-local rhm_activeInputHelpDisplay = nil
-local rhm_extraPrintCountThisFrame = 0
-local rhm_lastExtraPrintCount = 0
-
 -- EN: Dynamically wraps an InputHelpDisplay extension instance (e.g. AIModeSelection, combine telemetry)
 --     so its rendered bottom Y is captured every frame even when F1 is collapsed.
 
@@ -479,9 +472,9 @@ function RHMDraggableHUD:draw()
 
     resetHudTextRenderState()
 
-    self.lastDrawFrame = rhm_currentDrawFrame
+    self.lastDrawFrame = RHMDraggableHUD.getCurrentDrawFrame()
 
-    -- Update docked coordinates dynamically each frame to track F1 toggle & PF movement
+    -- Update docked coordinates dynamically each frame to track F1 toggle & auxiliary layout movement
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
     local expectedHeight = self:getExpectedHeight()
     if math.abs(self.height - expectedHeight) > 0.001 then
@@ -781,7 +774,7 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
     local numX, actualNumW
     if layoutMode == 2 then
         -- ══════════════════════════════════════════════════════════════
-        -- VARIANT 2: Precision Farming Card (Micro-header top, value bottom)
+        -- VARIANT 2: Precision Card (Micro-header top, value bottom)
         -- ══════════════════════════════════════════════════════════════
         local hdrText = cell.headerStr or self:getCellHeader(cell.iconName)
         local badgeText = cell.headerBadge

@@ -1907,3 +1907,6 @@ RHM_HarvestHistoryFields._isStrawRecordCrop = isStrawRecordCrop
 RHM_HarvestHistoryFields._isStrawProducingCrop = isStrawProducingCrop
 RHM_HarvestHistoryFields._sortFieldItems = sortFieldItems
 RHM_HarvestHistoryFields._mapStatusToFilterKey = mapStatusToFilterKey
+RHM_HarvestHistoryFields._buildFieldBaseLabel = buildFieldBaseLabel
+RHM_HarvestHistoryFields._buildTypeBadge = buildTypeBadge
+RHM_HarvestHistoryFields._buildCombineDisplayNames = buildCombineDisplayNames

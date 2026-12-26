@@ -87,13 +87,14 @@ function RHM_ClogActionEvent:run(connection)
             local player = g_currentMission.playerSystem:getPlayerByConnection(connection)
             local pNode = player and player.rootNode
             local vNode = vehicle.rootNode
-            if pNode ~= nil and pNode ~= 0 and vNode ~= nil and vNode ~= 0 and entityExists(pNode) and entityExists(vNode) then
-                local px, py, pz = getWorldTranslation(pNode)
-                local vx, vy, vz = getWorldTranslation(vNode)
-                local distSq = (px - vx) ^ 2 + (py - vy) ^ 2 + (pz - vz) ^ 2
-                if distSq > (16.0 * 16.0) then
-                    return
-                end
+            if pNode == nil or pNode == 0 or vNode == nil or vNode == 0 or not entityExists(pNode) or not entityExists(vNode) then
+                return
+            end
+            local px, py, pz = getWorldTranslation(pNode)
+            local vx, vy, vz = getWorldTranslation(vNode)
+            local distSq = (px - vx) ^ 2 + (py - vy) ^ 2 + (pz - vz) ^ 2
+            if distSq > (16.0 * 16.0) then
+                return
             end
         end
         clogSys:clearBlockage(vehicle)

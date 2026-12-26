@@ -6,26 +6,19 @@
         <text name="input_RHM_TOGGLE_HUD" text="RH：切换收割 HUD" />
         <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH：切换鼠标光标" />
         <text name="input_RHM_CLOSE_NOTIFICATION" text="RH：关闭提示" />
-        <text name="rhm_hud_load" text="负载" />
-        <text name="rhm_hud_loss" text="损失" />
-        <text name="rhm_hud_moist" text="湿度" />
         <text name="rhm_ai_settings_retained" text="已保留手动设置" />
         <text name="rhm_ai_auto_tuned" text="已自动调优" />
         <text name="rhm_difficulty" text="难度" />
         <text name="rhm_difficulty_motor" text="引擎功率限制" />
-        <text name="rhm_difficulty_motor_short" text="引擎限制" />
         <text name="rhm_difficulty_motor_long" text="决定引擎负载物理。街机 = 禁用（无重载减速），普通 = +18% 功率余量，真实 = 100% 真实物理模拟。" />
         <text name="rhm_difficulty_loss" text="作物损失惩罚" />
-        <text name="rhm_difficulty_loss_short" text="损失惩罚" />
         <text name="rhm_difficulty_loss_long" text="决定作物损失率。街机 = 0%（无损失），普通 = 标准损失，真实 = 增加损失（200%）。" />
         <text name="rhm_diff_1" text="街机" />
-        <text name="rhm_difficulty_long" text="街机：无重载或作物损失。普通：平衡物理（+18%）。真实：纯粹模拟（0%）。" />
         <text name="rhm_diff_2" text="普通" />
         <text name="rhm_diff_3" text="真实" />
         <text name="rhm_show_yield" text="显示产量监控" />
         <text name="rhm_show_yield_short" text="显示产量" />
         <text name="rhm_show_yield_long" text="在 HUD 中显示实时产量（t/ha 或 bu/ac）。" />
-        <text name="rhm_yield_label" text="产量" />
         <text name="rhm_hud_short" text="显示 HUD" />
         <text name="rhm_hud_long" text="在屏幕上显示收割遥测信息" />
         <text name="rhm_speedlimit_short" text="速度限制器" />
@@ -43,36 +36,13 @@
         <text name="rhm_show_moisture_long" text="在 HUD 中显示作物含水率百分比" />
         <text name="rhm_moisture_enable_short" text="水分影响" />
         <text name="rhm_moisture_enable_long" text="模拟在有露水、降雨或高水分作物收割时增加的脱粒阻力及分离损失。关闭以在无天气惩罚下进行收割。" />
-        <text name="rhm_ui_title_main" text="联合收割机校准终端" />
-        <text name="rhm_ui_page_settings" text="设置" />
-        <text name="rhm_ui_page_profiles" text="配置存盘" />
-        <text name="rhm_ui_current_crop" text="当前作物:" />
-        <text name="rhm_ui_load" text="引擎负载:" />
-        <text name="rhm_ui_loss" text="作物损失:" />
         <text name="rhm_ui_fan_speed" text="风机转速" />
         <text name="rhm_ui_rotor_speed" text="转子转速" />
         <text name="rhm_ui_upper_sieve" text="上筛（鱼鳞筛）开度" />
         <text name="rhm_ui_lower_sieve" text="下筛开度" />
         <text name="rhm_ui_feeder_speed" text="凹板间隙" />
-        <text name="rhm_ui_mode_auto" text="自动" />
-        <text name="rhm_ui_mode_manual" text="手动" />
-        <text name="rhm_ui_btn_reset" text="恢复默认" />
-        <text name="rhm_ui_profile_create" text="新建配置" />
-        <text name="rhm_ui_profile_save" text="保存" />
-        <text name="rhm_ui_profile_load" text="加载" />
         <text name="rhm_ui_profile_delete" text="删除" />
-        <text name="rhm_ui_profile_name_placeholder" text="输入配置名称..." />
-        <text name="rhm_hud_yield_label" text="产量" />
-        <text name="rhm_hud_load_label" text="负载" />
-        <text name="rhm_hud_loss_label" text="损失" />
-        <text name="rhm_loss_level_low" text="低" />
-        <text name="rhm_loss_level_med" text="中" />
-        <text name="rhm_loss_level_high" text="高" />
         <text name="rhm_show_croploss_long" text="在 HUD 中显示作物损失百分比" />
-        <text name="rhm_show_load_warn_short" text="超载警告" />
-        <text name="rhm_show_load_warn_long" text="当发动机达到过载或危险负载时在屏幕上显示警告。" />
-        <text name="rhm_overload_sounds_short" text="超载警报音效" />
-        <text name="rhm_overload_sounds_long" text="播放过载受力、安全离合器打滑、堵塞和过桥反转音效。" />
         <text name="rhm_section_audio" text="Realistic Harvesting - 驾驶舱音效" />
         <text name="rhm_section_physics_speed" text="Realistic Harvesting - 物理与速度" />
         <text name="rhm_section_environment" text="Realistic Harvesting - 环境与农田" />
@@ -87,21 +57,6 @@
         <text name="rhm_sound_volume_short" text="警报音量" />
         <text name="rhm_sound_volume_long" text="调整驾驶室超载蜂鸣警报器的音量大小。" />
         <text name="rhm_target_load" text="目标引擎负载" />
-        <text name="rhm_gui_title" text="收割机设置" />
-        <text name="rhm_gui_crop" text="作物:" />
-        <text name="rhm_gui_none" text="无" />
-        <text name="rhm_gui_btn_auto" text="自动" />
-        <text name="rhm_gui_btn_load_preset" text="加载预设" />
-        <text name="rhm_gui_btn_save" text="保存配置" />
-        <text name="rhm_gui_btn_reset" text="重设为预设" />
-        <text name="rhm_gui_engine_load" text="引擎负载: %.0f%%" />
-        <text name="rhm_gui_loss" text="损失率: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="预览损失: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="右Shift+K 关闭" />
-        <text name="rhm_gui_no_combine" text="未选择收割机" />
-        <text name="rhm_gui_not_init" text="收割机未初始化" />
-        <text name="rhm_ui_drum_speed" text="滚筒转速" />
-        <text name="rhm_ui_roller_speed" text="压辊速度" />
         <text name="rhm_ui_picker_speed" text="摘穗速度" />
         <text name="rhm_ui_cotton_doffer" text="脱棉滚筒" />
         <text name="rhm_ui_forage_fan" text="抛料风机速度" />
@@ -119,28 +74,21 @@
         <text name="rhm_unit_imperial" text="英制 (mph, ton/h, ac)" />
         <text name="rhm_unit_bushels" text="英制蒲式耳 (mph, bu/h, ac)" />
         <text name="rhm_reset" text="重设 RH 设置" />
-        <text name="rhm_loss_low" text="低" />
-        <text name="rhm_loss_med" text="中" />
-        <text name="rhm_loss_high" text="高" />
         <text name="rhm_warning_turn_on_combine" text="请先启动收割机引擎！" />
         <text name="rhm_warning_turn_on_cutter" text="请先打开割台运转！" />
-        <text name="rhm_warn_overload_high" text="收割机超载！请降低车速以减少作物损失。" />
-        <text name="rhm_warn_overload_critical" text="收割机严重重载！正在发生严重作物损失！" />
         <text name="rhm_configuration_title" text="Realistic Harvesting 系统" />
         <text name="rhm_package_standard" text="1级：纯机械版" />
         <text name="rhm_package_sensor" text="2级：损失传感器" />
         <text name="rhm_package_yield" text="3级：产量与湿度遥测" />
         <text name="rhm_package_opti" text="4级：自动优化 Pro" />
-        <text name="rhm_msg_req_level_4" text="需要在商店安装「自动优化 Pro」(4级) 套件。" />
         <text name="rhm_msg_auto_need_crop" text="自动优化：请先收割几米作物以开始自动调优！" />
         <text name="rhm_msg_auto_calibrated" text="自动优化：已为 %s 完成调优！" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Realistic Harvesting 指南" />
         <text name="rhm_help_overview_title" text="1. 发动机负载物理与作业速度" />
         <text name="rhm_help_overview_sub1" text="动力平衡：机械阻力与作物处理" />
         <text name="rhm_help_overview_1" text="Realistic Harvesting 用实时发动机动力平衡模型取代了街机式的固定收割速度。可用的发动机马力会动态分配给四项负载：静液压传动损耗（谷物联合收割机为 8%，块根收获机为 10%）、机械割台驱动、作物脱粒或切碎能耗（受水分与作物密度影响），以及杂草或湿润土壤带来的额外阻力。HUD 上的发动机负载百分比显示了当前正在消耗的精确功率占比。" />
         <text name="rhm_help_overview_sub2" text="智能调速器与三种控制模式" />
-        <text name="rhm_help_overview_2" text="进入作物时收割机会保持安全速度，随后在割台上限内动态调节至目标负载（85-90%）。&#10;&#10;ESC 设置提供三种模式：&#10;- 自适应（前瞻预测）（推荐）：向前扫描最远 9 米，经过车辙和短空隙时保持平稳。&#10;- 按收割机等级：1-2级物理憋车，3-4级及AI自适应。&#10;- 经典：传统反应式限速。" />
+        <text name="rhm_help_overview_2" text="进入作物时，收割机以安全的切入速度行驶，使物料平稳填满过桥输送槽。随后速度调节器会调整行驶速度，将发动机负荷维持在目标值附近（通常为 85-90%），且绝不超过割台的出厂限速。&#10;&#10;在 ESC 设置中可选择两种调节器模式：&#10;- 自适应（前瞻预测）（推荐）：向前扫描最远 9 米，在车辙和短暂缺口处保持稳定。&#10;- 按收割机等级：Tier 1-2 机型呈现物理憋车感，Tier 3-4 及 AI 采用自适应控制。" />
         <text name="rhm_help_overview_sub3" text="秸秆切碎器与铺放草垄的动力差异" />
         <text name="rhm_help_overview_3" text="切碎并抛撒秸秆会消耗大量发动机马力，在浓密或潮湿的谷物中尤为明显。如果收割机在高负载下明显降速，请使用游戏默认按键关闭秸秆切碎器，改为铺放草垄（成条放铺）。关闭切碎器能释放可观的功率用于脱粒，通常可使作业速度提升 1.5–3.0 km/h。" />
         <text name="rhm_help_overview_sub4" text="独立割台启动与杂草阻力" />
@@ -156,7 +104,7 @@
         <text name="rhm_help_hud_4" text="基础收割机显示 '--%' 是真实设定：&#10;- 1级（纯机械版）：无电子传感器。&#10;- 2级（损失传感器）：显示实时损失 %。&#10;- 3级（遥测）与 4级（自动优化 Pro）：增加水分传感器。" />
         <text name="rhm_help_calibration_title" text="3. 驾驶舱校准终端（Shift+K）" />
         <text name="rhm_help_calibration_main_sub" text="第 1 级收割机调校与硬件按键绑定" />
-        <text name="rhm_help_calibration_main_text" text="Press Right Shift + K inside a combine to open the modern 4-tab OEM Calibration Terminal (Harvest / Settings / Systems / Profiles) — you can also switch to the Classic tablet style in General Settings.&#10;&#10;Tier 1 machines are purely mechanical: live sensor cards, saved profiles, and AI buttons are locked, so you calibrate manually using RPM and mm values. Core controls can also be bound to keyboard keys or steering wheels in FS25 Controls." />
+        <text name="rhm_help_calibration_main_text" text="在收割机内按 Right Shift + K 打开 4 标签页 OEM 校准终端（收割 / 设置 / 系统 / 配置文件）。&#10;&#10;Tier 1 机型为纯机械结构：实时传感器卡片、已保存配置和 AI 按钮均已锁定，需使用 RPM 和 mm 数值手动校准。核心控制也可在 FS25 控制设置中绑定到键盘按键或方向盘。" />
         <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
         <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
         <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
@@ -236,11 +184,11 @@
         <text name="rhm_help_special_3" text="采棉机因高速摘锭滚筒及圆捆液压压缩成型腔，每收获一吨籽棉需消耗高达 55 匹马力。葡萄与油橄榄收获机全面核算偏心振动摇动杆与清选风机的功耗阻力。若您使用宽轮距 NEXAT 系统动力底盘（1,100 马力）搭载 NEXCO 联合收割机模块，RHM 系统会自动贯穿整条铰接层级无损传递牵引主机的充沛马力，确保可靠运转不掉动力。" />
         <text name="rhm_help_difficulty_title" text="13. 难度模式与设置" />
         <text name="rhm_help_difficulty_sub1" text="难度预设与物理开关（ESC → 游戏设置）" />
-        <text name="rhm_help_difficulty_1" text="Customize realism in Escape -&gt; Game Settings -&gt; Realistic Harvesting:&#10;- Engine Limit &amp; Loss Penalty: Arcade, Normal (default), or Realistic.&#10;- Speed Governor Mode: Adaptive (Look-Ahead), By Machine Tier, or Classic.&#10;- Grain Quality Mode: Off, Info Only, or Full (with Elevator Bonuses &amp; Penalties).&#10;- Physics Toggles: Speed Limiter, Moisture (+ Built-in / External Sync), Crop Losses, Weed Resistance, Slope Losses, Wear Losses, Independent Header Start, and Power Boost." />
+        <text name="rhm_help_difficulty_1" text="在 ESC -&gt; 游戏设置 -&gt; Realistic Harvesting 中自定义拟真度：&#10;- 发动机限制与损失惩罚：街机、普通（默认）或真实。&#10;- 速度调节器模式：自适应（前瞻预测）或按收割机等级。&#10;- 粮食质量模式：关闭、仅信息或完整（含粮仓溢价与扣款）。&#10;- 物理开关：限速器、水分（+ 内置 / 外部同步）、作物损失、杂草阻力、坡度损失、磨损损失、独立启动割台和动力增压。" />
         <text name="rhm_help_difficulty_sub2" text="堵塞、AI 调校与行程重置选项" />
         <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
         <text name="rhm_help_difficulty_sub3" text="HUD 显示、声音警报、单位与多人联机规则" />
-        <text name="rhm_help_difficulty_3" text="Personalize your interface under General Settings (saved per player):&#10;- HUD Visibility, HUD Layout (Compact 4-cell vs. Yield Monitor 8-cell), HUD Style, individual cell toggles, and Tutorial Popups.&#10;- Calibration Terminal Style: Modern OEM (4 tabs) or Classic.&#10;- Measurement Units: Metric (t/ha, t/h), Imperial, or Bushels.&#10;- Overload Alarm: Smart Buzzer, Continuous, or Disabled, plus Volume (0–100%).&#10;&#10;In Multiplayer, all gameplay physics settings are controlled exclusively by the server admin." />
+        <text name="rhm_help_difficulty_3" text="在通用设置中个性化界面（按玩家独立保存）：&#10;- HUD 可见性、HUD 样式（紧凑 4 格 vs. 产量监视器 8 格）、HUD 布局（现代 OEM vs. 精准卡片）、单项开关及教程弹窗。&#10;- 计量单位：公制（t/ha, t/h）、英制或蒲式耳。&#10;- 过载警报：智能（3次鸣叫）、持续鸣叫或关闭，以及音量（0–100%）。&#10;&#10;在多人游戏中，所有玩法物理设置仅由服务器管理员控制。" />
         <text name="rhm_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
         <text name="rhm_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
         <text name="rhm_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
@@ -248,39 +196,13 @@
         <text name="rhm_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
         <text name="rhm_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
         <text name="rhm_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
-        <text name="rhm_ui_section_separation" text="脱粒与分离" />
-        <text name="rhm_ui_section_cleaning" text="清选系统" />
-        <text name="rhm_ui_section_discharge" text="排出与抛撒" />
-        <text name="rhm_ui_section_performance" text="性能监测" />
-        <text name="rhm_ui_tier1_manual" text="1级 - 机械版" />
-        <text name="rhm_ui_tier2_sensors" text="2级 - 传感器" />
-        <text name="rhm_ui_tier3_monitor" text="3级 - 遥测版" />
-        <text name="rhm_ui_tier4_opti" text="4级 - 自动优化" />
-        <text name="rhm_ui_arcade_badge" text="街机" />
         <text name="rhm_ui_card_engine_load" text="引擎负载" />
-        <text name="rhm_ui_card_efficiency" text="作业效率" />
-        <text name="rhm_ui_card_predicted_loss" text="预期损失" />
         <text name="rhm_ui_btn_ai_auto" text="自动调优" />
         <text name="rhm_ui_btn_auto_locked" text="自动 (锁定)" />
-        <text name="rhm_ui_btn_load_preset" text="加载预设" />
         <text name="rhm_ui_btn_save_profile" text="保存配置" />
-        <text name="rhm_ui_btn_load_locked" text="加载（已锁定）" />
         <text name="rhm_ui_btn_save_locked" text="保存（未解锁）" />
-        <text name="rhm_ui_btn_reset_defaults" text="恢复出厂默认值" />
-        <text name="rhm_ui_status_optimal" text="最佳" />
-        <text name="rhm_ui_status_low" text="过低" />
-        <text name="rhm_ui_status_high" text="过高" />
-        <text name="rhm_ui_env_optimal" text="最佳条件" />
-        <text name="rhm_ui_env_moisture" text="高湿度" />
-        <text name="rhm_ui_env_weeds" text="杂草丛生" />
-        <text name="rhm_ui_env_damp_weeds" text="潮湿且多杂草" />
-        <text name="rhm_msg_req_tier4" text="需要自动优化 Pro (4级)" />
-        <text name="rhm_msg_req_tier3" text="需要产量与湿度遥测 (3级)" />
-        <text name="rhm_msg_req_tier2" text="保存配置需要损失传感器 (2级或更高)" />
         <text name="rhm_msg_profile_saved" text="已保存配置：%s" />
         <text name="rhm_msg_profile_loaded" text="已加载配置：%s" />
-        <text name="rhm_msg_profile_not_found" text="未找到该作物的保存配置" />
-        <text name="rhm_ui_combine_not_init" text="联合收割机未初始化" />
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="AI 雇工自动调校" />
@@ -297,8 +219,6 @@
         <text name="rhm_windrow_format" text="草条: %s" />
         <text name="rhm_setting_enableTutorials" text="新手教学提示" />
         <text name="rhm_setting_enableTutorials_long" text="在收割作业期间显示交互式引导提示。" />
-        <text name="rhm_ui_btn_close_notification" text="确认 (Enter / 鼠标左键)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
         <text name="rhm_tut_welcome_msg" text="欢迎使用 Realistic Harvesting！收割机速度将根据引擎负载、作物密度与割台状态动态适应。按下（右 Shift + K）可打开校准终端。" />
         <text name="rhm_tut_overload_title" text="引擎严重超载" />
         <text name="rhm_tut_overload_msg" text="发动机处于极限负载状态！流体静压传动正自动减速以防滚筒堵塞。请略微抬升割台或减小割幅。" />
@@ -318,9 +238,6 @@
         <text name="rhm_tut_chopper_msg" text="与条状铺草相比，粉碎稭秆会额外消耗 15-20% 的引擎动力。若在密植作物中需要更高的前进速度，请切换至条状铺草。" />
         <text name="rhm_setting_wear_loss_short" text="机械磨损损失" />
         <text name="rhm_setting_wear_loss_long" text="模拟设备磨损造成的籽粒损失。钝化割刀会打碎穗头（最多增加 +3% 损失及 +15% 阻力），磨损的脱粒纹杆与筛网会漏掉未脱净谷物（最多增加 +3% 损失）。" />
-        <text name="rhm_ui_wear_loss" text="磨损损失" />
-        <text name="rhm_ui_cutter_wear" text="割台磨损" />
-        <text name="rhm_ui_combine_wear" text="脱粒机构磨损" />
         <text name="input_RHM_OPEN_HARVEST_MENU" text="RH：收割记录与地块地图" />
         <text name="input_RHM_QUICK_RESET_TRIP" text="RH：重置作业计数器（长按）" />
         <text name="rhm_trip_reset_done" text="农田计数器已重设！" />
@@ -330,8 +247,6 @@
         <text name="rhm_tab_analytics_desc" text="损失分布、操作员效率评级及车载电脑诊断建议。" />
         <text name="rhm_tab_fleet" text="作业中收割机" />
         <text name="rhm_tab_fleet_desc" text="农场内所有收割机之实时遥测、处理量及作业状态。" />
-        <text name="rhm_tab_settings" text="农场与AI设置" />
-        <text name="rhm_tab_settings_desc" text="设置AI雇员速度限制器、自生杂草生成及自动重设选项。" />
         <text name="rhm_driver_parked" text="无驾驶" />
         <text name="rhm_driver_cp_ai" text="AI（Courseplay）" />
         <text name="rhm_driver_hired_ai" text="AI雇员" />
@@ -339,33 +254,13 @@
         <text name="rhm_driver_idle_on" text="怠速运转" />
         <text name="rhm_field_yard" text="基地 / 庭院" />
         <text name="rhm_field_format" text="农田 %d" />
-        <text name="rhm_fleet_driver" text="操作员" />
-        <text name="rhm_fleet_cutter" text="割台宽度" />
-        <text name="rhm_fleet_grain_tank" text="粮仓容量" />
         <text name="rhm_fleet_throughput" text="处理能力" />
-        <text name="rhm_fleet_realtime_yield" text="实时产量" />
-        <text name="rhm_fleet_crop_loss" text="损失率" />
         <text name="rhm_fleet_wear_state" text="机器磨损" />
         <text name="rhm_fleet_total_count" text="收割机总数" />
-        <text name="rhm_btn_subtab_fleet" text="收割机车队" />
-        <text name="rhm_btn_subtab_history" text="季度历史 / 所有田地" />
         <text name="rhm_season_all_time" text="所有季度 (历史全纪录)" />
         <text name="rhm_season_format" text="第 %d 季 (第 %d 年)" />
         <text name="rhm_season_current_suffix" text="[当前]" />
-        <text name="rhm_card_season_harvest" text="季度收成与面积" />
-        <text name="rhm_card_season_losses" text="季度损失与财务" />
-        <text name="rhm_card_season_telemetry" text="作业指针与收割工时" />
-        <text name="rhm_season_operations" text="已完成作业" />
-        <text name="rhm_season_active_status" text="进行中季度" />
-        <text name="rhm_season_archived_status" text="已存盘季度" />
-        <text name="rhm_season_all_time_status" text="完整历史" />
-        <text name="rhm_hist_total_area" text="总采收面积" />
-        <text name="rhm_hist_total_harvest" text="总净采收量" />
-        <text name="rhm_hist_avg_loss" text="平均损失率" />
-        <text name="rhm_hist_total_money" text="总财务损失" />
-        <text name="rhm_col_season" text="季度" />
         <text name="rhm_col_status" text="状态" />
-        <text name="rhm_hist_empty" text="尚无季度记录" />
         <text name="rhm_status_harvesting" text="采收中（作业）" />
         <text name="rhm_status_on_field_idle" text="田间待命（怠速）" />
         <text name="rhm_status_on_field_stopped" text="田间停泊（熄火）" />
@@ -414,12 +309,6 @@
         <text name="rhm_col_lost" text="损失量" />
         <text name="rhm_col_rank" text="等级" />
         <text name="rhm_fleet_no_combines" text="未找到收割机" />
-        <text name="rhm_setting_ai_limiter_title" text="AI限速器" />
-        <text name="rhm_setting_ai_limiter_desc" text="当损失超过阀值时，自动限制AI雇员巡航速度。" />
-        <text name="rhm_setting_ai_threshold_title" text="AI损失容许阀值" />
-        <text name="rhm_setting_ai_threshold_desc" text="AI雇员开始自动煞车减速之最大容许损失百分比。" />
-        <text name="rhm_setting_volunteer_title" text="自生作物" />
-        <text name="rhm_setting_volunteer_desc" text="在严重损失区域（&gt;3%）于收割机后方生成杂草与自生幼苗。" />
         <text name="rhm_setting_autoreset_title" text="更换农田时自动重设" />
         <text name="rhm_setting_autoreset_desc" text="行驶至其他农田时，自动封存当前测量并重设计数器。" />
         <text name="rhm_setting_autoreset_smart" text="智能 (农田 / 作物)" />
@@ -431,19 +320,11 @@
         <text name="rhm_col_loss" text="损失" />
         <text name="rhm_col_tank" text="粮仓" />
         <text name="rhm_col_area" text="面积" />
-        <text name="rhm_col_money" text="损失金额" />
         <text name="rhm_col_driver" text="操作员" />
         <text name="rhm_col_cutter" text="割台" />
         <text name="rhm_col_throughput" text="处理量" />
         <text name="rhm_col_yield" text="产量" />
         <text name="rhm_col_wear" text="磨损" />
-        <text name="rhm_kpi_field" text="农田" />
-        <text name="rhm_kpi_crop" text="作物" />
-        <text name="rhm_kpi_area" text="面积" />
-        <text name="rhm_kpi_harvest" text="总收成" />
-        <text name="rhm_kpi_yield" text="单位产量" />
-        <text name="rhm_kpi_loss" text="损失" />
-        <text name="rhm_kpi_speed" text="速度" />
         <text name="rhm_efficiency_index" text="效率等级" />
         <text name="rhm_trip_footer_hint" text="农田计数器记录当前农田的采收面积和净粮食量。随时可进行重设。" />
         <text name="rhm_detail_area" text="总收获田地面积" />
@@ -451,40 +332,24 @@
         <text name="rhm_detail_yield" text="收获面积平均产量" />
         <text name="rhm_detail_throughput" text="当前脱粒产能" />
         <text name="rhm_detail_lost_grain" text="损失粮食" />
-        <text name="rhm_detail_loss_rating" text="相对于生物产量的损失率" />
         <text name="rhm_detail_financial_loss" text="收获损失造成的经济影响" />
         <text name="rhm_detail_speed" text="联合收割机平均前进速度" />
-        <text name="rhm_detail_load" text="平均引擎动力负载" />
-        <text name="rhm_detail_duration" text="本次作业时长" />
-        <text name="rhm_detail_wear" text="脱粒机构机械磨损" />
-        <text name="rhm_rating_normal" text="最佳 (&lt; 1.5%)" />
-        <text name="rhm_rating_moderate" text="适中 (1.5 - 3.0%)" />
-        <text name="rhm_rating_elevated" text="偏高 (&gt; 3.0%)" />
-        <text name="rhm_rating_critical" text="严重 (&gt; 4.5%)" />
         <text name="rhm_tab_fields" text="农场田地" />
         <text name="rhm_tab_fields_desc" text="农场各田地的产量、亩产、损失与合约任务详细总览。" />
-        <text name="rhm_card_field_land" text="农地与进度" />
         <text name="rhm_card_field_yield" text="产量与收获" />
         <text name="rhm_card_field_losses" text="作物损失与品质" />
-        <text name="rhm_fields_total_owned" text="自有田地" />
-        <text name="rhm_fields_best_yield" text="最高产量田地" />
         <text name="rhm_fields_owned" text="自有" />
         <text name="rhm_fields_contract" text="合约" />
         <text name="rhm_fields_no_data" text="无田地记录" />
         <text name="rhm_contract_tag" text="(合约)" />
         <text name="rhm_status_completed" text="已收获" />
         <text name="rhm_status_idle_yard" text="基地待命" />
-        <text name="rhm_fields_external" text="外部" />
         <text name="rhm_field_transit" text="行驶中" />
-        <text name="rhm_detail_loss_money" text="产量损失带来的经济损失" />
         <text name="rhm_cause_none" text="最佳作业 (无损失)" />
-        <text name="rhm_fields_all_overview" text="[*] 农场总览 (所有田地)" />
         <text name="rhm_field_operations" text="收获作业次数" />
         <text name="rhm_fields_nominal_area" text="名义面积" />
         <text name="rhm_status_in_progress" text="进行中" />
         <text name="rhm_fields_harvested_area" text="收割面积" />
-        <text name="rhm_ops_one" text="次" />
-        <text name="rhm_ops_few" text="次" />
         <text name="rhm_ops_many" text="次" />
         <text name="rhm_loss_disabled" text="模拟已禁用" />
         <text name="rhm_loss_disabled_desc" text="模块设置中已禁用产量损失模拟。" />
@@ -529,10 +394,6 @@
         <text name="rhm_advice_settings" text="主要损失源于机器校准未优化。请针对当前作物调整凹板间隙、滚筒转速与筛网。" />
         <text name="rhm_fuel_consumption" text="油耗" />
         <text name="rhm_fuel_used" text="已用燃油" />
-        <text name="rhm_fuel_rate" text="燃油消耗率" />
-        <text name="rhm_cluster_merged" text="合并田块" />
-        <text name="rhm_gross_revenue" text="收获总收益" />
-        <text name="rhm_fuel_expense" text="燃油费用" />
         <text name="rhm_net_margin" text="净营业利润" />
         <text name="rhm_tut_calib_warn_title" text="联合收割机校准" />
         <text name="rhm_tut_calib_warn_msg" text="收割机尚未针对 %s 校准！按右 Shift + K 打开终端调整参数以降低负载和损失。" />
@@ -553,11 +414,9 @@
         <text name="rhm_hud_style_compact" text="紧凑（4格）" />
         <text name="rhm_hud_style_expanded" text="产量监视器（8格）" />
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
+        <text name="rhm_hud_layout_desc" text="选择 HUD 单元格的视觉布局：现代 OEM（单位与数值在同一基线同行显示）或精准卡片（每个数值上方带微标题）。" />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
         <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_layout_clean" text="Minimalist Clean" />
-        <text name="rhm_hud_layout_stacked" text="Classic Stacked" />
         <text name="rhm_hud_hdr_load" text="LOAD" />
         <text name="rhm_hud_hdr_loss" text="LOSS" />
         <text name="rhm_hud_hdr_speed" text="SPEED" />
@@ -574,28 +433,6 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_threshing_walker" text="Straw Walker" />
-        <text name="rhm_threshing_rotor" text="Axial Rotor" />
-        <text name="rhm_threshing_hybrid" text="Hybrid APS" />
-        <text name="rhm_threshing_forage" text="Forage Chopper" />
-        <text name="rhm_threshing_root" text="Root Harvester" />
-        <text name="rhm_threshing_specialty" text="Specialty" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
         <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
         <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
         <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
@@ -605,7 +442,6 @@
         <text name="rhm_ui_sub_cotton_spindle" text="摘锭滚筒转速" />
         <text name="rhm_ui_sub_cotton_doffer" text="脱棉滚筒转速" />
         <text name="rhm_ui_sub_cotton_fan" text="风道风机转速" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH：应用自动调优（4级）" />
         <text name="input_RHM_ROTOR_INC" text="RH：滚筒转速 (+)" />
@@ -638,7 +474,6 @@
         <text name="rhm_setting_clog_factors_desc" text="选择仅由严重超载触发，或同时计入水分、杂草和不良校准。" />
         <text name="rhm_clog_factors_overload" text="仅超载" />
         <text name="rhm_clog_factors_all" text="全部 (负荷 + 水分与杂草)" />
-        <text name="rhm_clog_warn_slip" text="安全离合器打滑！请完全停车并按住 RShift+B 反转清堵！" />
         <text name="rhm_clog_warn_blocked_reverse" text="喂入器卡死！请停车并按住 RShift+B 反转！" />
         <text name="rhm_clog_warn_blocked_foot" text="滚筒彻底卡死！请下车靠近割台按住 RShift+C 清理！" />
         <text name="rhm_clog_warn_need_onfoot" text="严重堵塞！请离开驾驶室并在割台旁手动清理！" />
@@ -654,16 +489,14 @@
         <text name="rhm_hud_clog_slip" text="打滑" />
         <text name="rhm_hud_clog_jam" text="卡死" />
         <text name="rhm_hud_clog_clear" text="清堵" />
-        <text name="rhm_ui_clog_risk" text="堵塞风险" />
         <text name="rhm_tut_clog_title" text="喂入堵塞保护" />
         <text name="rhm_tut_clog_msg" text="长期过载或潮湿杂草会导致打滑或卡死。请停车并长按右 Shift + B 反转清堵（拟真模式下完全卡死需下车在割台旁长按右 Shift + C 清理）。" />
         <text name="rhm_setting_clog_slowdown_title" text="堵塞自动减速 (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="当喂入堵塞超过 65% 时自动降低行驶速度，以防止达到 100% 完全卡死。" />
         <text name="rhm_speed_governor_mode_short" text="速度调节器模式" />
-        <text name="rhm_speed_governor_mode_long" text="Elige el regulador de velocidad: Adaptativo (anticipación) en todas las máquinas, Por nivel de máquina escala la precisión de T1-T2 reactivo a T3-T4 anticipativo (siempre automático), o Clásico." />
+        <text name="rhm_speed_governor_mode_long" text="选择速度限制器控制联合收割机的方式：自适应（前瞻预测）在所有机型上向前扫描最远 9 米以实现平稳巡航，或按收割机等级将响应精度从 T1-T2 的被动响应逐级提升至 T3-T4 的前瞻控制。" />
         <text name="rhm_speed_governor_predictive" text="自适应（前瞻预测）" />
         <text name="rhm_speed_governor_tier_based" text="按收割机等级" />
-        <text name="rhm_speed_governor_classic" text="经典" />
         <text name="rhm_setting_weed_slowdown_title" text="杂草速度保护" />
         <text name="rhm_setting_weed_slowdown_desc" text="在杂草密集区适度降低目标负载，并在堵塞警告（35-65%）时提前降低AI速度以防卡死。" />
         <text name="rhm_clog_cab_prompt" text="Halte RShift+B gedrueckt (Vorsatz rueckwaerts)" />
@@ -691,8 +524,6 @@
         <text name="rhm_probe_forecast_na" text="无" />
         <text name="rhm_probe_grain_function" text="用于站立待收作物、收割机和拖车的手持数字谷物水分仪。" />
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="按鼠标左键测量待收作物、收割机或拖车" />
-        <text name="rhm_probe_hint_soil" text="按鼠标左键测量土壤、草条或草捆" />
         <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
         <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (土壤 / 草条)" />
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
@@ -700,8 +531,6 @@
         <text name="rhm_probe_lbl_limit" text="安全 &lt;=" />
         <text name="rhm_probe_lbl_range" text="安全范围" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_soil" text="土壤" />
-        <text name="rhm_probe_lbl_soiltype" text="土壤" />
         <text name="rhm_probe_lbl_window" text="Window" />
         <text name="rhm_probe_micro_edge" text="Field Edge" />
         <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
@@ -710,7 +539,6 @@
         <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
         <text name="rhm_probe_micro_south" text="South Slope" />
         <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_scanning" text="Sampling..." />
         <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
         <text name="rhm_probe_soil_function" text="手持探针，用于测量表土湿度（块根作物与阻力）以及草条和草捆表面湿度。" />
         <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
@@ -726,7 +554,6 @@
         <text name="rhm_probe_dew_damp" text="Damp" />
         <text name="rhm_probe_dew_dry" text="Dry" />
         <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Target" />
         <text name="rhm_probe_lbl_crop" text="Crop" />
         <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
         <text name="rhm_probe_lbl_location" text="Location" />
@@ -738,7 +565,6 @@
         <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
         <text name="rhm_diag_optimal" text="OPTIMAL" />
         <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
         <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
         <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
         <text name="rhm_probe_badge_damp" text="DAMP" />
@@ -751,7 +577,6 @@
         <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
         <text name="rhm_probe_badge_sticky" text="STICKY" />
         <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_lcd_ready" text="READY" />
         <text name="rhm_probe_src_bale" text="Bale" />
         <text name="rhm_probe_src_combine" text="COMBINE" />
         <text name="rhm_probe_src_trailer" text="TRAILER" />
@@ -760,7 +585,6 @@
         <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
         <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
         <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
         <text name="rhm_probe_empty_container" text="容器为空" />
         <text name="rhm_probe_empty_hint" text="内部没有可取样的已收获谷物" />
         <text name="rhm_probe_no_stored_data" text="该装载批次无水分记录" />
@@ -783,11 +607,8 @@
         <text name="rhm_probe_disabled_title" text="水分系统已禁用" />
         <text name="rhm_probe_disabled_badge" text="关闭" />
         <text name="rhm_probe_disabled_hint" text="请在游戏设置中启用水分模拟" />
-        <text name="rhm_tab_moisture_map" text="RH 地图" />
-        <text name="rhm_tab_moisture_map_desc" text="交互式查看作物表面湿度、土壤水分及真实耕地边界。" />
         <text name="rhm_map_layer_crop" text="地表湿度" />
         <text name="rhm_map_layer_soil" text="土壤水分" />
-        <text name="rhm_map_legend_title" text="水分分区" />
         <text name="rhm_map_crop_tier_1" text="干燥 / 理想" />
         <text name="rhm_map_crop_tier_2" text="适中" />
         <text name="rhm_map_crop_tier_3" text="微潮 / 露水" />
@@ -859,7 +680,6 @@
         <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
         <text name="rhm_fields_op_harvest" text="Harvest" />
         <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_op_active" text="Live" />
         <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
         <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
         <text name="rhm_fields_loss_short_speed" text="Speed" />
@@ -888,14 +708,8 @@
         <text name="rhm_setting_tier_prog_desc" text="Define si los niveles electrónicos desbloquean sensores del HUD (Realista: T2 pérdidas y alerta temprana, T3 humedad, rendimiento, caudal y maleza) o si el HUD siempre está visible (Telemetría libre)." />
         <text name="rhm_setting_tier_prog_realistic" text="Progresión realista" />
         <text name="rhm_setting_tier_prog_free" text="Telemetría libre" />
-        <text name="rhm_diag_sep_warn_t2" text="REVISAR SEPARACIÓN" />
-        <text name="rhm_diag_cln_warn_t2" text="REVISAR LIMPIEZA" />
         <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
         <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_terminal_style_title" text="Estilo del terminal de calibración" />
-        <text name="rhm_terminal_style_desc" text="Elige entre la tableta clásica (802x603) y el terminal OEM unificado de 4 pestañas (802x640)." />
-        <text name="rhm_terminal_style_classic" text="Tableta clásica" />
-        <text name="rhm_terminal_style_oem" text="Terminal OEM (4 pestañas)" />
         <text name="rhm_oem_tab_run" text="Cosecha" />
         <text name="rhm_oem_tab_settings" text="Ajustes" />
         <text name="rhm_oem_tab_systems" text="Sistemas" />
@@ -905,7 +719,6 @@
         <text name="rhm_oem_crop" text="Cultivo" />
         <text name="rhm_oem_quick_settings" text="Ajustes actuales" />
         <text name="rhm_oem_edit" text="Editar &gt;" />
-        <text name="rhm_oem_target_short" text="meta" />
         <text name="rhm_oem_straw" text="Paja" />
         <text name="rhm_oem_chopper" text="Picador" />
         <text name="rhm_oem_windrow" text="Hilera (0 HP)" />
@@ -937,7 +750,6 @@
         <text name="rhm_oem_cln_label" text="清选损失" />
         <text name="rhm_oem_wet_cap" text="偏湿!" />
         <text name="rhm_oem_manual" text="MANUAL" />
-        <text name="rhm_oem_reset" text="Reset" />
         <text name="rhm_oem_moisture_3layer" text="Humedad y clima (3 capas)" />
         <text name="rhm_oem_window" text="水分刻度" />
         <text name="rhm_oem_opt_short" text="最佳" />
@@ -959,8 +771,6 @@
         <text name="rhm_oem_no_profiles" text="Aún no hay perfiles guardados." />
         <text name="rhm_oem_load" text="Cargar" />
         <text name="rhm_oem_update" text="Act." />
-        <text name="rhm_oem_lock_t2_title" text="Requiere paquete Sensores (Nivel 2)" />
-        <text name="rhm_oem_lock_t2_desc" text="Mejora la cosechadora en el taller para guardar y cargar perfiles." />
         <text name="rhm_oem_lock_t3_title" text="Requiere paquete Telemetría (Nivel 3)" />
         <text name="rhm_oem_lock_t3_desc" text="Mejora en el taller para humedad 3 capas, previsión 18 h y potencia." />
         <text name="rhm_oem_proc_grain" text="Trilla" />

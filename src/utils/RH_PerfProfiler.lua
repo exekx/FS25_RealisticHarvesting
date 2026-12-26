@@ -283,3 +283,14 @@ local COL = {
     pChopper     = { 0.920, 0.680, 0.180, 1.00 },
     pSoil        = { 0.820, 0.420, 0.240, 1.00 }
 }
+
+-- Shared diagnostic lookup tables for RH_Diagnostics & RH_DiagnosticOverlay
+RHM_DiagnosticTool.CLOG_STATE_NAMES = CLOG_STATE_NAMES
+RHM_DiagnosticTool.CLOG_CAUSE_NAMES = CLOG_CAUSE_NAMES
+RHM_DiagnosticTool.CLOG_MODE_NAMES = CLOG_MODE_NAMES
+RHM_DiagnosticTool.MOTOR_DIFF_NAMES = MOTOR_DIFF_NAMES
+RHM_DiagnosticTool.LOSS_DIFF_NAMES = LOSS_DIFF_NAMES
+RHM_DiagnosticTool.CLOG_SENS_NAMES = CLOG_SENS_NAMES
+RHM_DiagnosticTool.CLOG_FACTORS_NAMES = CLOG_FACTORS_NAMES
+RHM_DiagnosticTool.AI_TUNING_NAMES = AI_TUNING_NAMES
+RHM_DiagnosticTool.COL = COL

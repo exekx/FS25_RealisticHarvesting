@@ -135,7 +135,7 @@ function RHM_Api.getActiveFarmId()
         if isValidFarm(pFarm) then
             return tonumber(pFarm)
         end
-        if isMP and isSpectatorFarm(pFarm) then
+        if isMP and (pFarm == nil or isSpectatorFarm(pFarm)) then
             return 0
         end
     end
@@ -310,14 +310,19 @@ function RHM_Api.getPowerBreakdown(vehicle)
         local spec = combine.spec_rhm_Combine
         if not combine.isServer and spec.data then
             local d = spec.data
+            local pBase = d.powerBaseHp or 0.0
+            local pHdr = d.powerHeaderHp or 0.0
+            local pProc = d.powerProcessHp or 0.0
+            local pChop = d.chopperPowerHp or 0.0
+            local pSoil = d.powerSoilHp or 0.0
             return {
-                pTotal      = d.totalDemandHp or 0.0,
-                effectiveHp = d.effectiveEngineHp or 0.0,
-                pBase       = d.basePowerHp or 0.0,
-                pHeader     = d.headerPowerHp or 0.0,
-                pProcess    = d.processPowerHp or 0.0,
-                pChopper    = d.chopperPowerHp or 0.0,
-                pSoil       = d.soilPowerHp or 0.0
+                pTotal      = pBase + pHdr + pProc + pSoil,
+                effectiveHp = d.effectiveHp or 0.0,
+                pBase       = pBase,
+                pHeader     = pHdr,
+                pProcess    = pProc,
+                pChopper    = pChop,
+                pSoil       = pSoil
             }
         end
         if spec.loadCalculator then
@@ -364,8 +369,14 @@ end
 ---@return number chopperHp
 function RHM_Api.getChopperPowerHp(vehicle)
     local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.lastPowerChopper or 0.0
+    if combine and combine.spec_rhm_Combine then
+        local spec = combine.spec_rhm_Combine
+        if not combine.isServer and spec.data then
+            return spec.data.chopperPowerHp or 0.0
+        end
+        if spec.loadCalculator then
+            return spec.loadCalculator.lastPowerChopper or 0.0
+        end
     end
     return 0.0
 end

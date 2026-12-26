@@ -40,6 +40,15 @@ RHM_DiagnosticTool.maxSessionSnapshots = 200
 RHM_DiagnosticTool.totalSavedCount = 0
 RHM_DiagnosticTool.lastSaveStatus = ""
 
+local CLOG_STATE_NAMES = RHM_DiagnosticTool.CLOG_STATE_NAMES
+local CLOG_CAUSE_NAMES = RHM_DiagnosticTool.CLOG_CAUSE_NAMES
+local CLOG_MODE_NAMES = RHM_DiagnosticTool.CLOG_MODE_NAMES
+local MOTOR_DIFF_NAMES = RHM_DiagnosticTool.MOTOR_DIFF_NAMES
+local LOSS_DIFF_NAMES = RHM_DiagnosticTool.LOSS_DIFF_NAMES
+local CLOG_SENS_NAMES = RHM_DiagnosticTool.CLOG_SENS_NAMES
+local CLOG_FACTORS_NAMES = RHM_DiagnosticTool.CLOG_FACTORS_NAMES
+local AI_TUNING_NAMES = RHM_DiagnosticTool.AI_TUNING_NAMES
+
 local function fmtBool(val)
     return val and "T" or "F"
 end
@@ -49,6 +58,8 @@ local function clamp(v, lo, hi)
     if v > hi then return hi end
     return v
 end
+RHM_DiagnosticTool._fmtBool = fmtBool
+RHM_DiagnosticTool._clamp = clamp
 
 ---EN: Resolves active player farm ID reliably across FS25 singleplayer and dedicated server
 ---UA: Надійно визначає ID активної ферми гравця в FS25 (синглплеєр та мультиплеєр)
@@ -178,6 +189,7 @@ local function formatParamReadout(machineType, paramName, pctVal)
     end
     return string.format("%s=%d%%", paramName, val)
 end
+RHM_DiagnosticTool._formatParamReadout = formatParamReadout
 
 function RHM_DiagnosticTool:collectHarvesters()
     local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)

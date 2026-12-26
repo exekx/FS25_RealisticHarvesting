@@ -6,26 +6,19 @@
         <text name="input_RHM_TOGGLE_HUD" text="RH: HUD ki/be" />
         <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Egérkurzor ki/be" />
         <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Értesítés bezárása" />
-        <text name="rhm_hud_load" text="TERHELÉS" />
-        <text name="rhm_hud_loss" text="VESZT" />
-        <text name="rhm_hud_moist" text="NEDV" />
         <text name="rhm_ai_settings_retained" text="Kézi beállítások megtartva" />
         <text name="rhm_ai_auto_tuned" text="Automatikusan hangolva" />
         <text name="rhm_difficulty" text="Nehézség" />
         <text name="rhm_difficulty_motor" text="Motorteljesítmény" />
-        <text name="rhm_difficulty_motor_short" text="Motor" />
         <text name="rhm_difficulty_motor_long" text="Meghatározza a motorterhelés fizikáját. Arcade = Kikapcsolva (nincs túlterhelés), Normál = +18% tartalék, Realisztikus = 100% autentikus fizika." />
         <text name="rhm_difficulty_loss" text="Termésveszteség" />
-        <text name="rhm_difficulty_loss_short" text="Veszteség" />
         <text name="rhm_difficulty_loss_long" text="Meghatározza a termésveszteséget. Arcade = 0% (nincs veszteség), Normál = alapértelmezett veszteség, Realisztikus = megnövelt veszteség (200%)." />
         <text name="rhm_diff_1" text="Árkád" />
-        <text name="rhm_difficulty_long" text="Arcade: Nincs túlterhelés vagy termésveszteség (tiszta vanilla). Normál: Kiegyensúlyozott fizika (+18%). Realisztikus: Tiszta szimuláció (0%)." />
         <text name="rhm_diff_2" text="Normál" />
         <text name="rhm_diff_3" text="Realisztikus" />
         <text name="rhm_show_yield" text="Hozammonitor megjelenítése" />
         <text name="rhm_show_yield_short" text="Hozam megjelenítése" />
         <text name="rhm_show_yield_long" text="Valós idejű terméshozam megjelenítése a HUD-on (t/ha vagy bu/ac)." />
-        <text name="rhm_yield_label" text="Hozam" />
         <text name="rhm_hud_short" text="HUD megjelenítése" />
         <text name="rhm_hud_long" text="Betakarítási információk megjelenítése" />
         <text name="rhm_speedlimit_short" text="Sebességkorlátozó" />
@@ -43,36 +36,13 @@
         <text name="rhm_show_moisture_long" text="Termés nedvességtartalmának megjelenítése a HUD-on" />
         <text name="rhm_moisture_enable_short" text="Nedvesség hatása" />
         <text name="rhm_moisture_enable_long" text="Szimulálja a megnövekedett cséplési ellenállást és a nedves szalma miatti veszteségeket harmat vagy eső idején. Kapcsolja ki az időjárási büntetések nélkül." />
-        <text name="rhm_ui_title_main" text="Kombájn Kalibrálás" />
-        <text name="rhm_ui_page_settings" text="Beállítások" />
-        <text name="rhm_ui_page_profiles" text="Profilok" />
-        <text name="rhm_ui_current_crop" text="Jelenlegi Termény" />
-        <text name="rhm_ui_load" text="Motor Terhelés" />
-        <text name="rhm_ui_loss" text="Veszteség" />
         <text name="rhm_ui_fan_speed" text="Ventilátor Fordulat" />
         <text name="rhm_ui_rotor_speed" text="Rotor Fordulat" />
         <text name="rhm_ui_upper_sieve" text="Felső Rosta" />
         <text name="rhm_ui_lower_sieve" text="Alsó Rosta" />
         <text name="rhm_ui_feeder_speed" text="Dobkosár hézag" />
-        <text name="rhm_ui_mode_auto" text="AUTO" />
-        <text name="rhm_ui_mode_manual" text="KÉZI" />
-        <text name="rhm_ui_btn_reset" text="VISSZAÁLLÍT" />
-        <text name="rhm_ui_profile_create" text="ÚJ PROFIL" />
-        <text name="rhm_ui_profile_save" text="MENTÉS" />
-        <text name="rhm_ui_profile_load" text="BETÖLTÉS" />
         <text name="rhm_ui_profile_delete" text="TÖRLÉS" />
-        <text name="rhm_ui_profile_name_placeholder" text="Profil neve..." />
-        <text name="rhm_hud_yield_label" text="HOZAM" />
-        <text name="rhm_hud_load_label" text="TERH" />
-        <text name="rhm_hud_loss_label" text="VESZT" />
-        <text name="rhm_loss_level_low" text="ALACS" />
-        <text name="rhm_loss_level_med" text="KÖZEP" />
-        <text name="rhm_loss_level_high" text="MAGAS" />
         <text name="rhm_show_croploss_long" text="Termésveszteség százalékos megjelenítése a HUD-on" />
-        <text name="rhm_show_load_warn_short" text="Terhelés figyelmeztetések megjelenítése" />
-        <text name="rhm_show_load_warn_long" text="Képernyő-figyelmeztetések megjelenítése magas vagy kritikus motorterhelés esetén." />
-        <text name="rhm_overload_sounds_short" text="Túlterhelési és feszültségi hangok" />
-        <text name="rhm_overload_sounds_long" text="Terhelés, csúszókuplung, elakadás és visszafordítás hanghatásainak lejátszása." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Fülke hangok" />
         <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fizika és Sebesség" />
         <text name="rhm_section_environment" text="Realistic Harvesting - Környezet és Föld" />
@@ -87,21 +57,6 @@
         <text name="rhm_sound_volume_short" text="Hangerő" />
         <text name="rhm_sound_volume_long" text="Beállítja a fülkében lévő túlterhelési hangjelzés (berregő) hangerejét." />
         <text name="rhm_target_load" text="Cél Motorterhelés" />
-        <text name="rhm_gui_title" text="Kombájn Beállítások" />
-        <text name="rhm_gui_crop" text="Növény:" />
-        <text name="rhm_gui_none" text="NINCS" />
-        <text name="rhm_gui_btn_auto" text="AUTO" />
-        <text name="rhm_gui_btn_load_preset" text="Profil betöltése" />
-        <text name="rhm_gui_btn_save" text="Profil mentése" />
-        <text name="rhm_gui_btn_reset" text="Alaphelyzetbe" />
-        <text name="rhm_gui_engine_load" text="Motorterhelés: %.0f%%" />
-        <text name="rhm_gui_loss" text="Veszteség: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Becsült veszteség: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="RShift+K a bezáráshoz" />
-        <text name="rhm_gui_no_combine" text="Nincs kombájn kiválasztva" />
-        <text name="rhm_gui_not_init" text="Kombájn nincs inicializálva" />
-        <text name="rhm_ui_drum_speed" text="Dobsebesség" />
-        <text name="rhm_ui_roller_speed" text="Hengersebessége" />
         <text name="rhm_ui_picker_speed" text="Felszedő sebessége" />
         <text name="rhm_ui_cotton_doffer" text="Leszedő dobok" />
         <text name="rhm_ui_forage_fan" text="Gyorsító" />
@@ -119,28 +74,21 @@
         <text name="rhm_unit_imperial" text="Birodalmi (mph, ton/h, ac)" />
         <text name="rhm_unit_bushels" text="Angolszász bushellel (mph, bu/óra, ac)" />
         <text name="rhm_reset" text="RH beállítások visszaállítása" />
-        <text name="rhm_loss_low" text="ALACSONY" />
-        <text name="rhm_loss_med" text="KÖZEPES" />
-        <text name="rhm_loss_high" text="MAGAS" />
         <text name="rhm_warning_turn_on_combine" text="Először a kombájnt kapcsolja be!" />
         <text name="rhm_warning_turn_on_cutter" text="Kapcsolja be a vágóasztalt!" />
-        <text name="rhm_warn_overload_high" text="A kombájn túlterhelt! Csökkentse a sebességet." />
-        <text name="rhm_warn_overload_critical" text="A KOMBÁJN KRITIKUSAN TÚLTERHELT! Súlyos termésveszteség!" />
         <text name="rhm_configuration_title" text="Realistic Harvesting Rendszerek" />
         <text name="rhm_package_standard" text="1. szint: Mechanikus" />
         <text name="rhm_package_sensor" text="2. szint: Veszteségérzékelők" />
         <text name="rhm_package_yield" text="3. szint: Hozam- és nedvesség-telemetria" />
         <text name="rhm_package_opti" text="4. szint: Auto-Optimalizálás Pro" />
-        <text name="rhm_msg_req_level_4" text="Szükséges: Auto-Optimalizálás Pro (4. szint) csomag a boltban." />
         <text name="rhm_msg_auto_need_crop" text="Auto-Optimalizálás: arasson néhány métert az automatikus hangoláshoz!" />
         <text name="rhm_msg_auto_calibrated" text="Auto-Optimalizálás: beállítások hangolva ehhez: %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Realistic Harvesting Kézikönyv" />
         <text name="rhm_help_overview_title" text="1. Motorterhelési fizika és sebesség" />
         <text name="rhm_help_overview_sub1" text="Teljesítményegyensúly: Gépi ellenállás és terményfeldolgozás" />
         <text name="rhm_help_overview_1" text="A Realistic Harvesting a rögzített árkád betakarítási sebességeket valós idejű motorteljesítmény-egyensúlyi modellel váltja fel. A rendelkezésre álló motorteljesítmény dinamikusan oszlik meg négy terhelés között: hidrosztatikus hajtáslánc-veszteségek (8% gabonakombájnoknál, 10% gyökérzöldség-betakarítóknál), mechanikus vágóasztal-hajtás, cséplési vagy szecskázási energia (amelyet a nedvesség és a terménysűrűség befolyásol), valamint a gyomok és a nedves talaj többletellenállása. A HUD-on látható Motorterhelés % pontosan mutatja a pillanatnyilag felhasznált teljesítmény arányát." />
         <text name="rhm_help_overview_sub2" text="Okos sebességszabályozó és három vezérlési mód" />
-        <text name="rhm_help_overview_2" text="A táblába lépve biztonságos sebességgel indul a kombájn, majd 85-90% célterhelésen tartja a motort a vágóasztal határain belül.&#10;&#10;Három mód az ESC beállításokban:&#10;- Adaptív (Ajánlott): 9 m-re előreolvas és stabil marad a művelőnyomokon.&#10;- Gépszint szerint: 1-2. szinten fizikai lassulás, 3-4/AI szinten adaptív.&#10;- Klasszikus: hagyományos reakciós korlátozás." />
+        <text name="rhm_help_overview_2" text="A terménybe lépve a kombájn biztonságos belépő sebességgel halad, hogy a ferdefelhordó egyenletesen megteljen. Ezután a szabályozó úgy állítja a sebességet, hogy a motorterhelés a célérték körül (jellemzően 85-90%) maradjon, soha nem lépve túl a vágóasztal gyári határértékét.&#10;&#10;Az ESC beállításokban két szabályozómód közül választhat:&#10;- Adaptív (Előrelátó) (Ajánlott): akár 9 m-re előre pásztáz, és stabil marad a művelőutakon és rövid hézagokon.&#10;- Gépszint szerint: fizikai motorfulladás az 1-2. szinten, Adaptív vezérlés a 3-4. szinten és AI esetén." />
         <text name="rhm_help_overview_sub3" text="Szalmaszecskázó vs. rendrakás — teljesítmény-megtakarítás" />
         <text name="rhm_help_overview_3" text="A szalma szecskázása és szórása jelentős lóerőt von el a motortól, különösen sűrű vagy nyirkos gabonában. Ha a kombájn nagy terhelés alatt lelassul, kapcsold ki a szalmaszecskázót a játék alapértelmezett billentyűjével, hogy helyette rendet rakjon. A szecskázó kikapcsolása komoly teljesítményt szabadít fel a csépléshez, és jellemzően 1.5–3.0 km/h-val növeli a munkasebességet." />
         <text name="rhm_help_overview_sub4" text="Független vágóasztal-indítás és gyomellenállás" />
@@ -156,7 +104,7 @@
         <text name="rhm_help_hud_4" text="Ha az alap kombájn '--%' értéket mutat, az szándékos realizmus:&#10;- 1. szint (Mechanikus): nincs szenzor.&#10;- 2. szint (Veszteségérzékelők): élő veszteség %.&#10;- 3. szint (Telemetria) és 4. szint (Auto-Optimalizálás Pro): nedvességérzékelő." />
         <text name="rhm_help_calibration_title" text="3. Fülke-beállító terminál (Shift+K)" />
         <text name="rhm_help_calibration_main_sub" text="1. szintű kombájnok hangolása és hardveres billentyűparancsok" />
-        <text name="rhm_help_calibration_main_text" text="Press Right Shift + K inside a combine to open the modern 4-tab OEM Calibration Terminal (Harvest / Settings / Systems / Profiles) — you can also switch to the Classic tablet style in General Settings.&#10;&#10;Tier 1 machines are purely mechanical: live sensor cards, saved profiles, and AI buttons are locked, so you calibrate manually using RPM and mm values. Core controls can also be bound to keyboard keys or steering wheels in FS25 Controls." />
+        <text name="rhm_help_calibration_main_text" text="Nyomja meg a Jobb Shift + K billentyűt a kombájnban a 4 füles OEM kalibrációs terminál megnyitásához (Aratás / Beáll. / Rendsz. / Profilok).&#10;&#10;A Tier 1 gépek tisztán mechanikusak: az élő szenzorkártyák, a mentett profilok és az AI-gombok zárolva vannak, így manuálisan, RPM és mm értékekkel kalibrál. A fő vezérlők billentyűzetre vagy kormányra is kioszthatók az FS25 Vezérlésben." />
         <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
         <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
         <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
@@ -236,11 +184,11 @@
         <text name="rhm_help_special_3" text="A pamutbetakarítók akár 55 lóerőt is igényelnek betakarított nyers pamuttonnánként a nagy fordulatszámú orsós dobok és a bálakamra hidraulikus préselése miatt. A szőlő- és olajbogyó-betakarítók a rázólécek és tisztítóventilátorok ellenállásával számolnak. Ha pedig széles nyomtávú NEXAT rendszerhordozót (1100 LE) használ NEXCO kombájnmodullal, az RHM rendszer zökkenőmentesen továbbítja az erőgép teljesítményét a kapcsolt gépcsoporton keresztül, garantálva a hibátlan és megbízható működést." />
         <text name="rhm_help_difficulty_title" text="13. Nehézségi módok és beállítások" />
         <text name="rhm_help_difficulty_sub1" text="Nehézségi előbeállítások és fizikakapcsolók (ESC → Játékbeállítások)" />
-        <text name="rhm_help_difficulty_1" text="Customize realism in Escape -&gt; Game Settings -&gt; Realistic Harvesting:&#10;- Engine Limit &amp; Loss Penalty: Arcade, Normal (default), or Realistic.&#10;- Speed Governor Mode: Adaptive (Look-Ahead), By Machine Tier, or Classic.&#10;- Grain Quality Mode: Off, Info Only, or Full (with Elevator Bonuses &amp; Penalties).&#10;- Physics Toggles: Speed Limiter, Moisture (+ Built-in / External Sync), Crop Losses, Weed Resistance, Slope Losses, Wear Losses, Independent Header Start, and Power Boost." />
+        <text name="rhm_help_difficulty_1" text="Szabja testre a realizmust az ESC -&gt; Játékbeállítások -&gt; Realistic Harvesting menüben:&#10;- Motorkorlát és veszteségbüntetés: Árkád, Normál (alapért.) vagy Realisztikus.&#10;- Sebességszabályozó mód: Adaptív (Előrelátó) vagy Gépszint szerint.&#10;- Gabona-minőség mód: Ki, Csak infó vagy Teljes (siló bónuszokkal és levonásokkal).&#10;- Fizika kapcsolók: Sebességkorlátozó, Nedvesség (+ Beépített / Külső szinkron), Termésveszteség, Gyomellenállás, Lejtőveszteség, Kopásveszteség, Önálló vágóasztal-indítás és Teljesítménynövelés." />
         <text name="rhm_help_difficulty_sub2" text="Eltömődés, AI-hangolás és menet-nullázási opciók" />
         <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
         <text name="rhm_help_difficulty_sub3" text="HUD megjelenítés, hangriasztások, mértékegységek és többjátékos szabályok" />
-        <text name="rhm_help_difficulty_3" text="Personalize your interface under General Settings (saved per player):&#10;- HUD Visibility, HUD Layout (Compact 4-cell vs. Yield Monitor 8-cell), HUD Style, individual cell toggles, and Tutorial Popups.&#10;- Calibration Terminal Style: Modern OEM (4 tabs) or Classic.&#10;- Measurement Units: Metric (t/ha, t/h), Imperial, or Bushels.&#10;- Overload Alarm: Smart Buzzer, Continuous, or Disabled, plus Volume (0–100%).&#10;&#10;In Multiplayer, all gameplay physics settings are controlled exclusively by the server admin." />
+        <text name="rhm_help_difficulty_3" text="Személyre szabhatja a felületet az Általános beállításokban (játékosonként mentve):&#10;- HUD láthatóság, HUD stílus (Kompakt 4 cella vs. Hozammonitor 8 cella), HUD elrendezés (OEM Modern vs. Precíziós kártya), egyedi cellakapcsolók és oktató ablakok.&#10;- Mértékegységek: Metrikus (t/ha, t/h), Imperiális vagy Véka (Bushel).&#10;- Túlterhelés-riasztás: Okos (3 sípolás), Folyamatos vagy Kikapcsolva, valamint Hangerő (0–100%).&#10;&#10;Többjátékos módban minden fizikai beállítást kizárólag a szerver adminisztrátora irányít." />
         <text name="rhm_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
         <text name="rhm_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
         <text name="rhm_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
@@ -248,39 +196,13 @@
         <text name="rhm_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
         <text name="rhm_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
         <text name="rhm_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
-        <text name="rhm_ui_section_separation" text="Leválasztás" />
-        <text name="rhm_ui_section_cleaning" text="Tisztítás" />
-        <text name="rhm_ui_section_discharge" text="Ürítés" />
-        <text name="rhm_ui_section_performance" text="Teljesítmény" />
-        <text name="rhm_ui_tier1_manual" text="1. SZINT - KÉZI" />
-        <text name="rhm_ui_tier2_sensors" text="2. SZINT - ÉRZÉKELŐK" />
-        <text name="rhm_ui_tier3_monitor" text="3. SZINT - TELEMETRIA" />
-        <text name="rhm_ui_tier4_opti" text="4. SZINT - AUTO-PRO" />
-        <text name="rhm_ui_arcade_badge" text="ARCADE" />
         <text name="rhm_ui_card_engine_load" text="MOTORTERHELÉS" />
-        <text name="rhm_ui_card_efficiency" text="HATÉKONYSÁG" />
-        <text name="rhm_ui_card_predicted_loss" text="VÁRHATÓ VESZTESÉG" />
         <text name="rhm_ui_btn_ai_auto" text="AUTO-HANGOL." />
         <text name="rhm_ui_btn_auto_locked" text="AUTO (ZÁRVA)" />
-        <text name="rhm_ui_btn_load_preset" text="BETÖLTÉS" />
         <text name="rhm_ui_btn_save_profile" text="MENTÉS" />
-        <text name="rhm_ui_btn_load_locked" text="BETÖLTÉS (ZÁRVA)" />
         <text name="rhm_ui_btn_save_locked" text="MENTÉS (ZÁRVA)" />
-        <text name="rhm_ui_btn_reset_defaults" text="GYÁRI BEÁLLÍTÁSOK VISSZAÁLLÍTÁSA" />
-        <text name="rhm_ui_status_optimal" text="OPTIMÁLIS" />
-        <text name="rhm_ui_status_low" text="ALACSONY" />
-        <text name="rhm_ui_status_high" text="MAGAS" />
-        <text name="rhm_ui_env_optimal" text="OPTIMÁLIS KÖRÜLMÉNYEK" />
-        <text name="rhm_ui_env_moisture" text="MAGAS NEDVESSÉG" />
-        <text name="rhm_ui_env_weeds" text="GYOMOSSÁG" />
-        <text name="rhm_ui_env_damp_weeds" text="NEDVES ÉS GYOMOS" />
-        <text name="rhm_msg_req_tier4" text="Szükséges: Auto-Optimalizálás Pro (4. szint)" />
-        <text name="rhm_msg_req_tier3" text="Szükséges: Hozam- és nedvesség-telemetria (3. szint)" />
-        <text name="rhm_msg_req_tier2" text="A profilokhoz Veszteségérzékelők szükségesek (2. szint vagy magasabb)" />
         <text name="rhm_msg_profile_saved" text="Profil elmentve: %s" />
         <text name="rhm_msg_profile_loaded" text="Profil betöltve: %s" />
-        <text name="rhm_msg_profile_not_found" text="Nincs mentett profil ehhez a növényhez" />
-        <text name="rhm_ui_combine_not_init" text="A kombájn nincs inicializálva" />
         <text name="rhm_unit_t_per_hour" text="t/h" />
         <text name="rhm_unit_ha_per_hour" text="ha/h" />
         <text name="rhm_setting_ai_tuning" text="Segéd beállítások" />
@@ -297,8 +219,6 @@
         <text name="rhm_windrow_format" text="Rend: %s" />
         <text name="rhm_setting_enableTutorials" text="Oktató tippek" />
         <text name="rhm_setting_enableTutorials_long" text="Interaktív tippek és útmutatók megjelenítése aratás közben." />
-        <text name="rhm_ui_btn_close_notification" text="Értem (Enter / Bal kattintás)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
         <text name="rhm_tut_welcome_msg" text="Üdvözöljük a Realistic Harvesting-ben! A kombájn sebességét a motorterhelés, a terméssűrűség és a vágóasztal határozza meg. Nyissa meg a terminált a (Jobb Shift + K) billentyűvel." />
         <text name="rhm_tut_overload_title" text="Motortúlterhelés" />
         <text name="rhm_tut_overload_msg" text="A motor a határon dolgozik! A hidrosztatikus hajtás lelassítja a gépet a cséplődob eltömődésének megelőzésére. Emelje meg az asztalt vagy csökkentse a szélességet." />
@@ -318,9 +238,6 @@
         <text name="rhm_tut_chopper_msg" text="A szalma szecskázása 15-20%-kal több motorteljesítményt fogyaszt a rendre rakáshoz képest. Ha sűrű állományban nagyobb haladási sebességre van szüksége, váltson rendre rakásra." />
         <text name="rhm_setting_wear_loss_short" text="Mechanikai kopási veszteségek" />
         <text name="rhm_setting_wear_loss_long" text="Szimulálja a berendezés kopásából eredő szemveszteséget. A tompa vágópengék kipergetik a szemeket (akár +3% veszteség és +15% ellenállás). A kopott cséplődob és a rosták szemet veszítenek (akár +3% veszteség)." />
-        <text name="rhm_ui_wear_loss" text="Kopási veszteség" />
-        <text name="rhm_ui_cutter_wear" text="Vágóasztal kopása" />
-        <text name="rhm_ui_combine_wear" text="Cséplőgép kopása" />
         <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Aratási napló és térkép" />
         <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Táblaszámláló nullázás (tartás)" />
         <text name="rhm_trip_reset_done" text="Mezei számláló nullázva!" />
@@ -330,8 +247,6 @@
         <text name="rhm_tab_analytics_desc" text="Veszteségtényezők megoszlása, gépkezelői hatékonysági fokozat és fedélzeti tanácsok." />
         <text name="rhm_tab_fleet" text="Kombájnok a táblán" />
         <text name="rhm_tab_fleet_desc" text="Valós idejű telemetria, áteresztőképesség és állapot a gazdaság összes kombájnjáról." />
-        <text name="rhm_tab_settings" text="Gazdaság és AI beállítások" />
-        <text name="rhm_tab_settings_desc" text="Munkás sebességkorlátozó, árvakelés generálás és automatikus nullázási lehetőségek." />
         <text name="rhm_driver_parked" text="Vezető nélkül" />
         <text name="rhm_driver_cp_ai" text="AI (Courseplay)" />
         <text name="rhm_driver_hired_ai" text="AI segédmunkás" />
@@ -339,33 +254,13 @@
         <text name="rhm_driver_idle_on" text="Alapjárat" />
         <text name="rhm_field_yard" text="Telephely / Udvar" />
         <text name="rhm_field_format" text="Mező %d" />
-        <text name="rhm_fleet_driver" text="Gépkezelő" />
-        <text name="rhm_fleet_cutter" text="Vágóasztal szélesség" />
-        <text name="rhm_fleet_grain_tank" text="Magtartály szint" />
         <text name="rhm_fleet_throughput" text="Áteresztőképesség" />
-        <text name="rhm_fleet_realtime_yield" text="Pillanatnyi hozam" />
-        <text name="rhm_fleet_crop_loss" text="Veszteségarány" />
         <text name="rhm_fleet_wear_state" text="Gép kopása" />
         <text name="rhm_fleet_total_count" text="Összes kombájn" />
-        <text name="rhm_btn_subtab_fleet" text="KOMBÁJN FLOTTA" />
-        <text name="rhm_btn_subtab_history" text="SZEZON ELŐZMÉNYEK / ÖSSZES TÁBLA" />
         <text name="rhm_season_all_time" text="Összes szezon (Teljes előzmény)" />
         <text name="rhm_season_format" text="Szezon %d (Év %d)" />
         <text name="rhm_season_current_suffix" text="[Aktuális]" />
-        <text name="rhm_card_season_harvest" text="SZEZONÁLIS TERMÉS ÉS TERÜLET" />
-        <text name="rhm_card_season_losses" text="SZEZONÁLIS VESZTESÉGEK ÉS PÉNZÜGYEK" />
-        <text name="rhm_card_season_telemetry" text="METRIKÁK ÉS BETAKARÍTÁSI IDŐ" />
-        <text name="rhm_season_operations" text="Befejezett műveletek" />
-        <text name="rhm_season_active_status" text="Aktív szezon" />
-        <text name="rhm_season_archived_status" text="Archivált szezon" />
-        <text name="rhm_season_all_time_status" text="Teljes történet" />
-        <text name="rhm_hist_total_area" text="Összes betakarított terület" />
-        <text name="rhm_hist_total_harvest" text="Összes tiszta termés" />
-        <text name="rhm_hist_avg_loss" text="Átlagos veszteség" />
-        <text name="rhm_hist_total_money" text="Összes pénzügyi veszteség" />
-        <text name="rhm_col_season" text="Szezon" />
         <text name="rhm_col_status" text="Állapot" />
-        <text name="rhm_hist_empty" text="Még nincsenek szezonrekordok" />
         <text name="rhm_status_harvesting" text="Betakarítás (aktív)" />
         <text name="rhm_status_on_field_idle" text="Táblán (alapjárat)" />
         <text name="rhm_status_on_field_stopped" text="Táblán (leállítva)" />
@@ -414,12 +309,6 @@
         <text name="rhm_col_lost" text="Veszteség" />
         <text name="rhm_col_rank" text="Fokozat" />
         <text name="rhm_fleet_no_combines" text="Nem található kombájn" />
-        <text name="rhm_setting_ai_limiter_title" text="AI SEBESSÉGKORLÁTOZÓ" />
-        <text name="rhm_setting_ai_limiter_desc" text="Automatikusan korlátozza a munkás tempomatját, ha a veszteség meghaladja a küszöbértéket." />
-        <text name="rhm_setting_ai_threshold_title" text="AI VESZTESÉGI KÜSZÖB" />
-        <text name="rhm_setting_ai_threshold_desc" text="Maximálisan megengedett veszteség, amely felett az AI segédmunkás automatikusan fékez." />
-        <text name="rhm_setting_volunteer_title" text="ÁRVAKELÉS" />
-        <text name="rhm_setting_volunteer_desc" text="Gyom- és árvakelésfoltokat hoz létre a kombájn mögött a nagy veszteségű zónákban (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="AUTOMATIKUS NULLÁZÁS TÁBLAVÁLTÁSKOR" />
         <text name="rhm_setting_autoreset_desc" text="Automatikusan archiválja és nullázza a mezei számlálót másik táblára hajtáskor." />
         <text name="rhm_setting_autoreset_smart" text="Intelligens (Tábla / Növény)" />
@@ -431,19 +320,11 @@
         <text name="rhm_col_loss" text="Veszteség" />
         <text name="rhm_col_tank" text="Tartály" />
         <text name="rhm_col_area" text="Terület" />
-        <text name="rhm_col_money" text="Veszteség" />
         <text name="rhm_col_driver" text="Gépkezelő" />
         <text name="rhm_col_cutter" text="Vágóasztal" />
         <text name="rhm_col_throughput" text="Áteresztőképesség" />
         <text name="rhm_col_yield" text="Terméshozam" />
         <text name="rhm_col_wear" text="Kopás" />
-        <text name="rhm_kpi_field" text="MEZŐ" />
-        <text name="rhm_kpi_crop" text="NÖVÉNY" />
-        <text name="rhm_kpi_area" text="TERÜLET" />
-        <text name="rhm_kpi_harvest" text="BETAKARÍTÁS" />
-        <text name="rhm_kpi_yield" text="TERMÉSHOZAM" />
-        <text name="rhm_kpi_loss" text="VESZTESÉG" />
-        <text name="rhm_kpi_speed" text="SEBESSÉG" />
         <text name="rhm_efficiency_index" text="Hatékonysági fokozat" />
         <text name="rhm_trip_footer_hint" text="A részleges számláló az aktív mező betakarított területét és tiszta magmennyiségét méri. Bármikor lenullázható." />
         <text name="rhm_detail_area" text="A mező teljes levágott területe" />
@@ -451,40 +332,24 @@
         <text name="rhm_detail_yield" text="Átlaghozam a levágott területen" />
         <text name="rhm_detail_throughput" text="Jelenlegi cséplési áteresztőképesség" />
         <text name="rhm_detail_lost_grain" text="elvesztett gabona" />
-        <text name="rhm_detail_loss_rating" text="Veszteségarány a biológiai hozamhoz viszonyítva" />
         <text name="rhm_detail_financial_loss" text="A termésveszteségből eredő anyagi kár" />
         <text name="rhm_detail_speed" text="Kombájn átlagos munkasebessége" />
-        <text name="rhm_detail_load" text="Átlagos motorterhelés" />
-        <text name="rhm_detail_duration" text="Aktív műszak időtartama" />
-        <text name="rhm_detail_wear" text="Cséplőszerkezet mechanikai kopása" />
-        <text name="rhm_rating_normal" text="Optimális (&lt; 1.5%)" />
-        <text name="rhm_rating_moderate" text="Mérsékelt (1.5 - 3.0%)" />
-        <text name="rhm_rating_elevated" text="Megnövekedett (&gt; 3.0%)" />
-        <text name="rhm_rating_critical" text="Kritikus (&gt; 4.5%)" />
         <text name="rhm_tab_fields" text="Gazdaság földjei" />
         <text name="rhm_tab_fields_desc" text="Részletes áttekintés a betakarításról, hozamokról, veszteségekről és szerződésekről mezőnként." />
-        <text name="rhm_card_field_land" text="FÖLDTERÜLET ÉS HALADÁS" />
         <text name="rhm_card_field_yield" text="TERMELÉS ÉS HOZAM" />
         <text name="rhm_card_field_losses" text="VESZTESÉGEK ÉS MINŐSÉG" />
-        <text name="rhm_fields_total_owned" text="Saját mezők" />
-        <text name="rhm_fields_best_yield" text="Legjobb hozam" />
         <text name="rhm_fields_owned" text="Saját" />
         <text name="rhm_fields_contract" text="Szerződés" />
         <text name="rhm_fields_no_data" text="Nincsenek rögzített mezők" />
         <text name="rhm_contract_tag" text="(Szerződés)" />
         <text name="rhm_status_completed" text="Betakarítva" />
         <text name="rhm_status_idle_yard" text="Az udvarban (várakozik)" />
-        <text name="rhm_fields_external" text="Külső" />
         <text name="rhm_field_transit" text="Úton / Átállás" />
-        <text name="rhm_detail_loss_money" text="Betakarítási veszteség pénzügyi hatása" />
         <text name="rhm_cause_none" text="Optimális működés (nincs veszteség)" />
-        <text name="rhm_fields_all_overview" text="[*] Gazdaság áttekintése (minden mező)" />
         <text name="rhm_field_operations" text="Betakarítási műveletek" />
         <text name="rhm_fields_nominal_area" text="Névleges terület" />
         <text name="rhm_status_in_progress" text="Folyamatban" />
         <text name="rhm_fields_harvested_area" text="Betakarított terület" />
-        <text name="rhm_ops_one" text="aratás" />
-        <text name="rhm_ops_few" text="aratás" />
         <text name="rhm_ops_many" text="aratás" />
         <text name="rhm_loss_disabled" text="Szimuláció kikapcsolva" />
         <text name="rhm_loss_disabled_desc" text="A termésveszteség szimulációja ki van kapcsolva a mod beállításaiban." />
@@ -529,10 +394,6 @@
         <text name="rhm_advice_settings" text="Fő veszteség a nem optimális beállítás miatt. Állítsa be a kosárhézagot, a dobfordulatszámot és a rostákat a jelenlegi terményhez." />
         <text name="rhm_fuel_consumption" text="Üzemanyag-fogyasztás" />
         <text name="rhm_fuel_used" text="Felhasznált üzemanyag" />
-        <text name="rhm_fuel_rate" text="Fajlagos fogyasztás" />
-        <text name="rhm_cluster_merged" text="Egyesített tábla" />
-        <text name="rhm_gross_revenue" text="Bruttó betakarítási bevétel" />
-        <text name="rhm_fuel_expense" text="Üzemanyag-kiadás" />
         <text name="rhm_net_margin" text="Nettó működési árrés" />
         <text name="rhm_tut_calib_warn_title" text="KOMBÁJN BEÁLLÍTÁSA" />
         <text name="rhm_tut_calib_warn_msg" text="A kombájn még nincs kalibrálva ehhez: %s! Nyomj Jobb Shift + K gombot a beállításhoz." />
@@ -553,11 +414,9 @@
         <text name="rhm_hud_style_compact" text="Kompakt (4 cella)" />
         <text name="rhm_hud_style_expanded" text="Hozammonitor (8 cella)" />
         <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
+        <text name="rhm_hud_layout_desc" text="Válassza ki a HUD cellák vizuális elrendezését: OEM Modern (egységek egy sorban, rögzített alapvonalon) vagy Precíziós kártya (mikrofejlécek minden érték felett)." />
         <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
         <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_layout_clean" text="Minimalist Clean" />
-        <text name="rhm_hud_layout_stacked" text="Classic Stacked" />
         <text name="rhm_hud_hdr_load" text="LOAD" />
         <text name="rhm_hud_hdr_loss" text="LOSS" />
         <text name="rhm_hud_hdr_speed" text="SPEED" />
@@ -574,28 +433,6 @@
         <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
         <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
         <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_threshing_walker" text="Straw Walker" />
-        <text name="rhm_threshing_rotor" text="Axial Rotor" />
-        <text name="rhm_threshing_hybrid" text="Hybrid APS" />
-        <text name="rhm_threshing_forage" text="Forage Chopper" />
-        <text name="rhm_threshing_root" text="Root Harvester" />
-        <text name="rhm_threshing_specialty" text="Specialty" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
         <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
         <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
         <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
@@ -605,7 +442,6 @@
         <text name="rhm_ui_sub_cotton_spindle" text="Orsódob RPM" />
         <text name="rhm_ui_sub_cotton_doffer" text="Leszedő dob RPM" />
         <text name="rhm_ui_sub_cotton_fan" text="Légcsatorna ventilátor RPM" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Auto-hangolás alkalmazása (4. sz.)" />
         <text name="input_RHM_ROTOR_INC" text="RH: Rotorfordulat (+)" />
@@ -638,7 +474,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Csak extrém túlterhelés vagy a nedvesség, gyomok és rossz beállítás is okozzon eltömődést." />
         <text name="rhm_clog_factors_overload" text="Csak túlterhelés" />
         <text name="rhm_clog_factors_all" text="Minden (Terhelés + Nedvesség és Gyom)" />
-        <text name="rhm_clog_warn_slip" text="Csúszókuplung aktív! Állj meg és tartsd nyomva az RShift+B gombot!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Behordó elakadt! Állj meg teljesen és tartsd nyomva az RShift+B gombot!" />
         <text name="rhm_clog_warn_blocked_foot" text="Behordó elakadt! Szállj ki és tisztítsd meg az asztalnál (RShift+C)!" />
         <text name="rhm_clog_warn_need_onfoot" text="Súlyos dugulás! Szállj ki és tisztítsd ki kézzel a vágóasztalnál!" />
@@ -654,16 +489,14 @@
         <text name="rhm_hud_clog_slip" text="CSÚSZ" />
         <text name="rhm_hud_clog_jam" text="ELAKADT" />
         <text name="rhm_hud_clog_clear" text="TISZTÍT" />
-        <text name="rhm_ui_clog_risk" text="Dugulásveszély" />
         <text name="rhm_tut_clog_title" text="BEHORDÓ ELTÖMŐDÉS" />
         <text name="rhm_tut_clog_msg" text="Tartós túlterhelés vagy nedvesség elakadást okozhat. Állj meg és tartsd a Jobb Shift + B gombot (Reális módban gyalog tisztítható: Jobb Shift + C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Automatikus lassítás eltömődésnél (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Automatikusan csökkenti a haladási sebességet 65% feletti eltömődésnél a 100%-os teljes elakadás megelőzésére." />
         <text name="rhm_speed_governor_mode_short" text="Sebességszabályzó mód" />
-        <text name="rhm_speed_governor_mode_long" text="Kiválasztja a sebességszabályozót: Adaptív (előretekintő) minden gépen, Gépszint szerint skálázza a pontosságot a reaktív T1-T2-től az előretekintő T3-T4-ig (mindig automatikus), vagy Klasszikus." />
+        <text name="rhm_speed_governor_mode_long" text="Kiválasztja, hogyan szabályozza a sebességkorlátozó a kombájnt: Adaptív (Előrelátó) akár 9 m-re előre pásztáz a sima haladásért minden gépen, vagy Gépszint szerint skálázza a reakciót a reaktív T1-T2 szinttől az előrelátó T3-T4-ig." />
         <text name="rhm_speed_governor_predictive" text="Adaptív (Előrelátó)" />
         <text name="rhm_speed_governor_tier_based" text="Gépszint szerint" />
-        <text name="rhm_speed_governor_classic" text="Klasszikus" />
         <text name="rhm_setting_weed_slowdown_title" text="Gyom-sebességvédelem" />
         <text name="rhm_setting_weed_slowdown_desc" text="Kíméletesen csökkenti a célterhelést sűrű gyomban, és időben lassítja az AI-t torlódás-jelzéskor (35-65%)." />
         <text name="rhm_clog_cab_prompt" text="Tartsa nyomva: RShift+B (visszaforgas)" />
@@ -691,8 +524,6 @@
         <text name="rhm_probe_forecast_na" text="N/A" />
         <text name="rhm_probe_grain_function" text="Kézi digitális szemnedvesség-mérő álló terményhez, kombájnokhoz és pótkocsikhoz." />
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="Bal klikk a termény, kombájn vagy pótkocsi méréséhez" />
-        <text name="rhm_probe_hint_soil" text="Bal klikk talaj, rend vagy bála méréséhez" />
         <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
         <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (TALAJ / REND)" />
         <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
@@ -700,8 +531,6 @@
         <text name="rhm_probe_lbl_limit" text="Határ &lt;=" />
         <text name="rhm_probe_lbl_range" text="Biztonságos" />
         <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_soil" text="Talaj" />
-        <text name="rhm_probe_lbl_soiltype" text="Talaj" />
         <text name="rhm_probe_lbl_window" text="Window" />
         <text name="rhm_probe_micro_edge" text="Field Edge" />
         <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
@@ -710,7 +539,6 @@
         <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
         <text name="rhm_probe_micro_south" text="South Slope" />
         <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_scanning" text="Sampling..." />
         <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
         <text name="rhm_probe_soil_function" text="Kézi szonda a talajnedvességhez (gyökérzöldségek), valamint rendek és bálák nedvességéhez." />
         <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
@@ -726,7 +554,6 @@
         <text name="rhm_probe_dew_damp" text="Damp" />
         <text name="rhm_probe_dew_dry" text="Dry" />
         <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Target" />
         <text name="rhm_probe_lbl_crop" text="Crop" />
         <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
         <text name="rhm_probe_lbl_location" text="Location" />
@@ -738,7 +565,6 @@
         <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
         <text name="rhm_diag_optimal" text="OPTIMAL" />
         <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
         <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
         <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
         <text name="rhm_probe_badge_damp" text="DAMP" />
@@ -751,7 +577,6 @@
         <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
         <text name="rhm_probe_badge_sticky" text="STICKY" />
         <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_lcd_ready" text="READY" />
         <text name="rhm_probe_src_bale" text="Bale" />
         <text name="rhm_probe_src_combine" text="COMBINE" />
         <text name="rhm_probe_src_trailer" text="TRAILER" />
@@ -760,7 +585,6 @@
         <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
         <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
         <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
         <text name="rhm_probe_empty_container" text="A tartály üres" />
         <text name="rhm_probe_empty_hint" text="Nincs betakarított gabona belül a mintavételhez" />
         <text name="rhm_probe_no_stored_data" text="Nincs nedvességadat ehhez a rakományhoz" />
@@ -783,11 +607,8 @@
         <text name="rhm_probe_disabled_title" text="Nedvességrendszer kikapcsolva" />
         <text name="rhm_probe_disabled_badge" text="KI" />
         <text name="rhm_probe_disabled_hint" text="Engedélyezze a nedvességszimulációt a Játékbeállításokban" />
-        <text name="rhm_tab_moisture_map" text="RH Térkép" />
-        <text name="rhm_tab_moisture_map_desc" text="Interaktív térkép a felszíni nedvességről, talajnedvességről és a valódi táblahatárokról." />
         <text name="rhm_map_layer_crop" text="Felszíni nedvesség" />
         <text name="rhm_map_layer_soil" text="Talajnedvesség" />
-        <text name="rhm_map_legend_title" text="Nedvességi zónák" />
         <text name="rhm_map_crop_tier_1" text="Száraz / Kedvező" />
         <text name="rhm_map_crop_tier_2" text="Mérsékelt" />
         <text name="rhm_map_crop_tier_3" text="Nyirkos / Harmat" />
@@ -859,7 +680,6 @@
         <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
         <text name="rhm_fields_op_harvest" text="Harvest" />
         <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_op_active" text="Live" />
         <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
         <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
         <text name="rhm_fields_loss_short_speed" text="Speed" />
@@ -888,14 +708,8 @@
         <text name="rhm_setting_tier_prog_desc" text="Meghatározza, hogy az elektronikai szintek feloldják-e a HUD-szenzorokat (Reális: T2 veszteség és korai dugulás, T3 nedvesség, hozam, áramlás és gyom), vagy mindig láthatók legyenek (Szabad telemetria)." />
         <text name="rhm_setting_tier_prog_realistic" text="Reális progresszió" />
         <text name="rhm_setting_tier_prog_free" text="Szabad telemetria" />
-        <text name="rhm_diag_sep_warn_t2" text="LEVÁLASZTÁS ELLENŐRZÉSE" />
-        <text name="rhm_diag_cln_warn_t2" text="TISZTÍTÁS ELLENŐRZÉSE" />
         <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
         <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_terminal_style_title" text="Kalibráló terminál stílusa" />
-        <text name="rhm_terminal_style_desc" text="Válasszon a klasszikus táblagép (802x603) és az egységes 4-füles OEM-terminál (802x640) között." />
-        <text name="rhm_terminal_style_classic" text="Klasszikus tablet" />
-        <text name="rhm_terminal_style_oem" text="OEM-terminál (4 fül)" />
         <text name="rhm_oem_tab_run" text="Aratás" />
         <text name="rhm_oem_tab_settings" text="Beáll." />
         <text name="rhm_oem_tab_systems" text="Rendsz." />
@@ -905,7 +719,6 @@
         <text name="rhm_oem_crop" text="Növény" />
         <text name="rhm_oem_quick_settings" text="Aktuális beállítások" />
         <text name="rhm_oem_edit" text="Módosít &gt;" />
-        <text name="rhm_oem_target_short" text="cél" />
         <text name="rhm_oem_straw" text="Szalma" />
         <text name="rhm_oem_chopper" text="Szecsk." />
         <text name="rhm_oem_windrow" text="Rend (0 HP)" />
@@ -937,7 +750,6 @@
         <text name="rhm_oem_cln_label" text="Tisztítás" />
         <text name="rhm_oem_wet_cap" text="Nedves!" />
         <text name="rhm_oem_manual" text="KÉZI" />
-        <text name="rhm_oem_reset" text="Alaphelyzet" />
         <text name="rhm_oem_moisture_3layer" text="Nedvesség &amp; időjárás (3 réteg)" />
         <text name="rhm_oem_window" text="Nedvességskála" />
         <text name="rhm_oem_opt_short" text="Opt." />
@@ -959,8 +771,6 @@
         <text name="rhm_oem_no_profiles" text="Még nincs mentett profil." />
         <text name="rhm_oem_load" text="Betölt" />
         <text name="rhm_oem_update" text="Frissít" />
-        <text name="rhm_oem_lock_t2_title" text="Szenzorcsomag szükséges (2. szint)" />
-        <text name="rhm_oem_lock_t2_desc" text="Fejlessze a műhelyben profilokhoz." />
         <text name="rhm_oem_lock_t3_title" text="Telemetriacsomag szükséges (3. szint)" />
         <text name="rhm_oem_lock_t3_desc" text="Fejlessze a 3 rétegű nedvességhez és 18ó előrejelzéshez." />
         <text name="rhm_oem_proc_grain" text="Cséplés" />

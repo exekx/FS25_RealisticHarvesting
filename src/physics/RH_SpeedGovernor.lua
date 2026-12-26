@@ -574,7 +574,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         tierLeadSec = 1.75
     end
 
-    -- If not harvesting, smoothly maintain approach speed (Classic) or predictive look-ahead / reactive release.
+    -- If not harvesting, smoothly maintain approach speed with predictive look-ahead / reactive release.
     if (self.currentAvgMass or 0) <= 0.01 and (self.tonPerHour or 0) <= 0.05 then
         local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
         local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and

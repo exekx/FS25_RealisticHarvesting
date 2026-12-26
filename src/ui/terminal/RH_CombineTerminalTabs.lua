@@ -24,6 +24,7 @@ local getParamShortSub = RH_CombineTerminalView.getParamShortSub
 local getProcessLabel = RH_CombineTerminalView.getProcessLabel
 local getMoistureDisplay = RH_CombineTerminalView.getMoistureDisplay
 local formatParamPhys = RH_CombineTerminalView.formatParamPhys
+local getClockAndTempStr = RH_CombineTerminalView.getClockAndTempStr
 local getCropHasWindrow = RH_CombineTerminalView.getCropHasWindrow
 local getCachedForecast = RH_CombineTerminalView.getCachedForecast
 local formatForecastText = RH_CombineTerminalView.formatForecastText

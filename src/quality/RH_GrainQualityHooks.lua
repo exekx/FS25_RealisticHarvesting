@@ -4,6 +4,7 @@
 
 RH_GrainQualityHooks = {}
 
+local makeStorageKey = RHM_GrainQualityManager.makeStorageKey
 local getNetObjId = RH_VehicleUtil.getNetObjId
 local function hasExternalMoistureProvider()
     return RHM_GrainQualityManager.hasExternalMoistureProvider()

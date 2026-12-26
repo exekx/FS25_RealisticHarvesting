@@ -526,14 +526,14 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         elseif autoResetMode == 2 then -- Mode 2: Crop Change Only
             if cropChanged then
                 shouldReset = true
-            elseif fieldId > 0 and mTrip.fieldId ~= fieldId then
+            elseif fieldId ~= 0 and mTrip.fieldId ~= fieldId then
                 mTrip.fieldId = fieldId
                 if updateFarmTrip then
                     trip.fieldId = fieldId
                 end
             end
         elseif autoResetMode == 3 then -- Mode 3: Disabled (Manual Only)
-            if fieldId > 0 and mTrip.fieldId ~= fieldId then
+            if fieldId ~= 0 and mTrip.fieldId ~= fieldId then
                 mTrip.fieldId = fieldId
                 if updateFarmTrip then
                     trip.fieldId = fieldId

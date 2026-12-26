@@ -101,6 +101,12 @@ local function cloneReadingShallow(src)
     return copy
 end
 
+RH_ProbeGrainSampler.formatSiloVolume = formatSiloVolume
+RH_ProbeGrainSampler.resolveHitObject = resolveHitObject
+RH_ProbeGrainSampler.findActiveInfoTriggerSilo = findActiveInfoTriggerSilo
+RH_ProbeGrainSampler.collectPlaceableStorages = collectPlaceableStorages
+RH_ProbeGrainSampler.cloneReadingShallow = cloneReadingShallow
+
 function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId)
     local r = spec.reading
     r.mode = "grain"
@@ -416,7 +422,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                         local ovM = extSiloM
                             or ((c.batch ~= nil and c.batch.moisture ~= nil and c.batch.moisture > 0.1)
                                 and c.batch.moisture or nil)
-                        self:populateCropReading(
+                        RH_ProbeGrainSampler.populateCropReading(
                             spec, mSys, tx, tz, c.cropName, dispTitle, c.ftIdx,
                             sourceTag, false, true, ovM, (extSiloM ~= nil), false
                         )
@@ -502,7 +508,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
         return
     end
 
-    self:populateCropReading(
+    RH_ProbeGrainSampler.populateCropReading(
         spec, mSys, tx, tz, cropName, cropTitle, cropFillTypeIdx,
         sourceTag, false, isContainer, overrideMoisture,
         (isContainer and usedExtObj) or ((not isContainer) and isExtSync), false

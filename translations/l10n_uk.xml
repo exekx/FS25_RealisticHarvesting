@@ -6,26 +6,19 @@
         <text name="input_RHM_TOGGLE_HUD" text="RH: Перемкнути HUD жнив" />
         <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Курсор миші (увімк./вимк.)" />
         <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Закрити підказку" />
-        <text name="rhm_hud_load" text="НАВАНТ" />
-        <text name="rhm_hud_loss" text="ВТРАТИ" />
-        <text name="rhm_hud_moist" text="ВОЛОГА" />
         <text name="rhm_ai_settings_retained" text="Ручні налаштування збережено" />
         <text name="rhm_ai_auto_tuned" text="Автоналаштовано" />
         <text name="rhm_difficulty" text="Складність" />
         <text name="rhm_difficulty_motor" text="Обмеження Потужності" />
-        <text name="rhm_difficulty_motor_short" text="Потужність" />
         <text name="rhm_difficulty_motor_long" text="Визначає фізику навантаження двигуна. Аркада = Вимкнено (без перевантаження), Норма = +18% запасу потужності, Реалізм = 100% реалістична фізика." />
         <text name="rhm_difficulty_loss" text="Штраф за Втрати" />
-        <text name="rhm_difficulty_loss_short" text="Втрати" />
         <text name="rhm_difficulty_loss_long" text="Визначає втрати врожаю. Аркада = 0% (без втрат), Норма = стандартні втрати, Реалізм = підвищені втрати (200%)." />
         <text name="rhm_diff_1" text="Аркада" />
-        <text name="rhm_difficulty_long" text="Аркада: без перевантаження та втрат (ваніль). Норма: збалансована фізика (+18%). Реалізм: точна симуляція (0%)." />
         <text name="rhm_diff_2" text="Звичайна" />
         <text name="rhm_diff_3" text="Реалістична" />
         <text name="rhm_show_yield" text="Монітор врожайності" />
         <text name="rhm_show_yield_short" text="Показувати врожайність" />
         <text name="rhm_show_yield_long" text="Показувати поточну врожайність у HUD (т/га або буш./акр)." />
-        <text name="rhm_yield_label" text="Врожайність" />
         <text name="rhm_hud_short" text="Показувати HUD" />
         <text name="rhm_hud_long" text="Відображати інформацію про збір" />
         <text name="rhm_speedlimit_short" text="Обмежувач швидкості" />
@@ -43,36 +36,13 @@
         <text name="rhm_show_moisture_long" text="Відображати відсоток вологості культури в HUD" />
         <text name="rhm_moisture_enable_short" text="Вплив вологості" />
         <text name="rhm_moisture_enable_long" text="Симулює підвищений опір обмолоту та втрати від злипання вологої маси під час роси, опадів або збирання вологого зерна. Вимкніть для збирання без погодних штрафів." />
-        <text name="rhm_ui_title_main" text="Калібрування Комбайна" />
-        <text name="rhm_ui_page_settings" text="Налаштування" />
-        <text name="rhm_ui_page_profiles" text="Профілі" />
-        <text name="rhm_ui_current_crop" text="Поточна Культура" />
-        <text name="rhm_ui_load" text="Навантаження" />
-        <text name="rhm_ui_loss" text="Втрати" />
         <text name="rhm_ui_fan_speed" text="Оберти Вентилятора" />
         <text name="rhm_ui_rotor_speed" text="Оберти Ротора" />
         <text name="rhm_ui_upper_sieve" text="Верхнє Решето" />
         <text name="rhm_ui_lower_sieve" text="Нижнє Решето" />
         <text name="rhm_ui_feeder_speed" text="Зазор підбарабання" />
-        <text name="rhm_ui_mode_auto" text="АВТО" />
-        <text name="rhm_ui_mode_manual" text="РУЧНИЙ" />
-        <text name="rhm_ui_btn_reset" text="СКИНУТИ" />
-        <text name="rhm_ui_profile_create" text="НОВИЙ ПРОФІЛЬ" />
-        <text name="rhm_ui_profile_save" text="ЗБЕРЕГТИ" />
-        <text name="rhm_ui_profile_load" text="ЗАВАНТАЖИТИ" />
         <text name="rhm_ui_profile_delete" text="ВИДАЛИТИ" />
-        <text name="rhm_ui_profile_name_placeholder" text="Назва профілю..." />
-        <text name="rhm_hud_yield_label" text="ВРОЖАЙ" />
-        <text name="rhm_hud_load_label" text="НАВАНТ" />
-        <text name="rhm_hud_loss_label" text="ВТРАТИ" />
-        <text name="rhm_loss_level_low" text="МАЛІ" />
-        <text name="rhm_loss_level_med" text="СЕРЕД" />
-        <text name="rhm_loss_level_high" text="ВЕЛИКІ" />
         <text name="rhm_show_croploss_long" text="Відображати відсоток втрат врожаю в HUD" />
-        <text name="rhm_show_load_warn_short" text="Показувати попередження про навантаження" />
-        <text name="rhm_show_load_warn_long" text="Показувати екранні попередження при високому або критичному перевантаженні двигуна." />
-        <text name="rhm_overload_sounds_short" text="Звуки перевантаження та стресу" />
-        <text name="rhm_overload_sounds_long" text="Відтворювати звуки напруги приводу, пробуксовки муфти, клину та реверсу жатки." />
         <text name="rhm_section_audio" text="Realistic Harvesting - Звук" />
         <text name="rhm_section_physics_speed" text="Realistic Harvesting - Фізика та Швидкість" />
         <text name="rhm_section_environment" text="Realistic Harvesting - Середовище та Поле" />
@@ -87,21 +57,6 @@
         <text name="rhm_sound_volume_short" text="Гучність звуків" />
         <text name="rhm_sound_volume_long" text="Регулює гучність звукового сигналу тривоги (зумера) у кабіні при перевантаженні." />
         <text name="rhm_target_load" text="Цільове Навантаження" />
-        <text name="rhm_gui_title" text="Налаштування Комбайна" />
-        <text name="rhm_gui_crop" text="Культура:" />
-        <text name="rhm_gui_none" text="НЕМАЄ" />
-        <text name="rhm_gui_btn_auto" text="АВТО" />
-        <text name="rhm_gui_btn_load_preset" text="Завантажити профіль" />
-        <text name="rhm_gui_btn_save" text="Зберегти профіль" />
-        <text name="rhm_gui_btn_reset" text="Скинути" />
-        <text name="rhm_gui_engine_load" text="Навант. двигуна: %.0f%%" />
-        <text name="rhm_gui_loss" text="Втрати: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Прогноз втрат: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="RShift+K щоб закрити" />
-        <text name="rhm_gui_no_combine" text="Комбайн не обрано" />
-        <text name="rhm_gui_not_init" text="Комбайн не ініціалізовано" />
-        <text name="rhm_ui_drum_speed" text="Швидкість барабана" />
-        <text name="rhm_ui_roller_speed" text="Очисні вальці" />
         <text name="rhm_ui_picker_speed" text="Оберти шпинделів" />
         <text name="rhm_ui_cotton_doffer" text="Знімальні барабани" />
         <text name="rhm_ui_forage_fan" text="Оберти прискорювача" />
@@ -119,28 +74,21 @@
         <text name="rhm_unit_imperial" text="Імперські (mph, ton/h, ac)" />
         <text name="rhm_unit_bushels" text="Імперські з бушелями (mph, bu/h, ac)" />
         <text name="rhm_reset" text="Скинути налаштування RH" />
-        <text name="rhm_loss_low" text="НИЗЬКІ" />
-        <text name="rhm_loss_med" text="СЕРЕДНІ" />
-        <text name="rhm_loss_high" text="ВИСОКІ" />
         <text name="rhm_warning_turn_on_combine" text="Спочатку увімкніть комбайн!" />
         <text name="rhm_warning_turn_on_cutter" text="Увімкніть жатку комбайна!" />
-        <text name="rhm_warn_overload_high" text="Комбайн перевантажений! Знизьте швидкість." />
-        <text name="rhm_warn_overload_critical" text="КОМБАЙН КРИТИЧНО ПЕРЕВАНТАЖЕНИЙ! Серйозні втрати врожаю!" />
         <text name="rhm_configuration_title" text="Системи Realistic Harvesting" />
         <text name="rhm_package_standard" text="Рівень 1: Механіка" />
         <text name="rhm_package_sensor" text="Рівень 2: Датчики втрат" />
         <text name="rhm_package_yield" text="Рівень 3: Телеметрія та вологість" />
         <text name="rhm_package_opti" text="Рівень 4: Авто-оптимізація Pro" />
-        <text name="rhm_msg_req_level_4" text="Потребує пакет «Авто-оптимізація Pro» (Рівень 4) у магазині." />
         <text name="rhm_msg_auto_need_crop" text="Авто-оптимізація: проїдьте кілька метрів у врожаї для початку автоналаштування!" />
         <text name="rhm_msg_auto_calibrated" text="Авто-оптимізація: налаштування підібрано для %s!" />
         <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Посібник Realistic Harvesting" />
         <text name="rhm_help_overview_title" text="1. Фізика навантаження та швидкість" />
         <text name="rhm_help_overview_sub1" text="Баланс потужності: опір машини та обробка врожаю" />
         <text name="rhm_help_overview_1" text="Realistic Harvesting замінює аркадну фіксовану швидкість на реальний фізичний баланс потужності двигуна. Доступні кінські сили динамічно розподіляються між чотирма завданнями: гідростатичні втрати трансмісії (8% для зернових комбайнів, 10% для коренезбирачів), механічний привід жатки, енергія на обмолот або подрібнення маси (залежить від щільності та вологості) й додатковий опір від бур’янів чи мокрого ґрунту. Відсоток навантаження на HUD показує точну частку потужності двигуна в роботі." />
         <text name="rhm_help_overview_sub2" text="Розумний регулятор швидкості та 3 режими роботи" />
-        <text name="rhm_help_overview_2" text="На заході в загінку комбайн тримає безпечну стартову швидкість, щоб маса рівномірно заповнила похилу камеру. Далі регулятор підбирає швидкість під цільове навантаження двигуна (зазвичай 85-90%), ніколи не перевищуючи заводський ліміт жатки.&#10;&#10;У налаштуваннях ESC доступні 3 режими регулятора:&#10;- Адаптивний (Прогноз) (рекомендовано): сканує до 9 м попереду та рівно тримає швидкість через колії й короткі прогалини.&#10;- За рівнем комбайна: фізичне просідання двигуна на рівнях 1-2, адаптивний контроль на рівнях 3-4 та для ШІ.&#10;- Класичний: реактивне обмеження за старим алгоритмом." />
+        <text name="rhm_help_overview_2" text="На заході в загінку комбайн тримає безпечну стартову швидкість, щоб маса рівномірно заповнила похилу камеру. Далі регулятор підбирає швидкість під цільове навантаження двигуна (зазвичай 85-90%), ніколи не перевищуючи заводський ліміт жатки.&#10;&#10;У налаштуваннях ESC доступні 2 режими регулятора:&#10;- Адаптивний (Прогноз) (рекомендовано): сканує до 9 м попереду та рівно тримає швидкість через колії й короткі прогалини.&#10;- За рівнем комбайна: фізичне просідання двигуна на рівнях 1-2, адаптивний контроль на рівнях 3-4 та для ШІ." />
         <text name="rhm_help_overview_sub3" text="Подрібнювач соломи vs укладання у валок" />
         <text name="rhm_help_overview_3" text="Подрібнення та розкидання соломи відбирає чималу частку потужності двигуна, особливо на густих або вологих зернових. Якщо комбайн відчутно просідає за швидкістю під важким навантаженням, перемкніть солому у валок стандартною клавішею гри. Вимкнений подрібнювач повертає десятки кінських сил на обмолот і зазвичай додає +1.5–3.0 км/год робочої швидкості." />
         <text name="rhm_help_overview_sub4" text="Роздільний запуск жатки та опір бур’янів" />
@@ -156,7 +104,7 @@
         <text name="rhm_help_hud_4" text="Якщо базовий комбайн показує '--%' замість Втрат або Вологості - це не баг, а реалістична комплектація:&#10;- Рівень 1 (Механіка): суто механічна машина без електронних датчиків втрат і вологості.&#10;- Рівень 2 (Датчики втрат): додає датчики втрат на решетах (оживає рядок Втрат %).&#10;- Рівень 3 (Телеметрія та вологість) та Рівень 4 (Авто-оптимізація Pro): додають цифровий датчик вологості." />
         <text name="rhm_help_calibration_title" text="3. Бортовий термінал калібрування (Shift+K)" />
         <text name="rhm_help_calibration_main_sub" text="Калібрування базових машин (Рівень 1) та апаратні клавіші" />
-        <text name="rhm_help_calibration_main_text" text="Натисніть Right Shift + K у комбайні, щоб відкрити сучасний 4-вкладковий OEM-термінал (Уборка / Настр. / Системи / Профілі) — стиль можна перемкнути на Класичний у Загальних налаштуваннях.&#10;&#10;Машини Tier 1 суто механічні: датчики втрат/якості, профілі та кнопки ШІ заблоковані, налаштування виконується вручну в RPM і мм. Усі параметри також можна прив'язати до клавіш або керма в меню керування FS25." />
+        <text name="rhm_help_calibration_main_text" text="Натисніть Right Shift + K у комбайні, щоб відкрити 4-вкладковий OEM-термінал калібрування (Жнива / Налаштування / Системи / Профілі).&#10;&#10;Машини Tier 1 суто механічні: датчики втрат і якості, профілі та кнопки ШІ заблоковані, тому налаштування виконується вручну в RPM і мм. Усі основні параметри також можна прив'язати до клавіш або керма в налаштуваннях керування FS25." />
         <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Пов'язана фізика, картка якості, радник і профілі" />
         <text name="rhm_help_calibration_rotor_text" text="Кожен повзунок працює у пов'язаній двостадійній фізиці замість старих зелених рамок:&#10;- Tier 2 відкриває монітор втрат і якості: Сепарація, Очищення, Дообмолот %, прогноз Класу 1–4, Сміття % і Бите %, а також збереження власних профілів поруч із вбудованими заводськими.&#10;- Tier 3 додає датчик вологості, вкладку «Системи» (3 шари вологості, баланс потужності, схил/бур'яни/знос) і живого радника (+/-) на найкращий крок під поточне поле." />
         <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Стратегії, Auto-Trim і Anti-Slug" />
@@ -236,11 +184,11 @@
         <text name="rhm_help_special_3" text="Бавовняні комбайни споживають до 55 к.с. на кожну тонну сирцю через високошвидкісні шпиндельні барабани та гідравлічне пресування круглих тюків. Виноградні та оливкові комбайни враховують опір вібраційних струшувачів лози та очисних вентиляторів. А якщо ви використовуєте ширококолійний системний носій NEXAT (1100 к.с.) із навісним комбайновим модулем NEXCO — система RHM автоматично транслює повну потужність тягового агрегату крізь усю ієрархію навісних з'єднань, гарантуючи чесну роботу без збоїв чи падіння потужності." />
         <text name="rhm_help_difficulty_title" text="13. Режими складності та налаштування" />
         <text name="rhm_help_difficulty_sub1" text="Профілі складності та фізичні опції (ESC → Налаштування гри)" />
-        <text name="rhm_help_difficulty_1" text="Налаштовуйте реалізм у ESC -&gt; Налаштування гри -&gt; Realistic Harvesting:&#10;- Ліміт двигуна і штраф втрат: Аркада, Нормальний (за замовчуванням), Реалістичний.&#10;- Режим губернатора: Адаптивний (Look-Ahead), За класом машини або Класичний.&#10;- Режим якості зерна: Вимк., Тільки інформація або Повний (з цінами елеватора).&#10;- Перемикачі фізики: обмежувач швидкості, вологість (Вбудована / Зовнішня синхр.), втрати, бур'яни, схили, знос, роздільний запуск жатки, буст потужності." />
+        <text name="rhm_help_difficulty_1" text="Налаштовуйте реалізм у ESC -&gt; Налаштування гри -&gt; Realistic Harvesting:&#10;- Ліміт двигуна і штраф втрат: Аркада, Нормальний (за замовчуванням), Реалістичний.&#10;- Режим регулятора швидкості: Адаптивний (Прогноз) або За рівнем комбайна.&#10;- Режим якості зерна: Вимк., Тільки інформація або Повний (з бонусами та штрафами елеватора).&#10;- Перемикачі фізики: обмежувач швидкості, вологість (Вбудована / Зовнішня синхр.), втрати, бур'яни, схили, знос, роздільний запуск жатки, буст потужності." />
         <text name="rhm_help_difficulty_sub2" text="Забивання, AI-працівники та скидання рейсу" />
         <text name="rhm_help_difficulty_2" text="Параметри надійності та автоматики:&#10;- Забивання (6 опцій): Режим (Вимк. / Тільки реверс / Реалістичний), Чутливість, Фактори та Авто-зниження швидкості при прослизанні (УВІМК. за замовчуванням).&#10;- Налаштування ШІ-працівників: Зберігати гравця, Завжди авто або Вимк.&#10;- Автоскидання поїздки: Розумне, Лише зміна культури або Вручну (RShift+R).&#10;- Auto-Trim та Anti-Slug на Tier 4 за замовчуванням ВИМК. і вмикаються прямо в Shift+K." />
         <text name="rhm_help_difficulty_sub3" text="HUD, звукові сигнали, одиниці та правила мультиплеєру" />
-        <text name="rhm_help_difficulty_3" text="Інтерфейс гравця (Загальні налаштування):&#10;- HUD: видимість, макет (Компактний 4 / Розширений 8), стиль, окремі комірки та навчальні підказки.&#10;- Стиль термінала калібрування: Сучасний OEM (4 вкладки) або Класичний.&#10;- Одиниці виміру: Метричні, Імперські або Бушелі.&#10;- Сигнал перевантаження: Розумний, Постійний або Вимк. + гучність (0–100%).&#10;&#10;У мультиплеєрі фізику гри контролює виключно адміністратор сервера." />
+        <text name="rhm_help_difficulty_3" text="Налаштуйте інтерфейс під себе у Загальних налаштуваннях (зберігаються для кожного гравця):&#10;- HUD: видимість, стиль (Компактний 4 / Розширений 8), макет (Сучасний OEM / Картка), окремі комірки та навчальні підказки.&#10;- Одиниці виміру: Метричні (т/га, т/год), Імперські або Бушелі.&#10;- Сигнал перевантаження: Розумний, Постійний або Вимк., плюс гучність (0–100%).&#10;&#10;У мультиплеєрі фізику гри контролює виключно адміністратор сервера." />
         <text name="rhm_help_quality_title" text="14. Якість зерна та оцінка на елеваторі" />
         <text name="rhm_help_quality_sub1" text="Чотири класи якості та показники культур" />
         <text name="rhm_help_quality_1" text="Зібране зерно, коренеплоди, виноград та оливки оцінюються за фізичними показниками:&#10;- Клас 1 (+5% до ціни): чисте, ціле та сухе (Сміття &lt;=1.8%, Бите &lt;=2.2%, перевищення вологи &lt;=0.5%).&#10;- Клас 2 (0% стандарт): базова ринкова якість (Сміття &lt;=3.8%, Бите &lt;=4.8%, перевищення &lt;=2.5%).&#10;- Клас 3 (-8% штраф): помітне сміття, пошкодження або вологість (Сміття &lt;=7.0%, Бите &lt;=9.0%, перевищення &lt;=5.5%).&#10;- Клас 4 (-16% штраф): сильно засмічений, битий або сирий врожай.&#10;&#10;Показники адаптуються: зерно — Сміття й Бите; коренеплоди — Земля й Бій (вологість при продажі ігнорується); виноград/оливки — Листя й Бій. Режим якості (Вимк / Інформація / Повний з цінами) задається в налаштуваннях ESC." />
@@ -248,39 +196,13 @@
         <text name="rhm_help_quality_2" text="Якість передається з точним об'ємним усередненням: комбайн -&gt; причіп -&gt; силос -&gt; поїзд -&gt; точка продажу. Змішування партій Класу 1 і Класу 3 дає чесну середньозважену якість.&#10;&#10;Перевіряйте будь-яку партію щупом ProGrain M1. Під час продажу власного врожаю в Повному режимі елеватор автоматично нараховує бонус або штраф, показує квитанцію та записує баланс у річну аналітику Shift+J." />
         <text name="rhm_help_quality_sub3" text="Захист контрактів та фільтр заводських продуктів" />
         <text name="rhm_help_quality_3" text="Контрактний врожай захищений на 3 рівнях, тому доставка за контрактом не отримує штрафів або бонусів за якість. Перероблені заводські продукти (очищене/сушене зерно, борошно, різаний буряк, пелети, відходи) автоматично ігноруються системою якості та елеватором." />
-        <text name="rhm_ui_section_separation" text="СЕПАРАЦІЯ" />
-        <text name="rhm_ui_section_cleaning" text="ОЧИЩЕННЯ" />
-        <text name="rhm_ui_section_discharge" text="ВИВАНТАЖЕННЯ" />
-        <text name="rhm_ui_section_performance" text="ПРОДУКТИВНІСТЬ" />
-        <text name="rhm_ui_tier1_manual" text="РІВЕНЬ 1 - МЕХАНІКА" />
-        <text name="rhm_ui_tier2_sensors" text="РІВЕНЬ 2 - ДАТЧИКИ" />
-        <text name="rhm_ui_tier3_monitor" text="РІВЕНЬ 3 - ТЕЛЕМЕТРІЯ" />
-        <text name="rhm_ui_tier4_opti" text="РІВЕНЬ 4 - АВТО-PRO" />
-        <text name="rhm_ui_arcade_badge" text="АРКАДА" />
         <text name="rhm_ui_card_engine_load" text="НАВАНТАЖЕННЯ ДВИГУНА" />
-        <text name="rhm_ui_card_efficiency" text="ЕФЕКТИВНІСТЬ (ККД)" />
-        <text name="rhm_ui_card_predicted_loss" text="ОЧІКУВАНІ ВТРАТИ" />
         <text name="rhm_ui_btn_ai_auto" text="АВТОНАЛАШТ." />
         <text name="rhm_ui_btn_auto_locked" text="АВТО (БЛОК)" />
-        <text name="rhm_ui_btn_load_preset" text="ЗАВАНТАЖИТИ" />
         <text name="rhm_ui_btn_save_profile" text="ЗБЕРЕГТИ" />
-        <text name="rhm_ui_btn_load_locked" text="ЗАВАНТ. (БЛОК)" />
         <text name="rhm_ui_btn_save_locked" text="ЗБЕРЕГТИ (БЛОК)" />
-        <text name="rhm_ui_btn_reset_defaults" text="СКИДАННЯ ДО ЗАВОДСЬКИХ НАЛАШТУВАНЬ" />
-        <text name="rhm_ui_status_optimal" text="ОПТИМАЛЬНО" />
-        <text name="rhm_ui_status_low" text="НИЗЬКО" />
-        <text name="rhm_ui_status_high" text="ВИСОКО" />
-        <text name="rhm_ui_env_optimal" text="ІДЕАЛЬНІ УМОВИ" />
-        <text name="rhm_ui_env_moisture" text="ПІДВИЩЕНА ВОЛОГІСТЬ" />
-        <text name="rhm_ui_env_weeds" text="ЗАБУР'ЯНЕНІСТЬ" />
-        <text name="rhm_ui_env_damp_weeds" text="ВОЛОГО ТА БУР'ЯНИ" />
-        <text name="rhm_msg_req_tier4" text="Потрібен пакет «Авто-оптимізація Pro» (Рівень 4)" />
-        <text name="rhm_msg_req_tier3" text="Потрібна «Телеметрія та вологість» (Рівень 3)" />
-        <text name="rhm_msg_req_tier2" text="Для профілів потрібні «Датчики втрат» (Рівень 2 або вище)" />
         <text name="rhm_msg_profile_saved" text="Збережено Профіль: %s" />
         <text name="rhm_msg_profile_loaded" text="Завантажено Профіль: %s" />
-        <text name="rhm_msg_profile_not_found" text="Для цієї культури немає збереженого профілю" />
-        <text name="rhm_ui_combine_not_init" text="Комбайн не ініціалізовано" />
         <text name="rhm_unit_t_per_hour" text="т/год" />
         <text name="rhm_unit_ha_per_hour" text="га/год" />
         <text name="rhm_setting_ai_tuning" text="Налаштування помічниками" />
@@ -297,8 +219,6 @@
         <text name="rhm_windrow_format" text="Валок: %s" />
         <text name="rhm_setting_enableTutorials" text="Підказки та навчання" />
         <text name="rhm_setting_enableTutorials_long" text="Показувати інтерактивні навчальні підказки та поради під час збирання врожаю." />
-        <text name="rhm_ui_btn_close_notification" text="Зрозуміло (Enter / ЛКМ)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
         <text name="rhm_tut_welcome_msg" text="Ласкаво просимо до Realistic Harvesting! Швидкість комбайна тепер динамічно залежить від навантаження двигуна, густоти врожаю та жатки. Слідкуйте за HUD та натисніть (Правий Shift + K) для калібрування." />
         <text name="rhm_tut_overload_title" text="Перевантаження двигуна" />
         <text name="rhm_tut_overload_msg" text="Двигун працює на межі! Гідростатична трансмісія плавно сповільнює комбайн, щоб барабан не захлинувся. Підніміть жатку або зменшіть захват культури, щоб уникнути забивання молотарки." />
@@ -318,9 +238,6 @@
         <text name="rhm_tut_chopper_msg" text="Подрібнення соломи забирає додаткові 15–20% потужності двигуна порівняно з укладанням у валок. На густих культурах перемикання на валок суттєво додає швидкості." />
         <text name="rhm_setting_wear_loss_short" text="Втрати від зносу техніки" />
         <text name="rhm_setting_wear_loss_long" text="Симулює втрати зерна через механічний знос обладнання. Тупі ножі жатки оббивають колоски/шапку рослин (до +3% втрат і +15% опору на ВВП). Зношені бичі барабана та решета викидають недомолочене зерно (до +3% втрат)." />
-        <text name="rhm_ui_wear_loss" text="Втрати від зносу" />
-        <text name="rhm_ui_cutter_wear" text="Знос жатки" />
-        <text name="rhm_ui_combine_wear" text="Знос молотарки" />
         <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Журнал жнив і карта полів" />
         <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Скинути лічильник поля (утрим.)" />
         <text name="rhm_trip_reset_done" text="Лічильник поля скинуто!" />
@@ -330,8 +247,6 @@
         <text name="rhm_tab_analytics_desc" text="Розподіл причин втрат, рейтинг комбайнера та поради бортового комп'ютера." />
         <text name="rhm_tab_fleet" text="Парк комбайнів" />
         <text name="rhm_tab_fleet_desc" text="Телеметрія в реальному часі, продуктивність та статус комбайнів вашого господарства." />
-        <text name="rhm_tab_settings" text="Налаштування ферми та AI" />
-        <text name="rhm_tab_settings_desc" text="Конфігурація обмежувача швидкості для найманців, генерація падалиці та параметри скидання." />
         <text name="rhm_driver_parked" text="Без водія" />
         <text name="rhm_driver_cp_ai" text="ШІ (Courseplay)" />
         <text name="rhm_driver_hired_ai" text="ШІ (Наймит)" />
@@ -339,31 +254,12 @@
         <text name="rhm_driver_idle_on" text="Холостий хід" />
         <text name="rhm_field_yard" text="База / Двір" />
         <text name="rhm_field_format" text="Поле %d" />
-        <text name="rhm_fleet_driver" text="Оператор" />
-        <text name="rhm_fleet_cutter" text="Жатка" />
-        <text name="rhm_fleet_grain_tank" text="Бункер" />
         <text name="rhm_fleet_throughput" text="Продуктивність" />
-        <text name="rhm_fleet_realtime_yield" text="Врожайність" />
-        <text name="rhm_fleet_crop_loss" text="Рівень втрат" />
         <text name="rhm_fleet_wear_state" text="Знос техніки" />
         <text name="rhm_fleet_total_count" text="Усього комбайнів" />
-        <text name="rhm_btn_subtab_fleet" text="ПАРК ТЕХНІКИ" />
-        <text name="rhm_btn_subtab_history" text="ІСТОРІЯ СЕЗОНУ / ВСІ ПОЛЯ" />
         <text name="rhm_season_all_time" text="Всі сезони (За весь час)" />
         <text name="rhm_season_format" text="Сезон %d (Рік %d)" />
         <text name="rhm_season_current_suffix" text="[Поточний]" />
-        <text name="rhm_card_season_harvest" text="СЕЗОННИЙ ЗБІР І ПЛОЩА" />
-        <text name="rhm_card_season_losses" text="ВТРАТИ ТА ЕКОНОМІКА СЕЗОНУ" />
-        <text name="rhm_card_season_telemetry" text="ТЕЛЕМЕТРІЯ ТА ЧАС ЖНИВ" />
-        <text name="rhm_season_operations" text="Виконано робіт" />
-        <text name="rhm_season_active_status" text="Активний сезон" />
-        <text name="rhm_season_archived_status" text="Архівний сезон" />
-        <text name="rhm_season_all_time_status" text="За весь час" />
-        <text name="rhm_hist_total_area" text="Усього оброблено" />
-        <text name="rhm_hist_total_harvest" text="Валовий намолот" />
-        <text name="rhm_hist_avg_loss" text="Середні втрати" />
-        <text name="rhm_hist_total_money" text="Загальні втрати" />
-        <text name="rhm_col_season" text="Сезон" />
         <text name="rhm_col_status" text="Статус" />
         <text name="rhm_col_field" text="Поле" />
         <text name="rhm_col_speed" text="Швидкість" />
@@ -371,22 +267,13 @@
         <text name="rhm_col_loss" text="Втрати" />
         <text name="rhm_col_tank" text="Бункер" />
         <text name="rhm_col_area" text="Площа" />
-        <text name="rhm_col_money" text="Збитки" />
         <text name="rhm_col_driver" text="Оператор" />
         <text name="rhm_col_cutter" text="Жатка" />
         <text name="rhm_col_throughput" text="Продуктивність" />
         <text name="rhm_col_yield" text="Урожайність" />
         <text name="rhm_col_wear" text="Знос" />
-        <text name="rhm_kpi_field" text="ПОЛЕ" />
-        <text name="rhm_kpi_crop" text="КУЛЬТУРА" />
-        <text name="rhm_kpi_area" text="ПЛОЩА" />
-        <text name="rhm_kpi_harvest" text="НАМОЛОТ" />
-        <text name="rhm_kpi_yield" text="УРОЖАЙНІСТЬ" />
-        <text name="rhm_kpi_loss" text="ВТРАТИ" />
-        <text name="rhm_kpi_speed" text="ШВИДКІСТЬ" />
         <text name="rhm_efficiency_index" text="Індекс ефективності" />
         <text name="rhm_trip_footer_hint" text="Лічильник одометра фіксує площу та намолот для поточного поля. Ви можете скинути замір у будь-який момент." />
-        <text name="rhm_hist_empty" text="Записів за сезон ще немає" />
         <text name="rhm_status_harvesting" text="У роботі (косить)" />
         <text name="rhm_status_on_field_idle" text="На полі (очікування)" />
         <text name="rhm_status_on_field_stopped" text="На полі (зупинено)" />
@@ -394,7 +281,6 @@
         <text name="rhm_status_in_cab" text="Гравець у кабіні" />
         <text name="rhm_status_parked_yard" text="Стоянка на базі" />
         <text name="rhm_status_idle_yard" text="На базі (очікування)" />
-        <text name="rhm_fields_external" text="Стороннє" />
         <text name="rhm_field_transit" text="В дорозі" />
         <text name="rhm_card_field_harvest" text="ПОТОЧНЕ ПОЛЕ ТА КУЛЬТУРА" />
         <text name="rhm_field_number" text="Номер поля" />
@@ -438,12 +324,6 @@
         <text name="rhm_col_lost" text="Втрати" />
         <text name="rhm_col_rank" text="Ранг" />
         <text name="rhm_fleet_no_combines" text="Комбайнів не знайдено" />
-        <text name="rhm_setting_ai_limiter_title" text="ОБМЕЖУВАЧ ШВИДКОСТІ ШІ" />
-        <text name="rhm_setting_ai_limiter_desc" text="Автоматично обмежує швидкість найманців та помічників у разі перевищення ліміту втрат." />
-        <text name="rhm_setting_ai_threshold_title" text="ПОРІГ ВТРАТ ДЛЯ AI" />
-        <text name="rhm_setting_ai_threshold_desc" text="Максимально допустимий відсоток втрат, за якого AI буде автоматично сповільнюватися." />
-        <text name="rhm_setting_volunteer_title" text="ПАДАЛИЦЯ" />
-        <text name="rhm_setting_volunteer_desc" text="Створює осередки бур'янів/падалиці на полі позаду комбайна в зонах високих втрат (&gt;3%)." />
         <text name="rhm_setting_autoreset_title" text="АВТО-СКИДАННЯ ПРИ ЗМІНІ ПОЛЯ" />
         <text name="rhm_setting_autoreset_desc" text="Автоматично архівувати поточний замір та скидати лічильник при переході на інше поле." />
         <text name="rhm_setting_autoreset_smart" text="Розумний (Поле / Культура)" />
@@ -454,37 +334,22 @@
         <text name="rhm_detail_yield" text="Середня врожайність на скошеній площі" />
         <text name="rhm_detail_throughput" text="Поточна продуктивність обмолоту" />
         <text name="rhm_detail_lost_grain" text="зерна втрачено" />
-        <text name="rhm_detail_loss_rating" text="Відсоток втрат від біологічного врожаю" />
         <text name="rhm_detail_financial_loss" text="Фінансові втрати через просипання зерна" />
-        <text name="rhm_detail_loss_money" text="Фінансові втрати через просипання зерна" />
         <text name="rhm_detail_speed" text="Середня робоча швидкість комбайна" />
-        <text name="rhm_detail_load" text="Середнє завантаження силової установки" />
-        <text name="rhm_detail_duration" text="Тривалість поточної робочої операції" />
-        <text name="rhm_detail_wear" text="Технічний знос робочих органів молотарки" />
-        <text name="rhm_rating_normal" text="У межах норми (&lt; 1.5%)" />
-        <text name="rhm_rating_moderate" text="Помірні втрати (1.5 - 3.0%)" />
-        <text name="rhm_rating_elevated" text="Підвищені втрати (&gt; 3.0%)" />
-        <text name="rhm_rating_critical" text="Критичні втрати (&gt; 4.5%)" />
         <text name="rhm_tab_fields" text="Поля ферми" />
         <text name="rhm_tab_fields_desc" text="Повний огляд збору врожаю, врожайності, втрат та контрактних робіт по окремих полях ферми." />
-        <text name="rhm_card_field_land" text="ЗЕМЛЯ ТА ПРОГРЕС" />
         <text name="rhm_card_field_yield" text="ЗБІР ТА ВРОЖАЙНІСТЬ" />
         <text name="rhm_card_field_losses" text="ВТРАТИ ТА ЯКІСТЬ" />
-        <text name="rhm_fields_total_owned" text="Власних полів" />
-        <text name="rhm_fields_best_yield" text="Найкраще поле" />
         <text name="rhm_fields_owned" text="Власне" />
         <text name="rhm_fields_contract" text="Контракт" />
         <text name="rhm_fields_no_data" text="Немає записів полів" />
         <text name="rhm_contract_tag" text="(Контракт)" />
         <text name="rhm_cause_none" text="Оптимальний режим (Без втрат)" />
-        <text name="rhm_fields_all_overview" text="[*] Огляд ферми (Усі поля)" />
         <text name="rhm_field_operations" text="Операцій збору" />
         <text name="rhm_fields_nominal_area" text="Номінальна площа" />
         <text name="rhm_fields_harvested_area" text="Скошена площа" />
         <text name="rhm_status_in_progress" text="У процесі" />
         <text name="rhm_status_completed" text="Зібрано" />
-        <text name="rhm_ops_one" text="збір" />
-        <text name="rhm_ops_few" text="збори" />
         <text name="rhm_ops_many" text="зборів" />
         <text name="rhm_loss_disabled" text="Симуляцію вимкнено" />
         <text name="rhm_loss_disabled_desc" text="Симуляцію втрат врожаю вимкнено в налаштуваннях мода." />
@@ -529,10 +394,6 @@
         <text name="rhm_advice_settings" text="Втрати спричинені неоптимальним налаштуванням комбайна. Відрегулюйте зазор підбарабання, оберти барабана та решета під поточну культуру." />
         <text name="rhm_fuel_consumption" text="Витрата пального" />
         <text name="rhm_fuel_used" text="Використано пального" />
-        <text name="rhm_fuel_rate" text="Питома витрата" />
-        <text name="rhm_cluster_merged" text="Об'єднане поле" />
-        <text name="rhm_gross_revenue" text="Валовий дохід" />
-        <text name="rhm_fuel_expense" text="Витрати на пальне" />
         <text name="rhm_net_margin" text="Чистий прибуток" />
         <text name="rhm_tut_calib_warn_title" text="НАЛАШТУВАННЯ КОМБАЙНА" />
         <text name="rhm_tut_calib_warn_msg" text="Комбайн ще не відкалібровано під культуру %s! Робота з невідповідним зазором, обертами ротора чи решетами підвищує навантаження та втрати зерна. Натисніть Правий Shift + K для налаштування." />
@@ -553,11 +414,9 @@
         <text name="rhm_hud_style_compact" text="Компактний (4 комірки)" />
         <text name="rhm_hud_style_expanded" text="Монітор врожайності (8 комірок)" />
         <text name="rhm_hud_layout_title" text="Варіант розкладки HUD" />
-        <text name="rhm_hud_layout_desc" text="Оберіть візуальне розміщення даних у комірках: Сучасний OEM (одиниці в один рядок із числами), Картка точного землеробства (підписи зверху), Чистий мінімалізм (лише іконки та значення) або Двоповерховий класичний." />
+        <text name="rhm_hud_layout_desc" text="Оберіть візуальне оформлення комірок HUD: Сучасний OEM (одиниці в один рядок із числами) або Картка точного землеробства (мікрозаголовки над кожним значенням)." />
         <text name="rhm_hud_layout_oem" text="Сучасний OEM (В один рядок)" />
         <text name="rhm_hud_layout_card" text="Картка точного землеробства (Підпис зверху)" />
-        <text name="rhm_hud_layout_clean" text="Чистий мінімалізм" />
-        <text name="rhm_hud_layout_stacked" text="Двоповерховий класичний" />
         <text name="rhm_hud_hdr_load" text="НАВАНТАЖ" />
         <text name="rhm_hud_hdr_loss" text="ВТРАТИ" />
         <text name="rhm_hud_hdr_speed" text="ШВИДКІСТЬ" />
@@ -574,28 +433,6 @@
         <text name="rhm_hud_hdr_throughput" text="ПРОДУКТИВНІСТЬ" />
         <text name="rhm_hud_hdr_avg_yield" text="СЕРЕДНІЙ УРОЖАЙ" />
         <text name="rhm_hud_hdr_volume" text="ОБ'ЄМ" />
-        <text name="rhm_threshing_walker" text="Клавішний" />
-        <text name="rhm_threshing_rotor" text="Роторний" />
-        <text name="rhm_threshing_hybrid" text="Гібридний APS" />
-        <text name="rhm_threshing_forage" text="Кормозбиральний" />
-        <text name="rhm_threshing_root" text="Копач коренеплодів" />
-        <text name="rhm_threshing_specialty" text="Спеціальний" />
-        <text name="rhm_ui_profiles_subtitle" text="ЗБЕРЕЖЕНІ ПРОФІЛІ НАЛАШТУВАНЬ КУЛЬТУР" />
-        <text name="rhm_ui_profiles_col_name" text="НАЗВА ПРОФІЛЮ" />
-        <text name="rhm_ui_profiles_col_breakdown" text="ПАРАМЕТРИ ОБМОЛОТУ / ОЧИСТКИ / НАВАНТАЖЕННЯ" />
-        <text name="rhm_ui_profiles_col_crop" text="КУЛЬТУРА" />
-        <text name="rhm_ui_profiles_empty_sub" text="Налаштуйте комбайн у вкладці НАЛАШТУВАННЯ та натисніть [ЗБЕРЕГТИ ПРОФІЛЬ]" />
-        <text name="rhm_ui_btn_load_combine" text="ЗАВАНТАЖИТИ В КОМБАЙН" />
-        <text name="rhm_ui_card_speed_efficiency" text="ЕФЕКТИВНІСТЬ ШВИД." />
-        <text name="rhm_ui_profile_summary_fmt" text="Ротор: %d%% | Підбарабання: %d%% | Вентилятор: %d%% | Решета: %d / %d%% | Навантаження: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Оберти ротора / барабана" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Зазор підбарабання, мм" />
-        <text name="rhm_ui_sub_fan_airflow" text="Потік вентилятора, об/хв" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Верхнє решето, мм" />
-        <text name="rhm_ui_sub_shoe_opening" text="Нижнє решето, мм" />
-        <text name="rhm_ui_sub_governor_cruise" text="Цільове навантаження, %" />
-        <text name="rhm_ui_sub_chop_length" text="Довжина різання, мм" />
-        <text name="rhm_ui_sub_kernel_processor" text="Зазор корнкрекера, мм" />
         <text name="rhm_ui_sub_forage_drum" text="Оберти барабана, об/хв" />
         <text name="rhm_ui_sub_forage_feeder" text="Швидкість живильних вальців" />
         <text name="rhm_ui_sub_forage_blower" text="Прискорювач викиду, об/хв" />
@@ -605,7 +442,6 @@
         <text name="rhm_ui_sub_cotton_spindle" text="Оберти барабана шпинделів" />
         <text name="rhm_ui_sub_cotton_doffer" text="Оберти знімального барабана" />
         <text name="rhm_ui_sub_cotton_fan" text="Оберти повітроводу" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Частота струшування, %" />
         <text name="rhm_ui_sub_mechanical_calib" text="Механічне калібрування" />
         <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Застосувати автоналаштування (Рівень 4)" />
         <text name="input_RHM_ROTOR_INC" text="RH: Оберти ротора (+)" />
@@ -638,7 +474,6 @@
         <text name="rhm_setting_clog_factors_desc" text="Визначає, чи забивання виникає лише від сильного перевантаження, чи також від вологості, бур'янів та налаштувань." />
         <text name="rhm_clog_factors_overload" text="Тільки перевантаження" />
         <text name="rhm_clog_factors_all" text="Всі фактори (Навант. + Волога і Бур'яни)" />
-        <text name="rhm_clog_warn_slip" text="Спрацювала запобіжна муфта! Повністю зупиніться і затисніть RShift+B для реверсу!" />
         <text name="rhm_clog_warn_blocked_reverse" text="Молотарка забита! Повністю зупиніться і утримуйте RShift+B для прочистки!" />
         <text name="rhm_clog_warn_blocked_foot" text="Молотарка забита! Вийдіть з кабіни та прочистіть біля жатки (RShift+C)!" />
         <text name="rhm_clog_warn_need_onfoot" text="Сильне забивання! Вийдіть з кабіни та прочистіть подачу вручну біля жатки!" />
@@ -654,16 +489,14 @@
         <text name="rhm_hud_clog_slip" text="МУФТА" />
         <text name="rhm_hud_clog_jam" text="ЗАБИТО" />
         <text name="rhm_hud_clog_clear" text="ЧИСТКА" />
-        <text name="rhm_ui_clog_risk" text="Ризик забивання" />
         <text name="rhm_tut_clog_title" text="ЗАБИВАННЯ КОМБАЙНА" />
         <text name="rhm_tut_clog_msg" text="Тривале перевантаження, волога маса чи бур'яни можуть спричинити пробуксовку муфти або повний клин. Зупиніться й утримуйте Правий Shift + B для реверсу (у Реалістичному режимі повний клин чиститься пішки біля жатки через Правий Shift + C)." />
         <text name="rhm_setting_clog_slowdown_title" text="Авто-зменшення швидкості (&gt;65%)" />
         <text name="rhm_setting_clog_slowdown_desc" text="Автоматично знижує швидкість руху при забиванні понад 65%, щоб запобігти повному клину на 100%. Вимкніть, якщо хочете контролювати швидкість самостійно." />
         <text name="rhm_speed_governor_mode_short" text="Режим регулятора швидкості" />
-        <text name="rhm_speed_governor_mode_long" text="Обирає алгоритм контролю швидкості: Адаптивний (Прогноз) сканує попереду на всіх машинах, За рівнем комбайна масштабує точність від плавного реактивного T1-T2 до Look-Ahead T3-T4 (завжди автоматично), або Класичний." />
+        <text name="rhm_speed_governor_mode_long" text="Обирає алгоритм контролю швидкості: Адаптивний (Прогноз) сканує до 9 м попереду для плавного ходу на всіх комбайнах, або За рівнем комбайна — масштабує точність від реактивного T1-T2 до Look-Ahead на T3-T4." />
         <text name="rhm_speed_governor_predictive" text="Адаптивний (Прогноз)" />
         <text name="rhm_speed_governor_tier_based" text="За рівнем комбайна" />
-        <text name="rhm_speed_governor_classic" text="Класичний" />
         <text name="rhm_setting_weed_slowdown_title" text="Захист швидкості в бур'янах" />
         <text name="rhm_setting_weed_slowdown_desc" text="М'яко знижує цільове навантаження в густих бур'янах і завчасно пригальмовує ШІ на стадії затора (35-65%), щоб запобігти забиванню." />
         <text name="rhm_clog_cab_prompt" text="Утримуйте RShift+B для реверсу жатки" />
@@ -691,8 +524,6 @@
         <text name="rhm_probe_forecast_na" text="Н/Д" />
         <text name="rhm_probe_grain_function" text="Ручний цифровий вологомір зерна для стоячих стиглих посівів, комбайнів і причепів." />
         <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Вологомір зерна)" />
-        <text name="rhm_probe_hint_grain" text="Натисніть ЛКМ для проби посіву, комбайна або причепа" />
-        <text name="rhm_probe_hint_soil" text="Натисніть ЛКМ для проби ґрунту, валка або тюка" />
         <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ЗЕРНО)" />
         <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (ҐРУНТ / ВАЛОК)" />
         <text name="rhm_probe_lbl_dew" text="Солома/Роса" />
@@ -700,8 +531,6 @@
         <text name="rhm_probe_lbl_limit" text="Норма &lt;=" />
         <text name="rhm_probe_lbl_range" text="Норма" />
         <text name="rhm_probe_lbl_micro" text="Мікроклімат" />
-        <text name="rhm_probe_lbl_soil" text="Ґрунт" />
-        <text name="rhm_probe_lbl_soiltype" text="Ґрунт" />
         <text name="rhm_probe_lbl_window" text="Вікно" />
         <text name="rhm_probe_micro_edge" text="Край поля" />
         <text name="rhm_probe_micro_hollow" text="Низина (волого)" />
@@ -710,7 +539,6 @@
         <text name="rhm_probe_micro_ridge" text="Пагорб (сухо)" />
         <text name="rhm_probe_micro_south" text="Південний схил" />
         <text name="rhm_probe_no_crop" text="Культуру не знайдено" />
-        <text name="rhm_probe_scanning" text="Вимірювання..." />
         <text name="rhm_probe_soil_dry" text="Сухий щільний ґрунт - легке копання" />
         <text name="rhm_probe_soil_function" text="Ручний щуп для вимірювання вологості ґрунту (коренеплоди, опір лемешів), а також вологості валків і тюків." />
         <text name="rhm_probe_soil_muddy" text="Бруд! Високий опір і ризик забивання" />
@@ -726,7 +554,6 @@
         <text name="rhm_probe_dew_damp" text="Волого" />
         <text name="rhm_probe_dew_dry" text="Сухо" />
         <text name="rhm_probe_dew_heavy" text="Сильна роса" />
-        <text name="rhm_probe_lbl_aim" text="Ціль" />
         <text name="rhm_probe_lbl_crop" text="Культура" />
         <text name="rhm_probe_lbl_limit_trend" text="Норма / Тренд" />
         <text name="rhm_probe_lbl_location" text="Локація" />
@@ -738,7 +565,6 @@
         <text name="rhm_diag_cln_wide" text="ВІДКРИТІ РЕШЕТА / СМІТТЯ В БУНКЕРІ" />
         <text name="rhm_diag_optimal" text="ОПТИМАЛЬНО" />
         <text name="rhm_diag_sep_over" text="ПЕРЕОБЕРТИ / БИТТЯ ЗЕРНА" />
-        <text name="rhm_diag_sep_tight" text="МАЛИЙ ЗАЗОР / ВИСОКИЙ ОПІР" />
         <text name="rhm_diag_sep_under" text="НЕДОМОЛОТ / РИЗИК ЗАБИВАННЯ" />
         <text name="rhm_diag_sep_wide" text="ВЕЛИКИЙ ЗАЗОР / НЕДОМОЛОТ" />
         <text name="rhm_probe_badge_damp" text="ВОЛОГО" />
@@ -751,7 +577,6 @@
         <text name="rhm_probe_badge_soil_only" text="ЛИШЕ ҐРУНТ" />
         <text name="rhm_probe_badge_sticky" text="ЛИПКИЙ" />
         <text name="rhm_probe_badge_too_wet" text="ЗАНАДТО ВОЛОГО" />
-        <text name="rhm_probe_lcd_ready" text="ГОТОВО" />
         <text name="rhm_probe_src_bale" text="Тюк" />
         <text name="rhm_probe_src_combine" text="КОМБАЙН" />
         <text name="rhm_probe_src_trailer" text="ПРИЧІП" />
@@ -760,7 +585,6 @@
         <text name="rhm_probe_unit_forage" text="ВОЛОГІСТЬ СИЛОСУ" />
         <text name="rhm_probe_unit_windrow" text="ВОЛОГІСТЬ ВАЛКА" />
         <text name="rhm_probe_unit_bale" text="ВОЛОГІСТЬ ТЮКА" />
-        <text name="rhm_ui_terminal_default" text="ТЕРМІНАЛ ОПЕРАТОРА" />
         <text name="rhm_probe_empty_container" text="Ємність порожня" />
         <text name="rhm_probe_empty_hint" text="Усередині немає зібраного зерна для проби" />
         <text name="rhm_probe_no_stored_data" text="Для цього вантажу немає запису вологості" />
@@ -783,11 +607,8 @@
         <text name="rhm_probe_disabled_title" text="Систему вологості вимкнено" />
         <text name="rhm_probe_disabled_badge" text="ВИМК" />
         <text name="rhm_probe_disabled_hint" text="Увімкніть симуляцію вологості в налаштуваннях гри" />
-        <text name="rhm_tab_moisture_map" text="Карта RH" />
-        <text name="rhm_tab_moisture_map_desc" text="Інтерактивна карта вологості поверхні, ґрунту та реальних меж ваших полів." />
         <text name="rhm_map_layer_crop" text="Поверхнева волога" />
         <text name="rhm_map_layer_soil" text="Вологість ґрунту" />
-        <text name="rhm_map_legend_title" text="Зони вологості" />
         <text name="rhm_map_crop_tier_1" text="Сухо / Сприятливо" />
         <text name="rhm_map_crop_tier_2" text="Помірно" />
         <text name="rhm_map_crop_tier_3" text="Волого / Роса" />
@@ -859,7 +680,6 @@
         <text name="rhm_fields_ops_log_title" text="ЖУРНАЛ ОПЕРАЦІЙ ПО ПОЛЮ" />
         <text name="rhm_fields_op_harvest" text="Жнива" />
         <text name="rhm_fields_op_straw" text="Солома" />
-        <text name="rhm_fields_op_active" text="В роботі" />
         <text name="rhm_fields_no_ops" text="Для цієї культури ще не зафіксовано операцій" />
         <text name="rhm_fields_margin_split" text="Врожай: %s  |  Солома: %s" />
         <text name="rhm_fields_loss_short_speed" text="Швидкість" />
@@ -888,14 +708,8 @@
         <text name="rhm_setting_tier_prog_desc" text="Визначає, чи відкриваються датчики HUD за рівнем електроніки (Реалістична: T2 — втрати та раннє забивання, T3 — волога, врожайність, потік і бур'яни), чи HUD завжди видимий (Вільна телеметрія: рівні впливають лише на підказки, точність швидкості та автоматику)." />
         <text name="rhm_setting_tier_prog_realistic" text="Реалістична прогресія" />
         <text name="rhm_setting_tier_prog_free" text="Вільна телеметрія" />
-        <text name="rhm_diag_sep_warn_t2" text="ПЕРЕВІРТЕ СЕПАРАЦІЮ" />
-        <text name="rhm_diag_cln_warn_t2" text="ПЕРЕВІРТЕ ОЧИЩЕННЯ" />
         <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
         <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_terminal_style_title" text="Стиль терміналу калібрування" />
-        <text name="rhm_terminal_style_desc" text="Оберіть між класичним планшетом зі слайдерами (802x603) та уніфікованим OEM-терміналом на 4 вкладки (802x640)." />
-        <text name="rhm_terminal_style_classic" text="Класичний планшет" />
-        <text name="rhm_terminal_style_oem" text="OEM-термінал (4 вкладки)" />
         <text name="rhm_oem_tab_run" text="Жнива" />
         <text name="rhm_oem_tab_settings" text="Налашт." />
         <text name="rhm_oem_tab_systems" text="Системи" />
@@ -905,7 +719,6 @@
         <text name="rhm_oem_crop" text="Культура" />
         <text name="rhm_oem_quick_settings" text="Поточні налаштування" />
         <text name="rhm_oem_edit" text="Змінити &gt;" />
-        <text name="rhm_oem_target_short" text="ціль" />
         <text name="rhm_oem_straw" text="Солома" />
         <text name="rhm_oem_chopper" text="Подрібн." />
         <text name="rhm_oem_windrow" text="Валок (0 HP)" />
@@ -937,7 +750,6 @@
         <text name="rhm_oem_cln_label" text="Очищення" />
         <text name="rhm_oem_wet_cap" text="Волога!" />
         <text name="rhm_oem_manual" text="РУЧН." />
-        <text name="rhm_oem_reset" text="Скинути" />
         <text name="rhm_oem_moisture_3layer" text="Вологість і погода (3 шари)" />
         <text name="rhm_oem_window" text="Шкала вологості" />
         <text name="rhm_oem_opt_short" text="Опт." />
@@ -959,8 +771,6 @@
         <text name="rhm_oem_no_profiles" text="Збережених профілів поки немає." />
         <text name="rhm_oem_load" text="Обрати" />
         <text name="rhm_oem_update" text="Оновити" />
-        <text name="rhm_oem_lock_t2_title" text="Потрібен пакет Датчики (Tier 2)" />
-        <text name="rhm_oem_lock_t2_desc" text="Оновіть комбайн у майстерні, щоб зберігати та завантажувати профілі." />
         <text name="rhm_oem_lock_t3_title" text="Потрібен пакет Телеметрія (Tier 3)" />
         <text name="rhm_oem_lock_t3_desc" text="Оновіть комбайн у майстерні для 3-шарової вологи, 18-год прогнозу та балансу HP." />
         <text name="rhm_oem_proc_grain" text="Молотьба" />

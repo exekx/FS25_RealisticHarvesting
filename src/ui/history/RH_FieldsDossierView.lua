@@ -44,6 +44,9 @@ local resolveCropPricePerLiter = RHM_HarvestHistoryFields._resolveCropPricePerLi
 local resolveCropDensity = RHM_HarvestHistoryFields._resolveCropDensity
 local isStrawRecordCrop = RHM_HarvestHistoryFields._isStrawRecordCrop
 local isStrawProducingCrop = RHM_HarvestHistoryFields._isStrawProducingCrop
+local buildFieldBaseLabel = RHM_HarvestHistoryFields._buildFieldBaseLabel
+local buildTypeBadge = RHM_HarvestHistoryFields._buildTypeBadge
+local buildCombineDisplayNames = RHM_HarvestHistoryFields._buildCombineDisplayNames
 
 function RHM_HarvestHistoryFields:isDetailOpen()
     return self.isDetailMode == true

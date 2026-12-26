@@ -777,7 +777,8 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         cropName = farm.currentTrip.cropName
                     end
 
-                    local liveReasons = (farm.currentTrip and farm.currentTrip.fieldId == fid and farm.currentTrip.reasons) or nil
+                    local curTrip = (farm.currentTrip and farm.currentTrip.fieldId == fid) and farm.currentTrip or nil
+                    local liveReasons = curTrip and curTrip.reasons or nil
                     local fReasons = {
                         speed = (liveReasons and liveReasons.speed) or 0,
                         settings = (liveReasons and liveReasons.settings) or 0,
@@ -796,12 +797,12 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                         harvestedMassKg = liveHarvMass,
                         lostLiters = liveLostL,
                         lossMoney = liveMoney,
-                        fuelUsedL = (farm.currentTrip and farm.currentTrip.fieldId == fid and farm.currentTrip.fuelUsedL) or 0,
+                        fuelUsedL = (curTrip and curTrip.fuelUsedL) or 0,
                         sessionDuration = liveDuration,
-                        qualityImpSum = (fStat and fStat.qualityImpSum) or 0,
-                        qualityCrkSum = (fStat and fStat.qualityCrkSum) or 0,
-                        qualityVolL = (fStat and fStat.qualityVolL) or 0,
-                        qualityWetExSum = (fStat and fStat.qualityWetExSum) or 0,
+                        qualityImpSum = (curTrip and curTrip.qualityImpSum) or 0,
+                        qualityCrkSum = (curTrip and curTrip.qualityCrkSum) or 0,
+                        qualityVolL = (curTrip and curTrip.qualityVolL) or 0,
+                        qualityWetExSum = (curTrip and curTrip.qualityWetExSum) or 0,
                         lastCrop = cropName,
                         cropVolumes = {},
                         operationsCount = (liveHarvL > 0 and 1) or 0,

@@ -796,6 +796,7 @@ RH_CombineTerminalView.getParamShortSub = getParamShortSub
 RH_CombineTerminalView.getProcessLabel = getProcessLabel
 RH_CombineTerminalView.getMoistureDisplay = getMoistureDisplay
 RH_CombineTerminalView.formatParamPhys = formatParamPhys
+RH_CombineTerminalView.getClockAndTempStr = getClockAndTempStr
 RH_CombineTerminalView.getCropHasWindrow = getCropHasWindrow
 RH_CombineTerminalView.getCachedForecast = getCachedForecast
 RH_CombineTerminalView.formatForecastText = formatForecastText

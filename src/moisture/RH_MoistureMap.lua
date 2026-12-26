@@ -586,6 +586,7 @@ local function isFieldGroundAt(self, wx, wz)
         and FSDensityMapUtil.getFieldDataAtWorldPosition ~= nil
         and FSDensityMapUtil.getFieldDataAtWorldPosition(wx, 0, wz) == true
 end
+RHM_MoistureMap.isFieldGroundAt = isFieldGroundAt
 
 local function classifySurfaceLevel(surfaceIndex)
     local norm = clamp(surfaceIndex or 0.0, 0.0, 1.0)

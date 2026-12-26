@@ -3,6 +3,8 @@
 
 local COLOR_ACCENT = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
 local COLOR_DIVIDER = {1.00, 1.00, 1.00, 0.10}
+local COLOR_BUTTON_BG = {0.0, 0.0, 0.0, 0.40}
+local COLOR_BUTTON_BORDER = {1.00, 1.00, 1.00, 0.12}
 local resetNotificationTextState = RH_UIWidgets.resetTextState
 
 local FALLBACK_PROBE_BG    = { 0.0097, 0.0097, 0.0097, 0.84 }

@@ -3,6 +3,12 @@
 
 RH_ProbeSoilSampler = {}
 
+local formatSiloVolume = RH_ProbeGrainSampler.formatSiloVolume
+local resolveHitObject = RH_ProbeGrainSampler.resolveHitObject
+local findActiveInfoTriggerSilo = RH_ProbeGrainSampler.findActiveInfoTriggerSilo
+local collectPlaceableStorages = RH_ProbeGrainSampler.collectPlaceableStorages
+local cloneReadingShallow = RH_ProbeGrainSampler.cloneReadingShallow
+
 local function _u() return RHM_HandToolMoistureMeter.UTIL end
 local function getL10n(k, f) return _u().getL10n(k, f) end
 local function formatHourClock(h) return _u().formatHourClock(h) end
@@ -276,7 +282,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                     end
                 end
                 local baleTag = string.upper(getL10n("rhm_probe_src_bale", "BALE"))
-                if self:populateCropReading(
+                if RH_ProbeGrainSampler.populateCropReading(
                     spec, mSys, tx, tz, fn, ft, ftIdx,
                     baleTag, true, true, overrideMoisture, isExtSync, true
                 ) then
@@ -293,7 +299,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
             local fn, ft = resolveCropFillInfo(ftIdx)
             if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, false) then
                 local windrowTag = string.upper(getL10n("rhm_probe_src_windrow", "WINDROW"))
-                if self:populateCropReading(
+                if RH_ProbeGrainSampler.populateCropReading(
                     spec, mSys, tx, tz, fn, ft, ftIdx,
                     windrowTag, true, false, nil, isExtSync, true
                 ) then
