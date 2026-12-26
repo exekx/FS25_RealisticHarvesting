@@ -13,7 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
-RHM_Api.VERSION = "1.6.6.0-beta-3"
+RHM_Api.VERSION = "1.6.6.0-beta-4"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
 
@@ -28,11 +28,11 @@ local function isGenuineCombine(node)
 
     local storeItem = node.configFileName and g_storeManager and g_storeManager:getItemByXMLFilename(node.configFileName)
     local storeCat = (storeItem and storeItem.categoryName) and storeItem.categoryName:lower() or ""
+    local typeLow = (node.typeName and node.typeName:lower()) or ""
     local isCotton = (node.spec_cottonHarvester ~= nil)
-        or (node.typeName and node.typeName:lower():find("cotton") ~= nil)
-        or (node.configFileName and node.configFileName:lower():find("cotton") ~= nil)
+        or (typeLow == "cottonharvester" or typeLow:find("cottonharvester", 1, true) ~= nil)
         or (node.xmlFile and node.xmlFile:hasProperty("vehicle.cottonHarvester"))
-        or storeCat:find("cotton") ~= nil
+        or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
 
     if not isCotton then
         -- Filter out balers, cutting balers (BioBaler WB-55), mobile pelletizers, and bale shredders
@@ -1537,6 +1537,10 @@ function RHM_Api.resetFarmTrip(farmId)
     local tracker = RHM_Api.getHarvestTracker()
     if tracker then
         local resolvedFarmId = farmId or RHM_Api.getActiveFarmId()
+        if resolvedFarmId == nil or resolvedFarmId <= 0
+            or (FarmManager ~= nil and resolvedFarmId == FarmManager.SPECTATOR_FARM_ID) then
+            return false
+        end
         if g_currentMission and not g_currentMission:getIsServer() then
             local connection = g_client and g_client:getServerConnection()
             if not connection then return false end
@@ -1865,12 +1869,75 @@ function RHM_Api.getTierProgressionMode()
     return (s and s.tierProgressionMode == 2) and 2 or 1
 end
 
----EN: Returns client combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal).
----UA: Повертає стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал).
+---EN: Returns calibration terminal style (always 2=OEM Terminal; Classic removed).
+---UA: Повертає стиль терміналу калібрування (завжди 2=OEM-термінал; Classic видалено).
 ---@return number terminalStyle
 function RHM_Api.getTerminalStyle()
+    return 2
+end
+
+---EN: Returns motor power difficulty (1=Arcade, 2=Normal, 3=Realistic).
+---UA: Повертає складність потужності двигуна (1=Аркада, 2=Нормальна, 3=Реалістична).
+---@return number
+function RHM_Api.getMotorDifficulty()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
-    return (s and s.terminalStyle == 1) and 1 or 2
+    return (s and s.difficultyMotor) or 2
+end
+
+---EN: Returns crop loss penalty difficulty (1=Arcade, 2=Normal, 3=Realistic).
+---UA: Повертає складність штрафу втрат врожаю (1=Аркада, 2=Нормальна, 3=Реалістична).
+---@return number
+function RHM_Api.getLossDifficulty()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.difficultyLoss) or 2
+end
+
+---EN: Returns AI helper tuning mode (1=Keep Player Settings, 2=Always Auto-Tune, 3=Disabled).
+---UA: Повертає режим налаштування комбайна ШІ (1=Зберігати гравця, 2=Авто, 3=Вимкнено).
+---@return number
+function RHM_Api.getAiHelperTuning()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.aiHelperTuning) or 1
+end
+
+---EN: Returns trip auto-reset mode (1=Smart Field/Crop, 2=Crop Only, 3=Disabled).
+---UA: Повертає режим автоскидання одометра (1=Розумне, 2=Тільки культура, 3=Вимкнено).
+---@return number
+function RHM_Api.getAutoResetTripMode()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.autoResetTripMode) or 1
+end
+
+---EN: Returns true if independent header launch is enabled.
+---UA: Повертає true, якщо увімкнено незалежний запуск жатки.
+---@return boolean
+function RHM_Api.isIndependentLaunchEnabled()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.enableIndependentLaunch == true) or false
+end
+
+---EN: Returns combine clogging mode (1=Off, 2=Reverse Only, 3=Realistic).
+---UA: Повертає режим забивання комбайна (1=Вимкнено, 2=Реверс, 3=Реалістичний).
+---@return number
+function RHM_Api.getCloggingMode()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.cloggingMode) or 2
+end
+
+---EN: Returns clogging accumulation sensitivity (1=Low, 2=Standard, 3=High).
+---UA: Повертає чутливість накопичення забивання (1=Низька, 2=Стандарт, 3=Висока).
+---@return number
+function RHM_Api.getClogSensitivity()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.clogSensitivity) or 2
+end
+
+---EN: Returns clogging factor mode (1=Overload Only, 2=All Factors).
+---UA: Повертає режим факторів забивання (1=Лише перевантаження, 2=Усі фактори).
+---@return number
+function RHM_Api.getClogFactors()
+    local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    return (s and s.clogFactors) or 2
 end
 
 ---EN: Returns true if player Auto-Trim is active on a Tier 4 combine.
@@ -2178,7 +2245,9 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
     if qm ~= nil and qm.getQualityMode ~= nil and qm:getQualityMode() <= 1 then
         return nil
     end
-    local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+    local hasExtMoist = (RHM_MoistureAdapter ~= nil
+        and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil
+        and RHM_MoistureAdapter.hasExternalPricingProvider())
     local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
 
     if vehicle.spec_rhm_Combine ~= nil then
@@ -2243,7 +2312,10 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
         and RHM_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
     local grade, priceMod = 0, 0.0
     if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-        grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(batch.impurity, batch.cracked, batch.moisture, limit, hasExtMoist)
+        grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(
+            batch.impurity, batch.cracked, batch.moisture, limit,
+            mType == "root" or hasExtMoist or not isMoistOn
+        )
     end
     return {
         fillType = ft,

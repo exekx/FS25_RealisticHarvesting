@@ -872,6 +872,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
     local sourceTag = fieldPrefixUpper
     local isContainer = false
     local overrideMoisture = nil
+    local usedExtObj = false
     local isExtSync = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.isUsingExternalProvider ~= nil and RHM_MoistureAdapter.isUsingExternalProvider() == true)
     local qMgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
 
@@ -906,6 +907,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType, i)
                                     if extObj ~= nil and extObj > 0 then
                                         overrideMoisture = extObj
+                                        usedExtObj = true
                                     end
                                 end
                                 if overrideMoisture == nil then
@@ -931,6 +933,7 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, fu.fillType, i)
                                     if extObj ~= nil and extObj > 0 then
                                         overrideMoisture = extObj
+                                        usedExtObj = true
                                     end
                                 end
                                 if overrideMoisture == nil and matchedBatch ~= nil and (matchedBatch.moisture or 0) > 0.1 then
@@ -1003,7 +1006,11 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                     r.severity = 1
                     return
                 elseif matchedBatch ~= nil then
-                    overrideMoisture = matchedBatch.moisture or 0.0
+                    if matchedBatch.moisture ~= nil and matchedBatch.moisture > 0.1 then
+                        overrideMoisture = matchedBatch.moisture
+                    else
+                        overrideMoisture = nil
+                    end
                 else
                     r.valid = false
                     r.isContainer = true
@@ -1129,7 +1136,9 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 end)
 
                 local pages = {}
-                local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+                local hasExtMoist = (RHM_MoistureAdapter ~= nil
+                    and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil
+                    and RHM_MoistureAdapter.hasExternalPricingProvider())
                 for _, c in ipairs(grainCandidates) do
                     local dispTitle = string.format("%s (%s)", c.cropTitle, formatSiloVolume(c.totalLiters))
                     r.hasQuality = false
@@ -1147,10 +1156,11 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                     end
                     if c.batch ~= nil or extSiloM ~= nil then
                         local ovM = extSiloM
-                            or ((c.batch ~= nil and c.batch.moisture ~= nil and c.batch.moisture > 0.1) and c.batch.moisture or 0.0)
+                            or ((c.batch ~= nil and c.batch.moisture ~= nil and c.batch.moisture > 0.1)
+                                and c.batch.moisture or nil)
                         self:populateCropReading(
                             spec, mSys, tx, tz, c.cropName, dispTitle, c.ftIdx,
-                            sourceTag, false, true, ovM, isExtSync, false
+                            sourceTag, false, true, ovM, (extSiloM ~= nil), false
                         )
                         if r.valid == true and c.batch ~= nil and qMgr ~= nil and qMgr:getQualityMode() > 1 then
                             local qMType = c.batch.machineType or c.mType
@@ -1236,7 +1246,8 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
 
     self:populateCropReading(
         spec, mSys, tx, tz, cropName, cropTitle, cropFillTypeIdx,
-        sourceTag, false, isContainer, overrideMoisture, isExtSync, false
+        sourceTag, false, isContainer, overrideMoisture,
+        (isContainer and usedExtObj) or ((not isContainer) and isExtSync), false
     )
 
     -- Populate container crop quality metrics (Grain / Specialty) when tracking is enabled
@@ -1255,7 +1266,9 @@ function RHM_HandToolMoistureMeter:sampleGrainTarget(spec, mSys, tx, ty, tz, hit
                 qMType = matchedBatch.machineType or qMType
             end
             if imp ~= nil and crk ~= nil then
-                local hasExtMoist = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil and RHM_MoistureAdapter.getProvider() ~= nil)
+                local hasExtMoist = (RHM_MoistureAdapter ~= nil
+                    and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil
+                    and RHM_MoistureAdapter.hasExternalPricingProvider())
                 local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, r.primaryPct, r.limitPct, hasExtMoist)
                 r.hasQuality = true
                 r.impurityPct = imp
@@ -1315,12 +1328,13 @@ function RHM_HandToolMoistureMeter:populateCropReading(
         return true
     end
 
-    local primaryPct = overrideMoisture or (sample and sample.primaryMoisturePct) or 13.5
+    local validOverride = (type(overrideMoisture) == "number" and overrideMoisture > 0.1)
+    local primaryPct = (validOverride and overrideMoisture) or (sample and sample.primaryMoisturePct) or 13.5
     local limitPct = (sample and sample.moistureLimitPct) or 14.5
     local minDryPct = (sample and sample.moistureMinDryPct) or 0.0
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
-    local usedExternal = (sample ~= nil and sample.source == "external") or (isExtSync and overrideMoisture ~= nil)
+    local usedExternal = (sample ~= nil and sample.source == "external") or (isExtSync and validOverride)
 
     if not isContainer and mSys ~= nil then
         forecast = mSys:getHarvestWindowForecast(tx, tz, cropName, machineType, isPickup, primaryPct, limitPct)
@@ -1646,6 +1660,7 @@ function RHM_HandToolMoistureMeter:sampleSoilTarget(spec, mSys, tx, ty, tz, hitO
             local fn, ft = resolveCropFillInfo(ftIdx)
             if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, true) then
                 local overrideMoisture = nil
+    local usedExtObj = false
                 if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
                     local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, ftIdx)
                     if extObj ~= nil and extObj > 0 then

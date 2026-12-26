@@ -864,7 +864,8 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
     local hasQual = false
     local ignoreMoist = false
 
-    local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+    local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+        and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
 
     if isGrain then
         local dens = 0.75

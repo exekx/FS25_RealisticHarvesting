@@ -112,8 +112,8 @@ local function findVehicleByUniqueId(uniqueId)
 end
 
 local function hasExternalMoistureProvider()
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getProvider ~= nil then
-        return RHM_MoistureAdapter.getProvider() ~= nil
+    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil then
+        return RHM_MoistureAdapter.hasExternalPricingProvider()
     end
     return false
 end

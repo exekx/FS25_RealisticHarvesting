@@ -923,6 +923,33 @@ function RHM_MoistureSystem:broadcastState()
     ))
 end
 
+local function getVehicleNetObjId(veh)
+    if veh ~= nil and NetworkUtil ~= nil and NetworkUtil.getObjectId ~= nil then
+        local nid = NetworkUtil.getObjectId(veh)
+        if nid ~= nil and nid > 0 then
+            return nid
+        end
+    end
+    return nil
+end
+
+local function findVehicleByUniqueId(uid)
+    if type(uid) ~= "string" or uid == "" then
+        return nil
+    end
+    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
+        or (g_currentMission and g_currentMission.vehicles)
+    if vehicles == nil then
+        return nil
+    end
+    for _, v in ipairs(vehicles) do
+        if v ~= nil and v.uniqueId == uid then
+            return v
+        end
+    end
+    return nil
+end
+
 function RHM_MoistureSystem:sendInitialStateToClient(connection)
     if connection == nil or RHM_MoistureSyncEvent == nil then
         return
@@ -989,32 +1016,6 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
     end
 end
 
-local function getVehicleNetObjId(veh)
-    if veh ~= nil and NetworkUtil ~= nil and NetworkUtil.getObjectId ~= nil then
-        local nid = NetworkUtil.getObjectId(veh)
-        if nid ~= nil and nid > 0 then
-            return nid
-        end
-    end
-    return nil
-end
-
-local function findVehicleByUniqueId(uid)
-    if type(uid) ~= "string" or uid == "" then
-        return nil
-    end
-    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
-        or (g_currentMission and g_currentMission.vehicles)
-    if vehicles == nil then
-        return nil
-    end
-    for _, v in ipairs(vehicles) do
-        if v ~= nil and v.uniqueId == uid then
-            return v
-        end
-    end
-    return nil
-end
 
 function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx, vehicleObj)
     if type(uniqueId) ~= "string" or uniqueId == "" then

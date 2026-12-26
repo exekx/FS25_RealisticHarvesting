@@ -286,6 +286,23 @@ function RHM_MoistureAdapter.isUsingExternalProvider()
     return provider ~= nil
 end
 
+---Returns true when an external moisture provider is responsible for moisture pricing/grading.
+---API providers only suppress RHM moisture grading when External Sync (moistureSource == 2) is active.
+---@return boolean
+function RHM_MoistureAdapter.hasExternalPricingProvider()
+    local provider, kind = RHM_MoistureAdapter.getProvider()
+    if provider == nil then
+        return false
+    end
+    if kind == "global" or kind == "grain" then
+        return true
+    end
+    if kind == "api" then
+        return RHM_MoistureAdapter.getMoistureSourceMode() == 2
+    end
+    return false
+end
+
 ---Resolves crop value / moisture range table from active global external provider without hardcoding mod names.
 ---@param provider table
 ---@return table|nil cropValueMap
@@ -509,7 +526,7 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType, fillUnitIndex)
 
     local uniqueId = nil
     if type(targetObj) == "table" then
-        uniqueId = targetObj.uniqueId
+        uniqueId = (targetObj.getUniqueId and targetObj:getUniqueId()) or targetObj.uniqueId
     elseif type(targetObj) == "string" or type(targetObj) == "number" then
         uniqueId = targetObj
     end
@@ -539,17 +556,17 @@ function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType, fillUnitIndex)
                         return sanitizeExternalMoisture(data.moisture)
                     end
                 end
-            end
-
-            for _, data in pairs(objectData) do
-                if data and data.moisture and type(data.moisture) == "number" then
-                    return sanitizeExternalMoisture(data.moisture)
+            else
+                for _, data in pairs(objectData) do
+                    if data and data.moisture and type(data.moisture) == "number" then
+                        return sanitizeExternalMoisture(data.moisture)
+                    end
                 end
             end
         end
     end
 
-    if type(provider.getObjectMoisture) == "function" then
+    if uniqueId ~= nil and type(provider.getObjectMoisture) == "function" then
         local ftIdx = resolveFillTypeIndex(fillType)
         local result = provider:getObjectMoisture(uniqueId, ftIdx or fillType)
         local safeM = sanitizeExternalMoisture(result)

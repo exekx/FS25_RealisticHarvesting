@@ -490,17 +490,7 @@ function RHMSettingsUI.inject(settings)
             s:setHudLayout(val)
         end)
 
-    local termStyleOptions = {
-        g_i18n:hasText("rhm_terminal_style_classic") and g_i18n:getText("rhm_terminal_style_classic") or "Classic Tablet",
-        g_i18n:hasText("rhm_terminal_style_oem") and g_i18n:getText("rhm_terminal_style_oem") or "OEM Terminal (4 Tabs)",
-    }
-    RHMSettingsUI.terminalStyleOption = addMultiRow(settingsPage, generalLayout, "terminal_style", "rhm_terminal_style_title", "rhm_terminal_style_desc",
-        termStyleOptions, (settings.terminalStyle == 1) and 1 or 2,
-        function(val)
-            local s = getLiveSettings()
-            if not s then return end
-            s:setTerminalStyle(val)
-        end)
+    RHMSettingsUI.terminalStyleOption = nil
 
     RHMSettingsUI.loadOption = addBinaryRow(settingsPage, generalLayout, "show_load", "rhm_show_load_short", "rhm_show_load_long",
         settings.showLoad, function(val) local s = getLiveSettings(); if s then s.showLoad = val; s:save() end end)
@@ -673,7 +663,6 @@ function RHMSettingsUI.refreshUI(settings)
     setOpt(RHMSettingsUI.hudOption,               hudOn and 2 or 1, false)
     setOpt(RHMSettingsUI.hudStyleOption,          settings.hudStyle or 2, not hudOn)
     setOpt(RHMSettingsUI.hudLayoutOption,         (settings.hudLayout == 2) and 2 or 1, not hudOn)
-    setOpt(RHMSettingsUI.terminalStyleOption,     (settings.terminalStyle == 1) and 1 or 2, false)
     setOpt(RHMSettingsUI.loadOption,              settings.showLoad and 2 or 1, not hudOn)
     setOpt(RHMSettingsUI.speedDisplayOption,      settings.showSpeed and 2 or 1, not hudOn)
     setOpt(RHMSettingsUI.cropLossVisOption,       settings.showCropLoss and 2 or 1, not hudOn)

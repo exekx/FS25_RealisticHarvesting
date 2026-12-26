@@ -3255,7 +3255,8 @@ function RHM_LoadCalculator:updateSettingsImpact()
     if self.hasQualitySupport then
         self.impurityPct = (self.impurityPct or 0.0) + ((mem.instantImpurityPct or 0.0) - (self.impurityPct or 0.0)) * alphaQual
         self.crackedPct = (self.crackedPct or 0.0) + ((mem.instantCrackedPct or 0.0) - (self.crackedPct or 0.0)) * alphaQual
-        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+            and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
         local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
         local isRootOrSoil = (machineType == "root" or self.currentMoistureMode == "soil")
         local ignoreMoist = isRootOrSoil or hasExtMoist or (not isMoistOn)

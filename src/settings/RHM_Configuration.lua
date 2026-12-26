@@ -14,9 +14,9 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
         local vTypeLower = vType:lower()
         local storeCat = (storeItem ~= nil and storeItem.categoryName ~= nil) and tostring(storeItem.categoryName):lower() or ""
 
-        local isCotton = (vTypeLower:find("cotton") ~= nil)
+        local isCotton = (vTypeLower == "cottonharvester" or vTypeLower:find("cottonharvester", 1, true) ~= nil)
             or xmlFile:hasProperty("vehicle.cottonHarvester")
-            or (storeCat:find("cotton") ~= nil)
+            or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
 
         local isNonCombine = false
 
@@ -31,12 +31,16 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
                 isNonCombine = true
             end
 
-            if vTypeLower:find("baler") or vTypeLower:find("pellet") or vTypeLower:find("premos") or vTypeLower:find("baleshredder") or vTypeLower:find("biobaler") then
+            if vTypeLower:find("baler") or vTypeLower:find("pellet") or vTypeLower:find("premos")
+                or vTypeLower:find("baleshredder") or vTypeLower:find("biobaler") or vTypeLower:find("balegrab") then
                 isNonCombine = true
             end
 
-            if storeCat == "balers" or storeCat == "round_balers" or storeCat == "square_balers" or storeCat == "bale_wrappers" or storeCat == "bale_loaders" or storeCat ==
-                "forage_wagons" or storeCat == "forage_wagon_vehicles" then
+            if storeCat == "balers" or storeCat == "balersround" or storeCat == "balerssquare"
+                or storeCat == "balewrappers" or storeCat == "baleloaders" or storeCat == "loaderwagons"
+                or storeCat == "cottontransport" or storeCat == "round_balers" or storeCat == "square_balers"
+                or storeCat == "bale_wrappers" or storeCat == "bale_loaders" or storeCat == "forage_wagons"
+                or storeCat == "forage_wagon_vehicles" then
                 isNonCombine = true
             end
         end

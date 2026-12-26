@@ -49,6 +49,9 @@ function RHM_HarvestTracker:getPendingFarmSync(farmId)
 end
 
 local function hasFarmManagementRights(farmId, user)
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
     if not (g_currentMission and g_currentMission.missionDynamicInfo.isMultiplayer) then
         return true
     end
@@ -2384,7 +2387,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     if hasQual then
         local mTypeQ = (cSpec and ((cSpec.combineMemory and cSpec.combineMemory.machineType) or cSpec.machineType)) or "grain"
         local isRootQ = (mTypeQ == "root") or ((cSpec and cSpec.data and cSpec.data.moistureMode) == "soil")
-        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+            and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
         local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
         if not (isRootQ or hasExtMoist or not isMoistOn) then
             local curM = (lcQual and lcQual.currentMoisture) or (cSpec and cSpec.data and cSpec.data.moisture) or 0
@@ -4266,7 +4270,9 @@ end
 
 ---Requests a reset of current trip measurements
 function RHM_HarvestTracker:resetTrip(farmId, user)
-    if farmId == nil then return false end
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
     local farm = self:getFarmData(farmId)
 
     -- Check farm management rights
@@ -4286,6 +4292,9 @@ end
 ---EN: Resets trip odometer for a specific combine or entire farm
 ---UA: Скидає одометр сесії для конкретного комбайна або всієї ферми
 function RHM_HarvestTracker:resetTripForMachineKey(farmId, machineKey, user)
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
     if user and not hasFarmManagementRights(farmId, user) then return false end
     local record = self:archiveAndResetCombineTrip(farmId, machineKey, nil)
     if record == false then return false end
@@ -4296,7 +4305,9 @@ function RHM_HarvestTracker:resetTripForMachineKey(farmId, machineKey, user)
 end
 
 function RHM_HarvestTracker:resetTripForCombine(farmId, combine, user)
-    if farmId == nil then return false end
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
     if user and not hasFarmManagementRights(farmId, user) then
         return false
     end
@@ -4314,7 +4325,7 @@ end
 ---EN: Records elevator grading bonus/deduction delta onto the current year's farm statistics.
 ---UA: Записує надбавку або утримання елеватора за якість у річну статистику ферми.
 function RHM_HarvestTracker:recordElevatorQualityDelta(farmId, deltaMoney, grade, liters)
-    if farmId == nil or farmId <= 0 then
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return
     end
     local farm = self:getFarmData(farmId)
@@ -4349,7 +4360,10 @@ end
 
 ---Updates farm settings
 function RHM_HarvestTracker:updateFarmSettings(farmId, newSettings, user)
-    if farmId == nil or newSettings == nil then return false end
+    if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID)
+        or newSettings == nil then
+        return false
+    end
     local farm = self:getFarmData(farmId)
 
     if user and not hasFarmManagementRights(farmId, user) then

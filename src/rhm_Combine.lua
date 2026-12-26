@@ -1040,12 +1040,12 @@ function rhm_Combine:onLoad(savegame)
 
     local storeItem = g_storeManager:getItemByXMLFilename(self.configFileName)
     local storeCat = (storeItem and storeItem.categoryName) and storeItem.categoryName:lower() or ""
+    local typeLow = (self.typeName and self.typeName:lower()) or ""
     local isCottonHarvester = (self.spec_cottonHarvester ~= nil)
         or (CottonHarvester ~= nil and SpecializationUtil.hasSpecialization(CottonHarvester, self.specializations))
-        or (self.typeName and self.typeName:lower():find("cotton") ~= nil)
-        or (self.configFileName and self.configFileName:lower():find("cotton") ~= nil)
+        or (typeLow == "cottonharvester" or typeLow:find("cottonharvester", 1, true) ~= nil)
         or (self.xmlFile and self.xmlFile:hasProperty("vehicle.cottonHarvester"))
-        or storeCat:find("cotton") ~= nil
+        or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
 
     if not isCottonHarvester then
         if self.spec_baler ~= nil
@@ -1132,36 +1132,40 @@ function rhm_Combine:onLoad(savegame)
     local storeItem = g_storeManager:getItemByXMLFilename(self.configFileName)
     local category = storeItem and storeItem.categoryName or ""
     local catLower = category:lower()
-    local isSugarcane = (category == "sugarCaneVehicles" or category == "sugarCaneHarvesting"
-        or catLower:find("sugarcane") ~= nil)
+    local isSugarcane = (catLower == "sugarcaneharvesters" or catLower == "sugarcanevehicles"
+        or catLower == "sugarcaneharvesting" or catLower:find("sugarcane", 1, true) ~= nil)
     local fullName = (self.getFullName and self:getFullName()) or ""
     local typeName = (self.typeName or (self.type and self.type.name) or ""):lower()
 
     if fullName:upper():find("NEXCO") or (self.configFileName and self.configFileName:lower():find("nexco")) then
         -- NEXAT NEXCO combine module is a grain combine harvester
         machineType = "grain"
-    elseif category == "combines" or category == "combineVehicles" or category == "harvesters" then
+    elseif catLower == "combines" or catLower == "combinevehicles" or catLower == "harvesters"
+        or catLower == "riceharvesters" then
         -- Grain combine harvesters: always grain, regardless of custom hopper fill types
         machineType = "grain"
-    elseif category == "forageHarvesters" or category == "forageHarvesterVehicles" or category == "forageHarvesting" or catLower:find("forage") ~= nil or typeName:find("forage") ~= nil then
+    elseif catLower == "forageharvesters" or catLower == "forageharvestervehicles"
+        or catLower == "forageharvesting" or catLower:find("forage", 1, true) ~= nil
+        or typeName:find("forage", 1, true) ~= nil then
         machineType = "forage"
-    elseif category == "cottonVehicles" or category == "cottonHarvesting" or catLower:find("cotton") ~= nil or typeName:find("cotton") ~= nil or self.spec_cottonHarvester ~= nil then
+    elseif catLower == "cottonharvesters" or catLower == "cottonvehicles" or catLower == "cottonharvesting"
+        or typeName:find("cottonharvester", 1, true) ~= nil or self.spec_cottonHarvester ~= nil then
         machineType = "cotton"
-    elseif category == "beetVehicles" or category == "beetHarvesting" 
-       or category == "potatoVehicles" or category == "potatoHarvesting"
-       or category == "vegetableVehicles" or category == "vegetableHarvesting"
-       or category == "peaHarvesters" or catLower:find("pea") ~= nil
-       or category == "greenBeanHarvesters" or catLower:find("greenbean") ~= nil
-       or catLower:find("spinach") ~= nil
-       or category == "sugarCaneVehicles" or category == "sugarCaneHarvesting" then
+    elseif catLower == "beetharvesters" or catLower == "beetvehicles" or catLower == "beetharvesting"
+       or catLower == "potatovehicles" or catLower == "potatoharvesting" or catLower == "potatoharvesters"
+       or catLower == "vegetableharvesters" or catLower == "vegetablevehicles" or catLower == "vegetableharvesting"
+       or catLower == "peaharvesters" or catLower:find("pea", 1, true) ~= nil
+       or catLower == "greenbeanharvesters" or catLower:find("greenbean", 1, true) ~= nil
+       or catLower:find("spinach", 1, true) ~= nil
+       or isSugarcane then
         machineType = "root"
-    elseif category == "grapeVehicles" or category == "grapeHarvesting" then
+    elseif catLower == "grapeharvesters" or catLower == "grapevehicles" or catLower == "grapeharvesting" then
         if fullName:upper():find("OLIVE") or (self.configFileName and self.configFileName:lower():find("olive")) then
             machineType = "olive"
         else
             machineType = "grape"
         end
-    elseif category == "oliveVehicles" or category == "oliveHarvesting" then
+    elseif catLower == "oliveharvesters" or catLower == "olivevehicles" or catLower == "oliveharvesting" then
         machineType = "olive"
     else
         -- EN: 2. Fallback for unclassified / mod vehicles without standard store category
@@ -1717,13 +1721,14 @@ function rhm_Combine.getForageFeedMode(vehicle)
         local o = implement.object
         if o then
             local storeItem = g_storeManager:getItemByXMLFilename(o.configFileName)
-            local cat = storeItem and storeItem.categoryName or ""
-            if o.spec_forageHarvesterCutter ~= nil or o.spec_forageCutter ~= nil or cat == "forageHarvesterCutters" then
+            local cat = (storeItem and storeItem.categoryName and storeItem.categoryName:lower()) or ""
+            if o.spec_forageHarvesterCutter ~= nil or o.spec_forageCutter ~= nil or cat == "forageharvestercutters" then
                 hasForageCutter = true
             end
             if o.spec_pickup ~= nil or cat == "pickups" or cat == "slasher" then
                 local isVegetableHarvester = false
-                if cat == "vegetableVehicles" or cat == "onionHarvesters" or cat == "rootCropHarvesters" then
+                if cat == "vegetableharvesters" or cat == "vegetablevehicles"
+                    or cat == "onionharvesters" or cat == "rootcropharvesters" then
                     isVegetableHarvester = true
                 end
                 if not isVegetableHarvester and o.spec_fillUnit then
@@ -4188,7 +4193,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 spec.data.crackedPct = spec.tankCrackedPct or 0
                 local mTypeIdle = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
                 local isRootIdle = (mTypeIdle == "root" or spec.data.moistureMode == "soil")
-                local hasExtIdle = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local hasExtIdle = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+                    and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
                 local isMoistOnIdle = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
                 local mRefIdle = isRootIdle and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
                 if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
@@ -4378,7 +4384,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
                 spec.data.crackedPct = spec.tankCrackedPct or 0
                 local mTypeHdl = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
                 local isRootHdl = (mTypeHdl == "root" or spec.data.moistureMode == "soil")
-                local hasExtHdl = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local hasExtHdl = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+                    and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
                 local isMoistOnHdl = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
                 local mRefHdl = isRootHdl and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
                 if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
@@ -4758,7 +4765,8 @@ function rhm_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSe
             spec.data.crackedPct = (spec.tankCrackedPct ~= nil and spec.tankCrackedPct) or (lcT and lcT.crackedPct) or (spec.combineMemory and spec.combineMemory.instantCrackedPct) or 0
             if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
                 local isRootAct = (machineType == "root" or spec.data.moistureMode == "soil")
-                local hasExtAct = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+                local hasExtAct = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+                    and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
                 local isMoistOnAct = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
                 local mRefAct = isRootAct and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0))
                 local mLimAct = spec.data.moistureLimit or 14.5
@@ -5426,10 +5434,16 @@ function rhm_Combine:loadFromSavegame(savegame)
             spec.data.crackedPct = spec.tankCrackedPct or 0
             local mTypeLoad = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
             local isRootLoad = (mTypeLoad == "root" or spec.data.moistureMode == "soil")
-            local hasExtLoad = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+            local hasExtLoad = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+                and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
+            local isMoistLoad = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+                and g_realisticHarvestManager.settings.enableMoisture == false)
             local mRefLoad = isRootLoad and 0.0 or (spec.tankMoisturePct or 0)
             if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(spec.data.impurityPct, spec.data.crackedPct, mRefLoad, spec.data.moistureLimit or 14.5, isRootLoad or hasExtLoad)
+                spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(
+                    spec.data.impurityPct, spec.data.crackedPct, mRefLoad,
+                    spec.data.moistureLimit or 14.5, isRootLoad or hasExtLoad or (not isMoistLoad)
+                )
             end
         end
 
@@ -5891,6 +5905,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 for _ = 1, 5 do streamReadUInt16(streamId) end
                 for _ = 1, 2 do streamReadInt16(streamId) end
                 for _ = 1, 8 do streamReadUInt8(streamId) end
+                streamReadUInt16(streamId) -- fuelUsageLh
                 if streamReadBool(streamId) then
                     for _ = 1, 4 do streamReadFloat32(streamId) end
                     streamReadInt32(streamId)

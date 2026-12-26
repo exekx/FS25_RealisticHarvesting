@@ -822,7 +822,7 @@ local function drawHeader(gui, packageLevel, fScale)
     local tx, ty, _, th = oemRect(gui, 36, 14, 180, 44)
     drawTextAt(tx, ty + (th - fsTitle * 0.72) * 0.5, fsTitle, "REALISTIC HARVESTING", C_TXT.white, RenderText.ALIGN_LEFT, true)
 
-    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-3")
+    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-4")
     local vx, vy, vw, vh = oemRect(gui, 212, 25, 96, 22)
     drawCard(gui, vx, vy, vw, vh, C_FILL.limeDarkBg, nil, 4)
     drawTextAt(vx + vw * 0.5, vy + (vh - 9.2 * fScale * 0.72) * 0.5, 9.2 * fScale, verStr, C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
@@ -1147,7 +1147,13 @@ local function drawRunTab(gui, spec, memory, orderedParams, machineType, package
     local clogTitle = string.upper(tr("rhm_oem_clogging", "CLOGGING"))
     if antiActive and antiReliefPct > 0 then
         clogTitle = string.format("%s · ANTI-SLUG -%d%%", clogTitle, antiReliefPct)
+    elseif clogLvl >= 35 and d.clogCause and RHM_CloggingSystem and RHM_CloggingSystem.getCauseText then
+        local causeStr = RHM_CloggingSystem.getCauseText(d.clogCause)
+        if causeStr and causeStr ~= "" then
+            clogTitle = clogTitle .. " · " .. causeStr
+        end
     end
+    clogTitle = utf8FitText(clogTitle, rw2 * 0.78, 10.0 * fScale, true)
     drawTextAt(rx2 + rw2 * 0.045, ry2 + rh2 * 0.50, 10.0 * fScale, clogTitle, antiActive and C_TXT.amber or C_TXT.dim, RenderText.ALIGN_LEFT, true)
     drawTextAt(rx2 + rw2 * 0.955, ry2 + rh2 * 0.50, 11.5 * fScale, string.format("%.0f%%", clogLvl), clogTxtCol, RenderText.ALIGN_RIGHT, true)
 
@@ -1428,7 +1434,8 @@ local function drawSettingsTab(gui, spec, memory, orderedParams, machineType, pa
             local gIdx = math.max(1, math.min(4, math.floor((rawGrade and rawGrade >= 1) and rawGrade or 2)))
 
             local isRootQ = (machineType == "root" or dSpec.moistureMode == "soil")
-            local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.getProvider and RHM_MoistureAdapter.getProvider() ~= nil) or false
+            local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
+                and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
             local isMoistOn = not (rhmSets and rhmSets.enableMoisture == false)
             local ignoreMoist = isRootQ or hasExtMoist or (not isMoistOn)
             local isMoistCapped = false
@@ -2188,6 +2195,10 @@ function RHM_CombineOEMTerminal.draw(gui, spec, memory, activeParams, machineTyp
 
     -- 4. Borderless Bottom 4-Tab Dock
     drawDock(gui, fScale)
+
+    if gui and gui._resetTextState then
+        gui:_resetTextState()
+    end
 end
 
 rhm_log("RHM [UI]: [OK] RHM_CombineOEMTerminal (802x640 matte charcoal polish) loaded")

@@ -278,7 +278,7 @@ local function validateTypes(manager)
             local hasCombine = SpecializationUtil.hasSpecialization(Combine, typeEntry.specializations)
             local hasForage = (ForageHarvester ~= nil and SpecializationUtil.hasSpecialization(ForageHarvester, typeEntry.specializations))
             local hasCotton = (CottonHarvester ~= nil and SpecializationUtil.hasSpecialization(CottonHarvester, typeEntry.specializations))
-                or (typeName and typeName:lower():find("cotton") ~= nil)
+                or (typeName and typeName:lower():find("cottonharvester", 1, true) ~= nil)
                 or (typeEntry.specializationsByName and (typeEntry.specializationsByName["cottonharvester"] ~= nil or typeEntry.specializationsByName["cottonHarvester"] ~= nil))
 
             if hasCombine or hasForage or hasCotton then

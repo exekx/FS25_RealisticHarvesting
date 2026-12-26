@@ -576,20 +576,17 @@ function RHMSettings:isRealisticTierProgression()
     return (self.tierProgressionMode or RHMSettings.TIER_PROGRESSION_REALISTIC) == RHMSettings.TIER_PROGRESSION_REALISTIC
 end
 
----EN: Gets combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal)
----UA: Повертає стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал)
+---EN: Returns combine calibration terminal style (always 2=OEM Terminal; Classic removed)
+---UA: Повертає стиль терміналу калібрування (завжди 2=OEM-термінал; Classic видалено)
 function RHMSettings:getTerminalStyle()
-    return (self.terminalStyle == RHMSettings.TERMINAL_STYLE_CLASSIC) and RHMSettings.TERMINAL_STYLE_CLASSIC or RHMSettings.TERMINAL_STYLE_OEM
+    return RHMSettings.TERMINAL_STYLE_OEM
 end
 
----EN: Sets combine calibration terminal style (1=Classic Tablet, 2=OEM Terminal)
----UA: Встановлює стиль терміналу калібрування (1=Класичний планшет, 2=OEM-термінал)
-function RHMSettings:setTerminalStyle(style)
-    self.terminalStyle = (style == RHMSettings.TERMINAL_STYLE_CLASSIC) and RHMSettings.TERMINAL_STYLE_CLASSIC or RHMSettings.TERMINAL_STYLE_OEM
+---EN: Compatibility stub — Classic Tablet was removed; keeps OEM Terminal active
+---UA: Заглушка сумісності — Classic Tablet видалено; завжди активний OEM-термінал
+function RHMSettings:setTerminalStyle(_style)
+    self.terminalStyle = RHMSettings.TERMINAL_STYLE_OEM
     if self.save then
         self:save()
-    end
-    if g_realisticHarvestManager and g_realisticHarvestManager.calibrationGUI then
-        g_realisticHarvestManager.calibrationGUI.hasCustomPosition = false
     end
 end
