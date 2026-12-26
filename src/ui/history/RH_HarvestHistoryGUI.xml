@@ -2,19 +2,19 @@
 <GUI onOpen="onOpen" onClose="onClose" onCreate="onCreate">
   <Bitmap profile="fs25_fullScreenBackground" id="background" />
   <Paging profile="uiInGameMenuPaging" onPageChange="onPageChange" onPageUpdate="onPageUpdate" id="pagingElement">
-    <FrameReference ref="RHM_HarvestHistoryTrip" name="RHM_HarvestHistoryTrip" id="pageTrip"/>
-    <FrameReference ref="RHM_HarvestHistoryFields" name="RHM_HarvestHistoryFields" id="pageFields"/>
-    <FrameReference ref="RHM_HarvestHistoryFleet" name="RHM_HarvestHistoryFleet" id="pageFleet"/>
-    <FrameReference ref="RHM_HarvestHistoryAnalytics" name="RHM_HarvestHistoryAnalytics" id="pageAnalytics"/>
-    <FrameReference ref="RHM_HarvestHistoryMoistureMap" name="RHM_HarvestHistoryMoistureMap" id="pageMoistureMap"/>
+    <FrameReference ref="RH_HarvestHistoryTrip" name="RH_HarvestHistoryTrip" id="pageTrip"/>
+    <FrameReference ref="RH_HarvestHistoryFields" name="RH_HarvestHistoryFields" id="pageFields"/>
+    <FrameReference ref="RH_HarvestHistoryFleet" name="RH_HarvestHistoryFleet" id="pageFleet"/>
+    <FrameReference ref="RH_HarvestHistoryAnalytics" name="RH_HarvestHistoryAnalytics" id="pageAnalytics"/>
+    <FrameReference ref="RH_HarvestHistoryMoistureMap" name="RH_HarvestHistoryMoistureMap" id="pageMoistureMap"/>
   </Paging>
   <!-- Shared Top-Right Brand Badge (fixed position across all 5 tabs) -->
-  <GuiElement id="rhmBrandBadge" profile="rhmMenuBrandContainer" position="-34px -26px" size="362px 34px">
-    <RoundCorner profile="rhmMenuBrandBg" position="0px 0px" size="362px 34px" />
-    <Bitmap profile="rhmMenuBrandNotch" position="12px -8px" size="3px 18px" />
-    <Text id="rhmBrandTitleText" profile="rhmMenuBrandTitle" position="24px 0px" size="200px 34px" text="REALISTIC HARVESTING" />
-    <Bitmap profile="rhmMenuBrandSep" position="228px -9px" size="1px 16px" />
-    <Text id="rhmBrandVersionText" profile="rhmMenuBrandVersion" position="236px 0px" size="114px 34px" text="v1.6.6.0-beta-4" />
+  <GuiElement id="rhBrandBadge" profile="rhMenuBrandContainer" position="-34px -26px" size="362px 34px">
+    <RoundCorner profile="rhMenuBrandBg" position="0px 0px" size="362px 34px" />
+    <Bitmap profile="rhMenuBrandNotch" position="12px -8px" size="3px 18px" />
+    <Text id="rhBrandTitleText" profile="rhMenuBrandTitle" position="24px 0px" size="200px 34px" text="REALISTIC HARVESTING" />
+    <Bitmap profile="rhMenuBrandSep" position="228px -9px" size="1px 16px" />
+    <Text id="rhBrandVersionText" profile="rhMenuBrandVersion" position="236px 0px" size="114px 34px" text="v1.6.6.0-beta-4" />
   </GuiElement>
   <Bitmap profile="fs25_tabListContainer" id="header">
     <MultiTextOption profile="uiInGameMenuHeaderSelector" onClick="onClickPageSelection" id="pageSelector" soundDisabled="true" />

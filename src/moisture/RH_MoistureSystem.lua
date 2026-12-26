@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_MoistureSystem.lua
+-- RH_MoistureSystem.lua
 -- Realistic Harvesting Mod - Native 3-Layer Harvesting Moisture Engine (FS25)
 -- ============================================================================
 -- EN: Server-authoritative harvesting moisture simulation built on native
@@ -21,23 +21,23 @@
 --     (низини/пагорби, схили Пн/Пд, зсув поля, 2D-шум, опційний тип ґрунту PF).
 -- ============================================================================
 
-RHM_MoistureSystem = {}
-local RHM_MoistureSystem_mt = Class(RHM_MoistureSystem)
+RH_MoistureSystem = {}
+local RH_MoistureSystem_mt = Class(RH_MoistureSystem)
 
-RHM_MoistureSystem.MODE_GRAIN   = "grain"
-RHM_MoistureSystem.MODE_SOIL    = "soil"
-RHM_MoistureSystem.MODE_SURFACE = "surface"
-RHM_MoistureSystem.MODE_FORAGE  = "forage"
-RHM_MoistureSystem.MODE_WINDROW = "windrow"
+RH_MoistureSystem.MODE_GRAIN   = "grain"
+RH_MoistureSystem.MODE_SOIL    = "soil"
+RH_MoistureSystem.MODE_SURFACE = "surface"
+RH_MoistureSystem.MODE_FORAGE  = "forage"
+RH_MoistureSystem.MODE_WINDROW = "windrow"
 
-RHM_MoistureSystem.SOIL_FROZEN  = "frozen"
-RHM_MoistureSystem.SOIL_DRY     = "dry"
-RHM_MoistureSystem.SOIL_OPTIMAL = "optimal"
-RHM_MoistureSystem.SOIL_STICKY  = "sticky"
-RHM_MoistureSystem.SOIL_MUDDY   = "muddy"
+RH_MoistureSystem.SOIL_FROZEN  = "frozen"
+RH_MoistureSystem.SOIL_DRY     = "dry"
+RH_MoistureSystem.SOIL_OPTIMAL = "optimal"
+RH_MoistureSystem.SOIL_STICKY  = "sticky"
+RH_MoistureSystem.SOIL_MUDDY   = "muddy"
 
-RHM_MoistureSystem.SITE_CELL_M = 8.0
-RHM_MoistureSystem.SITE_CACHE_MAX = 12000
+RH_MoistureSystem.SITE_CELL_M = 8.0
+RH_MoistureSystem.SITE_CACHE_MAX = 12000
 
 -- Concentric terrain relief rings: { radiusMeters, weight }
 local RELIEF_RINGS = {
@@ -81,7 +81,7 @@ local SOIL_CLOD_FACTOR = {
 -- dryLossRate = crop sensitivity factor for over-dry shatter / breakage losses
 -- rain        = max percentage points added at cropRainRetention = 1.0
 -- dew         = max percentage points added at strawWetness = 1.0 (morning dew / wet stalks)
-RHM_MoistureSystem.CROP_PROFILES = {
+RH_MoistureSystem.CROP_PROFILES = {
     -- 1. Cereals
     WHEAT           = { mode = "grain",   base = 12.4, limit = 14.5, minDry = 10.5, dryDrop = 3.1, dryLossRate = 0.75, rain = 6.5, dew = 4.6 },
     BARLEY          = { mode = "grain",   base = 12.3, limit = 14.5, minDry = 10.5, dryDrop = 3.2, dryLossRate = 0.90, rain = 6.5, dew = 4.6 },
@@ -311,8 +311,8 @@ local function getTerrainRootNode()
     return g_terrainNode
 end
 
-function RHM_MoistureSystem.new()
-    local self = setmetatable({}, RHM_MoistureSystem_mt)
+function RH_MoistureSystem.new()
+    local self = setmetatable({}, RH_MoistureSystem_mt)
 
     -- Authoritative 3-layer moisture state (0.0 .. 1.0)
     self.strawWetness = 0.15
@@ -369,7 +369,7 @@ function RHM_MoistureSystem.new()
     return self
 end
 
-function RHM_MoistureSystem:delete()
+function RH_MoistureSystem:delete()
     self.siteCache = {}
     self.siteCacheCount = 0
     self.profileCache = {}
@@ -382,8 +382,8 @@ end
 
 ---EN: Seeds initial moisture layers from native FS25 weather sensors on first run (no saved XML yet).
 ---UA: Ініціалізує початкові шари вологості з нативних сенсорів погоди FS25 при першому запуску.
-function RHM_MoistureSystem:broadcastState()
-    if g_server == nil or RHM_MoistureSyncEvent == nil then
+function RH_MoistureSystem:broadcastState()
+    if g_server == nil or RH_MoistureSyncEvent == nil then
         return
     end
     self.lastSyncedStraw = self.strawWetness
@@ -391,7 +391,7 @@ function RHM_MoistureSystem:broadcastState()
     self.lastSyncedSoil = self.soilWetness
     self.lastSyncedDryness = self.drynessIndex or 0.0
     self.lastSyncedFrost = self.soilFrost or 0.0
-    g_server:broadcastEvent(RHM_MoistureSyncEvent.new(
+    g_server:broadcastEvent(RH_MoistureSyncEvent.new(
         self.strawWetness, self.cropRainRetention, self.soilWetness,
         self.lastStrawDeltaPerHour, self.lastGrainDeltaPerHour, self.lastSoilDeltaPerHour,
         self.drynessIndex or 0.0, self.soilFrost or 0.0
@@ -401,16 +401,16 @@ end
 local getVehicleNetObjId = RH_VehicleUtil.getNetObjId
 local findVehicleByUniqueId = RH_VehicleUtil.findVehicleByUniqueId
 
-function RHM_MoistureSystem:sendInitialStateToClient(connection)
-    if connection == nil or RHM_MoistureSyncEvent == nil then
+function RH_MoistureSystem:sendInitialStateToClient(connection)
+    if connection == nil or RH_MoistureSyncEvent == nil then
         return
     end
-    connection:sendEvent(RHM_MoistureSyncEvent.new(
+    connection:sendEvent(RH_MoistureSyncEvent.new(
         self.strawWetness, self.cropRainRetention, self.soilWetness,
         self.lastStrawDeltaPerHour, self.lastGrainDeltaPerHour, self.lastSoilDeltaPerHour,
         self.drynessIndex or 0.0, self.soilFrost or 0.0
     ))
-    if RHM_ContainerMoistureEvent ~= nil and self.containerMoisture ~= nil then
+    if RH_ContainerMoistureEvent ~= nil and self.containerMoisture ~= nil then
         self:pruneContainerMoisture()
         local batch = {}
         for uid, entry in pairs(self.containerMoisture) do
@@ -427,12 +427,12 @@ function RHM_MoistureSystem:sendInitialStateToClient(connection)
             end
         end
         if #batch > 0 then
-            connection:sendEvent(RHM_ContainerMoistureEvent.new(batch))
+            connection:sendEvent(RH_ContainerMoistureEvent.new(batch))
         end
     end
 end
 
-function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta, drynessIndex, soilFrost)
+function RH_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta, drynessIndex, soilFrost)
     self.strawWetness = clamp(tonumber(strawWetness) or 0.0, 0.0, 1.0)
     self.cropRainRetention = clamp(tonumber(cropRainRetention) or 0.0, 0.0, 1.0)
     self.soilWetness = clamp(tonumber(soilWetness) or 0.24, 0.0, 1.0)
@@ -451,7 +451,7 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
     if type(soilFrost) == "number" then
         self.soilFrost = clamp(soilFrost, 0.0, 1.0)
     end
-    if not self._clientSensorsSeeded and RHM_MoistureSystem.isNativeWeatherReady() then
+    if not self._clientSensorsSeeded and RH_MoistureSystem.isNativeWeatherReady() then
         self._clientSensorsSeeded = true
         local precip, isRaining, tempC, weatherType, windSpeed = RH_MoistureWeatherSim.readNativeWeatherSensors()
         self.lastPrecipIntensity = precip
@@ -468,7 +468,7 @@ function RHM_MoistureSystem:applySyncedState(strawWetness, cropRainRetention, so
 end
 
 
-function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx, vehicleObj)
+function RH_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, fillTypeIdx, vehicleObj)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return
     end
@@ -479,7 +479,7 @@ function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, 
     if m <= 0.01 then
         self.containerMoisture[uniqueId] = nil
         if veh ~= nil then
-            veh.rhmStoredMoisturePct = nil
+            veh.rhStoredMoisturePct = nil
         end
     else
         self.containerMoisture[uniqueId] = {
@@ -487,12 +487,12 @@ function RHM_MoistureSystem:applySyncedContainerMoisture(uniqueId, moisturePct, 
             fillType = ft
         }
         if veh ~= nil then
-            veh.rhmStoredMoisturePct = m
+            veh.rhStoredMoisturePct = m
         end
     end
 end
 
-function RHM_MoistureSystem:applySyncedContainerMoistureByNetId(netObjId, moisturePct, fillTypeIdx)
+function RH_MoistureSystem:applySyncedContainerMoistureByNetId(netObjId, moisturePct, fillTypeIdx)
     if netObjId == nil or netObjId <= 0 then
         return
     end
@@ -510,7 +510,7 @@ function RHM_MoistureSystem:applySyncedContainerMoistureByNetId(netObjId, moistu
     end
     local veh = (NetworkUtil ~= nil and NetworkUtil.getObject ~= nil) and NetworkUtil.getObject(netObjId) or nil
     if veh ~= nil then
-        veh.rhmStoredMoisturePct = (m > 0.01) and m or nil
+        veh.rhStoredMoisturePct = (m > 0.01) and m or nil
         if type(veh.uniqueId) == "string" and veh.uniqueId ~= "" then
             if m <= 0.01 then
                 self.containerMoisture[veh.uniqueId] = nil
@@ -524,23 +524,23 @@ function RHM_MoistureSystem:applySyncedContainerMoistureByNetId(netObjId, moistu
     end
 end
 
-function RHM_MoistureSystem:setContainerMoisture(uniqueId, moisturePct, fillTypeIdx, shouldBroadcast, vehicleObj)
+function RH_MoistureSystem:setContainerMoisture(uniqueId, moisturePct, fillTypeIdx, shouldBroadcast, vehicleObj)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return
     end
     local m = tonumber(moisturePct) or 0.0
     local ft = tonumber(fillTypeIdx) or 0
     self:applySyncedContainerMoisture(uniqueId, m, ft, vehicleObj)
-    if shouldBroadcast and g_server ~= nil and RHM_ContainerMoistureEvent ~= nil then
+    if shouldBroadcast and g_server ~= nil and RH_ContainerMoistureEvent ~= nil then
         local veh = vehicleObj or findVehicleByUniqueId(uniqueId)
         local netId = getVehicleNetObjId(veh)
         if netId ~= nil and netId > 0 then
-            g_server:broadcastEvent(RHM_ContainerMoistureEvent.new(netId, m, ft))
+            g_server:broadcastEvent(RH_ContainerMoistureEvent.new(netId, m, ft))
         end
     end
 end
 
-function RHM_MoistureSystem:getContainerMoisture(uniqueId)
+function RH_MoistureSystem:getContainerMoisture(uniqueId)
     if type(uniqueId) ~= "string" or uniqueId == "" or self.containerMoisture == nil then
         return nil, nil
     end
@@ -551,7 +551,7 @@ function RHM_MoistureSystem:getContainerMoisture(uniqueId)
     return nil, nil
 end
 
-function RHM_MoistureSystem:getContainerMoistureForVehicle(vehicle)
+function RH_MoistureSystem:getContainerMoistureForVehicle(vehicle)
     if vehicle == nil then
         return nil, nil
     end
@@ -569,11 +569,11 @@ function RHM_MoistureSystem:getContainerMoistureForVehicle(vehicle)
     return nil, nil
 end
 
-function RHM_MoistureSystem:clearContainerMoistureForVehicle(vehicle, shouldBroadcast)
+function RH_MoistureSystem:clearContainerMoistureForVehicle(vehicle, shouldBroadcast)
     if vehicle == nil then
         return
     end
-    vehicle.rhmStoredMoisturePct = nil
+    vehicle.rhStoredMoisturePct = nil
     local netId = getVehicleNetObjId(vehicle)
     if netId ~= nil and self.clientContainerMoistureByNetId ~= nil then
         self.clientContainerMoistureByNetId[netId] = nil
@@ -583,7 +583,7 @@ function RHM_MoistureSystem:clearContainerMoistureForVehicle(vehicle, shouldBroa
     end
 end
 
-function RHM_MoistureSystem:pruneContainerMoisture()
+function RH_MoistureSystem:pruneContainerMoisture()
     if self.containerMoisture == nil then
         return
     end
@@ -618,7 +618,7 @@ function RHM_MoistureSystem:pruneContainerMoisture()
         if not keep then
             self.containerMoisture[uid] = nil
             if veh ~= nil then
-                veh.rhmStoredMoisturePct = nil
+                veh.rhStoredMoisturePct = nil
             end
         end
     end
@@ -628,7 +628,7 @@ end
 -- CROP PROFILE RESOLUTION (MULTI-FRUIT READY)
 -- ============================================================================
 
-function RHM_MoistureSystem:ensureEngineCategorySets()
+function RH_MoistureSystem:ensureEngineCategorySets()
     if self._engineCategoryBuilt then
         return
     end
@@ -653,8 +653,8 @@ function RHM_MoistureSystem:ensureEngineCategorySets()
 end
 
 ---EN: Classifies unknown modded map crops using FS25 FruitTypeManager categories, windrow flags,
----    haulm-preparing root flags, and RHM_CombineSettingsDatabase map crop registry.
-function RHM_MoistureSystem:classifyUnknownMapCrop(keyName)
+---    haulm-preparing root flags, and RH_CombineSettingsDatabase map crop registry.
+function RH_MoistureSystem:classifyUnknownMapCrop(keyName)
     if keyName == nil or keyName == "" then
         return nil
     end
@@ -689,9 +689,9 @@ function RHM_MoistureSystem:classifyUnknownMapCrop(keyName)
         end
     end
 
-    -- 3. Check RHM_CombineSettingsDatabase dynamic map crop classification (initMapCrops)
-    if RHM_CombineSettingsDatabase ~= nil and RHM_CombineSettingsDatabase.crops ~= nil then
-        local dbCrop = RHM_CombineSettingsDatabase.crops[keyName]
+    -- 3. Check RH_CombineSettingsDatabase dynamic map crop classification (initMapCrops)
+    if RH_CombineSettingsDatabase ~= nil and RH_CombineSettingsDatabase.crops ~= nil then
+        local dbCrop = RH_CombineSettingsDatabase.crops[keyName]
         if dbCrop ~= nil and dbCrop.machineType ~= nil then
             local dm = string.lower(dbCrop.machineType)
             if dm == "root" then
@@ -699,7 +699,7 @@ function RHM_MoistureSystem:classifyUnknownMapCrop(keyName)
             elseif dm == "forage" then
                 return DEFAULT_FORAGE_PROFILE
             elseif dm == "cotton" then
-                return RHM_MoistureSystem.CROP_PROFILES.COTTON
+                return RH_MoistureSystem.CROP_PROFILES.COTTON
             elseif dm == "grape" or dm == "olive" or dm == "specialty" then
                 return DEFAULT_SURFACE_PROFILE
             elseif dm == "grain" then
@@ -711,7 +711,7 @@ function RHM_MoistureSystem:classifyUnknownMapCrop(keyName)
     return nil
 end
 
-function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
+function RH_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
     local keyName = type(cropName) == "string" and string.upper(cropName) or ""
     local mType = type(machineType) == "string" and string.lower(machineType) or ""
     local cacheKey = keyName .. "|" .. mType .. "|" .. (isPickup and "1" or "0")
@@ -724,38 +724,38 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
     local profile = nil
     if isPickup then
         if keyName:find("HAY", 1, true) or keyName:find("DRYGRASS", 1, true) then
-            profile = RHM_MoistureSystem.CROP_PROFILES.DRYGRASS_WINDROW
+            profile = RH_MoistureSystem.CROP_PROFILES.DRYGRASS_WINDROW
         elseif keyName:find("STRAW", 1, true) then
-            profile = RHM_MoistureSystem.CROP_PROFILES.STRAW_WINDROW
+            profile = RH_MoistureSystem.CROP_PROFILES.STRAW_WINDROW
         elseif keyName ~= "" and not keyName:find("GRASS", 1, true) then
-            profile = RHM_MoistureSystem.CROP_PROFILES[keyName]
-            if profile == nil and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
-                local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(keyName)
-                if canonical and RHM_MoistureSystem.CROP_PROFILES[canonical] then
-                    profile = RHM_MoistureSystem.CROP_PROFILES[canonical]
+            profile = RH_MoistureSystem.CROP_PROFILES[keyName]
+            if profile == nil and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName then
+                local canonical = RH_CombineSettingsDatabase:getCanonicalCropName(keyName)
+                if canonical and RH_MoistureSystem.CROP_PROFILES[canonical] then
+                    profile = RH_MoistureSystem.CROP_PROFILES[canonical]
                 end
             end
             if profile == nil then
                 for i = 1, #CROP_FAMILY_PATTERNS do
                     local pat = CROP_FAMILY_PATTERNS[i]
                     if keyName:find(pat[1], 1, true) then
-                        profile = RHM_MoistureSystem.CROP_PROFILES[pat[2]]
+                        profile = RH_MoistureSystem.CROP_PROFILES[pat[2]]
                         break
                     end
                 end
             end
         end
         if profile == nil then
-            profile = RHM_MoistureSystem.CROP_PROFILES.GRASS_WINDROW
+            profile = RH_MoistureSystem.CROP_PROFILES.GRASS_WINDROW
         end
     elseif keyName ~= "" then
-        profile = RHM_MoistureSystem.CROP_PROFILES[keyName]
+        profile = RH_MoistureSystem.CROP_PROFILES[keyName]
         if profile == nil then
-            -- Match canonical alias from RHM_CombineSettingsDatabase if available
-            if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
-                local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(keyName)
-                if canonical and RHM_MoistureSystem.CROP_PROFILES[canonical] then
-                    profile = RHM_MoistureSystem.CROP_PROFILES[canonical]
+            -- Match canonical alias from RH_CombineSettingsDatabase if available
+            if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName then
+                local canonical = RH_CombineSettingsDatabase:getCanonicalCropName(keyName)
+                if canonical and RH_MoistureSystem.CROP_PROFILES[canonical] then
+                    profile = RH_MoistureSystem.CROP_PROFILES[canonical]
                 end
             end
         end
@@ -763,7 +763,7 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
             for i = 1, #CROP_FAMILY_PATTERNS do
                 local pat = CROP_FAMILY_PATTERNS[i]
                 if keyName:find(pat[1], 1, true) then
-                    profile = RHM_MoistureSystem.CROP_PROFILES[pat[2]]
+                    profile = RH_MoistureSystem.CROP_PROFILES[pat[2]]
                     break
                 end
             end
@@ -781,7 +781,7 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
         elseif mType == "forage" then
             profile = isPickup and DEFAULT_WINDROW_PROFILE or DEFAULT_FORAGE_PROFILE
         elseif mType == "cotton" then
-            profile = RHM_MoistureSystem.CROP_PROFILES.COTTON
+            profile = RH_MoistureSystem.CROP_PROFILES.COTTON
         elseif mType == "specialty" or mType == "grape" or mType == "olive" then
             profile = DEFAULT_SURFACE_PROFILE
         else
@@ -789,7 +789,7 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
         end
     elseif mType == "forage" and profile.mode == "grain" then
         -- Whole-crop silage (e.g. maize/barley/wheat harvested with forage harvester)
-        profile = RHM_MoistureSystem.CROP_PROFILES.MAIZE_FORAGE
+        profile = RH_MoistureSystem.CROP_PROFILES.MAIZE_FORAGE
     elseif mType == "grain" and profile.mode == "forage" then
         -- Grain combine threshing grass/clover seed instead of wet forage biomass
         if keyName:find("CLOVER") or keyName:find("GRASS") then
@@ -807,14 +807,14 @@ function RHM_MoistureSystem:resolveCropProfile(cropName, machineType, isPickup)
 end
 
 ---EN: Resolves the canonical machine type ("grain", "root", "forage", "specialty") for any vanilla or modded crop.
-function RHM_MoistureSystem:resolveMachineTypeForCrop(cropName, isPickup)
+function RH_MoistureSystem:resolveMachineTypeForCrop(cropName, isPickup)
     local profile = self:resolveCropProfile(cropName, nil, isPickup)
     if profile ~= nil then
-        if profile.mode == RHM_MoistureSystem.MODE_SOIL then
+        if profile.mode == RH_MoistureSystem.MODE_SOIL then
             return "root"
-        elseif profile.mode == RHM_MoistureSystem.MODE_FORAGE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+        elseif profile.mode == RH_MoistureSystem.MODE_FORAGE or profile.mode == RH_MoistureSystem.MODE_WINDROW then
             return "forage"
-        elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE then
+        elseif profile.mode == RH_MoistureSystem.MODE_SURFACE then
             return "specialty"
         end
     end
@@ -882,7 +882,7 @@ local function computeSiteReliefAndAspect(cx, cz)
     return relief, northSlope, farmlandSeedOffset(farmlandId), soilTypeIdx, centerHeight
 end
 
-function RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
+function RH_MoistureSystem.classifyMicroTag(relief, northSlope)
     local r = relief or 0.0
     local ns = northSlope or 0.0
     if r < -0.55 then
@@ -897,9 +897,9 @@ function RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
     return "flat"
 end
 
-function RHM_MoistureSystem:computeSiteCell(cx, cz)
+function RH_MoistureSystem:computeSiteCell(cx, cz)
     local relief, northSlope, fieldBias, soilTypeIdx = computeSiteReliefAndAspect(cx, cz)
-    local microTag = RHM_MoistureSystem.classifyMicroTag(relief, northSlope)
+    local microTag = RH_MoistureSystem.classifyMicroTag(relief, northSlope)
 
     return {
         relief = relief,
@@ -913,27 +913,27 @@ end
 
 ---EN: Zero-allocation terrain/soil site metric sampler for map heatmap baking.
 ---UA: Без-алокаційний метод збору метрик рельєфу й ґрунту для теплової карти вологості.
-function RHM_MoistureSystem:computeTerrainReliefAndSoil(cx, cz)
+function RH_MoistureSystem:computeTerrainReliefAndSoil(cx, cz)
     local relief, northSlope, _, soilTypeIdx, h0 = computeSiteReliefAndAspect(cx, cz)
     return relief, northSlope, soilTypeIdx, h0
 end
 
-function RHM_MoistureSystem:sampleSpatialNoise(x, z)
+function RH_MoistureSystem:sampleSpatialNoise(x, z)
     return computeSpatialNoise(x, z)
 end
 
-function RHM_MoistureSystem:getSiteData(x, z)
+function RH_MoistureSystem:getSiteData(x, z)
     if type(x) ~= "number" or type(z) ~= "number" then
         return nil
     end
-    local cs = RHM_MoistureSystem.SITE_CELL_M
+    local cs = RH_MoistureSystem.SITE_CELL_M
     local ix = math.floor(x / cs)
     local iz = math.floor(z / cs)
     local key = ix .. ":" .. iz
 
     local site = self.siteCache[key]
     if site == nil then
-        if self.siteCacheCount >= RHM_MoistureSystem.SITE_CACHE_MAX then
+        if self.siteCacheCount >= RH_MoistureSystem.SITE_CACHE_MAX then
             self.siteCache = {}
             self.siteCacheCount = 0
         end
@@ -1013,15 +1013,15 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
         10.0, 42.0
     )
 
-    local soilState = RHM_MoistureSystem.SOIL_OPTIMAL
+    local soilState = RH_MoistureSystem.SOIL_OPTIMAL
     if (self.soilFrost or 0.0) >= 0.28 then
-        soilState = RHM_MoistureSystem.SOIL_FROZEN
+        soilState = RH_MoistureSystem.SOIL_FROZEN
     elseif soilMoisturePct < 14.5 then
-        soilState = RHM_MoistureSystem.SOIL_DRY
+        soilState = RH_MoistureSystem.SOIL_DRY
     elseif soilMoisturePct >= 30.0 then
-        soilState = RHM_MoistureSystem.SOIL_MUDDY
+        soilState = RH_MoistureSystem.SOIL_MUDDY
     elseif soilMoisturePct >= 23.0 then
-        soilState = RHM_MoistureSystem.SOIL_STICKY
+        soilState = RH_MoistureSystem.SOIL_STICKY
     end
 
     -- Select primary displayed & active physics moisture channel for this crop/machine
@@ -1029,10 +1029,10 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
     local primaryPct = grainMoisturePct
     local trendPerHour = (profile.rain * self.lastGrainDeltaPerHour) + (profile.dew * self.lastStrawDeltaPerHour)
 
-    if mode == RHM_MoistureSystem.MODE_SOIL then
+    if mode == RH_MoistureSystem.MODE_SOIL then
         primaryPct = soilMoisturePct
         trendPerHour = 26.0 * self.lastSoilDeltaPerHour
-    elseif mode == RHM_MoistureSystem.MODE_SURFACE or mode == RHM_MoistureSystem.MODE_WINDROW then
+    elseif mode == RH_MoistureSystem.MODE_SURFACE or mode == RH_MoistureSystem.MODE_WINDROW then
         -- Surface crops & windrows respond strongly to both rain retention and surface dew
         primaryPct = clamp(
             profile.base
@@ -1044,7 +1044,7 @@ local function evaluateMoistureAtSite(self, profile, relief, northSlope, fieldBi
             4.5, 82.0
         )
         trendPerHour = (profile.rain * self.lastGrainDeltaPerHour) + (profile.dew * self.lastStrawDeltaPerHour)
-    elseif mode == RHM_MoistureSystem.MODE_FORAGE then
+    elseif mode == RH_MoistureSystem.MODE_FORAGE then
         primaryPct = clamp(
             profile.base
                 + (profile.rain * self.cropRainRetention)
@@ -1061,18 +1061,18 @@ end
 
 ---EN: Zero-allocation moisture evaluator for cached terrain/soil metrics in map heatmap baking.
 ---UA: Без-алокаційна оцінка вологості по кешованих метриках клітинки для теплової карти.
-function RHM_MoistureSystem.getSoilTypeOffsetPct(soilTypeIdx)
+function RH_MoistureSystem.getSoilTypeOffsetPct(soilTypeIdx)
     return SOIL_TYPE_OFFSET_PCT[soilTypeIdx or 0] or 0.0
 end
 
 ---EN: Zero-allocation helper returning dry hardpan clod factor for a given soil index (0 = no PF / Loam baseline).
-function RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)
+function RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)
     return SOIL_CLOD_FACTOR[soilTypeIdx or 0] or 1.0
 end
 
 ---EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
 ---UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
-function RHM_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
+function RH_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
     local r = relief or 0.0
     local ns = northSlope or 0.0
     local st = soilTypeIdx or 0
@@ -1108,7 +1108,7 @@ end
 ---EN: Samples all 3 moisture layers & spatial microclimate at world (x, z) into `out` table.
 ---    Safe for per-tick combine loops and handheld grain/soil meters (zero allocations when `out` is reused).
 ---UA: Визначає всі 3 шари вологості та мікрокліматику в точці (x, z) у таблицю `out` без алокацій.
-function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPickup)
+function RH_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPickup)
     local target = out or self._scratchSample
     local profile = self:resolveCropProfile(cropName, machineType, isPickup)
 
@@ -1159,13 +1159,13 @@ function RHM_MoistureSystem:sampleInto(out, x, z, cropName, machineType, isPicku
     target.trendPerHour = trendPerHour
     target.microTag = microTag
     target.isRaining = self.lastIsRaining
-    target.source = "rhm"
+    target.source = "rh"
 
     return target
 end
 
 ---EN: Convenience wrapper returning the reusable sample buffer (do not store reference across frames).
-function RHM_MoistureSystem:sampleAt(x, z, cropName, machineType, isPickup)
+function RH_MoistureSystem:sampleAt(x, z, cropName, machineType, isPickup)
     return self:sampleInto(self._scratchSample, x, z, cropName, machineType, isPickup)
 end
 
@@ -1174,7 +1174,7 @@ end
 -- ============================================================================
 
 -- Resolves predicted weather type at `futureDayTimeMs` (day offset + ms) from native weather.forecastItems
-function RHM_MoistureSystem:saveToXMLFile(xmlFile, baseKey)
+function RH_MoistureSystem:saveToXMLFile(xmlFile, baseKey)
     if xmlFile == nil or xmlFile == 0 then
         return
     end
@@ -1201,7 +1201,7 @@ function RHM_MoistureSystem:saveToXMLFile(xmlFile, baseKey)
     end
 end
 
-function RHM_MoistureSystem:loadFromXMLFile(xmlFile, baseKey)
+function RH_MoistureSystem:loadFromXMLFile(xmlFile, baseKey)
     if xmlFile == nil or xmlFile == 0 then
         return false
     end
@@ -1240,8 +1240,8 @@ function RHM_MoistureSystem:loadFromXMLFile(xmlFile, baseKey)
 
     self.loadedFromSave = true
     self.isInitialized = true
-    rhm_log(string.format(
-        "RHM [Moisture]: Restored 3-layer state from savegame (straw=%.2f, grainRain=%.2f, soil=%.2f)",
+    rh_log(string.format(
+        "RH [Moisture]: Restored 3-layer state from savegame (straw=%.2f, grainRain=%.2f, soil=%.2f)",
         self.strawWetness, self.cropRainRetention, self.soilWetness
     ))
     return true

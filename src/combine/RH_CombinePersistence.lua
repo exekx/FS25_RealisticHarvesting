@@ -1,11 +1,11 @@
--- EN: XML schema registration and savegame serialization for rhm_Combine.
--- UA: Реєстрація XML-схеми та серіалізація збереження для rhm_Combine.
+-- EN: XML schema registration and savegame serialization for RH_Combine.
+-- UA: Реєстрація XML-схеми та серіалізація збереження для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
 -- EN: Registers XML paths for vehicle config (shop/modDesc XML). Persists combine settings per-vehicle.
 -- UA: Реєструє шляхи XML для конфігурації засобу (XML магазину/modDesc). Зберігає налаштування комбайна для кожного засобу.
-function rhm_Combine.registerXMLPaths(schema, basePath)
+function RH_Combine.registerXMLPaths(schema, basePath)
     local cur = basePath .. ".combineMemory.current"
     schema:register(XMLValueType.STRING, cur .. "#currentCrop",     "Current crop", "")
     schema:register(XMLValueType.INT,    cur .. "#fan",             "Fan", 50)
@@ -65,8 +65,8 @@ end
 --     Called automatically by FS25 for every specialization when the savegame schema is registered.
 -- UA: Дзеркально дублює registerXMLPaths для схеми vehicles.xml збереження.
 --     Викликається автоматично FS25 для кожної спеціалізації при реєстрації схеми збереження.
-function rhm_Combine.registerSavegameXMLPaths(schema, basePath)
-    rhm_Combine.registerXMLPaths(schema, basePath)
+function RH_Combine.registerSavegameXMLPaths(schema, basePath)
+    RH_Combine.registerXMLPaths(schema, basePath)
 end
 
 -- EN: Registers event listeners for the spec's lifecycle hooks:
@@ -78,8 +78,8 @@ end
 --     Також реєструє шляхи XML схеми збереження через Vehicle.xmlSchemaSavegame як критичне виправлення
 --     для спеціалізацій доданих програмно, які інакше пропускаються.
 
-function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:saveToXMLFile(xmlFile, key, usedModNames)
+    local spec = self.spec_rh_Combine
     if not spec or not spec.combineMemory then return end
 
     local cur = key .. ".combineMemory.current"
@@ -167,7 +167,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
         xmlFile:setValue(cKey .. "#cause", spec.cloggingSystem.clogCause or 0)
     end
 
-    rhm_log(string.format("RHM [Combine]: RHM: [SAVE] Saved combine state for %s: crop=%s, fan=%s, upper=%s, lower=%s, rotor=%s, feeder=%s, load=%s, tripLiters=%.0f", 
+    rh_log(string.format("RH [Combine]: RH: [SAVE] Saved combine state for %s: crop=%s, fan=%s, upper=%s, lower=%s, rotor=%s, feeder=%s, load=%s, tripLiters=%.0f", 
         self:getName() or "?",
         tostring(mem.currentCrop),
         tostring(settings.fan),
@@ -180,7 +180,7 @@ function rhm_Combine:saveToXMLFile(xmlFile, key, usedModNames)
 end
 
 ---Завантаження стану з savegame
-function rhm_Combine:loadFromSavegame(savegame)
+function RH_Combine:loadFromSavegame(savegame)
     if not savegame or not savegame.xmlFile or not savegame.key then
         return false
     end
@@ -188,7 +188,7 @@ function rhm_Combine:loadFromSavegame(savegame)
         return false
     end
 
-    local spec = self.spec_rhm_Combine
+    local spec = self.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return false
     end
@@ -262,6 +262,9 @@ function rhm_Combine:loadFromSavegame(savegame)
 
     local candidateKeys = {
         savegame.key .. ".combineMemory.current",
+        string.format("%s.%s.rh_Combine.combineMemory.current", savegame.key, modName),
+        string.format("%s.FS25_RealisticHarvesting.rh_Combine.combineMemory.current", savegame.key),
+        string.format("%s.rh_Combine.combineMemory.current", savegame.key),
         string.format("%s.%s.rhm_Combine.combineMemory.current", savegame.key, modName),
         string.format("%s.FS25_RealisticHarvesting.rhm_Combine.combineMemory.current", savegame.key),
         string.format("%s.rhm_Combine.combineMemory.current", savegame.key),
@@ -278,6 +281,9 @@ function rhm_Combine:loadFromSavegame(savegame)
 
     local tripCandidateKeys = {
         savegame.key .. ".trip",
+        string.format("%s.%s.rh_Combine.trip", savegame.key, modName),
+        string.format("%s.FS25_RealisticHarvesting.rh_Combine.trip", savegame.key),
+        string.format("%s.rh_Combine.trip", savegame.key),
         string.format("%s.%s.rhm_Combine.trip", savegame.key, modName),
         string.format("%s.FS25_RealisticHarvesting.rhm_Combine.trip", savegame.key),
         string.format("%s.rhm_Combine.trip", savegame.key),
@@ -292,7 +298,7 @@ function rhm_Combine:loadFromSavegame(savegame)
     end
 
     if not cur and not tripKey then
-        rhm_log(string.format("RHM [Combine]: RHM: [LOAD] No saved combine settings or trip found for %s in savegame (tested key: %s)",
+        rh_log(string.format("RH [Combine]: RH: [LOAD] No saved combine settings or trip found for %s in savegame (tested key: %s)",
             self:getFullName() or "?", tostring(candidateKeys[2])))
         return false
     end
@@ -380,9 +386,9 @@ function rhm_Combine:loadFromSavegame(savegame)
             spec.machineId = savedMachineId
         end
 
-        self._rhmSettingsLoadedFromSavegame = true
+        self._rhSettingsLoadedFromSavegame = true
 
-        Logging.info(string.format("RHM: [SAVEGAME] Restored %s: crop=%s (calibrated=%s)", 
+        Logging.info(string.format("RH: [SAVEGAME] Restored %s: crop=%s (calibrated=%s)", 
             tostring(self:getFullName()),
             tostring(spec.combineMemory.currentCrop or "none"),
             tostring(spec.combineMemory.isCalibrated == true)))
@@ -434,19 +440,19 @@ function rhm_Combine:loadFromSavegame(savegame)
             spec.tankContractRatio = savedTankCont
         end
         if spec.data and spec.tankImpurityPct ~= nil then
-            rhm_Combine.syncCropMoistureThresholds(self, spec)
+            RH_Combine.syncCropMoistureThresholds(self, spec)
             spec.data.hasQualitySupport = true
             spec.data.impurityPct = spec.tankImpurityPct
             spec.data.crackedPct = spec.tankCrackedPct or 0
             local mTypeLoad = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
             local isRootLoad = (mTypeLoad == "root" or spec.data.moistureMode == "soil")
-            local hasExtLoad = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
-                and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
+            local hasExtLoad = (RH_MoistureAdapter and RH_MoistureAdapter.hasExternalPricingProvider
+                and RH_MoistureAdapter.hasExternalPricingProvider()) or false
             local isMoistLoad = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
                 and g_realisticHarvestManager.settings.enableMoisture == false)
             local mRefLoad = isRootLoad and 0.0 or (spec.tankMoisturePct or 0)
-            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-                spec.data.grainGrade = RHM_CombineMemory.computeCropQualityGrade(
+            if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
+                spec.data.grainGrade = RH_CombineMemory.computeCropQualityGrade(
                     spec.data.impurityPct, spec.data.crackedPct, mRefLoad,
                     spec.data.moistureLimit or 14.5, isRootLoad or hasExtLoad or (not isMoistLoad)
                 )
@@ -459,20 +465,23 @@ function rhm_Combine:loadFromSavegame(savegame)
             local farmData = tracker:getFarmData(farmId)
             if farmData then
                 farmData.combineTrips = farmData.combineTrips or {}
-                local machineKey = RHM_HarvestTracker.getMachineKey(self)
+                local machineKey = RH_HarvestTracker.getMachineKey(self)
                 if machineKey then
                     farmData.combineTrips[machineKey] = savedTrip
                 end
             end
         end
 
-        rhm_log(string.format("RHM [Combine]: RHM: [LOAD] Restored vehicle trip odometer from savegame for %s: area=%.2f ha, liters=%.0f L, fuel=%.1f L",
+        rh_log(string.format("RH [Combine]: RH: [LOAD] Restored vehicle trip odometer from savegame for %s: area=%.2f ha, liters=%.0f L, fuel=%.1f L",
             self:getFullName() or "?", savedTrip.harvestedAreaHa or 0, savedTrip.harvestedLiters or 0, savedTrip.fuelUsedL or 0))
     end
 
     if spec.cloggingSystem then
         local cCandidateKeys = {
             savegame.key .. ".clog",
+            string.format("%s.%s.rh_Combine.clog", savegame.key, modName),
+            string.format("%s.FS25_RealisticHarvesting.rh_Combine.clog", savegame.key),
+            string.format("%s.rh_Combine.clog", savegame.key),
             string.format("%s.%s.rhm_Combine.clog", savegame.key, modName),
             string.format("%s.FS25_RealisticHarvesting.rhm_Combine.clog", savegame.key),
             string.format("%s.rhm_Combine.clog", savegame.key),
@@ -482,7 +491,7 @@ function rhm_Combine:loadFromSavegame(savegame)
                 spec.cloggingSystem.clogLevel = math.max(0, math.min(100, readFloat(cKey .. "#level", 0) or 0))
                 spec.cloggingSystem.clogState = math.max(0, math.min(3, readInt(cKey .. "#state", 0) or 0))
                 spec.cloggingSystem.clogCause = math.max(0, math.min(5, readInt(cKey .. "#cause", 0) or 0))
-                rhm_Combine.syncCloggingData(self, spec)
+                RH_Combine.syncCloggingData(self, spec)
                 break
             end
         end

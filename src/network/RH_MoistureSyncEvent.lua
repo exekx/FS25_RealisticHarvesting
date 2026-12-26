@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_MoistureSyncEvent.lua
+-- RH_MoistureSyncEvent.lua
 -- Realistic Harvesting Mod - Multiplayer 3-Layer Moisture Sync Event (FS25)
 -- ============================================================================
 -- EN: Lightweight server-to-client synchronization event replicating the three
@@ -9,17 +9,17 @@
 --     вологості (солома/роса, зерно, ґрунт) на всіх підключених клієнтах.
 -- ============================================================================
 
-RHM_MoistureSyncEvent = {}
-local RHM_MoistureSyncEvent_mt = Class(RHM_MoistureSyncEvent, Event)
+RH_MoistureSyncEvent = {}
+local RH_MoistureSyncEvent_mt = Class(RH_MoistureSyncEvent, Event)
 
-InitEventClass(RHM_MoistureSyncEvent, "RHM_MoistureSyncEvent")
+InitEventClass(RH_MoistureSyncEvent, "RH_MoistureSyncEvent")
 
-function RHM_MoistureSyncEvent.emptyNew()
-    return Event.new(RHM_MoistureSyncEvent_mt)
+function RH_MoistureSyncEvent.emptyNew()
+    return Event.new(RH_MoistureSyncEvent_mt)
 end
 
-function RHM_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta, drynessIndex, soilFrost)
-    local self = RHM_MoistureSyncEvent.emptyNew()
+function RH_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness, strawDelta, grainDelta, soilDelta, drynessIndex, soilFrost)
+    local self = RH_MoistureSyncEvent.emptyNew()
     self.strawWetness = strawWetness or 0.0
     self.cropRainRetention = cropRainRetention or 0.0
     self.soilWetness = soilWetness or 0.24
@@ -31,7 +31,7 @@ function RHM_MoistureSyncEvent.new(strawWetness, cropRainRetention, soilWetness,
     return self
 end
 
-function RHM_MoistureSyncEvent:writeStream(streamId, connection)
+function RH_MoistureSyncEvent:writeStream(streamId, connection)
     streamWriteFloat32(streamId, self.strawWetness or 0.0)
     streamWriteFloat32(streamId, self.cropRainRetention or 0.0)
     streamWriteFloat32(streamId, self.soilWetness or 0.24)
@@ -42,7 +42,7 @@ function RHM_MoistureSyncEvent:writeStream(streamId, connection)
     streamWriteFloat32(streamId, self.soilFrost or 0.0)
 end
 
-function RHM_MoistureSyncEvent:readStream(streamId, connection)
+function RH_MoistureSyncEvent:readStream(streamId, connection)
     self.strawWetness = streamReadFloat32(streamId)
     self.cropRainRetention = streamReadFloat32(streamId)
     self.soilWetness = streamReadFloat32(streamId)
@@ -54,7 +54,7 @@ function RHM_MoistureSyncEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_MoistureSyncEvent:run(connection)
+function RH_MoistureSyncEvent:run(connection)
     -- Only accept state updates coming from the server
     if connection ~= nil and not connection:getIsServer() then
         return

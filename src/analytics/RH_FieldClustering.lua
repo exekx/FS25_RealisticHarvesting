@@ -1,10 +1,10 @@
 -- EN: Merged-field cluster discovery, scanned component binding, and cluster management.
---     Legacy farmland distance/adjacency graph removed (superseded by RHM_FieldScanner).
+--     Legacy farmland distance/adjacency graph removed (superseded by RH_FieldScanner).
 -- UA: Кластеризація об'єднаних полів та прив'язка відсканованих компонентів.
 
 RH_FieldClustering = {}
 
-function RHM_HarvestTracker:getMasterFieldId(farmId, fieldId)
+function RH_HarvestTracker:getMasterFieldId(farmId, fieldId)
     if not fieldId or fieldId <= 0 then return fieldId or 0 end
     local farm = self:getFarmData(farmId or 1)
     if farm and farm.fieldClusterMembers and farm.fieldClusterMembers[fieldId] then
@@ -22,7 +22,7 @@ end
 ---EN: Builds or returns cached farmland centers, bounding boxes, and geographic adjacency graph.
 ---UA: Будує або повертає кеш центрів, меж земельних ділянок та граф географічної суміжності.
 
-function RHM_HarvestTracker:applyScannedFieldComponent(farmId, comp)
+function RH_HarvestTracker:applyScannedFieldComponent(farmId, comp)
     if not g_currentMission or not g_currentMission:getIsServer() then return end
     if not comp or not comp.masterFieldId or comp.masterFieldId == 0 then return end
 
@@ -170,7 +170,7 @@ end
 ---    Prevents single-combine trip odometers from under-reporting % completion on multi-combine fields or after reload.
 ---UA: Повертає сумарну зібрану площу (га) по всіх комбайнах і збереженій статистиці поля для точного % прогресу.
 
-function RHM_HarvestTracker:areFieldsPhysicallyConnected(farmId, fieldIdA, fieldIdB, ignoreCluster)
+function RH_HarvestTracker:areFieldsPhysicallyConnected(farmId, fieldIdA, fieldIdB, ignoreCluster)
     if not fieldIdA or not fieldIdB or fieldIdA <= 0 or fieldIdB <= 0 or fieldIdA == fieldIdB then
         return false
     end
@@ -185,7 +185,7 @@ function RHM_HarvestTracker:areFieldsPhysicallyConnected(farmId, fieldIdA, field
         end
     end
 
-    -- Authoritative ground-truth check via RHM_FieldScanner connected-component BFS
+    -- Authoritative ground-truth check via RH_FieldScanner connected-component BFS
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         local compA = (scanner.getServerComponentByFieldId and scanner:getServerComponentByFieldId(farmId, fieldIdA))
@@ -227,7 +227,7 @@ end
 
 ---EN: Discovers all connected/merged fields via transitive Breadth-First Search (BFS) graph traversal.
 ---UA: Проактивно виявляє всі зв'язані/об'єднані поля за допомогою транзитивного хвильового пошуку (BFS).
-function RHM_HarvestTracker:discoverAndClusterMergedFields(farmId, startFieldId, combine)
+function RH_HarvestTracker:discoverAndClusterMergedFields(farmId, startFieldId, combine)
     if not g_currentMission:getIsServer() then return end
     if not startFieldId or startFieldId <= 0 then return end
     local farm = self:getFarmData(farmId or 1)
@@ -284,13 +284,13 @@ function RHM_HarvestTracker:discoverAndClusterMergedFields(farmId, startFieldId,
         end
 
         local memberStr = table.concat(sortedMembers, ", ")
-        rhm_log(string.format("[RHM_HarvestTracker] Transitive Field Cluster active: Master Field %d (Members: [%s])", masterId, memberStr))
+        rh_log(string.format("[RH_HarvestTracker] Transitive Field Cluster active: Master Field %d (Members: [%s])", masterId, memberStr))
     end
 end
 
 ---EN: Clusters a member field under a master field, merging existing stats and clusters
 ---UA: Об'єднує підпорядковане поле з майстер-полем у єдиний кластер
-function RHM_HarvestTracker:clusterFields(farmId, masterId, memberId)
+function RH_HarvestTracker:clusterFields(farmId, masterId, memberId)
     if not g_currentMission:getIsServer() then return end
     if not masterId or not memberId or masterId <= 0 or memberId <= 0 or masterId == memberId then return end
     local farm = self:getFarmData(farmId or 1)
@@ -376,7 +376,7 @@ end
 
 ---EN: Removes a member field from its cluster
 ---UA: Вилучає поле з кластера
-function RHM_HarvestTracker:unclusterField(farmId, memberId)
+function RH_HarvestTracker:unclusterField(farmId, memberId)
     if not g_currentMission:getIsServer() then return end
     if not memberId or memberId <= 0 then return end
     local farm = self:getFarmData(farmId or 1)
@@ -401,7 +401,7 @@ end
 
 ---EN: Returns sorted list of all member fields in a cluster
 ---UA: Повертає відсортований список усіх номерів полів у кластері
-function RHM_HarvestTracker:getClusterMembers(farmId, masterId)
+function RH_HarvestTracker:getClusterMembers(farmId, masterId)
     local farm = self:getFarmData(farmId or 1)
     if not farm or not masterId or masterId <= 0 then return { masterId or 0 } end
     local trueMaster = (farm.fieldClusterMembers and farm.fieldClusterMembers[masterId]) or masterId

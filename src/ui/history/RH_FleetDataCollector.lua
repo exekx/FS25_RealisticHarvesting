@@ -1,19 +1,19 @@
 -- EN: Fleet vehicle discovery, ownership/rental classification, cutter width resolution, and table builder.
--- UA: Пошук техніки парку, класифікація власності/оренди, ширина жатки та збір таблиці для RHM_HarvestHistoryFleet.
+-- UA: Пошук техніки парку, класифікація власності/оренди, ширина жатки та збір таблиці для RH_HarvestHistoryFleet.
 
 local safeL10n = RH_UIWidgets.tr
 
 local function getActivePlayerFarmId()
-    if RHM_Api and RHM_Api.getActiveFarmId then
-        return RHM_Api.getActiveFarmId()
+    if RH_Api and RH_Api.getActiveFarmId then
+        return RH_Api.getActiveFarmId()
     end
     return 1
 end
 
 local function getVehicleRentalState(vehicle)
     if not vehicle then return false, false end
-    if RHM_HarvestTracker and RHM_HarvestTracker.getVehicleRentalState then
-        return RHM_HarvestTracker.getVehicleRentalState(vehicle)
+    if RH_HarvestTracker and RH_HarvestTracker.getVehicleRentalState then
+        return RH_HarvestTracker.getVehicleRentalState(vehicle)
     end
     local isMission = false
     local isLeased = false
@@ -142,7 +142,7 @@ local function isHarvesterVehicle(vehicle)
     end
 
     -- 1. Direct specialization table check on vehicle
-    if vehicle.spec_rhm_Combine ~= nil 
+    if vehicle.spec_rh_Combine ~= nil 
        or vehicle.spec_combine ~= nil 
        or vehicle.spec_forageHarvester ~= nil 
        or vehicle.spec_cottonHarvester ~= nil
@@ -235,15 +235,15 @@ end
 
 local function getHarvesterWorkingWidth(targetHarv, vehicle)
     local widthM = 0
-    local rhmSpec = targetHarv.spec_rhm_Combine or (vehicle and vehicle.spec_rhm_Combine)
-    if rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastHeaderWidth and rhmSpec.loadCalculator.lastHeaderWidth > 0 then
-        widthM = rhmSpec.loadCalculator.lastHeaderWidth
+    local rhSpec = targetHarv.spec_rh_Combine or (vehicle and vehicle.spec_rh_Combine)
+    if rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.lastHeaderWidth and rhSpec.loadCalculator.lastHeaderWidth > 0 then
+        widthM = rhSpec.loadCalculator.lastHeaderWidth
     end
 
     if widthM <= 0 then
         local cutters = nil
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            cutters = rhm_Combine.getAllAttachedCutters(targetHarv)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            cutters = RH_Combine.getAllAttachedCutters(targetHarv)
         elseif targetHarv.spec_combine and targetHarv.spec_combine.attachedCutters then
             cutters = targetHarv.spec_combine.attachedCutters
         end
@@ -340,7 +340,7 @@ local function getAllVehicles()
     return list
 end
 
-function RHM_HarvestHistoryFleet:updateTables()
+function RH_HarvestHistoryFleet:updateTables()
     local farmId = getActivePlayerFarmId()
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
@@ -373,9 +373,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                                  or (targetHarv.getFullName and targetHarv:getFullName())
                                  or (vehicle.getFullName and vehicle:getFullName())
                                  or "Harvester"
-                    local stripSuffix = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) or function(s) return s end
+                    local stripSuffix = (RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix) or function(s) return s end
                     local baseName = stripSuffix(rawName)
-                    local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(targetHarv or vehicle)) or vehicle.configFileName or baseName
+                    local machineKey = (RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(targetHarv or vehicle)) or vehicle.configFileName or baseName
 
                     -- Disambiguation for multiple vehicles of the same model
                     modelCount[baseName] = (modelCount[baseName] or 0) + 1
@@ -415,21 +415,21 @@ function RHM_HarvestHistoryFleet:updateTables()
                     local isTurnedOn = isThresherOn or isMotorRunning
 
                     local isAiActive = false
-                    if rhm_Combine and rhm_Combine.isAiWorkerActive then
-                        isAiActive = rhm_Combine.isAiWorkerActive(vehicle) or rhm_Combine.isAiWorkerActive(targetHarv)
+                    if RH_Combine and RH_Combine.isAiWorkerActive then
+                        isAiActive = RH_Combine.isAiWorkerActive(vehicle) or RH_Combine.isAiWorkerActive(targetHarv)
                     else
                         isAiActive = (vehicle.getIsAIActive and vehicle:getIsAIActive()) or (targetHarv.getIsAIActive and targetHarv:getIsAIActive())
                     end
 
-                    local driverStr = (g_i18n and g_i18n:hasText("rhm_driver_parked") and g_i18n:getText("rhm_driver_parked")) or "Parked"
+                    local driverStr = (g_i18n and g_i18n:hasText("rh_driver_parked") and g_i18n:getText("rh_driver_parked")) or "Parked"
                     if isAiActive then
                         local isCp = (vehicle.getIsCpActive and vehicle:getIsCpActive()) 
                                   or (vehicle.cp and (vehicle.cp.isDriving or vehicle.cp.isFieldWorkActive))
                                   or (targetHarv.getIsCpActive and targetHarv:getIsCpActive())
                         if isCp then
-                            driverStr = (g_i18n and g_i18n:hasText("rhm_driver_cp_ai") and g_i18n:getText("rhm_driver_cp_ai")) or "AI Worker"
+                            driverStr = (g_i18n and g_i18n:hasText("rh_driver_cp_ai") and g_i18n:getText("rh_driver_cp_ai")) or "AI Worker"
                         else
-                            driverStr = (g_i18n and g_i18n:hasText("rhm_driver_hired_ai") and g_i18n:getText("rhm_driver_hired_ai")) or "AI Worker"
+                            driverStr = (g_i18n and g_i18n:hasText("rh_driver_hired_ai") and g_i18n:getText("rh_driver_hired_ai")) or "AI Worker"
                         end
                     elseif isControlled then
                         local playerName = nil
@@ -482,15 +482,15 @@ function RHM_HarvestHistoryFleet:updateTables()
                         if playerName and playerName ~= "" then
                             driverStr = playerName
                         else
-                            driverStr = (g_i18n and g_i18n:hasText("rhm_driver_player") and g_i18n:getText("rhm_driver_player")) or "Player"
+                            driverStr = (g_i18n and g_i18n:hasText("rh_driver_player") and g_i18n:getText("rh_driver_player")) or "Player"
                         end
                     elseif isTurnedOn then
-                        driverStr = (g_i18n and g_i18n:hasText("rhm_driver_idle_on") and g_i18n:getText("rhm_driver_idle_on")) or "Running (Idle)"
+                        driverStr = (g_i18n and g_i18n:hasText("rh_driver_idle_on") and g_i18n:getText("rh_driver_idle_on")) or "Running (Idle)"
                     end
 
                     -- Machine trip resolution from vehicle spec or isolated tracker entry
-                    local mTrip = (targetHarv and targetHarv.spec_rhm_Combine and targetHarv.spec_rhm_Combine.trip)
-                               or (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.trip)
+                    local mTrip = (targetHarv and targetHarv.spec_rh_Combine and targetHarv.spec_rh_Combine.trip)
+                               or (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.trip)
                     if not mTrip and farm and farm.combineTrips then
                         mTrip = farm.combineTrips[machineKey]
                     end
@@ -499,24 +499,24 @@ function RHM_HarvestHistoryFleet:updateTables()
                     end
 
                     -- Field location & status
-                    local fieldStr = safeL10n("rhm_field_yard", "Yard / Base")
+                    local fieldStr = safeL10n("rh_field_yard", "Yard / Base")
                     local onField = false
                     local isOwnedLand = false
                     local checkNode = vehicle.rootNode or targetHarv.rootNode
                     local fId, fmlId = 0, 0
                     if checkNode then
                         local wx, _, wz = getWorldTranslation(checkNode)
-                        if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
-                            _, fId, fmlId = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, targetHarv or vehicle)
+                        if RH_HarvestTracker and RH_HarvestTracker.getFieldAtWorldPosition then
+                            _, fId, fmlId = RH_HarvestTracker.getFieldAtWorldPosition(wx, wz, targetHarv or vehicle)
                         end
                     end
 
                     if fId and fId > 0 then
                         onField = true
-                        fieldStr = string.format(safeL10n("rhm_field_format", "Field %d"), fId)
+                        fieldStr = string.format(safeL10n("rh_field_format", "Field %d"), fId)
                     elseif fId and fId < 0 then
                         onField = true
-                        fieldStr = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), math.abs(fId))
+                        fieldStr = string.format(safeL10n("rh_map_field_custom_fmt", "Custom Field #%d"), math.abs(fId))
                     else
                         onField = false
                         isOwnedLand = false
@@ -524,9 +524,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                             isOwnedLand = (g_farmlandManager:getFarmlandOwner(fmlId) == farmId)
                         end
                         if isOwnedLand then
-                            fieldStr = safeL10n("rhm_field_yard", "Yard / Base")
+                            fieldStr = safeL10n("rh_field_yard", "Yard / Base")
                         else
-                            fieldStr = safeL10n("rhm_field_transit", "In Transit")
+                            fieldStr = safeL10n("rh_field_transit", "In Transit")
                         end
                     end
 
@@ -535,8 +535,8 @@ function RHM_HarvestHistoryFleet:updateTables()
                     -- Check cutter active attachment state
                     local hasCutterOn = false
                     local cutters = nil
-                    if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-                        cutters = rhm_Combine.getAllAttachedCutters(targetHarv)
+                    if RH_Combine and RH_Combine.getAllAttachedCutters then
+                        cutters = RH_Combine.getAllAttachedCutters(targetHarv)
                     elseif targetHarv.spec_combine and targetHarv.spec_combine.attachedCutters then
                         cutters = targetHarv.spec_combine.attachedCutters
                     end
@@ -557,9 +557,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                         end
                     end
 
-                    local rhmSpec = targetHarv.spec_rhm_Combine or vehicle.spec_rhm_Combine
-                    local liveTph = (rhmSpec and rhmSpec.data and rhmSpec.data.tonPerHour) or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.tonPerHour) or 0
-                    local liveAvgTph = (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.avgTonPerHour) or 0
+                    local rhSpec = targetHarv.spec_rh_Combine or vehicle.spec_rh_Combine
+                    local liveTph = (rhSpec and rhSpec.data and rhSpec.data.tonPerHour) or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.tonPerHour) or 0
+                    local liveAvgTph = (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.avgTonPerHour) or 0
 
                     -- Real-time Activity Status
                     local statusText = ""
@@ -567,7 +567,7 @@ function RHM_HarvestHistoryFleet:updateTables()
                     local isCutting = false
                     if liveTph > 0.5 or liveAvgTph > 0.5 then
                         isCutting = true
-                    elseif rhmSpec and rhmSpec.lastRawArea and rhmSpec.lastRawArea > 0 then
+                    elseif rhSpec and rhSpec.lastRawArea and rhSpec.lastRawArea > 0 then
                         isCutting = true
                     elseif targetHarv.spec_combine and targetHarv.spec_combine.lastArea and targetHarv.spec_combine.lastArea > 0 then
                         isCutting = true
@@ -581,41 +581,41 @@ function RHM_HarvestHistoryFleet:updateTables()
                             onField = true
                             if mTrip and mTrip.fieldId and mTrip.fieldId > 0 then
                                 fId = mTrip.fieldId
-                                fieldStr = string.format((g_i18n and g_i18n:hasText("rhm_field_format") and g_i18n:getText("rhm_field_format")) or "Field %d", fId)
+                                fieldStr = string.format((g_i18n and g_i18n:hasText("rh_field_format") and g_i18n:getText("rh_field_format")) or "Field %d", fId)
                             elseif fmlId and fmlId > 0 then
                                 fId = fmlId
-                                fieldStr = string.format((g_i18n and g_i18n:hasText("rhm_field_format") and g_i18n:getText("rhm_field_format")) or "Field %d", fId)
+                                fieldStr = string.format((g_i18n and g_i18n:hasText("rh_field_format") and g_i18n:getText("rh_field_format")) or "Field %d", fId)
                             end
                         end
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_harvesting") and g_i18n:getText("rhm_status_harvesting")) or "Harvesting"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_harvesting") and g_i18n:getText("rh_status_harvesting")) or "Harvesting"
                         statusCode = "HARVESTING"
                     elseif onField and isTurnedOn and speedKmh <= 0.5 then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_on_field_idle") and g_i18n:getText("rhm_status_on_field_idle")) or "On Field (Idling)"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_on_field_idle") and g_i18n:getText("rh_status_on_field_idle")) or "On Field (Idling)"
                         statusCode = "IDLE"
                     elseif onField and not isTurnedOn then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_on_field_stopped") and g_i18n:getText("rhm_status_on_field_stopped")) or "On Field (Stopped)"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_on_field_stopped") and g_i18n:getText("rh_status_on_field_stopped")) or "On Field (Stopped)"
                         statusCode = "PARKED"
                     elseif onField and speedKmh > 0.5 then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_in_transit") and g_i18n:getText("rhm_status_in_transit")) or "In Transit"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_in_transit") and g_i18n:getText("rh_status_in_transit")) or "In Transit"
                         statusCode = "TRANSIT"
                     elseif not onField and speedKmh > 0.5 then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_in_transit") and g_i18n:getText("rhm_status_in_transit")) or "In Transit"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_in_transit") and g_i18n:getText("rh_status_in_transit")) or "In Transit"
                         statusCode = "TRANSIT"
                     elseif not onField and isTurnedOn then
                         if isOwnedLand then
-                            statusText = (g_i18n and g_i18n:hasText("rhm_status_idle_yard") and g_i18n:getText("rhm_status_idle_yard")) or "At Base (Idling)"
+                            statusText = (g_i18n and g_i18n:hasText("rh_status_idle_yard") and g_i18n:getText("rh_status_idle_yard")) or "At Base (Idling)"
                         else
-                            statusText = (g_i18n and g_i18n:hasText("rhm_status_idle_offbase") and g_i18n:getText("rhm_status_idle_offbase")) or "Idling"
+                            statusText = (g_i18n and g_i18n:hasText("rh_status_idle_offbase") and g_i18n:getText("rh_status_idle_offbase")) or "Idling"
                         end
                         statusCode = "IDLE"
                     elseif isControlled then
-                        statusText = (g_i18n and g_i18n:hasText("rhm_status_in_cab") and g_i18n:getText("rhm_status_in_cab")) or "Occupied"
+                        statusText = (g_i18n and g_i18n:hasText("rh_status_in_cab") and g_i18n:getText("rh_status_in_cab")) or "Occupied"
                         statusCode = "OCCUPIED"
                     else
                         if isOwnedLand then
-                            statusText = (g_i18n and g_i18n:hasText("rhm_status_parked_yard") and g_i18n:getText("rhm_status_parked_yard")) or "Parked at Base"
+                            statusText = (g_i18n and g_i18n:hasText("rh_status_parked_yard") and g_i18n:getText("rh_status_parked_yard")) or "Parked at Base"
                         else
-                            statusText = (g_i18n and g_i18n:hasText("rhm_status_parked_offbase") and g_i18n:getText("rhm_status_parked_offbase")) or "Parked"
+                            statusText = (g_i18n and g_i18n:hasText("rh_status_parked_offbase") and g_i18n:getText("rh_status_parked_offbase")) or "Parked"
                         end
                         statusCode = "PARKED"
                     end
@@ -720,9 +720,9 @@ function RHM_HarvestHistoryFleet:updateTables()
                         end
                     end
 
-                    -- 3. Live RHM combine spec
-                    if cropStr == "--" and rhmSpec and rhmSpec.lastFillType and rhmSpec.lastFillType ~= FillType.UNKNOWN and g_fillTypeManager then
-                        local ftDesc = g_fillTypeManager:getFillTypeByIndex(rhmSpec.lastFillType)
+                    -- 3. Live RH combine spec
+                    if cropStr == "--" and rhSpec and rhSpec.lastFillType and rhSpec.lastFillType ~= FillType.UNKNOWN and g_fillTypeManager then
+                        local ftDesc = g_fillTypeManager:getFillTypeByIndex(rhSpec.lastFillType)
                         if ftDesc and ftDesc.title then cropStr = ftDesc.title end
                     end
 
@@ -764,8 +764,8 @@ function RHM_HarvestHistoryFleet:updateTables()
                     end
 
                     -- Telemetry metrics
-                    local engineLoad = (rhmSpec and rhmSpec.data and rhmSpec.data.load and (rhmSpec.data.load / 100.0))
-                                    or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.engineLoad) or 0
+                    local engineLoad = (rhSpec and rhSpec.data and rhSpec.data.load and (rhSpec.data.load / 100.0))
+                                    or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.engineLoad) or 0
                     if engineLoad == 0 and vehicle.spec_motorized and vehicle.spec_motorized.motor then
                         if vehicle.spec_motorized.actualLoadPercentage then
                             engineLoad = vehicle.spec_motorized.actualLoadPercentage
@@ -773,14 +773,14 @@ function RHM_HarvestHistoryFleet:updateTables()
                             engineLoad = vehicle.spec_motorized.motor.lastMotorRpmPercentage
                         end
                     end
-                    local cropLoss = (rhmSpec and rhmSpec.data and rhmSpec.data.cropLoss)
-                                  or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.cropLoss) or 0
-                    local tonPerHour = (rhmSpec and rhmSpec.data and rhmSpec.data.tonPerHour)
-                                    or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator:getTonPerHour()) or 0
-                    local currentYield = (rhmSpec and rhmSpec.data and rhmSpec.data.yield)
-                                      or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentYield) or 0
-                    local lastYield = (rhmSpec and rhmSpec.data and rhmSpec.data.lastValidYield)
-                                    or (rhmSpec and rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastValidYield) or 0
+                    local cropLoss = (rhSpec and rhSpec.data and rhSpec.data.cropLoss)
+                                  or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.cropLoss) or 0
+                    local tonPerHour = (rhSpec and rhSpec.data and rhSpec.data.tonPerHour)
+                                    or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator:getTonPerHour()) or 0
+                    local currentYield = (rhSpec and rhSpec.data and rhSpec.data.yield)
+                                      or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.currentYield) or 0
+                    local lastYield = (rhSpec and rhSpec.data and rhSpec.data.lastValidYield)
+                                    or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.lastValidYield) or 0
                     local damage = (targetHarv.getDamageAmount and targetHarv:getDamageAmount())
                         or (vehicle.getDamageAmount and vehicle:getDamageAmount()) or 0
 
@@ -806,31 +806,31 @@ function RHM_HarvestHistoryFleet:updateTables()
 
                     local avgYield = 0
                     if mTrip and mTrip.harvestedAreaHa and mTrip.harvestedAreaHa > 0.01 and totalHarvestedL > 0 then
-                        local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(mTrip.fillTypeIndex or
+                        local cDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and RH_UnitConverter.getCropDensityTonsPerLiter(mTrip.fillTypeIndex or
                             mTrip.cropName)) or 0.00075
                         local massKg = mTrip.harvestedMassKg or (totalHarvestedL * cDensity * 1000.0)
                         avgYield = (massKg * 0.001) / mTrip.harvestedAreaHa
                     elseif farm and farm.currentTrip and farm.currentTrip.harvestedAreaHa and farm.currentTrip.harvestedAreaHa > 0.01 and (farm.currentTrip.lastMachineKey ==
                         machineKey or isControlled) then
-                        local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and
-                            RHM_UnitConverter.getCropDensityTonsPerLiter(farm.currentTrip.fillTypeIndex or farm.currentTrip.cropName)) or 0.00075
+                        local cDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and
+                            RH_UnitConverter.getCropDensityTonsPerLiter(farm.currentTrip.fillTypeIndex or farm.currentTrip.cropName)) or 0.00075
                         avgYield = ((farm.currentTrip.harvestedMassKg or (farm.currentTrip.harvestedLiters * cDensity * 1000.0)) * 0.001) / farm.currentTrip.harvestedAreaHa
                     end
 
                     local totalBio = totalHarvestedL + totalLostL
                     local fleetLossPct = (totalBio > 0 and totalLostL > 0) and ((totalLostL / totalBio) * 100.0) or cropLoss
-                    local rank = RHM_HarvestTracker.calculateEfficiencyRank(fleetLossPct)
+                    local rank = RH_HarvestTracker.calculateEfficiencyRank(fleetLossPct)
                     local workSecs = (stat and stat.workSeconds) or 0
                     if mTrip and (mTrip.sessionDuration or 0) > workSecs then
                         workSecs = mTrip.sessionDuration
                     end
-                    if rhmSpec and rhmSpec.trip and (rhmSpec.trip.workSeconds or 0) > workSecs then
-                        workSecs = rhmSpec.trip.workSeconds
+                    if rhSpec and rhSpec.trip and (rhSpec.trip.workSeconds or 0) > workSecs then
+                        workSecs = rhSpec.trip.workSeconds
                     end
                     local opHours = workSecs / 3600.0
 
                     local resolvedFillTypeIdx = (mTrip and mTrip.fillTypeIndex and mTrip.fillTypeIndex ~= FillType.UNKNOWN and mTrip.fillTypeIndex)
-                        or (rhmSpec and rhmSpec.lastFillType and rhmSpec.lastFillType ~= FillType.UNKNOWN and rhmSpec.lastFillType)
+                        or (rhSpec and rhSpec.lastFillType and rhSpec.lastFillType ~= FillType.UNKNOWN and rhSpec.lastFillType)
                         or nil
                     local resolvedRawCrop = (mTrip and mTrip.cropName and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" and mTrip.cropName) or nil
                     local resolvedHarvMassKg = (mTrip and mTrip.harvestedMassKg and mTrip.harvestedMassKg > 0 and mTrip.harvestedMassKg) or nil
@@ -874,11 +874,11 @@ function RHM_HarvestHistoryFleet:updateTables()
         end
 
     -- Incorporate offline stored fleet stats for SOLD/ARCHIVED farm combines (strictly excluding contract/mission and leased machines)
-    local stripSuffix = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) or function(s) return s end
+    local stripSuffix = (RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix) or function(s) return s end
     for mKey, v in pairs(fleetStats) do
         local mName = stripSuffix(v.name or "Harvester")
         local cleanMKey = stripSuffix(mKey)
-        local isMission = (RHM_HarvestTracker and RHM_HarvestTracker.isMissionCombine and RHM_HarvestTracker.isMissionCombine(nil, mName, mKey)) or v.isMission or false
+        local isMission = (RH_HarvestTracker and RH_HarvestTracker.isMissionCombine and RH_HarvestTracker.isMissionCombine(nil, mName, mKey)) or v.isMission or false
         local isLeased = v.isLeased or v.isRental or false
         if not isMission and not isLeased then
             local alreadyListed = false
@@ -894,11 +894,11 @@ function RHM_HarvestHistoryFleet:updateTables()
             if not alreadyListed then
                 local totalBio = (v.totalHarvested or 0) + (v.totalLost or 0)
                 local lossPct = (totalBio > 0) and (((v.totalLost or 0) / totalBio) * 100.0) or 0
-                local rank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
+                local rank = RH_HarvestTracker.calculateEfficiencyRank(lossPct)
 
-                local soldBadge = (g_i18n and g_i18n:hasText("rhm_field_sold") and g_i18n:getText("rhm_field_sold")) or "[Sold]"
-                local soldDriver = (g_i18n and g_i18n:hasText("rhm_driver_sold") and g_i18n:getText("rhm_driver_sold")) or "Decommissioned"
-                local soldStatus = (g_i18n and g_i18n:hasText("rhm_status_sold") and g_i18n:getText("rhm_status_sold")) or "Sold (Archived)"
+                local soldBadge = (g_i18n and g_i18n:hasText("rh_field_sold") and g_i18n:getText("rh_field_sold")) or "[Sold]"
+                local soldDriver = (g_i18n and g_i18n:hasText("rh_driver_sold") and g_i18n:getText("rh_driver_sold")) or "Decommissioned"
+                local soldStatus = (g_i18n and g_i18n:hasText("rh_status_sold") and g_i18n:getText("rh_status_sold")) or "Sold (Archived)"
 
                 table.insert(rawFleet, {
                     vehicle = nil,
@@ -971,9 +971,9 @@ function RHM_HarvestHistoryFleet:updateTables()
     end)
 
     if #self.fleetData == 0 then
-        local emptyMsg = (g_i18n and g_i18n:hasText("rhm_fleet_no_combines") and g_i18n:getText("rhm_fleet_no_combines")) or "No Harvesters Found"
+        local emptyMsg = (g_i18n and g_i18n:hasText("rh_fleet_no_combines") and g_i18n:getText("rh_fleet_no_combines")) or "No Harvesters Found"
         if mode == "sold" then
-            emptyMsg = (g_i18n and g_i18n:hasText("rhm_fleet_no_sold_combines") and g_i18n:getText("rhm_fleet_no_sold_combines")) or "No Sold Harvesters in Archive"
+            emptyMsg = (g_i18n and g_i18n:hasText("rh_fleet_no_sold_combines") and g_i18n:getText("rh_fleet_no_sold_combines")) or "No Sold Harvesters in Archive"
         end
         table.insert(self.fleetData, {
             name = emptyMsg,
@@ -1000,10 +1000,10 @@ function RHM_HarvestHistoryFleet:updateTables()
     end
 
     -- Auto-select the combine the player is currently sitting in
-    local playerCombine = RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine and RHM_HarvestTracker.findPlayerEnteredCombine()
+    local playerCombine = RH_HarvestTracker and RH_HarvestTracker.findPlayerEnteredCombine and RH_HarvestTracker.findPlayerEnteredCombine()
     local playerIndex = nil
     if playerCombine then
-        local pKey = RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(playerCombine)
+        local pKey = RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(playerCombine)
         for idx, entry in ipairs(self.fleetData) do
             if entry.vehicle == playerCombine or (entry.vehicle and playerCombine and entry.vehicle.rootVehicle == playerCombine.rootVehicle) or (pKey and entry.machineKey == pKey) then
                 playerIndex = idx

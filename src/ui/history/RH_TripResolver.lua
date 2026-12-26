@@ -6,11 +6,11 @@
 RH_TripResolver = {}
 
 local function resolveActiveCombineAndFarm(targetCombine)
-    local farmId = (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId()) or 1
+    local farmId = (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId()) or 1
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local farm = tracker and tracker:getFarmData(farmId)
     local activeCombine = targetCombine
-        or (RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine and RHM_HarvestTracker.findPlayerEnteredCombine())
+        or (RH_HarvestTracker and RH_HarvestTracker.findPlayerEnteredCombine and RH_HarvestTracker.findPlayerEnteredCombine())
 
     if activeCombine and activeCombine.getOwnerFarmId then
         local cFarmId = activeCombine:getOwnerFarmId()
@@ -29,11 +29,11 @@ function RH_TripResolver.getActiveTrip(frame, aggregateFleet)
     -- 1. If player is currently driving or sitting in a combine, track this specific combine
     if activeCombine then
         local trip = nil
-        local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey
-            and RHM_HarvestTracker.getMachineKey(activeCombine)) or activeCombine.configFileName or "Harvester"
+        local machineKey = (RH_HarvestTracker and RH_HarvestTracker.getMachineKey
+            and RH_HarvestTracker.getMachineKey(activeCombine)) or activeCombine.configFileName or "Harvester"
 
-        if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.trip then
-            trip = activeCombine.spec_rhm_Combine.trip
+        if activeCombine.spec_rh_Combine and activeCombine.spec_rh_Combine.trip then
+            trip = activeCombine.spec_rh_Combine.trip
         end
 
         if farm and farm.combineTrips and farm.combineTrips[machineKey] then
@@ -69,7 +69,7 @@ function RH_TripResolver.getActiveTrip(frame, aggregateFleet)
                     qualityCrkSum = 0,
                     qualityVolL = 0,
                     qualityWetExSum = 0,
-                    efficiencyRank = RHM_HarvestTracker.RANK_A,
+                    efficiencyRank = RH_HarvestTracker.RANK_A,
                     reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                     isActive = false,
                 }
@@ -79,8 +79,8 @@ function RH_TripResolver.getActiveTrip(frame, aggregateFleet)
                 end
             end
 
-            if activeCombine.spec_rhm_Combine then
-                activeCombine.spec_rhm_Combine.trip = trip
+            if activeCombine.spec_rh_Combine then
+                activeCombine.spec_rh_Combine.trip = trip
             end
             return trip, activeCombine, farmId
         end
@@ -122,8 +122,8 @@ function RH_TripResolver.getActiveTrip(frame, aggregateFleet)
             if agg then
                 local bio = (agg.harvestedLiters or 0) + (agg.lostLiters or 0)
                 local lossPct = (bio > 0) and (((agg.lostLiters or 0) / bio) * 100.0) or 0
-                agg.efficiencyRank = (RHM_HarvestTracker and RHM_HarvestTracker.calculateEfficiencyRank)
-                    and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
+                agg.efficiencyRank = (RH_HarvestTracker and RH_HarvestTracker.calculateEfficiencyRank)
+                    and RH_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
                 return agg, nil, farmId
             end
         else

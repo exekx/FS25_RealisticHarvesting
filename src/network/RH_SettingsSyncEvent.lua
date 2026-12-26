@@ -2,10 +2,10 @@
 --     Sent by an admin client to the server, then the server rebroadcasts to all other clients.
 -- UA: Мережева подія для синхронізації серверних налаштувань (складність, перемикачі) між сервером і клієнтами.
 --     Надсилається клієнтом-адміністратором на сервер, після чого сервер ретранслює всім іншим клієнтам.
-RHM_SettingsSyncEvent = {}
-local SettingsSyncEvent_mt = Class(RHM_SettingsSyncEvent, Event)
+RH_SettingsSyncEvent = {}
+local SettingsSyncEvent_mt = Class(RH_SettingsSyncEvent, Event)
 
-InitEventClass(RHM_SettingsSyncEvent, "RHM_SettingsSyncEvent")
+InitEventClass(RH_SettingsSyncEvent, "RH_SettingsSyncEvent")
 
 local integerSettings = RH_SettingsSchema.SERVER_INT_MAX
 
@@ -13,22 +13,22 @@ local function isServerSetting(name)
     return RH_SettingsSchema.isServerSetting(name)
 end
 
-function RHM_SettingsSyncEvent.emptyNew()
+function RH_SettingsSyncEvent.emptyNew()
     return Event.new(SettingsSyncEvent_mt)
 end
 
-function RHM_SettingsSyncEvent.new(settings, settingName)
-    local self = RHM_SettingsSyncEvent.emptyNew()
+function RH_SettingsSyncEvent.new(settings, settingName)
+    local self = RH_SettingsSyncEvent.emptyNew()
     self.settingName = settingName or ""
-    for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
+    for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
         self[key] = settings[key]
     end
     return self
 end
 
-function RHM_SettingsSyncEvent:writeStream(streamId, connection)
+function RH_SettingsSyncEvent:writeStream(streamId, connection)
     streamWriteString(streamId, self.settingName)
-    for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
+    for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
         if self.settingName == "" or self.settingName == key then
             if integerSettings[key] then
                 local iv = self[key]
@@ -40,9 +40,9 @@ function RHM_SettingsSyncEvent:writeStream(streamId, connection)
     end
 end
 
-function RHM_SettingsSyncEvent:readStream(streamId, connection)
+function RH_SettingsSyncEvent:readStream(streamId, connection)
     self.settingName = streamReadString(streamId)
-    for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
+    for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
         if self.settingName == "" or self.settingName == key then
             if integerSettings[key] then
                 self[key] = streamReadUInt8(streamId)
@@ -54,7 +54,7 @@ function RHM_SettingsSyncEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_SettingsSyncEvent:run(connection)
+function RH_SettingsSyncEvent:run(connection)
     local manager = g_realisticHarvestManager
     local settings = manager and manager.settings
     if not settings then return end
@@ -65,10 +65,10 @@ function RHM_SettingsSyncEvent:run(connection)
     if isServer then
         if not connection or connection:getIsServer() then return end
         if not RH_NetworkAuth.isConnectionMasterUser(connection) then
-            rhm_log("RHM [Network]: RHM_SettingsSyncEvent rejected (connection is not master user)")
+            rh_log("RH [Network]: RH_SettingsSyncEvent rejected (connection is not master user)")
             return
         end
-        for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
+        for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
             if (name == "" or name == key) and integerSettings[key] then
                 local value = self[key]
                 local maxVal = integerSettings[key]
@@ -79,7 +79,7 @@ function RHM_SettingsSyncEvent:run(connection)
         return
     end
 
-    for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
+    for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
         if name == "" or name == key then settings[key] = self[key] end
     end
     if (name == "" or name == "autoResetTripMode") and manager.harvestTracker then
@@ -90,11 +90,11 @@ function RHM_SettingsSyncEvent:run(connection)
             end
         end
     end
-    if (name == "" or name == "enableIndependentLaunch") and RHMSettings and RHMSettings.refreshAllCutterLaunchStates then
-        RHMSettings.refreshAllCutterLaunchStates()
+    if (name == "" or name == "enableIndependentLaunch") and RH_Settings and RH_Settings.refreshAllCutterLaunchStates then
+        RH_Settings.refreshAllCutterLaunchStates()
     end
-    if (name == "" or name == "moistureSource" or name == "enableMoisture") and RHMSettings and RHMSettings.refreshAllCombineMoistureTelemetry then
-        RHMSettings.refreshAllCombineMoistureTelemetry()
+    if (name == "" or name == "moistureSource" or name == "enableMoisture") and RH_Settings and RH_Settings.refreshAllCombineMoistureTelemetry then
+        RH_Settings.refreshAllCombineMoistureTelemetry()
     end
     if (name == "" or name == "tierProgressionMode") and manager.hud then
         manager.hud.cachedCells = nil
@@ -103,7 +103,7 @@ function RHM_SettingsSyncEvent:run(connection)
     if isServer then
         manager.settingsManager:saveServerSettings(settings)
         -- Include the requester: only the server's accepted values are authoritative.
-        g_server:broadcastEvent(RHM_SettingsSyncEvent.new(settings, name))
+        g_server:broadcastEvent(RH_SettingsSyncEvent.new(settings, name))
     end
-    if RHMSettingsUI and RHMSettingsUI.refreshUI then RHMSettingsUI.refreshUI(settings) end
+    if RH_SettingsUI and RH_SettingsUI.refreshUI then RH_SettingsUI.refreshUI(settings) end
 end

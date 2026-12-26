@@ -1,55 +1,55 @@
 -- EN: Input action registration, external button-box bindings, modular carrier hooks, and cab camera callbacks.
 -- UA: Реєстрація дій вводу, зовнішні бінди, хуки модульних носіїв та колбеки камери кабіни.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
 -- EN: Global hook for non-combine vehicles in a modular system (e.g. NEXAT main tractor).
---     The standard rhm_Combine:onRegisterActionEvents only fires for vehicles that have spec_rhm_Combine.
+--     The standard RH_Combine:onRegisterActionEvents only fires for vehicles that have spec_rh_Combine.
 --     For NEXAT, the player drives the main tractor which doesn't. We solve this by hooking
 --     Vehicle.onRegisterActionEvents globally: if the vehicle doesn't have our spec but IS in
---     a hierarchy that contains one, we still register RHM_OPEN_MENU on it.
+--     a hierarchy that contains one, we still register RH_OPEN_MENU on it.
 -- UA: Глобальний хук для транспортних засобів шо не є комбайнами в модульній системі (напр. головний трактор NEXAT).
---     Стандартний rhm_Combine:onRegisterActionEvents викликається лише для засобів з spec_rhm_Combine.
+--     Стандартний RH_Combine:onRegisterActionEvents викликається лише для засобів з spec_rh_Combine.
 --     Для NEXAT гравець керує трактором який цього не має. Ми вирішуємо це хуком
---     глобального Vehicle.onRegisterActionEvents: якщо засіб не має нашої спец, але IE в ієрархії з нею, ми все одно реєструємо RHM_OPEN_MENU.
+--     глобального Vehicle.onRegisterActionEvents: якщо засіб не має нашої спец, але IE в ієрархії з нею, ми все одно реєструємо RH_OPEN_MENU.
 
-local RHM_EXTERNAL_CONTROL_ACTIONS = {
-    RHM_APPLY_AUTO_CALIB  = { type = "applyAuto" },
-    RHM_ROTOR_INC         = { param = "rotor", delta = 5, labelKey = "rhm_ui_rotor_speed", fallback = "Rotor Speed" },
-    RHM_ROTOR_DEC         = { param = "rotor", delta = -5, labelKey = "rhm_ui_rotor_speed", fallback = "Rotor Speed" },
-    RHM_CONCAVE_INC       = { param = "feeder", delta = 5, labelKey = "rhm_ui_feeder_speed", fallback = "Concave Clearance" },
-    RHM_CONCAVE_DEC       = { param = "feeder", delta = -5, labelKey = "rhm_ui_feeder_speed", fallback = "Concave Clearance" },
-    RHM_FAN_INC           = { param = "fan", delta = 5, labelKey = "rhm_ui_fan_speed", fallback = "Fan Speed" },
-    RHM_FAN_DEC           = { param = "fan", delta = -5, labelKey = "rhm_ui_fan_speed", fallback = "Fan Speed" },
-    RHM_UPPER_SIEVE_INC   = { param = "upperSieve", delta = 5, labelKey = "rhm_ui_upper_sieve", fallback = "Upper Sieve" },
-    RHM_UPPER_SIEVE_DEC   = { param = "upperSieve", delta = -5, labelKey = "rhm_ui_upper_sieve", fallback = "Upper Sieve" },
-    RHM_LOWER_SIEVE_INC   = { param = "lowerSieve", delta = 5, labelKey = "rhm_ui_lower_sieve", fallback = "Lower Sieve" },
-    RHM_LOWER_SIEVE_DEC   = { param = "lowerSieve", delta = -5, labelKey = "rhm_ui_lower_sieve", fallback = "Lower Sieve" },
-    RHM_TARGET_LOAD_INC   = { param = "targetEngineLoad", delta = 2, min = 70, max = 100, labelKey = "rhm_target_load", fallback = "Target Engine Load" },
-    RHM_TARGET_LOAD_DEC   = { param = "targetEngineLoad", delta = -2, min = 70, max = 100, labelKey = "rhm_target_load", fallback = "Target Engine Load" }
+local RH_EXTERNAL_CONTROL_ACTIONS = {
+    RH_APPLY_AUTO_CALIB  = { type = "applyAuto" },
+    RH_ROTOR_INC         = { param = "rotor", delta = 5, labelKey = "rh_ui_rotor_speed", fallback = "Rotor Speed" },
+    RH_ROTOR_DEC         = { param = "rotor", delta = -5, labelKey = "rh_ui_rotor_speed", fallback = "Rotor Speed" },
+    RH_CONCAVE_INC       = { param = "feeder", delta = 5, labelKey = "rh_ui_feeder_speed", fallback = "Concave Clearance" },
+    RH_CONCAVE_DEC       = { param = "feeder", delta = -5, labelKey = "rh_ui_feeder_speed", fallback = "Concave Clearance" },
+    RH_FAN_INC           = { param = "fan", delta = 5, labelKey = "rh_ui_fan_speed", fallback = "Fan Speed" },
+    RH_FAN_DEC           = { param = "fan", delta = -5, labelKey = "rh_ui_fan_speed", fallback = "Fan Speed" },
+    RH_UPPER_SIEVE_INC   = { param = "upperSieve", delta = 5, labelKey = "rh_ui_upper_sieve", fallback = "Upper Sieve" },
+    RH_UPPER_SIEVE_DEC   = { param = "upperSieve", delta = -5, labelKey = "rh_ui_upper_sieve", fallback = "Upper Sieve" },
+    RH_LOWER_SIEVE_INC   = { param = "lowerSieve", delta = 5, labelKey = "rh_ui_lower_sieve", fallback = "Lower Sieve" },
+    RH_LOWER_SIEVE_DEC   = { param = "lowerSieve", delta = -5, labelKey = "rh_ui_lower_sieve", fallback = "Lower Sieve" },
+    RH_TARGET_LOAD_INC   = { param = "targetEngineLoad", delta = 2, min = 70, max = 100, labelKey = "rh_target_load", fallback = "Target Engine Load" },
+    RH_TARGET_LOAD_DEC   = { param = "targetEngineLoad", delta = -2, min = 70, max = 100, labelKey = "rh_target_load", fallback = "Target Engine Load" }
 }
 
-local RHM_EXTERNAL_CONTROL_ACTION_ORDER = {
-    "RHM_APPLY_AUTO_CALIB",
-    "RHM_ROTOR_INC", "RHM_ROTOR_DEC",
-    "RHM_CONCAVE_INC", "RHM_CONCAVE_DEC",
-    "RHM_FAN_INC", "RHM_FAN_DEC",
-    "RHM_UPPER_SIEVE_INC", "RHM_UPPER_SIEVE_DEC",
-    "RHM_LOWER_SIEVE_INC", "RHM_LOWER_SIEVE_DEC",
-    "RHM_TARGET_LOAD_INC", "RHM_TARGET_LOAD_DEC"
+local RH_EXTERNAL_CONTROL_ACTION_ORDER = {
+    "RH_APPLY_AUTO_CALIB",
+    "RH_ROTOR_INC", "RH_ROTOR_DEC",
+    "RH_CONCAVE_INC", "RH_CONCAVE_DEC",
+    "RH_FAN_INC", "RH_FAN_DEC",
+    "RH_UPPER_SIEVE_INC", "RH_UPPER_SIEVE_DEC",
+    "RH_LOWER_SIEVE_INC", "RH_LOWER_SIEVE_DEC",
+    "RH_TARGET_LOAD_INC", "RH_TARGET_LOAD_DEC"
 }
 
 ---EN: Handles external keybind / button-box actions for combine calibration parameters.
 ---UA: Обробляє зовнішні дії (гарячі клавіші / панелі кнопок) для параметрів калібрування комбайна.
-function rhm_Combine.handleExternalControlAction(vehicle, actionName, inputValue, callbackState, isAnalog)
-    local cfg = RHM_EXTERNAL_CONTROL_ACTIONS[actionName]
+function RH_Combine.handleExternalControlAction(vehicle, actionName, inputValue, callbackState, isAnalog)
+    local cfg = RH_EXTERNAL_CONTROL_ACTIONS[actionName]
     if not cfg then return end
 
-    local combine = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.isRhmCombine and vehicle)
-        or (RHM_Api and RHM_Api.findCombine and RHM_Api.findCombine(vehicle))
-    if not combine or not combine.spec_rhm_Combine then return end
+    local combine = (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.isRhCombine and vehicle)
+        or (RH_Api and RH_Api.findCombine and RH_Api.findCombine(vehicle))
+    if not combine or not combine.spec_rh_Combine then return end
 
-    local spec = combine.spec_rhm_Combine
+    local spec = combine.spec_rh_Combine
     local mem = spec.combineMemory
     if not mem then return end
 
@@ -90,14 +90,14 @@ end
 
 ---EN: Registers external calibration control actions on the active vehicle (hidden from F1 help box).
 ---UA: Реєструє зовнішні дії керування калібруванням на активній техніці (приховано з вікна підказок F1).
-function rhm_Combine.registerExternalControlActions(vehicle, actionEventsTable)
+function RH_Combine.registerExternalControlActions(vehicle, actionEventsTable)
     if not vehicle or not actionEventsTable then return end
-    for _, actionName in ipairs(RHM_EXTERNAL_CONTROL_ACTION_ORDER) do
+    for _, actionName in ipairs(RH_EXTERNAL_CONTROL_ACTION_ORDER) do
         local inputAction = InputAction[actionName]
         if inputAction then
             local _, eventId = vehicle:addActionEvent(
                 actionEventsTable, inputAction, vehicle,
-                rhm_Combine.handleExternalControlAction,
+                RH_Combine.handleExternalControlAction,
                 false, true, false, true, nil, nil, true, true
             )
             if eventId then
@@ -112,21 +112,21 @@ function rhm_Combine.registerExternalControlActions(vehicle, actionEventsTable)
     end
 end
 
-local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgnoreSelection)
-    -- Skip if this is already a combine with our spec (handled by rhm_Combine:onRegisterActionEvents)
-    if not vehicle or vehicle.spec_rhm_Combine or not vehicle.isClient then
+local function RH_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgnoreSelection)
+    -- Skip if this is already a combine with our spec (handled by RH_Combine:onRegisterActionEvents)
+    if not vehicle or vehicle.spec_rh_Combine or not vehicle.isClient then
         return
     end
 
     local currentFrame = (g_currentMission and g_currentMission.frameIndex) or (g_currentMission and g_currentMission.time) or g_time or 1
-    if vehicle._rhmActionEventsFrame == currentFrame then
+    if vehicle._rhActionEventsFrame == currentFrame then
         return
     end
-    vehicle._rhmActionEventsFrame = currentFrame
+    vehicle._rhActionEventsFrame = currentFrame
 
     -- Clear existing action events table for non-combine vehicle first
-    if vehicle._rhmActionEvents then
-        vehicle:clearActionEventsTable(vehicle._rhmActionEvents)
+    if vehicle._rhActionEvents then
+        vehicle:clearActionEventsTable(vehicle._rhActionEvents)
     end
 
     local root = (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle or vehicle
@@ -148,7 +148,7 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
     local function hasCombineInHierarchy(v, visited)
         if not v or visited[v] then return false end
         visited[v] = true
-        if v.spec_rhm_Combine and v.spec_rhm_Combine.isRhmCombine == true then return true end
+        if v.spec_rh_Combine and v.spec_rh_Combine.isRhCombine == true then return true end
         local r = (v.getRootVehicle and v:getRootVehicle()) or v.rootVehicle
         if r and hasCombineInHierarchy(r, visited) then return true end
         local a = (v.getAttacherVehicle and v:getAttacherVehicle()) or v.attacherVehicle
@@ -165,13 +165,13 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
     local hasCombine = hasCombineInHierarchy(searchRoot, {})
 
     -- Register action events for this non-combine vehicle
-    if not vehicle._rhmActionEvents then
-        vehicle._rhmActionEvents = {}
+    if not vehicle._rhActionEvents then
+        vehicle._rhActionEvents = {}
     end
 
     if hasCombine then
-        if InputAction.RHM_OPEN_MENU then
-            local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_OPEN_MENU, vehicle,
+        if InputAction.RH_OPEN_MENU then
+            local _, eventId = vehicle:addActionEvent(vehicle._rhActionEvents, InputAction.RH_OPEN_MENU, vehicle,
                 function(self)
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleMenu(self)
@@ -179,15 +179,15 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
                 end, false, true, false, true, nil, nil, true, true)
             if eventId then
                 g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_HIGH)
-                if g_i18n:hasText("input_RHM_OPEN_MENU") then
-                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RHM_OPEN_MENU"))
+                if g_i18n:hasText("input_RH_OPEN_MENU") then
+                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RH_OPEN_MENU"))
                 end
                 g_inputBinding:setActionEventTextVisibility(eventId, true)
             end
-            -- RHM_Debug.log("Combine", "RHM: [NEXAT] Registered RHM_OPEN_MENU for non-combine vehicle: " .. tostring(vehicle:getFullName()))
+            -- RH_Debug.log("Combine", "RH: [NEXAT] Registered RH_OPEN_MENU for non-combine vehicle: " .. tostring(vehicle:getFullName()))
         end
-        if InputAction.RHM_TOGGLE_HUD then
-            local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_TOGGLE_HUD, vehicle,
+        if InputAction.RH_TOGGLE_HUD then
+            local _, eventId = vehicle:addActionEvent(vehicle._rhActionEvents, InputAction.RH_TOGGLE_HUD, vehicle,
                 function()
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleHUD()
@@ -195,16 +195,16 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
                 end, false, true, false, true, nil, nil, true, true)
             if eventId then
                 g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_HIGH)
-                if g_i18n:hasText("input_RHM_TOGGLE_HUD") then
-                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RHM_TOGGLE_HUD"))
+                if g_i18n:hasText("input_RH_TOGGLE_HUD") then
+                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RH_TOGGLE_HUD"))
                 end
                 g_inputBinding:setActionEventTextVisibility(eventId, true)
             end
         end
     end
     -- Harvest History & Fleet Telemetry Menu is globally accessible in ANY entered vehicle (tractor, car, truck, etc.)
-    if InputAction.RHM_OPEN_HARVEST_MENU then
-        local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_OPEN_HARVEST_MENU, vehicle,
+    if InputAction.RH_OPEN_HARVEST_MENU then
+        local _, eventId = vehicle:addActionEvent(vehicle._rhActionEvents, InputAction.RH_OPEN_HARVEST_MENU, vehicle,
             function(self)
                 if g_realisticHarvestManager then
                     g_realisticHarvestManager:showHarvestHistoryGUI(self)
@@ -212,15 +212,15 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
             end, false, true, false, true, nil, nil, true, true)
         if eventId then
             g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_NORMAL)
-            if g_i18n:hasText("input_RHM_OPEN_HARVEST_MENU") then
-                g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RHM_OPEN_HARVEST_MENU"))
+            if g_i18n:hasText("input_RH_OPEN_HARVEST_MENU") then
+                g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RH_OPEN_HARVEST_MENU"))
             end
             g_inputBinding:setActionEventTextVisibility(eventId, true)
         end
     end
     if hasCombine then
-        if InputAction.RHM_TOGGLE_MOUSE_CURSOR then
-            local _, eventId = vehicle:addActionEvent(vehicle._rhmActionEvents, InputAction.RHM_TOGGLE_MOUSE_CURSOR, vehicle,
+        if InputAction.RH_TOGGLE_MOUSE_CURSOR then
+            local _, eventId = vehicle:addActionEvent(vehicle._rhActionEvents, InputAction.RH_TOGGLE_MOUSE_CURSOR, vehicle,
                 function(self)
                     if g_realisticHarvestManager then
                         g_realisticHarvestManager:toggleMouseCursor(self)
@@ -228,21 +228,21 @@ local function RHM_globalOnRegisterActionEvents(vehicle, _, isActiveForInputIgno
                 end, false, true, false, true, nil, nil, true, true)
             if eventId then
                 g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_NORMAL)
-                if g_i18n:hasText("input_RHM_TOGGLE_MOUSE_CURSOR") then
-                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RHM_TOGGLE_MOUSE_CURSOR"))
+                if g_i18n:hasText("input_RH_TOGGLE_MOUSE_CURSOR") then
+                    g_inputBinding:setActionEventText(eventId, g_i18n:getText("input_RH_TOGGLE_MOUSE_CURSOR"))
                 end
                 g_inputBinding:setActionEventTextVisibility(eventId, true)
             end
         end
-        rhm_Combine.registerExternalControlActions(vehicle, vehicle._rhmActionEvents)
+        RH_Combine.registerExternalControlActions(vehicle, vehicle._rhActionEvents)
     end
 
 end
 
 ---EN: Applies global action event hooks to non-combine vehicles across Enterable, Drivable, and Vehicle classes.
 ---UA: Застосовує глобальні хуки реєстрації подій для транспорту без спеціалізації комбайна (Enterable, Drivable, Vehicle).
-function rhm_Combine.applyGlobalVehicleHooks()
-    if rhm_Combine._globalVehicleHooksApplied then
+function RH_Combine.applyGlobalVehicleHooks()
+    if RH_Combine._globalVehicleHooksApplied then
         return
     end
 
@@ -254,9 +254,9 @@ function rhm_Combine.applyGlobalVehicleHooks()
     if enterableSpec and enterableSpec.onRegisterActionEvents then
         enterableSpec.onRegisterActionEvents = Utils.appendedFunction(
             enterableSpec.onRegisterActionEvents,
-            RHM_globalOnRegisterActionEvents
+            RH_globalOnRegisterActionEvents
         )
-        rhm_log("RHM [Combine]: Global Enterable.onRegisterActionEvents hook applied.")
+        rh_log("RH [Combine]: Global Enterable.onRegisterActionEvents hook applied.")
         hookedAny = true
     end
     if enterableSpec and enterableSpec.onLeaveVehicle then
@@ -264,8 +264,8 @@ function rhm_Combine.applyGlobalVehicleHooks()
             enterableSpec.onLeaveVehicle,
             function(vehicle)
                 if not vehicle or not vehicle.isClient then return end
-                if vehicle._rhmActionEvents then
-                    vehicle:clearActionEventsTable(vehicle._rhmActionEvents)
+                if vehicle._rhActionEvents then
+                    vehicle:clearActionEventsTable(vehicle._rhActionEvents)
                 end
                 if g_realisticHarvestManager then
                     if g_realisticHarvestManager.calibrationGUI and g_realisticHarvestManager.calibrationGUI.isOpen then
@@ -274,7 +274,7 @@ function rhm_Combine.applyGlobalVehicleHooks()
                 end
             end
         )
-        rhm_log("RHM [Combine]: Global Enterable.onLeaveVehicle hook applied.")
+        rh_log("RH [Combine]: Global Enterable.onLeaveVehicle hook applied.")
         hookedAny = true
     end
 
@@ -284,27 +284,27 @@ function rhm_Combine.applyGlobalVehicleHooks()
     if drivableSpec and drivableSpec.onRegisterActionEvents then
         drivableSpec.onRegisterActionEvents = Utils.appendedFunction(
             drivableSpec.onRegisterActionEvents,
-            RHM_globalOnRegisterActionEvents
+            RH_globalOnRegisterActionEvents
         )
-        rhm_log("RHM [Combine]: Global Drivable.onRegisterActionEvents hook applied.")
+        rh_log("RH [Combine]: Global Drivable.onRegisterActionEvents hook applied.")
         hookedAny = true
     end
-    if drivableSpec and drivableSpec.updateVehiclePhysics and not rhm_Combine._drivablePhysicsHooked then
+    if drivableSpec and drivableSpec.updateVehiclePhysics and not RH_Combine._drivablePhysicsHooked then
         drivableSpec.updateVehiclePhysics = Utils.overwrittenFunction(
             drivableSpec.updateVehiclePhysics,
             function(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
-                if vehicle == nil or vehicle.spec_rhm_Combine ~= nil then
+                if vehicle == nil or vehicle.spec_rh_Combine ~= nil then
                     return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
                 end
                 local attSpec = vehicle.spec_attacherJoints
                 if attSpec == nil or attSpec.attachedImplements == nil or #attSpec.attachedImplements == 0 then
                     return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
                 end
-                return rhm_Combine.updateVehiclePhysics(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
+                return RH_Combine.updateVehiclePhysics(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
             end
         )
-        rhm_Combine._drivablePhysicsHooked = true
-        rhm_log("RHM [Combine]: Global Drivable.updateVehiclePhysics hook applied for trailed/modular carriers.")
+        RH_Combine._drivablePhysicsHooked = true
+        rh_log("RH [Combine]: Global Drivable.updateVehiclePhysics hook applied for trailed/modular carriers.")
         hookedAny = true
     end
 
@@ -313,45 +313,45 @@ function rhm_Combine.applyGlobalVehicleHooks()
         Vehicle.registerActionEvents = Utils.appendedFunction(
             Vehicle.registerActionEvents,
             function(vehicle)
-                if not vehicle or vehicle.spec_rhm_Combine or not vehicle.isClient then
+                if not vehicle or vehicle.spec_rh_Combine or not vehicle.isClient then
                     return
                 end
                 local currentFrame = (g_currentMission and g_currentMission.frameIndex) or (g_currentMission and g_currentMission.time) or g_time or 1
-                if vehicle._rhmActionEventsFrame == currentFrame then
+                if vehicle._rhActionEventsFrame == currentFrame then
                     return
                 end
                 local canRegister = (vehicle.getIsActiveForInput and vehicle:getIsActiveForInput(true))
                     or (vehicle.getIsEntered and vehicle:getIsEntered())
                     or (vehicle.spec_enterable and vehicle.spec_enterable.isEntered)
-                if canRegister and g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
+                if canRegister and g_inputBinding and InputAction and InputAction.RH_OPEN_HARVEST_MENU then
                     local contextName = Vehicle.INPUT_CONTEXT_NAME or "VEHICLE"
                     g_inputBinding:beginActionEventsModification(contextName)
-                    RHM_globalOnRegisterActionEvents(vehicle, true, true)
+                    RH_globalOnRegisterActionEvents(vehicle, true, true)
                     g_inputBinding:endActionEventsModification()
                 end
             end
         )
-        rhm_log("RHM [Combine]: Global Vehicle.registerActionEvents context-wrapped fallback hook applied.")
+        rh_log("RH [Combine]: Global Vehicle.registerActionEvents context-wrapped fallback hook applied.")
         hookedAny = true
     end
 
     if hookedAny then
-        rhm_Combine._globalVehicleHooksApplied = true
+        RH_Combine._globalVehicleHooksApplied = true
     end
 end
 
 -- Try applying global hooks immediately at script load time
-rhm_Combine.applyGlobalVehicleHooks()
+RH_Combine.applyGlobalVehicleHooks()
 
 -- ============================================================================
 -- INPUT MANAGEMENT
 -- ============================================================================
 
 -- Реєстрація UserActionEvents при вході в техніку
-function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSelection)
+function RH_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSelection)
     if self.isClient then
-        local spec = self.spec_rhm_Combine
-        if not spec or spec.isRhmCombine ~= true then
+        local spec = self.spec_rh_Combine
+        if not spec or spec.isRhCombine ~= true then
             return
         end
         self:clearActionEventsTable(spec.actionEvents)
@@ -367,93 +367,93 @@ function rhm_Combine:onRegisterActionEvents(isActiveForInput, isActiveForInputIg
 
         if canRegister then
             -- Реєструємо дію Відкриття Меню (RShift+K)
-            if InputAction.RHM_OPEN_MENU then
-                local _, menuEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_OPEN_MENU, self, rhm_Combine.actionOpenMenu, false, true, false, true, nil, nil, true, true)
+            if InputAction.RH_OPEN_MENU then
+                local _, menuEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_OPEN_MENU, self, RH_Combine.actionOpenMenu, false, true, false, true, nil, nil, true, true)
                 if menuEventId then
                     g_inputBinding:setActionEventTextPriority(menuEventId, GS_PRIO_HIGH)
-                    if g_i18n:hasText("input_RHM_OPEN_MENU") then
-                        g_inputBinding:setActionEventText(menuEventId, g_i18n:getText("input_RHM_OPEN_MENU"))
+                    if g_i18n:hasText("input_RH_OPEN_MENU") then
+                        g_inputBinding:setActionEventText(menuEventId, g_i18n:getText("input_RH_OPEN_MENU"))
                     end
                     g_inputBinding:setActionEventTextVisibility(menuEventId, true)
                 end
             end
             -- Реєструємо дію Перемикання HUD (RShift+H)
-            if InputAction.RHM_TOGGLE_HUD then
-                local _, hudEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_TOGGLE_HUD, self, rhm_Combine.actionToggleHUD, false, true, false, true, nil, nil, true, true)
+            if InputAction.RH_TOGGLE_HUD then
+                local _, hudEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_TOGGLE_HUD, self, RH_Combine.actionToggleHUD, false, true, false, true, nil, nil, true, true)
                 if hudEventId then
                     g_inputBinding:setActionEventTextPriority(hudEventId, GS_PRIO_HIGH)
-                    if g_i18n:hasText("input_RHM_TOGGLE_HUD") then
-                        g_inputBinding:setActionEventText(hudEventId, g_i18n:getText("input_RHM_TOGGLE_HUD"))
+                    if g_i18n:hasText("input_RH_TOGGLE_HUD") then
+                        g_inputBinding:setActionEventText(hudEventId, g_i18n:getText("input_RH_TOGGLE_HUD"))
                     end
                     g_inputBinding:setActionEventTextVisibility(hudEventId, true)
                 end
             end
             -- Реєструємо дію Відкриття Журналу Врожаю (RShift+J)
-            if InputAction.RHM_OPEN_HARVEST_MENU then
-                local _, hMenuEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_OPEN_HARVEST_MENU, self, rhm_Combine.actionOpenHarvestMenu, false, true, false,
+            if InputAction.RH_OPEN_HARVEST_MENU then
+                local _, hMenuEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_OPEN_HARVEST_MENU, self, RH_Combine.actionOpenHarvestMenu, false, true, false,
                     true, nil, nil, true, true)
                 if hMenuEventId then
                     g_inputBinding:setActionEventTextPriority(hMenuEventId, GS_PRIO_NORMAL)
-                    if g_i18n:hasText("input_RHM_OPEN_HARVEST_MENU") then
-                        g_inputBinding:setActionEventText(hMenuEventId, g_i18n:getText("input_RHM_OPEN_HARVEST_MENU"))
+                    if g_i18n:hasText("input_RH_OPEN_HARVEST_MENU") then
+                        g_inputBinding:setActionEventText(hMenuEventId, g_i18n:getText("input_RH_OPEN_HARVEST_MENU"))
                     end
                     g_inputBinding:setActionEventTextVisibility(hMenuEventId, true)
                 end
             end
             -- Реєструємо дію Швидкого Скидання Одометра (Затискання RShift+R)
-            if InputAction.RHM_QUICK_RESET_TRIP then
-                local _, resetEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_QUICK_RESET_TRIP, self, rhm_Combine.actionQuickResetTrip, true, true, false, true, nil, nil, true, true)
+            if InputAction.RH_QUICK_RESET_TRIP then
+                local _, resetEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_QUICK_RESET_TRIP, self, RH_Combine.actionQuickResetTrip, true, true, false, true, nil, nil, true, true)
                 if resetEventId then
                     g_inputBinding:setActionEventTextPriority(resetEventId, GS_PRIO_LOW)
-                    if g_i18n:hasText("input_RHM_QUICK_RESET_TRIP") then
-                        g_inputBinding:setActionEventText(resetEventId, g_i18n:getText("input_RHM_QUICK_RESET_TRIP"))
+                    if g_i18n:hasText("input_RH_QUICK_RESET_TRIP") then
+                        g_inputBinding:setActionEventText(resetEventId, g_i18n:getText("input_RH_QUICK_RESET_TRIP"))
                     end
                     g_inputBinding:setActionEventTextVisibility(resetEventId, false)
                 end
             end
             -- Реєструємо дію Перемикання Курсора Миші (MMB / Middle Mouse Click)
-            if InputAction.RHM_TOGGLE_MOUSE_CURSOR then
-                local _, cursorEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_TOGGLE_MOUSE_CURSOR, self, rhm_Combine.actionToggleMouseCursor, false, true, false,
+            if InputAction.RH_TOGGLE_MOUSE_CURSOR then
+                local _, cursorEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_TOGGLE_MOUSE_CURSOR, self, RH_Combine.actionToggleMouseCursor, false, true, false,
                     true, nil, nil, true, true)
                 if cursorEventId then
                     g_inputBinding:setActionEventTextPriority(cursorEventId, GS_PRIO_NORMAL)
-                    if g_i18n:hasText("input_RHM_TOGGLE_MOUSE_CURSOR") then
-                        g_inputBinding:setActionEventText(cursorEventId, g_i18n:getText("input_RHM_TOGGLE_MOUSE_CURSOR"))
+                    if g_i18n:hasText("input_RH_TOGGLE_MOUSE_CURSOR") then
+                        g_inputBinding:setActionEventText(cursorEventId, g_i18n:getText("input_RH_TOGGLE_MOUSE_CURSOR"))
                     end
                     g_inputBinding:setActionEventTextVisibility(cursorEventId, true)
                 end
             end
             -- Реєструємо дію Реверсу Жаткового Шнека / Барабана (Утримання RShift+B)
-            if InputAction.RHM_REVERSE_FEEDER then
-                local _, revEventId = self:addActionEvent(spec.actionEvents, InputAction.RHM_REVERSE_FEEDER, self, rhm_Combine.actionReverseFeeder, true, true, true, true, nil, nil, true, true)
+            if InputAction.RH_REVERSE_FEEDER then
+                local _, revEventId = self:addActionEvent(spec.actionEvents, InputAction.RH_REVERSE_FEEDER, self, RH_Combine.actionReverseFeeder, true, true, true, true, nil, nil, true, true)
                 if revEventId then
                     g_inputBinding:setActionEventTextPriority(revEventId, GS_PRIO_HIGH)
-                    if g_i18n:hasText("input_RHM_REVERSE_FEEDER") then
-                        g_inputBinding:setActionEventText(revEventId, g_i18n:getText("input_RHM_REVERSE_FEEDER"))
+                    if g_i18n:hasText("input_RH_REVERSE_FEEDER") then
+                        g_inputBinding:setActionEventText(revEventId, g_i18n:getText("input_RH_REVERSE_FEEDER"))
                     end
                     g_inputBinding:setActionEventTextVisibility(revEventId, false)
                     spec._lastRevPromptVisible = false
                 end
             end
-            rhm_Combine.registerExternalControlActions(self, spec.actionEvents)
+            RH_Combine.registerExternalControlActions(self, spec.actionEvents)
         end
     end
 end
 
-function rhm_Combine:actionOpenMenu(actionName, inputValue, callbackState, isAnalog)
+function RH_Combine:actionOpenMenu(actionName, inputValue, callbackState, isAnalog)
     if g_realisticHarvestManager then
         g_realisticHarvestManager:toggleMenu(self)
     end
 end
 
-function rhm_Combine:actionOpenHarvestMenu(actionName, inputValue, callbackState, isAnalog)
+function RH_Combine:actionOpenHarvestMenu(actionName, inputValue, callbackState, isAnalog)
     if g_realisticHarvestManager then
         g_realisticHarvestManager:showHarvestHistoryGUI(self)
     end
 end
 
-function rhm_Combine:actionQuickResetTrip(actionName, inputValue, callbackState, isAnalog)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:actionQuickResetTrip(actionName, inputValue, callbackState, isAnalog)
+    local spec = self.spec_rh_Combine
     if not spec then return end
     if inputValue > 0 then
         spec.isHoldingReset = true
@@ -464,20 +464,20 @@ function rhm_Combine:actionQuickResetTrip(actionName, inputValue, callbackState,
     end
 end
 
-function rhm_Combine:actionToggleHUD(actionName, inputValue, callbackState, isAnalog)
+function RH_Combine:actionToggleHUD(actionName, inputValue, callbackState, isAnalog)
     if g_realisticHarvestManager then
         g_realisticHarvestManager:toggleHUD()
     end
 end
 
-function rhm_Combine:actionToggleMouseCursor(actionName, inputValue, callbackState, isAnalog)
+function RH_Combine:actionToggleMouseCursor(actionName, inputValue, callbackState, isAnalog)
     if g_realisticHarvestManager then
         g_realisticHarvestManager:toggleMouseCursor(self)
     end
 end
 
-function rhm_Combine:actionReverseFeeder(actionName, inputValue, callbackState, isAnalog)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:actionReverseFeeder(actionName, inputValue, callbackState, isAnalog)
+    local spec = self.spec_rh_Combine
     if not spec or not spec.cloggingSystem then return end
 
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
@@ -495,13 +495,13 @@ function rhm_Combine:actionReverseFeeder(actionName, inputValue, callbackState, 
     if isDown then
         local cState = (spec.data and spec.data.clogState) or 0
         if cState == 3 and settings and settings.cloggingMode == 3 then
-            local msg = (g_i18n and g_i18n:hasText("rhm_clog_warn_need_onfoot") and g_i18n:getText("rhm_clog_warn_need_onfoot"))
+            local msg = (g_i18n and g_i18n:hasText("rh_clog_warn_need_onfoot") and g_i18n:getText("rh_clog_warn_need_onfoot"))
                 or "Hard blockage! Exit cab and clear blockage near feeder manually!"
             if g_currentMission and g_currentMission.showBlinkingWarning then
                 g_currentMission:showBlinkingWarning(msg, 2500)
             end
         elseif ((self.getLastSpeed and self:getLastSpeed()) or 0) >= 1.2 and ((spec.data and spec.data.clogLevel) or 0) > 0 then
-            local msg = (g_i18n and g_i18n:hasText("rhm_clog_warn_stop_first") and g_i18n:getText("rhm_clog_warn_stop_first"))
+            local msg = (g_i18n and g_i18n:hasText("rh_clog_warn_stop_first") and g_i18n:getText("rh_clog_warn_stop_first"))
                 or "Stop the combine completely before reversing the feeder!"
             if g_currentMission and g_currentMission.showBlinkingWarning then
                 g_currentMission:showBlinkingWarning(msg, 2000)
@@ -512,15 +512,15 @@ function rhm_Combine:actionReverseFeeder(actionName, inputValue, callbackState, 
     if g_server ~= nil then
         spec.cloggingSystem:setPlayerReversing(self, isDown)
     elseif g_client and g_client:getServerConnection() then
-        g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(self, RHM_ClogActionEvent.ACTION_SET_REVERSING, isDown))
+        g_client:getServerConnection():sendEvent(RH_ClogActionEvent.new(self, RH_ClogActionEvent.ACTION_SET_REVERSING, isDown))
     end
 end
 
 -- EN: Self-healing check on vehicle enter: ensure indoor cameras keep allowTranslation = false.
 -- UA: Самозцілення при вході в комбайн: гарантуємо, що салонні камери мають allowTranslation = false.
-function rhm_Combine:onEnterVehicle(isControlling)
-    if self.isClient and self.spec_rhm_Combine ~= nil then
-        rhm_Combine.syncDashboardBridge(self, self.spec_rhm_Combine, true)
+function RH_Combine:onEnterVehicle(isControlling)
+    if self.isClient and self.spec_rh_Combine ~= nil then
+        RH_Combine.syncDashboardBridge(self, self.spec_rh_Combine, true)
     end
     if self.isClient and self.spec_enterable and self.spec_enterable.cameras then
         for _, camera in pairs(self.spec_enterable.cameras) do
@@ -546,21 +546,21 @@ end
 
 -- EN: Clean up cursor, camera states, and audio when leaving the vehicle.
 -- UA: Очищаємо стани курсора, камери та звуків при виході з транспортного засобу.
-function rhm_Combine:onLeaveVehicle(wasEntered)
+function RH_Combine:onLeaveVehicle(wasEntered)
     if self.isClient then
-        local spec_rhm = self.spec_rhm_Combine
-        if spec_rhm then
-            spec_rhm.isHoldingReverseFeeder = false
-            if spec_rhm.samples and g_soundManager then
-                for _, s in pairs(spec_rhm.samples) do
+        local spec_rh = self.spec_rh_Combine
+        if spec_rh then
+            spec_rh.isHoldingReverseFeeder = false
+            if spec_rh.samples and g_soundManager then
+                for _, s in pairs(spec_rh.samples) do
                     if s then g_soundManager:stopSample(s) end
                 end
             end
         end
-        if g_server ~= nil and spec_rhm and spec_rhm.cloggingSystem then
-            spec_rhm.cloggingSystem:setPlayerReversing(self, false)
-        elseif g_client and g_client:getServerConnection() and spec_rhm and spec_rhm.cloggingSystem and spec_rhm.cloggingSystem.isPlayerReversing then
-            g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(self, RHM_ClogActionEvent.ACTION_SET_REVERSING, false))
+        if g_server ~= nil and spec_rh and spec_rh.cloggingSystem then
+            spec_rh.cloggingSystem:setPlayerReversing(self, false)
+        elseif g_client and g_client:getServerConnection() and spec_rh and spec_rh.cloggingSystem and spec_rh.cloggingSystem.isPlayerReversing then
+            g_client:getServerConnection():sendEvent(RH_ClogActionEvent.new(self, RH_ClogActionEvent.ACTION_SET_REVERSING, false))
         end
 
         if g_realisticHarvestManager then
@@ -589,9 +589,9 @@ function rhm_Combine:onLeaveVehicle(wasEntered)
                     camera.allowTranslation = true
                 end
                 camera.allowZoom = true
-                if camera.rotSpeed == 0 and camera._rhmSavedRotSpeed then
-                    camera.rotSpeed = camera._rhmSavedRotSpeed
-                    camera._rhmSavedRotSpeed = nil
+                if camera.rotSpeed == 0 and camera._rhSavedRotSpeed then
+                    camera.rotSpeed = camera._rhSavedRotSpeed
+                    camera._rhSavedRotSpeed = nil
                 end
             end
         end

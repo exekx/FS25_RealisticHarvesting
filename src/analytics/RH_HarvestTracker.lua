@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestTracker.lua
+-- RH_HarvestTracker.lua
 -- Realistic Harvesting Mod - Server-Authoritative Field Trip & Fleet Tracker
 -- ============================================================================
 -- Technical architecture:
@@ -9,19 +9,19 @@
 --   Data is isolated by farmId and persisted to realisticHarvestingData.xml.
 -- ============================================================================
 
-RHM_HarvestTracker = {}
-local HarvestTracker_mt = Class(RHM_HarvestTracker)
+RH_HarvestTracker = {}
+local HarvestTracker_mt = Class(RH_HarvestTracker)
 
-RHM_HarvestTracker.RANK_A = "A"
-RHM_HarvestTracker.RANK_B = "B"
-RHM_HarvestTracker.RANK_C = "C"
-RHM_HarvestTracker.RANK_D = "D"
+RH_HarvestTracker.RANK_A = "A"
+RH_HarvestTracker.RANK_B = "B"
+RH_HarvestTracker.RANK_C = "C"
+RH_HarvestTracker.RANK_D = "D"
 
-RHM_HarvestTracker.THRESHOLD_RANK_A = 1.5
-RHM_HarvestTracker.THRESHOLD_RANK_B = 3.0
-RHM_HarvestTracker.THRESHOLD_RANK_C = 4.5
+RH_HarvestTracker.THRESHOLD_RANK_A = 1.5
+RH_HarvestTracker.THRESHOLD_RANK_B = 3.0
+RH_HarvestTracker.THRESHOLD_RANK_C = 4.5
 
-function RHM_HarvestTracker.new()
+function RH_HarvestTracker.new()
     local self = setmetatable({}, HarvestTracker_mt)
     self.farms = {}
     self.timeSinceLastSync = 0
@@ -31,12 +31,12 @@ function RHM_HarvestTracker.new()
     return self
 end
 
-function RHM_HarvestTracker:markDataDirty()
+function RH_HarvestTracker:markDataDirty()
     self.dataVersion = (self.dataVersion or 0) + 1
 end
 
 -- Only changed menu records enter the periodic network payload.
-function RHM_HarvestTracker:getPendingFarmSync(farmId)
+function RH_HarvestTracker:getPendingFarmSync(farmId)
     self.pendingFarmSync = self.pendingFarmSync or {}
     local pending = self.pendingFarmSync[farmId]
     if not pending then
@@ -49,7 +49,7 @@ function RHM_HarvestTracker:getPendingFarmSync(farmId)
 end
 
 
-function RHM_HarvestTracker:update(dt)
+function RH_HarvestTracker:update(dt)
     if not g_currentMission:getIsServer() then return end
 
     if self.needsFleetPrune then
@@ -68,10 +68,10 @@ end
 
 ---Archives the current active trip into season history and clears trip metrics
 
-function RHM_HarvestTracker:broadcastUpdates()
+function RH_HarvestTracker:broadcastUpdates()
     if not g_server then return end
     for farmId, pending in pairs(self.pendingFarmSync or {}) do
-        g_server:broadcastEvent(RHM_HarvestUpdateStatsEvent.new(farmId, pending), nil, nil, nil)
+        g_server:broadcastEvent(RH_HarvestUpdateStatsEvent.new(farmId, pending), nil, nil, nil)
     end
     self.pendingFarmSync = {}
 end

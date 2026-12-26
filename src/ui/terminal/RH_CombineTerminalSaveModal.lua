@@ -18,23 +18,23 @@ function RH_CombineTerminalController:openSaveProfileDialog(memory)
     if not memory then return end
     local cropName = memory.currentCrop or "WHEAT"
     local cropTitle = cropName
-    if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName then
-        cropTitle = RHM_CombineSettingsDatabase:getCropDisplayName(cropName)
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCropDisplayName then
+        cropTitle = RH_CombineSettingsDatabase:getCropDisplayName(cropName)
     end
 
     local v = self.activeVehicle
-    local spec = v and v.spec_rhm_Combine
+    local spec = v and v.spec_rh_Combine
     local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false)
     local moist = isMoistureEnabled and ((spec and spec.data and spec.data.moisture) or 0) or 0
-    if isMoistureEnabled and moist <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
+    if isMoistureEnabled and moist <= 0 and RH_MoistureAdapter and RH_MoistureAdapter.getStandingCropMoisture then
         local fillType = (spec and spec.lastFillType) or cropName
-        moist = RHM_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
+        moist = RH_MoistureAdapter.getStandingCropMoisture(v, fillType) or 0
     end
     local mLimit = (spec and spec.data and spec.data.moistureLimit) or 14.0
     local mMode = (spec and spec.data and spec.data.moistureMode) or "grain"
-    if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-        mLimit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType,
+    if (not mLimit or mLimit <= 0) and RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit then
+        mLimit = RH_MoistureAdapter.getCropMoistureLimit(cropName, spec and spec.lastFillType,
             spec and spec.machineType, spec and spec.data and spec.data.isPickup) or 14.0
     end
 
@@ -57,7 +57,7 @@ function RH_CombineTerminalController:openSaveProfileDialog(memory)
     self.saveModalCursorTimer = 0
 
     if g_inputBinding and g_inputBinding.setContext then
-        g_inputBinding:setContext("RHM_PROFILE_INPUT", true, false)
+        g_inputBinding:setContext("RH_PROFILE_INPUT", true, false)
         self._hasProfileInputContext = true
     end
 end
@@ -72,7 +72,7 @@ function RH_CombineTerminalController:closeSaveProfileModal()
 end
 
 function RH_CombineTerminalController:confirmSaveProfileModal(memory)
-    memory = memory or (self.activeVehicle and self.activeVehicle.spec_rhm_Combine and self.activeVehicle.spec_rhm_Combine.combineMemory)
+    memory = memory or (self.activeVehicle and self.activeVehicle.spec_rh_Combine and self.activeVehicle.spec_rh_Combine.combineMemory)
     if not memory then
         self:closeSaveProfileModal()
         return
@@ -90,9 +90,9 @@ function RH_CombineTerminalController:confirmSaveProfileModal(memory)
     end
 
     self:closeSaveProfileModal()
-    local msg = string.format(tr("rhm_msg_profile_saved", "Profile saved: %s"), rawText)
-    if RHM_NotificationManager and RHM_NotificationManager.INSTANCE then
-        RHM_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
+    local msg = string.format(tr("rh_msg_profile_saved", "Profile saved: %s"), rawText)
+    if RH_NotificationManager and RH_NotificationManager.INSTANCE then
+        RH_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
     end
 end
 
@@ -180,7 +180,7 @@ function RH_CombineTerminalController:drawSaveProfileModal(spec, memory, fScale)
         drawCard(self, nX, nY, nW, nH, C_FILL.lime, nil, 3)
     end
 
-    local titleStr = string.upper(tr("rhm_ui_btn_save_profile", "SAVE PROFILE"))
+    local titleStr = string.upper(tr("rh_ui_btn_save_profile", "SAVE PROFILE"))
     local hX, hY, _, hH = oemRect(self, mFX + 38, mFY + 22, 300, 16, ART_W, ART_H)
     local hFont = 12.0 * fScale
     drawTextAt(hX, hY + (hH - hFont * 0.72) * 0.5, hFont, titleStr, C_TXT.white, RenderText.ALIGN_LEFT, true)
@@ -260,7 +260,7 @@ function RH_CombineTerminalController:drawSaveProfileModal(spec, memory, fScale)
 
     -- Footer buttons: [CANCEL] / [SAVE PROFILE]
     local btnCancelTxt = string.upper(tr("button_cancel", "CANCEL"))
-    local btnSaveTxt = string.upper(tr("rhm_ui_btn_save_profile", "SAVE PROFILE"))
+    local btnSaveTxt = string.upper(tr("rh_ui_btn_save_profile", "SAVE PROFILE"))
 
     drawOemButton(self, mFX + 74, mFY + 206, 184, 36, btnCancelTxt, function()
         self:closeSaveProfileModal()

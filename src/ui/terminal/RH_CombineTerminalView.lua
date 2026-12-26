@@ -7,8 +7,8 @@ RH_CombineTerminalView = {}
 RH_CombineTerminalView.ART_W = 802
 RH_CombineTerminalView.ART_H = 640
 
--- Backward-compatible global alias for callers referencing RHM_CombineOEMTerminal
-RHM_CombineOEMTerminal = RH_CombineTerminalView
+-- Backward-compatible global alias for callers referencing RH_CombineOEMTerminal
+RH_CombineOEMTerminal = RH_CombineTerminalView
 
 local ART_W = 802
 local ART_H = 640
@@ -35,10 +35,10 @@ local function drawDivider(gui, x, y, w)
 end
 
 local function getFactoryBaseValue(memory, p, harvestContext)
-    if not memory or not memory.currentCrop or not RHM_CombineSettingsDatabase or not RHM_CombineSettingsDatabase.getFactoryPresetForCrop then
+    if not memory or not memory.currentCrop or not RH_CombineSettingsDatabase or not RH_CombineSettingsDatabase.getFactoryPresetForCrop then
         return nil
     end
-    local factory = RHM_CombineSettingsDatabase:getFactoryPresetForCrop(memory.currentCrop, harvestContext)
+    local factory = RH_CombineSettingsDatabase:getFactoryPresetForCrop(memory.currentCrop, harvestContext)
     if factory and factory[p] ~= nil then
         return factory[p]
     end
@@ -248,43 +248,43 @@ end
 
 local function getParamShortSub(machineType, param)
     if machineType == "forage" then
-        if param == "rotor" then return tr("rhm_ui_sub_forage_drum", "Chopping Drum RPM") end
-        if param == "feeder" then return tr("rhm_ui_sub_forage_feeder", "Feed Rolls Velocity") end
-        if param == "fan" then return tr("rhm_ui_sub_forage_blower", "Accelerator RPM") end
+        if param == "rotor" then return tr("rh_ui_sub_forage_drum", "Chopping Drum RPM") end
+        if param == "feeder" then return tr("rh_ui_sub_forage_feeder", "Feed Rolls Velocity") end
+        if param == "fan" then return tr("rh_ui_sub_forage_blower", "Accelerator RPM") end
     elseif machineType == "root" then
-        if param == "rotor" then return tr("rhm_ui_sub_root_roller", "Cleaning Roller RPM") end
-        if param == "feeder" then return tr("rhm_ui_sub_root_feeder", "Intake Web Speed") end
-        if param == "fan" then return tr("rhm_ui_sub_root_blower", "Cleaning Blower") end
+        if param == "rotor" then return tr("rh_ui_sub_root_roller", "Cleaning Roller RPM") end
+        if param == "feeder" then return tr("rh_ui_sub_root_feeder", "Intake Web Speed") end
+        if param == "fan" then return tr("rh_ui_sub_root_blower", "Cleaning Blower") end
     elseif machineType == "cotton" then
-        if param == "rotor" then return tr("rhm_ui_sub_cotton_spindle", "Spindle Drum RPM") end
-        if param == "feeder" then return tr("rhm_ui_sub_cotton_doffer", "Doffer Drum RPM") end
-        if param == "fan" then return tr("rhm_ui_sub_cotton_fan", "Air Duct Blower RPM") end
+        if param == "rotor" then return tr("rh_ui_sub_cotton_spindle", "Spindle Drum RPM") end
+        if param == "feeder" then return tr("rh_ui_sub_cotton_doffer", "Doffer Drum RPM") end
+        if param == "fan" then return tr("rh_ui_sub_cotton_fan", "Air Duct Blower RPM") end
     elseif machineType == "grape" then
-        if param == "rotor" then return tr("rhm_ui_grape_shaker", "Shaker Rods") end
-        if param == "feeder" then return tr("rhm_ui_grape_conveyor", "Bucket Conveyor") end
-        if param == "fan" then return tr("rhm_ui_grape_fan", "Extractor Fans") end
+        if param == "rotor" then return tr("rh_ui_grape_shaker", "Shaker Rods") end
+        if param == "feeder" then return tr("rh_ui_grape_conveyor", "Bucket Conveyor") end
+        if param == "fan" then return tr("rh_ui_grape_fan", "Extractor Fans") end
     elseif machineType == "olive" then
-        if param == "rotor" then return tr("rhm_ui_olive_shaker", "Shaker Beaters") end
-        if param == "feeder" then return tr("rhm_ui_grape_conveyor", "Bucket Conveyor") end
-        if param == "fan" then return tr("rhm_ui_grape_fan", "Extractor Fans") end
+        if param == "rotor" then return tr("rh_ui_olive_shaker", "Shaker Beaters") end
+        if param == "feeder" then return tr("rh_ui_grape_conveyor", "Bucket Conveyor") end
+        if param == "fan" then return tr("rh_ui_grape_fan", "Extractor Fans") end
     end
-    return tr("rhm_ui_sub_mechanical_calib", "Mechanical")
+    return tr("rh_ui_sub_mechanical_calib", "Mechanical")
 end
 
 local function getProcessLabel(machineType)
-    if machineType == "forage" then return tr("rhm_oem_proc_forage", "Chopping") end
-    if machineType == "root" then return tr("rhm_oem_proc_root", "Separation") end
-    if machineType == "cotton" then return tr("rhm_oem_proc_cotton", "Spindles") end
-    if machineType == "grape" then return tr("rhm_oem_proc_grape", "Shaking") end
-    if machineType == "olive" then return tr("rhm_oem_proc_olive", "Beaters") end
-    return tr("rhm_oem_proc_grain", "Threshing")
+    if machineType == "forage" then return tr("rh_oem_proc_forage", "Chopping") end
+    if machineType == "root" then return tr("rh_oem_proc_root", "Separation") end
+    if machineType == "cotton" then return tr("rh_oem_proc_cotton", "Spindles") end
+    if machineType == "grape" then return tr("rh_oem_proc_grape", "Shaking") end
+    if machineType == "olive" then return tr("rh_oem_proc_olive", "Beaters") end
+    return tr("rh_oem_proc_grain", "Threshing")
 end
 
 local function getMoistureDisplay(spec, machineType, isStrictTier, packageLevel)
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local enabled = not (settings and settings.enableMoisture == false)
     if not enabled then
-        return false, 0, 14.5, 0, "grain", "optimal", tr("rhm_probe_disabled_badge", "OFF"), C_TXT.dim, C_FILL.iconDim, C_FILL.btnDisabledBg
+        return false, 0, 14.5, 0, "grain", "optimal", tr("rh_probe_disabled_badge", "OFF"), C_TXT.dim, C_FILL.iconDim, C_FILL.btnDisabledBg
     end
     if isStrictTier and (packageLevel or 1) < 3 then
         return false, 0, 14.5, 0, "grain", "optimal", "-- [T3]", C_TXT.dim, C_FILL.iconDim, C_FILL.btnDisabledBg
@@ -302,10 +302,10 @@ local function getMoistureDisplay(spec, machineType, isStrictTier, packageLevel)
             if (minDry <= 0.01 and (prof.minDry or 0) > 0.01) or (spec and spec._lastThresholdCrop ~= cropName) then
                 local pLim = prof.limit or limit
                 local pMinDry = prof.minDry or 0.0
-                if RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode() == 2
+                if RH_MoistureAdapter and RH_MoistureAdapter.getMoistureSourceMode and RH_MoistureAdapter.getMoistureSourceMode() == 2
                     and (prof.mode or mode) ~= "soil" and (prof.mode or mode) ~= "forage"
-                    and RHM_MoistureAdapter.getCropMoistureLimit then
-                    local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, nil, machineType, false)
+                    and RH_MoistureAdapter.getCropMoistureLimit then
+                    local extLim = RH_MoistureAdapter.getCropMoistureLimit(cropName, nil, machineType, false)
                     if extLim ~= nil and extLim > 0 then
                         pLim = extLim
                         if pMinDry > 0 and pMinDry >= (extLim - 1.5) then
@@ -325,22 +325,22 @@ local function getMoistureDisplay(spec, machineType, isStrictTier, packageLevel)
         return true, 0, limit, minDry, mode, soilState, "-- " .. unit, C_TXT.dim, C_FILL.iconDim, C_FILL.btnDisabledBg
     end
     local tCol, fCol, badgeBg = C_TXT.cyan, C_FILL.cyan, C_FILL.cyanBadgeBg
-    local lbl = tr("rhm_oem_status_opt", "OPTIMAL")
+    local lbl = tr("rh_oem_status_opt", "OPTIMAL")
     if mode == "soil" and soilState == "frozen" then
         tCol, fCol, badgeBg = C_TXT.ice, C_FILL.ice, C_FILL.cyanBadgeBg
-        lbl = tr("rhm_oem_status_frozen", "FROZEN")
+        lbl = tr("rh_oem_status_frozen", "FROZEN")
     elseif mode == "soil" and val > limit + 6.0 then
         tCol, fCol, badgeBg = C_TXT.red, C_FILL.red, C_FILL.redBg
-        lbl = tr("rhm_oem_status_mud", "MUD")
+        lbl = tr("rh_oem_status_mud", "MUD")
     elseif val > limit + 4.0 then
         tCol, fCol, badgeBg = C_TXT.red, C_FILL.red, C_FILL.redBg
-        lbl = tr("rhm_oem_status_wet", "WET")
+        lbl = tr("rh_oem_status_wet", "WET")
     elseif val > limit then
         tCol, fCol, badgeBg = C_TXT.amber, C_FILL.amber, C_FILL.amberBg
-        lbl = (mode == "soil") and tr("rhm_oem_status_sticky", "STICKY") or tr("rhm_oem_status_damp", "DAMP")
+        lbl = (mode == "soil") and tr("rh_oem_status_sticky", "STICKY") or tr("rh_oem_status_damp", "DAMP")
     elseif minDry > 0 and val < minDry then
         tCol, fCol, badgeBg = C_TXT.orange, C_FILL.orange, C_FILL.amberBg
-        lbl = (mode == "soil") and tr("rhm_oem_status_clods", "DRY CLODS") or tr("rhm_oem_status_dry", "OVER-DRY")
+        lbl = (mode == "soil") and tr("rh_oem_status_clods", "DRY CLODS") or tr("rh_oem_status_dry", "OVER-DRY")
     end
     return true, val, limit, minDry, mode, soilState, lbl, tCol, fCol, badgeBg
 end
@@ -349,8 +349,8 @@ local function formatParamPhys(machineType, param, val)
     if param == "targetEngineLoad" then
         return string.format("%d%%", val or 90)
     end
-    if RHM_UnitConverter and RHM_UnitConverter.formatSetting then
-        return RHM_UnitConverter.formatSetting(param, val or 50, machineType)
+    if RH_UnitConverter and RH_UnitConverter.formatSetting then
+        return RH_UnitConverter.formatSetting(param, val or 50, machineType)
     end
     return string.format("%d%%", val or 50)
 end
@@ -401,30 +401,30 @@ local function getCachedForecast(gui, vehicle, cropName, machineType, isPickup, 
 end
 
 local function formatForecastText(fc)
-    if not fc then return tr("rhm_oem_fc_unavailable", "No forecast data") end
+    if not fc then return tr("rh_oem_fc_unavailable", "No forecast data") end
     if fc.status == "OPTIMAL" then
-        return tr("rhm_oem_fc_optimal", "Ready to harvest")
+        return tr("rh_oem_fc_optimal", "Ready to harvest")
     elseif fc.status == "RAINING" then
-        return tr("rhm_oem_fc_raining", "Raining now")
+        return tr("rh_oem_fc_raining", "Raining now")
     elseif fc.status == "RAIN_SOON" and fc.nextRainInHours then
-        return string.format("%s %.1f h", tr("rhm_oem_fc_rain_in", "Rain in"), fc.nextRainInHours)
+        return string.format("%s %.1f h", tr("rh_oem_fc_rain_in", "Rain in"), fc.nextRainInHours)
     elseif fc.status == "FROZEN" then
         if fc.hoursUntilDry then
-            return string.format("%s ~%02d:%02d (%.1f h)", tr("rhm_probe_fc_frozen", "Frozen - wait for thaw"),
+            return string.format("%s ~%02d:%02d (%.1f h)", tr("rh_probe_fc_frozen", "Frozen - wait for thaw"),
                 math.floor(fc.dryAtHour or 0), math.floor(((fc.dryAtHour or 0) % 1) * 60), fc.hoursUntilDry)
         end
-        return tr("rhm_probe_fc_frozen", "Frozen - wait for thaw")
+        return tr("rh_probe_fc_frozen", "Frozen - wait for thaw")
     elseif fc.status == "OVERDRY" then
         if fc.hoursUntilDry then
-            return string.format("%s ~%02d:%02d (%.1f h)", tr("rhm_probe_fc_overdry", "Over-dry - wait for dew"),
+            return string.format("%s ~%02d:%02d (%.1f h)", tr("rh_probe_fc_overdry", "Over-dry - wait for dew"),
                 math.floor(fc.dryAtHour or 0), math.floor(((fc.dryAtHour or 0) % 1) * 60), fc.hoursUntilDry)
         end
-        return tr("rhm_probe_fc_overdry", "Over-dry - wait for dew")
+        return tr("rh_probe_fc_overdry", "Over-dry - wait for dew")
     elseif fc.hoursUntilDry then
-        return string.format("%s ~%02d:%02d (%.1f h)", tr("rhm_probe_fc_safe_at", "Optimal at"),
+        return string.format("%s ~%02d:%02d (%.1f h)", tr("rh_probe_fc_safe_at", "Optimal at"),
             math.floor(fc.dryAtHour or 0), math.floor(((fc.dryAtHour or 0) % 1) * 60), fc.hoursUntilDry)
     end
-    return tr("rhm_oem_status_damp", "DAMP")
+    return tr("rh_oem_status_damp", "DAMP")
 end
 
 local function computeLossSummary(gui, spec, memory, harvestContext, machineType)
@@ -545,7 +545,7 @@ local function drawHeader(gui, packageLevel, fScale)
     local tx, ty, _, th = oemRect(gui, 36, 14, 180, 44)
     drawTextAt(tx, ty + (th - fsTitle * 0.72) * 0.5, fsTitle, "REALISTIC HARVESTING", C_TXT.white, RenderText.ALIGN_LEFT, true)
 
-    local verStr = "v" .. ((RHM_Api and RHM_Api.VERSION) or "1.6.6.0-beta-4")
+    local verStr = "v" .. ((RH_Api and RH_Api.VERSION) or "1.6.6.0-beta-4")
     local vx, vy, vw, vh = oemRect(gui, 212, 25, 96, 22)
     drawCard(gui, vx, vy, vw, vh, C_FILL.limeDarkBg, nil, 4)
     drawTextAt(vx + vw * 0.5, vy + (vh - 9.2 * fScale * 0.72) * 0.5, 9.2 * fScale, verStr, C_TXT.limeBright, RenderText.ALIGN_CENTER, true)
@@ -592,7 +592,7 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, memory, harvestCont
     drawCard(gui, rx, ry, rw, rh, C_FILL.cardBg, C_FILL.cardBrd, 6, 1)
 
     local val = (memory and memory.currentSettings and memory.currentSettings[p]) or 50
-    local pKey = RHM_CombineSettingsDatabase:getParamLabel(machineType, p)
+    local pKey = RH_CombineSettingsDatabase:getParamLabel(machineType, p)
     local pLbl = tr(pKey, p)
     local physStr = formatParamPhys(machineType, p, val)
     local baseVal = getFactoryBaseValue(memory, p, harvestContext)
@@ -618,7 +618,7 @@ local function drawStepCard(gui, x, y, w, h, p, machineType, memory, harvestCont
     local icCenterY = isThree and (ry + rh * 0.58) or (ry + rh * 0.60)
     drawIconCentered(gui, getMechIconName(machineType, p), rx + rw * 0.5, icCenterY, iconSz, C_FILL.iconLight, fScale)
     if isThree and baseVal ~= nil then
-        local bStr = tr("rhm_oem_base_tick", "Base") .. ": " .. formatParamPhys(machineType, p, baseVal)
+        local bStr = tr("rh_oem_base_tick", "Base") .. ": " .. formatParamPhys(machineType, p, baseVal)
         drawTextAt(rx + rw * 0.5, ry + rh * 0.36, 9.6 * fScale, bStr, C_TXT.dim, RenderText.ALIGN_CENTER, false)
     end
 
@@ -681,8 +681,8 @@ local function getMachineWearAndFuel(vehicle)
     local carrier = (vehicle.getRootVehicle and vehicle:getRootVehicle()) or vehicle.rootVehicle or vehicle
     if carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage and carrier.spec_motorized.lastFuelUsage > 0 then
         fuelLh = carrier.spec_motorized.lastFuelUsage
-    elseif vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.data and (vehicle.spec_rhm_Combine.data.fuelUsageLh or 0) > 0 then
-        fuelLh = vehicle.spec_rhm_Combine.data.fuelUsageLh
+    elseif vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.data and (vehicle.spec_rh_Combine.data.fuelUsageLh or 0) > 0 then
+        fuelLh = vehicle.spec_rh_Combine.data.fuelUsageLh
     end
     return combineWearPct, cutterWearPct, fuelLh
 end
@@ -815,10 +815,10 @@ RH_CombineTerminalView.drawMiniBar = drawMiniBar
 -- BOTTOM 4-TAB DOCK (directly on tablet_mini_chassis #191919, zero outer box!)
 -- ──────────────────────────────────────────────────────────────────────────────
 local DOCK_TABS = {
-    { id = 1, icon = "tab_overview",    key = "rhm_oem_tab_run",      def = "HARVEST" },
-    { id = 2, icon = "tab_calibration", key = "rhm_oem_tab_settings", def = "SETTINGS" },
-    { id = 3, icon = "tab_moisture",    key = "rhm_oem_tab_systems",  def = "SYSTEMS" },
-    { id = 4, icon = "tab_trip",        key = "rhm_oem_tab_profiles", def = "PROFILES" },
+    { id = 1, icon = "tab_overview",    key = "rh_oem_tab_run",      def = "HARVEST" },
+    { id = 2, icon = "tab_calibration", key = "rh_oem_tab_settings", def = "SETTINGS" },
+    { id = 3, icon = "tab_moisture",    key = "rh_oem_tab_systems",  def = "SYSTEMS" },
+    { id = 4, icon = "tab_trip",        key = "rh_oem_tab_profiles", def = "PROFILES" },
 }
 
 local function drawDock(gui, fScale)
@@ -870,7 +870,7 @@ function RH_CombineTerminalView.draw(gui, spec, memory, activeParams, machineTyp
         and g_realisticHarvestManager.settings.tierProgressionMode == 2)
     local orderedParams = orderParamsForDisplay(machineType, activeParams)
 
-    -- 1. Native Rugged Hardware Chassis (9-slice tablet_mini_chassis from rhm_atlas.dds, #191919 interior)
+    -- 1. Native Rugged Hardware Chassis (9-slice tablet_mini_chassis from rh_atlas.dds, #191919 interior)
     local chX, chY, chW, chH = oemRect(gui, 0, 0, ART_W, ART_H)
     local _, _, cW, cH = oemRect(gui, 0, 0, 12, 12)
     if not (gui.drawChassis9Slice and gui:drawChassis9Slice(chX, chY, chW, chH, cW, cH)) then
@@ -904,4 +904,4 @@ function RH_CombineTerminalView.draw(gui, spec, memory, activeParams, machineTyp
     end
 end
 
-rhm_log("RHM [UI]: [OK] RH_CombineTerminalView (802x640 OEM) loaded")
+rh_log("RH [UI]: [OK] RH_CombineTerminalView (802x640 OEM) loaded")

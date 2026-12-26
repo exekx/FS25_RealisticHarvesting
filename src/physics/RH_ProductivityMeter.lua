@@ -3,23 +3,23 @@
 
 RH_ProductivityMeter = {}
 
-function RHM_LoadCalculator:getTonPerHour()
+function RH_LoadCalculator:getTonPerHour()
     return self.tonPerHour
 end
 
 ---EN: Returns yield in L/h / UA: Розрахунок літрів на годину
-function RHM_LoadCalculator:getLitersPerHour()
+function RH_LoadCalculator:getLitersPerHour()
     return self.litersPerHour or 0
 end
 
 ---EN: Returns calculated area rate in hectares per hour / UA: Повертає продуктивність у гектарах на годину
-function RHM_LoadCalculator:getHectaresPerHour()
+function RH_LoadCalculator:getHectaresPerHour()
     return self.hectaresPerHour or 0
 end
 
 ---EN: Updates sliding window rolling averages for metric evaluations (O(1) circular ring buffer)
 ---UA: Оновлює ковзні середні продуктивності (O(1) кільцевий буфер без виділення пам'яті)
-function RHM_LoadCalculator:updateProductivity(mass, liters, dt, area)
+function RH_LoadCalculator:updateProductivity(mass, liters, dt, area)
     self.totalOutputMass = self.totalOutputMass + (mass or 0)
 
     if not self.prodRingMass then
@@ -108,7 +108,7 @@ end
 
 ---EN: Processes complete physical output block calculations (O(1) running sum, zero GC allocations)
 ---UA: Виконує розрахунки врожайності (O(1) ковзна сума, нуль алокацій у GC)
-function RHM_LoadCalculator:updateProductivityAndYield(mass, liters, area, dt)
+function RH_LoadCalculator:updateProductivityAndYield(mass, liters, area, dt)
     self:updateProductivity(mass, liters, dt, area)
     if (area or 0) <= 0.0001 and (mass or 0) <= 0.001 then
         self.currentYield = self.currentYield or 0

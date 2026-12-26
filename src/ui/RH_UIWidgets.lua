@@ -447,7 +447,7 @@ function RH_UIWidgets.drawDockSnapPlaceholder(gui, dockX, dockY, dockW, dockH)
 
     gui:drawRoundedBox(snapX, snapY, snapW, snapH, RH_UITheme.DOCK_FILL, RH_UITheme.DOCK_BORDER, 6, 2)
 
-    local lbl = RH_UIWidgets.tr("rhm_ui_snap_dock", "SNAP TO DOCK")
+    local lbl = RH_UIWidgets.tr("rh_ui_snap_dock", "SNAP TO DOCK")
     setTextAlignment(RenderText.ALIGN_CENTER)
     setTextBold(true)
     local col = RH_UITheme.TXT.limeBright

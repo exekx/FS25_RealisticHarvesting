@@ -4,7 +4,7 @@
 
 RH_FleetRegistry = {}
 
-function RHM_HarvestTracker.findPlayerEnteredCombine()
+function RH_HarvestTracker.findPlayerEnteredCombine()
     -- 1. Try g_realisticHarvestManager.lastActiveCombine (continuously tracked by HUD frame loop)
     if g_realisticHarvestManager and g_realisticHarvestManager.lastActiveCombine then
         local c = g_realisticHarvestManager.lastActiveCombine
@@ -34,7 +34,7 @@ function RHM_HarvestTracker.findPlayerEnteredCombine()
 
     local function isTargetHarvester(veh)
         if not veh then return false end
-        if veh.spec_rhm_Combine ~= nil 
+        if veh.spec_rh_Combine ~= nil 
            or veh.spec_combine ~= nil 
            or veh.spec_forageHarvester ~= nil 
            or veh.spec_cottonHarvester ~= nil
@@ -54,7 +54,7 @@ function RHM_HarvestTracker.findPlayerEnteredCombine()
     end
 
     if controlled then
-        local c = (RHM_Api and RHM_Api.findCombine and RHM_Api.findCombine(controlled))
+        local c = (RH_Api and RH_Api.findCombine and RH_Api.findCombine(controlled))
         if c then return c end
         if isTargetHarvester(controlled) then return controlled end
     end
@@ -86,7 +86,7 @@ function RHM_HarvestTracker.findPlayerEnteredCombine()
                 end
 
                 if isEntered then
-                    local c = (RHM_Api and RHM_Api.findCombine and RHM_Api.findCombine(v))
+                    local c = (RH_Api and RH_Api.findCombine and RH_Api.findCombine(v))
                     if c then return c end
                     if isTargetHarvester(v) then return v end
                 end
@@ -104,7 +104,7 @@ end
 
 ---EN: Checks if a combine or key corresponds to a mission/contract rental machine.
 ---UA: Перевіряє, чи є комбайн або назва орендованою технікою під контракт/місію.
-function RHM_HarvestTracker.isMissionCombine(combine, name, key)
+function RH_HarvestTracker.isMissionCombine(combine, name, key)
     if combine then
         if VehiclePropertyState ~= nil and combine.propertyState ~= nil and combine.propertyState == VehiclePropertyState.MISSION then
             return true
@@ -129,9 +129,9 @@ end
 
 ---EN: Returns whether vehicle is rented via mission contract or leased from the shop.
 ---UA: Повертає, чи орендовано техніку під контракт (місію) або взято в лізинг у магазині.
-function RHM_HarvestTracker.getVehicleRentalState(combine)
+function RH_HarvestTracker.getVehicleRentalState(combine)
     if not combine then return false, false end
-    local isMission = RHM_HarvestTracker.isMissionCombine(combine)
+    local isMission = RH_HarvestTracker.isMissionCombine(combine)
     local isLeased = false
 
     if not isMission then
@@ -149,7 +149,7 @@ end
 
 ---EN: Strips driver or AI worker suffixes (e.g. " (Helper A)", " (PlayerName)") appended by GIANTS getFullName()
 ---UA: Очищає суфікси водіїв та наймитів (наприклад " (Helper A)"), додані GIANTS getFullName()
-function RHM_HarvestTracker.stripHelperSuffix(str)
+function RH_HarvestTracker.stripHelperSuffix(str)
     if not str or type(str) ~= "string" then return str end
     local cleaned = string.gsub(str, "%s*%b()$", "")
     if cleaned and cleaned ~= "" then
@@ -160,7 +160,7 @@ end
 
 ---EN: Prunes any orphaned contract/mission combines from farm fleet stats.
 ---UA: Очищає тимчасову контрактну/місійну техніку зі статистики парку ферми.
-function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
+function RH_HarvestTracker:pruneMissionFleetStats(farmId)
     if not g_currentMission:getIsServer() then return end
     local farm = self:getFarmData(farmId or 1)
     if farm and farm.fleetStats then
@@ -172,13 +172,13 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
         local missionKeys = {}
         for _, veh in pairs(liveVehicles) do
             if type(veh) == "table" then
-                local vKey = RHM_HarvestTracker.getMachineKey(veh)
+                local vKey = RH_HarvestTracker.getMachineKey(veh)
                 liveKeys[vKey] = true
                 local k = veh.configFileName
                 if k then liveKeys[k] = true end
                 if veh.getFullName and veh:getFullName() then liveKeys[veh:getFullName()] = true end
                 if veh.getName and veh:getName() then liveKeys[veh:getName()] = true end
-                if RHM_HarvestTracker.isMissionCombine(veh) then
+                if RH_HarvestTracker.isMissionCombine(veh) then
                     missionKeys[vKey] = true
                     local netId = (NetworkUtil and NetworkUtil.getObjectId and NetworkUtil.getObjectId(veh))
                         or (veh.rootVehicle and NetworkUtil and NetworkUtil.getObjectId and NetworkUtil.getObjectId(veh.rootVehicle))
@@ -191,10 +191,10 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
         end
 
         for key, v in pairs(farm.fleetStats) do
-            local isRentedOrMission = v.isMission or v.isLeased or v.isRental or RHM_HarvestTracker.isMissionCombine(nil, v.name, key)
+            local isRentedOrMission = v.isMission or v.isLeased or v.isRental or RH_HarvestTracker.isMissionCombine(nil, v.name, key)
             if isRentedOrMission then
                 local isLive = liveKeys[key]
-                if not isLive or RHM_HarvestTracker.isMissionCombine(nil, v.name, key) then
+                if not isLive or RH_HarvestTracker.isMissionCombine(nil, v.name, key) then
                     farm.fleetStats[key] = nil
                     if farm.combineTrips then
                         farm.combineTrips[key] = nil
@@ -233,8 +233,8 @@ function RHM_HarvestTracker:pruneMissionFleetStats(farmId)
         local fleetToRemove = {}
         local fleetToUpdate = {}
         for key, v in pairs(farm.fleetStats) do
-            local cleanName = RHM_HarvestTracker.stripHelperSuffix(v.name or key)
-            local cleanKey = RHM_HarvestTracker.stripHelperSuffix(key)
+            local cleanName = RH_HarvestTracker.stripHelperSuffix(v.name or key)
+            local cleanKey = RH_HarvestTracker.stripHelperSuffix(key)
             if cleanKey ~= key or cleanName ~= v.name then
                 local targetKey = cleanKey
                 if targetKey == key then
@@ -274,7 +274,7 @@ end
 ---EN: Flushes any buffered harvest counters on active server combines before savegame serialization.
 ---UA: Скидає накопичені буфери жнив з активних комбайнів безпосередньо перед збереженням гри.
 
-function RHM_HarvestTracker.getFuelFillUnitIndex(carrier)
+function RH_HarvestTracker.getFuelFillUnitIndex(carrier)
     if not carrier or not carrier.getFillUnitFillLevel then
         return nil
     end
@@ -314,7 +314,7 @@ end
 
 ---Processes a single harvesting simulation tick on the server
 
-function RHM_HarvestTracker:onVehiclesChanged()
+function RH_HarvestTracker:onVehiclesChanged()
     self.needsFleetPrune = true
 end
 

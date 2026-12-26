@@ -6,8 +6,8 @@
 RH_CombineTerminalController = {}
 local CombineTerminalController_mt = Class(RH_CombineTerminalController)
 
--- Backward-compatible global alias for callers referencing RHMCombineCalibrationGUI
-RHMCombineCalibrationGUI = RH_CombineTerminalController
+-- Backward-compatible global alias for callers referencing RH_CombineCalibrationGUI
+RH_CombineCalibrationGUI = RH_CombineTerminalController
 
 local ART_W = 802
 local ART_H = 640
@@ -136,7 +136,7 @@ function RH_CombineTerminalController.new(modDirectory)
     self.overlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
     self.overlay:setUVs(RH_UITheme.UNIT_UVS)
 
-    local atlasPath = Utils.getFilename("textures/rhm_atlas.png", self.modDirectory)
+    local atlasPath = Utils.getFilename("textures/rh_atlas.png", self.modDirectory)
     self.roundedOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
     self.roundedUVs = RH_UIWidgets.createRoundedPanelUVs()
 
@@ -297,30 +297,30 @@ function RH_CombineTerminalController:open(vehicle)
     end
 
     local combineVehicle = callerVehicle
-    if combineVehicle and not (combineVehicle.spec_rhm_Combine and combineVehicle.spec_rhm_Combine.isRhmCombine == true) then
-        local found = RHM_Api and RHM_Api.findCombine and RHM_Api.findCombine(combineVehicle)
-        if found and found.spec_rhm_Combine and found.spec_rhm_Combine.isRhmCombine == true then
+    if combineVehicle and not (combineVehicle.spec_rh_Combine and combineVehicle.spec_rh_Combine.isRhCombine == true) then
+        local found = RH_Api and RH_Api.findCombine and RH_Api.findCombine(combineVehicle)
+        if found and found.spec_rh_Combine and found.spec_rh_Combine.isRhCombine == true then
             combineVehicle = found
         else
-            rhm_log("RHM [UI]: [GUI] No combine with spec_rhm_Combine found in vehicle hierarchy")
+            rh_log("RH [UI]: [GUI] No combine with spec_rh_Combine found in vehicle hierarchy")
             return
         end
     end
 
-    if not combineVehicle or not (combineVehicle.spec_rhm_Combine and combineVehicle.spec_rhm_Combine.isRhmCombine == true) then
+    if not combineVehicle or not (combineVehicle.spec_rh_Combine and combineVehicle.spec_rh_Combine.isRhCombine == true) then
         return
     end
 
     self.isOpen = true
 
-    local cSpec = combineVehicle.spec_rhm_Combine
+    local cSpec = combineVehicle.spec_rh_Combine
     if cSpec and (cSpec.packageLevel or 1) >= 3 then
         local nm = g_realisticHarvestManager and g_realisticHarvestManager.notificationManager
         if nm ~= nil and nm.triggerEventTutorial ~= nil then
             nm:triggerEventTutorial(
                 "ASYM_STRATEGIES",
-                "rhm_tut_strategies_title", "COUPLED CALIBRATION & STRATEGIES",
-                "rhm_tut_strategies_msg",
+                "rh_tut_strategies_title", "COUPLED CALIBRATION & STRATEGIES",
+                "rh_tut_strategies_msg",
                 "Rotor/concave and fan/sieve sliders interact: tighter threshing cuts loss but increases cracked grain; "
                 .. "stronger airflow cleans trash but risks blow-over. Tier 3 shows +/- Advisor hints; "
                 .. "Tier 4 adds Balanced, Quality, and Max Throughput strategies with Auto-Trim.",
@@ -338,8 +338,8 @@ function RH_CombineTerminalController:open(vehicle)
         self.ui.y = dockY
     end
 
-    if RHM_ModCompatibility and RHM_ModCompatibility.onCalibrationGUIOpened then
-        RHM_ModCompatibility.onCalibrationGUIOpened()
+    if RH_ModCompatibility and RH_ModCompatibility.onCalibrationGUIOpened then
+        RH_ModCompatibility.onCalibrationGUIOpened()
     end
 
     g_inputBinding:setShowMouseCursor(true)
@@ -350,22 +350,22 @@ function RH_CombineTerminalController:open(vehicle)
                    or (combineVehicle and combineVehicle.spec_enterable and combineVehicle)
 
     if camTarget and camTarget.spec_enterable then
-        RHMInputUtil.setCameraRotation(camTarget, false, self.savedCameraRotatableInfo)
-        RHMInputUtil.setCameraZoom(camTarget, false, self.savedCameraZoomInfo)
+        RH_InputUtil.setCameraRotation(camTarget, false, self.savedCameraRotatableInfo)
+        RH_InputUtil.setCameraZoom(camTarget, false, self.savedCameraZoomInfo)
     end
 
     self.activeVehicle = combineVehicle
     self.controllerVehicle = cv or callerVehicle or combineVehicle
 
     -- Validate active crop on the combine
-    if combineVehicle.spec_rhm_Combine and combineVehicle.spec_rhm_Combine.combineMemory then
-        local mem = combineVehicle.spec_rhm_Combine.combineMemory
-        local mType = combineVehicle.spec_rhm_Combine.machineType or "grain"
-        local mapCrops = RHM_CombineSettingsDatabase:getCropNamesForMachineType(mType, combineVehicle)
+    if combineVehicle.spec_rh_Combine and combineVehicle.spec_rh_Combine.combineMemory then
+        local mem = combineVehicle.spec_rh_Combine.combineMemory
+        local mType = combineVehicle.spec_rh_Combine.machineType or "grain"
+        local mapCrops = RH_CombineSettingsDatabase:getCropNamesForMachineType(mType, combineVehicle)
 
         local isValidCrop = false
-        local canonicalCurrent = RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
-            and RHM_CombineSettingsDatabase:getCanonicalCropName(mem.currentCrop)
+        local canonicalCurrent = RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName
+            and RH_CombineSettingsDatabase:getCanonicalCropName(mem.currentCrop)
         if mem.currentCrop and mapCrops then
             for _, c in ipairs(mapCrops) do
                 if c == mem.currentCrop or (canonicalCurrent and c == canonicalCurrent) then
@@ -376,10 +376,10 @@ function RH_CombineTerminalController:open(vehicle)
                     break
                 end
             end
-            if not isValidCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.cropAliases then
-                local alias = RHM_CombineSettingsDatabase.cropAliases[mem.currentCrop]
+            if not isValidCrop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.cropAliases then
+                local alias = RH_CombineSettingsDatabase.cropAliases[mem.currentCrop]
                 if alias then
-                    local canonicalAlias = RHM_CombineSettingsDatabase:getCanonicalCropName(alias)
+                    local canonicalAlias = RH_CombineSettingsDatabase:getCanonicalCropName(alias)
                     for _, c in ipairs(mapCrops) do
                         if c == alias or (canonicalAlias and c == canonicalAlias) then
                             mem:switchCrop(c)
@@ -410,8 +410,8 @@ function RH_CombineTerminalController:open(vehicle)
             if mem.currentCrop ~= defaultCrop then
                 mem:switchCrop(defaultCrop)
             end
-            if combineVehicle.spec_rhm_Combine.loadCalculator then
-                combineVehicle.spec_rhm_Combine.loadCalculator.currentCrop = defaultCrop
+            if combineVehicle.spec_rh_Combine.loadCalculator then
+                combineVehicle.spec_rh_Combine.loadCalculator.currentCrop = defaultCrop
             end
         end
     end
@@ -454,8 +454,8 @@ function RH_CombineTerminalController:close()
     end
 
     if restoreTarget and restoreTarget.spec_enterable then
-        RHMInputUtil.setCameraRotation(restoreTarget, true, self.savedCameraRotatableInfo)
-        RHMInputUtil.setCameraZoom(restoreTarget, true, self.savedCameraZoomInfo)
+        RH_InputUtil.setCameraRotation(restoreTarget, true, self.savedCameraRotatableInfo)
+        RH_InputUtil.setCameraZoom(restoreTarget, true, self.savedCameraZoomInfo)
     end
 
     self.savedCameraRotatableInfo = {}
@@ -466,16 +466,16 @@ function RH_CombineTerminalController:close()
 end
 
 function RH_CombineTerminalController:cycleCrop(direction)
-    local spec = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+    local spec = self.activeVehicle and self.activeVehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then return end
 
     local machineType = spec.machineType or "grain"
-    local crops = RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, self.activeVehicle)
+    local crops = RH_CombineSettingsDatabase:getCropNamesForMachineType(machineType, self.activeVehicle)
     if not crops or #crops == 0 then return end
 
     local current = spec.combineMemory.currentCrop
-    local canonicalCurrent = RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
-        and RHM_CombineSettingsDatabase:getCanonicalCropName(current)
+    local canonicalCurrent = RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName
+        and RH_CombineSettingsDatabase:getCanonicalCropName(current)
     local index = 1
 
     if current then
@@ -486,10 +486,10 @@ function RH_CombineTerminalController:cycleCrop(direction)
             end
         end
         if index == 1 and crops[1] ~= current and (not canonicalCurrent or crops[1] ~= canonicalCurrent)
-            and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.cropAliases then
-            local alias = RHM_CombineSettingsDatabase.cropAliases[current]
+            and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.cropAliases then
+            local alias = RH_CombineSettingsDatabase.cropAliases[current]
             if alias then
-                local canonicalAlias = RHM_CombineSettingsDatabase:getCanonicalCropName(alias)
+                local canonicalAlias = RH_CombineSettingsDatabase:getCanonicalCropName(alias)
                 for i, name in ipairs(crops) do
                     if name == alias or (canonicalAlias and name == canonicalAlias) then
                         index = i
@@ -561,7 +561,7 @@ function RH_CombineTerminalController:update(dt)
         if getVehicleRoot(cv) == getVehicleRoot(self.activeVehicle) then
             isEntered = true
         else
-            local combineInCv = RHM_Api and RHM_Api.findCombine and RHM_Api.findCombine(cv)
+            local combineInCv = RH_Api and RH_Api.findCombine and RH_Api.findCombine(cv)
             if combineInCv and combineInCv == self.activeVehicle then
                 isEntered = true
             end
@@ -614,14 +614,14 @@ function RH_CombineTerminalController:draw()
     self.profileScrollbar = nil
 
     local ui = self.ui
-    local spec = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+    local spec = self.activeVehicle and self.activeVehicle.spec_rh_Combine
     local memory = spec and spec.combineMemory
-    if not memory and self.activeVehicle and rhm_Combine and rhm_Combine.getOrInitCombineMemory then
-        memory = rhm_Combine.getOrInitCombineMemory(self.activeVehicle)
+    if not memory and self.activeVehicle and RH_Combine and RH_Combine.getOrInitCombineMemory then
+        memory = RH_Combine.getOrInitCombineMemory(self.activeVehicle)
     end
 
     local machineType = spec and (spec.machineType or (memory and memory.machineType)) or "grain"
-    local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(machineType)
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(machineType)
     local packageLevel = (spec and spec.packageLevel) or 1
     local harvestContext = self:getHarvestContext(machineType)
 
@@ -695,14 +695,14 @@ function RH_CombineTerminalController:getCutterWorkingWidth(v)
     if not v then return 0 end
     local w = 0
 
-    if RHM_Api and RHM_Api.getWorkingWidth then
-        local rawW = RHM_Api.getWorkingWidth(v)
+    if RH_Api and RH_Api.getWorkingWidth then
+        local rawW = RH_Api.getWorkingWidth(v)
         if rawW and tonumber(rawW) and tonumber(rawW) > 0 then
             w = math.max(w, tonumber(rawW))
         end
     end
 
-    local spec = v.spec_rhm_Combine
+    local spec = v.spec_rh_Combine
     if w == 0 and spec and spec.loadCalculator and spec.loadCalculator.lastHeaderWidth and spec.loadCalculator.lastHeaderWidth > 0 then
         w = math.max(w, spec.loadCalculator.lastHeaderWidth)
     end
@@ -711,8 +711,8 @@ function RH_CombineTerminalController:getCutterWorkingWidth(v)
     for k in pairs(_widthVisited) do _widthVisited[k] = nil end
     local candidates = _widthCandidates
 
-    if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-        local cutters = rhm_Combine.getAllAttachedCutters(v)
+    if RH_Combine and RH_Combine.getAllAttachedCutters then
+        local cutters = RH_Combine.getAllAttachedCutters(v)
         for c, _ in pairs(cutters) do
             collectWidthImplements(c)
         end
@@ -772,51 +772,51 @@ end
 
 function RH_CombineTerminalController:getHarvestContext(machineType)
     local dayTimeHours, isRaining = 12.0, false
-    if RHM_MoistureAdapter and RHM_MoistureAdapter.getEnvironmentContext then
-        dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
+    if RH_MoistureAdapter and RH_MoistureAdapter.getEnvironmentContext then
+        dayTimeHours, isRaining = RH_MoistureAdapter.getEnvironmentContext()
     end
 
     self._cachedHarvestContext = self._cachedHarvestContext or {}
     local ctx = self._cachedHarvestContext
     local isMoistureEnabled = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false)
-    if self.activeVehicle and self.activeVehicle.spec_rhm_Combine then
-        local rhmSpec = self.activeVehicle.spec_rhm_Combine
-        local m = isMoistureEnabled and ((rhmSpec.data and rhmSpec.data.moisture) or 0) or 0
-        local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
-        local mMode = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.moistureMode) or nil
+    if self.activeVehicle and self.activeVehicle.spec_rh_Combine then
+        local rhSpec = self.activeVehicle.spec_rh_Combine
+        local m = isMoistureEnabled and ((rhSpec.data and rhSpec.data.moisture) or 0) or 0
+        local mLimit = rhSpec.data and rhSpec.data.moistureLimit
+        local mMode = isMoistureEnabled and (rhSpec.data and rhSpec.data.moistureMode) or nil
         local hasMeasured = isMoistureEnabled and m > 0.1
-        local strawRatio = hasMeasured and (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
-        local soilPct = hasMeasured and (rhmSpec.data and rhmSpec.data.soilMoisturePct) or 0
+        local strawRatio = hasMeasured and (rhSpec.data and rhSpec.data.strawWetnessRatio) or nil
+        local soilPct = hasMeasured and (rhSpec.data and rhSpec.data.soilMoisturePct) or 0
         if not hasMeasured then
             m = 0
         end
 
-        ctx.machineType = machineType or rhmSpec.machineType or "grain"
+        ctx.machineType = machineType or rhSpec.machineType or "grain"
         ctx.moisture = m
         ctx.moistureLimit = mLimit
-        ctx.moistureMinDry = hasMeasured and (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
-        ctx.dryLossRate = hasMeasured and (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
-        ctx.soilFrost = isMoistureEnabled and (rhmSpec.data and rhmSpec.data.soilFrost) or nil
-        ctx.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
+        ctx.moistureMinDry = hasMeasured and (rhSpec.data and rhSpec.data.moistureMinDry) or nil
+        ctx.dryLossRate = hasMeasured and (rhSpec.data and rhSpec.data.dryLossRate) or nil
+        ctx.soilFrost = isMoistureEnabled and (rhSpec.data and rhSpec.data.soilFrost) or nil
+        ctx.soilTypeIdx = (rhSpec.data and rhSpec.data.soilTypeIdx) or nil
         ctx.moistureMode = mMode
         ctx.strawWetnessRatio = strawRatio
         ctx.soilMoisturePct = soilPct
-        ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio)
-            or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
-        local liveYield = (rhmSpec.data and rhmSpec.data.yield) or 0
+        ctx.weedRatio = (rhSpec.data and rhSpec.data.weedRatio)
+            or (rhSpec.loadCalculator and rhSpec.loadCalculator.currentWeedRatio) or 0
+        local liveYield = (rhSpec.data and rhSpec.data.yield) or 0
         if liveYield > 0.1 then
-            rhmSpec._rhmLastValidYield = liveYield
+            rhSpec._rhLastValidYield = liveYield
             ctx.yield = liveYield
         else
-            ctx.yield = (rhmSpec._rhmLastValidYield and rhmSpec._rhmLastValidYield > 0.1 and rhmSpec._rhmLastValidYield)
-                or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.lastValidYield and rhmSpec.loadCalculator.lastValidYield > 0.1
-                    and rhmSpec.loadCalculator.lastValidYield)
+            ctx.yield = (rhSpec._rhLastValidYield and rhSpec._rhLastValidYield > 0.1 and rhSpec._rhLastValidYield)
+                or (rhSpec.loadCalculator and rhSpec.loadCalculator.lastValidYield and rhSpec.loadCalculator.lastValidYield > 0.1
+                    and rhSpec.loadCalculator.lastValidYield)
                 or 0
         end
-        ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
-        ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
-        ctx.fruitType = rhmSpec.lastFruitType
+        ctx.isPickup = (rhSpec.data and rhSpec.data.isPickup) or false
+        ctx.fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex)
+        ctx.fruitType = rhSpec.lastFruitType
         ctx.dayTime = dayTimeHours
         ctx.isRaining = isRaining
         return ctx
@@ -846,7 +846,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function RH_CombineTerminalController:stepParameter(param, direction, isFast)
-    local spec = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+    local spec = self.activeVehicle and self.activeVehicle.spec_rh_Combine
     if not spec or not spec.combineMemory or not param then return end
 
     local memory = spec.combineMemory
@@ -866,9 +866,9 @@ function RH_CombineTerminalController:stepParameter(param, direction, isFast)
         return
     end
 
-    if RHM_UnitConverter and RHM_UnitConverter.percentToPhysical and RHM_UnitConverter.getPhysicalRange then
-        local physVal = RHM_UnitConverter.percentToPhysical(param, val, machineType)
-        local range = RHM_UnitConverter.getPhysicalRange(param, machineType)
+    if RH_UnitConverter and RH_UnitConverter.percentToPhysical and RH_UnitConverter.getPhysicalRange then
+        local physVal = RH_UnitConverter.percentToPhysical(param, val, machineType)
+        local range = RH_UnitConverter.getPhysicalRange(param, machineType)
         if range then
             local stepValue = (range.step or ((range.unit == "RPM") and 10 or 1.0)) * (isFast and 5 or 1)
             local targetPhysVal
@@ -879,7 +879,7 @@ function RH_CombineTerminalController:stepParameter(param, direction, isFast)
             else
                 targetPhysVal = snapped + (stepValue * direction)
             end
-            local targetPercent = RHM_UnitConverter.physicalToPercent(param, targetPhysVal, machineType)
+            local targetPercent = RH_UnitConverter.physicalToPercent(param, targetPhysVal, machineType)
             if math.abs(targetPercent - val) < 0.5 then
                 targetPercent = val + (direction * (isFast and 5 or 1))
             end
@@ -894,7 +894,7 @@ end
 function RH_CombineTerminalController:updateSliderFromMouse(slider, posX)
     if not slider or not posX then return end
     local param = slider.param
-    local spec = self.activeVehicle and self.activeVehicle.spec_rhm_Combine
+    local spec = self.activeVehicle and self.activeVehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then return end
 
     local trackX = slider.trackX or slider.x
@@ -920,7 +920,7 @@ end
 
 function RH_CombineTerminalController:scrollProfilesList(deltaRows)
     local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
-    local mem = self.activeVehicle and self.activeVehicle.spec_rhm_Combine and self.activeVehicle.spec_rhm_Combine.combineMemory
+    local mem = self.activeVehicle and self.activeVehicle.spec_rh_Combine and self.activeVehicle.spec_rh_Combine.combineMemory
     local mTypeScroll = (mem and mem.machineType) or "grain"
     local filterMode = self.oemProfileFilter or 1
     local curCrop = mem and mem.currentCrop
@@ -1100,4 +1100,4 @@ function RH_CombineTerminalController:handleWheelScroll(direction, posX, posY)
     self:stepParameter(self.hoveredParameter, direction, isFast)
 end
 
-rhm_log("RHM [UI]: [OK] RH_CombineTerminalController (802x640 OEM) loaded")
+rh_log("RH [UI]: [OK] RH_CombineTerminalController (802x640 OEM) loaded")

@@ -8,7 +8,7 @@ local function hasFarmManagementRights(farmId, user)
     return RH_FieldOwnership.hasFarmManagementRights(farmId, user)
 end
 
-function RHM_HarvestTracker:flushActiveCombineBuffers()
+function RH_HarvestTracker:flushActiveCombineBuffers()
     if not g_currentMission or not g_currentMission:getIsServer() then return end
     local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
         or (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.getVehicles and g_currentMission.vehicleSystem:getVehicles())
@@ -16,8 +16,8 @@ function RHM_HarvestTracker:flushActiveCombineBuffers()
     if not vehicles then return end
 
     for _, veh in pairs(vehicles) do
-        if type(veh) == "table" and veh.spec_rhm_Combine then
-            local spec = veh.spec_rhm_Combine
+        if type(veh) == "table" and veh.spec_rh_Combine then
+            local spec = veh.spec_rh_Combine
             local bufL = spec._trackerLitersBuffer or 0
             if bufL > 0.01 then
                 local areaSqm = spec._trackerAreaBuffer or 0
@@ -52,7 +52,7 @@ end
 
 ---EN: Marks scanned field crop caches stale when in-game day or growth period advances.
 ---UA: Позначає кеш стану культур як застарілий при зміні ігрового дня або періоду росту.
-function RHM_HarvestTracker:onWorldTimeChanged()
+function RH_HarvestTracker:onWorldTimeChanged()
     for _, farm in pairs(self.farms or {}) do
         if farm.scannedFields then
             for _, sf in pairs(farm.scannedFields) do
@@ -64,15 +64,15 @@ end
 
 ---EN: Resolves a unique, persistent key for a combine machine instance
 ---UA: Визначає унікальний, постійний ключ для конкретного екземпляра комбайна
-function RHM_HarvestTracker.getMachineKey(combine)
+function RH_HarvestTracker.getMachineKey(combine)
     if not combine then return "Harvester" end
-    local spec = combine.spec_rhm_Combine
+    local spec = combine.spec_rh_Combine
     if spec and spec.machineId and spec.machineId ~= "" and not spec.machineId:find("#%d+$") and not spec.machineId:find("_net%d+$") then
         return spec.machineId
     end
 
     local rawName = (combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName()) or "Harvester"
-    local cleanName = RHM_HarvestTracker.stripHelperSuffix(rawName)
+    local cleanName = RH_HarvestTracker.stripHelperSuffix(rawName)
     local baseKey = combine.configFileName or cleanName
 
     -- Primary: GIANTS Engine 10 native persistent uniqueId (from vehicles.xml)
@@ -106,25 +106,25 @@ end
 
 ---EN: Returns the isolated trip odometer for a specific combine
 ---UA: Повертає ізольований одометр сесії для конкретного комбайна
-function RHM_HarvestTracker:getCombineTrip(farmId, combine)
+function RH_HarvestTracker:getCombineTrip(farmId, combine)
     if not combine then return nil end
     local farm = self:getFarmData(farmId or (combine.getOwnerFarmId and combine:getOwnerFarmId()) or 1)
-    local machineKey = RHM_HarvestTracker.getMachineKey(combine)
+    local machineKey = RH_HarvestTracker.getMachineKey(combine)
     if farm and farm.combineTrips and farm.combineTrips[machineKey] then
         local mTrip = farm.combineTrips[machineKey]
-        if combine.spec_rhm_Combine then
-            combine.spec_rhm_Combine.trip = mTrip
+        if combine.spec_rh_Combine then
+            combine.spec_rh_Combine.trip = mTrip
         end
         return mTrip
     end
-    if combine.spec_rhm_Combine and combine.spec_rhm_Combine.trip then
-        return combine.spec_rhm_Combine.trip
+    if combine.spec_rh_Combine and combine.spec_rh_Combine.trip then
+        return combine.spec_rh_Combine.trip
     end
     return nil
 end
 
 ---Creates a clean default data structure for a farm
-function RHM_HarvestTracker:createDefaultFarmData()
+function RH_HarvestTracker:createDefaultFarmData()
     return {
         currentTrip = {
             fieldId = 0,
@@ -152,7 +152,7 @@ function RHM_HarvestTracker:createDefaultFarmData()
             qualityCrkSum = 0,
             qualityVolL = 0,
             qualityWetExSum = 0,
-            efficiencyRank = RHM_HarvestTracker.RANK_A,
+            efficiencyRank = RH_HarvestTracker.RANK_A,
             isActive = false,
             lastMachineKey = nil
         },
@@ -175,7 +175,7 @@ function RHM_HarvestTracker:createDefaultFarmData()
 end
 
 ---Returns the farm data table for the given farmId, initializing if necessary
-function RHM_HarvestTracker:getFarmData(farmId)
+function RH_HarvestTracker:getFarmData(farmId)
     local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
     local isMP = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
     if isMP and (farmId == 0 or (spectatorId ~= nil and farmId == spectatorId)) then
@@ -194,21 +194,21 @@ function RHM_HarvestTracker:getFarmData(farmId)
 end
 
 ---Calculates efficiency scorecard grade from total loss percentage
-function RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
-    if lossPct == nil then return RHM_HarvestTracker.RANK_A end
-    if lossPct < RHM_HarvestTracker.THRESHOLD_RANK_A then
-        return RHM_HarvestTracker.RANK_A
-    elseif lossPct < RHM_HarvestTracker.THRESHOLD_RANK_B then
-        return RHM_HarvestTracker.RANK_B
-    elseif lossPct < RHM_HarvestTracker.THRESHOLD_RANK_C then
-        return RHM_HarvestTracker.RANK_C
+function RH_HarvestTracker.calculateEfficiencyRank(lossPct)
+    if lossPct == nil then return RH_HarvestTracker.RANK_A end
+    if lossPct < RH_HarvestTracker.THRESHOLD_RANK_A then
+        return RH_HarvestTracker.RANK_A
+    elseif lossPct < RH_HarvestTracker.THRESHOLD_RANK_B then
+        return RH_HarvestTracker.RANK_B
+    elseif lossPct < RH_HarvestTracker.THRESHOLD_RANK_C then
+        return RH_HarvestTracker.RANK_C
     else
-        return RHM_HarvestTracker.RANK_D
+        return RH_HarvestTracker.RANK_D
     end
 end
 
 ---Determines the dominant root cause of loss based on accumulated volumes
-function RHM_HarvestTracker.getDominantLossFactor(reasons)
+function RH_HarvestTracker.getDominantLossFactor(reasons)
     if not reasons then return "speed" end
     local maxVal = reasons.speed or 0
     local dominant = "speed"
@@ -259,7 +259,7 @@ local function insertOrMergeSeasonHistory(farm, record)
                 existing.qualityWetExSum = (existing.qualityWetExSum or 0) + (record.qualityWetExSum or 0)
                 local bio = (existing.harvested or 0) + (existing.lost or 0)
                 local lPct = (bio > 0) and (((existing.lost or 0) / bio) * 100.0) or 0
-                existing.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
+                existing.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(lPct)
                 return
             end
         end
@@ -270,7 +270,7 @@ local function insertOrMergeSeasonHistory(farm, record)
     end
 end
 
-function RHM_HarvestTracker.compactUnnamedSeasonHistory(history)
+function RH_HarvestTracker.compactUnnamedSeasonHistory(history)
     if not history or #history <= 1 then
         return history
     end
@@ -301,7 +301,7 @@ function RHM_HarvestTracker.compactUnnamedSeasonHistory(history)
                 ex.qualityWetExSum = (ex.qualityWetExSum or 0) + (rec.qualityWetExSum or 0)
                 local bio = (ex.harvested or 0) + (ex.lost or 0)
                 local lPct = (bio > 0) and (((ex.lost or 0) / bio) * 100.0) or 0
-                ex.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lPct)
+                ex.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(lPct)
             end
         end
     end
@@ -318,12 +318,12 @@ end
 ---@param farmId number
 ---@return boolean|nil isOwned (true=farm owns it, false=NPC/contract/other farm, nil=unknown)
 
-function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg, areaHa, fieldId, totalLossPct, lossReasons, speedKmh, loadRatio, dt, lostLitersParam)
+function RH_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg, areaHa, fieldId, totalLossPct, lossReasons, speedKmh, loadRatio, dt, lostLitersParam)
     if not g_currentMission:getIsServer() then return end
     if liters <= 0 then return end
 
     local farm = self:getFarmData(farmId)
-    local machineKey = RHM_HarvestTracker.getMachineKey(combine)
+    local machineKey = RH_HarvestTracker.getMachineKey(combine)
     local trip = farm.currentTrip
 
     -- Maintain per-machine trip record
@@ -346,7 +346,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 avgSpeedCount = trip.avgSpeedCount or 0,
                 avgLoadSum = trip.avgLoadSum or 0,
                 avgLoadCount = trip.avgLoadCount or 0,
-                efficiencyRank = trip.efficiencyRank or RHM_HarvestTracker.RANK_A,
+                efficiencyRank = trip.efficiencyRank or RH_HarvestTracker.RANK_A,
                 reasons = {
                     speed = trip.reasons and trip.reasons.speed or 0,
                     settings = trip.reasons and trip.reasons.settings or 0,
@@ -373,7 +373,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 avgSpeedCount = 0,
                 avgLoadSum = 0,
                 avgLoadCount = 0,
-                efficiencyRank = RHM_HarvestTracker.RANK_A,
+                efficiencyRank = RH_HarvestTracker.RANK_A,
                 reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 isActive = true
             }
@@ -423,8 +423,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     local activeComp = nil
     if scanner ~= nil and scanner.onCombineActiveAt ~= nil then
         local scanWx, scanWz = nil, nil
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            local cutters = rhm_Combine.getAllAttachedCutters(combine, combine.spec_rhm_Combine and combine.spec_rhm_Combine._attachedCuttersBuffer)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            local cutters = RH_Combine.getAllAttachedCutters(combine, combine.spec_rh_Combine and combine.spec_rh_Combine._attachedCuttersBuffer)
             if cutters then
                 for cutter, _ in pairs(cutters) do
                     if cutter.rootNode and (not cutter.getIsTurnedOn or cutter:getIsTurnedOn()) then
@@ -440,8 +440,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
             scanWx, scanWz = cx, cz
         end
         if scanWx ~= nil and scanWz ~= nil then
-            local curFillType = (combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType) or FillType.UNKNOWN
-            local preContract = (fieldId > 0) and RHM_HarvestTracker.isContractField(fieldId, farmId) or false
+            local curFillType = (combine.spec_rh_Combine and combine.spec_rh_Combine.lastFillType) or FillType.UNKNOWN
+            local preContract = (fieldId > 0) and RH_HarvestTracker.isContractField(fieldId, farmId) or false
             activeComp = scanner:onCombineActiveAt(farmId, scanWx, scanWz, curFillType, preContract, combine)
             if activeComp ~= nil and activeComp.masterFieldId ~= nil and activeComp.masterFieldId ~= 0 then
                 fieldId = activeComp.masterFieldId
@@ -449,7 +449,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         end
     end
 
-    if activeComp == nil and fieldId > 0 and RHM_HarvestTracker.isGhostNonFieldId(fieldId, farmId) then
+    if activeComp == nil and fieldId > 0 and RH_HarvestTracker.isGhostNonFieldId(fieldId, farmId) then
         fieldId = 0
     end
 
@@ -465,12 +465,12 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
             if updateFarmTrip then
                 trip.fieldId = currentMaster
             end
-        elseif fieldId > 0 and activeComp == nil and mTrip._rhmLastProactiveCheckField ~= fieldId then
-            mTrip._rhmLastProactiveCheckField = fieldId
+        elseif fieldId > 0 and activeComp == nil and mTrip._rhLastProactiveCheckField ~= fieldId then
+            mTrip._rhLastProactiveCheckField = fieldId
             newMaster = self:getMasterFieldId(farmId, fieldId)
         end
 
-        local currentFillType = (combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType) or FillType.UNKNOWN
+        local currentFillType = (combine.spec_rh_Combine and combine.spec_rh_Combine.lastFillType) or FillType.UNKNOWN
         local cropChanged = (currentFillType ~= FillType.UNKNOWN 
                             and mTrip.fillTypeIndex ~= FillType.UNKNOWN 
                             and mTrip.fillTypeIndex ~= currentFillType 
@@ -484,7 +484,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         if autoResetMode == 1 then -- Mode 1: Smart (Merged fields protected via graph clustering)
             if cropChanged then
                 shouldReset = true
-                rhm_log(string.format("[RHM_HarvestTracker] Crop changed during operation -> archiving session for Field %d", currentMaster))
+                rh_log(string.format("[RH_HarvestTracker] Crop changed during operation -> archiving session for Field %d", currentMaster))
             elseif fieldChanged then
                 -- Check if newMaster is physically connected / adjacent to currentMaster
                 local isConnected = self:areFieldsPhysicallyConnected(farmId, currentMaster, newMaster, true)
@@ -501,7 +501,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         trip.fieldId = unifiedMaster
                     end
                     shouldReset = false
-                    rhm_log(string.format("[RHM_HarvestTracker] Harvest crossed boundary: connected Field %d merged under Master Field %d", newMaster, unifiedMaster))
+                    rh_log(string.format("[RH_HarvestTracker] Harvest crossed boundary: connected Field %d merged under Master Field %d", newMaster, unifiedMaster))
                 else
                     -- Wait for active initial BFS scan of this field before concluding it is disconnected
                     if scanner ~= nil and scanner.serverJobs ~= nil and scanner.serverJobs[farmId] ~= nil then
@@ -510,7 +510,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         -- Distinct, separate, unconnected field across the map!
                         -- Archive previous session and start fresh trip for the new field
                         shouldReset = true
-                        rhm_log(string.format("[RHM_HarvestTracker] Field change to separate unconnected Field %d (Previous: %d) -> archiving session", newMaster, currentMaster))
+                        rh_log(string.format("[RH_HarvestTracker] Field change to separate unconnected Field %d (Previous: %d) -> archiving session", newMaster, currentMaster))
                     end
                 end
             else
@@ -544,7 +544,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         if shouldReset then
             local record = self:archiveAndResetCombineTrip(farmId, machineKey, combine)
             if g_currentMission:getIsServer() and g_server then
-                g_server:broadcastEvent(RHM_HarvestResetTripEvent.new(farmId, combine, type(record) == "table" and record or nil, machineKey), nil, nil, nil)
+                g_server:broadcastEvent(RH_HarvestResetTripEvent.new(farmId, combine, type(record) == "table" and record or nil, machineKey), nil, nil, nil)
             end
             mTrip = farm.combineTrips[machineKey]
             trip = farm.currentTrip
@@ -555,7 +555,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         trip.lastMachineKey = machineKey
     end
 
-    local isContract = RHM_HarvestTracker.isContractField(fieldId, farmId)
+    local isContract = RH_HarvestTracker.isContractField(fieldId, farmId)
     if fieldId ~= 0 then
         if updateFarmTrip then
             trip.fieldId = fieldId
@@ -566,10 +566,10 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     end
 
     -- Update crop type (never record utility liquids like DIESEL/DEF/WATER as harvested crop)
-    local fillTypeIndex = combine.spec_rhm_Combine and combine.spec_rhm_Combine.lastFillType or FillType.UNKNOWN
+    local fillTypeIndex = combine.spec_rh_Combine and combine.spec_rh_Combine.lastFillType or FillType.UNKNOWN
     if fillTypeIndex ~= FillType.UNKNOWN then
         local desc = g_fillTypeManager:getFillTypeByIndex(fillTypeIndex)
-        if desc and desc.name and not RHM_HarvestTracker.isNonCropUtilityName(desc.name) then
+        if desc and desc.name and not RH_HarvestTracker.isNonCropUtilityName(desc.name) then
             if updateFarmTrip then
                 trip.fillTypeIndex = fillTypeIndex
                 trip.cropName = desc.name
@@ -580,25 +580,25 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     end
 
     -- Compute authentic physical diesel fuel consumption from vehicle engine
-    local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(combine)) or combine
+    local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(combine)) or combine
     local fuelThisTick = 0
-    local fuelUnitIndex = RHM_HarvestTracker.getFuelFillUnitIndex(carrier)
+    local fuelUnitIndex = RH_HarvestTracker.getFuelFillUnitIndex(carrier)
 
     if carrier and fuelUnitIndex and carrier.getFillUnitFillLevel then
         local currentFuel = carrier:getFillUnitFillLevel(fuelUnitIndex) or 0
-        local lastFuel = carrier._rhmLastHarvestFuel
+        local lastFuel = carrier._rhLastHarvestFuel
         if lastFuel ~= nil and currentFuel >= 0 then
             local diff = lastFuel - currentFuel
             -- Positive drop within realistic operating range for harvest interval (0.0001 to 5.0 L)
             if diff > 0.0001 and diff < 5.0 then
                 fuelThisTick = diff
-                carrier._rhmLastHarvestFuel = currentFuel
+                carrier._rhLastHarvestFuel = currentFuel
             elseif diff < -0.1 then
                 -- Tank refueled during field operation
-                carrier._rhmLastHarvestFuel = currentFuel
+                carrier._rhLastHarvestFuel = currentFuel
             end
         else
-            carrier._rhmLastHarvestFuel = currentFuel
+            carrier._rhLastHarvestFuel = currentFuel
         end
     elseif carrier and carrier.spec_motorized and carrier.spec_motorized.lastFuelUsage
         and carrier.spec_motorized.lastFuelUsage > 0
@@ -608,7 +608,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     end
 
     -- Accumulate harvest throughput, fuel, and volume-weighted crop quality
-    local cSpec = combine and combine.spec_rhm_Combine
+    local cSpec = combine and combine.spec_rh_Combine
     local lcQual = cSpec and cSpec.loadCalculator
     local hasQual = (liters > 0 and ((lcQual ~= nil and lcQual.hasQualitySupport == true) or (cSpec ~= nil and cSpec.data ~= nil and cSpec.data.hasQualitySupport == true)))
     local curImp = hasQual and ((lcQual ~= nil and lcQual.hasQualitySupport and lcQual.impurityPct) or (cSpec and cSpec.data and cSpec.data.impurityPct) or 0) or 0
@@ -617,8 +617,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     if hasQual then
         local mTypeQ = (cSpec and ((cSpec.combineMemory and cSpec.combineMemory.machineType) or cSpec.machineType)) or "grain"
         local isRootQ = (mTypeQ == "root") or ((cSpec and cSpec.data and cSpec.data.moistureMode) == "soil")
-        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
-            and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
+        local hasExtMoist = (RH_MoistureAdapter and RH_MoistureAdapter.hasExternalPricingProvider
+            and RH_MoistureAdapter.hasExternalPricingProvider()) or false
         local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
         if not (isRootQ or hasExtMoist or not isMoistOn) then
             local curM = (lcQual and lcQual.currentMoisture) or (cSpec and cSpec.data and cSpec.data.moisture) or 0
@@ -657,10 +657,10 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         mTrip.qualityWetExSum = (mTrip.qualityWetExSum or 0) + curWetEx * liters
     end
 
-    if combine and combine.spec_rhm_Combine then
-        combine.spec_rhm_Combine.trip = mTrip
-        if rhm_Combine and rhm_Combine.raiseDataDirty then
-            rhm_Combine.raiseDataDirty(combine)
+    if combine and combine.spec_rh_Combine then
+        combine.spec_rh_Combine.trip = mTrip
+        if RH_Combine and RH_Combine.raiseDataDirty then
+            RH_Combine.raiseDataDirty(combine)
         end
     end
 
@@ -753,23 +753,23 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
     if updateFarmTrip then
         local totalBioVolume = trip.harvestedLiters + trip.lostLiters
         local overallLossPct = (totalBioVolume > 0) and ((trip.lostLiters / totalBioVolume) * 100.0) or 0
-        trip.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(overallLossPct)
+        trip.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(overallLossPct)
     end
 
     local mTotalBio = mTrip.harvestedLiters + mTrip.lostLiters
     local mLossPct = (mTotalBio > 0) and ((mTrip.lostLiters / mTotalBio) * 100.0) or 0
-    mTrip.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(mLossPct)
+    mTrip.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(mLossPct)
 
-    -- Mirror to combine instance directly if RHM-hooked
-    if combine.spec_rhm_Combine then
-        combine.spec_rhm_Combine.trip = mTrip
+    -- Mirror to combine instance directly if RH-hooked
+    if combine.spec_rh_Combine then
+        combine.spec_rh_Combine.trip = mTrip
     end
 
     -- Update fleet statistics for this combine
-    local isMission, isLeased = RHM_HarvestTracker.getVehicleRentalState(combine)
+    local isMission, isLeased = RH_HarvestTracker.getVehicleRentalState(combine)
     local rawName = (combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName()) or "Harvester"
-    local cleanName = RHM_HarvestTracker.stripHelperSuffix(rawName)
-    local machineKey = RHM_HarvestTracker.getMachineKey(combine)
+    local cleanName = RH_HarvestTracker.stripHelperSuffix(rawName)
+    local machineKey = RH_HarvestTracker.getMachineKey(combine)
     if not farm.fleetStats[machineKey] then
         farm.fleetStats[machineKey] = {
             name = cleanName,
@@ -856,14 +856,14 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         or (tCrop and tCrop ~= "" and tCrop ~= "--" and tCrop ~= "UNKNOWN" and tCrop)
         or mCrop or tCrop
     if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= ""
-        and not RHM_HarvestTracker.isNonCropUtilityName(activeCropName) then
+        and not RH_HarvestTracker.isNonCropUtilityName(activeCropName) then
         yStat.cropVolumes = yStat.cropVolumes or {}
         yStat.cropVolumes[activeCropName] = (yStat.cropVolumes[activeCropName] or 0) + liters
     end
 
     -- Field-by-Field Farm Statistics Accumulation (parallel primary crop + strawStats)
     if fieldId ~= 0 then
-        local isStrawTick = RHM_HarvestTracker.isStrawCropName(activeCropName)
+        local isStrawTick = RH_HarvestTracker.isStrawCropName(activeCropName)
         farm.fieldStats = farm.fieldStats or {}
         if not farm.fieldStats[fieldId] then
             farm.fieldStats[fieldId] = {
@@ -914,8 +914,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         qualityCrkSum = fStat.qualityCrkSum or 0,
                         qualityVolL = fStat.qualityVolL or 0,
                         qualityWetExSum = fStat.qualityWetExSum or 0,
-                        efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
-                        dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
+                        efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(lossPct),
+                        dominantReason = RH_HarvestTracker.getDominantLossFactor(fStat.reasons),
                         timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
                     })
                     self:getPendingFarmSync(farmId).seasonHistory = farm.seasonHistory
@@ -936,7 +936,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                         fuelUsed = ss.fuelUsedL or 0,
                         sessionDuration = ss.sessionDuration or 0,
                         areaHa = ss.harvestedAreaHa or 0,
-                        efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(sLossPct),
+                        efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(sLossPct),
                         dominantReason = "speed",
                         timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
                     })
@@ -967,7 +967,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 fStat.cropVolumes = {}
                 fStat.strawStats = nil
             elseif not isStrawTick then
-                if RHM_HarvestTracker.isStrawCropName(prevCrop) then
+                if RH_HarvestTracker.isStrawCropName(prevCrop) then
                     -- Migrate legacy straw-only fStat into fStat.strawStats without overwriting grain crop
                     if (fStat.harvestedAreaHa or 0) > 0 or (fStat.harvestedLiters or 0) > 0 then
                         fStat.strawStats = fStat.strawStats or {
@@ -1040,8 +1040,8 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                                 qualityCrkSum = fStat.qualityCrkSum or 0,
                                 qualityVolL = fStat.qualityVolL or 0,
                                 qualityWetExSum = fStat.qualityWetExSum or 0,
-                                efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct),
-                                dominantReason = RHM_HarvestTracker.getDominantLossFactor(fStat.reasons),
+                                efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(lossPct),
+                                dominantReason = RH_HarvestTracker.getDominantLossFactor(fStat.reasons),
                                 timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
                             })
                             self:getPendingFarmSync(farmId).seasonHistory = farm.seasonHistory
@@ -1142,7 +1142,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
                 end
             end
             if activeCropName and activeCropName ~= "UNKNOWN" and activeCropName ~= "--" and activeCropName ~= ""
-                and not RHM_HarvestTracker.isNonCropUtilityName(activeCropName) then
+                and not RH_HarvestTracker.isNonCropUtilityName(activeCropName) then
                 fStat.lastCrop = activeCropName
                 fStat.lastCropName = activeCropName
                 fStat.cropVolumes = fStat.cropVolumes or {}
@@ -1168,7 +1168,7 @@ function RHM_HarvestTracker:onCombineHarvestTick(combine, farmId, liters, massKg
         if hm.sampleTimer >= 1500 then
             hm.sampleTimer = 0
             local wx, _, wz = getWorldTranslation(combine.rootNode)
-            local yld = (combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator and combine.spec_rhm_Combine.loadCalculator.currentYield) or 0
+            local yld = (combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator and combine.spec_rh_Combine.loadCalculator.currentYield) or 0
             hm.points[hm.head] = {
                 x = math.floor(wx * 10) * 0.1,
                 z = math.floor(wz * 10) * 0.1,
@@ -1189,12 +1189,12 @@ end
 
 -- Fleet cleanup must also run on dedicated servers, which have no Fleet menu.
 
-function RHM_HarvestTracker:archiveTripToHistory(farmId)
+function RH_HarvestTracker:archiveTripToHistory(farmId)
     local farm = self:getFarmData(farmId)
     local trip = farm.currentTrip
     local record = nil
 
-    local isGhostTrip = (trip.fieldId ~= nil and trip.fieldId > 0 and not trip.isContract and RHM_HarvestTracker.isGhostNonFieldId(trip.fieldId, farmId))
+    local isGhostTrip = (trip.fieldId ~= nil and trip.fieldId > 0 and not trip.isContract and RH_HarvestTracker.isGhostNonFieldId(trip.fieldId, farmId))
     if not isGhostTrip and ((trip.harvestedLiters or 0) >= 250 or (trip.harvestedAreaHa or 0) >= 0.04) then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
@@ -1246,7 +1246,7 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
             qualityVolL = trip.qualityVolL or 0,
             qualityWetExSum = trip.qualityWetExSum or 0,
             efficiencyRank = trip.efficiencyRank,
-            dominantReason = RHM_HarvestTracker.getDominantLossFactor(trip.reasons),
+            dominantReason = RH_HarvestTracker.getDominantLossFactor(trip.reasons),
             timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
         }
         insertOrMergeSeasonHistory(farm, record)
@@ -1273,7 +1273,7 @@ function RHM_HarvestTracker:archiveTripToHistory(farmId)
         qualityCrkSum = 0,
         qualityVolL = 0,
         qualityWetExSum = 0,
-        efficiencyRank = RHM_HarvestTracker.RANK_A,
+        efficiencyRank = RH_HarvestTracker.RANK_A,
         isActive = false
     }
     local pending = self:getPendingFarmSync(farmId)
@@ -1291,7 +1291,7 @@ end
 
 ---EN: Archives a specific combine's trip to season history and resets its odometer
 ---UA: Архівує сесію конкретного комбайна в історію сезону та скидає його одометр
-function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combine)
+function RH_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combine)
     if not farmId or not machineKey then return false end
     local farm = self:getFarmData(farmId)
     local mTrip = farm.combineTrips and farm.combineTrips[machineKey]
@@ -1299,7 +1299,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     if not mTrip then return false end
 
     -- Archive only if there is meaningful harvest data (>= 250 L or >= 0.04 ha) on a real field/custom plot
-    local isGhostTrip = (mTrip.fieldId ~= nil and mTrip.fieldId > 0 and not mTrip.isContract and RHM_HarvestTracker.isGhostNonFieldId(mTrip.fieldId, farmId))
+    local isGhostTrip = (mTrip.fieldId ~= nil and mTrip.fieldId > 0 and not mTrip.isContract and RH_HarvestTracker.isGhostNonFieldId(mTrip.fieldId, farmId))
     if not isGhostTrip and ((mTrip.harvestedLiters and mTrip.harvestedLiters >= 250) or (mTrip.harvestedAreaHa and mTrip.harvestedAreaHa >= 0.04)) then
         local currentYear = 1
         if g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear then
@@ -1337,7 +1337,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
         local rawArchName = (fInfoArch and fInfoArch.name and fInfoArch.name ~= "" and fInfoArch.name)
             or (combine and ((combine.getFullName and combine:getFullName()) or (combine.getName and combine:getName())))
             or machineKey
-        local cleanArchName = RHM_HarvestTracker.stripHelperSuffix(rawArchName)
+        local cleanArchName = RH_HarvestTracker.stripHelperSuffix(rawArchName)
 
         record = {
             year = actualYear,
@@ -1356,7 +1356,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
             qualityVolL = mTrip.qualityVolL or 0,
             qualityWetExSum = mTrip.qualityWetExSum or 0,
             efficiencyRank = mTrip.efficiencyRank or "A",
-            dominantReason = RHM_HarvestTracker.getDominantLossFactor(mTrip.reasons),
+            dominantReason = RH_HarvestTracker.getDominantLossFactor(mTrip.reasons),
             machineName = cleanArchName,
             machineKey = machineKey or "",
             timestamp = (getDate and getDate("%Y-%m-%d %H:%M:%S")) or (g_currentMission and g_currentMission.time) or 0
@@ -1369,7 +1369,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
         local targetFid = (mTrip.fieldId and mTrip.fieldId > 0 and self.getMasterFieldId and self:getMasterFieldId(farmId, mTrip.fieldId)) or mTrip.fieldId
         if targetFid and targetFid ~= 0 and farm.fieldStats and farm.fieldStats[targetFid] then
             local fStat = farm.fieldStats[targetFid]
-            if RHM_HarvestTracker.isStrawCropName(mTrip.cropName) then
+            if RH_HarvestTracker.isStrawCropName(mTrip.cropName) then
                 if fStat.strawStats then
                     fStat.strawStats.operationsCount = (fStat.strawStats.operationsCount or 0) + 1
                 end
@@ -1378,7 +1378,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
             end
         end
 
-        rhm_log(string.format("RHM [Tracker]: Auto-archived field session for %s: field=%d, contract=%s, crop=%s, harvest=%.0f L, area=%.2f ha",
+        rh_log(string.format("RH [Tracker]: Auto-archived field session for %s: field=%d, contract=%s, crop=%s, harvest=%.0f L, area=%.2f ha",
             tostring(record.machineName), record.fieldId, tostring(record.isContract), tostring(record.cropName), record.harvested, record.areaHa))
     end
 
@@ -1400,7 +1400,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     mTrip.qualityCrkSum = 0
     mTrip.qualityVolL = 0
     mTrip.qualityWetExSum = 0
-    mTrip.efficiencyRank = RHM_HarvestTracker.RANK_A
+    mTrip.efficiencyRank = RH_HarvestTracker.RANK_A
     mTrip.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
     mTrip.isActive = false
     mTrip.fieldId = 0
@@ -1408,12 +1408,12 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
     mTrip.cropName = "--"
     mTrip.fillTypeIndex = FillType.UNKNOWN
 
-    if combine and combine.spec_rhm_Combine then
-        combine.spec_rhm_Combine.trip = mTrip
-        combine.spec_rhm_Combine.fieldDepartureTimer = 0
-        combine.spec_rhm_Combine._rhmTimeOutsideField = 0
-        combine.spec_rhm_Combine._rhmTimeSinceLastHarvest = 0
-        combine.spec_rhm_Combine._rhmCutterWasDisengaged = false
+    if combine and combine.spec_rh_Combine then
+        combine.spec_rh_Combine.trip = mTrip
+        combine.spec_rh_Combine.fieldDepartureTimer = 0
+        combine.spec_rh_Combine._rhTimeOutsideField = 0
+        combine.spec_rh_Combine._rhTimeSinceLastHarvest = 0
+        combine.spec_rh_Combine._rhCutterWasDisengaged = false
     end
 
     -- If farm.currentTrip belongs to this machine or this field operation, also reset farm.currentTrip
@@ -1433,7 +1433,7 @@ function RHM_HarvestTracker:archiveAndResetCombineTrip(farmId, machineKey, combi
         farm.currentTrip.qualityCrkSum = 0
         farm.currentTrip.qualityVolL = 0
         farm.currentTrip.qualityWetExSum = 0
-        farm.currentTrip.efficiencyRank = RHM_HarvestTracker.RANK_A
+        farm.currentTrip.efficiencyRank = RH_HarvestTracker.RANK_A
         farm.currentTrip.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
         farm.currentTrip.isActive = false
         farm.currentTrip.fieldId = 0
@@ -1460,7 +1460,7 @@ end
 ---EN: Returns list of available recorded years plus 'ALL' for multi-season navigation
 ---UA: Повертає список доступних років збору плюс 'ALL' для навігації по сезонах
 
-function RHM_HarvestTracker:resetTrip(farmId, user)
+function RH_HarvestTracker:resetTrip(farmId, user)
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return false
     end
@@ -1475,14 +1475,14 @@ function RHM_HarvestTracker:resetTrip(farmId, user)
 
     if g_currentMission:getIsServer() and g_server then
         -- Broadcast reset confirmation to clients
-        g_server:broadcastEvent(RHM_HarvestResetTripEvent.new(farmId, nil, type(record) == "table" and record or nil, farm.currentTrip and farm.currentTrip.lastMachineKey), nil, nil, nil)
+        g_server:broadcastEvent(RH_HarvestResetTripEvent.new(farmId, nil, type(record) == "table" and record or nil, farm.currentTrip and farm.currentTrip.lastMachineKey), nil, nil, nil)
     end
     return true
 end
 
 ---EN: Resets trip odometer for a specific combine or entire farm
 ---UA: Скидає одометр сесії для конкретного комбайна або всієї ферми
-function RHM_HarvestTracker:resetTripForMachineKey(farmId, machineKey, user)
+function RH_HarvestTracker:resetTripForMachineKey(farmId, machineKey, user)
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return false
     end
@@ -1490,12 +1490,12 @@ function RHM_HarvestTracker:resetTripForMachineKey(farmId, machineKey, user)
     local record = self:archiveAndResetCombineTrip(farmId, machineKey, nil)
     if record == false then return false end
     if g_server then
-        g_server:broadcastEvent(RHM_HarvestResetTripEvent.new(farmId, machineKey, type(record) == "table" and record or nil), nil, nil, nil)
+        g_server:broadcastEvent(RH_HarvestResetTripEvent.new(farmId, machineKey, type(record) == "table" and record or nil), nil, nil, nil)
     end
     return true
 end
 
-function RHM_HarvestTracker:resetTripForCombine(farmId, combine, user)
+function RH_HarvestTracker:resetTripForCombine(farmId, combine, user)
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return false
     end
@@ -1503,10 +1503,10 @@ function RHM_HarvestTracker:resetTripForCombine(farmId, combine, user)
         return false
     end
     if combine then
-        local machineKey = RHM_HarvestTracker.getMachineKey(combine)
+        local machineKey = RH_HarvestTracker.getMachineKey(combine)
         local record = self:archiveAndResetCombineTrip(farmId, machineKey, combine)
         if g_currentMission:getIsServer() and g_server then
-            g_server:broadcastEvent(RHM_HarvestResetTripEvent.new(farmId, combine, type(record) == "table" and record or nil, machineKey), nil, nil, nil)
+            g_server:broadcastEvent(RH_HarvestResetTripEvent.new(farmId, combine, type(record) == "table" and record or nil, machineKey), nil, nil, nil)
         end
         return true
     end
@@ -1515,7 +1515,7 @@ end
 
 ---EN: Records elevator grading bonus/deduction delta onto the current year's farm statistics.
 ---UA: Записує надбавку або утримання елеватора за якість у річну статистику ферми.
-function RHM_HarvestTracker:recordElevatorQualityDelta(farmId, deltaMoney, grade, liters)
+function RH_HarvestTracker:recordElevatorQualityDelta(farmId, deltaMoney, grade, liters)
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return
     end
@@ -1550,7 +1550,7 @@ function RHM_HarvestTracker:recordElevatorQualityDelta(farmId, deltaMoney, grade
 end
 
 ---Updates farm settings
-function RHM_HarvestTracker:updateFarmSettings(farmId, newSettings, user)
+function RH_HarvestTracker:updateFarmSettings(farmId, newSettings, user)
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID)
         or newSettings == nil then
         return false
@@ -1573,7 +1573,7 @@ function RHM_HarvestTracker:updateFarmSettings(farmId, newSettings, user)
     end
 
     if g_currentMission:getIsServer() and g_server then
-        g_server:broadcastEvent(RHM_HarvestFarmSettingsEvent.new(farmId, farm.farmSettings), nil, nil, nil)
+        g_server:broadcastEvent(RH_HarvestFarmSettingsEvent.new(farmId, farm.farmSettings), nil, nil, nil)
     end
     return true
 end

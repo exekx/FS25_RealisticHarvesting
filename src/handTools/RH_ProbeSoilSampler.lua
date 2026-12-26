@@ -9,7 +9,7 @@ local findActiveInfoTriggerSilo = RH_ProbeGrainSampler.findActiveInfoTriggerSilo
 local collectPlaceableStorages = RH_ProbeGrainSampler.collectPlaceableStorages
 local cloneReadingShallow = RH_ProbeGrainSampler.cloneReadingShallow
 
-local function _u() return RHM_HandToolMoistureMeter.UTIL end
+local function _u() return RH_HandToolMoistureMeter.UTIL end
 local function getL10n(k, f) return _u().getL10n(k, f) end
 local function formatHourClock(h) return _u().formatHourClock(h) end
 local function isCutStubbleState(fd, gs) return _u().isCutStubbleState(fd, gs) end
@@ -33,8 +33,8 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     r.fieldId = (g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil)
         and (g_farmlandManager:getFarmlandIdAtWorldPosition(tx, tz) or 0) or 0
 
-    local isExtSync = (RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.isUsingExternalProvider ~= nil
-        and RHM_MoistureAdapter.isUsingExternalProvider() == true)
+    local isExtSync = (RH_MoistureAdapter ~= nil and RH_MoistureAdapter.isUsingExternalProvider ~= nil
+        and RH_MoistureAdapter.isUsingExternalProvider() == true)
 
     -- 0) Root crop harvester or trailer carrying a tracked root-crop batch (Dirt Tare / Bruised / Grade)
     local qMgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
@@ -48,16 +48,16 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
         if obj ~= nil and obj.spec_fillUnit ~= nil and obj.getFillUnits ~= nil then
             local fillUnits = obj:getFillUnits()
             if fillUnits ~= nil then
-                local isCombineObj = (obj.spec_rhm_Combine ~= nil)
+                local isCombineObj = (obj.spec_rh_Combine ~= nil)
                 for i = 1, #fillUnits do
                     local fu = fillUnits[i]
                     if fu ~= nil and fu.fillLevel ~= nil and fu.fillLevel > 1.0 and fu.fillType ~= nil and fu.fillType ~= FillType.UNKNOWN then
-                        local qMType = RHM_GrainQualityManager.resolveQualityMachineType(fu.fillType)
+                        local qMType = RH_GrainQualityManager.resolveQualityMachineType(fu.fillType)
                         if qMType == "root" then
                             local fn, ft = resolveCropFillInfo(fu.fillType)
                             local imp, crk, moist = nil, nil, nil
                             if isCombineObj then
-                                local cSpec = obj.spec_rhm_Combine
+                                local cSpec = obj.spec_rh_Combine
                                 if cSpec.data == nil or cSpec.data.hasQualitySupport ~= false then
                                     imp = (cSpec.tankImpurityPct ~= nil and cSpec.tankImpurityPct)
                                         or (cSpec.data and cSpec.data.impurityPct) or 0.0
@@ -81,16 +81,16 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                                 local sample = (mSys ~= nil) and mSys:sampleInto(spec._sample, tx, tz, fn, "root", false) or nil
                                 local limitPct = (sample and sample.moistureLimitPct) or 22.0
                                 local minDryPct = (sample and sample.moistureMinDryPct) or 14.0
-                                local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
+                                local grade, priceMod = RH_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
                                 r.mode = "grain"
                                 r.valid = true
                                 r.isContainer = true
                                 r.isExternalSource = false
                                 r.title = ft or fn or "Root Crop"
                                 r.sourceTag = isCombineObj
-                                    and string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
-                                    or string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
-                                r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+                                    and string.upper(getL10n("rh_probe_src_combine", "COMBINE"))
+                                    or string.upper(getL10n("rh_probe_src_trailer", "TRAILER"))
+                                r.primaryLabel = getL10n("rh_probe_unit_soil", "SOIL MOISTURE")
                                 r.primaryPct = moist
                                 r.limitPct = limitPct
                                 r.minDryPct = minDryPct
@@ -104,17 +104,17 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                                 r.microText = "--"
                                 r.forecastText = "--"
                                 if grade == 1 or grade == 2 then
-                                    r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
-                                    r.adviceText = getL10n("rhm_probe_adv_root_ok", "Clean load within standard limits")
+                                    r.statusBadge = getL10n("rh_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                                    r.adviceText = getL10n("rh_probe_adv_root_ok", "Clean load within standard limits")
                                     r.severity = 0
                                 else
-                                    r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                                    r.statusBadge = getL10n("rh_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
                                     if (imp or 0) > (crk or 0) + 0.6 then
-                                        r.adviceText = getL10n("rhm_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
+                                        r.adviceText = getL10n("rh_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
                                     elseif (crk or 0) > (imp or 0) + 0.6 then
-                                        r.adviceText = getL10n("rhm_probe_adv_root_bruise", "High bruising: reduce roller speed")
+                                        r.adviceText = getL10n("rh_probe_adv_root_bruise", "High bruising: reduce roller speed")
                                     else
-                                        r.adviceText = getL10n("rhm_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
+                                        r.adviceText = getL10n("rh_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
                                     end
                                     r.severity = (grade == 3) and 2 or 3
                                 end
@@ -124,14 +124,14 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                                 r.isContainer = true
                                 r.title = ft or fn or "Root Crop"
                                 r.sourceTag = isCombineObj
-                                    and string.upper(getL10n("rhm_probe_src_combine", "COMBINE"))
-                                    or string.upper(getL10n("rhm_probe_src_trailer", "TRAILER"))
+                                    and string.upper(getL10n("rh_probe_src_combine", "COMBINE"))
+                                    or string.upper(getL10n("rh_probe_src_trailer", "TRAILER"))
                                 r.statusBadge = "--"
                                 r.primaryPct = 0.0
                                 r.limitPct = 22.0
                                 r.trendPerHour = 0.0
                                 r.microText = "--"
-                                r.forecastText = getL10n("rhm_probe_no_stored_data", "No quality record for this load")
+                                r.forecastText = getL10n("rh_probe_no_stored_data", "No quality record for this load")
                                 r.adviceText = ""
                                 r.severity = 1
                                 return
@@ -154,7 +154,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                     if levels ~= nil then
                         for ftIdx, lvl in pairs(levels) do
                             if lvl ~= nil and lvl > 1.0 and ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
-                                local qMType = RHM_GrainQualityManager.resolveQualityMachineType(ftIdx)
+                                local qMType = RH_GrainQualityManager.resolveQualityMachineType(ftIdx)
                                 if qMType == "root" then
                                     local b = nil
                                     if qMgr.getStorageBatchForObject ~= nil then
@@ -203,14 +203,14 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                             local imp = c.batch.impurity or 0.0
                             local crk = c.batch.cracked or 0.0
                             local moist = (c.batch.moisture and c.batch.moisture > 0.1) and c.batch.moisture or 19.0
-                            local grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
+                            local grade, priceMod = RH_CombineMemory.computeCropQualityGrade(imp, crk, 0.0, limitPct, true)
                             r.mode = "grain"
                             r.valid = true
                             r.isContainer = true
                             r.isExternalSource = false
                             r.title = dispTitle
                             r.sourceTag = sourceTag
-                            r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+                            r.primaryLabel = getL10n("rh_probe_unit_soil", "SOIL MOISTURE")
                             r.primaryPct = moist
                             r.limitPct = limitPct
                             r.minDryPct = minDryPct
@@ -223,17 +223,17 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                             r.trendPerHour = 0.0
                             r.microText = "--"
                             r.forecastText = "--"
-                            r.statusBadge = getL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+                            r.statusBadge = getL10n("rh_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
                             if grade == 1 or grade == 2 then
-                                r.adviceText = getL10n("rhm_probe_adv_root_ok", "Clean load within standard limits")
+                                r.adviceText = getL10n("rh_probe_adv_root_ok", "Clean load within standard limits")
                                 r.severity = 0
                             else
                                 if imp > crk + 0.6 then
-                                    r.adviceText = getL10n("rhm_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
+                                    r.adviceText = getL10n("rh_probe_adv_root_dirt", "High dirt tare: raise cleaner fan / rollers")
                                 elseif crk > imp + 0.6 then
-                                    r.adviceText = getL10n("rhm_probe_adv_root_bruise", "High bruising: reduce roller speed")
+                                    r.adviceText = getL10n("rh_probe_adv_root_bruise", "High bruising: reduce roller speed")
                                 else
-                                    r.adviceText = getL10n("rhm_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
+                                    r.adviceText = getL10n("rh_probe_adv_root_mixed", "Check cleaner airflow and roller speed")
                                 end
                                 r.severity = (grade == 3) and 2 or 3
                             end
@@ -248,7 +248,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                             r.limitPct = limitPct
                             r.trendPerHour = 0.0
                             r.microText = "--"
-                            r.forecastText = getL10n("rhm_probe_no_stored_data", "No quality record for this load")
+                            r.forecastText = getL10n("rh_probe_no_stored_data", "No quality record for this load")
                             r.adviceText = ""
                             r.severity = 1
                         end
@@ -275,13 +275,13 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
             local fn, ft = resolveCropFillInfo(ftIdx)
             if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, true) then
                 local overrideMoisture = nil
-                if isExtSync and RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getObjectMoisture ~= nil then
-                    local extObj = RHM_MoistureAdapter.getObjectMoisture(obj, ftIdx)
+                if isExtSync and RH_MoistureAdapter ~= nil and RH_MoistureAdapter.getObjectMoisture ~= nil then
+                    local extObj = RH_MoistureAdapter.getObjectMoisture(obj, ftIdx)
                     if extObj ~= nil and extObj > 0 then
                         overrideMoisture = extObj
                     end
                 end
-                local baleTag = string.upper(getL10n("rhm_probe_src_bale", "BALE"))
+                local baleTag = string.upper(getL10n("rh_probe_src_bale", "BALE"))
                 if RH_ProbeGrainSampler.populateCropReading(
                     spec, mSys, tx, tz, fn, ft, ftIdx,
                     baleTag, true, true, overrideMoisture, isExtSync, true
@@ -298,7 +298,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
         if ftIdx ~= nil and ftIdx ~= FillType.UNKNOWN then
             local fn, ft = resolveCropFillInfo(ftIdx)
             if fn ~= nil and isProbeableWindrowOrBaleFillType(fn, false) then
-                local windrowTag = string.upper(getL10n("rhm_probe_src_windrow", "WINDROW"))
+                local windrowTag = string.upper(getL10n("rh_probe_src_windrow", "WINDROW"))
                 if RH_ProbeGrainSampler.populateCropReading(
                     spec, mSys, tx, tz, fn, ft, ftIdx,
                     windrowTag, true, false, nil, isExtSync, true
@@ -314,7 +314,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     r.valid = true
     r.isContainer = false
     r.isExternalSource = false
-    r.primaryLabel = getL10n("rhm_probe_unit_soil", "SOIL MOISTURE")
+    r.primaryLabel = getL10n("rh_probe_unit_soil", "SOIL MOISTURE")
 
     -- Use the actual root crop standing at (tx, tz) if present (so Potato shows 20%, Sugarbeet 22%, Onion 18.5%)
     local soilRefCrop = "SUGARBEET"
@@ -326,7 +326,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                 or (fruitDesc.fillType ~= nil and fruitDesc.fillType.name)) or nil
             if fName ~= nil and mSys ~= nil and mSys.resolveCropProfile ~= nil then
                 local fProf = mSys:resolveCropProfile(fName, "root", false)
-                if fProf ~= nil and fProf.mode == RHM_MoistureSystem.MODE_SOIL then
+                if fProf ~= nil and fProf.mode == RH_MoistureSystem.MODE_SOIL then
                     soilRefCrop = fName
                 end
             end
@@ -346,19 +346,19 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     local soilFrost = (sample and sample.soilFrost) or 0.0
     local soilState = (sample and sample.soilState) or "optimal"
     local soilTypeIdx = (sample and sample.soilTypeIdx) or 0
-    local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
+    local clodFactor = (RH_MoistureSystem and RH_MoistureSystem.getSoilClodFactor and RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
     local wetDragPct = math.min(35.0, math.max(0.0, soilPct - limitPct) * 2.5)
     local dryDragPct = (minDryPct > 0.0 and soilPct < minDryPct) and math.min(28.0, (minDryPct - soilPct) * 4.5 * clodFactor) or 0.0
     local frostDragPct = (soilFrost >= 0.25) and math.min(50.0, (soilFrost - 0.20) * 62.5) or 0.0
-    -- Matches RHM_LoadCalculator pSoil U-shaped share drag + frost resistance 1:1
+    -- Matches RH_LoadCalculator pSoil U-shaped share drag + frost resistance 1:1
     local dragPct = math.max(wetDragPct, dryDragPct) + frostDragPct
 
-    local fieldPrefixUpper = string.upper(getL10n("rhm_probe_field_prefix", "Field"))
-    r.soilTypeText = getL10n(_u().SOIL_TYPE_LABELS[soilTypeIdx] or "rhm_probe_soiltype_loam", "Loam")
+    local fieldPrefixUpper = string.upper(getL10n("rh_probe_field_prefix", "Field"))
+    r.soilTypeText = getL10n(_u().SOIL_TYPE_LABELS[soilTypeIdx] or "rh_probe_soiltype_loam", "Loam")
     r.title = (r.fieldId > 0)
-        and string.format("%s #%d (%s)", getL10n("rhm_probe_field_prefix", "Field"), r.fieldId, r.soilTypeText)
-        or string.format("%s (%s)", getL10n("rhm_probe_topsoil", "Topsoil"), r.soilTypeText)
-    r.sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or string.upper(getL10n("rhm_probe_badge_soil", "SOIL"))
+        and string.format("%s #%d (%s)", getL10n("rh_probe_field_prefix", "Field"), r.fieldId, r.soilTypeText)
+        or string.format("%s (%s)", getL10n("rh_probe_topsoil", "Topsoil"), r.soilTypeText)
+    r.sourceTag = (r.fieldId > 0) and string.format("%s #%d", fieldPrefixUpper, r.fieldId) or string.upper(getL10n("rh_probe_badge_soil", "SOIL"))
     r.primaryPct = soilPct
     r.limitPct = limitPct
     r.minDryPct = minDryPct
@@ -372,32 +372,32 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     r.isRaining = (sample and sample.isRaining) == true
 
     local mTag = (sample and sample.microTag) or "open"
-    r.microText = getL10n(_u().MICRO_TAG_L10N[mTag] or "rhm_probe_micro_open", mTag)
+    r.microText = getL10n(_u().MICRO_TAG_L10N[mTag] or "rh_probe_micro_open", mTag)
     r.forecastText = formatForecastString(forecast)
 
     if soilState == "frozen" then
-        r.adviceText = getL10n("rhm_probe_soil_frozen", "Frozen ground! High share drag & severe root damage risk")
-        r.statusBadge = getL10n("rhm_probe_badge_frozen", "FROZEN")
+        r.adviceText = getL10n("rh_probe_soil_frozen", "Frozen ground! High share drag & severe root damage risk")
+        r.statusBadge = getL10n("rh_probe_badge_frozen", "FROZEN")
         r.severity = 4
     elseif soilState == "muddy" or soilPct > 30.0 then
-        r.adviceText = getL10n("rhm_probe_soil_muddy", "Muddy! High share drag & mud clog risk")
-        r.statusBadge = getL10n("rhm_probe_badge_muddy", "MUDDY")
+        r.adviceText = getL10n("rh_probe_soil_muddy", "Muddy! High share drag & mud clog risk")
+        r.statusBadge = getL10n("rh_probe_badge_muddy", "MUDDY")
         r.severity = 3
     elseif soilState == "sticky" or soilPct > limitPct then
-        r.adviceText = getL10n("rhm_probe_soil_sticky", "Sticky soil - open root cleaner turbines")
-        r.statusBadge = getL10n("rhm_probe_badge_sticky", "STICKY")
+        r.adviceText = getL10n("rh_probe_soil_sticky", "Sticky soil - open root cleaner turbines")
+        r.statusBadge = getL10n("rh_probe_badge_sticky", "STICKY")
         r.severity = 2
     elseif soilState == "dry" and minDryPct > 0.0 and soilPct < minDryPct then
-        r.adviceText = getL10n("rhm_probe_soil_overdry", "Baked dry ground — hard clods increase drag & root breakage")
-        r.statusBadge = getL10n("rhm_probe_badge_dry", "DRY")
+        r.adviceText = getL10n("rh_probe_soil_overdry", "Baked dry ground — hard clods increase drag & root breakage")
+        r.statusBadge = getL10n("rh_probe_badge_dry", "DRY")
         r.severity = 1
     elseif soilState == "dry" then
-        r.adviceText = getL10n("rhm_probe_soil_dry", "Dry firm ground - easy digging")
-        r.statusBadge = getL10n("rhm_probe_badge_dry", "DRY")
+        r.adviceText = getL10n("rh_probe_soil_dry", "Dry firm ground - easy digging")
+        r.statusBadge = getL10n("rh_probe_badge_dry", "DRY")
         r.severity = 0
     else
-        r.adviceText = getL10n("rhm_probe_soil_optimal", "Optimal soil moisture for root harvest")
-        r.statusBadge = getL10n("rhm_probe_badge_optimal", "OPTIMAL")
+        r.adviceText = getL10n("rh_probe_soil_optimal", "Optimal soil moisture for root harvest")
+        r.statusBadge = getL10n("rh_probe_badge_optimal", "OPTIMAL")
         r.severity = 0
     end
 end

@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_ContainerQualityEvent.lua
+-- RH_ContainerQualityEvent.lua
 -- Realistic Harvesting Mod - Trailer / Container Quality Sync Event (FS25)
 -- ============================================================================
 -- EN: Server-to-client synchronization event replicating volume-weighted crop
@@ -9,13 +9,13 @@
 --     в причепах і силосних сховищах (за нативним мережевим ID двигуна).
 -- ============================================================================
 
-RHM_ContainerQualityEvent = {}
-local RHM_ContainerQualityEvent_mt = Class(RHM_ContainerQualityEvent, Event)
+RH_ContainerQualityEvent = {}
+local RH_ContainerQualityEvent_mt = Class(RH_ContainerQualityEvent, Event)
 
-InitEventClass(RHM_ContainerQualityEvent, "RHM_ContainerQualityEvent")
+InitEventClass(RH_ContainerQualityEvent, "RH_ContainerQualityEvent")
 
-function RHM_ContainerQualityEvent.emptyNew()
-    return Event.new(RHM_ContainerQualityEvent_mt)
+function RH_ContainerQualityEvent.emptyNew()
+    return Event.new(RH_ContainerQualityEvent_mt)
 end
 
 ---Creates a single or batch container/storage quality synchronization event.
@@ -28,8 +28,8 @@ end
 ---@param impurity number|nil Weighted impurity / dirt tare / leaves (%)
 ---@param cracked number|nil Weighted cracked / bruised (%)
 ---@param mTypeCode number|nil 1=grain, 2=root, 3=specialty
-function RHM_ContainerQualityEvent.new(entriesOrNetObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
-    local self = RHM_ContainerQualityEvent.emptyNew()
+function RH_ContainerQualityEvent.new(entriesOrNetObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
+    local self = RH_ContainerQualityEvent.emptyNew()
     self.entries = {}
     if type(entriesOrNetObjId) == "table" then
         for _, e in ipairs(entriesOrNetObjId) do
@@ -63,7 +63,7 @@ function RHM_ContainerQualityEvent.new(entriesOrNetObjId, fuIdx, fillType, moist
     return self
 end
 
-function RHM_ContainerQualityEvent:writeStream(streamId, connection)
+function RH_ContainerQualityEvent:writeStream(streamId, connection)
     local count = (self.entries ~= nil) and math.min(65535, #self.entries) or 0
     streamWriteUInt16(streamId, count)
     for i = 1, count do
@@ -78,7 +78,7 @@ function RHM_ContainerQualityEvent:writeStream(streamId, connection)
     end
 end
 
-function RHM_ContainerQualityEvent:readStream(streamId, connection)
+function RH_ContainerQualityEvent:readStream(streamId, connection)
     local count = streamReadUInt16(streamId) or 0
     self.entries = {}
     for _ = 1, count do
@@ -104,7 +104,7 @@ function RHM_ContainerQualityEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_ContainerQualityEvent:run(connection)
+function RH_ContainerQualityEvent:run(connection)
     -- Accept container quality updates strictly from the server
     if connection ~= nil and not connection:getIsServer() then
         return

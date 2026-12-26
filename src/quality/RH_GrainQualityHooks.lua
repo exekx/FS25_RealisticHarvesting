@@ -4,17 +4,17 @@
 
 RH_GrainQualityHooks = {}
 
-local makeStorageKey = RHM_GrainQualityManager.makeStorageKey
+local makeStorageKey = RH_GrainQualityManager.makeStorageKey
 local getNetObjId = RH_VehicleUtil.getNetObjId
 local function hasExternalMoistureProvider()
-    return RHM_GrainQualityManager.hasExternalMoistureProvider()
+    return RH_GrainQualityManager.hasExternalMoistureProvider()
 end
 
-function RHM_GrainQualityManager.installGlobalHooks()
-    if RHM_GrainQualityManager._hooksInstalled then
+function RH_GrainQualityManager.installGlobalHooks()
+    if RH_GrainQualityManager._hooksInstalled then
         return
     end
-    RHM_GrainQualityManager._hooksInstalled = true
+    RH_GrainQualityManager._hooksInstalled = true
 
     -- 1. Bulk transfer: vehicle -> vehicle / silo / unload trigger / selling station
     if Dischargeable ~= nil and Dischargeable.dischargeToObject ~= nil then
@@ -29,7 +29,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
 
                 local srcFuIdx = (dischargeNode ~= nil and dischargeNode.fillUnitIndex) or 1
                 local srcFillType = (self.getFillUnitFillType ~= nil and self:getFillUnitFillType(srcFuIdx)) or 0
-                local isCombineSrc = (self.spec_rhm_Combine ~= nil)
+                local isCombineSrc = (self.spec_rh_Combine ~= nil)
                 local hasBatch = false
                 local srcMoist = 0.0
                 local srcImp = 0.0
@@ -39,8 +39,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
 
                 if qMode > 1 then
                     if isCombineSrc then
-                        local cSpec = self.spec_rhm_Combine
-                        local resolvedMType = RHM_GrainQualityManager.resolveQualityMachineType(srcFillType)
+                        local cSpec = self.spec_rh_Combine
+                        local resolvedMType = RH_GrainQualityManager.resolveQualityMachineType(srcFillType)
                         if resolvedMType ~= nil and (cSpec.data == nil or cSpec.data.hasQualitySupport ~= false) then
                             hasBatch = true
                             srcMType = resolvedMType
@@ -52,13 +52,13 @@ function RHM_GrainQualityManager.installGlobalHooks()
                             end
                             if cSpec.tankImpurityPct ~= nil then
                                 srcImp = cSpec.tankImpurityPct
-                                srcCrk = cSpec.tankCrackedPct or RHM_GrainQualityManager.STD_CRACKED
+                                srcCrk = cSpec.tankCrackedPct or RH_GrainQualityManager.STD_CRACKED
                             elseif cSpec.data ~= nil and (cSpec.data.impurityPct or 0) > 0.01 then
                                 srcImp = cSpec.data.impurityPct
-                                srcCrk = cSpec.data.crackedPct or RHM_GrainQualityManager.STD_CRACKED
+                                srcCrk = cSpec.data.crackedPct or RH_GrainQualityManager.STD_CRACKED
                             else
-                                srcImp = RHM_GrainQualityManager.STD_IMPURITY
-                                srcCrk = RHM_GrainQualityManager.STD_CRACKED
+                                srcImp = RH_GrainQualityManager.STD_IMPURITY
+                                srcCrk = RH_GrainQualityManager.STD_CRACKED
                             end
                             srcContract = cSpec.tankContractRatio or 0.0
                         end
@@ -66,7 +66,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                         local b = mgr:getVehicleBatch(self.uniqueId, srcFuIdx)
                         if b ~= nil and (b.fillType or 0) > 0 then
                             hasBatch = true
-                            srcMType = b.machineType or RHM_GrainQualityManager.resolveQualityMachineType(b.fillType) or "grain"
+                            srcMType = b.machineType or RH_GrainQualityManager.resolveQualityMachineType(b.fillType) or "grain"
                             srcMoist = (srcMType == "root") and 0.0 or (b.moisture or 0.0)
                             srcImp = b.impurity or 0.0
                             srcCrk = b.cracked or 0.0
@@ -79,10 +79,10 @@ function RHM_GrainQualityManager.installGlobalHooks()
                 elseif (not isCombineSrc) and object ~= nil and object.isa ~= nil and Vehicle ~= nil and object:isa(Vehicle) then
                     -- Quality mode Off (1): still propagate trailer->trailer moisture cleanly
                     local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
-                    local oldSrcM = (ms ~= nil and ms.getContainerMoisture ~= nil and self.uniqueId ~= nil) and ms:getContainerMoisture(self.uniqueId) or self.rhmStoredMoisturePct
+                    local oldSrcM = (ms ~= nil and ms.getContainerMoisture ~= nil and self.uniqueId ~= nil) and ms:getContainerMoisture(self.uniqueId) or self.rhStoredMoisturePct
                     if oldSrcM ~= nil and oldSrcM > 0.1 then
                         srcMoist = oldSrcM
-                        srcMType = RHM_GrainQualityManager.resolveQualityMachineType(srcFillType) or "grain"
+                        srcMType = RH_GrainQualityManager.resolveQualityMachineType(srcFillType) or "grain"
                     end
                 end
 
@@ -142,15 +142,15 @@ function RHM_GrainQualityManager.installGlobalHooks()
                         )
                     end
 
-                    -- Combine->trailer moisture is owned by rhm_Combine:dischargeToObject;
+                    -- Combine->trailer moisture is owned by RH_Combine:dischargeToObject;
                     -- mirror trailer->trailer / auger-wagon->trailer moisture here without double-blending.
                     local propMoist = (blended ~= nil and blended.moisture) or srcMoist
                     if (not isCombineSrc) and (propMoist or 0) > 0.1 and srcMType ~= "root" then
                         local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
                         if ms ~= nil and ms.setContainerMoisture ~= nil and type(object.uniqueId) == "string" and object.uniqueId ~= "" then
                             local now = (g_currentMission and g_currentMission.time) or g_time or 0
-                            local lastSyncVal = object._rhmLastMoistSyncVal
-                            local lastSyncTime = object._rhmLastMoistSyncTime or 0
+                            local lastSyncVal = object._rhLastMoistSyncVal
+                            local lastSyncTime = object._rhLastMoistSyncTime or 0
                             local shouldBroadcast = (g_server ~= nil) and (
                                 lastSyncVal == nil
                                 or math.abs(propMoist - lastSyncVal) >= 0.25
@@ -158,8 +158,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                             )
                             ms:setContainerMoisture(object.uniqueId, propMoist, incomingFt, shouldBroadcast, object)
                             if shouldBroadcast then
-                                object._rhmLastMoistSyncVal = propMoist
-                                object._rhmLastMoistSyncTime = now
+                                object._rhLastMoistSyncVal = propMoist
+                                object._rhLastMoistSyncTime = now
                             end
                         end
                     end
@@ -180,7 +180,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
             Dischargeable.dischargeToGround,
             function(self, dischargeNode)
                 local mgr = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
-                if not self.isServer or mgr == nil or self.spec_rhm_Combine ~= nil then
+                if not self.isServer or mgr == nil or self.spec_rh_Combine ~= nil then
                     return
                 end
                 local srcFuIdx = (dischargeNode ~= nil and dischargeNode.fillUnitIndex) or 1
@@ -219,7 +219,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                             for fuIdx, fu in ipairs(fus) do
                                 if fu ~= nil and (fu.fillLevel or 0) > 0.01 then
                                     local ft = fu.fillType
-                                    local mTypeW = RHM_GrainQualityManager.resolveQualityMachineType(ft)
+                                    local mTypeW = RH_GrainQualityManager.resolveQualityMachineType(ft)
                                     if mTypeW ~= nil then
                                         local b = mgr:getVehicleBatch(wagon.uniqueId, fuIdx)
                                         local slot = batches[ft]
@@ -234,8 +234,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                                         local l = fu.fillLevel
                                         slot.liters = slot.liters + l
                                         if b ~= nil then
-                                            slot.sumImp = slot.sumImp + (b.impurity or RHM_GrainQualityManager.STD_IMPURITY) * l
-                                            slot.sumCrk = slot.sumCrk + (b.cracked or RHM_GrainQualityManager.STD_CRACKED) * l
+                                            slot.sumImp = slot.sumImp + (b.impurity or RH_GrainQualityManager.STD_IMPURITY) * l
+                                            slot.sumCrk = slot.sumCrk + (b.cracked or RH_GrainQualityManager.STD_CRACKED) * l
                                             slot.sumContract = slot.sumContract + (b.contractRatio or 0.0) * l
                                             slot.machineType = b.machineType or slot.machineType
                                             if mTypeW ~= "root" and (b.moisture or 0.0) > 0.1 then
@@ -243,8 +243,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                                                 slot.sumMoistLiters = slot.sumMoistLiters + l
                                             end
                                         else
-                                            slot.sumImp = slot.sumImp + RHM_GrainQualityManager.STD_IMPURITY * l
-                                            slot.sumCrk = slot.sumCrk + RHM_GrainQualityManager.STD_CRACKED * l
+                                            slot.sumImp = slot.sumImp + RH_GrainQualityManager.STD_IMPURITY * l
+                                            slot.sumCrk = slot.sumCrk + RH_GrainQualityManager.STD_CRACKED * l
                                         end
                                     end
                                 end
@@ -301,8 +301,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                             if mgr.storageBatches[kOff] ~= nil then
                                 mgr.storageBatches[kOff] = nil
                                 local netIdOff = getNetObjId(self)
-                                if g_server ~= nil and RHM_ContainerQualityEvent ~= nil and netIdOff ~= nil and netIdOff > 0 then
-                                    g_server:broadcastEvent(RHM_ContainerQualityEvent.new(netIdOff, 0, fillType, -1.0, 0, 0, 1))
+                                if g_server ~= nil and RH_ContainerQualityEvent ~= nil and netIdOff ~= nil and netIdOff > 0 then
+                                    g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdOff, 0, fillType, -1.0, 0, 0, 1))
                                 end
                             end
                         end
@@ -310,7 +310,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                     return
                 end
 
-                local mType = RHM_GrainQualityManager.resolveQualityMachineType(fillType)
+                local mType = RH_GrainQualityManager.resolveQualityMachineType(fillType)
                 if mType == nil then
                     return
                 end
@@ -331,7 +331,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                         -- Refill/purchase without an active discharge uses clean Standard Class 2 baseline
                         mgr:blendIntoStorage(
                             sKey, fillType, prevFill, delta,
-                            0.0, RHM_GrainQualityManager.STD_IMPURITY, RHM_GrainQualityManager.STD_CRACKED, 0.0, mType, self
+                            0.0, RH_GrainQualityManager.STD_IMPURITY, RH_GrainQualityManager.STD_CRACKED, 0.0, mType, self
                         )
                     end
                 else
@@ -351,8 +351,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                                 accum.sumMoistLiters = accum.sumMoistLiters + removed
                             end
                         else
-                            accum.sumImp = accum.sumImp + RHM_GrainQualityManager.STD_IMPURITY * removed
-                            accum.sumCrk = accum.sumCrk + RHM_GrainQualityManager.STD_CRACKED * removed
+                            accum.sumImp = accum.sumImp + RH_GrainQualityManager.STD_IMPURITY * removed
+                            accum.sumCrk = accum.sumCrk + RH_GrainQualityManager.STD_CRACKED * removed
                         end
                     end
 
@@ -361,8 +361,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                         if mgr.storageBatches[kRem] ~= nil then
                             mgr.storageBatches[kRem] = nil
                             local netIdRem = getNetObjId(self)
-                            if g_server ~= nil and RHM_ContainerQualityEvent ~= nil and netIdRem ~= nil and netIdRem > 0 then
-                                g_server:broadcastEvent(RHM_ContainerQualityEvent.new(netIdRem, 0, fillType, -1.0, 0, 0, 1))
+                            if g_server ~= nil and RH_ContainerQualityEvent ~= nil and netIdRem ~= nil and netIdRem > 0 then
+                                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdRem, 0, fillType, -1.0, 0, 0, 1))
                             end
                         end
                     end
@@ -444,7 +444,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                     if prevFt ~= 0 and prevFt ~= FillType.UNKNOWN and prevFt ~= fillTypeIndex then
                         prevFill = 0.0
                     end
-                    local mType = RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIndex)
+                    local mType = RH_GrainQualityManager.resolveQualityMachineType(fillTypeIndex)
                     if mType ~= nil then
                         if accum.totalLiters > 0.01 then
                             local tl = accum.totalLiters
@@ -460,8 +460,8 @@ function RHM_GrainQualityManager.installGlobalHooks()
                                 local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
                                 if ms ~= nil and ms.setContainerMoisture ~= nil then
                                     local now = (g_currentMission and g_currentMission.time) or g_time or 0
-                                    local lastSyncVal = fillableObject._rhmLastMoistSyncVal
-                                    local lastSyncTime = fillableObject._rhmLastMoistSyncTime or 0
+                                    local lastSyncVal = fillableObject._rhLastMoistSyncVal
+                                    local lastSyncTime = fillableObject._rhLastMoistSyncTime or 0
                                     local shouldBroadcast = (g_server ~= nil) and (
                                         lastSyncVal == nil
                                         or math.abs(blended.moisture - lastSyncVal) >= 0.25
@@ -469,15 +469,15 @@ function RHM_GrainQualityManager.installGlobalHooks()
                                     )
                                     ms:setContainerMoisture(fillableObject.uniqueId, blended.moisture, fillTypeIndex, shouldBroadcast, fillableObject)
                                     if shouldBroadcast then
-                                        fillableObject._rhmLastMoistSyncVal = blended.moisture
-                                        fillableObject._rhmLastMoistSyncTime = now
+                                        fillableObject._rhLastMoistSyncVal = blended.moisture
+                                        fillableObject._rhLastMoistSyncTime = now
                                     end
                                 end
                             end
                         elseif BuyingStation ~= nil and self.isa ~= nil and self:isa(BuyingStation) then
                             mgr:blendIntoVehicle(
                                 fillableObject, fillUnitIndex, fillTypeIndex, prevFill, applied,
-                                0.0, RHM_GrainQualityManager.STD_IMPURITY, RHM_GrainQualityManager.STD_CRACKED, 0.0, mType
+                                0.0, RH_GrainQualityManager.STD_IMPURITY, RH_GrainQualityManager.STD_CRACKED, 0.0, mType
                             )
                         end
                     end
@@ -510,7 +510,7 @@ function RHM_GrainQualityManager.installGlobalHooks()
                     return price
                 end
 
-                local mType = RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIndex)
+                local mType = RH_GrainQualityManager.resolveQualityMachineType(fillTypeIndex)
                 if mType == nil then
                     return price
                 end
@@ -556,9 +556,9 @@ function RHM_GrainQualityManager.installGlobalHooks()
                 local gradeMoist = isRootSale and 0.0 or srcMoist
                 local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex)
                     and g_fillTypeManager:getFillTypeNameByIndex(fillTypeIndex) or nil
-                local moistLim = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
-                    and RHM_MoistureAdapter.getCropMoistureLimit(ftName, fillTypeIndex, srcMType, false) or 14.5
-                local _, priceMod = RHM_CombineMemory.computeCropQualityGrade(
+                local moistLim = (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit)
+                    and RH_MoistureAdapter.getCropMoistureLimit(ftName, fillTypeIndex, srcMType, false) or 14.5
+                local _, priceMod = RH_CombineMemory.computeCropQualityGrade(
                     srcImp, srcCrk, gradeMoist, moistLim, ignoreMoisture
                 )
 
@@ -581,4 +581,4 @@ function RHM_GrainQualityManager.installGlobalHooks()
     end
 end
 
-RH_GrainQualityHooks.installGlobalHooks = RHM_GrainQualityManager.installGlobalHooks
+RH_GrainQualityHooks.installGlobalHooks = RH_GrainQualityManager.installGlobalHooks

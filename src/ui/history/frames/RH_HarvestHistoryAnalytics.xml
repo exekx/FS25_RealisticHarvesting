@@ -4,90 +4,90 @@
         <!-- Page header with icon and title -->
         <GuiElement profile="fs25_menuHeaderPanel">
             <Bitmap profile="fs25_menuHeaderIconBg">
-                <Bitmap profile="fs25_menuHeaderIcon" imageSliceId="rhmUi.icon_tab_analytics" />
+                <Bitmap profile="fs25_menuHeaderIcon" imageSliceId="rhUi.icon_tab_analytics" />
             </Bitmap>
-            <Text profile="fs25_menuHeaderTitle" text="$l10n_rhm_tab_analytics" />
+            <Text profile="fs25_menuHeaderTitle" text="$l10n_rh_tab_analytics" />
         </GuiElement>
 
-        <Text profile="rhmDescriptiveText" text="$l10n_rhm_tab_analytics_desc" position="20px -46px" width="1400px" />
+        <Text profile="rhDescriptiveText" text="$l10n_rh_tab_analytics_desc" position="20px -46px" width="1400px" />
 
         <!-- LEFT PANEL: Loss Root Causes (Progress Bars) -->
-        <GuiElement profile="rhmCardContainer" position="20px -78px" size="670px 530px">
-            <RoundCorner profile="rhmCardSurface" />
-            <Text profile="rhmCardTitle" position="24px -16px" size="620px 24px" text="$l10n_rhm_causes_title" />
+        <GuiElement profile="rhCardContainer" position="20px -78px" size="670px 530px">
+            <RoundCorner profile="rhCardSurface" />
+            <Text profile="rhCardTitle" position="24px -16px" size="620px 24px" text="$l10n_rh_causes_title" />
 
             <!-- Cause 1: Speed & Overload -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_cause_speed" position="24px -52px" size="24px 24px" />
-            <Text profile="rhmCardValue" position="58px -52px" size="375px 22px" text="$l10n_rhm_cause_speed" textSize="16px" />
-            <Text profile="rhmCardValue" id="speedValText" position="440px -52px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
-            <Text profile="rhmGaugeEdgeLabel" position="58px -80px" size="24px 14px" text="0%" />
-            <Bitmap id="speedBarBg" profile="rhmGaugeTrack" position="86px -83px" size="500px 8px" />
-            <Bitmap id="speedBarFill" profile="rhmGaugeFill" position="86px -83px" size="10px 8px" />
-            <Text profile="rhmGaugeEdgeLabel" position="596px -80px" size="36px 14px" text="100%" textAlignment="right" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_cause_speed" position="24px -52px" size="24px 24px" />
+            <Text profile="rhCardValue" position="58px -52px" size="375px 22px" text="$l10n_rh_cause_speed" textSize="16px" />
+            <Text profile="rhCardValue" id="speedValText" position="440px -52px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
+            <Text profile="rhGaugeEdgeLabel" position="58px -80px" size="24px 14px" text="0%" />
+            <Bitmap id="speedBarBg" profile="rhGaugeTrack" position="86px -83px" size="500px 8px" />
+            <Bitmap id="speedBarFill" profile="rhGaugeFill" position="86px -83px" size="10px 8px" />
+            <Text profile="rhGaugeEdgeLabel" position="596px -80px" size="36px 14px" text="100%" textAlignment="right" />
 
             <!-- Cause 2: Machine Settings & Calibration -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_cause_settings" position="24px -126px" size="24px 24px" />
-            <Text profile="rhmCardValue" position="58px -126px" size="375px 22px" text="$l10n_rhm_cause_settings" textSize="16px" />
-            <Text profile="rhmCardValue" id="settingsValText" position="440px -126px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
-            <Text profile="rhmGaugeEdgeLabel" position="58px -154px" size="24px 14px" text="0%" />
-            <Bitmap id="settingsBarBg" profile="rhmGaugeTrack" position="86px -157px" size="500px 8px" />
-            <Bitmap id="settingsBarFill" profile="rhmGaugeFill" position="86px -157px" size="10px 8px" />
-            <Text profile="rhmGaugeEdgeLabel" position="596px -154px" size="36px 14px" text="100%" textAlignment="right" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_cause_settings" position="24px -126px" size="24px 24px" />
+            <Text profile="rhCardValue" position="58px -126px" size="375px 22px" text="$l10n_rh_cause_settings" textSize="16px" />
+            <Text profile="rhCardValue" id="settingsValText" position="440px -126px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
+            <Text profile="rhGaugeEdgeLabel" position="58px -154px" size="24px 14px" text="0%" />
+            <Bitmap id="settingsBarBg" profile="rhGaugeTrack" position="86px -157px" size="500px 8px" />
+            <Bitmap id="settingsBarFill" profile="rhGaugeFill" position="86px -157px" size="10px 8px" />
+            <Text profile="rhGaugeEdgeLabel" position="596px -154px" size="36px 14px" text="100%" textAlignment="right" />
 
             <!-- Cause 3: Moisture & Dew -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_cause_moisture" position="24px -200px" size="24px 24px" />
-            <Text profile="rhmCardValue" position="58px -200px" size="375px 22px" text="$l10n_rhm_cause_moisture" textSize="16px" />
-            <Text profile="rhmCardValue" id="moistureValText" position="440px -200px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
-            <Text profile="rhmGaugeEdgeLabel" position="58px -228px" size="24px 14px" text="0%" />
-            <Bitmap id="moistureBarBg" profile="rhmGaugeTrack" position="86px -231px" size="500px 8px" />
-            <Bitmap id="moistureBarFill" profile="rhmGaugeFill" position="86px -231px" size="10px 8px" />
-            <Text profile="rhmGaugeEdgeLabel" position="596px -228px" size="36px 14px" text="100%" textAlignment="right" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_cause_moisture" position="24px -200px" size="24px 24px" />
+            <Text profile="rhCardValue" position="58px -200px" size="375px 22px" text="$l10n_rh_cause_moisture" textSize="16px" />
+            <Text profile="rhCardValue" id="moistureValText" position="440px -200px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
+            <Text profile="rhGaugeEdgeLabel" position="58px -228px" size="24px 14px" text="0%" />
+            <Bitmap id="moistureBarBg" profile="rhGaugeTrack" position="86px -231px" size="500px 8px" />
+            <Bitmap id="moistureBarFill" profile="rhGaugeFill" position="86px -231px" size="10px 8px" />
+            <Text profile="rhGaugeEdgeLabel" position="596px -228px" size="36px 14px" text="100%" textAlignment="right" />
 
             <!-- Cause 4: Mechanical Wear -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_cause_wear" position="24px -274px" size="24px 24px" />
-            <Text profile="rhmCardValue" position="58px -274px" size="375px 22px" text="$l10n_rhm_cause_wear" textSize="16px" />
-            <Text profile="rhmCardValue" id="wearValText" position="440px -274px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
-            <Text profile="rhmGaugeEdgeLabel" position="58px -302px" size="24px 14px" text="0%" />
-            <Bitmap id="wearBarBg" profile="rhmGaugeTrack" position="86px -305px" size="500px 8px" />
-            <Bitmap id="wearBarFill" profile="rhmGaugeFill" position="86px -305px" size="10px 8px" />
-            <Text profile="rhmGaugeEdgeLabel" position="596px -302px" size="36px 14px" text="100%" textAlignment="right" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_cause_wear" position="24px -274px" size="24px 24px" />
+            <Text profile="rhCardValue" position="58px -274px" size="375px 22px" text="$l10n_rh_cause_wear" textSize="16px" />
+            <Text profile="rhCardValue" id="wearValText" position="440px -274px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
+            <Text profile="rhGaugeEdgeLabel" position="58px -302px" size="24px 14px" text="0%" />
+            <Bitmap id="wearBarBg" profile="rhGaugeTrack" position="86px -305px" size="500px 8px" />
+            <Bitmap id="wearBarFill" profile="rhGaugeFill" position="86px -305px" size="10px 8px" />
+            <Text profile="rhGaugeEdgeLabel" position="596px -302px" size="36px 14px" text="100%" textAlignment="right" />
 
             <!-- Cause 5: Field Slopes -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_cause_slope" position="24px -348px" size="24px 24px" />
-            <Text profile="rhmCardValue" position="58px -348px" size="375px 22px" text="$l10n_rhm_cause_slope" textSize="16px" />
-            <Text profile="rhmCardValue" id="slopeValText" position="440px -348px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
-            <Text profile="rhmGaugeEdgeLabel" position="58px -376px" size="24px 14px" text="0%" />
-            <Bitmap id="slopeBarBg" profile="rhmGaugeTrack" position="86px -379px" size="500px 8px" />
-            <Bitmap id="slopeBarFill" profile="rhmGaugeFill" position="86px -379px" size="10px 8px" />
-            <Text profile="rhmGaugeEdgeLabel" position="596px -376px" size="36px 14px" text="100%" textAlignment="right" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_cause_slope" position="24px -348px" size="24px 24px" />
+            <Text profile="rhCardValue" position="58px -348px" size="375px 22px" text="$l10n_rh_cause_slope" textSize="16px" />
+            <Text profile="rhCardValue" id="slopeValText" position="440px -348px" size="200px 22px" text="0.0% (0 L)" textSize="16px" textAlignment="right" />
+            <Text profile="rhGaugeEdgeLabel" position="58px -376px" size="24px 14px" text="0%" />
+            <Bitmap id="slopeBarBg" profile="rhGaugeTrack" position="86px -379px" size="500px 8px" />
+            <Bitmap id="slopeBarFill" profile="rhGaugeFill" position="86px -379px" size="10px 8px" />
+            <Text profile="rhGaugeEdgeLabel" position="596px -376px" size="36px 14px" text="100%" textAlignment="right" />
 
             <!-- Seasonal Crop Quality & Elevator Impact Summary -->
-            <Bitmap profile="rhmDividerLine" position="24px -404px" size="622px 1px" />
-            <Text profile="rhmCardSubValue" position="24px -414px" size="622px 16px" text="$l10n_rhm_quality_analytics_title" />
+            <Bitmap profile="rhDividerLine" position="24px -404px" size="622px 1px" />
+            <Text profile="rhCardSubValue" position="24px -414px" size="622px 16px" text="$l10n_rh_quality_analytics_title" />
 
-            <Text profile="rhmCardDetailText" position="24px -436px" size="300px 14px" text="$l10n_rhm_quality_grade_title" />
-            <Text profile="rhmCardValue" id="analyticsQualityGradeText" position="24px -454px" size="300px 26px" text="--" textSize="20px" />
-            <Text profile="rhmCardDetailText" id="analyticsQualityBreakdownText" position="24px -484px" size="300px 18px" text="--" />
+            <Text profile="rhCardDetailText" position="24px -436px" size="300px 14px" text="$l10n_rh_quality_grade_title" />
+            <Text profile="rhCardValue" id="analyticsQualityGradeText" position="24px -454px" size="300px 26px" text="--" textSize="20px" />
+            <Text profile="rhCardDetailText" id="analyticsQualityBreakdownText" position="24px -484px" size="300px 18px" text="--" />
 
-            <Text profile="rhmCardDetailText" position="346px -436px" size="300px 14px" text="$l10n_rhm_quality_elevator_impact" textAlignment="right" />
-            <Text profile="rhmCardValue" id="analyticsElevatorDeltaText" position="346px -454px" size="300px 26px" text="$0" textSize="20px" textAlignment="right" />
-            <Text profile="rhmCardDetailText" id="analyticsElevatorSubText" position="346px -484px" size="300px 18px" text="--" textAlignment="right" />
+            <Text profile="rhCardDetailText" position="346px -436px" size="300px 14px" text="$l10n_rh_quality_elevator_impact" textAlignment="right" />
+            <Text profile="rhCardValue" id="analyticsElevatorDeltaText" position="346px -454px" size="300px 26px" text="$0" textSize="20px" textAlignment="right" />
+            <Text profile="rhCardDetailText" id="analyticsElevatorSubText" position="346px -484px" size="300px 18px" text="--" textAlignment="right" />
         </GuiElement>
 
         <!-- RIGHT PANEL: Scorecard & Operator Recommendations -->
-        <GuiElement profile="rhmCardContainer" position="710px -78px" size="670px 530px">
-            <RoundCorner profile="rhmCardSurface" />
-            <Text profile="rhmCardTitle" position="24px -16px" size="620px 24px" text="$l10n_rhm_scorecard_title" />
+        <GuiElement profile="rhCardContainer" position="710px -78px" size="670px 530px">
+            <RoundCorner profile="rhCardSurface" />
+            <Text profile="rhCardTitle" position="24px -16px" size="620px 24px" text="$l10n_rh_scorecard_title" />
 
             <!-- Operator Efficiency Rank -->
-            <Text profile="rhmCardValue" id="rankBadgeText" position="24px -56px" size="90px 48px" text="[A]" textSize="42px" />
-            <Text profile="rhmSectionTitle" id="rankTitleText" position="120px -58px" size="520px 26px" text="Rank A: Optimal" textSize="20px" />
-            <Text profile="rhmCardDetailText" id="rankDescText" position="120px -88px" size="520px 44px" text="..." textSize="14px" textMaxNumLines="2" />
+            <Text profile="rhCardValue" id="rankBadgeText" position="24px -56px" size="90px 48px" text="[A]" textSize="42px" />
+            <Text profile="rhSectionTitle" id="rankTitleText" position="120px -58px" size="520px 26px" text="Rank A: Optimal" textSize="20px" />
+            <Text profile="rhCardDetailText" id="rankDescText" position="120px -88px" size="520px 44px" text="..." textSize="14px" textMaxNumLines="2" />
 
             <!-- Contextual Guidance / Recommendations -->
-            <Bitmap profile="rhmIcon" imageSliceId="rhmUi.icon_advice" position="24px -156px" size="24px 24px" />
-            <Text profile="rhmCardTitle" position="56px -156px" size="580px 24px" text="$l10n_rhm_guidance_title" />
-            <Text profile="rhmDescriptiveText" id="adviceText" position="24px -192px" size="622px 310px" text="..." textSize="15px" />
+            <Bitmap profile="rhIcon" imageSliceId="rhUi.icon_advice" position="24px -156px" size="24px 24px" />
+            <Text profile="rhCardTitle" position="56px -156px" size="580px 24px" text="$l10n_rh_guidance_title" />
+            <Text profile="rhDescriptiveText" id="adviceText" position="24px -192px" size="622px 310px" text="..." textSize="15px" />
         </GuiElement>
     </GuiElement>
 </GUI>

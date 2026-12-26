@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_CloggingSystem.lua
+-- RH_CloggingSystem.lua
 -- Realistic Harvesting Mod - Harvester Clogging & Feeder Jam Simulation (FS25)
 -- ============================================================================
 -- Implements progressive feeder/drum clogging driven by real physical load,
@@ -7,31 +7,31 @@
 -- Zero table allocations inside update() to guarantee 0 GC overhead on ticks.
 -- ============================================================================
 
-RHM_CloggingSystem = {}
-local RHM_CloggingSystem_mt = Class(RHM_CloggingSystem)
+RH_CloggingSystem = {}
+local RH_CloggingSystem_mt = Class(RH_CloggingSystem)
 
 -- Clogging severity states
-RHM_CloggingSystem.STATE_NORMAL      = 0
-RHM_CloggingSystem.STATE_WARNING     = 1
-RHM_CloggingSystem.STATE_SLIP_CLUTCH = 2
-RHM_CloggingSystem.STATE_BLOCKED     = 3
+RH_CloggingSystem.STATE_NORMAL      = 0
+RH_CloggingSystem.STATE_WARNING     = 1
+RH_CloggingSystem.STATE_SLIP_CLUTCH = 2
+RH_CloggingSystem.STATE_BLOCKED     = 3
 
 -- Server mode presets
-RHM_CloggingSystem.MODE_OFF       = 1
-RHM_CloggingSystem.MODE_REVERSE   = 2
-RHM_CloggingSystem.MODE_REALISTIC = 3
+RH_CloggingSystem.MODE_OFF       = 1
+RH_CloggingSystem.MODE_REVERSE   = 2
+RH_CloggingSystem.MODE_REALISTIC = 3
 
 -- Trigger factors presets
-RHM_CloggingSystem.FACTOR_OVERLOAD_ONLY = 1
-RHM_CloggingSystem.FACTOR_ALL           = 2
+RH_CloggingSystem.FACTOR_OVERLOAD_ONLY = 1
+RH_CloggingSystem.FACTOR_ALL           = 2
 
 -- Primary cause codes for UI / Tablet telemetry
-RHM_CloggingSystem.CAUSE_NONE     = 0
-RHM_CloggingSystem.CAUSE_OVERLOAD = 1
-RHM_CloggingSystem.CAUSE_MOISTURE = 2
-RHM_CloggingSystem.CAUSE_WEEDS    = 3
-RHM_CloggingSystem.CAUSE_SETTINGS = 4
-RHM_CloggingSystem.CAUSE_SURGE    = 5
+RH_CloggingSystem.CAUSE_NONE     = 0
+RH_CloggingSystem.CAUSE_OVERLOAD = 1
+RH_CloggingSystem.CAUSE_MOISTURE = 2
+RH_CloggingSystem.CAUSE_WEEDS    = 3
+RH_CloggingSystem.CAUSE_SETTINGS = 4
+RH_CloggingSystem.CAUSE_SURGE    = 5
 
 local EXCLUDED_MACHINE_TYPES = {
     cotton = true,
@@ -54,11 +54,11 @@ local SENSITIVITY_EQ_SCALES = {
 
 local CAUSE_KEYS = {
     [0] = nil,
-    [1] = "rhm_clog_cause_overload",
-    [2] = "rhm_clog_cause_moisture",
-    [3] = "rhm_clog_cause_weeds",
-    [4] = "rhm_clog_cause_settings",
-    [5] = "rhm_clog_cause_surge"
+    [1] = "rh_clog_cause_overload",
+    [2] = "rh_clog_cause_moisture",
+    [3] = "rh_clog_cause_weeds",
+    [4] = "rh_clog_cause_settings",
+    [5] = "rh_clog_cause_surge"
 }
 
 local CAUSE_FALLBACKS = {
@@ -70,16 +70,16 @@ local CAUSE_FALLBACKS = {
     [5] = "Mass Surge"
 }
 
-function RHM_CloggingSystem.new()
-    local self = setmetatable({}, RHM_CloggingSystem_mt)
+function RH_CloggingSystem.new()
+    local self = setmetatable({}, RH_CloggingSystem_mt)
     self:reset()
     return self
 end
 
-function RHM_CloggingSystem:reset()
+function RH_CloggingSystem:reset()
     self.clogLevel = 0.0                -- 0.0 to 100.0
-    self.clogState = RHM_CloggingSystem.STATE_NORMAL
-    self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+    self.clogState = RH_CloggingSystem.STATE_NORMAL
+    self.clogCause = RH_CloggingSystem.CAUSE_NONE
 
     self.isPlayerReversing = false
     self.isActivelyReversing = false
@@ -91,15 +91,15 @@ function RHM_CloggingSystem:reset()
     self.justHitBlocked = false
 end
 
-function RHM_CloggingSystem:getState()
-    return self.clogState or RHM_CloggingSystem.STATE_NORMAL
+function RH_CloggingSystem:getState()
+    return self.clogState or RH_CloggingSystem.STATE_NORMAL
 end
 
-function RHM_CloggingSystem:getLevel()
+function RH_CloggingSystem:getLevel()
     return self.clogLevel or 0.0
 end
 
-function RHM_CloggingSystem.getCauseText(causeCode)
+function RH_CloggingSystem.getCauseText(causeCode)
     local code = causeCode or 0
     local key = CAUSE_KEYS[code]
     if key ~= nil and g_i18n ~= nil and g_i18n:hasText(key) then
@@ -108,11 +108,11 @@ function RHM_CloggingSystem.getCauseText(causeCode)
     return CAUSE_FALLBACKS[code] or ""
 end
 
-function RHM_CloggingSystem.isMachineSupported(machineType, vehicle)
-    if vehicle ~= nil and vehicle.spec_rhm_Combine ~= nil then
-        local rhmSpec = vehicle.spec_rhm_Combine
-        if rhmSpec.isSugarcaneHarvester == true
-            or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop == "SUGARCANE") then
+function RH_CloggingSystem.isMachineSupported(machineType, vehicle)
+    if vehicle ~= nil and vehicle.spec_rh_Combine ~= nil then
+        local rhSpec = vehicle.spec_rh_Combine
+        if rhSpec.isSugarcaneHarvester == true
+            or (rhSpec.combineMemory and rhSpec.combineMemory.currentCrop == "SUGARCANE") then
             return false
         end
     end
@@ -122,14 +122,14 @@ function RHM_CloggingSystem.isMachineSupported(machineType, vehicle)
     return EXCLUDED_MACHINE_TYPES[machineType] ~= true
 end
 
-function RHM_CloggingSystem:setPlayerReversing(vehicle, isReversing)
+function RH_CloggingSystem:setPlayerReversing(vehicle, isReversing)
     self.isPlayerReversing = isReversing == true
 end
 
-function RHM_CloggingSystem:clearBlockage(vehicle)
+function RH_CloggingSystem:clearBlockage(vehicle)
     self.clogLevel = 0.0
-    self.clogState = RHM_CloggingSystem.STATE_NORMAL
-    self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+    self.clogState = RH_CloggingSystem.STATE_NORMAL
+    self.clogCause = RH_CloggingSystem.CAUSE_NONE
     self.isPlayerReversing = false
     self.isActivelyReversing = false
     self.manualClearProgress = 0.0
@@ -137,16 +137,16 @@ function RHM_CloggingSystem:clearBlockage(vehicle)
 end
 
 ---EN: Returns true only when the thresher/feeder has hard-jammed at 100% (STATE_BLOCKED), halting crop intake simultaneously with full vehicle stop.
-function RHM_CloggingSystem:isIntakeHalted()
-    return (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) or ((self.clogLevel or 0.0) >= 100.0)
+function RH_CloggingSystem:isIntakeHalted()
+    return (self.clogState == RH_CloggingSystem.STATE_BLOCKED) or ((self.clogLevel or 0.0) >= 100.0)
 end
 
 ---EN: Returns progressive speed multiplier for player harvesters (AI workers are immune to clogging).
-function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, clogAutoSlowdown)
+function RH_CloggingSystem:getSpeedMultiplier(isAiWorker, clogAutoSlowdown)
     if isAiWorker then
         return 1.0
     end
-    if self.clogState == RHM_CloggingSystem.STATE_BLOCKED or (self.clogLevel or 0.0) >= 100.0 then
+    if self.clogState == RH_CloggingSystem.STATE_BLOCKED or (self.clogLevel or 0.0) >= 100.0 then
         return 0.0
     end
     local lvl = self.clogLevel or 0.0
@@ -158,7 +158,7 @@ function RHM_CloggingSystem:getSpeedMultiplier(isAiWorker, clogAutoSlowdown)
 end
 
 ---EN: Server-side authoritative clogging physics update. Allocates zero tables.
-function RHM_CloggingSystem:update(
+function RH_CloggingSystem:update(
     vehicle, dt, engineLoadPct, massKgS,
     moisturePct, moistureLimitPct, weedRatio, settingsEff,
     machineType, threshingType, isThreshing, isCutterOn, isMovingForward, speedKmh,
@@ -179,47 +179,47 @@ function RHM_CloggingSystem:update(
     end
 
     -- Check feature enablement, supported machine type, external clogging compatibility, and AI immunity
-    local extConflict = RHM_ModCompatibility and RHM_ModCompatibility.hasExternalCloggingMod == true
-    local isDisabled = (cloggingMode == RHM_CloggingSystem.MODE_OFF)
-        or (not RHM_CloggingSystem.isMachineSupported(machineType, vehicle))
+    local extConflict = RH_ModCompatibility and RH_ModCompatibility.hasExternalCloggingMod == true
+    local isDisabled = (cloggingMode == RH_CloggingSystem.MODE_OFF)
+        or (not RH_CloggingSystem.isMachineSupported(machineType, vehicle))
         or extConflict
         or (isAiWorker == true)
 
     if isDisabled then
-        if self.clogLevel > 0.0 or self.clogState ~= RHM_CloggingSystem.STATE_NORMAL then
+        if self.clogLevel > 0.0 or self.clogState ~= RH_CloggingSystem.STATE_NORMAL then
             self:clearBlockage(vehicle)
         end
         return
     end
 
-    -- Player holding RHM_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host & MP
+    -- Player holding RH_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host & MP
     if self.isPlayerReversing and (speedKmh or 0) < 1.2 and self.clogLevel > 0.0 then
-        local canClearHard = (cloggingMode == RHM_CloggingSystem.MODE_REVERSE)
-        if self.clogState == RHM_CloggingSystem.STATE_BLOCKED and not canClearHard then
+        local canClearHard = (cloggingMode == RH_CloggingSystem.MODE_REVERSE)
+        if self.clogState == RH_CloggingSystem.STATE_BLOCKED and not canClearHard then
             -- Realistic mode: hard blockage stays locked at 100% until cleared manually on foot (RShift+C)
             return
         else
             self.isActivelyReversing = true
-            local drainRate = (self.clogState == RHM_CloggingSystem.STATE_BLOCKED) and 10.5 or 9.5
+            local drainRate = (self.clogState == RH_CloggingSystem.STATE_BLOCKED) and 10.5 or 9.5
             self.clogLevel = math.max(0.0, self.clogLevel - drainRate * dtSec)
             if self.clogLevel <= 4.0 then
                 self:clearBlockage(vehicle)
-            elseif self.clogState == RHM_CloggingSystem.STATE_BLOCKED then
+            elseif self.clogState == RH_CloggingSystem.STATE_BLOCKED then
                 -- In Reverse-Only mode, step down severity cleanly as clog drains just like slip-clutch
                 if self.clogLevel < 35.0 then
-                    self.clogState = RHM_CloggingSystem.STATE_NORMAL
+                    self.clogState = RH_CloggingSystem.STATE_NORMAL
                     if self.clogLevel < 25.0 then
-                        self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+                        self.clogCause = RH_CloggingSystem.CAUSE_NONE
                     end
                 elseif self.clogLevel < 50.0 then
-                    self.clogState = RHM_CloggingSystem.STATE_WARNING
+                    self.clogState = RH_CloggingSystem.STATE_WARNING
                 elseif self.clogLevel < 65.0 then
-                    self.clogState = RHM_CloggingSystem.STATE_SLIP_CLUTCH
+                    self.clogState = RH_CloggingSystem.STATE_SLIP_CLUTCH
                 end
-            elseif self.clogState == RHM_CloggingSystem.STATE_SLIP_CLUTCH and self.clogLevel < 50.0 then
-                self.clogState = (self.clogLevel >= 35.0) and RHM_CloggingSystem.STATE_WARNING or RHM_CloggingSystem.STATE_NORMAL
+            elseif self.clogState == RH_CloggingSystem.STATE_SLIP_CLUTCH and self.clogLevel < 50.0 then
+                self.clogState = (self.clogLevel >= 35.0) and RH_CloggingSystem.STATE_WARNING or RH_CloggingSystem.STATE_NORMAL
                 if self.clogLevel < 25.0 then
-                    self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+                    self.clogCause = RH_CloggingSystem.CAUSE_NONE
                 end
             end
         end
@@ -227,7 +227,7 @@ function RHM_CloggingSystem:update(
     end
 
     -- HARD_BLOCKAGE stays locked until cleared
-    if self.clogState == RHM_CloggingSystem.STATE_BLOCKED then
+    if self.clogState == RH_CloggingSystem.STATE_BLOCKED then
         return
     end
 
@@ -284,13 +284,13 @@ function RHM_CloggingSystem:update(
         end
 
         -- 2. Environmental & Calibration factors (only when clogFactors == 2 and actively cutting crop)
-        if clogFactors ~= RHM_CloggingSystem.FACTOR_OVERLOAD_ONLY and isActivelyFeeding then
+        if clogFactors ~= RH_CloggingSystem.FACTOR_OVERLOAD_ONLY and isActivelyFeeding then
             -- Resolve machine calibration risk from sliders (0.0 inside Green Zone -> >0 when misaligned)
             local calibRisk = 0.0
-            if vehicle and vehicle.spec_rhm_Combine then
-                local rhmSpec = vehicle.spec_rhm_Combine
-                calibRisk = (rhmSpec.loadCalculator and rhmSpec.loadCalculator.settingsClogRisk)
-                    or (rhmSpec.combineMemory and rhmSpec.combineMemory.settingsClogRisk)
+            if vehicle and vehicle.spec_rh_Combine then
+                local rhSpec = vehicle.spec_rh_Combine
+                calibRisk = (rhSpec.loadCalculator and rhSpec.loadCalculator.settingsClogRisk)
+                    or (rhSpec.combineMemory and rhSpec.combineMemory.settingsClogRisk)
                     or 0.0
             end
             if calibRisk <= 0.0 and (settingsEff or 1.0) < 0.99 then
@@ -378,25 +378,25 @@ function RHM_CloggingSystem:update(
 
             -- Determine dominant physical cause for HUD/Tablet diagnostics
             local maxScore = rateOverload
-            local cause = RHM_CloggingSystem.CAUSE_OVERLOAD
+            local cause = RH_CloggingSystem.CAUSE_OVERLOAD
             local mScore = eqMoisture / 30.0
             local wScore = eqWeeds / 30.0
             local sScore = (eqSettings / 30.0) + rateSevereCalib
             if mScore > maxScore then
                 maxScore = mScore
-                cause = RHM_CloggingSystem.CAUSE_MOISTURE
+                cause = RH_CloggingSystem.CAUSE_MOISTURE
             end
             if wScore > maxScore then
                 maxScore = wScore
-                cause = RHM_CloggingSystem.CAUSE_WEEDS
+                cause = RH_CloggingSystem.CAUSE_WEEDS
             end
             if sScore > maxScore then
                 maxScore = sScore
-                cause = RHM_CloggingSystem.CAUSE_SETTINGS
+                cause = RH_CloggingSystem.CAUSE_SETTINGS
             end
             if rateSurge > maxScore then
                 maxScore = rateSurge
-                cause = RHM_CloggingSystem.CAUSE_SURGE
+                cause = RH_CloggingSystem.CAUSE_SURGE
             end
             if maxScore > 0.05 then
                 self.clogCause = cause
@@ -410,21 +410,21 @@ function RHM_CloggingSystem:update(
             self.clogLevel = math.max(eqTarget, self.clogLevel - clearSpeed * dtSec)
             if self.clogLevel <= 1.0 then
                 self.clogLevel = 0.0
-                self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+                self.clogCause = RH_CloggingSystem.CAUSE_NONE
             end
         end
     elseif isThreshing and headerTurnedOn then
         -- Empty purge on headlands / stationary: faster self-clearing while both combine and header run empty
         if acuteRate > 0.05 then
             self.clogLevel = math.min(100.0, self.clogLevel + acuteRate * dtSec)
-            self.clogCause = RHM_CloggingSystem.CAUSE_OVERLOAD
+            self.clogCause = RH_CloggingSystem.CAUSE_OVERLOAD
         elseif self.clogLevel > 0.0 then
             local decayRate = (self.clogLevel < 65.0) and 2.5 or (((speedKmh or 0) < 0.8) and 1.5 or 0.0)
             if decayRate > 0.0 then
                 self.clogLevel = math.max(0.0, self.clogLevel - decayRate * dtSec)
                 if self.clogLevel <= 1.0 then
                     self.clogLevel = 0.0
-                    self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+                    self.clogCause = RH_CloggingSystem.CAUSE_NONE
                 end
             end
         end
@@ -433,30 +433,30 @@ function RHM_CloggingSystem:update(
     -- State transitions with clean hysteresis (35% Warning, 65% Slip Clutch, 100% Hard Blockage)
     if self.clogLevel >= 100.0 then
         self.clogLevel = 100.0
-        self.clogState = RHM_CloggingSystem.STATE_BLOCKED
+        self.clogState = RH_CloggingSystem.STATE_BLOCKED
         self.justHitBlocked = true
         if vehicle and vehicle.setIsTurnedOn and vehicle.getIsTurnedOn and vehicle:getIsTurnedOn() then
             vehicle:setIsTurnedOn(false, true)
         end
-    elseif self.clogLevel >= 65.0 or (self.clogState == RHM_CloggingSystem.STATE_SLIP_CLUTCH and self.clogLevel >= 50.0) then
-        if self.clogState < RHM_CloggingSystem.STATE_SLIP_CLUTCH then
+    elseif self.clogLevel >= 65.0 or (self.clogState == RH_CloggingSystem.STATE_SLIP_CLUTCH and self.clogLevel >= 50.0) then
+        if self.clogState < RH_CloggingSystem.STATE_SLIP_CLUTCH then
             self.justHitSlipClutch = true
         end
-        self.clogState = RHM_CloggingSystem.STATE_SLIP_CLUTCH
-    elseif self.clogLevel >= 35.0 or (self.clogState == RHM_CloggingSystem.STATE_WARNING and self.clogLevel >= 25.0) then
-        self.clogState = RHM_CloggingSystem.STATE_WARNING
+        self.clogState = RH_CloggingSystem.STATE_SLIP_CLUTCH
+    elseif self.clogLevel >= 35.0 or (self.clogState == RH_CloggingSystem.STATE_WARNING and self.clogLevel >= 25.0) then
+        self.clogState = RH_CloggingSystem.STATE_WARNING
     else
-        self.clogState = RHM_CloggingSystem.STATE_NORMAL
+        self.clogState = RH_CloggingSystem.STATE_NORMAL
         if self.clogLevel < 5.0 then
-            self.clogCause = RHM_CloggingSystem.CAUSE_NONE
+            self.clogCause = RH_CloggingSystem.CAUSE_NONE
         end
     end
 end
 
----EN: Handles client-side hold progress when player holds RHM_CLEAR_CLOG on foot near header/feeder.
+---EN: Handles client-side hold progress when player holds RH_CLEAR_CLOG on foot near header/feeder.
 ---Returns true when clearing finishes this tick.
-function RHM_CloggingSystem:processManualClearTick(vehicle, dt, isHolding)
-    if self.clogState ~= RHM_CloggingSystem.STATE_BLOCKED then
+function RH_CloggingSystem:processManualClearTick(vehicle, dt, isHolding)
+    if self.clogState ~= RH_CloggingSystem.STATE_BLOCKED then
         self.manualClearProgress = 0.0
         return false
     end

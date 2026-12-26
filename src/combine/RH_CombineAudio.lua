@@ -1,21 +1,21 @@
--- EN: Audio sample loading, overload warnings, and clogging sound loops for rhm_Combine.
--- UA: Завантаження звуків, попередження про перевантаження та звуки забиття для rhm_Combine.
+-- EN: Audio sample loading, overload warnings, and clogging sound loops for RH_Combine.
+-- UA: Завантаження звуків, попередження про перевантаження та звуки забиття для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
 ---EN: Loads 2D overload alarm and clogging audio samples for the client combine.
 ---UA: Завантажує 2D звукові семпли тривоги перевантаження та забиття для клієнтського комбайна.
-function rhm_Combine.loadSoundSamples(self, spec)
+function RH_Combine.loadSoundSamples(self, spec)
     -- AUDIO: Звуки перевантаження та навантаження молотарки (клієнт)
     spec.samples = {}
-    spec._rhmAlarmTimer = 1500
+    spec._rhAlarmTimer = 1500
 
     if self.isClient then
         local modDir = (g_realisticHarvestManager and g_realisticHarvestManager.modDirectory)
                     or (g_currentModDirectory)
                     or ""
-        local soundXmlPath = modDir .. "sounds/rhm_sounds.xml"
-        local xmlSoundFile = loadXMLFile("rhmSounds", soundXmlPath)
+        local soundXmlPath = modDir .. "sounds/rh_sounds.xml"
+        local xmlSoundFile = loadXMLFile("rhSounds", soundXmlPath)
         if xmlSoundFile ~= nil and xmlSoundFile ~= 0 then
             local soundManager = g_soundManager
             local audioGroup = AudioGroup.VEHICLE
@@ -47,48 +47,48 @@ function rhm_Combine.loadSoundSamples(self, spec)
             delete(xmlSoundFile)
 
             if spec.samples.overloadAlarm == nil then
-                Logging.warning("RHM [Sounds]: Failed to load overload alarm audio sample for %s from %s",
+                Logging.warning("RH [Sounds]: Failed to load overload alarm audio sample for %s from %s",
                     tostring(self:getFullName()), tostring(soundXmlPath))
             else
-                rhm_log(string.format("RHM [Sounds]: Initialized for %s (alarm=true, group=%s)",
+                rh_log(string.format("RH [Sounds]: Initialized for %s (alarm=true, group=%s)",
                     tostring(self:getFullName()), tostring(audioGroup)))
             end
         else
-            Logging.warning("RHM [Sounds]: Could not open sound XML at: %s", tostring(soundXmlPath))
+            Logging.warning("RH [Sounds]: Could not open sound XML at: %s", tostring(soundXmlPath))
         end
     end
 
     -- EN: Restore saved combine settings from savegame if loading a saved game
 end
 
-function rhm_Combine:updateWarnings(dt)
+function RH_Combine:updateWarnings(dt)
     -- Only for active vehicle
     if not self:getIsActiveForInput(true) then
         return
     end
 
     local now = g_time
-    if self._rhmLastWarningTime and (now - self._rhmLastWarningTime) < 3000 then
+    if self._rhLastWarningTime and (now - self._rhLastWarningTime) < 3000 then
         return
     end
 
-    local spec_rhm = self.spec_rhm_Combine
-    if spec_rhm and spec_rhm.data then
-        local cState = spec_rhm.data.clogState or 0
+    local spec_rh = self.spec_rh_Combine
+    if spec_rh and spec_rh.data then
+        local cState = spec_rh.data.clogState or 0
         if cState == 3 then
-            if not spec_rhm._warnedBlockedThisJam then
-                spec_rhm._warnedBlockedThisJam = true
-                self._rhmLastWarningTime = now
+            if not spec_rh._warnedBlockedThisJam then
+                spec_rh._warnedBlockedThisJam = true
+                self._rhLastWarningTime = now
                 local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
                 local isRealistic = settings and settings.cloggingMode == 3
-                local key = isRealistic and "rhm_clog_warn_blocked_foot" or "rhm_clog_warn_blocked_reverse"
+                local key = isRealistic and "rh_clog_warn_blocked_foot" or "rh_clog_warn_blocked_reverse"
                 local fallback = isRealistic and "Thresher jammed! Exit cab and clear feeder manually!" or "Thresher jammed! Hold RShift+B to reverse feeder!"
                 local msg = (g_i18n and g_i18n:hasText(key) and g_i18n:getText(key)) or fallback
                 g_currentMission:showBlinkingWarning(msg, 2500)
             end
             return
         else
-            spec_rhm._warnedBlockedThisJam = false
+            spec_rh._warnedBlockedThisJam = false
         end
     end
 
@@ -99,23 +99,23 @@ function rhm_Combine:updateWarnings(dt)
     end
 
     -- Iterate attached cutters
-    local cutters = rhm_Combine.getAllAttachedCutters(self, self.spec_rhm_Combine and self.spec_rhm_Combine._attachedCuttersBuffer)
+    local cutters = RH_Combine.getAllAttachedCutters(self, self.spec_rh_Combine and self.spec_rh_Combine._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         local isCutterOn = cutter.getIsTurnedOn and cutter:getIsTurnedOn()
-        local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
+        local isLowered = RH_Combine.getIsCutterLowered(self, cutter)
 
         -- CASE 1: Cutter ON but Thresher OFF (Critical)
         if isCutterOn and not isCombineOn then
-            self._rhmLastWarningTime = now
-            g_currentMission:showBlinkingWarning(g_i18n:getText("rhm_warning_turn_on_combine"), 2000)
+            self._rhLastWarningTime = now
+            g_currentMission:showBlinkingWarning(g_i18n:getText("rh_warning_turn_on_combine"), 2000)
             break -- Priority warning
         end
 
             -- CASE 2: Thresher ON but Cutter OFF and Lowered while moving (Likely forgot to turn on)
             local speed = (self.lastSpeedReal or 0) * 3600
             if isCombineOn and not isCutterOn and isLowered and speed > 1.0 then
-                self._rhmLastWarningTime = now
-                g_currentMission:showBlinkingWarning(g_i18n:getText("rhm_warning_turn_on_cutter"), 2000)
+                self._rhLastWarningTime = now
+                g_currentMission:showBlinkingWarning(g_i18n:getText("rh_warning_turn_on_cutter"), 2000)
                 break
             end
         end
@@ -124,7 +124,7 @@ function rhm_Combine:updateWarnings(dt)
 ---Update audio feedback for engine/thresher load and crop loss (Client Side)
 ---EN: Plays the overload alarm sample with consistent cabin and exterior volume.
 ---UA: Програє звук зумера перевантаження з однаковою гучністю як у кабіні, так і ззовні.
-function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
+function RH_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
     local alarmSample = spec.samples and spec.samples.overloadAlarm
     if not alarmSample then return end
 
@@ -145,7 +145,7 @@ function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
 
     -- EN: Sync sample volume properties using forceUpdate before one-shot alarm playback
     -- UA: Синхронізуємо параметри гучності семпла з примусовим оновленням перед зумером
-    rhm_Combine.applySampleVolume(alarmSample, alarmVol, nil, true)
+    RH_Combine.applySampleVolume(alarmSample, alarmVol, nil, true)
 
     if g_soundManager then
         if g_soundManager.stopSample then
@@ -158,8 +158,8 @@ function rhm_Combine.playAlarmSample(vehicle, spec, soundVolMultiplier)
     end
 end
 
-function rhm_Combine:updateSounds(dt)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:updateSounds(dt)
+    local spec = self.spec_rh_Combine
     if not spec or not spec.samples then
         return
     end
@@ -185,7 +185,7 @@ function rhm_Combine:updateSounds(dt)
     end
 
     -- Check ONLY if the local player is entered in this vehicle (or root/carrier in modular rigs)
-    local isPlayerEntered = rhm_Combine.isLocalPlayerEntered(self)
+    local isPlayerEntered = RH_Combine.isLocalPlayerEntered(self)
 
     local isTurnedOn = false
     if self.getIsTurnedOn then
@@ -205,9 +205,9 @@ function rhm_Combine:updateSounds(dt)
                 g_soundManager:stopSample(spec.samples.overloadAlarm)
             end
         end
-        spec._rhmAlarmTimer = 1500
-        spec._rhmAlarmBurstCount = 0
-        spec._rhmAlarmPauseTimer = 0
+        spec._rhAlarmTimer = 1500
+        spec._rhAlarmBurstCount = 0
+        spec._rhAlarmPauseTimer = 0
         return
     end
 
@@ -225,9 +225,9 @@ function rhm_Combine:updateSounds(dt)
     if not isAlarmCondition then
         -- Hysteresis reset: clear pulse tracking once machine operates safely below 100% load & <4.0% loss
         if load < 100 and loss < 4.0 then
-            spec._rhmAlarmBurstCount = 0
-            spec._rhmAlarmPauseTimer = 0
-            spec._rhmAlarmTimer = 1500
+            spec._rhAlarmBurstCount = 0
+            spec._rhAlarmPauseTimer = 0
+            spec._rhAlarmTimer = 1500
         end
         return
     end
@@ -236,51 +236,51 @@ function rhm_Combine:updateSounds(dt)
         return
     end
 
-    spec._rhmAlarmTimer = (spec._rhmAlarmTimer or 0) + dt
+    spec._rhAlarmTimer = (spec._rhAlarmTimer or 0) + dt
 
     if alarmMode == 1 then
         -- SMART MODE: 3 beeps burst, then 18-second pause reminder
-        spec._rhmAlarmBurstCount = spec._rhmAlarmBurstCount or 0
-        spec._rhmAlarmPauseTimer = spec._rhmAlarmPauseTimer or 0
+        spec._rhAlarmBurstCount = spec._rhAlarmBurstCount or 0
+        spec._rhAlarmPauseTimer = spec._rhAlarmPauseTimer or 0
 
-        if spec._rhmAlarmPauseTimer > 0 then
-            spec._rhmAlarmPauseTimer = spec._rhmAlarmPauseTimer - dt
+        if spec._rhAlarmPauseTimer > 0 then
+            spec._rhAlarmPauseTimer = spec._rhAlarmPauseTimer - dt
             return
         end
 
         -- Interval between beeps in burst: 1800ms
-        if spec._rhmAlarmTimer >= 1800 then
-            spec._rhmAlarmTimer = 0
-            spec._rhmAlarmBurstCount = spec._rhmAlarmBurstCount + 1
+        if spec._rhAlarmTimer >= 1800 then
+            spec._rhAlarmTimer = 0
+            spec._rhAlarmBurstCount = spec._rhAlarmBurstCount + 1
 
-            rhm_Combine.playAlarmSample(self, spec, soundVolMultiplier)
+            RH_Combine.playAlarmSample(self, spec, soundVolMultiplier)
 
-            if spec._rhmAlarmBurstCount >= 3 then
+            if spec._rhAlarmBurstCount >= 3 then
                 -- 3 beeps completed -> pause for 18 seconds before a single gentle reminder
-                spec._rhmAlarmPauseTimer = 18000
-                spec._rhmAlarmBurstCount = 2 -- next time, only 1 reminder beep
+                spec._rhAlarmPauseTimer = 18000
+                spec._rhAlarmBurstCount = 2 -- next time, only 1 reminder beep
             end
         end
     elseif alarmMode == 2 then
         -- CONTINUOUS MODE: beeps every 2.4s as long as condition persists
-        if spec._rhmAlarmTimer >= 2400 then
-            spec._rhmAlarmTimer = 0
-            rhm_Combine.playAlarmSample(self, spec, soundVolMultiplier)
+        if spec._rhAlarmTimer >= 2400 then
+            spec._rhAlarmTimer = 0
+            RH_Combine.playAlarmSample(self, spec, soundVolMultiplier)
         end
     end
 end
 
-function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale, forceUpdate)
+function RH_Combine.applySampleVolume(sample, targetVol, pitchScale, forceUpdate)
     if sample == nil then return end
     local v = math.min(1.0, math.max(0.0, tonumber(targetVol) or 1.0))
     local p = (pitchScale ~= nil) and tonumber(pitchScale) or sample.pitchScale or 1.0
-    if not forceUpdate and sample._rhmLastAppliedVol ~= nil
-        and math.abs(sample._rhmLastAppliedVol - v) < 0.005
-        and math.abs((sample._rhmLastAppliedPitch or 1.0) - p) < 0.005 then
+    if not forceUpdate and sample._rhLastAppliedVol ~= nil
+        and math.abs(sample._rhLastAppliedVol - v) < 0.005
+        and math.abs((sample._rhLastAppliedPitch or 1.0) - p) < 0.005 then
         return
     end
-    sample._rhmLastAppliedVol = v
-    sample._rhmLastAppliedPitch = p
+    sample._rhLastAppliedVol = v
+    sample._rhLastAppliedPitch = p
     sample.volume = v
     sample.originalVolume = v
     sample.volumeIndoor = v
@@ -294,8 +294,8 @@ function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale, forceUpdat
         sample.pitchScale = p
     end
     if g_soundManager then
-        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-            RHM_DiagnosticTool.perfCount("sampleAttr", 1)
+        if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+            RH_DiagnosticTool.perfCount("sampleAttr", 1)
         end
         if g_soundManager.setSampleVolume then
             g_soundManager:setSampleVolume(sample, v)
@@ -310,7 +310,7 @@ function rhm_Combine.applySampleVolume(sample, targetVol, pitchScale, forceUpdat
 end
 
 ---EN: Updates clogging mechanical strain, slip clutch, jam, and feeder reverse sounds (client side).
-function rhm_Combine.updateClogSounds(vehicle, spec, dt)
+function RH_Combine.updateClogSounds(vehicle, spec, dt)
     if not spec or not spec.samples or not g_soundManager then
         return
     end
@@ -330,7 +330,7 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
         end
     end
 
-    local isPlayerEntered = rhm_Combine.isLocalPlayerEntered(vehicle)
+    local isPlayerEntered = RH_Combine.isLocalPlayerEntered(vehicle)
 
     local samples = spec.samples
     local function stopLoop(s)
@@ -344,10 +344,10 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
         if shouldPlay then
             local vol = math.min(1.0, math.max(0.0, (relVol or 1.0) * soundVolMultiplier))
             if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(s)) then
-                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0, true)
+                RH_Combine.applySampleVolume(s, vol, pitchScale or 1.0, true)
                 g_soundManager:playSample(s)
             else
-                rhm_Combine.applySampleVolume(s, vol, pitchScale or 1.0, false)
+                RH_Combine.applySampleVolume(s, vol, pitchScale or 1.0, false)
             end
         else
             stopLoop(s)
@@ -372,7 +372,7 @@ function rhm_Combine.updateClogSounds(vehicle, spec, dt)
     if clogState == 3 and (spec._prevClientClogState or 0) < 3 and samples.clogJam then
         local jamVol = math.min(1.0, math.max(0.0, soundVolMultiplier))
         if g_soundManager.stopSample then g_soundManager:stopSample(samples.clogJam) end
-        rhm_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0, true)
+        RH_Combine.applySampleVolume(samples.clogJam, jamVol, 1.0, true)
         g_soundManager:playSample(samples.clogJam)
     end
     spec._prevClientClogState = clogState

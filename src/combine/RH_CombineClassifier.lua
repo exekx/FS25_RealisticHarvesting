@@ -1,9 +1,9 @@
 -- EN: Single canonical harvester vs non-combine classifier used across:
---     main.lua (TypeManager specialization injection), RH_StoreConfiguration (rhmPackage),
---     rhm_Combine (specialization runtime guard), and RHM_Api (external vehicle queries).
+--     main.lua (TypeManager specialization injection), RH_StoreConfiguration (rhPackage),
+--     RH_Combine (specialization runtime guard), and RH_Api (external vehicle queries).
 -- UA: Єдиний канонічний класифікатор комбайнів та не-комбайнів для:
---     main.lua (ін'єкція спеціалізацій), RH_StoreConfiguration (rhmPackage),
---     rhm_Combine (рантайм-перевірка) та RHM_Api (зовнішні запити техніки).
+--     main.lua (ін'єкція спеціалізацій), RH_StoreConfiguration (rhPackage),
+--     RH_Combine (рантайм-перевірка) та RH_Api (зовнішні запити техніки).
 
 RH_CombineClassifier = {}
 
@@ -47,7 +47,7 @@ function RH_CombineClassifier.isExcludedSpecName(specName)
         or shortName:find("baleshredder", 1, true) ~= nil
 end
 
----EN: Used by main.lua TypeManager.validateTypes to decide if a vehicle type receives rhm_Combine.
+---EN: Used by main.lua TypeManager.validateTypes to decide if a vehicle type receives RH_Combine.
 function RH_CombineClassifier.isCombineTypeEntry(typeName, typeEntry)
     if typeEntry == nil or typeEntry.specializations == nil then
         return false
@@ -92,7 +92,7 @@ function RH_CombineClassifier.isCombineTypeEntry(typeName, typeEntry)
     return true
 end
 
----EN: Used by RHM_Configuration (store XML hook) to decide if a vehicle receives rhmPackage tiers.
+---EN: Used by RH_Configuration (store XML hook) to decide if a vehicle receives rhPackage tiers.
 function RH_CombineClassifier.isCombineXML(xmlFile, storeItem)
     if xmlFile == nil then
         return false
@@ -130,7 +130,7 @@ function RH_CombineClassifier.isCombineXML(xmlFile, storeItem)
         or xmlFile:hasProperty("vehicle.sugarCaneHarvester")
 end
 
----EN: Runtime check for whether a loaded vehicle is a genuine harvester (used by rhm_Combine & RHM_Api).
+---EN: Runtime check for whether a loaded vehicle is a genuine harvester (used by RH_Combine & RH_Api).
 function RH_CombineClassifier.isGenuineCombineVehicle(node, requireActiveSpec)
     if node == nil then
         return false
@@ -165,7 +165,7 @@ function RH_CombineClassifier.isGenuineCombineVehicle(node, requireActiveSpec)
     if requireActiveSpec == false then
         return true
     end
-    return (node.spec_rhm_Combine ~= nil and node.spec_rhm_Combine.isRhmCombine == true)
+    return (node.spec_rh_Combine ~= nil and node.spec_rh_Combine.isRhCombine == true)
         or node.spec_combine ~= nil
         or node.spec_forageHarvester ~= nil
         or node.spec_cottonHarvester ~= nil

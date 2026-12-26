@@ -5,23 +5,23 @@
 --     Відображає стильні напівпрозорі сповіщення із закругленими кутами та неоновим акцентом.
 --     Підтримує каскадні підказки з кулдауном і збереженням прапорців перегляду між сесіями.
 
-RHM_NotificationManager = {}
-RHM_NotificationManager.INSTANCE = nil
+RH_NotificationManager = {}
+RH_NotificationManager.INSTANCE = nil
 
-local NotificationManager_mt = Class(RHM_NotificationManager)
+local NotificationManager_mt = Class(RH_NotificationManager)
 
--- EN: Visual constants unified with RHM Draggable HUD and Calibration Terminal
--- UA: Візуальні константи, уніфіковані з RHM Draggable HUD та терміналом калібрування
+-- EN: Visual constants unified with RH Draggable HUD and Calibration Terminal
+-- UA: Візуальні константи, уніфіковані з RH Draggable HUD та терміналом калібрування
 local COLOR_BG = {0.0, 0.0, 0.0, 0.72}               -- Pure deep black glass (72% opacity, matching game HUD)
-local COLOR_ACCENT = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}        -- Authentic game HUD green accent
+local COLOR_ACCENT = (RH_UIColors and RH_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}        -- Authentic game HUD green accent
 local COLOR_DIVIDER = {1.00, 1.00, 1.00, 0.10}       -- Subtle metallic divider
-local COLOR_TITLE = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}         -- Authentic game HUD green title
-local COLOR_TEXT = (RHM_UIColors and RHM_UIColors.WHITE) or {1.00, 1.00, 1.00, 1.0}          -- High-readability clean white
-local COLOR_OK = (RHM_UIColors and RHM_UIColors.WHITE) or {1.00, 1.00, 1.00, 1.0}            -- Action prompt text
+local COLOR_TITLE = (RH_UIColors and RH_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}         -- Authentic game HUD green title
+local COLOR_TEXT = (RH_UIColors and RH_UIColors.WHITE) or {1.00, 1.00, 1.00, 1.0}          -- High-readability clean white
+local COLOR_OK = (RH_UIColors and RH_UIColors.WHITE) or {1.00, 1.00, 1.00, 1.0}            -- Action prompt text
 local COLOR_BUTTON_BG = {0.0, 0.0, 0.0, 0.40}        -- Action button badge
 local COLOR_BUTTON_BORDER = {1.00, 1.00, 1.00, 0.12} -- Action button border
 
-function RHM_NotificationManager.new(modDirectory, settings)
+function RH_NotificationManager.new(modDirectory, settings)
     local self = setmetatable({}, NotificationManager_mt)
 
     self.modDirectory = modDirectory or g_currentModDirectory
@@ -29,8 +29,8 @@ function RHM_NotificationManager.new(modDirectory, settings)
     self.activeNotification = nil
     self.cooldownTimer = 2000 -- 2s initial silence after loading game
     self.cooldownDurationMs = 45000 -- 45s between tutorial hints to prevent spam
-    self.seenTutorials = RHM_NotificationManager.seenTutorials or {}
-    RHM_NotificationManager.seenTutorials = self.seenTutorials
+    self.seenTutorials = RH_NotificationManager.seenTutorials or {}
+    RH_NotificationManager.seenTutorials = self.seenTutorials
 
     self.cumulativeTier1HarvestTime = 0
     self.harvestActiveRunTime = 0
@@ -57,9 +57,9 @@ function RHM_NotificationManager.new(modDirectory, settings)
     return self
 end
 
-function RHM_NotificationManager:load()
+function RH_NotificationManager:load()
     if not self.roundedOverlay then
-        local panelTexturePath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        local panelTexturePath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
         self.roundedOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
 
         local pxUVs = {
@@ -80,7 +80,7 @@ function RHM_NotificationManager:load()
     end
 
     if not self.rectOverlay then
-        local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        local atlasPath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
         local bgUVs = GuiUtils.getUVs({516, 260, 56, 56}, {1024, 1024})
         self.rectOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
         if bgUVs then
@@ -89,27 +89,27 @@ function RHM_NotificationManager:load()
     end
 
     if not self.probeGrainIconOverlay then
-        local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        local atlasPath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
         self.probeGrainIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
         self.probeGrainIconOverlay:setUVs(GuiUtils.getUVs({192, 256, 64, 64}, {1024, 1024}))
     end
 
     if not self.probeSoilIconOverlay then
-        local atlasPath = Utils.getFilename("textures/rhm_atlas.dds", self.modDirectory)
+        local atlasPath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
         self.probeSoilIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
         self.probeSoilIconOverlay:setUVs(GuiUtils.getUVs({64, 320, 64, 64}, {1024, 1024}))
     end
 
-    addConsoleCommand("rhm_hint",
+    addConsoleCommand("rh_hint",
         "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade|hud|trip|chopper|"
         .. "calib_warn|calib_ok|weed|slope|wear|clog|quality|strategies|probe|overdry|sticky_soil|contract_tier]",
         "consoleCommandShowHint", self)
-    addConsoleCommand("rhm_reset_hints", "Reset seen tutorial hints so they appear again", "consoleCommandResetHints", self)
+    addConsoleCommand("rh_reset_hints", "Reset seen tutorial hints so they appear again", "consoleCommandResetHints", self)
 end
 
-function RHM_NotificationManager:delete()
-    removeConsoleCommand("rhm_hint")
-    removeConsoleCommand("rhm_reset_hints")
+function RH_NotificationManager:delete()
+    removeConsoleCommand("rh_hint")
+    removeConsoleCommand("rh_reset_hints")
 
     if self.roundedOverlay then
         self.roundedOverlay:delete()
@@ -146,17 +146,17 @@ function RHM_NotificationManager:delete()
     self.activeNotification = nil
 end
 
-function RHM_NotificationManager:scalePixelToScreenWidth(pixel)
+function RH_NotificationManager:scalePixelToScreenWidth(pixel)
     local screenW = g_screenWidth or 1920
     return (pixel or 0) / screenW
 end
 
-function RHM_NotificationManager:scalePixelToScreenHeight(pixel)
+function RH_NotificationManager:scalePixelToScreenHeight(pixel)
     local screenH = g_screenHeight or 1080
     return (pixel or 0) / screenH
 end
 
-function RHM_NotificationManager:snapScreenRect(x, y, width, height)
+function RH_NotificationManager:snapScreenRect(x, y, width, height)
     local screenW = g_screenWidth or 1920
     local screenH = g_screenHeight or 1080
     local snappedX = math.floor(x * screenW + 0.5) / screenW
@@ -167,7 +167,7 @@ function RHM_NotificationManager:snapScreenRect(x, y, width, height)
 end
 
 ---EN: Word-wrapper with fallback character estimation
-function RHM_NotificationManager:wrapText(text, maxWidth, textSize)
+function RH_NotificationManager:wrapText(text, maxWidth, textSize)
     local maxW = math.max(maxWidth or 0.2, 0.1)
     local words = {}
     for word in tostring(text or ""):gmatch("%S+") do
@@ -209,7 +209,7 @@ end
 
 ---EN: Displays a notification modal
 ---UA: Відображає модальне вікно сповіщення
-function RHM_NotificationManager:showNotification(title, text, durationMs, isTutorial, tutorialKey)
+function RH_NotificationManager:showNotification(title, text, durationMs, isTutorial, tutorialKey)
     local rawTitle = tostring(title or ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
     local rawText = tostring(text or ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
 
@@ -220,9 +220,9 @@ function RHM_NotificationManager:showNotification(title, text, durationMs, isTut
 
     local formattedTitle = nil
     if rawTitle ~= "" then
-        if rawTitle:upper() == "RHM" or rawTitle == "" then
+        if rawTitle:upper() == "RH" or rawTitle == "" then
             rawTitle = "REALISTIC HARVESTING"
-        elseif rawTitle:upper() == "RHM [AI]" then
+        elseif rawTitle:upper() == "RH [AI]" then
             rawTitle = "REALISTIC HARVESTING [AI]"
         end
 
@@ -308,8 +308,8 @@ function RHM_NotificationManager:showNotification(title, text, durationMs, isTut
 
     if tutorialKey then
         self.seenTutorials[tutorialKey] = true
-        if RHM_NotificationManager.seenTutorials then
-            RHM_NotificationManager.seenTutorials[tutorialKey] = true
+        if RH_NotificationManager.seenTutorials then
+            RH_NotificationManager.seenTutorials[tutorialKey] = true
         end
         self.cooldownTimer = self.cooldownDurationMs
         if self.settings and self.settings.save then
@@ -317,22 +317,22 @@ function RHM_NotificationManager:showNotification(title, text, durationMs, isTut
         end
     end
 
-    rhm_log(string.format("RHM [NotificationManager]: Displaying '%s' (tutorialKey=%s, duration=%dms)", tostring(formattedTitle), tostring(tutorialKey), displayDuration))
+    rh_log(string.format("RH [NotificationManager]: Displaying '%s' (tutorialKey=%s, duration=%dms)", tostring(formattedTitle), tostring(tutorialKey), displayDuration))
 end
 
-function RHM_NotificationManager:dismissNotification()
+function RH_NotificationManager:dismissNotification()
     self.activeNotification = nil
 end
 
 ---EN: Draws authentic FS25 9-slice rounded translucent panel
 ---UA: Малює автентичну 9-секційну заокруглену напівпрозору панель FS25
-function RHM_NotificationManager:drawPanelBackground(x, y, w, h, color)
+function RH_NotificationManager:drawPanelBackground(x, y, w, h, color)
     RH_UIWidgets.drawPanelBackground(self.roundedOverlay, self.roundedUVs, self.rectOverlay, x, y, w, h, color or COLOR_BG, 6)
 end
 
 ---EN: Draws a solid rectangle using atlas white pixel
 ---UA: Малює суцільний прямокутник за допомогою білого пікселя з атласу
-function RHM_NotificationManager:drawRect(x, y, w, h, r, g, b, a)
+function RH_NotificationManager:drawRect(x, y, w, h, r, g, b, a)
     if not self.rectOverlay then return end
     self.rectOverlay:setPosition(x, y)
     self.rectOverlay:setDimension(w, h)
@@ -342,7 +342,7 @@ end
 
 ---EN: Draws a bordered rectangle (e.g. for button pills)
 ---UA: Малює прямокутник з рамкою (наприклад, для кнопок-підказок)
-function RHM_NotificationManager:drawBorderedRect(x, y, w, h, bgR, bgG, bgB, bgA, borderR, borderG, borderB, borderA, borderWidth)
+function RH_NotificationManager:drawBorderedRect(x, y, w, h, bgR, bgG, bgB, bgA, borderR, borderG, borderB, borderA, borderWidth)
     local bw = borderWidth or (1 / (g_screenWidth or 1920))
     local bh = borderWidth or (1 / (g_screenHeight or 1080))
     self:drawRect(x, y, w, h, bgR, bgG, bgB, bgA)
@@ -353,7 +353,7 @@ function RHM_NotificationManager:drawBorderedRect(x, y, w, h, bgR, bgG, bgB, bgA
 end
 
 ---EN: Shared cached close-glyph factory for notifications and probe report popups.
-function RHM_NotificationManager:getCloseGlyph(cachePrefix, closeAction, glyphWidth, glyphHeight)
+function RH_NotificationManager:getCloseGlyph(cachePrefix, closeAction, glyphWidth, glyphHeight)
     if g_inputDisplayManager == nil or InputGlyphElement == nil or InputAction == nil then
         return nil
     end
@@ -382,17 +382,17 @@ function RHM_NotificationManager:getCloseGlyph(cachePrefix, closeAction, glyphWi
     return glyph
 end
 
-function RHM_NotificationManager:getNotificationCloseGlyph(glyphWidth, glyphHeight)
-    local closeAction = InputAction.RHM_CLOSE_NOTIFICATION or InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
+function RH_NotificationManager:getNotificationCloseGlyph(glyphWidth, glyphHeight)
+    local closeAction = InputAction.RH_CLOSE_NOTIFICATION or InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
     return self:getCloseGlyph("notificationClose", closeAction, glyphWidth, glyphHeight)
 end
 
-function RHM_NotificationManager:getProbeCloseGlyph(glyphWidth, glyphHeight)
+function RH_NotificationManager:getProbeCloseGlyph(glyphWidth, glyphHeight)
     local closeAction = InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
     return self:getCloseGlyph("probeClose", closeAction, glyphWidth, glyphHeight)
 end
 
-function RHM_NotificationManager:getNotificationGamepadState()
+function RH_NotificationManager:getNotificationGamepadState()
     if getNumOfGamepads == nil or getInputButton == nil then
         return false
     end
@@ -406,7 +406,7 @@ function RHM_NotificationManager:getNotificationGamepadState()
     return false
 end
 
-function RHM_NotificationManager:updateInput()
+function RH_NotificationManager:updateInput()
     if not self.activeNotification then return end
 
     local isGamepadDown = self:getNotificationGamepadState()
@@ -423,7 +423,7 @@ end
 local resetNotificationTextState = RH_UIWidgets.resetTextState
 
 ---UA: Малює панель сповіщень на екрані
-function RHM_NotificationManager:draw()
+function RH_NotificationManager:draw()
     local notification = self.activeNotification
     if not notification then return end
 
@@ -557,7 +557,7 @@ function RHM_NotificationManager:draw()
     resetNotificationTextState()
 end
 
-function RHM_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
+function RH_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.activeNotification then return false end
 
     if self.activeNotification.isProbeReport == true then
@@ -590,7 +590,7 @@ function RHM_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
     return false
 end
 
-function RHM_NotificationManager:keyEvent(unicode, sym, modifier, isDown)
+function RH_NotificationManager:keyEvent(unicode, sym, modifier, isDown)
     if not self.activeNotification then return false end
 
     if isDown and self.activeNotification.isProbeReport == true and (self.activeNotification.pageCount or 1) > 1 then

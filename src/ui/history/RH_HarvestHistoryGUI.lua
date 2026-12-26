@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestHistoryGUI.lua
+-- RH_HarvestHistoryGUI.lua
 -- Realistic Harvesting Mod - Fullscreen Native TabbedMenu Controller
 -- ============================================================================
 -- Technical architecture:
@@ -10,10 +10,10 @@
 --   when operating a combine, or 3-tab farm view (Fields, Fleet, Analytics) when on foot/in other vehicles.
 -- ============================================================================
 
-RHM_HarvestHistoryGUI = {}
-local HarvestHistoryGUI_mt = Class(RHM_HarvestHistoryGUI, TabbedMenu)
+RH_HarvestHistoryGUI = {}
+local HarvestHistoryGUI_mt = Class(RH_HarvestHistoryGUI, TabbedMenu)
 
-function RHM_HarvestHistoryGUI.new(messageCenter, l18n, inputManager)
+function RH_HarvestHistoryGUI.new(messageCenter, l18n, inputManager)
     local self = TabbedMenu.new(nil, HarvestHistoryGUI_mt, messageCenter, l18n, inputManager)
     self.messageCenter = messageCenter
     self.l18n = l18n
@@ -21,8 +21,8 @@ function RHM_HarvestHistoryGUI.new(messageCenter, l18n, inputManager)
     return self
 end
 
-function RHM_HarvestHistoryGUI:onGuiSetupFinished()
-    RHM_HarvestHistoryGUI:superClass().onGuiSetupFinished(self)
+function RH_HarvestHistoryGUI:onGuiSetupFinished()
+    RH_HarvestHistoryGUI:superClass().onGuiSetupFinished(self)
     self.clickBackCallback = self:makeSelfCallback(self.onButtonBack)
 
     if self.pageTrip then self.pageTrip:initialize() end
@@ -36,28 +36,28 @@ function RHM_HarvestHistoryGUI:onGuiSetupFinished()
     self:updateBrandVersion()
 end
 
-function RHM_HarvestHistoryGUI:updateBrandVersion()
-    local verEl = self.rhmBrandVersionText or (self.getDescendantById and self:getDescendantById("rhmBrandVersionText"))
+function RH_HarvestHistoryGUI:updateBrandVersion()
+    local verEl = self.rhBrandVersionText or (self.getDescendantById and self:getDescendantById("rhBrandVersionText"))
     if verEl and verEl.setText then
-        verEl:setText("v" .. tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-4"))
+        verEl:setText("v" .. tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"))
     end
 end
 
-function RHM_HarvestHistoryGUI:setupPages()
+function RH_HarvestHistoryGUI:setupPages()
     local isCombinePredicate = function()
         return self:getPlayerEnteredCombine() ~= nil
     end
 
-    local mapTabSlice = "rhmUi.icon_cause_moisture"
+    local mapTabSlice = "rhUi.icon_cause_moisture"
     if g_overlayManager and g_overlayManager.getSliceInfoById and g_overlayManager:getSliceInfoById("gui.icon_ingameMenu_map") ~= nil then
         mapTabSlice = "gui.icon_ingameMenu_map"
     end
 
     local pages = {
-        { self.pageTrip, 'rhmUi.icon_tab_trip', isCombinePredicate },
-        { self.pageFields, 'rhmUi.icon_field' },
-        { self.pageFleet, 'rhmUi.icon_tab_fleet' },
-        { self.pageAnalytics, 'rhmUi.icon_tab_analytics' },
+        { self.pageTrip, 'rhUi.icon_tab_trip', isCombinePredicate },
+        { self.pageFields, 'rhUi.icon_field' },
+        { self.pageFleet, 'rhUi.icon_tab_fleet' },
+        { self.pageAnalytics, 'rhUi.icon_tab_analytics' },
         { self.pageMoistureMap, mapTabSlice }
     }
 
@@ -72,7 +72,7 @@ function RHM_HarvestHistoryGUI:setupPages()
     self:rebuildTabList()
 end
 
-function RHM_HarvestHistoryGUI:setupMenuButtonInfo()
+function RH_HarvestHistoryGUI:setupMenuButtonInfo()
     local onButtonBackFunction = self.clickBackCallback
     local onResetTripFunction = self:makeSelfCallback(self.onClickResetTrip)
 
@@ -84,7 +84,7 @@ function RHM_HarvestHistoryGUI:setupMenuButtonInfo()
         },
         {
             inputAction = InputAction.MENU_EXTRA_1,
-            text = (g_i18n and g_i18n:hasText("rhm_btn_reset_trip")) and g_i18n:getText("rhm_btn_reset_trip") or "Reset Trip",
+            text = (g_i18n and g_i18n:hasText("rh_btn_reset_trip")) and g_i18n:getText("rh_btn_reset_trip") or "Reset Trip",
             callback = onResetTripFunction
         }
     }
@@ -101,18 +101,18 @@ end
 ---    Handles SP, MP host, and MP client reliably even when GUI pauses controlledVehicle.
 ---UA: Визначає комбайн, яким зараз керує локальний гравець (nil якщо гравець пішки або в іншому транспорті).
 ---    Надійно працює в одиночній грі, на сервері та для MP-клієнтів, навіть коли GUI скидає controlledVehicle.
-function RHM_HarvestHistoryGUI:getPlayerEnteredCombine()
+function RH_HarvestHistoryGUI:getPlayerEnteredCombine()
     local function verifyCombine(veh)
         if not veh then return nil end
         local isEntered = (veh.getIsEntered and veh:getIsEntered())
             or (veh.spec_enterable and veh.spec_enterable.isEntered)
             or (veh.rootVehicle and veh.rootVehicle.getIsEntered and veh.rootVehicle:getIsEntered())
         if isEntered then
-            if RHM_Api and RHM_Api.findCombine then
-                local found = RHM_Api.findCombine(veh)
+            if RH_Api and RH_Api.findCombine then
+                local found = RH_Api.findCombine(veh)
                 if found then return found end
             end
-            if veh.spec_rhm_Combine ~= nil or veh.spec_combine ~= nil or veh.spec_cottonHarvester ~= nil or veh.spec_forageHarvester ~= nil then
+            if veh.spec_rh_Combine ~= nil or veh.spec_combine ~= nil or veh.spec_cottonHarvester ~= nil or veh.spec_forageHarvester ~= nil then
                 local isCotton = (veh.spec_cottonHarvester ~= nil)
                     or (veh.typeName and veh.typeName:lower():find("cotton") ~= nil)
                     or (veh.xmlFile and veh.xmlFile:hasProperty("vehicle.cottonHarvester"))
@@ -161,15 +161,15 @@ end
 
 ---EN: Dynamically updates bottom action buttons (hides Reset Trip button when not operating a combine or on other tabs)
 ---UA: Динамічно оновлює нижні кнопки (ховає Скинути рейс якщо гравець не в комбайні або на інших вкладках)
-function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
+function RH_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
     local enteredCombine = self:getPlayerEnteredCombine()
     local isTripPage = (curPage == self.pageTrip) and (enteredCombine ~= nil)
     local isFieldsPage = (curPage == self.pageFields) and (self.pageFields ~= nil)
     local isFieldsDetail = isFieldsPage and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen()
 
     local backLabel = g_i18n:getText("button_back")
-    if isFieldsDetail and g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_back_to_list") then
-        backLabel = g_i18n:getText("rhm_fields_back_to_list")
+    if isFieldsDetail and g_i18n and g_i18n.hasText and g_i18n:hasText("rh_fields_back_to_list") then
+        backLabel = g_i18n:getText("rh_fields_back_to_list")
     end
 
     local buttonInfo = {
@@ -183,12 +183,12 @@ function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
     if isTripPage then
         table.insert(buttonInfo, {
             inputAction = InputAction.MENU_EXTRA_1,
-            text = (g_i18n and g_i18n:hasText("rhm_btn_reset_trip")) and g_i18n:getText("rhm_btn_reset_trip") or "Reset Trip",
+            text = (g_i18n and g_i18n:hasText("rh_btn_reset_trip")) and g_i18n:getText("rh_btn_reset_trip") or "Reset Trip",
             callback = self:makeSelfCallback(self.onClickResetTrip)
         })
     elseif isFieldsPage and not isFieldsDetail then
-        local detailsLbl = (g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_fields_open_details"))
-            and g_i18n:getText("rhm_fields_open_details") or "Open Details"
+        local detailsLbl = (g_i18n and g_i18n.hasText and g_i18n:hasText("rh_fields_open_details"))
+            and g_i18n:getText("rh_fields_open_details") or "Open Details"
         table.insert(buttonInfo, {
             inputAction = InputAction.MENU_EXTRA_1,
             text = detailsLbl,
@@ -211,18 +211,18 @@ function RHM_HarvestHistoryGUI:updateMenuButtonsForPage(curPage)
     end
 end
 
-function RHM_HarvestHistoryGUI:onOpen()
+function RH_HarvestHistoryGUI:onOpen()
     local enteredCombine = self:getPlayerEnteredCombine()
     local hasCombine = (enteredCombine ~= nil)
 
-    RHM_HarvestHistoryGUI:superClass().onOpen(self)
+    RH_HarvestHistoryGUI:superClass().onOpen(self)
     self.isOpen = true
     self:updateBrandVersion()
 
     -- EN: Dynamically enable or disable the Trip tab based on whether player is inside a combine
     -- UA: Динамічно вмикаємо або вимикаємо вкладку Рейсу залежно від того, чи гравець у комбайні
-    if self.setPageEnabled and RHM_HarvestHistoryTrip then
-        self:setPageEnabled(RHM_HarvestHistoryTrip, hasCombine)
+    if self.setPageEnabled and RH_HarvestHistoryTrip then
+        self:setPageEnabled(RH_HarvestHistoryTrip, hasCombine)
     end
     if self.setPageTabEnabled and self.pageTrip then
         self:setPageTabEnabled(self.pageTrip, hasCombine)
@@ -257,13 +257,13 @@ function RHM_HarvestHistoryGUI:onOpen()
     end
 
     self._openedAtMs = g_time or 0
-    if g_inputBinding and InputAction and InputAction.RHM_OPEN_HARVEST_MENU then
+    if g_inputBinding and InputAction and InputAction.RH_OPEN_HARVEST_MENU then
         if self._toggleMenuEventId ~= nil and g_inputBinding.removeActionEvent then
             g_inputBinding:removeActionEvent(self._toggleMenuEventId)
             self._toggleMenuEventId = nil
         end
         local _, eventId = g_inputBinding:registerActionEvent(
-            InputAction.RHM_OPEN_HARVEST_MENU,
+            InputAction.RH_OPEN_HARVEST_MENU,
             self,
             self.onActionToggleClose,
             false, -- triggerUp
@@ -278,11 +278,11 @@ function RHM_HarvestHistoryGUI:onOpen()
     end
 end
 
-function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
+function RH_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
     local enteredCombine = self:getPlayerEnteredCombine()
     local hasCombine = (enteredCombine ~= nil)
 
-    RHM_HarvestHistoryGUI:superClass().onPageChange(self, pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
+    RH_HarvestHistoryGUI:superClass().onPageChange(self, pageIndex, pageMappingIndex, element, skipTabVisualUpdate)
     local curPage = self:getCurrentPage()
 
     -- Safety redirect: prevent navigating to Trip page when not operating a combine
@@ -296,7 +296,7 @@ function RHM_HarvestHistoryGUI:onPageChange(pageIndex, pageMappingIndex, element
     self:updateMenuButtonsForPage(curPage)
 end
 
-function RHM_HarvestHistoryGUI:onClose()
+function RH_HarvestHistoryGUI:onClose()
     if self._toggleMenuEventId ~= nil and g_inputBinding and g_inputBinding.removeActionEvent then
         g_inputBinding:removeActionEvent(self._toggleMenuEventId)
         self._toggleMenuEventId = nil
@@ -306,10 +306,10 @@ function RHM_HarvestHistoryGUI:onClose()
     if self.pageTrip then
         self.pageTrip.targetCombine = nil
     end
-    RHM_HarvestHistoryGUI:superClass().onClose(self)
+    RH_HarvestHistoryGUI:superClass().onClose(self)
 end
 
-function RHM_HarvestHistoryGUI:onClickBack()
+function RH_HarvestHistoryGUI:onClickBack()
     if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
         self.pageFields:closeDetail()
         self:updateMenuButtonsForPage(self.pageFields)
@@ -318,7 +318,7 @@ function RHM_HarvestHistoryGUI:onClickBack()
     self:exitMenu()
 end
 
-function RHM_HarvestHistoryGUI:onButtonBack()
+function RH_HarvestHistoryGUI:onButtonBack()
     if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.isDetailOpen and self.pageFields:isDetailOpen() then
         self.pageFields:closeDetail()
         self:updateMenuButtonsForPage(self.pageFields)
@@ -327,17 +327,17 @@ function RHM_HarvestHistoryGUI:onButtonBack()
     self:exitMenu()
 end
 
-function RHM_HarvestHistoryGUI:onClickOpenFieldDetails()
+function RH_HarvestHistoryGUI:onClickOpenFieldDetails()
     if self:getCurrentPage() == self.pageFields and self.pageFields and self.pageFields.onClickOpenDetails then
         self.pageFields:onClickOpenDetails()
     end
 end
 
-function RHM_HarvestHistoryGUI:exitMenu()
+function RH_HarvestHistoryGUI:exitMenu()
     g_gui:showGui("")
 end
 
-function RHM_HarvestHistoryGUI:onActionToggleClose()
+function RH_HarvestHistoryGUI:onActionToggleClose()
     if not self.isOpen then
         return
     end
@@ -347,7 +347,7 @@ function RHM_HarvestHistoryGUI:onActionToggleClose()
     self:exitMenu()
 end
 
-function RHM_HarvestHistoryGUI:onClickResetTrip()
+function RH_HarvestHistoryGUI:onClickResetTrip()
     local enteredCombine = self:getPlayerEnteredCombine()
     if not enteredCombine then
         return
@@ -358,7 +358,7 @@ function RHM_HarvestHistoryGUI:onClickResetTrip()
     end
 end
 
-function RHM_HarvestHistoryGUI:getCurrentPage()
+function RH_HarvestHistoryGUI:getCurrentPage()
     if self.currentPage ~= nil and type(self.currentPage) == "table" then
         return self.currentPage
     end
@@ -380,7 +380,7 @@ function RHM_HarvestHistoryGUI:getCurrentPage()
     return nil
 end
 
-function RHM_HarvestHistoryGUI:refreshCurrentPage()
+function RH_HarvestHistoryGUI:refreshCurrentPage()
     local currentPage = self:getCurrentPage()
     if currentPage then
         if currentPage.updateData then

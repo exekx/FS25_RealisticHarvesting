@@ -1,7 +1,7 @@
--- EN: Crop intake, bunker fill scaling, discharge tracking, and crop-change hooks for rhm_Combine.
--- UA: Надходження врожаю, масштабування бункера, розвантаження та зміна культури для rhm_Combine.
+-- EN: Crop intake, bunker fill scaling, discharge tracking, and crop-change hooks for RH_Combine.
+-- UA: Надходження врожаю, масштабування бункера, розвантаження та зміна культури для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
 local NON_CROP_UTILITY_NAMES = {
     DIESEL = true,
@@ -14,7 +14,7 @@ local NON_CROP_UTILITY_NAMES = {
     GREASE = true,
 }
 
-function rhm_Combine.isNonCropUtilityFillType(fillTypeIndex)
+function RH_Combine.isNonCropUtilityFillType(fillTypeIndex)
     if fillTypeIndex == nil or (FillType ~= nil and fillTypeIndex == FillType.UNKNOWN) then
         return false
     end
@@ -41,8 +41,8 @@ end
 ---UA: Перевизначення addFillUnitFillLevel — масштабує надходження врожаю на вході в бункер та відстежує літри.
 ---    Фізичні втрати (перевантаження, неточні налаштування, вологість, схил) віднімаються одразу при надходженні,
 ---    гарантуючи чисте наповнення бункера рівно до 100% без віднімання часток літра постфактум та мережевого тремтіння.
-function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fillLevelDelta, fillTypeIndex, toolType, fillPositionData, ...)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fillLevelDelta, fillTypeIndex, toolType, fillPositionData, ...)
+    local spec = self.spec_rh_Combine
     local rawDelta = fillLevelDelta
     local lostDelta = 0
     local prevFill = 0
@@ -102,7 +102,7 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
 
     local cSpecHopper = self.spec_combine
     local isHopperFU = (cSpecHopper == nil or cSpecHopper.fillUnitIndex == nil or fillUnitIndex == cSpecHopper.fillUnitIndex)
-    if isHopperFU and rhm_Combine.isNonCropUtilityFillType(fillTypeIndex) then
+    if isHopperFU and RH_Combine.isNonCropUtilityFillType(fillTypeIndex) then
         isHopperFU = false
     end
 
@@ -137,8 +137,8 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                 local lcQ = spec.loadCalculator
                 local qmEnabled = (g_realisticHarvestManager == nil or g_realisticHarvestManager.settings == nil
                     or (g_realisticHarvestManager.settings.grainQualityMode or 3) > 1)
-                local resolvedQMType = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType and fillTypeIndex)
-                    and RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIndex) or nil
+                local resolvedQMType = (RH_GrainQualityManager and RH_GrainQualityManager.resolveQualityMachineType and fillTypeIndex)
+                    and RH_GrainQualityManager.resolveQualityMachineType(fillTypeIndex) or nil
                 if qmEnabled and resolvedQMType ~= nil then
                     if (not lcQ or not lcQ.hasQualitySupport) and spec.combineMemory and spec.combineMemory.currentCrop then
                         spec.combineMemory:checkSettingsForCrop(spec.combineMemory.currentCrop)
@@ -173,9 +173,9 @@ function rhm_Combine:addFillUnitFillLevel(superFunc, farmId, fillUnitIndex, fill
                 spec.tankImpurityPct = nil
                 spec.tankCrackedPct = nil
                 spec.tankContractRatio = nil
-                spec._rhmDormantIdle = false
-                if rhm_Combine and rhm_Combine.raiseDataDirty then
-                    rhm_Combine.raiseDataDirty(self)
+                spec._rhDormantIdle = false
+                if RH_Combine and RH_Combine.raiseDataDirty then
+                    RH_Combine.raiseDataDirty(self)
                 end
             end
         end
@@ -186,8 +186,8 @@ end
 
 ---EN: Transfers weighted-average grain tank moisture onto target trailers during unloading.
 ---UA: Передає зважену середню вологість зерна з бункера на причіп під час вивантаження.
-function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, object, targetFillUnitIndex)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, object, targetFillUnitIndex)
+    local spec = self.spec_rh_Combine
     local prevTargetFill = 0
     if object ~= nil and targetFillUnitIndex ~= nil and object.getFillUnitFillLevel ~= nil then
         prevTargetFill = math.max(0, object:getFillUnitFillLevel(targetFillUnitIndex) or 0)
@@ -209,7 +209,7 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
     if self.isServer and object ~= nil and type(object.isa) == "function" and Vehicle ~= nil and object:isa(Vehicle)
         and transferred > 0.01 and srcMoisture ~= nil and srcMoisture > 0 then
         local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
-        local oldM = object.rhmStoredMoisturePct
+        local oldM = object.rhStoredMoisturePct
         if (oldM == nil or oldM <= 0) and ms ~= nil and ms.getContainerMoisture ~= nil and object.uniqueId ~= nil then
             oldM = ms:getContainerMoisture(object.uniqueId)
         end
@@ -217,8 +217,8 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
         if oldM ~= nil and oldM > 0 and prevTargetFill > 1.0 then
             newM = ((prevTargetFill * oldM) + (transferred * srcMoisture)) / (prevTargetFill + transferred)
         end
-        object.rhmStoredMoisturePct = newM
-        object.rhmStoredMoistureFillUnit = targetFillUnitIndex
+        object.rhStoredMoisturePct = newM
+        object.rhStoredMoistureFillUnit = targetFillUnitIndex
 
         local targetFt = spec.lastFillType or 0
         if targetFillUnitIndex ~= nil and object.getFillUnitFillType ~= nil then
@@ -230,8 +230,8 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
 
         if ms ~= nil and ms.setContainerMoisture ~= nil and type(object.uniqueId) == "string" and object.uniqueId ~= "" then
             local now = (g_currentMission and g_currentMission.time) or g_time or 0
-            local lastSyncVal = object._rhmLastMoistSyncVal
-            local lastSyncTime = object._rhmLastMoistSyncTime or 0
+            local lastSyncVal = object._rhLastMoistSyncVal
+            local lastSyncTime = object._rhLastMoistSyncTime or 0
             local shouldBroadcast = (g_server ~= nil) and (
                 lastSyncVal == nil
                 or math.abs(newM - lastSyncVal) >= 0.25
@@ -239,8 +239,8 @@ function rhm_Combine:dischargeToObject(superFunc, dischargeNode, emptyLiters, ob
             )
             ms:setContainerMoisture(object.uniqueId, newM, targetFt, shouldBroadcast, object)
             if shouldBroadcast then
-                object._rhmLastMoistSyncVal = newM
-                object._rhmLastMoistSyncTime = now
+                object._rhLastMoistSyncVal = newM
+                object._rhLastMoistSyncTime = now
             end
         end
     end
@@ -251,7 +251,7 @@ end
 -- EN: Windrow pickup vs direct rotary/forage cutter — FS often reports GRASS_WINDROW fruit/fill even when
 --     using a direct-cut header, which broke load factors (windrow is tuned separately from standing grass).
 -- UA: Підбирач валка vs прямий рез — гра може давати GRASS_WINDROW і для стоячої трави.
-function rhm_Combine.getForageFeedMode(vehicle)
+function RH_Combine.getForageFeedMode(vehicle)
     if not vehicle or not vehicle.getAttachedImplements then
         return "unknown"
     end
@@ -309,8 +309,8 @@ function rhm_Combine.getForageFeedMode(vehicle)
         return "direct"
     end
     -- EN: Some mod/vanilla headers only expose spec_cutter (no spec_forageHarvesterCutter).
-    if vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.combineMemory
-        and vehicle.spec_rhm_Combine.combineMemory.machineType == "forage" then
+    if vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.combineMemory
+        and vehicle.spec_rh_Combine.combineMemory.machineType == "forage" then
         for _, implement in pairs(vehicle:getAttachedImplements()) do
             local o = implement.object
             if o and o.spec_cutter and not o.spec_pickup then
@@ -327,10 +327,10 @@ end
 -- UA: Перевизначення addCutterArea — перехоплює сиру (піксельну) площу зрізу за тік.
 --     Перетворює пікселі в квадратні метри з допомогою g_currentMission:getFruitPixelsToSqm().
 --     Також зберігає запасні літри з поверненого значення для форажних комбайнів без бункера.
-function rhm_Combine:addCutterArea(superFunc, ...)
+function RH_Combine:addCutterArea(superFunc, ...)
     local area, _, inputFruitType, outputFillType = ...
 
-    local spec = self.spec_rhm_Combine
+    local spec = self.spec_rh_Combine
     if spec then
         spec._isInsideAddCutterArea = true
     end
@@ -353,18 +353,18 @@ function rhm_Combine:addCutterArea(superFunc, ...)
     local sqmMultiplier = 1.0
     local mission = g_currentMission
     if mission and type(mission.getFruitPixelsToSqm) == "function" then
-        local cached = mission._rhmFruitPixelsToSqm
+        local cached = mission._rhFruitPixelsToSqm
         if cached == nil then
             cached = mission:getFruitPixelsToSqm()
-            mission._rhmFruitPixelsToSqm = cached
+            mission._rhFruitPixelsToSqm = cached
         end
         sqmMultiplier = cached or 1.0
     end
 
     local areaForYield = area * sqmMultiplier
 
-    -- EN: Accumulate area for RHM_LoadCalculator and yield monitor separately.
-    -- UA: Накопичуємо площу окремо для RHM_LoadCalculator і монітора врожайності.
+    -- EN: Accumulate area for RH_LoadCalculator and yield monitor separately.
+    -- UA: Накопичуємо площу окремо для RH_LoadCalculator і монітора врожайності.
     spec.lastArea = (spec.lastArea or 0) + areaForYield
     spec.lastRawArea = (spec.lastRawArea or 0) + areaForYield
 
@@ -393,14 +393,14 @@ function rhm_Combine:addCutterArea(superFunc, ...)
 
         -- EN: Detect forage harvester feed mode (pickup vs direct cutter)
         -- UA: Визначаємо режим подачі форажного комбайна (підбирач чи прямий різ)
-        local feedMode = rhm_Combine.getForageFeedMode(self)
+        local feedMode = RH_Combine.getForageFeedMode(self)
         local isPickup = (feedMode == "pickup")
 
-        -- EN: Determine crop name from RHM_CombineSettingsDatabase — full table including
+        -- EN: Determine crop name from RH_CombineSettingsDatabase — full table including
         --     grain, roots (POTATO/ONION/CARROT), vegetables (SPINACH/GREENBEAN), and forage outputs.
         --     If harvesting windrows/straw or using a pickup header, never let ground fruit (e.g. underlying alfalfa)
         --     override the actual material collected.
-        -- UA: Визначаємо назву культури через RHM_CombineSettingsDatabase.
+        -- UA: Визначаємо назву культури через RH_CombineSettingsDatabase.
         --     Якщо підбираємо валки/солому або жатка є підбирачем, ґрунтова культура під валком
         --     (напр. люцерна чи бур'ян) ніколи не повинна підміняти реальну зібрану солому.
         local effectiveInputFruitType = inputFruitType
@@ -408,7 +408,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             effectiveInputFruitType = nil
         end
 
-        local cropName = RHM_CombineSettingsDatabase:getCropNameFromFillType(outputFillType, effectiveInputFruitType)
+        local cropName = RH_CombineSettingsDatabase:getCropNameFromFillType(outputFillType, effectiveInputFruitType)
 
         -- EN: Forage harvester guard: Forage harvesters chop biomass and NEVER harvest grain MAIZE or grain CORN.
         -- UA: Захист для силосозбиральних комбайнів: вони рубають біомасу і НІКОЛИ не збирають зернову кукурудзу (MAIZE/CORN).
@@ -442,7 +442,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
                     cropName = "GRASS"
                 end
             else
-                local alt = RHM_CombineSettingsDatabase:getCropNameFromFillType(effectiveInputFruitType)
+                local alt = RH_CombineSettingsDatabase:getCropNameFromFillType(effectiveInputFruitType)
                 if alt == "GRASS" or alt == "DRYGRASS" or alt == "GRASS_WINDROW" or alt == "DRYGRASS_WINDROW" then
                     cropName = alt
                 end
@@ -454,7 +454,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
         -- UA: Резервний варіант для форажних комбайнів: вони виводять CHAFF але inputFruitType=MAIZE.
         --     getCropNameFromFillType(CHAFF) зазвичай повертає "MAIZE_FORAGE", але спробуємо effectiveInputFruitType якщо ні.
         if not cropName and effectiveInputFruitType and effectiveInputFruitType ~= FillType.UNKNOWN then
-            cropName = RHM_CombineSettingsDatabase:getCropNameFromFillType(effectiveInputFruitType)
+            cropName = RH_CombineSettingsDatabase:getCropNameFromFillType(effectiveInputFruitType)
         end
 
         -- EN: Forage harvester feed mode disambiguation.
@@ -506,7 +506,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             if (tankFillType == nil or tankFillType == FillType.UNKNOWN) and self.getFillUnitLastValidFillType then
                 tankFillType = self:getFillUnitLastValidFillType(fillUnitIndex)
             end
-            if tankFillType ~= nil and rhm_Combine.isNonCropUtilityFillType(tankFillType) then
+            if tankFillType ~= nil and RH_Combine.isNonCropUtilityFillType(tankFillType) then
                 tankFillType = nil
                 tankFillLevel = 0
             end
@@ -514,7 +514,7 @@ function rhm_Combine:addCutterArea(superFunc, ...)
 
         local tankCropName = nil
         if tankFillLevel > 50 and tankFillType and tankFillType ~= FillType.UNKNOWN then
-            tankCropName = RHM_CombineSettingsDatabase:getCropNameFromFillType(tankFillType)
+            tankCropName = RH_CombineSettingsDatabase:getCropNameFromFillType(tankFillType)
             if machineType == "forage" and (tankCropName == "MAIZE" or tankCropName == "CORN") then
                 tankCropName = "MAIZE_FORAGE"
             end
@@ -525,8 +525,8 @@ function rhm_Combine:addCutterArea(superFunc, ...)
         end
 
         if cropName then
-            -- EN: Update current crop in RHM_LoadCalculator.
-            -- UA: Оновлюємо поточну культуру в RHM_LoadCalculator.
+            -- EN: Update current crop in RH_LoadCalculator.
+            -- UA: Оновлюємо поточну культуру в RH_LoadCalculator.
             spec.loadCalculator.currentCrop = cropName
             spec._lastHarvestTime = g_currentMission.time
 
@@ -534,14 +534,14 @@ function rhm_Combine:addCutterArea(superFunc, ...)
             --     partially overlaps two crop types and flips between them each tick.
             -- UA: Визначаємо зміну культури з 2-секундним захистом від дребезгу щоб уникнути
             --     переключення коли жатка частково перекриває два типи культур і перемикає між ними кожен тік.
-            local memory = spec.combineMemory or rhm_Combine.getOrInitCombineMemory(self)
+            local memory = spec.combineMemory or RH_Combine.getOrInitCombineMemory(self)
             if memory and cropName ~= memory.currentCrop then
                 if tankCropName then
                     -- EN: Hopper has grain -> instant authoritative switch without debounce delay!
                     -- UA: У бункері є зерно -> миттєве авторитетне перемикання без затримки дребезгу!
                     spec._pendingCrop = nil
-                    rhm_log(string.format("RHM [Combine]: RHM: [CROP] Hopper contains %d L of %s -> instant sync active crop", math.floor(tankFillLevel), tankCropName))
-                    rhm_Combine.onCropTypeChanged(self, tankCropName)
+                    rh_log(string.format("RH [Combine]: RH: [CROP] Hopper contains %d L of %s -> instant sync active crop", math.floor(tankFillLevel), tankCropName))
+                    RH_Combine.onCropTypeChanged(self, tankCropName)
                 else
                     -- EN: Empty hopper (or forage machine) -> 2-second debounce to prevent bouncing at borders
                     -- UA: Порожній бункер (або силосний комбайн) -> 2-секундний захист від перемикань на межах
@@ -555,8 +555,8 @@ function rhm_Combine:addCutterArea(superFunc, ...)
                     elseif (now - spec._lastCropSwitchTime) >= 2000 then
                         -- EN: Confirmed after 2 seconds / UA: Підтверджено після 2 секунд
                         spec._pendingCrop = nil
-                        rhm_log(string.format("RHM [Combine]: RHM: [CROP] Detected crop: %s", cropName))
-                        rhm_Combine.onCropTypeChanged(self, cropName)
+                        rh_log(string.format("RH [Combine]: RH: [CROP] Detected crop: %s", cropName))
+                        RH_Combine.onCropTypeChanged(self, cropName)
                     end
                 end
             else
@@ -579,21 +579,21 @@ function rhm_Combine:addCutterArea(superFunc, ...)
     -- if (retLiters or 0) > 0 and areaForYield > 0 then
     --    local areaHa = areaForYield / 10000
     --    local yieldL_Ha = retLiters / areaHa
-    --    RHM_Debug.log("Combine", string.format("RHM YIELD DEBUG: Liters=%.2f, Area=%.4f m2, Yield=%.0f L/ha", 
+    --    RH_Debug.log("Combine", string.format("RH YIELD DEBUG: Liters=%.2f, Area=%.4f m2, Yield=%.0f L/ha", 
     --        retLiters, areaForYield, yieldL_Ha))
     -- end
 
     return r1, r2, r3, r4, r5, r6, r7, r8, r9, r10
 end
 
--- EN: Called when the detected crop type changes. Delegates to RHM_CombineMemory:switchCrop which
+-- EN: Called when the detected crop type changes. Delegates to RH_CombineMemory:switchCrop which
 --     updates the active crop and triggers network sync without altering physical settings.
 --     Does NOT set currentCrop directly — switchCrop handles all state transitions.
--- UA: Викликається при зміні визначеного типу культури. Делегує до RHM_CombineMemory:switchCrop який
+-- UA: Викликається при зміні визначеного типу культури. Делегує до RH_CombineMemory:switchCrop який
 --     оновлює активну культуру та запускає мережеву синхронізацію без зміни фізичних налаштувань.
 --     НЕ встановлює currentCrop напряму — switchCrop обробляє всі переходи стану.
-function rhm_Combine:onCropTypeChanged(newCropName)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:onCropTypeChanged(newCropName)
+    local spec = self.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return
     end
@@ -602,12 +602,12 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     -- UA: Делегуємо до switchCrop — оновлює currentCrop без зміни налаштувань.
     spec.combineMemory:switchCrop(newCropName)
 
-    spec._rhmLastValidYield = 0
+    spec._rhLastValidYield = 0
     if spec.loadCalculator then
         spec.loadCalculator.lastValidYield = 0
         spec.loadCalculator.currentCrop = newCropName
-        local canonical = newCropName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
-            RHM_CombineSettingsDatabase:getCanonicalCropName(newCropName) or newCropName
+        local canonical = newCropName and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName and
+            RH_CombineSettingsDatabase:getCanonicalCropName(newCropName) or newCropName
         local remembered = spec.loadCalculator.cropHarvestingSpeeds and (spec.loadCalculator.cropHarvestingSpeeds[canonical] or spec.loadCalculator.cropHarvestingSpeeds[newCropName])
         remembered = remembered or spec.loadCalculator.lastHarvestingSpeed or (spec.loadCalculator.speedLimit and spec.loadCalculator.speedLimit > 5.5 and spec.loadCalculator.speedLimit)
         if remembered and remembered > 0 then
@@ -630,7 +630,7 @@ function rhm_Combine:onCropTypeChanged(newCropName)
 
     -- EN: If an automated worker or helper is driving, auto-tune settings for this crop by tier
     -- UA: Якщо керує наймит або автоматичний помічник, автоматично калібруємо налаштування за рівнем обладнання
-    if self.isServer and rhm_Combine.isAiWorkerActive(self) then
+    if self.isServer and RH_Combine.isAiWorkerActive(self) then
         spec._lastAiTunedCrop = newCropName
         spec.combineMemory:applyAiWorkerTuning(newCropName)
     end
@@ -638,6 +638,6 @@ function rhm_Combine:onCropTypeChanged(newCropName)
     -- EN: Sync crop change and settings to clients in multiplayer.
     -- UA: Синхронізуємо зміну культури та налаштувань для клієнтів у мультиплеєрі.
     if self.isServer then
-        rhm_Combine.raiseSettingsDirty(self)
+        RH_Combine.raiseSettingsDirty(self)
     end
 end

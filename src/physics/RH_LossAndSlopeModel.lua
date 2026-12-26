@@ -6,7 +6,7 @@ RH_LossAndSlopeModel = {}
 
 local MOISTURE_YELLOW_SPAN = 4.0
 
-function RHM_LoadCalculator:calculateCropLoss()
+function RH_LoadCalculator:calculateCropLoss()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then return 0 end
     if not g_realisticHarvestManager.settings.enableCropLoss then return 0 end
 
@@ -62,7 +62,7 @@ function RHM_LoadCalculator:calculateCropLoss()
 end
 
 ---EN: Calculates losses from inaccurate player threshing settings / UA: Розраховує втрати від неправильних налаштувань гравцем
-function RHM_LoadCalculator:updateSettingsImpact()
+function RH_LoadCalculator:updateSettingsImpact()
     self.settingsEfficiency = 1.0
     self.settingsLoss = 0
     self.settingsClogRisk = 0.0
@@ -114,14 +114,14 @@ function RHM_LoadCalculator:updateSettingsImpact()
     if self.hasQualitySupport then
         self.impurityPct = (self.impurityPct or 0.0) + ((mem.instantImpurityPct or 0.0) - (self.impurityPct or 0.0)) * alphaQual
         self.crackedPct = (self.crackedPct or 0.0) + ((mem.instantCrackedPct or 0.0) - (self.crackedPct or 0.0)) * alphaQual
-        local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
-            and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
+        local hasExtMoist = (RH_MoistureAdapter and RH_MoistureAdapter.hasExternalPricingProvider
+            and RH_MoistureAdapter.hasExternalPricingProvider()) or false
         local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
         local isRootOrSoil = (machineType == "root" or self.currentMoistureMode == "soil")
         local ignoreMoist = isRootOrSoil or hasExtMoist or (not isMoistOn)
         local gradeMoist = isRootOrSoil and 0.0 or (self.currentMoisture or 0)
-        if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-            local g = RHM_CombineMemory.computeCropQualityGrade(self.impurityPct, self.crackedPct, gradeMoist, self.currentMoistureLimit or 14.5, ignoreMoist)
+        if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
+            local g = RH_CombineMemory.computeCropQualityGrade(self.impurityPct, self.crackedPct, gradeMoist, self.currentMoistureLimit or 14.5, ignoreMoist)
             self.grainGrade = g
         else
             self.grainGrade = mem.instantGrainGrade or 1
@@ -135,7 +135,7 @@ end
 
 ---EN: Calculates crop loss contribution from cutterbar and thresher mechanical wear
 ---UA: Розраховує додаткові втрати врожаю від механічного зносу жатки та молотарки
-function RHM_LoadCalculator:calculateWearLoss(vehicle)
+function RH_LoadCalculator:calculateWearLoss(vehicle)
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return 0, 0, 0
     end
@@ -161,8 +161,8 @@ function RHM_LoadCalculator:calculateWearLoss(vehicle)
         local spec_combine = vehicle.spec_combine
         local spec_cutter = vehicle.spec_cutter
         local cutters = nil
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            cutters = rhm_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._attachedCuttersBuffer)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            cutters = RH_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._attachedCuttersBuffer)
         elseif spec_combine and spec_combine.attachedCutters then
             cutters = spec_combine.attachedCutters
         end
@@ -196,7 +196,7 @@ function RHM_LoadCalculator:calculateWearLoss(vehicle)
     -- Scaling: remaining wear (0.20 .. 1.00) produces up to 3.0% loss (worn rasp bars, sieves, concave)
     -- EN: A registered wear provider gives the thresher loss its own wear model already removes from the yield
     -- UA: Зареєстрований провайдер зносу дає втрати молотарки, які його модель зносу вже вилучила з урожаю
-    local providerLoss = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getWearLoss", vehicle)
+    local providerLoss = RH_Api and RH_Api.getWearProviderValue and RH_Api.getWearProviderValue("getWearLoss", vehicle)
     local combineLoss = 0
     if providerLoss ~= nil then
         combineLoss = math.max(0, providerLoss)
@@ -296,13 +296,13 @@ end
 
 ---EN: Resolves the world-space threshing-body sensor node independent of wheels or specific leveling implementations.
 ---UA: Визначає вузол-сенсор нахилу корпусу молотарки незалежно від коліс і типу системи вирівнювання.
-function RHM_LoadCalculator:resolveSlopeBodySensor(vehicle)
+function RH_LoadCalculator:resolveSlopeBodySensor(vehicle)
     if not vehicle or not vehicle.rootNode or not entityExists(vehicle.rootNode) then
         return nil, 0, 1, 0
     end
 
     local mType = (self.combineMemory and self.combineMemory.machineType)
-        or (vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+        or (vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.machineType)
         or "grain"
 
     if self._slopeBodyVehicle == vehicle
@@ -395,7 +395,7 @@ end
 
 ---EN: Samples 3D threshing-body Roll/Pitch & ground slope (zero allocations) and updates smoothed slope state.
 ---UA: Вимірює 3D-крен (Roll) і тангаж (Pitch) корпусу молотарки та ухил ґрунту без алокацій пам'яті.
-function RHM_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
+function RH_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
     if not vehicle or not vehicle.rootNode or not entityExists(vehicle.rootNode) then
         self.smoothedSlopeAngle = 0
         self.smoothedBodyRollDeg = 0
@@ -488,9 +488,9 @@ function RHM_LoadCalculator:updateSlopeTelemetry(vehicle, dtSec)
     return effectiveExcess, self.smoothedBodyRollDeg, self.smoothedBodyPitchDeg
 end
 
-function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride, settingsClogRiskOverride, contextOverride)
+function RH_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride, settingsClogRiskOverride, contextOverride)
     local isForageMachine = (self.combineMemory and self.combineMemory.machineType == "forage")
-    local activeMType = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+    local activeMType = (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.machineType)
         or (self.combineMemory and self.combineMemory.machineType)
         or "grain"
     local isCottonMachine = (activeMType == "cotton")
@@ -499,29 +499,29 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
         return 0
     end
 
-    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
-    local rhmData = rhmSpec and rhmSpec.data
+    local rhSpec = vehicle and vehicle.spec_rh_Combine
+    local rhData = rhSpec and rhSpec.data
     local currentMoisture = (contextOverride and contextOverride.moisture ~= nil and contextOverride.moisture)
         or ((self.currentMoisture ~= nil and self.currentMoisture > 0.01) and self.currentMoisture or nil)
-        or (rhmData and rhmData.moisture)
+        or (rhData and rhData.moisture)
         or 0
     local mMode = (contextOverride and contextOverride.moistureMode)
-        or (rhmData and rhmData.moistureMode)
+        or (rhData and rhData.moistureMode)
         or self.currentMoistureMode
         or ((activeMType == "root") and "soil" or "grain")
 
-    local outputFillType = (rhmSpec and rhmSpec.lastFillType) or (contextOverride and contextOverride.fillType) or nil
-    local isPickup = (contextOverride and contextOverride.isPickup) or (rhmData and rhmData.isPickup)
+    local outputFillType = (rhSpec and rhSpec.lastFillType) or (contextOverride and contextOverride.fillType) or nil
+    local isPickup = (contextOverride and contextOverride.isPickup) or (rhData and rhData.isPickup)
     local moistureLimit = (contextOverride and contextOverride.moistureLimit)
-        or (rhmData and rhmData.moistureLimit)
+        or (rhData and rhData.moistureLimit)
         or self.currentMoistureLimit
-        or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-            and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, activeMType, isPickup))
+        or (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit
+            and RH_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, activeMType, isPickup))
         or nil
     if not moistureLimit or moistureLimit <= 0 then
         moistureLimit = 14.5
-        if RHM_CombineSettingsDatabase and self.currentCrop then
-            local cropSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
+        if RH_CombineSettingsDatabase and self.currentCrop then
+            local cropSettings = RH_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
             if cropSettings and cropSettings.moistureLimit then
                 moistureLimit = cropSettings.moistureLimit
             end
@@ -529,19 +529,19 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
     end
 
     local moistureMinDry = (contextOverride and contextOverride.moistureMinDry)
-        or ((rhmData and rhmData.moistureMinDry ~= nil and rhmData.moistureMinDry > 0) and rhmData.moistureMinDry or nil)
+        or ((rhData and rhData.moistureMinDry ~= nil and rhData.moistureMinDry > 0) and rhData.moistureMinDry or nil)
         or ((self.currentMoistureMinDry ~= nil and self.currentMoistureMinDry > 0) and self.currentMoistureMinDry or nil)
         or 0
     local dryLossRate = (contextOverride and contextOverride.dryLossRate)
-        or ((rhmData and rhmData.dryLossRate ~= nil and rhmData.dryLossRate > 0) and rhmData.dryLossRate or nil)
+        or ((rhData and rhData.dryLossRate ~= nil and rhData.dryLossRate > 0) and rhData.dryLossRate or nil)
         or ((self.currentDryLossRate ~= nil and self.currentDryLossRate > 0) and self.currentDryLossRate or nil)
         or 0
     local soilFrost = (contextOverride and contextOverride.soilFrost)
-        or ((rhmData and rhmData.soilFrost ~= nil and rhmData.soilFrost > 0) and rhmData.soilFrost or nil)
+        or ((rhData and rhData.soilFrost ~= nil and rhData.soilFrost > 0) and rhData.soilFrost or nil)
         or ((self.currentSoilFrost ~= nil and self.currentSoilFrost > 0) and self.currentSoilFrost or nil)
         or 0
     local soilTypeIdx = (contextOverride and contextOverride.soilTypeIdx)
-        or ((rhmData and rhmData.soilTypeIdx ~= nil and rhmData.soilTypeIdx > 0) and rhmData.soilTypeIdx or nil)
+        or ((rhData and rhData.soilTypeIdx ~= nil and rhData.soilTypeIdx > 0) and rhData.soilTypeIdx or nil)
         or ((self.currentSoilTypeIdx ~= nil and self.currentSoilTypeIdx > 0) and self.currentSoilTypeIdx or nil)
         or 0
     if (moistureMinDry <= 0 or dryLossRate <= 0) then
@@ -564,7 +564,7 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
     if mMode == "soil" then
         -- Subterranean root crops: mud bruising (> limit + 4%), dry hard clod breakage (< minDry), frost snapping
         local soilPct = (contextOverride and contextOverride.soilMoisturePct)
-            or (rhmData and rhmData.soilMoisturePct)
+            or (rhData and rhData.soilMoisturePct)
             or self.currentSoilMoisturePct
             or currentMoisture
         local mudThreshold = moistureLimit + MOISTURE_YELLOW_SPAN
@@ -578,7 +578,7 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
 
         local drySoilLoss = 0.0
         if moistureMinDry > 0 and soilPct > 0.1 and soilPct < moistureMinDry then
-            local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
+            local clodFactor = (RH_MoistureSystem and RH_MoistureSystem.getSoilClodFactor and RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
             local dryDef = moistureMinDry - soilPct
             drySoilLoss = math.min(2.2, dryDef * (dryLossRate > 0 and dryLossRate or 0.45) * clodFactor * (1.0 - wetCalibFactor * 0.45))
         end
@@ -612,7 +612,7 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
             local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
             local isRaining = (contextOverride and contextOverride.isRaining == true)
                 or (weather and weather.getIsRaining
-                    and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather))
+                    and (not RH_MoistureSystem or not RH_MoistureSystem.isNativeWeatherReady or RH_MoistureSystem.isNativeWeatherReady(weather))
                     and weather:getIsRaining() == true)
             if isRaining then
                 moistureLoss = math.min(10.0, moistureLoss + 1.8)
@@ -636,7 +636,7 @@ function RHM_LoadCalculator:computeMoistureLossPct(vehicle, settingsLossOverride
     return moistureLoss
 end
 
-function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
+function RH_LoadCalculator:calculateTotalCropLoss(vehicle)
     -- EN: If crop loss simulation is disabled or Arcade loss mode, strictly 0% total loss
     -- UA: Якщо симуляцію втрат вимкнено або режим Аркада — строго 0% втрат
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings or not g_realisticHarvestManager.settings.enableCropLoss or g_realisticHarvestManager.settings.difficultyLoss == 1 then
@@ -685,7 +685,7 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     -- UA: Нульові живі втрати врожаю, коли через комбайн не проходить культура.
     --     (Прогноз втрат від розрегулювання залишається видимим у терміналі калібрування.)
     local speedKmh = (vehicle and vehicle.getLastSpeed and vehicle:getLastSpeed()) or 1.0
-    local timeSinceCrop = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._rhmTimeSinceLastHarvest) or 0
+    local timeSinceCrop = (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._rhTimeSinceLastHarvest) or 0
     local hasActiveFlow = ((self.loadAccumulatedMass or 0) > 0.001)
         or ((self.rawAvgMass or 0) > 0.05)
         or ((self.tonPerHour or 0) > 0.15)
@@ -737,7 +737,7 @@ function RHM_LoadCalculator:calculateTotalCropLoss(vehicle)
     -- 6. Clogging Matting Loss: Partially choked concave and feeder wads (50%..99%) prevent grain
     -- from separating through the dense straw mat, adding up to +7.0% walker/rotor carry-over loss.
     local clogLoss = 0
-    local clogSpec = vehicle and vehicle.spec_rhm_Combine
+    local clogSpec = vehicle and vehicle.spec_rh_Combine
     local activeClogLevel = (clogSpec and ((clogSpec.cloggingSystem and clogSpec.cloggingSystem.clogLevel) or (clogSpec.data and clogSpec.data.clogLevel))) or 0
     if activeClogLevel > 50.0 then
         local lossMult = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings:getLossMultiplier()) or 1.0
@@ -772,7 +772,7 @@ end
 
 ---EN: Returns instantaneous breakdown of loss causes in percentage (zero hot-loop allocations)
 ---UA: Повертає моментальний розподіл причин втрат у відсотках (без алокацій)
-function RHM_LoadCalculator:getLossBreakdown()
+function RH_LoadCalculator:getLossBreakdown()
     self._lossBreakdown = self._lossBreakdown or {}
     local b = self._lossBreakdown
     b.speedPct = self.baseLoss or 0

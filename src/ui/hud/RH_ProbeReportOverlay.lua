@@ -1,7 +1,7 @@
 -- EN: Handheld 3D moisture probe popup report overlay (grain, silo pager, soil readings).
 -- UA: Оверлей спливаючого звіту 3D-щупів вологості (зерно, силос із пагінацією, ґрунт).
 
-local COLOR_ACCENT = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
+local COLOR_ACCENT = (RH_UIColors and RH_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
 local COLOR_DIVIDER = {1.00, 1.00, 1.00, 0.10}
 local COLOR_BUTTON_BG = {0.0, 0.0, 0.0, 0.40}
 local COLOR_BUTTON_BORDER = {1.00, 1.00, 1.00, 0.12}
@@ -42,7 +42,7 @@ local function getProbeSeverityColor(severity)
 end
 
 ---UA: Відображає оптично центроване спливаюче вікно результату вимірювання вологоміра з автозникненням
-function RHM_NotificationManager:showProbeReport(reading, durationMs)
+function RH_NotificationManager:showProbeReport(reading, durationMs)
     if reading == nil then
         return
     end
@@ -68,13 +68,13 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
             or string.format("%.1f%%", pLimit)
 
         local pInstrument = pIsSoilTool
-            and getProbeL10n("rhm_probe_hud_soil_title", "RHM TERRAPROBE S1")
-            or getProbeL10n("rhm_probe_hud_grain_title", "RHM PROGRAIN M1")
+            and getProbeL10n("rh_probe_hud_soil_title", "RH TERRAPROBE S1")
+            or getProbeL10n("rh_probe_hud_grain_title", "RH PROGRAIN M1")
         local pSource = tostring(pageReading.sourceTag or "")
         if pSource == "" then
             pSource = pIsSoil
-                and getProbeL10n("rhm_probe_badge_soil", "SOIL")
-                or getProbeL10n("rhm_probe_badge_grain", "GRAIN")
+                and getProbeL10n("rh_probe_badge_soil", "SOIL")
+                or getProbeL10n("rh_probe_badge_grain", "GRAIN")
         end
 
         local pHasQ = (pageReading.hasQuality == true)
@@ -83,25 +83,25 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         local pModSign = (pMod > 0) and "+" or ""
         local pGradeStr, pImpLabel, pCrkLabel, pImpStr, pCrkStr = "", "", "", "", ""
         if pHasQ then
-            local rhmSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
-            local qModeP = (rhmSets and rhmSets.grainQualityMode) or 3
-            local classText = getProbeL10n("rhm_quality_class_" .. tostring(pGrade), "Class " .. tostring(pGrade))
+            local rhSets = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local qModeP = (rhSets and rhSets.grainQualityMode) or 3
+            local classText = getProbeL10n("rh_quality_class_" .. tostring(pGrade), "Class " .. tostring(pGrade))
             if qModeP == 3 then
                 pGradeStr = string.format("%s (%s%d%%)", classText, pModSign, pMod)
             else
                 pGradeStr = classText
             end
-            if RHM_GrainQualityManager ~= nil and RHM_GrainQualityManager.getQualityLabels ~= nil then
-                pImpLabel, pCrkLabel = RHM_GrainQualityManager.getQualityLabels(pageReading.qualityMachineType)
+            if RH_GrainQualityManager ~= nil and RH_GrainQualityManager.getQualityLabels ~= nil then
+                pImpLabel, pCrkLabel = RH_GrainQualityManager.getQualityLabels(pageReading.qualityMachineType)
             elseif pageReading.qualityMachineType == "root" then
-                pImpLabel = getProbeL10n("rhm_quality_dirt_short", "Dirt Tare")
-                pCrkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+                pImpLabel = getProbeL10n("rh_quality_dirt_short", "Dirt Tare")
+                pCrkLabel = getProbeL10n("rh_quality_bruise_short", "Bruised")
             elseif pageReading.qualityMachineType == "specialty" then
-                pImpLabel = getProbeL10n("rhm_quality_leaves_short", "Leaves")
-                pCrkLabel = getProbeL10n("rhm_quality_bruise_short", "Bruised")
+                pImpLabel = getProbeL10n("rh_quality_leaves_short", "Leaves")
+                pCrkLabel = getProbeL10n("rh_quality_bruise_short", "Bruised")
             else
-                pImpLabel = getProbeL10n("rhm_quality_impurity_short", "Trash")
-                pCrkLabel = getProbeL10n("rhm_quality_cracked_short", "Cracked")
+                pImpLabel = getProbeL10n("rh_quality_impurity_short", "Trash")
+                pCrkLabel = getProbeL10n("rh_quality_cracked_short", "Cracked")
             end
             pImpStr = string.format("%.1f%%", pageReading.impurityPct or 0.0)
             pCrkStr = string.format("%.1f%%", pageReading.crackedPct or 0.0)
@@ -119,7 +119,7 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
             hasQuality = pHasQ,
             grainGrade = pGrade,
             gradeStr = pGradeStr,
-            lblGrade = getProbeL10n("rhm_probe_lbl_grade", "Quality Grade"),
+            lblGrade = getProbeL10n("rh_probe_lbl_grade", "Quality Grade"),
             impLabel = pImpLabel,
             crkLabel = pCrkLabel,
             impStr = pImpStr,
@@ -143,16 +143,16 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
             adviceText = tostring(pageReading.adviceText or ""),
             statusBadge = tostring(pageReading.statusBadge or ""),
             severity = pageReading.severity or 0,
-            lblLocation = getProbeL10n("rhm_probe_lbl_location", "Location"),
-            lblCrop = getProbeL10n("rhm_probe_lbl_crop", "Crop"),
+            lblLocation = getProbeL10n("rh_probe_lbl_location", "Location"),
+            lblCrop = getProbeL10n("rh_probe_lbl_crop", "Crop"),
             lblSafeLimit = (pMinDry > 0.0)
-                and getProbeL10n("rhm_probe_lbl_range", "Safe")
-                or getProbeL10n("rhm_probe_lbl_limit", "Safe <="),
-            lblLimitTrend = getProbeL10n("rhm_probe_lbl_limit_trend", "Safe / Trend"),
-            lblDrag = getProbeL10n("rhm_probe_lbl_drag", "Root Share Drag"),
-            lblDew = getProbeL10n("rhm_probe_lbl_dew", "Straw / Dew"),
-            lblMicro = getProbeL10n("rhm_probe_lbl_micro", "Microclimate"),
-            lblWindow = getProbeL10n("rhm_probe_lbl_window", "Drying Window"),
+                and getProbeL10n("rh_probe_lbl_range", "Safe")
+                or getProbeL10n("rh_probe_lbl_limit", "Safe <="),
+            lblLimitTrend = getProbeL10n("rh_probe_lbl_limit_trend", "Safe / Trend"),
+            lblDrag = getProbeL10n("rh_probe_lbl_drag", "Root Share Drag"),
+            lblDew = getProbeL10n("rh_probe_lbl_dew", "Straw / Dew"),
+            lblMicro = getProbeL10n("rh_probe_lbl_micro", "Microclimate"),
+            lblWindow = getProbeL10n("rh_probe_lbl_window", "Drying Window"),
         }
     end
 
@@ -177,18 +177,18 @@ function RHM_NotificationManager:showProbeReport(reading, durationMs)
         active.durationMs = 60000
         active.timer = 0
         self.activeNotification = active
-        rhm_log(string.format("RHM [NotificationManager]: Displaying persistent silo probe report (%d pages)", #pages))
+        rh_log(string.format("RH [NotificationManager]: Displaying persistent silo probe report (%d pages)", #pages))
     else
         local single = buildProbePageData(reading, isPersistent, displayDuration)
         single.pageIndex = 1
         single.pageCount = 1
         self.activeNotification = single
-        rhm_log(string.format("RHM [NotificationManager]: Displaying probe report (mode=%s, valid=%s, persistent=%s, duration=%dms)",
+        rh_log(string.format("RH [NotificationManager]: Displaying probe report (mode=%s, valid=%s, persistent=%s, duration=%dms)",
             tostring(reading.mode), tostring(isValid), tostring(isPersistent), displayDuration))
     end
 end
 
-function RHM_NotificationManager:stepProbePage(delta)
+function RH_NotificationManager:stepProbePage(delta)
     local n = self.activeNotification
     if not (n and n.isProbeReport == true and n.pages ~= nil and (n.pageCount or 0) > 1) then
         return false
@@ -208,7 +208,7 @@ function RHM_NotificationManager:stepProbePage(delta)
 end
 
 ---EN: Dismisses the current notification only if it is an active moisture probe report
-function RHM_NotificationManager:dismissProbeReport()
+function RH_NotificationManager:dismissProbeReport()
     if self.activeNotification ~= nil and self.activeNotification.isProbeReport == true then
         self:dismissNotification()
     end
@@ -231,7 +231,7 @@ local function drawProbeShadowedText(x, y, fs, text, r, g, b, a, align, bold)
     renderText(x, y, fs, text)
 end
 
-function RHM_NotificationManager:drawProbeRectOutline(x, y, w, h, r, g, b, a)
+function RH_NotificationManager:drawProbeRectOutline(x, y, w, h, r, g, b, a)
     local pxW = g_pixelSizeX or (1 / 1920)
     local pxH = g_pixelSizeY or (1 / 1080)
     self:drawRect(x, y, w, pxH, r, g, b, a)
@@ -240,7 +240,7 @@ function RHM_NotificationManager:drawProbeRectOutline(x, y, w, h, r, g, b, a)
     self:drawRect(x + w - pxW, y, pxW, h, r, g, b, a)
 end
 
-function RHM_NotificationManager:drawProbeKeyValueRow(padX, rightX, y, fs, label, value, vr, vg, vb, alpha, drawSep, rowW)
+function RH_NotificationManager:drawProbeKeyValueRow(padX, rightX, y, fs, label, value, vr, vg, vb, alpha, drawSep, rowW)
     if drawSep then
         local pxH = g_pixelSizeY or (1 / 1080)
         self:drawRect(padX, y + fs * 1.15, rowW, pxH, 1.0, 1.0, 1.0, 0.07 * alpha)
@@ -249,7 +249,7 @@ function RHM_NotificationManager:drawProbeKeyValueRow(padX, rightX, y, fs, label
     drawProbeShadowedText(rightX, y, fs, value, vr or 1.0, vg or 1.0, vb or 1.0, alpha, RenderText.ALIGN_RIGHT, true)
 end
 
-function RHM_NotificationManager:drawProbeReport(n)
+function RH_NotificationManager:drawProbeReport(n)
     local uiScale = (g_gameSettings ~= nil and g_gameSettings:getValue("uiScale")) or 1.0
     local isSoil = (n.isSoil == true)
     local isValid = (n.valid == true)

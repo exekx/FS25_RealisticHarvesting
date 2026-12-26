@@ -1,10 +1,10 @@
 -- EN: Entry point for the Realistic Harvesting mod (FS25).
---     Loads all subsystem scripts in dependency order, registers the rhm_Combine
+--     Loads all subsystem scripts in dependency order, registers the RH_Combine
 --     specialization for all combine-type vehicles, and hooks into the game's
 --     mission lifecycle (load, update, draw, mouse, delete).
 -- UA: Точка входу мода Realistic Harvesting (FS25).
 --     Завантажує всі підсистемні скрипти у порядку залежностей, реєструє спеціалізацію
---     rhm_Combine для всіх транспортних засобів типу комбайн, і підключається до
+--     RH_Combine для всіх транспортних засобів типу комбайн, і підключається до
 --     життєвого циклу місії гри (завантаження, оновлення, малювання, миша, видалення).
 
 local modDirectory = g_currentModDirectory
@@ -63,8 +63,8 @@ source(modDirectory .. "src/network/RH_ContainerQualityEvent.lua")
 source(modDirectory .. "src/network/RH_ElevatorReceiptEvent.lua")
 source(modDirectory .. "src/quality/RH_GrainQualityManager.lua")
 source(modDirectory .. "src/quality/RH_GrainQualityHooks.lua")
-if RHM_GrainQualityManager and RHM_GrainQualityManager.installGlobalHooks then
-    RHM_GrainQualityManager.installGlobalHooks()
+if RH_GrainQualityManager and RH_GrainQualityManager.installGlobalHooks then
+    RH_GrainQualityManager.installGlobalHooks()
 end
 source(modDirectory .. "src/analytics/RH_HarvestTracker.lua")
 source(modDirectory .. "src/analytics/RH_FieldOwnership.lua")
@@ -90,13 +90,20 @@ source(modDirectory .. "src/ui/history/frames/RH_HarvestHistoryMoistureMap.lua")
 source(modDirectory .. "src/ui/history/RH_HarvestHistoryGUI.lua")
 source(modDirectory .. "src/integration/RH_ModCompatibility.lua")
 source(modDirectory .. "src/integration/RH_Api.lua")
-if RHM_Api then
-    getfenv(0)["RHM_API"] = RHM_Api
-    getfenv(0)["RHM_Api"] = RHM_Api
-    getfenv(0)["RH_Api"] = RHM_Api
+if RH_Api then
+    getfenv(0)["RH_Api"]  = RH_Api
+    getfenv(0)["RH_API"]  = RH_Api
+    -- Legacy API compatibility aliases for external integrations
+    getfenv(0)["RHM_Api"] = RH_Api
+    getfenv(0)["RHM_API"] = RH_Api
+    RHM_Api = RH_Api
 end
-if RHM_ModCompatibility and RHM_ModCompatibility.init then
-    RHM_ModCompatibility.init()
+if RH_Settings then
+    -- Legacy settings table compatibility alias for external integrations
+    RHMSettings = RH_Settings
+end
+if RH_ModCompatibility and RH_ModCompatibility.init then
+    RH_ModCompatibility.init()
 end
 source(modDirectory .. "src/physics/RH_CloggingSystem.lua")
 source(modDirectory .. "src/physics/RH_LoadCalculator.lua")
@@ -106,7 +113,7 @@ source(modDirectory .. "src/physics/RH_SpeedGovernor.lua")
 source(modDirectory .. "src/physics/RH_LossAndSlopeModel.lua")
 source(modDirectory .. "src/physics/RH_ProductivityMeter.lua")
 source(modDirectory .. "src/integration/RH_DashboardBridge.lua")
-source(modDirectory .. "src/rhm_Combine.lua")
+source(modDirectory .. "src/combine/RH_Combine.lua")
 source(modDirectory .. "src/combine/RH_CombineMotion.lua")
 source(modDirectory .. "src/combine/RH_CombineEnvironment.lua")
 source(modDirectory .. "src/combine/RH_CombineTelemetry.lua")
@@ -117,30 +124,30 @@ source(modDirectory .. "src/combine/RH_CombineTick.lua")
 source(modDirectory .. "src/combine/RH_CombinePersistence.lua")
 source(modDirectory .. "src/combine/RH_CombineNetwork.lua")
 source(modDirectory .. "src/combine/RH_CombineInput.lua")
--- EN: CRITICAL: rhm_Cutter must be loaded AFTER rhm_Combine for independent header launch to work.
--- UA: КРИТИЧНО: rhm_Cutter має бути завантажений ПІСЛЯ rhm_Combine, щоб роздільний запуск жатки працював.
-source(modDirectory .. "src/rhm_Cutter.lua")
+-- EN: CRITICAL: RH_Cutter must be loaded AFTER RH_Combine for independent header launch to work.
+-- UA: КРИТИЧНО: RH_Cutter має бути завантажений ПІСЛЯ RH_Combine, щоб роздільний запуск жатки працював.
+source(modDirectory .. "src/combine/RH_Cutter.lua")
 source(modDirectory .. "src/core/RH_HarvestManager.lua")
 
-if RHM_ModCompatibility and RHM_ModCompatibility.registerIntegrityBaseline then
-    RHM_ModCompatibility.registerIntegrityBaseline({
-        { name = "RHM_LoadCalculator.getCropSpecificEnergy", tbl = RHM_LoadCalculator, key = "getCropSpecificEnergy", fn = RHM_LoadCalculator and RHM_LoadCalculator.getCropSpecificEnergy },
-        { name = "RHM_LoadCalculator.calculateEngineLoad",   tbl = RHM_LoadCalculator, key = "calculateEngineLoad",   fn = RHM_LoadCalculator and RHM_LoadCalculator.calculateEngineLoad },
-        { name = "RHM_LoadCalculator.calculateSpeedLimit",   tbl = RHM_LoadCalculator, key = "calculateSpeedLimit",   fn = RHM_LoadCalculator and RHM_LoadCalculator.calculateSpeedLimit },
-        { name = "RHM_LoadCalculator.update",                tbl = RHM_LoadCalculator, key = "update",                fn = RHM_LoadCalculator and RHM_LoadCalculator.update },
-        { name = "RHMSettings.getPowerBoost",                tbl = RHMSettings,        key = "getPowerBoost",         fn = RHMSettings and RHMSettings.getPowerBoost },
-        { name = "RHMDraggableHUD.buildActiveCells",         tbl = RHMDraggableHUD,    key = "buildActiveCells",      fn = RHMDraggableHUD and RHMDraggableHUD.buildActiveCells },
+if RH_ModCompatibility and RH_ModCompatibility.registerIntegrityBaseline then
+    RH_ModCompatibility.registerIntegrityBaseline({
+        { name = "RH_LoadCalculator.getCropSpecificEnergy", tbl = RH_LoadCalculator, key = "getCropSpecificEnergy", fn = RH_LoadCalculator and RH_LoadCalculator.getCropSpecificEnergy },
+        { name = "RH_LoadCalculator.calculateEngineLoad",   tbl = RH_LoadCalculator, key = "calculateEngineLoad",   fn = RH_LoadCalculator and RH_LoadCalculator.calculateEngineLoad },
+        { name = "RH_LoadCalculator.calculateSpeedLimit",   tbl = RH_LoadCalculator, key = "calculateSpeedLimit",   fn = RH_LoadCalculator and RH_LoadCalculator.calculateSpeedLimit },
+        { name = "RH_LoadCalculator.update",                tbl = RH_LoadCalculator, key = "update",                fn = RH_LoadCalculator and RH_LoadCalculator.update },
+        { name = "RH_Settings.getPowerBoost",                tbl = RH_Settings,        key = "getPowerBoost",         fn = RH_Settings and RH_Settings.getPowerBoost },
+        { name = "RH_DraggableHUD.buildActiveCells",         tbl = RH_DraggableHUD,    key = "buildActiveCells",      fn = RH_DraggableHUD and RH_DraggableHUD.buildActiveCells },
     })
 end
 
 -- EN: Global reference to the main mod manager instance (nil = disabled/not loaded).
 -- UA: Глобальне посилання на головний екземпляр менеджера мода (nil = вимкнено/не завантажено).
-local rhm
+local rh
 
 -- EN: Returns true if the mod manager has been successfully initialized.
 -- UA: Повертає true, якщо менеджер мода успішно ініціалізований.
 local function isEnabled()
-    return rhm ~= nil
+    return rh ~= nil
 end
 
 -- EN: Helper to construct normalized savegame file paths with guaranteed directory separator
@@ -193,45 +200,45 @@ local function loadedMission(mission)
 
     -- EN: Initialize bushel coefficients safely (FruitType is only available after mission load).
     -- UA: Безпечно ініціалізуємо коефіцієнти бушелів (FruitType доступний тільки після завантаження місії).
-    if RHM_UnitConverter and RHM_UnitConverter.initBushelCoefficients then
-        RHM_UnitConverter.initBushelCoefficients()
+    if RH_UnitConverter and RH_UnitConverter.initBushelCoefficients then
+        RH_UnitConverter.initBushelCoefficients()
     end
 
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.init then
-        RHM_DiagnosticTool:init()
+    if RH_DiagnosticTool and RH_DiagnosticTool.init then
+        RH_DiagnosticTool:init()
     end
 
-    if RHM_MoistureAdapter and RHM_MoistureAdapter.initialize then
-        RHM_MoistureAdapter.initialize()
+    if RH_MoistureAdapter and RH_MoistureAdapter.initialize then
+        RH_MoistureAdapter.initialize()
     end
 
     -- EN: Register and localize all map fruit and fill types immediately on mission load
     -- UA: Реєструємо та локалізуємо всі типи культур та врожаїв карти одразу при завантаженні місії
-    if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.initMapCrops then
-        RHM_CombineSettingsDatabase:initMapCrops()
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.initMapCrops then
+        RH_CombineSettingsDatabase:initMapCrops()
     end
 
-    -- EN: Register unified RHM texture atlas (Help tabs, HUD telemetry, and Shift+J UI icons)
-    -- UA: Реєструємо єдиний атлас іконок RHM (вкладки довідки, HUD телеметрія та іконки Shift+J)
+    -- EN: Register unified RH texture atlas (Help tabs, HUD telemetry, and Shift+J UI icons)
+    -- UA: Реєструємо єдиний атлас іконок RH (вкладки довідки, HUD телеметрія та іконки Shift+J)
     if mission ~= nil and mission:getIsClient() and g_overlayManager ~= nil and g_overlayManager.addTextureConfigFile ~= nil then
-        if not (g_overlayManager.textureConfigs and g_overlayManager.textureConfigs["rhmUi"] ~= nil) then
-            g_overlayManager:addTextureConfigFile(modDirectory .. "textures/rhm_atlas.xml", "rhmUi")
+        if not (g_overlayManager.textureConfigs and g_overlayManager.textureConfigs["rhUi"] ~= nil) then
+            g_overlayManager:addTextureConfigFile(modDirectory .. "textures/rh_atlas.xml", "rhUi")
         end
     end
 
-    rhm:onMissionLoaded()
+    rh:onMissionLoaded()
 
     -- EN: Load persistent harvest trip, fleet statistics, and 3-layer moisture state on the server
     -- UA: Завантажуємо збережені дані одометра, парку техніки та 3-шарової вологості на сервері
     local isServer = (mission and mission.getIsServer and mission:getIsServer()) or (g_server ~= nil)
     local saveDir = resolveSavegameDirectory(mission)
-    local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
-    local qualityMgr = (rhm and rhm.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
+    local moistureSys = (rh and rh.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
+    local qualityMgr = (rh and rh.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
     if isServer and saveDir then
         local xmlPath = getSavegameFilePath(saveDir, "realisticHarvestingData.xml")
-        local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
+        local tracker = (rh and rh.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
         if xmlPath and fileExists(xmlPath) and tracker then
-            local xmlFile = loadXMLFile("RHM_Data", xmlPath)
+            local xmlFile = loadXMLFile("RH_Data", xmlPath)
             if xmlFile ~= 0 then
                 tracker:loadFromXMLFile(xmlFile, "realisticHarvesting")
                 if moistureSys and moistureSys.loadFromXMLFile then
@@ -241,10 +248,10 @@ local function loadedMission(mission)
                     qualityMgr:loadFromXMLFile(xmlFile, "realisticHarvesting")
                 end
                 delete(xmlFile)
-                rhm_log(string.format("RHM: [LOAD] Successfully restored harvest tracker data from %s", xmlPath))
+                rh_log(string.format("RH: [LOAD] Successfully restored harvest tracker data from %s", xmlPath))
             end
         else
-            rhm_log(string.format("RHM: [LOAD] No existing realisticHarvestingData.xml found at %s (fresh start or first run)", tostring(xmlPath)))
+            rh_log(string.format("RH: [LOAD] No existing realisticHarvestingData.xml found at %s (fresh start or first run)", tostring(xmlPath)))
         end
     end
     if isServer and moistureSys and moistureSys.onMissionLoaded then
@@ -254,33 +261,33 @@ local function loadedMission(mission)
         qualityMgr:onMissionLoaded()
     end
 
-    if RHM_ModCompatibility and RHM_ModCompatibility.init then
-        RHM_ModCompatibility.init()
+    if RH_ModCompatibility and RH_ModCompatibility.init then
+        RH_ModCompatibility.init()
     end
 
-    if mission ~= nil and mission:getIsClient() and rhm ~= nil and rhm.moistureMap ~= nil and rhm.moistureMap.prewarmOnMissionLoad ~= nil then
-        rhm.moistureMap:prewarmOnMissionLoad()
+    if mission ~= nil and mission:getIsClient() and rh ~= nil and rh.moistureMap ~= nil and rh.moistureMap.prewarmOnMissionLoad ~= nil then
+        rh.moistureMap:prewarmOnMissionLoad()
     end
 end
 
 -- EN: Called when the mission starts loading.
---     Creates the main manager instance and initializes the RHM_ProfileManager.
+--     Creates the main manager instance and initializes the RH_ProfileManager.
 -- UA: Викликається при початку завантаження місії.
---     Створює головний екземпляр менеджера та ініціалізує RHM_ProfileManager.
+--     Створює головний екземпляр менеджера та ініціалізує RH_ProfileManager.
 local function loadMission(mission)
-    if RHM_Api ~= nil then
-        getfenv(0)["RHM_API"] = RHM_Api
-        getfenv(0)["RHM_Api"] = RHM_Api
-        getfenv(0)["RH_Api"] = RHM_Api
+    if RH_Api ~= nil then
+        getfenv(0)["RH_API"] = RH_Api
+        getfenv(0)["RH_Api"] = RH_Api
+        getfenv(0)["RH_Api"] = RH_Api
     end
-    if rhm == nil then
-        rhm = RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
+    if rh == nil then
+        rh = RH_RealisticHarvestManager.new(mission, modDirectory, modName)
         -- EN: Expose manager globally so other scripts can access it via g_realisticHarvestManager.
         -- UA: Робимо менеджер глобально доступним, щоб інші скрипти могли звертатись через g_realisticHarvestManager.
-        getfenv(0)["g_realisticHarvestManager"] = rhm
+        getfenv(0)["g_realisticHarvestManager"] = rh
 
-        rhm.profileManager = RHM_ProfileManager.new()
-        rhm.profileManager:loadProfiles()
+        rh.profileManager = RH_ProfileManager.new()
+        rh.profileManager:loadProfiles()
     end
 end
 
@@ -289,24 +296,27 @@ end
 -- UA: Викликається при видаленні місії (вихід з гри, зміна карти).
 --     Знищує менеджер та видаляє глобальне посилання.
 local function unload()
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.delete then
-        RHM_DiagnosticTool:delete()
+    if RH_DiagnosticTool and RH_DiagnosticTool.delete then
+        RH_DiagnosticTool:delete()
     end
-    if rhm ~= nil then
-        rhm:delete()
-        rhm = nil
+    if rh ~= nil then
+        rh:delete()
+        rh = nil
         getfenv(0)["g_realisticHarvestManager"] = nil
+        getfenv(0)["RH_API"] = nil
+        getfenv(0)["RH_Api"] = nil
         getfenv(0)["RHM_API"] = nil
         getfenv(0)["RHM_Api"] = nil
-        getfenv(0)["RH_Api"] = nil
+        RHM_Api = nil
+        RHMSettings = nil
     end
 end
 
 -- EN: Called once during type validation by the TypeManager.
---     Registers the rhm_Combine specialization and adds it to all vehicle types
+--     Registers the RH_Combine specialization and adds it to all vehicle types
 --     that already have the base Combine specialization.
 -- UA: Викликається один раз TypeManager при валідації типів.
---     Реєструє спеціалізацію rhm_Combine і додає її до всіх типів транспортних засобів,
+--     Реєструє спеціалізацію RH_Combine і додає її до всіх типів транспортних засобів,
 --     які вже мають базову спеціалізацію Combine.
 local function validateTypes(manager)
     if manager.typeName == "vehicle" then
@@ -316,15 +326,15 @@ local function validateTypes(manager)
         --     суворо виключаючи не-комбайни (тюкопреси, гранулятори, подрібнювачі тюків).
         for typeName, typeEntry in pairs(g_vehicleTypeManager:getTypes()) do
             if RH_CombineClassifier.isCombineTypeEntry(typeName, typeEntry) then
-                g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rhm_Combine")
+                g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rh_Combine")
             end
 
-            -- EN: Register rhm_Cutter specialization on all genuine cutters
-            -- UA: Реєструємо спеціалізацію rhm_Cutter на всіх жатках
+            -- EN: Register RH_Cutter specialization on all genuine cutters
+            -- UA: Реєструємо спеціалізацію RH_Cutter на всіх жатках
             local hasCutter = (Cutter ~= nil and SpecializationUtil.hasSpecialization(Cutter, typeEntry.specializations))
             local hasTurnOn = (TurnOnVehicle ~= nil and SpecializationUtil.hasSpecialization(TurnOnVehicle, typeEntry.specializations))
             if hasCutter and hasTurnOn then
-                g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rhm_Cutter")
+                g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rh_Cutter")
             end
         end
     end
@@ -343,7 +353,7 @@ local lastSavedTime = 0
 
 local function saveRealisticHarvestingData(savegameDirectory)
     if not savegameDirectory or savegameDirectory == "" then return end
-    local tracker = (rhm and rhm.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
+    local tracker = (rh and rh.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
     if not tracker then return end
 
     local now = g_time or 0
@@ -360,7 +370,7 @@ local function saveRealisticHarvestingData(savegameDirectory)
     local xmlPath = getSavegameFilePath(savegameDirectory, "realisticHarvestingData.xml")
     if not xmlPath then return end
 
-    local xmlFile = createXMLFile("RHM_Data", xmlPath, "realisticHarvesting")
+    local xmlFile = createXMLFile("RH_Data", xmlPath, "realisticHarvesting")
     if xmlFile ~= 0 then
         local env = g_currentMission and g_currentMission.environment
         local missionInfo = g_currentMission and g_currentMission.missionInfo
@@ -373,11 +383,11 @@ local function saveRealisticHarvestingData(savegameDirectory)
             setXMLFloat(xmlFile, "realisticHarvesting#savedPlayTime", missionInfo.playTime or 0)
         end
         tracker:saveToXMLFile(xmlFile, "realisticHarvesting")
-        local moistureSys = (rhm and rhm.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
+        local moistureSys = (rh and rh.moistureSystem) or (g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem)
         if moistureSys and moistureSys.saveToXMLFile then
             moistureSys:saveToXMLFile(xmlFile, "realisticHarvesting")
         end
-        local qualityMgr = (rhm and rhm.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
+        local qualityMgr = (rh and rh.grainQualityManager) or (g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager)
         if qualityMgr and qualityMgr.saveToXMLFile then
             qualityMgr:saveToXMLFile(xmlFile, "realisticHarvesting")
         end
@@ -385,9 +395,9 @@ local function saveRealisticHarvestingData(savegameDirectory)
         delete(xmlFile)
         lastSavedDir = savegameDirectory
         lastSavedTime = now
-        rhm_log(string.format("RHM: [SAVE] Successfully saved realisticHarvestingData.xml to %s", xmlPath))
+        rh_log(string.format("RH: [SAVE] Successfully saved realisticHarvestingData.xml to %s", xmlPath))
     else
-        Logging.devWarning(string.format("RHM: [SAVE] Failed to create XML file at %s", xmlPath))
+        Logging.devWarning(string.format("RH: [SAVE] Failed to create XML file at %s", xmlPath))
     end
 end
 
@@ -432,7 +442,7 @@ end
 -- EN: Hook initial client state transmission in multiplayer to sync farm data & settings to joining player
 -- UA: Передаємо повний стан ферм та налаштування гравцю, який приєднується до сесії мультиплеєра
 local function onSendInitialClientState(mission, connection)
-    local manager = rhm or g_realisticHarvestManager
+    local manager = rh or g_realisticHarvestManager
     local tracker = manager and manager.harvestTracker
     if mission and connection and tracker and mission:getIsServer() and not connection:getIsServer() then
         -- Sync authoritative 3-layer moisture state before settings so moisture telemetry refreshes with live data
@@ -440,8 +450,8 @@ local function onSendInitialClientState(mission, connection)
             manager.moistureSystem:sendInitialStateToClient(connection)
         end
         -- Sync active global physics & farm settings
-        if manager.settings and RHM_SettingsSyncEvent then
-            connection:sendEvent(RHM_SettingsSyncEvent.new(manager.settings))
+        if manager.settings and RH_SettingsSyncEvent then
+            connection:sendEvent(RH_SettingsSyncEvent.new(manager.settings))
         end
         -- Sync authoritative container & storage crop quality batches
         if manager.grainQualityManager and manager.grainQualityManager.sendInitialStateToClient then
@@ -450,8 +460,8 @@ local function onSendInitialClientState(mission, connection)
         -- Sync all farm statistics, combine trips, and season history
         if tracker.farms then
             for farmId, farmData in pairs(tracker.farms) do
-                if farmData and RHM_HarvestSyncInitialEvent then
-                    connection:sendEvent(RHM_HarvestSyncInitialEvent.new(farmId, farmData))
+                if farmData and RH_HarvestSyncInitialEvent then
+                    connection:sendEvent(RH_HarvestSyncInitialEvent.new(farmId, farmData))
                 end
             end
         end
@@ -464,16 +474,16 @@ FSBaseMission.sendInitialClientState = Utils.appendedFunction(FSBaseMission.send
 -- UA: Хук оновлення — виконується кожен кадр для оновлення даних HUD та стану GUI калібрування.
 --     Підключається напряму до FSBaseMission.update без повторного виклику Mission00 superClass та без липких прапорців.
 local function onMissionUpdate(_, dt)
-    local diag = RHM_DiagnosticTool
+    local diag = RH_DiagnosticTool
     local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
 
-    if rhm then
+    if rh then
         if perfOn then
             local t0 = getTimeSec()
-            rhm:update(dt)
+            rh:update(dt)
             diag.perfSample("mgrUpdate", (getTimeSec() - t0) * 1000.0)
         else
-            rhm:update(dt)
+            rh:update(dt)
         end
     end
 
@@ -492,16 +502,16 @@ end
 -- UA: Хук малювання — виконується кожен кадр для рендерингу HUD оверлеїв.
 --     ВАЖЛИВО: renderOverlay() працює ТІЛЬКИ в draw callbacks, не в update!
 local function onMissionDraw()
-    local diag = RHM_DiagnosticTool
+    local diag = RH_DiagnosticTool
     local perfOn = diag and diag.isPerfEnabled == true and getTimeSec ~= nil
 
-    if rhm then
+    if rh then
         if perfOn then
             local t0 = getTimeSec()
-            rhm:draw()
+            rh:draw()
             diag.perfSample("mgrDraw", (getTimeSec() - t0) * 1000.0)
         else
-            rhm:draw()
+            rh:draw()
         end
     end
 
@@ -526,15 +536,15 @@ end
 -- UA: Хук події миші — перехоплює введення миші для GUI калібрування та перетягування HUD.
 --     Підключається до Mission00 (або FSBaseMission фолбек), уникаючи подвійної обробки дельт миші.
 local function onMissionMouseEvent(mission, superFunc, posX, posY, isDown, isUp, button)
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.mouseEvent then
-        local usedDiag = RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
+    if RH_DiagnosticTool and RH_DiagnosticTool.mouseEvent then
+        local usedDiag = RH_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
         if usedDiag then
             return true
         end
     end
 
-    if rhm then
-        local wasUsed = rhm:mouseEvent(posX, posY, isDown, isUp, button)
+    if rh then
+        local wasUsed = rh:mouseEvent(posX, posY, isDown, isUp, button)
         if wasUsed then
             return true
         end
@@ -552,8 +562,8 @@ end
 -- EN: Key event hook — captures keyboard input (e.g. ESC to close calibration GUI).
 -- UA: Хук клавіатури — перехоплює клавіші (наприклад ESC для закриття GUI калібрування).
 local function onMissionKeyEvent(mission, superFunc, unicode, sym, modifier, isDown)
-    if rhm and rhm.keyEvent then
-        local wasUsed = rhm:keyEvent(unicode, sym, modifier, isDown)
+    if rh and rh.keyEvent then
+        local wasUsed = rh:keyEvent(unicode, sym, modifier, isDown)
         if wasUsed then
             return true
         end
@@ -574,7 +584,7 @@ if FSBaseMission ~= nil and FSBaseMission.onToggleMenu ~= nil then
     FSBaseMission.onToggleMenu = Utils.overwrittenFunction(
         FSBaseMission.onToggleMenu,
         function(mission, superFunc, ...)
-            if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+            if rh ~= nil and rh.shouldSuppressPauseMenu ~= nil and rh:shouldSuppressPauseMenu() then
                 return
             end
             return superFunc(mission, ...)
@@ -587,7 +597,7 @@ if Gui ~= nil and Gui.changeScreen ~= nil then
         Gui.changeScreen,
         function(gui, superFunc, sourceScreen, screenClass, returnScreenClass)
             if sourceScreen == nil and gui.currentGui == nil and InGameMenu ~= nil and screenClass == InGameMenu then
-                if rhm ~= nil and rhm.shouldSuppressPauseMenu ~= nil and rhm:shouldSuppressPauseMenu() then
+                if rh ~= nil and rh.shouldSuppressPauseMenu ~= nil and rh:shouldSuppressPauseMenu() then
                     return nil
                 end
             end

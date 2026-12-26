@@ -6,11 +6,11 @@
 --     Відстежує площу зрізу та масу врожаю кожен тік для розрахунку: навантаження (%),
 --     динамічного ліміту швидкості, продуктивності (т/год, л/год), врожайності (т/га)
 --     та втрат врожаю (%) від відхилення налаштувань. Підтримує зернові, форажні, коренеплоди, бавовну.
-RHM_LoadCalculator = {}
-local LoadCalculator_mt = Class(RHM_LoadCalculator)
+RH_LoadCalculator = {}
+local LoadCalculator_mt = Class(RH_LoadCalculator)
 
 
-function RHM_LoadCalculator.new(modDirectory)
+function RH_LoadCalculator.new(modDirectory)
     local self = setmetatable({}, LoadCalculator_mt)
 
     self.modDirectory = modDirectory or g_currentModDirectory
@@ -49,7 +49,7 @@ function RHM_LoadCalculator.new(modDirectory)
     self.currentSoilMoisturePct = 18.0
     self.currentSoilWetnessRatio = 0
     self.currentSoilState = "optimal"
-    self.currentMoistureSource = "rhm"
+    self.currentMoistureSource = "rh"
     self.lastStrawHeaderMult = 1.0
     self.lastStrawChopperMult = 1.0
     self.tonPerHour = 0  -- EN: Yield in T/h / UA: Продуктивність в Т/год
@@ -74,8 +74,8 @@ function RHM_LoadCalculator.new(modDirectory)
     self.cropPowerSlope = 0      -- EN: Rolling crop processing power slope (HP per km/h) / UA: Ковзний нахил потужності обмолоту
     self.steadyFieldMass = 0     -- EN: Rolling baseline field crop intake (kg/s) / UA: Базова продуктивність маси на полі
 
-    -- Combine RHMSettings System
-    self.combineMemory = nil  -- EN: Will be set by rhm_Combine / UA: Буде встановлено з rhm_Combine
+    -- Combine RH_Settings System
+    self.combineMemory = nil  -- EN: Will be set by RH_Combine / UA: Буде встановлено з RH_Combine
     self.threshingType = "grain" -- EN: Threshing system type (grain, forage, root, specialty) / UA: Тип молотильної системи
     self.currentCrop = nil    -- EN: Current crop for loss calc / UA: Поточна культура для розрахунку втрат
     self.lastHarvestingSpeed = nil -- EN: Remembered stable harvesting speed / UA: Запам'ятована швидкість збирання
@@ -173,7 +173,7 @@ function RHM_LoadCalculator.new(modDirectory)
     self.govTraceHead = 0
     self.govTraceCount = 0
 
-    rhm_log("RHM [RHM_LoadCalculator]: RHM: RHM_LoadCalculator initialized")
+    rh_log("RH [RH_LoadCalculator]: RH: RH_LoadCalculator initialized")
 
     return self
 end
@@ -181,7 +181,7 @@ end
 ---EN: Resolves engine horsepower (HP) from vehicle motorized spec, configuration, or carrier tractor (NEXAT/towed).
 ---UA: Визначає потужність двигуна (к.с.) зі специфікації, конфігурації техніки або тягового трактора (NEXAT/причіпні).
 
-function RHM_LoadCalculator:reset()
+function RH_LoadCalculator:reset()
     self.totalDistance = 0
     self.totalArea = 0
     self.currentTime = 0

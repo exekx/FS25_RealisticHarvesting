@@ -6,19 +6,19 @@
 --     Зберігає шаблони параметрів (вентилятор, ротор, решета, подача) для кожного типу культури,
 --     відображає FillType enum FS25 на внутрішні назви культур, і визначає які параметри активні
 --     для кожного типу машини (зернова, форажна, коренеплоди, бавовна).
-RHM_CombineSettingsDatabase = {}
+RH_CombineSettingsDatabase = {}
 
 -- EN: Fully dynamic physics-based settings generator.
 --     Static hardcoded templates have been replaced by the ASABE / FS25 physical calculation engine
---     in RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context).
+--     in RH_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context).
 -- UA: Повністю динамічний фізичний генератор налаштувань.
 --     Статичні захардкоджені шаблони замінено фізичним розрахунковим модулем
---     в RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context).
+--     в RH_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context).
 -- EN: Active parameters per machine type. Defines which parameter sliders appear in the calibration GUI.
 -- UA: Активні параметри для кожного типу машини. Визначає які повзунки параметрів відображаються в GUI калібрування.
 
 ---Active parameters per machine type (defines which sliders appear in GUI)
-RHM_CombineSettingsDatabase.machineParams = {
+RH_CombineSettingsDatabase.machineParams = {
     grain   = { "fan", "rotor", "upperSieve", "lowerSieve", "feeder" },
     forage  = { "fan", "rotor", "feeder" },
     root    = { "fan", "rotor", "feeder" },
@@ -28,60 +28,60 @@ RHM_CombineSettingsDatabase.machineParams = {
 }
 
 ---L10n key overrides for parameter labels per machine type
----Falls back to generic "rhm_ui_<param>" if no override defined
-RHM_CombineSettingsDatabase.machineParamLabels = {
+---Falls back to generic "rh_ui_<param>" if no override defined
+RH_CombineSettingsDatabase.machineParamLabels = {
     grain = {
-        fan        = "rhm_ui_fan_speed",
-        rotor      = "rhm_ui_rotor_speed",
-        upperSieve = "rhm_ui_upper_sieve",
-        lowerSieve = "rhm_ui_lower_sieve",
-        feeder     = "rhm_ui_feeder_speed",
+        fan        = "rh_ui_fan_speed",
+        rotor      = "rh_ui_rotor_speed",
+        upperSieve = "rh_ui_upper_sieve",
+        lowerSieve = "rh_ui_lower_sieve",
+        feeder     = "rh_ui_feeder_speed",
     },
     forage = {
-        fan    = "rhm_ui_forage_fan",
-        rotor  = "rhm_ui_forage_drum",
-        feeder = "rhm_ui_forage_feeder",
+        fan    = "rh_ui_forage_fan",
+        rotor  = "rh_ui_forage_drum",
+        feeder = "rh_ui_forage_feeder",
     },
     root = {
-        fan    = "rhm_ui_fan_speed",
-        rotor  = "rhm_ui_root_roller",
-        feeder = "rhm_ui_root_feeder",
+        fan    = "rh_ui_fan_speed",
+        rotor  = "rh_ui_root_roller",
+        feeder = "rh_ui_root_feeder",
     },
     cotton = {
-        fan    = "rhm_ui_fan_speed",
-        rotor  = "rhm_ui_picker_speed",  -- Picker/spindle
-        feeder = "rhm_ui_cotton_doffer", -- Doffer drums
+        fan    = "rh_ui_fan_speed",
+        rotor  = "rh_ui_picker_speed",  -- Picker/spindle
+        feeder = "rh_ui_cotton_doffer", -- Doffer drums
     },
     grape = {
-        rotor  = "rhm_ui_grape_shaker",   -- Shaker rods / Струшувачі
-        feeder = "rhm_ui_grape_conveyor", -- Bucket conveyor / Конвеєр
-        fan    = "rhm_ui_grape_fan",      -- Extractor fans / Очисні вентилятори
+        rotor  = "rh_ui_grape_shaker",   -- Shaker rods / Струшувачі
+        feeder = "rh_ui_grape_conveyor", -- Bucket conveyor / Конвеєр
+        fan    = "rh_ui_grape_fan",      -- Extractor fans / Очисні вентилятори
     },
     olive = {
-        rotor  = "rhm_ui_olive_shaker",   -- Shaker beaters / Бітери струшування
-        feeder = "rhm_ui_grape_conveyor", -- Bucket conveyor / Конвеєр
-        fan    = "rhm_ui_grape_fan",      -- Extractor fans / Очисні вентилятори
+        rotor  = "rh_ui_olive_shaker",   -- Shaker beaters / Бітери струшування
+        feeder = "rh_ui_grape_conveyor", -- Bucket conveyor / Конвеєр
+        fan    = "rh_ui_grape_fan",      -- Extractor fans / Очисні вентилятори
     },
 }
 
 -- EN: Returns the ordered list of parameter names active for the given machine type.
---     Used to determine which sliders to display and which RHM_CombineMemory keys to initialize.
+--     Used to determine which sliders to display and which RH_CombineMemory keys to initialize.
 -- UA: Повертає впорядкований список назв параметрів активних для заданого типу машини.
---     Використовується для визначення яких повзунки відображати та які ключі RHM_CombineMemory ініціалізувати.
-function RHM_CombineSettingsDatabase:getParamsForMachineType(machineType)
+--     Використовується для визначення яких повзунки відображати та які ключі RH_CombineMemory ініціалізувати.
+function RH_CombineSettingsDatabase:getParamsForMachineType(machineType)
     return self.machineParams[machineType] or self.machineParams.grain
 end
 
 -- EN: Returns the localization key for a parameter label based on machine type.
---     Falls back to generic "rhm_ui_<param>" if no specific override is defined.
+--     Falls back to generic "rh_ui_<param>" if no specific override is defined.
 -- UA: Повертає ключ локалізації для підпису параметру залежно від типу машини.
---     Повертається до загального "rhm_ui_<param>" якщо немає специфічного перевизначення.
-function RHM_CombineSettingsDatabase:getParamLabel(machineType, paramName)
+--     Повертається до загального "rh_ui_<param>" якщо немає специфічного перевизначення.
+function RH_CombineSettingsDatabase:getParamLabel(machineType, paramName)
     local labels = self.machineParamLabels[machineType]
     if labels and labels[paramName] then
         return labels[paramName]
     end
-    return "rhm_ui_" .. paramName
+    return "rh_ui_" .. paramName
 end
 
 -- EN: Guard wrapper for FillType values — returns nil if the fill type is missing (DLC/mod not loaded).
@@ -92,7 +92,7 @@ end
 
 -- EN: Canonical internal crop keys mapping table. Maps synonyms, aliases, and custom map variants to standard keys.
 -- UA: Таблиця канонічних внутрішніх назв культур. Зводить синоніми та альтернативні назви до єдиного ключа.
-RHM_CombineSettingsDatabase.canonicalCropNames = {
+RH_CombineSettingsDatabase.canonicalCropNames = {
     ["PEAS"]            = "PEA",
     ["PEA"]             = "PEA",
     ["CORN"]            = "MAIZE",
@@ -137,7 +137,7 @@ RHM_CombineSettingsDatabase.canonicalCropNames = {
 
 ---EN: Returns the canonical internal crop name for any given alias or variation.
 ---UA: Повертає канонічну внутрішню назву культури для будь-якого аліаса або варіації.
-function RHM_CombineSettingsDatabase:getCanonicalCropName(cropName)
+function RH_CombineSettingsDatabase:getCanonicalCropName(cropName)
     if not cropName then return nil end
     local rawUpper = tostring(cropName):upper()
     return self.canonicalCropNames[rawUpper] or (self.cropAliases and self.cropAliases[rawUpper]) or rawUpper
@@ -147,7 +147,7 @@ end
 --     (e.g. FLAX <-> LINSEED, MAIZE <-> CORN, LUCERNE <-> ALFALFA).
 -- UA: Таблиця синонімів/аліасів культур. Дозволяє двостороннє зіставлення між загальними назвами
 --     (напр. FLAX <-> LINSEED, MAIZE <-> CORN, LUCERNE <-> ALFALFA).
-RHM_CombineSettingsDatabase.cropAliases = {
+RH_CombineSettingsDatabase.cropAliases = {
     ["FLAX"]            = "LINSEED",
     ["LINSEED"]         = "FLAX",
     ["MAIZE"]           = "CORN",
@@ -176,7 +176,7 @@ RHM_CombineSettingsDatabase.cropAliases = {
     ["GREENBEANS"]      = "GREENBEAN",
 }
 
-RHM_CombineSettingsDatabase.crops = {
+RH_CombineSettingsDatabase.crops = {
     -- Зернові
     ["WHEAT"]   = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.WHEAT) },
     ["BARLEY"]  = { machineType = "grain", group = "grain",   fillType = safeFillType(FillType.BARLEY) },
@@ -262,23 +262,23 @@ RHM_CombineSettingsDatabase.crops = {
 }
 
 -- Ensure alias crop keys directly point to the same table reference to avoid divergent state
-RHM_CombineSettingsDatabase.crops["PEAS"] = RHM_CombineSettingsDatabase.crops["PEA"]
-RHM_CombineSettingsDatabase.crops["CORN"] = RHM_CombineSettingsDatabase.crops["MAIZE"]
-RHM_CombineSettingsDatabase.crops["BEAN"] = RHM_CombineSettingsDatabase.crops["BEANS"]
-RHM_CombineSettingsDatabase.crops["OATS"] = RHM_CombineSettingsDatabase.crops["OAT"]
-RHM_CombineSettingsDatabase.crops["FLAX"] = RHM_CombineSettingsDatabase.crops["LINSEED"]
-RHM_CombineSettingsDatabase.crops["LUCERNE"] = RHM_CombineSettingsDatabase.crops["ALFALFA"]
-RHM_CombineSettingsDatabase.crops["LUCERNE_WINDROW"] = RHM_CombineSettingsDatabase.crops["ALFALFA_WINDROW"]
-RHM_CombineSettingsDatabase.crops["GRAPES"] = RHM_CombineSettingsDatabase.crops["GRAPE"]
-RHM_CombineSettingsDatabase.crops["OLIVES"] = RHM_CombineSettingsDatabase.crops["OLIVE"]
-RHM_CombineSettingsDatabase.crops["WHITEGRAPE"] = RHM_CombineSettingsDatabase.crops["GRAPE"]
-RHM_CombineSettingsDatabase.crops["REDGRAPE"] = RHM_CombineSettingsDatabase.crops["GRAPE"]
-RHM_CombineSettingsDatabase.crops["CANE"] = RHM_CombineSettingsDatabase.crops["SUGARCANE"]
-RHM_CombineSettingsDatabase.crops["WOODCHIPS"] = RHM_CombineSettingsDatabase.crops["POPLAR"]
+RH_CombineSettingsDatabase.crops["PEAS"] = RH_CombineSettingsDatabase.crops["PEA"]
+RH_CombineSettingsDatabase.crops["CORN"] = RH_CombineSettingsDatabase.crops["MAIZE"]
+RH_CombineSettingsDatabase.crops["BEAN"] = RH_CombineSettingsDatabase.crops["BEANS"]
+RH_CombineSettingsDatabase.crops["OATS"] = RH_CombineSettingsDatabase.crops["OAT"]
+RH_CombineSettingsDatabase.crops["FLAX"] = RH_CombineSettingsDatabase.crops["LINSEED"]
+RH_CombineSettingsDatabase.crops["LUCERNE"] = RH_CombineSettingsDatabase.crops["ALFALFA"]
+RH_CombineSettingsDatabase.crops["LUCERNE_WINDROW"] = RH_CombineSettingsDatabase.crops["ALFALFA_WINDROW"]
+RH_CombineSettingsDatabase.crops["GRAPES"] = RH_CombineSettingsDatabase.crops["GRAPE"]
+RH_CombineSettingsDatabase.crops["OLIVES"] = RH_CombineSettingsDatabase.crops["OLIVE"]
+RH_CombineSettingsDatabase.crops["WHITEGRAPE"] = RH_CombineSettingsDatabase.crops["GRAPE"]
+RH_CombineSettingsDatabase.crops["REDGRAPE"] = RH_CombineSettingsDatabase.crops["GRAPE"]
+RH_CombineSettingsDatabase.crops["CANE"] = RH_CombineSettingsDatabase.crops["SUGARCANE"]
+RH_CombineSettingsDatabase.crops["WOODCHIPS"] = RH_CombineSettingsDatabase.crops["POPLAR"]
 
 ---EN: Dynamically derives physical optimal settings for any crop (vanilla or modded) using FS25 properties & ASABE standards.
 ---UA: Динамічно розраховує фізичні оптимальні налаштування для будь-якої культури за властивостями FS25 та стандартами ASABE.
-function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context)
+function RH_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, context)
     cropName = self:getCanonicalCropName(cropName) or cropName
     context = context or {}
     local machineType = context.machineType
@@ -304,8 +304,8 @@ function RHM_CombineSettingsDatabase:calculatePhysicalOptimalSettings(cropName, 
 
     -- 2. Bulk Density (kg/L)
     local densityKgPerL = 0.75
-    if RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter then
-        densityKgPerL = RHM_UnitConverter.getCropDensityKgPerLiter(fillTypeDesc and fillTypeDesc.index or cropName)
+    if RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter then
+        densityKgPerL = RH_UnitConverter.getCropDensityKgPerLiter(fillTypeDesc and fillTypeDesc.index or cropName)
     elseif fillTypeDesc and fillTypeDesc.massPerLiter and fillTypeDesc.massPerLiter > 0 then
         densityKgPerL = fillTypeDesc.massPerLiter * 1000
     else
@@ -602,7 +602,7 @@ end
 
 ---EN: Applies live environmental offsets (time of day, dew, weather, moisture, yield) to optimal settings pins.
 ---UA: Застосовує живі поправки навколишнього середовища (час доби, роса, погода, вологість, врожайність) до оптимальних налаштувань.
-function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, context, cropName)
+function RH_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, context, cropName)
     if not baseTemplate then return baseTemplate end
     context = context or {}
 
@@ -612,8 +612,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
     -- UA: Безпечно витягуємо або визначаємо фактори навколишнього середовища
     local dayTimeHours = context.dayTime
     local isRaining = context.isRaining
-    if (dayTimeHours == nil or isRaining == nil) and RHM_MoistureAdapter and RHM_MoistureAdapter.getEnvironmentContext then
-        local envH, envR = RHM_MoistureAdapter.getEnvironmentContext()
+    if (dayTimeHours == nil or isRaining == nil) and RH_MoistureAdapter and RH_MoistureAdapter.getEnvironmentContext then
+        local envH, envR = RH_MoistureAdapter.getEnvironmentContext()
         dayTimeHours = dayTimeHours or envH
         if isRaining == nil then isRaining = envR end
     end
@@ -726,8 +726,8 @@ function RHM_CombineSettingsDatabase:applyEnvironmentalOffsets(baseTemplate, con
             -- so operators can actively tune the combine for wet crop and eliminate moisture loss!
             if moisture > 0 then
                 local refMoisture = context.moistureLimit
-                    or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-                        and RHM_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType, machineType, context.isPickup))
+                    or (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit
+                        and RH_MoistureAdapter.getCropMoistureLimit(cropName, context.fillType, machineType, context.isPickup))
                     or baseTemplate.moistureLimit or 14.0
                 local deltaM = math.max(-5.0, math.min(15.0, moisture - refMoisture))
                 if deltaM > 0 then
@@ -979,7 +979,7 @@ end
 -- UA: Повертає шаблон оптимальних налаштувань для культури за назвою.
 --     Якщо культура невідома чи модова, динамічно генерує фізичний паспорт.
 --     Якщо передано контекст (вологість, врожайність), застосовує живі поправки.
-function RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
+function RH_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
     if not cropName then return nil end
 
     if not self._mapCropsInitialized then
@@ -1022,7 +1022,7 @@ function RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
         }
         self.crops[canonical] = newRecord
         self.crops[rawUpper] = newRecord
-        rhm_log(string.format("RHM: [CROP DB] Dynamically generated physical profile for mod crop '%s' ('%s', machine: %s)", canonical, tostring(resolvedTitle), tostring(newRecord.machineType)))
+        rh_log(string.format("RH: [CROP DB] Dynamically generated physical profile for mod crop '%s' ('%s', machine: %s)", canonical, tostring(resolvedTitle), tostring(newRecord.machineType)))
     end
 
     if context and not context.skipEnvOffsets then
@@ -1036,7 +1036,7 @@ end
 --     Prioritizes actively discovered map crops and alias preservation.
 -- UA: Перетворює ціле число FillType гри на внутрішню назву культури у базі даних.
 --     Пріоритезує активно виявлені культури карти та збереження аліасів.
-function RHM_CombineSettingsDatabase:getCropNameFromFillType(fillType, inputFruitType)
+function RH_CombineSettingsDatabase:getCropNameFromFillType(fillType, inputFruitType)
     if not self._mapCropsInitialized then
         self:initMapCrops()
     end
@@ -1240,7 +1240,7 @@ function RHM_CombineSettingsDatabase:getCropNameFromFillType(fillType, inputFrui
     if not matchedName and fillTypeKey then
         -- Dynamic fallback: register unmapped mod fillType directly as crop name
         matchedName = fillTypeKey
-        rhm_log(string.format("RHM: [CROP DB] Dynamic crop auto-registered for FillType: '%s' (ID: %d)", tostring(fillTypeKey), fillType))
+        rh_log(string.format("RH: [CROP DB] Dynamic crop auto-registered for FillType: '%s' (ID: %d)", tostring(fillTypeKey), fillType))
     end
 
     return self:getCanonicalCropName(matchedName) or matchedName
@@ -1250,7 +1250,7 @@ end
 ---    (fillType.title, fruitType.fillType -> fillType.title, or l10n dictionary).
 ---UA: Отримує офіційну локалізовану назву культури безпосередньо з карти/рушія гри
 ---    (fillType.title, fruitType.fillType -> fillType.title, або словник l10n).
-function RHM_CombineSettingsDatabase:resolveEngineCropTitle(cropName, fruitTypeIndex, fillTypeIndex)
+function RH_CombineSettingsDatabase:resolveEngineCropTitle(cropName, fruitTypeIndex, fillTypeIndex)
     if not cropName and not fruitTypeIndex and not fillTypeIndex then
         return nil
     end
@@ -1281,15 +1281,15 @@ function RHM_CombineSettingsDatabase:resolveEngineCropTitle(cropName, fruitTypeI
         return nil
     end
 
-    -- 0. Check dedicated mod localization keys first (e.g. rhm_crop_straw_windrow, rhm_crop_grass_windrow, etc.)
+    -- 0. Check dedicated mod localization keys first (e.g. rh_crop_straw_windrow, rh_crop_grass_windrow, etc.)
     if rawNameUpper and g_i18n and g_i18n.hasText then
-        local l10nKey = "rhm_crop_" .. rawNameUpper:lower()
+        local l10nKey = "rh_crop_" .. rawNameUpper:lower()
         if g_i18n:hasText(l10nKey) then
             local res = g_i18n:getText(l10nKey)
             if isValidTitle(res) then return res end
         end
         if alias then
-            local aKey = "rhm_crop_" .. alias:lower()
+            local aKey = "rh_crop_" .. alias:lower()
             if g_i18n:hasText(aKey) then
                 local res = g_i18n:getText(aKey)
                 if isValidTitle(res) then return res end
@@ -1405,8 +1405,8 @@ function RHM_CombineSettingsDatabase:resolveEngineCropTitle(cropName, fruitTypeI
         local baseCrop = rawNameUpper:gsub("_WINDROW$", "")
         local baseTitle = self:resolveEngineCropTitle(baseCrop, fruitTypeIndex, fillTypeIndex)
         if baseTitle and baseTitle ~= "" then
-            if g_i18n and g_i18n.hasText and g_i18n:hasText("rhm_windrow_format") then
-                return string.format(g_i18n:getText("rhm_windrow_format"), baseTitle)
+            if g_i18n and g_i18n.hasText and g_i18n:hasText("rh_windrow_format") then
+                return string.format(g_i18n:getText("rh_windrow_format"), baseTitle)
             end
             return baseTitle .. " (Windrow)"
         end
@@ -1437,7 +1437,7 @@ end
 
 ---EN: Resolves the localized display name for a crop directly from the FS25 engine (fillType.title or fruitType.title).
 ---UA: Отримує локалізовану назву культури безпосередньо з рушія FS25 (fillType.title або fruitType.title).
-function RHM_CombineSettingsDatabase:getCropDisplayName(cropName)
+function RH_CombineSettingsDatabase:getCropDisplayName(cropName)
     if not cropName then return "" end
 
     if not self._mapCropsInitialized then
@@ -1483,13 +1483,13 @@ function RHM_CombineSettingsDatabase:getCropDisplayName(cropName)
     return cleanName:sub(1,1):upper() .. cleanName:sub(2):lower()
 end
 
-function RHM_CombineSettingsDatabase:getCropTitle(cropName)
+function RH_CombineSettingsDatabase:getCropTitle(cropName)
     return self:getCropDisplayName(cropName)
 end
 
 -- EN: Returns a sorted list of all registered crop names in the database.
 -- UA: Повертає відсортований список всіх зареєстрованих назв культур у базі даних.
-function RHM_CombineSettingsDatabase:getAllCropNames()
+function RH_CombineSettingsDatabase:getAllCropNames()
     local names = {}
     for cropName, _ in pairs(self.crops) do
         table.insert(names, cropName)
@@ -1500,7 +1500,7 @@ end
 
 ---EN: Discovers and registers all harvestable crops from the active map via g_fruitTypeManager.
 ---UA: Виявляє та реєструє всі культури з поточної карти через g_fruitTypeManager.
-function RHM_CombineSettingsDatabase:initMapCrops()
+function RH_CombineSettingsDatabase:initMapCrops()
     if self._mapCropsInitialized then
         return
     end
@@ -1620,7 +1620,7 @@ function RHM_CombineSettingsDatabase:initMapCrops()
                     }
                     self.crops[canonical] = newRecord
                     self.crops[nameUpper] = newRecord
-                    rhm_log(string.format("RHM: [MAP CROP] Auto-registered map fruit: '%s' ('%s') -> %s", nameUpper, tostring(resolvedTitle), mType))
+                    rh_log(string.format("RH: [MAP CROP] Auto-registered map fruit: '%s' ('%s') -> %s", nameUpper, tostring(resolvedTitle), mType))
                 end
 
                 -- Also link alias if defined in self.cropAliases (e.g. FLAX <-> LINSEED, MAIZE <-> CORN)
@@ -1707,7 +1707,7 @@ end
 --     Filters precisely by the active vehicle's hopper/bunker supported fill types AND attached cutter fruit types.
 -- UA: Повертає відсортований список назв культур що відповідають типу машини та існують на поточній карті.
 --     Точно фільтрує за підтримуваними типами бункера техніки ТА культурами під'єднаної жатки/різального апарата.
-function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, vehicle)
+function RH_CombineSettingsDatabase:getCropNamesForMachineType(machineType, vehicle)
     self:initMapCrops()
 
     -- 1. Identify non-cargo fill types (fuels, liquids, chemicals, consumables) to avoid treating fuel tanks as bunkers
@@ -1766,8 +1766,8 @@ function RHM_CombineSettingsDatabase:getCropNamesForMachineType(machineType, veh
     local cutterFruitTypes = nil
     if vehicle then
         local cutters = {}
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            local map = rhm_Combine.getAllAttachedCutters(vehicle)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            local map = RH_Combine.getAllAttachedCutters(vehicle)
             for c, _ in pairs(map) do
                 table.insert(cutters, c)
             end
@@ -1969,7 +1969,7 @@ end
 
 ---EN: Single-source crop physical passport (fragility, buoyancy, chaffK, toughness) for all vanilla and modded crops.
 ---UA: Єдиний фізичний паспорт культури (крихкість, летючість, полова, міцність) для всіх ванільних та модових культур.
-function RHM_CombineSettingsDatabase:getCropPhysicalPassport(cropName, densityKgL, hasStraw)
+function RH_CombineSettingsDatabase:getCropPhysicalPassport(cropName, densityKgL, hasStraw)
     local n = (cropName and string.upper(cropName)) or ""
     local dens = (type(densityKgL) == "number" and densityKgL > 0.05) and densityKgL or 0.75
     if n:find("SOY", 1, true) or n:find("PEA", 1, true) or n:find("BEAN", 1, true)
@@ -2010,7 +2010,7 @@ end
 ---    Deliberately tuned for average fields (~0.3% loss, Class 2 (0%) on clean field, safe from jamming).
 ---UA: Повертає консервативний вбудований заводський пресет для культури (суха фізична база).
 ---    Розрахований на середнє поле (~0.3% втрат, Клас 2 (0%) на чистому полі, безпечно щодо забивання).
-function RHM_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
+function RH_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
     local canonical = self:getCanonicalCropName(cropName) or cropName
     local mType = (context and context.machineType)
     if not mType and self.crops[canonical] then
@@ -2070,4 +2070,4 @@ function RHM_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
     end
 end
 
-rhm_log("[OK] RHM_CombineSettingsDatabase loaded with " .. #RHM_CombineSettingsDatabase:getAllCropNames() .. " crops")
+rh_log("[OK] RH_CombineSettingsDatabase loaded with " .. #RH_CombineSettingsDatabase:getAllCropNames() .. " crops")

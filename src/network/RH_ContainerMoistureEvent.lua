@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_ContainerMoistureEvent.lua
+-- RH_ContainerMoistureEvent.lua
 -- Realistic Harvesting Mod - Trailer / Container Moisture Sync Event (FS25)
 -- ============================================================================
 -- EN: Server-to-client synchronization event replicating weighted moisture records
@@ -8,21 +8,21 @@
 --     та контейнерах (за нативним мережевим ID двигуна).
 -- ============================================================================
 
-RHM_ContainerMoistureEvent = {}
-local RHM_ContainerMoistureEvent_mt = Class(RHM_ContainerMoistureEvent, Event)
+RH_ContainerMoistureEvent = {}
+local RH_ContainerMoistureEvent_mt = Class(RH_ContainerMoistureEvent, Event)
 
-InitEventClass(RHM_ContainerMoistureEvent, "RHM_ContainerMoistureEvent")
+InitEventClass(RH_ContainerMoistureEvent, "RH_ContainerMoistureEvent")
 
-function RHM_ContainerMoistureEvent.emptyNew()
-    return Event.new(RHM_ContainerMoistureEvent_mt)
+function RH_ContainerMoistureEvent.emptyNew()
+    return Event.new(RH_ContainerMoistureEvent_mt)
 end
 
 ---Creates a single or batch container moisture synchronization event.
 ---@param entriesOrNetObjId table|number Either an array of `{ netObjId, moisture, fillType }` entries or a single netObjId
 ---@param moisturePct number|nil Moisture % (`<= 0` clears the entry) when passing a single netObjId
 ---@param fillTypeIdx number|nil Optional FillType index when passing a single netObjId
-function RHM_ContainerMoistureEvent.new(entriesOrNetObjId, moisturePct, fillTypeIdx)
-    local self = RHM_ContainerMoistureEvent.emptyNew()
+function RH_ContainerMoistureEvent.new(entriesOrNetObjId, moisturePct, fillTypeIdx)
+    local self = RH_ContainerMoistureEvent.emptyNew()
     self.entries = {}
     if type(entriesOrNetObjId) == "table" then
         for _, e in ipairs(entriesOrNetObjId) do
@@ -48,7 +48,7 @@ function RHM_ContainerMoistureEvent.new(entriesOrNetObjId, moisturePct, fillType
     return self
 end
 
-function RHM_ContainerMoistureEvent:writeStream(streamId, connection)
+function RH_ContainerMoistureEvent:writeStream(streamId, connection)
     local count = (self.entries ~= nil) and math.min(65535, #self.entries) or 0
     streamWriteUInt16(streamId, count)
     for i = 1, count do
@@ -59,7 +59,7 @@ function RHM_ContainerMoistureEvent:writeStream(streamId, connection)
     end
 end
 
-function RHM_ContainerMoistureEvent:readStream(streamId, connection)
+function RH_ContainerMoistureEvent:readStream(streamId, connection)
     local count = streamReadUInt16(streamId) or 0
     self.entries = {}
     for _ = 1, count do
@@ -77,7 +77,7 @@ function RHM_ContainerMoistureEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_ContainerMoistureEvent:run(connection)
+function RH_ContainerMoistureEvent:run(connection)
     -- Accept container moisture updates strictly from the server
     if connection ~= nil and not connection:getIsServer() then
         return

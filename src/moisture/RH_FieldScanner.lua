@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_FieldScanner.lua
+-- RH_FieldScanner.lua
 -- Realistic Harvesting Mod - Ground-Truth Field Topology & Crop Scanner (FS25)
 -- ============================================================================
 -- EN: Connected-component BFS over FieldDensityMap.GROUND_TYPE > 0 using
@@ -15,8 +15,8 @@
 --     та живий залишок кожної культури на сервері та для карти RH на клієнті.
 -- ============================================================================
 
-RHM_FieldScanner = {}
-local RHM_FieldScanner_mt = Class(RHM_FieldScanner)
+RH_FieldScanner = {}
+local RH_FieldScanner_mt = Class(RH_FieldScanner)
 
 local SERVER_BFS_BUDGET_SEC = 0.0020
 local SERVER_BFS_MAX_CELLS = 1100
@@ -51,7 +51,7 @@ local function upperCropKey(name)
 end
 
 ---Sanitizes crop titles when a map/mod lacks localized fillType entries (e.g. "Missing 'fillType_buckwheat'...").
-function RHM_FieldScanner.sanitizeCropTitle(title, rawName)
+function RH_FieldScanner.sanitizeCropTitle(title, rawName)
     if title ~= nil and title ~= "" and not string.find(title, "^Missing '") then
         return title
     end
@@ -70,7 +70,7 @@ function RHM_FieldScanner.sanitizeCropTitle(title, rawName)
 end
 
 ---Filters out negligible crop remnants ("1-bush" seeding/harvest leftovers) based on field size.
-function RHM_FieldScanner.isSignificantCropPatch(cropAreaHa, fieldRealAreaHa, isLargestCrop)
+function RH_FieldScanner.isSignificantCropPatch(cropAreaHa, fieldRealAreaHa, isLargestCrop)
     local area = cropAreaHa or 0
     if isLargestCrop and area >= 0.04 then
         return true
@@ -79,8 +79,8 @@ function RHM_FieldScanner.isSignificantCropPatch(cropAreaHa, fieldRealAreaHa, is
     return area >= minHa
 end
 
-function RHM_FieldScanner.new()
-    local self = setmetatable({}, RHM_FieldScanner_mt)
+function RH_FieldScanner.new()
+    local self = setmetatable({}, RH_FieldScanner_mt)
 
     self.isInitialized = false
     self.terrainNode = nil
@@ -154,7 +154,7 @@ function RHM_FieldScanner.new()
     return self
 end
 
-function RHM_FieldScanner:setForeground(isFg)
+function RH_FieldScanner:setForeground(isFg)
     self.isForeground = (isFg == true)
 end
 
@@ -170,8 +170,8 @@ local function resolveActiveClientFarmId()
             farmId = g_localPlayer.farmId
         end
     end
-    if farmId == nil and RHM_Api ~= nil and RHM_Api.getActiveFarmId ~= nil then
-        farmId = RHM_Api.getActiveFarmId()
+    if farmId == nil and RH_Api ~= nil and RH_Api.getActiveFarmId ~= nil then
+        farmId = RH_Api.getActiveFarmId()
     end
     farmId = tonumber(farmId) or 1
 
@@ -182,7 +182,7 @@ local function resolveActiveClientFarmId()
     return farmId
 end
 
-function RHM_FieldScanner:onWorldTimeChanged()
+function RH_FieldScanner:onWorldTimeChanged()
     for _, compMap in pairs(self.serverComponents) do
         for _, comp in pairs(compMap) do
             comp.lastScannedMs = 0
@@ -199,7 +199,7 @@ function RHM_FieldScanner:onWorldTimeChanged()
     end
 end
 
-function RHM_FieldScanner:onFarmlandOwnerChanged(farmlandId, farmId, loadFromSavegame)
+function RH_FieldScanner:onFarmlandOwnerChanged(farmlandId, farmId, loadFromSavegame)
     if loadFromSavegame then
         return
     end
@@ -209,7 +209,7 @@ function RHM_FieldScanner:onFarmlandOwnerChanged(farmlandId, farmId, loadFromSav
     self._bgRefreshDelayMs = 2500
 end
 
-function RHM_FieldScanner:onPlayerFarmChanged()
+function RH_FieldScanner:onPlayerFarmChanged()
     local activeFarm = resolveActiveClientFarmId()
     if activeFarm <= 0 then
         return
@@ -224,7 +224,7 @@ function RHM_FieldScanner:onPlayerFarmChanged()
     self._bgRefreshDelayMs = 400
 end
 
-function RHM_FieldScanner:onContractChanged(mission)
+function RH_FieldScanner:onContractChanged(mission)
     local activeFarmId = (self.clientFarmId ~= nil and self.clientFarmId > 0) and self.clientFarmId or resolveActiveClientFarmId()
     if activeFarmId <= 0 then
         return
@@ -247,7 +247,7 @@ function RHM_FieldScanner:onContractChanged(mission)
     end
 end
 
-function RHM_FieldScanner:delete()
+function RH_FieldScanner:delete()
     if g_messageCenter ~= nil then
         g_messageCenter:unsubscribeAll(self)
     end
@@ -268,7 +268,7 @@ function RHM_FieldScanner:delete()
     self.isInitialized = false
 end
 
-function RHM_FieldScanner:ensureInitialized()
+function RH_FieldScanner:ensureInitialized()
     if self.isInitialized then
         return true
     end
@@ -308,7 +308,7 @@ function RHM_FieldScanner:ensureInitialized()
     return true
 end
 
-function RHM_FieldScanner:worldToGrid(wx, wz)
+function RH_FieldScanner:worldToGrid(wx, wz)
     local gx = math.floor((wx + self.halfSize) / self.step)
     local gz = math.floor((wz + self.halfSize) / self.step)
     if gx < 0 then gx = 0 elseif gx >= self.gridDim then gx = self.gridDim - 1 end
@@ -316,15 +316,15 @@ function RHM_FieldScanner:worldToGrid(wx, wz)
     return gx, gz
 end
 
-function RHM_FieldScanner:gridToCellIndex(gx, gz)
+function RH_FieldScanner:gridToCellIndex(gx, gz)
     return gz * self.gridDim + gx + 1
 end
 
-function RHM_FieldScanner:gridToWorld(gx, gz)
+function RH_FieldScanner:gridToWorld(gx, gz)
     return -self.halfSize + (gx + 0.5) * self.step, -self.halfSize + (gz + 0.5) * self.step
 end
 
-function RHM_FieldScanner:isGroundArable(wx, wz)
+function RH_FieldScanner:isGroundArable(wx, wz)
     if self.groundTypeMapId ~= nil and self.groundTypeMask ~= nil and getDensityAtWorldPos ~= nil and bit32 ~= nil then
         return bit32.band(getDensityAtWorldPos(self.groundTypeMapId, wx, 0, wz), self.groundTypeMask) ~= 0
     end
@@ -334,7 +334,7 @@ function RHM_FieldScanner:isGroundArable(wx, wz)
 end
 
 ---Strictly checks every 1m intermediate point along an orthogonal step so even narrow dirt roads block traversal.
-function RHM_FieldScanner:canStepOrthogonal(wx1, wz1, wx2, wz2)
+function RH_FieldScanner:canStepOrthogonal(wx1, wz1, wx2, wz2)
     if not self:isGroundArable(wx2, wz2) then
         return false
     end
@@ -351,14 +351,14 @@ function RHM_FieldScanner:canStepOrthogonal(wx1, wz1, wx2, wz2)
     return true
 end
 
-function RHM_FieldScanner:getFarmlandIdAt(wx, wz)
+function RH_FieldScanner:getFarmlandIdAt(wx, wz)
     if g_farmlandManager ~= nil and g_farmlandManager.getFarmlandIdAtWorldPosition ~= nil then
         return g_farmlandManager:getFarmlandIdAtWorldPosition(wx, wz) or 0
     end
     return 0
 end
 
-function RHM_FieldScanner:getFarmlandOwner(fmlId)
+function RH_FieldScanner:getFarmlandOwner(fmlId)
     if fmlId == nil or fmlId <= 0 or g_farmlandManager == nil then
         return 0
     end
@@ -371,7 +371,7 @@ function RHM_FieldScanner:getFarmlandOwner(fmlId)
     return 0
 end
 
-function RHM_FieldScanner.getOwnedFarmlandSet(farmId)
+function RH_FieldScanner.getOwnedFarmlandSet(farmId)
     local owned = {}
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return owned
@@ -403,7 +403,7 @@ function RHM_FieldScanner.getOwnedFarmlandSet(farmId)
     return owned
 end
 
-function RHM_FieldScanner.getActiveContractFarmlands(farmId)
+function RH_FieldScanner.getActiveContractFarmlands(farmId)
     local contracts = {}
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
         return contracts
@@ -432,7 +432,7 @@ function RHM_FieldScanner.getActiveContractFarmlands(farmId)
             local mFieldId = mission.fieldId or (mField and ((mField.getId and mField:getId()) or mField.fieldId or mField.id))
             if mFieldId ~= nil and mFieldId > 0 then
                 local fObj = mField or (g_fieldManager and g_fieldManager.getFieldById and g_fieldManager:getFieldById(mFieldId))
-                local fmlId = (RHM_HarvestTracker and RHM_HarvestTracker.resolveFarmlandId and RHM_HarvestTracker.resolveFarmlandId(fObj)) or 0
+                local fmlId = (RH_HarvestTracker and RH_HarvestTracker.resolveFarmlandId and RH_HarvestTracker.resolveFarmlandId(fObj)) or 0
                 if (fmlId == nil or fmlId <= 0) and fObj ~= nil then
                     fmlId = fObj.farmlandId or (fObj.farmland and (fObj.farmland.id or fObj.farmland.farmlandId)) or 0
                 end
@@ -448,8 +448,8 @@ function RHM_FieldScanner.getActiveContractFarmlands(farmId)
     return contracts
 end
 
-function RHM_FieldScanner.getActiveContractSignature(farmId)
-    local contractFmls = RHM_FieldScanner.getActiveContractFarmlands(farmId)
+function RH_FieldScanner.getActiveContractSignature(farmId)
+    local contractFmls = RH_FieldScanner.getActiveContractFarmlands(farmId)
     local contractIds = {}
     for fmlId, _ in pairs(contractFmls) do
         table.insert(contractIds, fmlId)
@@ -458,7 +458,7 @@ function RHM_FieldScanner.getActiveContractSignature(farmId)
     return table.concat(contractIds, ","), contractFmls
 end
 
-function RHM_FieldScanner:getFruitDescriptor(fruitIdx)
+function RH_FieldScanner:getFruitDescriptor(fruitIdx)
     if fruitIdx == nil or fruitIdx <= 0 then
         return nil
     end
@@ -483,7 +483,7 @@ function RHM_FieldScanner:getFruitDescriptor(fruitIdx)
     local rawTitle = (fillType and fillType.title and fillType.title ~= "" and fillType.title)
         or (ftDesc.fillType and ftDesc.fillType.title)
         or rawName
-    local title = RHM_FieldScanner.sanitizeCropTitle(rawTitle, rawName)
+    local title = RH_FieldScanner.sanitizeCropTitle(rawTitle, rawName)
 
     local info = {
         fruitTypeIndex = fruitIdx,
@@ -505,7 +505,7 @@ function RHM_FieldScanner:getFruitDescriptor(fruitIdx)
     return info
 end
 
-function RHM_FieldScanner:classifyFruitAt(wx, wz)
+function RH_FieldScanner:classifyFruitAt(wx, wz)
     if FSDensityMapUtil == nil or FSDensityMapUtil.getFruitTypeIndexAtWorldPos == nil then
         return nil, "bare", nil
     end
@@ -537,7 +537,7 @@ function RHM_FieldScanner:classifyFruitAt(wx, wz)
 end
 
 ---Maps a farmlandId to all g_fieldManager fields that physically overlap cells in `visited`.
-function RHM_FieldScanner:resolveComponentFields(comp, visited)
+function RH_FieldScanner:resolveComponentFields(comp, visited)
     local farmlandIds = comp.farmlandIds
     local fieldsById = {}
     local memberIds = {}
@@ -558,7 +558,7 @@ function RHM_FieldScanner:resolveComponentFields(comp, visited)
         for _, field in pairs(fieldList) do
             local fid = (field.getId and field:getId()) or field.fieldId or field.id
             if fid ~= nil and fid > 0 then
-                local fmlId = (RHM_HarvestTracker and RHM_HarvestTracker.resolveFarmlandId and RHM_HarvestTracker.resolveFarmlandId(field)) or 0
+                local fmlId = (RH_HarvestTracker and RH_HarvestTracker.resolveFarmlandId and RH_HarvestTracker.resolveFarmlandId(field)) or 0
                 if fmlId ~= nil and fmlId > 0 and farmlandIds[fmlId] then
                     fmlToFields[fmlId] = fmlToFields[fmlId] or {}
                     table.insert(fmlToFields[fmlId], { id = fid, field = field })
@@ -656,9 +656,9 @@ function RHM_FieldScanner:resolveComponentFields(comp, visited)
     comp.memberFieldIds = memberIds
 
     local baseXmlHa = 0.0
-    if RHM_HarvestTracker and RHM_HarvestTracker.getSingleFieldNominalAreaHa then
+    if RH_HarvestTracker and RH_HarvestTracker.getSingleFieldNominalAreaHa then
         for _, mId in ipairs(memberIds) do
-            baseXmlHa = baseXmlHa + (RHM_HarvestTracker.getSingleFieldNominalAreaHa(mId, nil, nil) or 0)
+            baseXmlHa = baseXmlHa + (RH_HarvestTracker.getSingleFieldNominalAreaHa(mId, nil, nil) or 0)
         end
     end
     comp.baseXmlAreaHa = baseXmlHa
@@ -672,7 +672,7 @@ function RHM_FieldScanner:resolveComponentFields(comp, visited)
     end
 end
 
-function RHM_FieldScanner:createComponentRecord(compId, farmId, isContract, contractFieldId)
+function RH_FieldScanner:createComponentRecord(compId, farmId, isContract, contractFieldId)
     return {
         id = compId,
         farmId = farmId,
@@ -703,7 +703,7 @@ function RHM_FieldScanner:createComponentRecord(compId, farmId, isContract, cont
     }
 end
 
-function RHM_FieldScanner:accumulateCellIntoComponent(comp, gx, gz, idx, wx, wz, fmlId, recordStandingCells)
+function RH_FieldScanner:accumulateCellIntoComponent(comp, gx, gz, idx, wx, wz, fmlId, recordStandingCells)
     comp.cellCount = comp.cellCount + 1
     if fmlId > 0 then
         comp.farmlandIds[fmlId] = true
@@ -761,7 +761,7 @@ function RHM_FieldScanner:accumulateCellIntoComponent(comp, gx, gz, idx, wx, wz,
     end
 end
 
-function RHM_FieldScanner:finalizeComponent(comp, visited)
+function RH_FieldScanner:finalizeComponent(comp, visited)
     local areaPerCell = self.cellAreaHa
     comp.realAreaHa = comp.cellCount * areaPerCell
     if comp.cellCount > 0 then
@@ -798,7 +798,7 @@ function RHM_FieldScanner:finalizeComponent(comp, visited)
 end
 
 ---Creates a single-component two-stage 4-connected BFS job starting at (startGx, startGz).
-function RHM_FieldScanner:startComponentBfsJob(comp, farmId, startGx, startGz, startFmlId, visited, ownerTable, recordStandingCells)
+function RH_FieldScanner:startComponentBfsJob(comp, farmId, startGx, startGz, startFmlId, visited, ownerTable, recordStandingCells)
     local startIdx = self:gridToCellIndex(startGx, startGz)
     visited[startIdx] = comp.id
 
@@ -823,7 +823,7 @@ function RHM_FieldScanner:startComponentBfsJob(comp, farmId, startGx, startGz, s
 end
 
 ---Advances a BFS job up to maxCells or budgetSec. Returns true when the component is complete.
-function RHM_FieldScanner:stepComponentBfsJob(job, maxCells, budgetSec)
+function RH_FieldScanner:stepComponentBfsJob(job, maxCells, budgetSec)
     if job == nil or job.done then
         return true
     end
@@ -939,7 +939,7 @@ end
 -- SERVER TARGETED HARVEST SCANNER
 -- ============================================================================
 
-function RHM_FieldScanner:startStandingRefreshJob(farmId, comp, cropKey)
+function RH_FieldScanner:startStandingRefreshJob(farmId, comp, cropKey)
     if comp == nil or cropKey == nil or self.serverStandingJobs[farmId] ~= nil then
         return
     end
@@ -959,7 +959,7 @@ function RHM_FieldScanner:startStandingRefreshJob(farmId, comp, cropKey)
     }
 end
 
-function RHM_FieldScanner:stepStandingRefreshJob(farmId, job)
+function RH_FieldScanner:stepStandingRefreshJob(farmId, job)
     if job == nil then
         return true
     end
@@ -1016,7 +1016,7 @@ function RHM_FieldScanner:stepStandingRefreshJob(farmId, job)
     return false
 end
 
-function RHM_FieldScanner:registerFinishedServerComponent(farmId, comp, jobVisited)
+function RH_FieldScanner:registerFinishedServerComponent(farmId, comp, jobVisited)
     self.serverComponents[farmId] = self.serverComponents[farmId] or {}
     self.serverCellToComp[farmId] = self.serverCellToComp[farmId] or {}
     self.serverCompByField[farmId] = self.serverCompByField[farmId] or {}
@@ -1052,7 +1052,7 @@ function RHM_FieldScanner:registerFinishedServerComponent(farmId, comp, jobVisit
     end
 end
 
-function RHM_FieldScanner:getServerComponentAt(farmId, wx, wz)
+function RH_FieldScanner:getServerComponentAt(farmId, wx, wz)
     if not self:ensureInitialized() or wx == nil or wz == nil then
         return nil
     end
@@ -1070,7 +1070,7 @@ function RHM_FieldScanner:getServerComponentAt(farmId, wx, wz)
     return nil
 end
 
-function RHM_FieldScanner:getServerComponentByFieldId(farmId, fieldId)
+function RH_FieldScanner:getServerComponentByFieldId(farmId, fieldId)
     if fieldId == nil or fieldId == 0 then
         return nil
     end
@@ -1086,7 +1086,7 @@ function RHM_FieldScanner:getServerComponentByFieldId(farmId, fieldId)
     return nil
 end
 
-function RHM_FieldScanner:onCombineActiveAt(farmId, wx, wz, fillTypeIndex, isContract, combine)
+function RH_FieldScanner:onCombineActiveAt(farmId, wx, wz, fillTypeIndex, isContract, combine)
     if g_currentMission == nil or not g_currentMission:getIsServer() then
         return nil
     end
@@ -1183,15 +1183,15 @@ end
 -- CLIENT FULL-FARM OVERVIEW SCANNER (For RH Map Layer 3 & Farm Fields Tab)
 -- ============================================================================
 
-function RHM_FieldScanner:isClientScanning()
+function RH_FieldScanner:isClientScanning()
     return self.clientPhase ~= "idle"
 end
 
-function RHM_FieldScanner:hasClientScan()
+function RH_FieldScanner:hasClientScan()
     return self.clientScanVersion > 0
 end
 
-function RHM_FieldScanner:getClientScanProgress()
+function RH_FieldScanner:getClientScanProgress()
     if self.clientPhase == "idle" then
         return (self.clientScanVersion > 0) and 1.0 or 0.0
     end
@@ -1207,7 +1207,7 @@ function RHM_FieldScanner:getClientScanProgress()
     return 0.25 + math.min(0.75, ((job.scanGz - job.scanMinGz) / tot) * 0.75)
 end
 
-function RHM_FieldScanner:getClientComponentAtWorldPos(wx, wz)
+function RH_FieldScanner:getClientComponentAtWorldPos(wx, wz)
     if not self:ensureInitialized() or wx == nil or wz == nil then
         return nil
     end
@@ -1223,14 +1223,14 @@ function RHM_FieldScanner:getClientComponentAtWorldPos(wx, wz)
     return nil
 end
 
-function RHM_FieldScanner:getClientComponentByFieldId(farmId, fieldId)
+function RH_FieldScanner:getClientComponentByFieldId(farmId, fieldId)
     if fieldId == nil or fieldId == 0 or farmId ~= self.clientFarmId then
         return nil
     end
     return self.clientCompByFieldId[fieldId]
 end
 
-function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
+function RH_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     if g_currentMission == nil or not g_currentMission:getIsClient() then
         return
     end
@@ -1241,7 +1241,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
         farmId = 1
     end
 
-    local contractSig, contractFmls = RHM_FieldScanner.getActiveContractSignature(farmId)
+    local contractSig, contractFmls = RH_FieldScanner.getActiveContractSignature(farmId)
     local contractChanged = (contractSig ~= (self._lastClientContractSig or ""))
 
     if not forceRebuild and self.clientFarmId == farmId and self.clientPhase == "idle" and self.clientSummary ~= nil then
@@ -1256,7 +1256,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
 
     self.clientFarmId = farmId
     self._lastClientContractSig = contractSig
-    local ownedFmls = RHM_FieldScanner.getOwnedFarmlandSet(farmId)
+    local ownedFmls = RH_FieldScanner.getOwnedFarmlandSet(farmId)
 
     local allowedSet = {}
     local anyAllowed = false
@@ -1331,7 +1331,7 @@ function RHM_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
     self.clientPhase = "coarse"
 end
 
-function RHM_FieldScanner:stepClientCoarse(job, unbudgeted)
+function RH_FieldScanner:stepClientCoarse(job, unbudgeted)
     local tStart = nowSec()
     local budgetSec = self.isForeground and CLIENT_COARSE_BUDGET_SEC or CLIENT_BG_COARSE_BUDGET_SEC
     local coarseStep = job.coarseStep
@@ -1376,7 +1376,7 @@ function RHM_FieldScanner:stepClientCoarse(job, unbudgeted)
     end
 end
 
-function RHM_FieldScanner:finalizeClientOverview(job)
+function RH_FieldScanner:finalizeClientOverview(job)
     local summary = {
         totalFields = 0,
         singleCount = 0,
@@ -1464,7 +1464,7 @@ function RHM_FieldScanner:finalizeClientOverview(job)
     self:notifyClientScanCompleted()
 
     -- If another contract was accepted/finished while this scan was running, immediately queue a fresh scan.
-    local postSig = RHM_FieldScanner.getActiveContractSignature(job.farmId)
+    local postSig = RH_FieldScanner.getActiveContractSignature(job.farmId)
     if postSig ~= (self._lastClientContractSig or "") then
         self._bgRefreshPending = true
         self._bgRefreshImmediate = true
@@ -1473,7 +1473,7 @@ function RHM_FieldScanner:finalizeClientOverview(job)
     end
 end
 
-function RHM_FieldScanner:stepClientScan(job, unbudgeted)
+function RH_FieldScanner:stepClientScan(job, unbudgeted)
     local tStart = nowSec()
     local budgetSec = unbudgeted and 10.0 or (self.isForeground and CLIENT_BFS_BUDGET_SEC or CLIENT_BG_BFS_BUDGET_SEC)
     local maxCells = unbudgeted and 200000 or (self.isForeground and CLIENT_BFS_MAX_CELLS or CLIENT_BG_BFS_MAX_CELLS)
@@ -1533,7 +1533,7 @@ function RHM_FieldScanner:stepClientScan(job, unbudgeted)
     end
 end
 
-function RHM_FieldScanner:runClientFarmOverviewSync(farmId)
+function RH_FieldScanner:runClientFarmOverviewSync(farmId)
     if g_currentMission == nil or not g_currentMission:getIsClient() then
         return false
     end
@@ -1553,19 +1553,19 @@ function RHM_FieldScanner:runClientFarmOverviewSync(farmId)
     return (self.clientPhase == "idle" and self.clientSummary ~= nil)
 end
 
-function RHM_FieldScanner:notifyClientScanCompleted()
+function RH_FieldScanner:notifyClientScanCompleted()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil and mapMgr.onFieldScanCompleted ~= nil then
         mapMgr:onFieldScanCompleted(self)
     end
 end
 
-function RHM_FieldScanner:update(dt)
+function RH_FieldScanner:update(dt)
     if not self.isInitialized then
         return
     end
 
-    local diag = RHM_DiagnosticTool
+    local diag = RH_DiagnosticTool
     local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
     local nowMs = g_time or 0

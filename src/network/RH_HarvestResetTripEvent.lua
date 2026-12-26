@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestResetTripEvent.lua
+-- RH_HarvestResetTripEvent.lua
 -- Realistic Harvesting Mod - Trip Odometer Reset Request & Broadcast Event
 -- ============================================================================
 -- Technical architecture:
@@ -9,21 +9,21 @@
 --     Server -> Clients: Broadcasts confirmation to reset local client display.
 -- ============================================================================
 
-RHM_HarvestResetTripEvent = {}
-local HarvestResetTripEvent_mt = Class(RHM_HarvestResetTripEvent, Event)
+RH_HarvestResetTripEvent = {}
+local HarvestResetTripEvent_mt = Class(RH_HarvestResetTripEvent, Event)
 
-InitEventClass(RHM_HarvestResetTripEvent, "RHM_HarvestResetTripEvent")
+InitEventClass(RH_HarvestResetTripEvent, "RH_HarvestResetTripEvent")
 
-function RHM_HarvestResetTripEvent.emptyNew()
+function RH_HarvestResetTripEvent.emptyNew()
     return Event.new(HarvestResetTripEvent_mt)
 end
 
-function RHM_HarvestResetTripEvent.new(farmId, vehicleOrKey, record, machineKey)
-    local self = RHM_HarvestResetTripEvent.emptyNew()
+function RH_HarvestResetTripEvent.new(farmId, vehicleOrKey, record, machineKey)
+    local self = RH_HarvestResetTripEvent.emptyNew()
     self.farmId = farmId or 1
     if type(vehicleOrKey) == "table" then
         self.vehicle = vehicleOrKey
-        self.machineKey = machineKey or (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(vehicleOrKey)) or ""
+        self.machineKey = machineKey or (RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(vehicleOrKey)) or ""
     elseif type(vehicleOrKey) == "string" then
         self.machineKey = vehicleOrKey
         self.vehicle = nil
@@ -35,7 +35,7 @@ function RHM_HarvestResetTripEvent.new(farmId, vehicleOrKey, record, machineKey)
     return self
 end
 
-function RHM_HarvestResetTripEvent:writeStream(streamId, connection)
+function RH_HarvestResetTripEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.farmId)
     NetworkUtil.writeNodeObject(streamId, self.vehicle)
     streamWriteString(streamId, self.machineKey or "")
@@ -65,7 +65,7 @@ function RHM_HarvestResetTripEvent:writeStream(streamId, connection)
     end
 end
 
-function RHM_HarvestResetTripEvent:readStream(streamId, connection)
+function RH_HarvestResetTripEvent:readStream(streamId, connection)
     self.farmId = streamReadUInt8(streamId)
     self.vehicle = NetworkUtil.readNodeObject(streamId)
     self.machineKey = streamReadString(streamId)
@@ -103,7 +103,7 @@ local function clearTrip(trip, keepField)
         "qualityImpSum", "qualityCrkSum", "qualityVolL", "qualityWetExSum" }) do
         trip[field] = 0
     end
-    trip.efficiencyRank = RHM_HarvestTracker.RANK_A
+    trip.efficiencyRank = RH_HarvestTracker.RANK_A
     trip.reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 }
     trip.isActive = false
     if not keepField then
@@ -114,7 +114,7 @@ local function clearTrip(trip, keepField)
     end
 end
 
-function RHM_HarvestResetTripEvent:run(connection)
+function RH_HarvestResetTripEvent:run(connection)
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if not tracker then return end
     local key = self.machineKey or ""
@@ -122,15 +122,15 @@ function RHM_HarvestResetTripEvent:run(connection)
 
     if connection and not connection:getIsServer() then
         local user, userId = nil, nil
-        if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+        if RH_SettingsSync and RH_SettingsSync.resolveUserByConnection then
+            user, userId = RH_SettingsSync.resolveUserByConnection(connection)
         end
         if user == nil and userId == nil then return end
         local actor = user or { userId = userId }
         local combine = self.vehicle
         if not combine and key ~= "" then
             for _, vehicle in pairs(vehicles or {}) do
-                if vehicle.spec_rhm_Combine and RHM_HarvestTracker.getMachineKey(vehicle) == key then
+                if vehicle.spec_rh_Combine and RH_HarvestTracker.getMachineKey(vehicle) == key then
                     combine = vehicle
                     break
                 end
@@ -148,7 +148,7 @@ function RHM_HarvestResetTripEvent:run(connection)
     end
 
     local farm = tracker:getFarmData(self.farmId)
-    if key == "" and self.vehicle then key = RHM_HarvestTracker.getMachineKey(self.vehicle) end
+    if key == "" and self.vehicle then key = RH_HarvestTracker.getMachineKey(self.vehicle) end
     if key == "" or farm.currentTrip.lastMachineKey == nil or farm.currentTrip.lastMachineKey == key then
         clearTrip(farm.currentTrip, key == "")
         farm.currentTrip.lastMachineKey = nil
@@ -157,19 +157,19 @@ function RHM_HarvestResetTripEvent:run(connection)
     if key ~= "" then
         clearTrip(farm.combineTrips and farm.combineTrips[key])
         for _, vehicle in pairs(vehicles or {}) do
-            if vehicle.spec_rhm_Combine and vehicle:getOwnerFarmId() == self.farmId
-                and (vehicle == self.vehicle or RHM_HarvestTracker.getMachineKey(vehicle) == key) then
-                notify = notify or vehicle.spec_rhm_Combine.pendingQuickTripReset == true
-                vehicle.spec_rhm_Combine.pendingQuickTripReset = false
-                clearTrip(vehicle.spec_rhm_Combine.trip)
+            if vehicle.spec_rh_Combine and vehicle:getOwnerFarmId() == self.farmId
+                and (vehicle == self.vehicle or RH_HarvestTracker.getMachineKey(vehicle) == key) then
+                notify = notify or vehicle.spec_rh_Combine.pendingQuickTripReset == true
+                vehicle.spec_rh_Combine.pendingQuickTripReset = false
+                clearTrip(vehicle.spec_rh_Combine.trip)
                 if farm.combineTrips and farm.combineTrips[key] then
-                    vehicle.spec_rhm_Combine.trip = farm.combineTrips[key]
+                    vehicle.spec_rh_Combine.trip = farm.combineTrips[key]
                 end
             end
         end
     end
     if notify and g_currentMission.showBlinkingWarning then
-        local msg = (g_i18n and g_i18n:hasText("rhm_trip_reset_done") and g_i18n:getText("rhm_trip_reset_done")) or "Harvest Trip Reset!"
+        local msg = (g_i18n and g_i18n:hasText("rh_trip_reset_done") and g_i18n:getText("rh_trip_reset_done")) or "Harvest Trip Reset!"
         g_currentMission:showBlinkingWarning(msg, 2000)
     end
     if self.record and (self.record.fieldId or 0) ~= 0 then

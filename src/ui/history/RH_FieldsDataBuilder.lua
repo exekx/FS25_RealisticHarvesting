@@ -1,12 +1,12 @@
--- EN: Field row aggregation, straw nesting, ownership/live-state classification for RHM_HarvestHistoryFields.
--- UA: Агрегація рядків полів, соломи, власності та статусу врожаю для RHM_HarvestHistoryFields.
+-- EN: Field row aggregation, straw nesting, ownership/live-state classification for RH_HarvestHistoryFields.
+-- UA: Агрегація рядків полів, соломи, власності та статусу врожаю для RH_HarvestHistoryFields.
 
-local COLOR_PROFIT  = RHM_UIColors.GREEN
-local COLOR_WARN    = RHM_UIColors.ORANGE
-local COLOR_NEUTRAL = RHM_UIColors.WHITE
-local COLOR_DIM     = RHM_UIColors.GRAY
-local COLOR_YELLOW  = RHM_UIColors.YELLOW
-local COLOR_CYAN    = RHM_UIColors.CYAN
+local COLOR_PROFIT  = RH_UIColors.GREEN
+local COLOR_WARN    = RH_UIColors.ORANGE
+local COLOR_NEUTRAL = RH_UIColors.WHITE
+local COLOR_DIM     = RH_UIColors.GRAY
+local COLOR_YELLOW  = RH_UIColors.YELLOW
+local COLOR_CYAN    = RH_UIColors.CYAN
 
 local FALLBACK_STRAW_CROPS = {
     WHEAT = true,
@@ -18,8 +18,8 @@ local FALLBACK_STRAW_CROPS = {
 }
 
 local safeL10n = RH_UIWidgets.tr
-local formatMoneySigned = RHM_UnitConverter.formatMoneySigned
-local formatDurationStr = RHM_UnitConverter.formatDurationStr
+local formatMoneySigned = RH_UnitConverter.formatMoneySigned
+local formatDurationStr = RH_UnitConverter.formatDurationStr
 
 local function formatCropDisplayName(cName)
     local disp = cName or "--"
@@ -32,11 +32,11 @@ local function formatCropDisplayName(cName)
             disp = ft.title
         end
     end
-    if disp == cName and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCropDisplayName then
-        disp = RHM_CombineSettingsDatabase:getCropDisplayName(cName)
+    if disp == cName and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCropDisplayName then
+        disp = RH_CombineSettingsDatabase:getCropDisplayName(cName)
     end
-    if RHM_FieldScanner and RHM_FieldScanner.sanitizeCropTitle then
-        disp = RHM_FieldScanner.sanitizeCropTitle(disp, cName)
+    if RH_FieldScanner and RH_FieldScanner.sanitizeCropTitle then
+        disp = RH_FieldScanner.sanitizeCropTitle(disp, cName)
     end
     return disp
 end
@@ -62,8 +62,8 @@ local function resolveCropPricePerLiter(cName, isStraw)
 end
 
 local function resolveCropDensity(cName, isStraw)
-    if RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter then
-        local d = RHM_UnitConverter.getCropDensityTonsPerLiter(cName)
+    if RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter then
+        local d = RH_UnitConverter.getCropDensityTonsPerLiter(cName)
         if d and d > 0 then
             return d
         end
@@ -129,12 +129,12 @@ end
 
 local function resolveFieldOwnership(fieldId, farmId, savedIsContract)
     local isNowContract = false
-    if RHM_HarvestTracker and RHM_HarvestTracker.isContractField then
-        isNowContract = (RHM_HarvestTracker.isContractField(fieldId, farmId) == true)
+    if RH_HarvestTracker and RH_HarvestTracker.isContractField then
+        isNowContract = (RH_HarvestTracker.isContractField(fieldId, farmId) == true)
     end
     local ownedByFarm = nil
-    if RHM_HarvestTracker and RHM_HarvestTracker.isFieldOwnedByFarm then
-        ownedByFarm = RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
+    if RH_HarvestTracker and RH_HarvestTracker.isFieldOwnedByFarm then
+        ownedByFarm = RH_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
     end
     local isContract = isNowContract or (ownedByFarm == false) or (savedIsContract == true)
     local isOwned = (ownedByFarm == true) and (not isContract)
@@ -179,36 +179,36 @@ end
 local function classifyFieldRowStatus(hasNominal, displayCov, isScanned, remHa, isSigHarv, area, isContract, isActContract, liveState, isCurr)
     if not isCurr then
         if (not isContract) and hasNominal and displayCov >= 95.0 then
-            return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rhm_status_completed", "Harvested")), "COMPLETED"
+            return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rh_status_completed", "Harvested")), "COMPLETED"
         end
-        return displayCov, safeL10n("rhm_status_completed", "Harvested"), "COMPLETED"
+        return displayCov, safeL10n("rh_status_completed", "Harvested"), "COMPLETED"
     end
 
     if hasNominal and (displayCov >= 95.0 or (isScanned and remHa ~= nil and remHa <= 0.02 and isSigHarv)) then
-        return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rhm_status_completed", "Harvested")), "COMPLETED"
+        return 100.0, string.format("%.0f%% [%s]", 100.0, safeL10n("rh_status_completed", "Harvested")), "COMPLETED"
     elseif isSigHarv and ((hasNominal and displayCov > 0.5) or area > 0.001) then
         local fmt = (hasNominal and displayCov > 0.5) and "%.0f%% [%s]" or "%.1f%% [%s]"
         if isContract and not isActContract then
-            return displayCov, string.format(fmt, displayCov, safeL10n("rhm_status_ended", "Ended")), "ENDED"
+            return displayCov, string.format(fmt, displayCov, safeL10n("rh_status_ended", "Ended")), "ENDED"
         end
-        return displayCov, string.format(fmt, displayCov, safeL10n("rhm_status_in_progress", "In Progress")), "IN_PROGRESS"
+        return displayCov, string.format(fmt, displayCov, safeL10n("rh_status_in_progress", "In Progress")), "IN_PROGRESS"
     end
 
     if liveState == "ready" then
-        return 0, safeL10n("rhm_map_crop_state_ready", "Ready"), "READY"
+        return 0, safeL10n("rh_map_crop_state_ready", "Ready"), "READY"
     elseif liveState == "growing" then
-        return 0, safeL10n("rhm_map_crop_state_growing", "Growing"), "GROWING"
+        return 0, safeL10n("rh_map_crop_state_growing", "Growing"), "GROWING"
     elseif liveState == "withered" then
-        return 0, safeL10n("rhm_map_crop_state_withered", "Withered"), "WITHERED"
+        return 0, safeL10n("rh_map_crop_state_withered", "Withered"), "WITHERED"
     elseif liveState == "bare" or liveState == "cut" then
-        return 0, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare"), "BARE"
+        return 0, safeL10n("rh_map_crop_state_bare", "Tilled / Bare"), "BARE"
     elseif isContract then
         if isActContract then
-            return 0, safeL10n("rhm_map_crop_state_ready", "Ready"), "READY"
+            return 0, safeL10n("rh_map_crop_state_ready", "Ready"), "READY"
         end
-        return 0, safeL10n("rhm_status_ended", "Ended"), "ENDED"
+        return 0, safeL10n("rh_status_ended", "Ended"), "ENDED"
     end
-    return 0, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare"), "BARE"
+    return 0, safeL10n("rh_map_crop_state_bare", "Tilled / Bare"), "BARE"
 end
 
 local function mapStatusToFilterKey(statusCode)
@@ -257,9 +257,9 @@ end
 
 local function buildFieldBaseLabel(fieldId, isCustom, customIndex, clusterMembers)
     if isCustom then
-        return string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), customIndex or math.abs(fieldId or 1))
+        return string.format(safeL10n("rh_map_field_custom_fmt", "Custom Field #%d"), customIndex or math.abs(fieldId or 1))
     end
-    local lbl = string.format(safeL10n("rhm_field_format", "Field %d"), fieldId or 0)
+    local lbl = string.format(safeL10n("rh_field_format", "Field %d"), fieldId or 0)
     if clusterMembers and #clusterMembers > 1 then
         lbl = string.format("%s (%s)", lbl, table.concat(clusterMembers, ", "))
     end
@@ -269,11 +269,11 @@ end
 local function buildTypeBadge(isContract, isActiveContract)
     if isContract then
         if isActiveContract then
-            return safeL10n("rhm_fields_contract", "Contract"), COLOR_CYAN
+            return safeL10n("rh_fields_contract", "Contract"), COLOR_CYAN
         end
-        return safeL10n("rhm_fields_contract_past", "Past Contract"), COLOR_DIM
+        return safeL10n("rh_fields_contract_past", "Past Contract"), COLOR_DIM
     end
-    return safeL10n("rhm_fields_owned", "Owned"), COLOR_NEUTRAL
+    return safeL10n("rh_fields_owned", "Owned"), COLOR_NEUTRAL
 end
 
 local function addEmptyBucketOp(opsMap, masterFid, cropName, opEntry)
@@ -369,8 +369,8 @@ local function buildCombineDisplayNames(farm)
     for _, k in ipairs(keys) do
         local fInfo = farm.fleetStats and farm.fleetStats[k]
         local rawBase = (fInfo and fInfo.name and fInfo.name ~= "" and fInfo.name) or k
-        local baseName = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix)
-            and RHM_HarvestTracker.stripHelperSuffix(rawBase) or rawBase
+        local baseName = (RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix)
+            and RH_HarvestTracker.stripHelperSuffix(rawBase) or rawBase
         modelCount[baseName] = (modelCount[baseName] or 0) + 1
         if modelCount[baseName] > 1 then
             displayNames[k] = string.format("%s #%d", baseName, modelCount[baseName])
@@ -381,7 +381,7 @@ local function buildCombineDisplayNames(farm)
     return displayNames
 end
 
-function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear, sys, isLossEnabled)
+function RH_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear, sys, isLossEnabled)
     local farm = tracker:getFarmData(farmId)
     local fieldList = (tracker.getFarmFields and tracker:getFarmFields(farmId)) or {}
     local rawHistory = (farm and farm.seasonHistory) or {}
@@ -401,9 +401,9 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
             local harvMassKg = resolveSafeMassKg(harvL, rec.harvestedMassKg, cDen, isStraw)
             local harvT = harvMassKg * 0.001
             local rawRecName = (rec.machineName and rec.machineName ~= "") and rec.machineName or nil
-            local cleanRecName = rawRecName and ((RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) and RHM_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
+            local cleanRecName = rawRecName and ((RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix) and RH_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
             local mLbl = cleanRecName
-                or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rhm_fields_op_archived", "Archived"))
+                or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rh_fields_op_archived", "Archived"))
             local opEntry = {
                 isStraw = isStraw,
                 isLive = false,
@@ -411,7 +411,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 machineKey = rec.machineKey or "",
                 cropName = cName,
                 cropDisplay = formatCropDisplayName(cName),
-                typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
+                typeLabel = isStraw and safeL10n("rh_fields_op_straw", "Straw") or safeL10n("rh_fields_op_harvest", "Harvest"),
                 machine = mLbl,
                 areaHa = rec.areaHa or 0,
                 harvL = harvL,
@@ -466,7 +466,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                     machineKey = machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
-                    typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
+                    typeLabel = isStraw and safeL10n("rh_fields_op_straw", "Straw") or safeL10n("rh_fields_op_harvest", "Harvest"),
                     machine = mName,
                     areaHa = mTrip.harvestedAreaHa or 0,
                     harvL = harvL,
@@ -527,7 +527,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
         else
             local bioVol = harvL + lostL
             local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
-            local rank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
+            local rank = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
             local yieldTha = (hArea > 0.001) and (harvT / hArea) or 0
 
             local cov, cropAreaHa, remHa, realFieldAreaHa, isScanned = tracker:getFieldHarvestProgress(farmId, f.fieldId, cName, hArea)
@@ -548,11 +548,11 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
 
             local cropDisplay = formatCropDisplayName(cName)
             local cropMargin = grossRev - fuelExp - money
-            local dom = RHM_HarvestTracker.getDominantLossFactor(f.reasons)
-            local rKey = "rhm_cause_" .. tostring(dom or "speed")
+            local dom = RH_HarvestTracker.getDominantLossFactor(f.reasons)
+            local rKey = "rh_cause_" .. tostring(dom or "speed")
             local rSum = (f.reasons and ((f.reasons.speed or 0) + (f.reasons.settings or 0) + (f.reasons.moisture or 0) + (f.reasons.wear or 0) + (f.reasons.slope or 0))) or 0
             if (not isLossEnabled) or (lostL <= 0.001 and rSum <= 0.001) then
-                rKey = "rhm_cause_none"
+                rKey = "rh_cause_none"
             end
             local typeLbl, typeCol = buildTypeBadge(isContract, isActiveContract)
             local opKey = string.format("%d_%s", f.fieldId or 0, string.upper(tostring(cName)))
@@ -577,15 +577,15 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
                 realFieldAreaHa = realFieldAreaHa or f.nominalAreaHa or 0,
                 progressPct = displayCov,
                 harvestedAreaHa = hArea,
-                area = RHM_UnitConverter.formatArea((cropAreaHa and cropAreaHa > 0 and cropAreaHa) or (f.nominalAreaHa and f.nominalAreaHa > 0 and f.nominalAreaHa) or hArea, sys),
+                area = RH_UnitConverter.formatArea((cropAreaHa and cropAreaHa > 0 and cropAreaHa) or (f.nominalAreaHa and f.nominalAreaHa > 0 and f.nominalAreaHa) or hArea, sys),
                 crop = cropDisplay,
                 cropCellText = cropDisplay,
                 rawCrop = cName,
                 harvestedLiters = harvL,
                 harvestedTons = harvT,
-                harvested = (harvL > 0) and RHM_UnitConverter.formatMass(harvT, sys) or "--",
+                harvested = (harvL > 0) and RH_UnitConverter.formatMass(harvT, sys) or "--",
                 yieldTha = yieldTha,
-                yield = (yieldTha > 0) and RHM_UnitConverter.formatYield(yieldTha, sys) or "--",
+                yield = (yieldTha > 0) and RH_UnitConverter.formatYield(yieldTha, sys) or "--",
                 lostLiters = isLossEnabled and lostL or 0,
                 lostTons = (isLossEnabled and lostL > 0) and (lostL * cDen) or 0,
                 lossPct = isLossEnabled and lossPct or 0,
@@ -646,7 +646,7 @@ function RHM_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear
     return fieldItems, strawBuckets
 end
 
-function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, currentYear, sys, isLossEnabled)
+function RH_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, currentYear, sys, isLossEnabled)
     local farm = tracker:getFarmData(farmId)
     local rawHistory = (farm and farm.seasonHistory) or {}
     local liveScanner = (numYear == currentYear) and g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner or nil
@@ -706,7 +706,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
             local cName = rec.cropName or "--"
             local isStraw = isStrawRecordCrop(cName)
             local isOwned, isContract = resolveFieldOwnership(masterFid, farmId, rec.isContract == true)
-            local isGhost = (not isContract) and RHM_HarvestTracker and RHM_HarvestTracker.isGhostNonFieldId and RHM_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
+            local isGhost = (not isContract) and RH_HarvestTracker and RH_HarvestTracker.isGhostNonFieldId and RH_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
             if not isGhost then
                 local area = rec.areaHa or 0
                 local harvL = rec.harvested or 0
@@ -721,10 +721,10 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 local fieldFuel = (fuelUsed > 0 and fuelUsed or (area * 18.0)) * 1.45
 
                 local rawRecName = (rec.machineName and rec.machineName ~= "") and rec.machineName or nil
-                local cleanRecName = rawRecName and ((RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix) and RHM_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
+                local cleanRecName = rawRecName and ((RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix) and RH_HarvestTracker.stripHelperSuffix(rawRecName) or rawRecName) or nil
                 local hasNamed = (cleanRecName ~= nil and cleanRecName ~= "")
                 local mLbl = cleanRecName
-                    or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rhm_fields_op_archived", "Archived"))
+                    or string.format("%s (%s)", formatCropDisplayName(cName), safeL10n("rh_fields_op_archived", "Archived"))
                 local opEntry = {
                     isStraw = isStraw,
                     isLive = false,
@@ -732,7 +732,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     machineKey = rec.machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
-                    typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
+                    typeLabel = isStraw and safeL10n("rh_fields_op_straw", "Straw") or safeL10n("rh_fields_op_harvest", "Harvest"),
                     machine = mLbl,
                     areaHa = area,
                     harvL = harvL,
@@ -879,7 +879,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 if area >= 0.04 or harvL >= 250 or hasStrawSub then
                     local masterFid, liveMems = resolveLiveMasterAndMembers(fId)
                     local isOwned, isContract = resolveFieldOwnership(masterFid, farmId, fStat.isContract == true)
-                    local isGhost = (not isContract) and RHM_HarvestTracker and RHM_HarvestTracker.isGhostNonFieldId and RHM_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
+                    local isGhost = (not isContract) and RH_HarvestTracker and RH_HarvestTracker.isGhostNonFieldId and RH_HarvestTracker.isGhostNonFieldId(masterFid, farmId)
                     if not isGhost then
                         if hasStrawSub then
                             local sL = ss.harvestedLiters or 0
@@ -1099,7 +1099,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                     machineKey = machineKey or "",
                     cropName = cName,
                     cropDisplay = formatCropDisplayName(cName),
-                    typeLabel = isStraw and safeL10n("rhm_fields_op_straw", "Straw") or safeL10n("rhm_fields_op_harvest", "Harvest"),
+                    typeLabel = isStraw and safeL10n("rh_fields_op_straw", "Straw") or safeL10n("rh_fields_op_harvest", "Harvest"),
                     machine = mName,
                     areaHa = areaHa,
                     harvL = harvL,
@@ -1269,8 +1269,8 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                         local cName = cInfo.cropName or cInfo.cropKey or "--"
                         local gk = string.format("%d_%s_%s", masterFid, string.upper(tostring(cName)), isContract and "1" or "0")
                         local isLargest = (maxCropArea > 0 and math.abs((cInfo.totalAreaHa or 0) - maxCropArea) < 0.001)
-                        local isPatchSignificant = (RHM_FieldScanner and RHM_FieldScanner.isSignificantCropPatch)
-                            and RHM_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, isLargest)
+                        local isPatchSignificant = (RH_FieldScanner and RH_FieldScanner.isSignificantCropPatch)
+                            and RH_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, isLargest)
                             or ((cInfo.totalAreaHa or 0) >= 0.05)
                         if (cInfo.stateKey == "ready" or cInfo.stateKey == "growing") and (aggregatedMap[gk] ~= nil or isPatchSignificant) then
                             if aggregatedMap[gk] then
@@ -1387,7 +1387,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
             local yieldTha = (area > 0.001) and (harvT / area) or 0
             local bioVol = harvL + lostL
             local lossPct = (bioVol > 0) and ((lostL / bioVol) * 100.0) or 0
-            local rk = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
+            local rk = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
 
             local masterId, members = resolveLiveMasterAndMembers(fId)
             if (not members or #members <= 1) and agg.clusterMembers and #agg.clusterMembers > 1 then
@@ -1423,10 +1423,10 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
 
             local cropDisplay = formatCropDisplayName(cName)
             local cropMargin = agg.grossRevenue - agg.fuelExpense - money
-            local dom = RHM_HarvestTracker.getDominantLossFactor(agg.reasons)
-            local reasonKey = "rhm_cause_" .. tostring(dom or "speed")
+            local dom = RH_HarvestTracker.getDominantLossFactor(agg.reasons)
+            local reasonKey = "rh_cause_" .. tostring(dom or "speed")
             if (not isLossEnabled) or (lostL <= 0.001) then
-                reasonKey = "rhm_cause_none"
+                reasonKey = "rh_cause_none"
             end
             local typeLbl, typeCol = buildTypeBadge(isContract, isActContract)
 
@@ -1450,15 +1450,15 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
                 realFieldAreaHa = realFieldAreaHa,
                 progressPct = displayCov,
                 harvestedAreaHa = area,
-                area = RHM_UnitConverter.formatArea((nominalArea > 0 and nominalArea) or area, sys),
+                area = RH_UnitConverter.formatArea((nominalArea > 0 and nominalArea) or area, sys),
                 crop = cropDisplay,
                 cropCellText = cropDisplay,
                 rawCrop = cName,
                 harvestedLiters = harvL,
                 harvestedTons = harvT,
-                harvested = (harvL > 0) and RHM_UnitConverter.formatMass(harvT, sys) or "--",
+                harvested = (harvL > 0) and RH_UnitConverter.formatMass(harvT, sys) or "--",
                 yieldTha = yieldTha,
-                yield = (yieldTha > 0) and RHM_UnitConverter.formatYield(yieldTha, sys) or "--",
+                yield = (yieldTha > 0) and RH_UnitConverter.formatYield(yieldTha, sys) or "--",
                 lostLiters = isLossEnabled and lostL or 0,
                 lostTons = (isLossEnabled and lostL > 0) and (lostL * resolveCropDensity(cName, false)) or 0,
                 lossPct = isLossEnabled and lossPct or 0,
@@ -1488,7 +1488,7 @@ function RHM_HarvestHistoryFields:buildSeasonItems(tracker, farmId, numYear, cur
     return sFieldItems, strawBuckets
 end
 
-function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBuckets, sys, isLossEnabled, isCurrentPeriod)
+function RH_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBuckets, sys, isLossEnabled, isCurrentPeriod)
     local byField = {}
     for _, item in ipairs(items) do
         local fid = item.fieldId or 0
@@ -1514,7 +1514,7 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
             local isContract = bucket.isContract == true
             local isOwned = bucket.isOwned == true and (not isContract)
             local typeLbl, typeCol = buildTypeBadge(isContract, false)
-            local statusStr = safeL10n("rhm_status_completed", "Harvested")
+            local statusStr = safeL10n("rh_status_completed", "Harvested")
             target = {
                 isOverview = false,
                 fieldId = fid,
@@ -1534,9 +1534,9 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
                 realFieldAreaHa = bucket.strawAreaHa or 0,
                 progressPct = 100.0,
                 harvestedAreaHa = bucket.strawAreaHa or 0,
-                area = RHM_UnitConverter.formatArea(bucket.strawAreaHa or 0, sys),
-                crop = safeL10n("rhm_crop_straw_windrow", "Straw Windrow"),
-                cropCellText = safeL10n("rhm_crop_straw_windrow", "Straw Windrow"),
+                area = RH_UnitConverter.formatArea(bucket.strawAreaHa or 0, sys),
+                crop = safeL10n("rh_crop_straw_windrow", "Straw Windrow"),
+                cropCellText = safeL10n("rh_crop_straw_windrow", "Straw Windrow"),
                 rawCrop = "STRAW",
                 harvestedLiters = 0,
                 harvestedTons = 0,
@@ -1558,7 +1558,7 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
                 rankDisplay = "--",
                 operationsCount = 0,
                 sessionDuration = 0,
-                dominantCauseText = safeL10n("rhm_cause_none", "Optimal Operation"),
+                dominantCauseText = safeL10n("rh_cause_none", "Optimal Operation"),
                 reasons = { speed = 0, settings = 0, moisture = 0, wear = 0, slope = 0 },
                 opsLog = {},
             }
@@ -1587,13 +1587,13 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
                 local totalMargin = (target.cropNetMargin or 0) + strawMargin
                 target.rawMoney = totalMargin
                 target.money = formatMoneySigned(totalMargin)
-                local massTxt = RHM_UnitConverter.formatMass(target.strawMassT, sys)
-                local suffix = string.format(safeL10n("rhm_fields_straw_inline", "+Straw %s"), massTxt)
+                local massTxt = RH_UnitConverter.formatMass(target.strawMassT, sys)
+                local suffix = string.format(safeL10n("rh_fields_straw_inline", "+Straw %s"), massTxt)
                 target.cropCellText = string.format("%s (%s)", target.crop or "--", suffix)
             else
                 target.rawMoney = strawMargin
                 target.money = formatMoneySigned(strawMargin)
-                target.harvested = (target.strawLiters > 0) and RHM_UnitConverter.formatMass(target.strawMassT, sys) or "--"
+                target.harvested = (target.strawLiters > 0) and RH_UnitConverter.formatMass(target.strawMassT, sys) or "--"
             end
 
             if bucket.strawOps and #bucket.strawOps > 0 then
@@ -1642,8 +1642,8 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
                 isLive = false,
                 cropName = item.rawCrop,
                 cropDisplay = item.crop,
-                typeLabel = safeL10n("rhm_fields_op_harvest", "Harvest"),
-                machine = string.format("%s (%d %s)", item.crop or "--", nOps, safeL10n("rhm_ops_many", "harvests")),
+                typeLabel = safeL10n("rh_fields_op_harvest", "Harvest"),
+                machine = string.format("%s (%d %s)", item.crop or "--", nOps, safeL10n("rh_ops_many", "harvests")),
                 areaHa = item.harvestedAreaHa or 0,
                 harvL = item.harvestedLiters or 0,
                 harvT = item.harvestedTons or 0,
@@ -1654,20 +1654,20 @@ function RHM_HarvestHistoryFields:attachStrawAndFinalizeItems(items, strawBucket
         end
         if (not hasStrawOp) and item.hasStrawData and (item.strawLiters or 0) > 50 then
             local sOps = math.max(1, item.strawOpsCount or 1)
-            local sLbl = safeL10n("rhm_fields_op_straw", "Straw")
+            local sLbl = safeL10n("rh_fields_op_straw", "Straw")
             table.insert(item.opsLog, {
                 isStraw = true,
                 isLive = false,
                 cropName = "STRAW",
                 cropDisplay = sLbl,
                 typeLabel = sLbl,
-                machine = string.format("%s (%d %s)", sLbl, sOps, safeL10n("rhm_ops_many", "harvests")),
+                machine = string.format("%s (%d %s)", sLbl, sOps, safeL10n("rh_ops_many", "harvests")),
                 areaHa = item.strawAreaHa or 0,
                 harvL = item.strawLiters or 0,
                 harvT = item.strawMassT or 0,
                 lostL = item.strawLostL or 0,
                 bioVol = (item.strawLiters or 0) + (item.strawLostL or 0),
-                rank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(item.strawLossPct or 0) or "A",
+                rank = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(item.strawLossPct or 0) or "A",
             })
         end
 
@@ -1687,7 +1687,7 @@ local CONSOLIDATE_STATUS_PRIORITY = {
     UNKNOWN     = 8,
 }
 
-function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEnabled, isCurrentPeriod)
+function RH_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEnabled, isCurrentPeriod)
     local groups = {}
     local groupOrder = {}
     for _, item in ipairs(cropItems or {}) do
@@ -1794,16 +1794,16 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
             local bioVol = sumHarvL + sumLostL
             local lossPct = (bioVol > 0) and ((sumLostL / bioVol) * 100.0) or 0
             local yieldTha = (sumHarvArea > 0.001) and (sumHarvT / sumHarvArea) or 0
-            local rk = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
+            local rk = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
             local covPct = (displayNom > 0.01) and math.min(100.0, (sumHarvArea / displayNom) * 100.0) or (primary.progressPct or 0)
             local totalMargin = sumCropMargin + sumStrawMargin
-            local dom = RHM_HarvestTracker.getDominantLossFactor(sumReasons)
-            local rKey = ((not isLossEnabled) or (sumLostL <= 0.001)) and "rhm_cause_none" or ("rhm_cause_" .. tostring(dom or "speed"))
+            local dom = RH_HarvestTracker.getDominantLossFactor(sumReasons)
+            local rKey = ((not isLossEnabled) or (sumLostL <= 0.001)) and "rh_cause_none" or ("rh_cause_" .. tostring(dom or "speed"))
 
-            local cropCell = string.format(safeL10n("rhm_fields_more_crops_fmt", "%s (+%d)"), primary.crop or "--", #crops - 1)
+            local cropCell = string.format(safeL10n("rh_fields_more_crops_fmt", "%s (+%d)"), primary.crop or "--", #crops - 1)
             if hasStraw and sumStrawMassT > 0.05 then
-                local sMass = RHM_UnitConverter.formatMass(sumStrawMassT, sys)
-                cropCell = string.format("%s, %s", cropCell, string.format(safeL10n("rhm_fields_straw_inline", "+Straw %s"), sMass))
+                local sMass = RH_UnitConverter.formatMass(sumStrawMassT, sys)
+                cropCell = string.format("%s, %s", cropCell, string.format(safeL10n("rh_fields_straw_inline", "+Straw %s"), sMass))
             end
 
             local strawBio = sumStrawL + sumStrawLostL
@@ -1851,15 +1851,15 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
                 realFieldAreaHa = (maxRealArea > 0) and maxRealArea or displayNom,
                 progressPct = covPct,
                 harvestedAreaHa = sumHarvArea,
-                area = RHM_UnitConverter.formatArea((maxRealArea > 0 and maxRealArea) or displayNom, sys),
-                crop = safeL10n("rhm_fields_all_crops", "All Crops"),
+                area = RH_UnitConverter.formatArea((maxRealArea > 0 and maxRealArea) or displayNom, sys),
+                crop = safeL10n("rh_fields_all_crops", "All Crops"),
                 cropCellText = cropCell,
                 rawCrop = "ALL",
                 harvestedLiters = sumHarvL,
                 harvestedTons = sumHarvT,
-                harvested = (sumHarvL > 0) and RHM_UnitConverter.formatMass(sumHarvT, sys) or "--",
+                harvested = (sumHarvL > 0) and RH_UnitConverter.formatMass(sumHarvT, sys) or "--",
                 yieldTha = yieldTha,
-                yield = (yieldTha > 0) and RHM_UnitConverter.formatYield(yieldTha, sys) or "--",
+                yield = (yieldTha > 0) and RH_UnitConverter.formatYield(yieldTha, sys) or "--",
                 lostLiters = isLossEnabled and sumLostL or 0,
                 lostTons = isLossEnabled and sumLostT or 0,
                 lossPct = isLossEnabled and lossPct or 0,
@@ -1900,13 +1900,13 @@ function RHM_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEna
     return result
 end
 
-RHM_HarvestHistoryFields._formatCropDisplayName = formatCropDisplayName
-RHM_HarvestHistoryFields._resolveCropPricePerLiter = resolveCropPricePerLiter
-RHM_HarvestHistoryFields._resolveCropDensity = resolveCropDensity
-RHM_HarvestHistoryFields._isStrawRecordCrop = isStrawRecordCrop
-RHM_HarvestHistoryFields._isStrawProducingCrop = isStrawProducingCrop
-RHM_HarvestHistoryFields._sortFieldItems = sortFieldItems
-RHM_HarvestHistoryFields._mapStatusToFilterKey = mapStatusToFilterKey
-RHM_HarvestHistoryFields._buildFieldBaseLabel = buildFieldBaseLabel
-RHM_HarvestHistoryFields._buildTypeBadge = buildTypeBadge
-RHM_HarvestHistoryFields._buildCombineDisplayNames = buildCombineDisplayNames
+RH_HarvestHistoryFields._formatCropDisplayName = formatCropDisplayName
+RH_HarvestHistoryFields._resolveCropPricePerLiter = resolveCropPricePerLiter
+RH_HarvestHistoryFields._resolveCropDensity = resolveCropDensity
+RH_HarvestHistoryFields._isStrawRecordCrop = isStrawRecordCrop
+RH_HarvestHistoryFields._isStrawProducingCrop = isStrawProducingCrop
+RH_HarvestHistoryFields._sortFieldItems = sortFieldItems
+RH_HarvestHistoryFields._mapStatusToFilterKey = mapStatusToFilterKey
+RH_HarvestHistoryFields._buildFieldBaseLabel = buildFieldBaseLabel
+RH_HarvestHistoryFields._buildTypeBadge = buildTypeBadge
+RH_HarvestHistoryFields._buildCombineDisplayNames = buildCombineDisplayNames

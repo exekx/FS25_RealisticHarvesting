@@ -1,12 +1,12 @@
--- EN: Multiplayer initial stream and incremental update stream synchronization for rhm_Combine.
+-- EN: Multiplayer initial stream and incremental update stream synchronization for RH_Combine.
 --     Unifies the 37-field HUD telemetry payload across all write/read/skip paths while preserving
 --     exact wire bit order for initial connect (6-field settings) and live updates (7-field settings).
--- UA: Мережева синхронізація початкового потоку та інкрементальних оновлень для rhm_Combine.
+-- UA: Мережева синхронізація початкового потоку та інкрементальних оновлень для RH_Combine.
 --     Уніфікує 37-польовий блок телеметрії HUD зі збереженням точного побітового порядку протоколу.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
-local rhm_bitAND = RH_BitUtil.band
+local rh_bitAND = RH_BitUtil.band
 
 -- Pre-allocated reason key order (zero allocations in stream serialization loops)
 local TRIP_REASON_KEYS = { "speed", "settings", "moisture", "wear", "slope" }
@@ -193,16 +193,16 @@ local function readTelemetryPayload(streamId, spec)
 end
 
 ---Початкова синхронізація: Сервер пише дані коли клієнт підключається
-function rhm_Combine:onWriteStream(streamId, connection)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:onWriteStream(streamId, connection)
+    local spec = self.spec_rh_Combine
     if spec and connection ~= nil then
         if spec._sentDataRevByConn then spec._sentDataRevByConn[connection] = spec._dataRev or 0 end
         if spec._sentSettingsRevByConn then spec._sentSettingsRevByConn[connection] = spec._settingsRev or 0 end
     end
-    streamWriteString(streamId, spec and RHM_HarvestTracker.getMachineKey(self) or "")
+    streamWriteString(streamId, spec and RH_HarvestTracker.getMachineKey(self) or "")
     if not spec or not spec.data then
         writeTelemetryPayload(streamId, nil, nil)
-        -- RHM_CombineMemory: write defaults (initial connect uses 6 UInt8s without concave)
+        -- RH_CombineMemory: write defaults (initial connect uses 6 UInt8s without concave)
         streamWriteUInt8(streamId, 50)   -- fan
         streamWriteUInt8(streamId, 50)   -- rotor
         streamWriteUInt8(streamId, 50)   -- upperSieve
@@ -221,7 +221,7 @@ function rhm_Combine:onWriteStream(streamId, connection)
     -- HUD data (37 fields)
     writeTelemetryPayload(streamId, spec, spec.data)
 
-    -- RHM_CombineMemory settings (initial connect: 6 UInt8s without concave)
+    -- RH_CombineMemory settings (initial connect: 6 UInt8s without concave)
     local mem = spec.combineMemory
     if mem then
         streamWriteUInt8(streamId, mem.currentSettings.fan or 50)
@@ -280,13 +280,13 @@ function rhm_Combine:onWriteStream(streamId, connection)
 end
 
 ---Початкова синхронізація: Клієнт читає дані при підключенні
-function rhm_Combine:onReadStream(streamId, connection)
-    local spec = self.spec_rhm_Combine
+function RH_Combine:onReadStream(streamId, connection)
+    local spec = self.spec_rh_Combine
     local machineId = streamReadString(streamId)
     if spec and machineId ~= nil and machineId ~= "" then spec.machineId = machineId end
-    if not spec or spec.isRhmCombine == false then
+    if not spec or spec.isRhCombine == false then
         skipTelemetryPayload(streamId)
-        -- RHM_CombineMemory defaults (skip 6 UInt8s without concave)
+        -- RH_CombineMemory defaults (skip 6 UInt8s without concave)
         for _ = 1, 6 do streamReadUInt8(streamId) end
         streamReadString(streamId)
         streamReadBool(streamId)
@@ -312,9 +312,9 @@ function rhm_Combine:onReadStream(streamId, connection)
 
     -- HUD data (37 fields)
     readTelemetryPayload(streamId, spec)
-    rhm_Combine.notifyBlockedState(self, spec)
+    RH_Combine.notifyBlockedState(self, spec)
 
-    -- RHM_CombineMemory settings (initial connect: 6 UInt8s without concave)
+    -- RH_CombineMemory settings (initial connect: 6 UInt8s without concave)
     local fan = streamReadUInt8(streamId) or 50
     local rotor = streamReadUInt8(streamId) or 50
     local upperSieve = streamReadUInt8(streamId) or 50
@@ -329,7 +329,7 @@ function rhm_Combine:onReadStream(streamId, connection)
 
     if machineId == nil or currentCrop == nil then
         local vName = (self.getFullName and self:getFullName()) or tostring(self.configFileName or "unknown")
-        Logging.warning("RHM: Network stream mismatch detected while syncing '%s' (another mod or 32-dirtyFlag limit shifted the packet).", tostring(vName))
+        Logging.warning("RH: Network stream mismatch detected while syncing '%s' (another mod or 32-dirtyFlag limit shifted the packet).", tostring(vName))
     end
 
     if spec.combineMemory then
@@ -387,7 +387,7 @@ function rhm_Combine:onReadStream(streamId, connection)
             local farmData = tracker:getFarmData(farmId)
             if farmData then
                 farmData.combineTrips = farmData.combineTrips or {}
-                local machineKey = RHM_HarvestTracker.getMachineKey(self)
+                local machineKey = RH_HarvestTracker.getMachineKey(self)
                 if machineKey then
                     farmData.combineTrips[machineKey] = trip
                 end
@@ -395,25 +395,25 @@ function rhm_Combine:onReadStream(streamId, connection)
         end
     end
 
-    rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
-    rhm_Combine.syncDashboardBridge(self, spec)
+    RH_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
+    RH_Combine.syncDashboardBridge(self, spec)
 end
 
 ---Постійна синхронізація: Клієнт читає оновлення від сервера
-function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
+function RH_Combine:onReadUpdateStream(streamId, timestamp, connection)
     if not connection:getIsServer() then
         return
     end
 
-    local spec = self.spec_rhm_Combine
-    local _perfDiag = RHM_DiagnosticTool
+    local spec = self.spec_rh_Combine
+    local _perfDiag = RH_DiagnosticTool
     local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
     -- Читаємо прапорці оновлення завжди (навіть при not spec, щоб не зсунути потік на 2 біти)
     local hasDataUpdate = streamReadBool(streamId)
     local hasSettingsUpdate = streamReadBool(streamId)
 
-    if not spec or spec.isRhmCombine == false then
+    if not spec or spec.isRhCombine == false then
         if hasDataUpdate then
             skipTelemetryPayload(streamId)
             if streamReadBool(streamId) then
@@ -437,7 +437,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
         local prevClogState = (spec.data and spec.data.clogState) or 0
         readTelemetryPayload(streamId, spec)
         if spec.data.clogState == 3 and prevClogState ~= 3 then
-            local carrierToStop = rhm_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
+            local carrierToStop = RH_Combine.getMotorizedCarrier(self) or self.rootVehicle or self
             if carrierToStop then
                 if carrierToStop.setCruiseControlState ~= nil and Drivable ~= nil then
                     carrierToStop:setCruiseControlState(Drivable.CRUISECONTROL_STATE_OFF, true)
@@ -447,7 +447,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
                 end
             end
         end
-        rhm_Combine.notifyBlockedState(self, spec)
+        RH_Combine.notifyBlockedState(self, spec)
 
         -- Active machine trip odometer (compact 14-field update block)
         if streamReadBool(streamId) then
@@ -475,7 +475,7 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
     end
 
     if hasSettingsUpdate then
-        -- RHM_CombineMemory settings (update stream: 7 UInt8s including concave)
+        -- RH_CombineMemory settings (update stream: 7 UInt8s including concave)
         local fan = streamReadUInt8(streamId) or 50
         local rotor = streamReadUInt8(streamId) or 50
         local upperSieve = streamReadUInt8(streamId) or 50
@@ -516,9 +516,9 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
         local nowMs = g_time or 0
         if (nowMs - (spec._clientMoistureTimer or 0)) >= 1200 or spec.data == nil or spec.data.moistureMode == nil then
             spec._clientMoistureTimer = nowMs
-            rhm_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
+            RH_Combine.refreshMoistureTelemetry(self, spec, nil, false, true)
         end
-        rhm_Combine.syncDashboardBridge(self, spec)
+        RH_Combine.syncDashboardBridge(self, spec)
         if _perfT0 ~= nil then
             _perfDiag.perfCount("netReadPkts", 1)
             _perfDiag.perfSample("netRead", (getTimeSec() - _perfT0) * 1000.0)
@@ -527,24 +527,24 @@ function rhm_Combine:onReadUpdateStream(streamId, timestamp, connection)
 end
 
 ---Постійна синхронізація: Сервер пише оновлення до клієнта
-function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
+function RH_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
     if connection:getIsServer() then
         return
     end
 
-    local spec = self.spec_rhm_Combine
+    local spec = self.spec_rh_Combine
     if not spec then
         streamWriteBool(streamId, false)
         streamWriteBool(streamId, false)
         return
     end
-    local _perfDiag = RHM_DiagnosticTool
+    local _perfDiag = RH_DiagnosticTool
     local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
     -- Перевіряємо чи є зміни (GIANTS Engine 10: single shared dirtyFlag + revision tracking)
     local isOurFlagDirty = false
     if type(spec.dirtyFlag) == "number" and spec.dirtyFlag > 0 and spec.dirtyFlag <= 2147483648 then
-        isOurFlagDirty = rhm_bitAND(dirtyMask, spec.dirtyFlag) ~= 0
+        isOurFlagDirty = rh_bitAND(dirtyMask, spec.dirtyFlag) ~= 0
     end
 
     local hasDataUpdate = false
@@ -599,7 +599,7 @@ function rhm_Combine:onWriteUpdateStream(streamId, connection, dirtyMask)
     end
 
     if hasSettingsUpdate then
-        -- RHM_CombineMemory settings (update stream: 7 UInt8s including concave)
+        -- RH_CombineMemory settings (update stream: 7 UInt8s including concave)
         local mem = spec.combineMemory
         if mem then
             streamWriteUInt8(streamId, mem.currentSettings.fan or 50)

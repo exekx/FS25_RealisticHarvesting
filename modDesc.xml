@@ -14,7 +14,7 @@
 
 Features:
 - Real crop-data engine load physics (throughput t/h, stem/straw load, soil digging drag, weed resistance, 3D body gyroscope hillside leveling & wear integration)
-- Built-in 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with hopper/trailer tracking, optional External Sync, and 2 custom 3D handheld probes (RHM ProGrain M1 & RHM TerraProbe S1)
+- Built-in 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with hopper/trailer tracking, optional External Sync, and 2 custom 3D handheld probes (RH ProGrain M1 & RH TerraProbe S1)
 - 3 Selectable Speed Governor Modes: Adaptive (Look-Ahead up to 9 m with tramline hysteresis), By Machine Tier, and Classic
 - Equilibrium Feederhouse & Drum Clogging (35% warning, 65% slip-clutch, 100% hard jam) with cab reverse (RShift+B), on-foot clearing (RShift+C) & audio feedback (AI workers immune)
 - Compact (4-Cell) & Yield Monitor (8-Cell) HUD with magnetic F1/Control Group docking, live flow (kg/s), yield (t/ha, bu/ac), field progress %, moisture, weeds & loss grades [A-D]
@@ -22,10 +22,10 @@ Features:
 - Fullscreen 5-tab Harvest Records hub (Right Shift + J): Current Trip, redesigned Farm Fields + in-place Field Dossier (straw tracking & contract status), Combine Fleet, Season Analytics & 3-layer RH Map
 - 4-Tier Electronics Packages (Mechanical, Loss Sensors, Yield & Moisture Telemetry, Auto-Optimize Pro + AUTO-TUNE) and multi-tier AI helper auto-tuning
 - Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
-- Full multiplayer sync, native cab dashboard channels (rhm.*), 21 actions (13 mappable calibration inputs), 13-page ESC help guide & 27 languages
+- Full multiplayer sync, native cab dashboard channels (rh.*), 21 actions (13 mappable calibration inputs), 13-page ESC help guide & 27 languages
 
 Changelog 1.6.5.4:
-- ADDED: Native 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with 3-zone +4.0% threshold balance, Built-in (RHM) / External Sync source toggle, hopper & trailer tracking, and 3D handheld probes (RHM ProGrain M1 & RHM TerraProbe S1)
+- ADDED: Native 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with 3-zone +4.0% threshold balance, Built-in (RH) / External Sync source toggle, hopper & trailer tracking, and 3D handheld probes (RH ProGrain M1 & RH TerraProbe S1)
 - ADDED: Fullscreen 3-layer RH Map (Surface Moisture, Soil Moisture, My Fields) with ground-truth merged/custom field scanner and two-phase load-screen prewarming
 - ADDED: Universal 3D body gyroscope hillside leveling (Roll/Pitch separation) and tramline hysteresis (up to 9 m look-ahead) for the Adaptive speed governor
 - IMPROVED: Equilibrium clogging curve, reorganized ESC settings into thematic sections, redesigned Farm Fields with in-place Field Dossier (straw & contract tracking), unified 4-tier electronics/HUD/settings terminology, 13-page ESC Help Guide, and 27-language localization (827 keys)
@@ -37,7 +37,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></en>
 
 Funktionen:
 - Reale Frucht- und Motorlastphysik (Durchsatz t/h, Stroh-/Stängellast, Bodenwiderstand bei Hackfrüchten, Unkrautlast, 3D-Gyroskop-Hangausgleich & Verschleiß-Integration)
-- Integriertes 3-Schichten-Feuchtigkeits- und Mikroklimasystem (Korn, Stroh/Tau, Boden) mit Bunker-/Anhänger-Tracking, optionalem External Sync und 2 eigenen 3D-Handmessgeräten (RHM ProGrain M1 & RHM TerraProbe S1)
+- Integriertes 3-Schichten-Feuchtigkeits- und Mikroklimasystem (Korn, Stroh/Tau, Boden) mit Bunker-/Anhänger-Tracking, optionalem External Sync und 2 eigenen 3D-Handmessgeräten (RH ProGrain M1 & RH TerraProbe S1)
 - 3 wählbare Geschwindigkeitsregler-Modi: Adaptiv (Vorausschau bis 9 m mit Fahrgassen-Hysterese), Nach Maschinenstufe und Klassisch
 - Gleichgewichts-Verstopfungssystem (35% Warnung, 65% Rutschkupplung, 100% Blockade) mit Einzug-Rücklauf (RShift+B), Reinigung zu Fuß (RShift+C) & Soundeffekten (KI-Helfer immun)
 - Kompakt- (4 Felder) & Ertragsmonitor-HUD (8 Felder) mit magnetischem Andocken unter F1/Control Group, Echtzeit-Durchfluss (kg/s), Ertrag (t/ha, bu/ac), Feldfortschritt %, Feuchtigkeit, Unkraut & Effizienznoten [A-D]
@@ -45,10 +45,10 @@ Funktionen:
 - Vollbild-Ernteübersicht mit 5 Tabs (Rechts-Shift + J): Aktuelle Fahrt, überarbeitete Hof-Felder + Feld-Dossier (Stroh- & Vertragsstatus), Flotte, Saison-Analyse & 3-Schichten-RH-Karte
 - 4 Elektronik-Stufen (Mechanisch, Verlustsensoren, Ertrags- & Feuchtigkeitstelemetrie, Auto-Optimize Pro + AUTO-TUNE) sowie mehrstufige KI-Helfer-Anpassung
 - Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
-- Voller Multiplayer-Sync, native Kabinen-Kanäle (rhm.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 13-seitige ESC-Hilfe & 27 Sprachen
+- Voller Multiplayer-Sync, native Kabinen-Kanäle (rh.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 13-seitige ESC-Hilfe & 27 Sprachen
 
 Changelog 1.6.5.4:
-- HINZUGEFÜGT: Integriertes 3-Schichten-Feuchtigkeits- & Mikroklimasystem (Korn, Stroh/Tau, Boden) mit 3-Zonen-Schwelle (+4,0%), Quellenwahl (Integriert / Extern), Bunker-/Anhänger-Tracking & 3D-Messsonden (RHM ProGrain M1 & RHM TerraProbe S1)
+- HINZUGEFÜGT: Integriertes 3-Schichten-Feuchtigkeits- & Mikroklimasystem (Korn, Stroh/Tau, Boden) mit 3-Zonen-Schwelle (+4,0%), Quellenwahl (Integriert / Extern), Bunker-/Anhänger-Tracking & 3D-Messsonden (RH ProGrain M1 & RH TerraProbe S1)
 - HINZUGEFÜGT: Vollbild-3-Schichten-RH-Karte (Oberflächenfeuchte, Bodenfeuchte, Meine Felder) mit Scanner für zusammengelegte/eigene Felder & zweiphasigem Vorladen
 - HINZUGEFÜGT: Universelles 3D-Gyroskop für Hangausgleich (Roll/Pitch getrennt) und Fahrgassen-Hysterese (bis 9 m Vorausschau) im adaptiven Regler
 - VERBESSERT: Gleichgewichts-Verstopfungskurve, neu gegliederte ESC-Einstellungen in thematischen Abschnitten, neue Hof-Felder mit Feld-Dossier (Stroh & Verträge), vereinheitlichte 4-Stufen-/HUD-/Einstellungs-Begriffe, 13-seitige ESC-Hilfe & 27 Sprachen (827 Schlüssel)
@@ -60,7 +60,7 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></de>
 
 Fonctionnalités :
 - Physique de charge moteur basée sur les vraies données de récolte (débit t/h, masse de paille, résistance du sol pour racines, mauvaises herbes, gyroscope 3D de dévers et usure)
-- Système intégré d'humidité et microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec suivi trémie/benne, synchronisation externe optionnelle et 2 sondes portatives 3D (RHM ProGrain M1 & RHM TerraProbe S1)
+- Système intégré d'humidité et microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec suivi trémie/benne, synchronisation externe optionnelle et 2 sondes portatives 3D (RH ProGrain M1 & RH TerraProbe S1)
 - 3 modes de régulateur de vitesse : Adaptatif (anticipation jusqu'à 9 m avec hystérésis de jalonnage), Par Niveau Machine et Classique
 - Système réaliste de bourrage à l'équilibre (35% alerte, 65% limiteur de couple, 100% blocage) avec inversion en cabine (RShift+B), nettoyage à pied (RShift+C) & sons (ouvriers IA immunisés)
 - HUD Compact (4 cases) & Moniteur de Rendement (8 cases) avec ancrage magnétique sous F1/Control Group, débit (kg/s), rendement (t/ha, bu/ac), progression %, humidité, mauvaises herbes et notes [A-D]
@@ -68,10 +68,10 @@ Fonctionnalités :
 - Centre de suivi plein écran à 5 onglets (Shift Droit + J) : Trajet en cours, Champs de la ferme repensés + Dossier de champ (paille & contrats), Flotte, Analyse de saison et Carte RH à 3 couches
 - 4 niveaux d'électronique (Mécanique, Capteurs de pertes, Télémétrie rendement & humidité, Auto-Optimize Pro + AUTO-TUNE) et réglage automatique multi-niveaux des ouvriers IA
 - Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
-- Synchronisation multijoueur complète, canaux cabine natifs (rhm.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 13 pages & 27 langues
+- Synchronisation multijoueur complète, canaux cabine natifs (rh.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 13 pages & 27 langues
 
 Changelog 1.6.5.4 :
-- AJOUT : Système intégré d'humidité & microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec seuil 3 zones (+4,0%), choix Intégré / Externe, suivi trémie/benne et sondes 3D (RHM ProGrain M1 & RHM TerraProbe S1)
+- AJOUT : Système intégré d'humidité & microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec seuil 3 zones (+4,0%), choix Intégré / Externe, suivi trémie/benne et sondes 3D (RH ProGrain M1 & RH TerraProbe S1)
 - AJOUT : Carte RH plein écran à 3 couches (Humidité de surface, Humidité du sol, Mes champs) avec détection des parcelles fusionnées/personnalisées et préchargement en deux phases
 - AJOUT : Gyroscope 3D universel de nivellement en pente (roulis/tangage séparés) et hystérésis de jalonnage (anticipation jusqu'à 9 m) pour le régulateur adaptatif
 - AMÉLIORATION : Courbe d'équilibre du bourrage, paramètres ESC réorganisés en sections thématiques, Champs de la ferme repensés avec Dossier de champ (paille & contrats), terminologie unifiée, aide ESC 13 pages et 27 langues (827 clés)
@@ -84,332 +84,332 @@ GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     <multiplayer supported="true"/>
 
     <specializations>
-        <specialization name="rhm_Combine" className="rhm_Combine" filename="src/rhm_Combine.lua" />
-        <specialization name="rhm_Cutter" className="rhm_Cutter" filename="src/rhm_Cutter.lua" />
+        <specialization name="rh_Combine" className="RH_Combine" filename="src/combine/RH_Combine.lua" />
+        <specialization name="rh_Cutter" className="RH_Cutter" filename="src/combine/RH_Cutter.lua" />
     </specializations>
 
     <actions>
-        <action name="RHM_OPEN_MENU" category="VEHICLE" />
-        <action name="RHM_TOGGLE_HUD" category="VEHICLE" />
-        <action name="RHM_OPEN_HARVEST_MENU" category="ONFOOT VEHICLE MENU" axisType="HALF" ignoreComboMask="false" />
-        <action name="RHM_QUICK_RESET_TRIP" category="VEHICLE" />
-        <action name="RHM_TOGGLE_MOUSE_CURSOR" category="VEHICLE" />
-        <action name="RHM_CLOSE_NOTIFICATION" displayCategory="PLAYER_INTERACTIVE" />
-        <action name="RHM_APPLY_AUTO_CALIB" category="VEHICLE" />
-        <action name="RHM_ROTOR_INC" category="VEHICLE" />
-        <action name="RHM_ROTOR_DEC" category="VEHICLE" />
-        <action name="RHM_CONCAVE_INC" category="VEHICLE" />
-        <action name="RHM_CONCAVE_DEC" category="VEHICLE" />
-        <action name="RHM_FAN_INC" category="VEHICLE" />
-        <action name="RHM_FAN_DEC" category="VEHICLE" />
-        <action name="RHM_UPPER_SIEVE_INC" category="VEHICLE" />
-        <action name="RHM_UPPER_SIEVE_DEC" category="VEHICLE" />
-        <action name="RHM_LOWER_SIEVE_INC" category="VEHICLE" />
-        <action name="RHM_LOWER_SIEVE_DEC" category="VEHICLE" />
-        <action name="RHM_TARGET_LOAD_INC" category="VEHICLE" />
-        <action name="RHM_TARGET_LOAD_DEC" category="VEHICLE" />
-        <action name="RHM_REVERSE_FEEDER" category="VEHICLE" />
-        <action name="RHM_CLEAR_CLOG" category="ONFOOT" />
+        <action name="RH_OPEN_MENU" category="VEHICLE" />
+        <action name="RH_TOGGLE_HUD" category="VEHICLE" />
+        <action name="RH_OPEN_HARVEST_MENU" category="ONFOOT VEHICLE MENU" axisType="HALF" ignoreComboMask="false" />
+        <action name="RH_QUICK_RESET_TRIP" category="VEHICLE" />
+        <action name="RH_TOGGLE_MOUSE_CURSOR" category="VEHICLE" />
+        <action name="RH_CLOSE_NOTIFICATION" displayCategory="PLAYER_INTERACTIVE" />
+        <action name="RH_APPLY_AUTO_CALIB" category="VEHICLE" />
+        <action name="RH_ROTOR_INC" category="VEHICLE" />
+        <action name="RH_ROTOR_DEC" category="VEHICLE" />
+        <action name="RH_CONCAVE_INC" category="VEHICLE" />
+        <action name="RH_CONCAVE_DEC" category="VEHICLE" />
+        <action name="RH_FAN_INC" category="VEHICLE" />
+        <action name="RH_FAN_DEC" category="VEHICLE" />
+        <action name="RH_UPPER_SIEVE_INC" category="VEHICLE" />
+        <action name="RH_UPPER_SIEVE_DEC" category="VEHICLE" />
+        <action name="RH_LOWER_SIEVE_INC" category="VEHICLE" />
+        <action name="RH_LOWER_SIEVE_DEC" category="VEHICLE" />
+        <action name="RH_TARGET_LOAD_INC" category="VEHICLE" />
+        <action name="RH_TARGET_LOAD_DEC" category="VEHICLE" />
+        <action name="RH_REVERSE_FEEDER" category="VEHICLE" />
+        <action name="RH_CLEAR_CLOG" category="ONFOOT" />
     </actions>
 
     <inputBinding>
-        <actionBinding action="RHM_OPEN_MENU">
+        <actionBinding action="RH_OPEN_MENU">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_k" />
         </actionBinding>
-        <actionBinding action="RHM_TOGGLE_HUD">
+        <actionBinding action="RH_TOGGLE_HUD">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_h" />
         </actionBinding>
-        <actionBinding action="RHM_OPEN_HARVEST_MENU">
+        <actionBinding action="RH_OPEN_HARVEST_MENU">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_j" />
         </actionBinding>
-        <actionBinding action="RHM_QUICK_RESET_TRIP">
+        <actionBinding action="RH_QUICK_RESET_TRIP">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_r" />
         </actionBinding>
-        <actionBinding action="RHM_TOGGLE_MOUSE_CURSOR">
+        <actionBinding action="RH_TOGGLE_MOUSE_CURSOR">
             <binding device="KB_MOUSE_DEFAULT" input="MOUSE_BUTTON_MIDDLE" />
         </actionBinding>
-        <actionBinding action="RHM_REVERSE_FEEDER">
+        <actionBinding action="RH_REVERSE_FEEDER">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_b" />
         </actionBinding>
-        <actionBinding action="RHM_CLEAR_CLOG">
+        <actionBinding action="RH_CLEAR_CLOG">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_rshift KEY_c" />
         </actionBinding>
-        <actionBinding action="RHM_CLOSE_NOTIFICATION">
+        <actionBinding action="RH_CLOSE_NOTIFICATION">
             <binding device="KB_MOUSE_DEFAULT" input="MOUSE_BUTTON_LEFT" />
             <binding device="0_XINPUT_GAMEPAD" input="BUTTON_1" />
         </actionBinding>
     </inputBinding>
 
     <extraSourceFiles>
-        <sourceFile filename="src/main.lua" />
+        <sourceFile filename="src/RH_Main.lua" />
     </extraSourceFiles>
 
     <l10n filenamePrefix="translations/l10n"/>
 
     <helpLines>
         <!-- Title category for GUI -->
-        <category title="$l10n_rhm_help_category">
+        <category title="$l10n_rh_help_category">
             <!-- ===== PAGE 1: ENGINE LOAD PHYSICS & SPEED ===== -->
-            <page title="$l10n_rhm_help_overview_title" iconSliceId="rhmUi.tab_overview">
+            <page title="$l10n_rh_help_overview_title" iconSliceId="rhUi.tab_overview">
                 <paragraph>
-                    <title text="$l10n_rhm_help_overview_sub1"/>
-                    <text text="$l10n_rhm_help_overview_1"/>
+                    <title text="$l10n_rh_help_overview_sub1"/>
+                    <text text="$l10n_rh_help_overview_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_overview_sub2"/>
-                    <text text="$l10n_rhm_help_overview_2"/>
+                    <title text="$l10n_rh_help_overview_sub2"/>
+                    <text text="$l10n_rh_help_overview_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_overview_sub3"/>
-                    <text text="$l10n_rhm_help_overview_3"/>
+                    <title text="$l10n_rh_help_overview_sub3"/>
+                    <text text="$l10n_rh_help_overview_3"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_overview_sub4"/>
-                    <text text="$l10n_rhm_help_overview_4"/>
+                    <title text="$l10n_rh_help_overview_sub4"/>
+                    <text text="$l10n_rh_help_overview_4"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 2: INTERACTIVE HUD & TELEMETRY ===== -->
-            <page title="$l10n_rhm_help_hud_title" iconSliceId="rhmUi.tab_hud">
+            <page title="$l10n_rh_help_hud_title" iconSliceId="rhUi.tab_hud">
                 <paragraph>
-                    <title text="$l10n_rhm_help_hud_sub1"/>
-                    <text text="$l10n_rhm_help_hud_1"/>
+                    <title text="$l10n_rh_help_hud_sub1"/>
+                    <text text="$l10n_rh_help_hud_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_hud_sub2"/>
-                    <text text="$l10n_rhm_help_hud_2"/>
+                    <title text="$l10n_rh_help_hud_sub2"/>
+                    <text text="$l10n_rh_help_hud_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_hud_sub3"/>
-                    <text text="$l10n_rhm_help_hud_3"/>
+                    <title text="$l10n_rh_help_hud_sub3"/>
+                    <text text="$l10n_rh_help_hud_3"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_hud_sub4"/>
-                    <text text="$l10n_rhm_help_hud_4"/>
+                    <title text="$l10n_rh_help_hud_sub4"/>
+                    <text text="$l10n_rh_help_hud_4"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 3: IN-CAB CALIBRATION TABLET (SHIFT+K) ===== -->
-            <page title="$l10n_rhm_help_calibration_title" iconSliceId="rhmUi.tab_calibration">
+            <page title="$l10n_rh_help_calibration_title" iconSliceId="rhUi.tab_calibration">
                 <paragraph>
-                    <title text="$l10n_rhm_help_calibration_main_sub"/>
-                    <text text="$l10n_rhm_help_calibration_main_text"/>
+                    <title text="$l10n_rh_help_calibration_main_sub"/>
+                    <text text="$l10n_rh_help_calibration_main_text"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_calibration_rotor_sub"/>
-                    <text text="$l10n_rhm_help_calibration_rotor_text"/>
+                    <title text="$l10n_rh_help_calibration_rotor_sub"/>
+                    <text text="$l10n_rh_help_calibration_rotor_text"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_calibration_presets_sub"/>
-                    <text text="$l10n_rhm_help_calibration_presets_text"/>
+                    <title text="$l10n_rh_help_calibration_presets_sub"/>
+                    <text text="$l10n_rh_help_calibration_presets_text"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_calibration_nav_sub"/>
-                    <text text="$l10n_rhm_help_calibration_nav_text"/>
+                    <title text="$l10n_rh_help_calibration_nav_sub"/>
+                    <text text="$l10n_rh_help_calibration_nav_text"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 4: CROP CALIBRATION HANDBOOK (RPM & MM) ===== -->
-            <page title="$l10n_rhm_help_presets_title" iconSliceId="rhmUi.tab_calibration">
+            <page title="$l10n_rh_help_presets_title" iconSliceId="rhUi.tab_calibration">
                 <paragraph>
-                    <title text="$l10n_rhm_help_presets_sub1"/>
-                    <text text="$l10n_rhm_help_presets_1"/>
+                    <title text="$l10n_rh_help_presets_sub1"/>
+                    <text text="$l10n_rh_help_presets_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_presets_sub2"/>
-                    <text text="$l10n_rhm_help_presets_2"/>
+                    <title text="$l10n_rh_help_presets_sub2"/>
+                    <text text="$l10n_rh_help_presets_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_presets_sub3"/>
-                    <text text="$l10n_rhm_help_presets_3"/>
+                    <title text="$l10n_rh_help_presets_sub3"/>
+                    <text text="$l10n_rh_help_presets_3"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_presets_sub4"/>
-                    <text text="$l10n_rhm_help_presets_4"/>
+                    <title text="$l10n_rh_help_presets_sub4"/>
+                    <text text="$l10n_rh_help_presets_4"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_presets_sub5"/>
-                    <text text="$l10n_rhm_help_presets_5"/>
+                    <title text="$l10n_rh_help_presets_sub5"/>
+                    <text text="$l10n_rh_help_presets_5"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 5: FIELD JOB COUNTER, DOSSIER & FLEET (SHIFT+J) ===== -->
-            <page title="$l10n_rhm_help_trip_title" iconSliceId="rhmUi.tab_trip">
+            <page title="$l10n_rh_help_trip_title" iconSliceId="rhUi.tab_trip">
                 <paragraph>
-                    <title text="$l10n_rhm_help_trip_sub1"/>
-                    <text text="$l10n_rhm_help_trip_1"/>
+                    <title text="$l10n_rh_help_trip_sub1"/>
+                    <text text="$l10n_rh_help_trip_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_trip_sub2"/>
-                    <text text="$l10n_rhm_help_trip_2"/>
+                    <title text="$l10n_rh_help_trip_sub2"/>
+                    <text text="$l10n_rh_help_trip_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_trip_sub3"/>
-                    <text text="$l10n_rhm_help_trip_3"/>
+                    <title text="$l10n_rh_help_trip_sub3"/>
+                    <text text="$l10n_rh_help_trip_3"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_trip_sub4"/>
-                    <text text="$l10n_rhm_help_trip_4"/>
+                    <title text="$l10n_rh_help_trip_sub4"/>
+                    <text text="$l10n_rh_help_trip_4"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 6: CROP LOSSES & ROOT CAUSES ===== -->
-            <page title="$l10n_rhm_help_croploss_title" iconSliceId="rhmUi.tab_croploss">
+            <page title="$l10n_rh_help_croploss_title" iconSliceId="rhUi.tab_croploss">
                 <paragraph>
-                    <title text="$l10n_rhm_help_croploss_sub1"/>
-                    <text text="$l10n_rhm_help_croploss_1"/>
+                    <title text="$l10n_rh_help_croploss_sub1"/>
+                    <text text="$l10n_rh_help_croploss_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_croploss_sub2"/>
-                    <text text="$l10n_rhm_help_croploss_2"/>
+                    <title text="$l10n_rh_help_croploss_sub2"/>
+                    <text text="$l10n_rh_help_croploss_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_croploss_sub3"/>
-                    <text text="$l10n_rhm_help_croploss_3"/>
+                    <title text="$l10n_rh_help_croploss_sub3"/>
+                    <text text="$l10n_rh_help_croploss_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 7: ELECTRONICS PROGRESSION PACKAGES (TIERS 1-4) ===== -->
-            <page title="$l10n_rhm_help_upgrades_title" iconSliceId="rhmUi.tab_upgrades">
+            <page title="$l10n_rh_help_upgrades_title" iconSliceId="rhUi.tab_upgrades">
                 <paragraph>
-                    <title text="$l10n_rhm_help_upgrades_sub1"/>
-                    <text text="$l10n_rhm_help_upgrades_1"/>
+                    <title text="$l10n_rh_help_upgrades_sub1"/>
+                    <text text="$l10n_rh_help_upgrades_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_upgrades_sub2"/>
-                    <text text="$l10n_rhm_help_upgrades_2"/>
+                    <title text="$l10n_rh_help_upgrades_sub2"/>
+                    <text text="$l10n_rh_help_upgrades_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_upgrades_sub3"/>
-                    <text text="$l10n_rhm_help_upgrades_3"/>
+                    <title text="$l10n_rh_help_upgrades_sub3"/>
+                    <text text="$l10n_rh_help_upgrades_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 8: AI WORKERS & AUTOPILOTS ===== -->
-            <page title="$l10n_rhm_help_ai_workers_title" iconSliceId="rhmUi.tab_ai_workers">
+            <page title="$l10n_rh_help_ai_workers_title" iconSliceId="rhUi.tab_ai_workers">
                 <paragraph>
-                    <title text="$l10n_rhm_help_ai_workers_sub1"/>
-                    <text text="$l10n_rhm_help_ai_workers_1"/>
+                    <title text="$l10n_rh_help_ai_workers_sub1"/>
+                    <text text="$l10n_rh_help_ai_workers_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_ai_workers_sub2"/>
-                    <text text="$l10n_rhm_help_ai_workers_2"/>
+                    <title text="$l10n_rh_help_ai_workers_sub2"/>
+                    <text text="$l10n_rh_help_ai_workers_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_ai_workers_sub3"/>
-                    <text text="$l10n_rhm_help_ai_workers_3"/>
+                    <title text="$l10n_rh_help_ai_workers_sub3"/>
+                    <text text="$l10n_rh_help_ai_workers_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 9: 3-LAYER MOISTURE SYSTEM & WEATHER ===== -->
-            <page title="$l10n_rhm_help_moisture_title" iconSliceId="rhmUi.tab_moisture">
+            <page title="$l10n_rh_help_moisture_title" iconSliceId="rhUi.tab_moisture">
                 <paragraph>
-                    <title text="$l10n_rhm_help_moisture_sub1"/>
-                    <text text="$l10n_rhm_help_moisture_1"/>
+                    <title text="$l10n_rh_help_moisture_sub1"/>
+                    <text text="$l10n_rh_help_moisture_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_moisture_sub2"/>
-                    <text text="$l10n_rhm_help_moisture_2"/>
+                    <title text="$l10n_rh_help_moisture_sub2"/>
+                    <text text="$l10n_rh_help_moisture_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_moisture_sub3"/>
-                    <text text="$l10n_rhm_help_moisture_3"/>
+                    <title text="$l10n_rh_help_moisture_sub3"/>
+                    <text text="$l10n_rh_help_moisture_3"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_moisture_sub4"/>
-                    <text text="$l10n_rhm_help_moisture_4"/>
+                    <title text="$l10n_rh_help_moisture_sub4"/>
+                    <text text="$l10n_rh_help_moisture_4"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 10: MOISTURE PROBES & FIELD MOISTURE MAP ===== -->
-            <page title="$l10n_rhm_help_probes_title" iconSliceId="rhmUi.tab_moisture">
+            <page title="$l10n_rh_help_probes_title" iconSliceId="rhUi.tab_moisture">
                 <paragraph>
-                    <title text="$l10n_rhm_help_probes_sub1"/>
-                    <text text="$l10n_rhm_help_probes_1"/>
+                    <title text="$l10n_rh_help_probes_sub1"/>
+                    <text text="$l10n_rh_help_probes_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_probes_sub2"/>
-                    <text text="$l10n_rhm_help_probes_2"/>
+                    <title text="$l10n_rh_help_probes_sub2"/>
+                    <text text="$l10n_rh_help_probes_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_probes_sub3"/>
-                    <text text="$l10n_rhm_help_probes_3"/>
+                    <title text="$l10n_rh_help_probes_sub3"/>
+                    <text text="$l10n_rh_help_probes_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 11: FEEDER & DRUM CLOGGING SYSTEM ===== -->
-            <page title="$l10n_rhm_help_clog_title" iconSliceId="rhmUi.tab_special">
+            <page title="$l10n_rh_help_clog_title" iconSliceId="rhUi.tab_special">
                 <paragraph>
-                    <title text="$l10n_rhm_help_clog_sub1"/>
-                    <text text="$l10n_rhm_help_clog_1"/>
+                    <title text="$l10n_rh_help_clog_sub1"/>
+                    <text text="$l10n_rh_help_clog_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_clog_sub2"/>
-                    <text text="$l10n_rhm_help_clog_2"/>
+                    <title text="$l10n_rh_help_clog_sub2"/>
+                    <text text="$l10n_rh_help_clog_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_clog_sub3"/>
-                    <text text="$l10n_rhm_help_clog_3"/>
+                    <title text="$l10n_rh_help_clog_sub3"/>
+                    <text text="$l10n_rh_help_clog_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 12: FORAGE, ROOT CROPS & SPECIAL MACHINERY ===== -->
-            <page title="$l10n_rhm_help_special_title" iconSliceId="rhmUi.tab_special">
+            <page title="$l10n_rh_help_special_title" iconSliceId="rhUi.tab_special">
                 <paragraph>
-                    <title text="$l10n_rhm_help_special_sub1"/>
-                    <text text="$l10n_rhm_help_special_1"/>
+                    <title text="$l10n_rh_help_special_sub1"/>
+                    <text text="$l10n_rh_help_special_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_special_sub2"/>
-                    <text text="$l10n_rhm_help_special_2"/>
+                    <title text="$l10n_rh_help_special_sub2"/>
+                    <text text="$l10n_rh_help_special_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_special_sub3"/>
-                    <text text="$l10n_rhm_help_special_3"/>
+                    <title text="$l10n_rh_help_special_sub3"/>
+                    <text text="$l10n_rh_help_special_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 13: DIFFICULTY MODES & SETTINGS ===== -->
-            <page title="$l10n_rhm_help_difficulty_title" iconSliceId="rhmUi.tab_difficulty">
+            <page title="$l10n_rh_help_difficulty_title" iconSliceId="rhUi.tab_difficulty">
                 <paragraph>
-                    <title text="$l10n_rhm_help_difficulty_sub1"/>
-                    <text text="$l10n_rhm_help_difficulty_1"/>
+                    <title text="$l10n_rh_help_difficulty_sub1"/>
+                    <text text="$l10n_rh_help_difficulty_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_difficulty_sub2"/>
-                    <text text="$l10n_rhm_help_difficulty_2"/>
+                    <title text="$l10n_rh_help_difficulty_sub2"/>
+                    <text text="$l10n_rh_help_difficulty_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_difficulty_sub3"/>
-                    <text text="$l10n_rhm_help_difficulty_3"/>
+                    <title text="$l10n_rh_help_difficulty_sub3"/>
+                    <text text="$l10n_rh_help_difficulty_3"/>
                 </paragraph>
             </page>
 
             <!-- ===== PAGE 14: GRAIN QUALITY & ELEVATOR GRADING ===== -->
-            <page title="$l10n_rhm_help_quality_title" iconSliceId="rhmUi.tab_croploss">
+            <page title="$l10n_rh_help_quality_title" iconSliceId="rhUi.tab_croploss">
                 <paragraph>
-                    <title text="$l10n_rhm_help_quality_sub1"/>
-                    <text text="$l10n_rhm_help_quality_1"/>
+                    <title text="$l10n_rh_help_quality_sub1"/>
+                    <text text="$l10n_rh_help_quality_1"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_quality_sub2"/>
-                    <text text="$l10n_rhm_help_quality_2"/>
+                    <title text="$l10n_rh_help_quality_sub2"/>
+                    <text text="$l10n_rh_help_quality_2"/>
                 </paragraph>
                 <paragraph>
-                    <title text="$l10n_rhm_help_quality_sub3"/>
-                    <text text="$l10n_rhm_help_quality_3"/>
+                    <title text="$l10n_rh_help_quality_sub3"/>
+                    <text text="$l10n_rh_help_quality_3"/>
                 </paragraph>
             </page>
         </category>
     </helpLines>
 
     <handToolSpecializations>
-        <specialization name="rhmMoistureProbe" className="RHM_HandToolMoistureMeter" filename="src/handTools/RHM_HandToolMoistureMeter.lua"/>
+        <specialization name="rhMoistureProbe" className="RH_HandToolMoistureMeter" filename="src/handTools/RH_HandToolMoistureMeter.lua"/>
     </handToolSpecializations>
 
     <handToolTypes>
-        <type name="rhmMoistureProbe" parent="base">
-            <specialization name="rhmMoistureProbe"/>
+        <type name="rhMoistureProbe" parent="base" filename="$dataS/scripts/handTools/HandTool.lua">
+            <specialization name="rhMoistureProbe"/>
         </type>
     </handToolTypes>
 

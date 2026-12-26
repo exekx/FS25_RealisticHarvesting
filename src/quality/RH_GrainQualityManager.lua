@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_GrainQualityManager.lua
+-- RH_GrainQualityManager.lua
 -- Realistic Harvesting Mod - Transport, Storage & Elevator Grading Manager
 -- ============================================================================
 -- EN: Server-authoritative manager tracking volume-weighted crop quality and
@@ -15,22 +15,22 @@
 --     вологості.
 -- ============================================================================
 
-RHM_GrainQualityManager = {}
-local GrainQualityManager_mt = Class(RHM_GrainQualityManager)
+RH_GrainQualityManager = {}
+local GrainQualityManager_mt = Class(RH_GrainQualityManager)
 
 local MOD_NAME = g_currentModName
 
-RHM_GrainQualityManager.STD_IMPURITY = 2.5
-RHM_GrainQualityManager.STD_CRACKED = 2.8
-RHM_GrainQualityManager.RECEIPT_DEBOUNCE_MS = 1200
+RH_GrainQualityManager.STD_IMPURITY = 2.5
+RH_GrainQualityManager.STD_CRACKED = 2.8
+RH_GrainQualityManager.RECEIPT_DEBOUNCE_MS = 1200
 
-RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE = {
+RH_GrainQualityManager.MACHINE_TYPE_TO_CODE = {
     grain = 1,
     root = 2,
     specialty = 3,
 }
 
-RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE = {
+RH_GrainQualityManager.CODE_TO_MACHINE_TYPE = {
     [1] = "grain",
     [2] = "root",
     [3] = "specialty",
@@ -58,8 +58,8 @@ local EXCLUDED_SUBSTRINGS = {
     "WINDROW", "SWATH", "POPLAR",
 }
 
-RHM_GrainQualityManager._mTypeCache = {}
-RHM_GrainQualityManager._hooksInstalled = false
+RH_GrainQualityManager._mTypeCache = {}
+RH_GrainQualityManager._hooksInstalled = false
 
 -- ----------------------------------------------------------------------------
 -- HELPERS
@@ -79,7 +79,7 @@ end
 local function makeStorageKey(sKey, fillTypeIdx)
     return sKey .. "#" .. tostring(fillTypeIdx)
 end
-RHM_GrainQualityManager.makeStorageKey = makeStorageKey
+RH_GrainQualityManager.makeStorageKey = makeStorageKey
 
 local function makeNetKey(netObjId, subIdx)
     return tostring(netObjId) .. "#" .. tostring(subIdx or 1)
@@ -88,9 +88,9 @@ end
 local getNetObjId = RH_VehicleUtil.getNetObjId
 local findVehicleByUniqueId = RH_VehicleUtil.findVehicleByUniqueId
 
-function RHM_GrainQualityManager.hasExternalMoistureProvider()
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil then
-        return RHM_MoistureAdapter.hasExternalPricingProvider()
+function RH_GrainQualityManager.hasExternalMoistureProvider()
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.hasExternalPricingProvider ~= nil then
+        return RH_MoistureAdapter.hasExternalPricingProvider()
     end
     return false
 end
@@ -107,12 +107,12 @@ end
 ---    Returns nil for forage, cotton, sugarcane, straw, and all non-crop fillTypes.
 ---UA: Визначає тип системи якості ("grain", "root", "specialty") для fillType index.
 ---    Повертає nil для силосу, бавовни, цукрової тростини, соломи та не-зернових матеріалів.
-function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
+function RH_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
     if fillTypeIdx == nil or fillTypeIdx <= 0 or (FillType ~= nil and fillTypeIdx == FillType.UNKNOWN) then
         return nil
     end
 
-    local cached = RHM_GrainQualityManager._mTypeCache[fillTypeIdx]
+    local cached = RH_GrainQualityManager._mTypeCache[fillTypeIdx]
     if cached ~= nil then
         return (cached == false) and nil or cached
     end
@@ -123,19 +123,19 @@ function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
 
     local rawName = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIdx)
     if type(rawName) ~= "string" or rawName == "" then
-        RHM_GrainQualityManager._mTypeCache[fillTypeIdx] = false
+        RH_GrainQualityManager._mTypeCache[fillTypeIdx] = false
         return nil
     end
 
     local upper = string.upper(rawName)
     if NON_QUALITY_FILLTYPES[upper] then
-        RHM_GrainQualityManager._mTypeCache[fillTypeIdx] = false
+        RH_GrainQualityManager._mTypeCache[fillTypeIdx] = false
         return nil
     end
 
     for i = 1, #EXCLUDED_SUBSTRINGS do
         if upper:find(EXCLUDED_SUBSTRINGS[i], 1, true) ~= nil then
-            RHM_GrainQualityManager._mTypeCache[fillTypeIdx] = false
+            RH_GrainQualityManager._mTypeCache[fillTypeIdx] = false
             return nil
         end
     end
@@ -145,13 +145,13 @@ function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
         resolved = "specialty"
     else
         local lookupKey = upper
-        if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.canonicalCropNames
-            and RHM_CombineSettingsDatabase.canonicalCropNames[upper] then
-            lookupKey = RHM_CombineSettingsDatabase.canonicalCropNames[upper]
+        if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.canonicalCropNames
+            and RH_CombineSettingsDatabase.canonicalCropNames[upper] then
+            lookupKey = RH_CombineSettingsDatabase.canonicalCropNames[upper]
         end
-        local dbCrop = RHM_CombineSettingsDatabase
-            and RHM_CombineSettingsDatabase.crops
-            and (RHM_CombineSettingsDatabase.crops[upper] or RHM_CombineSettingsDatabase.crops[lookupKey])
+        local dbCrop = RH_CombineSettingsDatabase
+            and RH_CombineSettingsDatabase.crops
+            and (RH_CombineSettingsDatabase.crops[upper] or RH_CombineSettingsDatabase.crops[lookupKey])
         if dbCrop ~= nil and dbCrop.machineType ~= nil then
             local mt = dbCrop.machineType
             if mt == "grain" or mt == "root" or mt == "specialty" then
@@ -180,31 +180,31 @@ function RHM_GrainQualityManager.resolveQualityMachineType(fillTypeIdx)
     end
 
     if resolved == "grain" or resolved == "root" or resolved == "specialty" then
-        RHM_GrainQualityManager._mTypeCache[fillTypeIdx] = resolved
+        RH_GrainQualityManager._mTypeCache[fillTypeIdx] = resolved
         return resolved
     end
 
-    RHM_GrainQualityManager._mTypeCache[fillTypeIdx] = false
+    RH_GrainQualityManager._mTypeCache[fillTypeIdx] = false
     return nil
 end
 
-function RHM_GrainQualityManager.getQualityLabels(mType)
+function RH_GrainQualityManager.getQualityLabels(mType)
     if mType == "root" then
-        return getL10n("rhm_quality_dirt_short", "Dirt Tare"),
-               getL10n("rhm_quality_bruise_short", "Bruised")
+        return getL10n("rh_quality_dirt_short", "Dirt Tare"),
+               getL10n("rh_quality_bruise_short", "Bruised")
     elseif mType == "specialty" or mType == "grape" or mType == "olive" then
-        return getL10n("rhm_quality_leaves_short", "Leaves"),
-               getL10n("rhm_quality_bruise_short", "Bruised")
+        return getL10n("rh_quality_leaves_short", "Leaves"),
+               getL10n("rh_quality_bruise_short", "Bruised")
     end
-    return getL10n("rhm_quality_impurity_short", "Trash"),
-           getL10n("rhm_quality_cracked_short", "Cracked")
+    return getL10n("rh_quality_impurity_short", "Trash"),
+           getL10n("rh_quality_cracked_short", "Cracked")
 end
 
 -- ----------------------------------------------------------------------------
 -- CONSTRUCTOR / LIFECYCLE
 -- ----------------------------------------------------------------------------
 
-function RHM_GrainQualityManager.new()
+function RH_GrainQualityManager.new()
     local self = setmetatable({}, GrainQualityManager_mt)
 
     self.vehicleBatches = {}
@@ -259,8 +259,8 @@ function RHM_GrainQualityManager.new()
     self.moneyTypePenalty = MoneyType and MoneyType.HARVEST_INCOME or nil
     if MoneyType ~= nil and MoneyType.register ~= nil and MOD_NAME ~= nil then
         local statName = (MoneyType.HARVEST_INCOME and MoneyType.HARVEST_INCOME.statistic) or "other"
-        local bonus = MoneyType.register(statName, "rhm_finance_quality_bonus", MOD_NAME)
-        local penalty = MoneyType.register(statName, "rhm_finance_quality_penalty", MOD_NAME)
+        local bonus = MoneyType.register(statName, "rh_finance_quality_bonus", MOD_NAME)
+        local penalty = MoneyType.register(statName, "rh_finance_quality_penalty", MOD_NAME)
         if bonus ~= nil then self.moneyTypeBonus = bonus end
         if penalty ~= nil then self.moneyTypePenalty = penalty end
     end
@@ -269,7 +269,7 @@ function RHM_GrainQualityManager.new()
     return self
 end
 
-function RHM_GrainQualityManager:onMissionLoaded()
+function RH_GrainQualityManager:onMissionLoaded()
     self._storageScanDone = false
     self:rebuildStorageKeyCache()
     self.isMissionReady = true
@@ -288,7 +288,7 @@ function RHM_GrainQualityManager:onMissionLoaded()
     end
 end
 
-function RHM_GrainQualityManager:onVehicleRemoved(vehicle)
+function RH_GrainQualityManager:onVehicleRemoved(vehicle)
     if vehicle == nil then
         return
     end
@@ -312,7 +312,7 @@ function RHM_GrainQualityManager:onVehicleRemoved(vehicle)
         if string.sub(key, 1, pLen) == prefix then
             local fuIdx = (entry and entry.fuIdx) or tonumber(string.sub(key, pLen + 1)) or 1
             self.vehicleBatches[key] = nil
-            if g_server ~= nil and RHM_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
+            if g_server ~= nil and RH_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
                 removedFu = removedFu or {}
                 table.insert(removedFu, {
                     netObjId = netId,
@@ -327,11 +327,11 @@ function RHM_GrainQualityManager:onVehicleRemoved(vehicle)
         end
     end
     if removedFu ~= nil and #removedFu > 0 then
-        g_server:broadcastEvent(RHM_ContainerQualityEvent.new(removedFu))
+        g_server:broadcastEvent(RH_ContainerQualityEvent.new(removedFu))
     end
 end
 
-function RHM_GrainQualityManager:delete()
+function RH_GrainQualityManager:delete()
     if self._subscribedMessages and g_messageCenter ~= nil then
         g_messageCenter:unsubscribeAll(self)
         self._subscribedMessages = false
@@ -347,7 +347,7 @@ function RHM_GrainQualityManager:delete()
     self._hasPendingSales = false
 end
 
-function RHM_GrainQualityManager:getQualityMode()
+function RH_GrainQualityManager:getQualityMode()
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     if settings ~= nil and settings.grainQualityMode ~= nil then
         return settings.grainQualityMode
@@ -355,11 +355,11 @@ function RHM_GrainQualityManager:getQualityMode()
     return 3
 end
 
-function RHM_GrainQualityManager:onPlaceableAdded(placeable)
+function RH_GrainQualityManager:onPlaceableAdded(placeable)
     self._storageScanDone = false
 end
 
-function RHM_GrainQualityManager:onPlaceableRemoved(placeable)
+function RH_GrainQualityManager:onPlaceableRemoved(placeable)
     self._storageScanDone = false
     if placeable == nil then
         return
@@ -381,7 +381,7 @@ end
 -- DETERMINISTIC STORAGE KEY RESOLUTION
 -- ----------------------------------------------------------------------------
 
-function RHM_GrainQualityManager:rebuildStorageKeyCache()
+function RH_GrainQualityManager:rebuildStorageKeyCache()
     local placeableSys = g_currentMission and g_currentMission.placeableSystem
     local placeables = placeableSys and placeableSys.placeables
     if placeables == nil then
@@ -440,7 +440,7 @@ function RHM_GrainQualityManager:rebuildStorageKeyCache()
     self._storageScanDone = true
 end
 
-function RHM_GrainQualityManager:resolveStorageByKey(sKey)
+function RH_GrainQualityManager:resolveStorageByKey(sKey)
     if type(sKey) ~= "string" or sKey == "" then
         return nil
     end
@@ -455,7 +455,7 @@ function RHM_GrainQualityManager:resolveStorageByKey(sKey)
     return nil
 end
 
-function RHM_GrainQualityManager:resolveStorageKey(storage)
+function RH_GrainQualityManager:resolveStorageKey(storage)
     if storage == nil then
         return nil
     end
@@ -477,14 +477,14 @@ end
 -- VEHICLE & STORAGE BATCH ACCESS / BLENDING / MP SYNC
 -- ----------------------------------------------------------------------------
 
-function RHM_GrainQualityManager:getVehicleBatch(uniqueId, fillUnitIndex)
+function RH_GrainQualityManager:getVehicleBatch(uniqueId, fillUnitIndex)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return nil
     end
     return self.vehicleBatches[makeVehicleKey(uniqueId, fillUnitIndex or 1)]
 end
 
-function RHM_GrainQualityManager:getFirstVehicleBatch(uniqueId)
+function RH_GrainQualityManager:getFirstVehicleBatch(uniqueId)
     if type(uniqueId) ~= "string" or uniqueId == "" then
         return nil
     end
@@ -498,7 +498,7 @@ function RHM_GrainQualityManager:getFirstVehicleBatch(uniqueId)
     return nil
 end
 
-function RHM_GrainQualityManager:applySyncedVehicleBatch(uid, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
+function RH_GrainQualityManager:applySyncedVehicleBatch(uid, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
     if type(uid) ~= "string" or uid == "" then
         return
     end
@@ -509,7 +509,7 @@ function RHM_GrainQualityManager:applySyncedVehicleBatch(uid, fuIdx, fillType, m
         self.vehicleBatches[key] = nil
         return
     end
-    local mType = RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
+    local mType = RH_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
     local entry = self.vehicleBatches[key]
     if entry == nil then
         entry = {
@@ -530,7 +530,7 @@ function RHM_GrainQualityManager:applySyncedVehicleBatch(uid, fuIdx, fillType, m
     entry.machineType = mType
 end
 
-function RHM_GrainQualityManager:getVehicleBatchForObject(vehicle, fillUnitIndex)
+function RH_GrainQualityManager:getVehicleBatchForObject(vehicle, fillUnitIndex)
     if vehicle == nil then
         return nil
     end
@@ -546,7 +546,7 @@ function RHM_GrainQualityManager:getVehicleBatchForObject(vehicle, fillUnitIndex
     return nil
 end
 
-function RHM_GrainQualityManager:getFirstVehicleBatchForObject(vehicle)
+function RH_GrainQualityManager:getFirstVehicleBatchForObject(vehicle)
     if vehicle == nil then
         return nil
     end
@@ -567,7 +567,7 @@ function RHM_GrainQualityManager:getFirstVehicleBatchForObject(vehicle)
     return nil
 end
 
-function RHM_GrainQualityManager:applySyncedVehicleBatchByNetId(netObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
+function RH_GrainQualityManager:applySyncedVehicleBatchByNetId(netObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
     if netObjId == nil or netObjId <= 0 then
         return
     end
@@ -578,7 +578,7 @@ function RHM_GrainQualityManager:applySyncedVehicleBatchByNetId(netObjId, fuIdx,
     if ft <= 0 then
         self.clientVehicleBatchesByNetId[nKey] = nil
     else
-        local mType = RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
+        local mType = RH_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
         local entry = self.clientVehicleBatchesByNetId[nKey]
         if entry == nil then
             entry = {
@@ -604,8 +604,8 @@ function RHM_GrainQualityManager:applySyncedVehicleBatchByNetId(netObjId, fuIdx,
     end
 end
 
-function RHM_GrainQualityManager:broadcastVehicleBatchIfNeeded(entry, force, vehicleObj)
-    if g_server == nil or RHM_ContainerQualityEvent == nil or entry == nil then
+function RH_GrainQualityManager:broadcastVehicleBatchIfNeeded(entry, force, vehicleObj)
+    if g_server == nil or RH_ContainerQualityEvent == nil or entry == nil then
         return
     end
     local now = (g_currentMission and g_currentMission.time) or g_time or 0
@@ -619,8 +619,8 @@ function RHM_GrainQualityManager:broadcastVehicleBatchIfNeeded(entry, force, veh
         local veh = vehicleObj or findVehicleByUniqueId(entry.uid)
         local netId = getNetObjId(veh)
         if netId ~= nil and netId > 0 then
-            local mCode = RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1
-            g_server:broadcastEvent(RHM_ContainerQualityEvent.new(
+            local mCode = RH_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1
+            g_server:broadcastEvent(RH_ContainerQualityEvent.new(
                 netId, entry.fuIdx, entry.fillType,
                 entry.moisture, entry.impurity, entry.cracked, mCode
             ))
@@ -632,7 +632,7 @@ function RHM_GrainQualityManager:broadcastVehicleBatchIfNeeded(entry, force, veh
     end
 end
 
-function RHM_GrainQualityManager:clearVehicleBatch(uniqueId, fillUnitIndex, shouldBroadcast, vehicleObj)
+function RH_GrainQualityManager:clearVehicleBatch(uniqueId, fillUnitIndex, shouldBroadcast, vehicleObj)
     local idx = math.max(1, math.floor(tonumber(fillUnitIndex) or 1))
     local veh = vehicleObj or findVehicleByUniqueId(uniqueId)
     local netId = getNetObjId(veh)
@@ -643,8 +643,8 @@ function RHM_GrainQualityManager:clearVehicleBatch(uniqueId, fillUnitIndex, shou
         local key = makeVehicleKey(uniqueId, idx)
         if self.vehicleBatches[key] ~= nil then
             self.vehicleBatches[key] = nil
-            if shouldBroadcast and g_server ~= nil and RHM_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
-                g_server:broadcastEvent(RHM_ContainerQualityEvent.new(netId, idx, 0, 0, 0, 0, 1))
+            if shouldBroadcast and g_server ~= nil and RH_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
+                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, idx, 0, 0, 0, 0, 1))
             end
         end
         local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
@@ -656,7 +656,7 @@ function RHM_GrainQualityManager:clearVehicleBatch(uniqueId, fillUnitIndex, shou
     end
 end
 
-function RHM_GrainQualityManager:blendIntoVehicle(targetObj, fuIdx, fillTypeIdx, prevFill, addedLiters, srcMoist, srcImp, srcCrk, srcContract, mType)
+function RH_GrainQualityManager:blendIntoVehicle(targetObj, fuIdx, fillTypeIdx, prevFill, addedLiters, srcMoist, srcImp, srcCrk, srcContract, mType)
     if targetObj == nil or type(targetObj.uniqueId) ~= "string" or targetObj.uniqueId == "" then
         return nil
     end
@@ -706,7 +706,7 @@ function RHM_GrainQualityManager:blendIntoVehicle(targetObj, fuIdx, fillTypeIdx,
     return entry
 end
 
-function RHM_GrainQualityManager:blendIntoStorage(sKey, fillTypeIdx, prevFill, addedLiters, srcMoist, srcImp, srcCrk, srcContract, mType, storageObj)
+function RH_GrainQualityManager:blendIntoStorage(sKey, fillTypeIdx, prevFill, addedLiters, srcMoist, srcImp, srcCrk, srcContract, mType, storageObj)
     local key = makeStorageKey(sKey, fillTypeIdx)
     local entry = self.storageBatches[key]
     local safePrev = math.max(0.0, prevFill or 0.0)
@@ -743,14 +743,14 @@ function RHM_GrainQualityManager:blendIntoStorage(sKey, fillTypeIdx, prevFill, a
     self:broadcastStorageBatchIfNeeded(entry, false, storageObj)
 end
 
-function RHM_GrainQualityManager:getStorageBatch(sKey, fillTypeIdx)
+function RH_GrainQualityManager:getStorageBatch(sKey, fillTypeIdx)
     if type(sKey) ~= "string" or sKey == "" or fillTypeIdx == nil or fillTypeIdx <= 0 then
         return nil
     end
     return self.storageBatches[makeStorageKey(sKey, fillTypeIdx)]
 end
 
-function RHM_GrainQualityManager:getStorageBatchForObject(storage, fillTypeIdx)
+function RH_GrainQualityManager:getStorageBatchForObject(storage, fillTypeIdx)
     if storage == nil or fillTypeIdx == nil or fillTypeIdx <= 0 then
         return nil
     end
@@ -768,7 +768,7 @@ function RHM_GrainQualityManager:getStorageBatchForObject(storage, fillTypeIdx)
     return nil
 end
 
-function RHM_GrainQualityManager:applySyncedStorageBatch(sKey, fillType, moisture, impurity, cracked, mTypeCode)
+function RH_GrainQualityManager:applySyncedStorageBatch(sKey, fillType, moisture, impurity, cracked, mTypeCode)
     if type(sKey) ~= "string" or sKey == "" then
         return
     end
@@ -781,7 +781,7 @@ function RHM_GrainQualityManager:applySyncedStorageBatch(sKey, fillType, moistur
         self.storageBatches[key] = nil
         return
     end
-    local mType = RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
+    local mType = RH_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
     local entry = self.storageBatches[key]
     if entry == nil then
         entry = {
@@ -801,7 +801,7 @@ function RHM_GrainQualityManager:applySyncedStorageBatch(sKey, fillType, moistur
     entry.machineType = mType
 end
 
-function RHM_GrainQualityManager:applySyncedStorageClear(sKey)
+function RH_GrainQualityManager:applySyncedStorageClear(sKey)
     if type(sKey) ~= "string" or sKey == "" then
         return
     end
@@ -814,7 +814,7 @@ function RHM_GrainQualityManager:applySyncedStorageClear(sKey)
     end
 end
 
-function RHM_GrainQualityManager:applySyncedStorageBatchByNetId(netObjId, fillType, moisture, impurity, cracked, mTypeCode)
+function RH_GrainQualityManager:applySyncedStorageBatchByNetId(netObjId, fillType, moisture, impurity, cracked, mTypeCode)
     if netObjId == nil or netObjId <= 0 then
         return
     end
@@ -827,7 +827,7 @@ function RHM_GrainQualityManager:applySyncedStorageBatchByNetId(netObjId, fillTy
     if moisture == nil then
         self.clientStorageBatchesByNetId[nKey] = nil
     else
-        local mType = RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
+        local mType = RH_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
         local entry = self.clientStorageBatchesByNetId[nKey]
         if entry == nil then
             entry = {
@@ -855,7 +855,7 @@ function RHM_GrainQualityManager:applySyncedStorageBatchByNetId(netObjId, fillTy
     end
 end
 
-function RHM_GrainQualityManager:applySyncedStorageClearByNetId(netObjId)
+function RH_GrainQualityManager:applySyncedStorageClearByNetId(netObjId)
     if netObjId == nil or netObjId <= 0 then
         return
     end
@@ -877,8 +877,8 @@ function RHM_GrainQualityManager:applySyncedStorageClearByNetId(netObjId)
     end
 end
 
-function RHM_GrainQualityManager:broadcastStorageBatchIfNeeded(entry, force, storageObj)
-    if g_server == nil or RHM_ContainerQualityEvent == nil or entry == nil then
+function RH_GrainQualityManager:broadcastStorageBatchIfNeeded(entry, force, storageObj)
+    if g_server == nil or RH_ContainerQualityEvent == nil or entry == nil then
         return
     end
     local now = (g_currentMission and g_currentMission.time) or g_time or 0
@@ -892,8 +892,8 @@ function RHM_GrainQualityManager:broadcastStorageBatchIfNeeded(entry, force, sto
         local st = storageObj or self:resolveStorageByKey(entry.storageKey)
         local netId = getNetObjId(st)
         if netId ~= nil and netId > 0 then
-            local mCode = RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1
-            g_server:broadcastEvent(RHM_ContainerQualityEvent.new(
+            local mCode = RH_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1
+            g_server:broadcastEvent(RH_ContainerQualityEvent.new(
                 netId, 0, entry.fillType,
                 entry.moisture, entry.impurity, entry.cracked, mCode
             ))
@@ -905,7 +905,7 @@ function RHM_GrainQualityManager:broadcastStorageBatchIfNeeded(entry, force, sto
     end
 end
 
-function RHM_GrainQualityManager:clearStorageEntries(sKey, storageObj)
+function RH_GrainQualityManager:clearStorageEntries(sKey, storageObj)
     local st = storageObj or self:resolveStorageByKey(sKey)
     local netId = getNetObjId(st)
     if netId ~= nil and self.clientStorageBatchesByNetId ~= nil then
@@ -929,8 +929,8 @@ function RHM_GrainQualityManager:clearStorageEntries(sKey, storageObj)
             clearedAny = true
         end
     end
-    if clearedAny and g_server ~= nil and RHM_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
-        g_server:broadcastEvent(RHM_ContainerQualityEvent.new(netId, 0, 0, 0, 0, 0, 1))
+    if clearedAny and g_server ~= nil and RH_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
+        g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, 0, 0, 0, 0, 0, 1))
     end
 end
 
@@ -938,7 +938,7 @@ end
 -- CONTRACT PROTECTION & ELEVATOR GRADING RECEIPT
 -- ----------------------------------------------------------------------------
 
-function RHM_GrainQualityManager:isActiveHarvestContractDelivery(farmId, sellingStation, fillTypeIdx)
+function RH_GrainQualityManager:isActiveHarvestContractDelivery(farmId, sellingStation, fillTypeIdx)
     local mm = g_missionManager
     if mm == nil or mm.missions == nil or farmId == nil or farmId <= 0 then
         return false
@@ -964,7 +964,7 @@ function RHM_GrainQualityManager:isActiveHarvestContractDelivery(farmId, selling
     return false
 end
 
-function RHM_GrainQualityManager:hasActiveHarvestContractForFillType(farmId, fillTypeIdx)
+function RH_GrainQualityManager:hasActiveHarvestContractForFillType(farmId, fillTypeIdx)
     local mm = g_missionManager
     if mm == nil or mm.missions == nil or farmId == nil or farmId <= 0 then
         return false
@@ -987,7 +987,7 @@ function RHM_GrainQualityManager:hasActiveHarvestContractForFillType(farmId, fil
     return false
 end
 
-function RHM_GrainQualityManager:accumulateSale(farmId, fillTypeIdx, liters, baseMoney, deltaMoney, impurityPct, crackedPct, moisturePct, mType, ignoredMoisture)
+function RH_GrainQualityManager:accumulateSale(farmId, fillTypeIdx, liters, baseMoney, deltaMoney, impurityPct, crackedPct, moisturePct, mType, ignoredMoisture)
     if farmId == nil or farmId <= 0 then
         return
     end
@@ -1034,7 +1034,7 @@ function RHM_GrainQualityManager:accumulateSale(farmId, fillTypeIdx, liters, bas
     self._hasPendingSales = true
 end
 
-function RHM_GrainQualityManager:update(dt)
+function RH_GrainQualityManager:update(dt)
     if not self._hasPendingSales then
         return
     end
@@ -1044,7 +1044,7 @@ function RHM_GrainQualityManager:update(dt)
 
     for saleKey, data in pairs(self._pendingSales) do
         if data.liters > 0.01 then
-            if (now - data.lastSellTime) >= RHM_GrainQualityManager.RECEIPT_DEBOUNCE_MS then
+            if (now - data.lastSellTime) >= RH_GrainQualityManager.RECEIPT_DEBOUNCE_MS then
                 local farmId = data.farmId or 0
                 local totalL = data.liters
                 local avgImp = data.sumImp / totalL
@@ -1052,11 +1052,11 @@ function RHM_GrainQualityManager:update(dt)
                 local avgMoist = (data.sumMoistLiters > 0.01) and (data.sumMoist / data.sumMoistLiters) or 0.0
                 local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex)
                     and g_fillTypeManager:getFillTypeNameByIndex(data.fillTypeIdx) or nil
-                local moistLim = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
-                    and RHM_MoistureAdapter.getCropMoistureLimit(ftName, data.fillTypeIdx, data.mType, false) or 14.5
-                local grade, _ = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, avgMoist, moistLim, data.ignoredMoisture)
+                local moistLim = (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit)
+                    and RH_MoistureAdapter.getCropMoistureLimit(ftName, data.fillTypeIdx, data.mType, false) or 14.5
+                local grade, _ = RH_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, avgMoist, moistLim, data.ignoredMoisture)
                 local effMod = (data.baseMoney > 0.01) and (data.deltaMoney / data.baseMoney) or 0.0
-                local mCode = RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE[data.mType] or 1
+                local mCode = RH_GrainQualityManager.MACHINE_TYPE_TO_CODE[data.mType] or 1
 
                 if g_currentMission ~= nil and g_currentMission.showMoneyChange ~= nil then
                     if (data.bonusMoney or 0.0) >= 0.5 and self.moneyTypeBonus ~= nil then
@@ -1081,8 +1081,8 @@ function RHM_GrainQualityManager:update(dt)
                 end
 
                 -- Broadcast receipt toast to MP clients (sendLocal = false prevents double host toast)
-                if g_server ~= nil and RHM_ElevatorReceiptEvent ~= nil then
-                    g_server:broadcastEvent(RHM_ElevatorReceiptEvent.new(
+                if g_server ~= nil and RH_ElevatorReceiptEvent ~= nil then
+                    g_server:broadcastEvent(RH_ElevatorReceiptEvent.new(
                         farmId, data.fillTypeIdx, grade, effMod, data.deltaMoney,
                         avgImp, avgCrk, mCode, data.ignoredMoisture
                     ), false)
@@ -1107,7 +1107,7 @@ function RHM_GrainQualityManager:update(dt)
     self._hasPendingSales = keepPending
 end
 
-function RHM_GrainQualityManager:showElevatorReceiptToast(fillTypeIdx, grade, priceMod, deltaMoney, impurityPct, crackedPct, mTypeCode, ignoredMoisture)
+function RH_GrainQualityManager:showElevatorReceiptToast(fillTypeIdx, grade, priceMod, deltaMoney, impurityPct, crackedPct, mTypeCode, ignoredMoisture)
     if g_currentMission == nil or g_currentMission.addIngameNotification == nil then
         return
     end
@@ -1120,9 +1120,9 @@ function RHM_GrainQualityManager:showElevatorReceiptToast(fillTypeIdx, grade, pr
     end
 
     local gIdx = math.max(1, math.min(4, math.floor(tonumber(grade) or 2)))
-    local classLabel = getL10n("rhm_quality_class_" .. tostring(gIdx), "Class " .. tostring(gIdx))
-    local mType = RHM_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
-    local impLbl, crkLbl = RHM_GrainQualityManager.getQualityLabels(mType)
+    local classLabel = getL10n("rh_quality_class_" .. tostring(gIdx), "Class " .. tostring(gIdx))
+    local mType = RH_GrainQualityManager.CODE_TO_MACHINE_TYPE[mTypeCode or 1] or "grain"
+    local impLbl, crkLbl = RH_GrainQualityManager.getQualityLabels(mType)
     local pctMod = math.floor((priceMod or 0.0) * 100.0 + ((priceMod or 0) >= 0 and 0.5 or -0.5))
     local moneyStr = formatMoneyValue(deltaMoney)
 
@@ -1130,19 +1130,19 @@ function RHM_GrainQualityManager:showElevatorReceiptToast(fillTypeIdx, grade, pr
     local notifType = FSBaseMission.INGAME_NOTIFICATION_INFO
     if (deltaMoney or 0) > 0.5 or pctMod > 0 then
         msg = string.format(
-            getL10n("rhm_elevator_receipt_bonus", "%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%"),
+            getL10n("rh_elevator_receipt_bonus", "%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%"),
             ftTitle, classLabel, math.abs(pctMod), moneyStr, impLbl, impurityPct or 0.0, crkLbl, crackedPct or 0.0
         )
         notifType = FSBaseMission.INGAME_NOTIFICATION_OK
     elseif (deltaMoney or 0) < -0.5 or pctMod < 0 then
         msg = string.format(
-            getL10n("rhm_elevator_receipt_penalty", "%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%"),
+            getL10n("rh_elevator_receipt_penalty", "%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%"),
             ftTitle, classLabel, pctMod, moneyStr, impLbl, impurityPct or 0.0, crkLbl, crackedPct or 0.0
         )
         notifType = FSBaseMission.INGAME_NOTIFICATION_CRITICAL
     else
         msg = string.format(
-            getL10n("rhm_elevator_receipt_standard", "%s — %s (0%%) | %s %.1f%% · %s %.1f%%"),
+            getL10n("rh_elevator_receipt_standard", "%s — %s (0%%) | %s %.1f%% · %s %.1f%%"),
             ftTitle, classLabel, impLbl, impurityPct or 0.0, crkLbl, crackedPct or 0.0
         )
         notifType = FSBaseMission.INGAME_NOTIFICATION_INFO
@@ -1155,7 +1155,7 @@ end
 -- PERSISTENCE & INITIAL MP SYNC
 -- ----------------------------------------------------------------------------
 
-function RHM_GrainQualityManager:prune()
+function RH_GrainQualityManager:prune()
     -- Prune deleted or emptied vehicle compartments
     local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
         or (g_currentMission and g_currentMission.vehicles)
@@ -1170,7 +1170,7 @@ function RHM_GrainQualityManager:prune()
             local veh = entry and byUid[entry.uid]
             local keep = false
             if veh ~= nil and veh.getFillUnitFillLevel ~= nil
-                and RHM_GrainQualityManager.resolveQualityMachineType(entry.fillType) ~= nil then
+                and RH_GrainQualityManager.resolveQualityMachineType(entry.fillType) ~= nil then
                 local fl = veh:getFillUnitFillLevel(entry.fuIdx or 1) or 0
                 local curFt = (veh.getFillUnitFillType ~= nil and veh:getFillUnitFillType(entry.fuIdx or 1)) or 0
                 if fl > 1.0 and (curFt == 0 or curFt == entry.fillType) then
@@ -1185,7 +1185,7 @@ function RHM_GrainQualityManager:prune()
 
     -- Always drop non-crop/factory fillTypes from storage batches
     for key, entry in pairs(self.storageBatches) do
-        if entry == nil or RHM_GrainQualityManager.resolveQualityMachineType(entry.fillType) == nil then
+        if entry == nil or RH_GrainQualityManager.resolveQualityMachineType(entry.fillType) == nil then
             self.storageBatches[key] = nil
         end
     end
@@ -1209,7 +1209,7 @@ function RHM_GrainQualityManager:prune()
     end
 end
 
-function RHM_GrainQualityManager:saveToXMLFile(xmlFile, baseKey)
+function RH_GrainQualityManager:saveToXMLFile(xmlFile, baseKey)
     if xmlFile == nil or xmlFile == 0 then
         return
     end
@@ -1254,7 +1254,7 @@ function RHM_GrainQualityManager:saveToXMLFile(xmlFile, baseKey)
     end
 end
 
-function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
+function RH_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
     if xmlFile == nil or xmlFile == 0 then
         return false
     end
@@ -1280,7 +1280,7 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
         if ft <= 0 then
             ft = getXMLInt(xmlFile, k .. "#fillType") or 0
         end
-        local resolvedMt = (ft > 0) and RHM_GrainQualityManager.resolveQualityMachineType(ft) or nil
+        local resolvedMt = (ft > 0) and RH_GrainQualityManager.resolveQualityMachineType(ft) or nil
         if type(uid) == "string" and uid ~= "" and ft > 0 and resolvedMt ~= nil then
             self.vehicleBatches[makeVehicleKey(uid, fuIdx)] = {
                 uid = uid,
@@ -1320,7 +1320,7 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
         if ft <= 0 then
             ft = getXMLInt(xmlFile, k .. "#fillType") or 0
         end
-        local resolvedMt = (ft > 0) and RHM_GrainQualityManager.resolveQualityMachineType(ft) or nil
+        local resolvedMt = (ft > 0) and RH_GrainQualityManager.resolveQualityMachineType(ft) or nil
         if type(sKey) == "string" and sKey ~= "" and ft > 0 and resolvedMt ~= nil then
             self.storageBatches[makeStorageKey(sKey, ft)] = {
                 storageKey = sKey,
@@ -1339,15 +1339,15 @@ function RHM_GrainQualityManager:loadFromXMLFile(xmlFile, baseKey)
     end
 
     if cSkipped > 0 or sSkipped > 0 then
-        rhm_log(string.format("RHM [Quality]: Restored %d container and %d storage batches (pruned %d container, %d storage non-crop entries)", cKept, sKept, cSkipped, sSkipped))
+        rh_log(string.format("RH [Quality]: Restored %d container and %d storage batches (pruned %d container, %d storage non-crop entries)", cKept, sKept, cSkipped, sSkipped))
     else
-        rhm_log(string.format("RHM [Quality]: Restored %d container batches and %d storage batches", cKept, sKept))
+        rh_log(string.format("RH [Quality]: Restored %d container batches and %d storage batches", cKept, sKept))
     end
     return true
 end
 
-function RHM_GrainQualityManager:sendInitialStateToClient(connection)
-    if connection == nil or RHM_ContainerQualityEvent == nil then
+function RH_GrainQualityManager:sendInitialStateToClient(connection)
+    if connection == nil or RH_ContainerQualityEvent == nil then
         return
     end
     if not self._storageScanDone then
@@ -1367,7 +1367,7 @@ function RHM_GrainQualityManager:sendInitialStateToClient(connection)
                     moisture = entry.moisture or 0.0,
                     impurity = entry.impurity or 0.0,
                     cracked = entry.cracked or 0.0,
-                    mTypeCode = RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1,
+                    mTypeCode = RH_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1,
                 })
             end
         end
@@ -1384,13 +1384,13 @@ function RHM_GrainQualityManager:sendInitialStateToClient(connection)
                     moisture = entry.moisture or 0.0,
                     impurity = entry.impurity or 0.0,
                     cracked = entry.cracked or 0.0,
-                    mTypeCode = RHM_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1,
+                    mTypeCode = RH_GrainQualityManager.MACHINE_TYPE_TO_CODE[entry.machineType] or 1,
                 })
             end
         end
     end
     if #entries > 0 then
-        connection:sendEvent(RHM_ContainerQualityEvent.new(entries))
+        connection:sendEvent(RH_ContainerQualityEvent.new(entries))
     end
 end
 

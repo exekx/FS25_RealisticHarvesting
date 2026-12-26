@@ -1,12 +1,12 @@
--- EN: Field moisture telemetry sync and live weed-density sampling for rhm_Combine.
--- UA: Синхронізація телеметрії вологості та зчитування густоти бур'янів для rhm_Combine.
+-- EN: Field moisture telemetry sync and live weed-density sampling for RH_Combine.
+-- UA: Синхронізація телеметрії вологості та зчитування густоти бур'янів для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
-local rhm_bitAND = RH_BitUtil.band
-local rhm_bitShiftRight = RH_BitUtil.rshift
+local rh_bitAND = RH_BitUtil.band
+local rh_bitShiftRight = RH_BitUtil.rshift
 
-function rhm_Combine.clearMoistureTelemetry(spec)
+function RH_Combine.clearMoistureTelemetry(spec)
     if spec == nil then
         return
     end
@@ -27,13 +27,13 @@ end
 ---EN: Synchronizes crop moisture thresholds (limit, minDry, dryLossRate, mode) without sampling terrain.
 ---    Used on savegame load and while parked with grain in the bunker so UI/grading use real crop limits.
 ---UA: Синхронізує пороги вологості культури (limit, minDry, dryLossRate, mode) без семплювання рельєфу.
-function rhm_Combine.syncCropMoistureThresholds(vehicle, spec)
+function RH_Combine.syncCropMoistureThresholds(vehicle, spec)
     if vehicle == nil or spec == nil then
         return
     end
     local cropName = nil
     local fillTypeIdx = nil
-    if rhm_Combine.hasBunkerCrop(vehicle) and vehicle.getFillUnitFillType and vehicle.spec_combine and vehicle.spec_combine.fillUnitIndex then
+    if RH_Combine.hasBunkerCrop(vehicle) and vehicle.getFillUnitFillType and vehicle.spec_combine and vehicle.spec_combine.fillUnitIndex then
         local ft = vehicle:getFillUnitFillType(vehicle.spec_combine.fillUnitIndex)
         if ft ~= nil and ft ~= FillType.UNKNOWN then
             fillTypeIdx = ft
@@ -63,10 +63,10 @@ function rhm_Combine.syncCropMoistureThresholds(vehicle, spec)
     local dryRate = (prof and prof.dryLossRate) or 0.0
     local mode = (prof and prof.mode) or ((machineType == "root") and "soil" or "grain")
 
-    if RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode() == 2
+    if RH_MoistureAdapter and RH_MoistureAdapter.getMoistureSourceMode and RH_MoistureAdapter.getMoistureSourceMode() == 2
         and mode ~= "soil" and mode ~= "forage" then
-        if RHM_MoistureAdapter.getCropMoistureLimit then
-            local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, false)
+        if RH_MoistureAdapter.getCropMoistureLimit then
+            local extLim = RH_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, false)
             if extLim ~= nil and extLim > 0 then
                 lim = extLim
                 if minDry > 0 and minDry >= (extLim - 1.5) then
@@ -96,7 +96,7 @@ end
 ---EN: Refreshes 3-layer moisture & microclimate telemetry into spec.data and spec.loadCalculator (zero allocations).
 ---    When preservePrimary is true (MP clients), keeps server-replicated primary moisture while updating local microclimate layers.
 ---UA: Оновлює 3-шарову телеметрію вологості та мікроклімату в spec.data і spec.loadCalculator (нуль алокацій).
-function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, preferFieldPosition, preservePrimary)
+function RH_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, preferFieldPosition, preservePrimary)
     if vehicle == nil or spec == nil then
         return
     end
@@ -121,7 +121,7 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
         return
     end
 
-    if not (RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto) then
+    if not (RH_MoistureAdapter and RH_MoistureAdapter.sampleVehicleMoistureInto) then
         return
     end
 
@@ -136,7 +136,7 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
     end
 
     spec._moistureSample = spec._moistureSample or {}
-    local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(spec._moistureSample, vehicle, fillType, preferFieldPosition)
+    local sample = RH_MoistureAdapter.sampleVehicleMoistureInto(spec._moistureSample, vehicle, fillType, preferFieldPosition)
     if sample == nil then
         return
     end
@@ -166,7 +166,7 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
         d.soilState = sample.soilState or "optimal"
         d.moistureTrend = (preservePrimary and (d.moisture or 0) <= 0.1) and 0 or (sample.trendPerHour or 0)
         d.microTag = sample.microTag or "flat"
-        d.moistureSource = sample.source or "rhm"
+        d.moistureSource = sample.source or "rh"
     end
 
     local calc = spec.loadCalculator
@@ -191,7 +191,7 @@ function rhm_Combine.refreshMoistureTelemetry(vehicle, spec, fillTypeOverride, p
         calc.currentSoilMoisturePct = sample.soilMoisturePct or 18.0
         calc.currentSoilWetnessRatio = sample.soilWetnessRatio or 0
         calc.currentSoilState = sample.soilState or "optimal"
-        calc.currentMoistureSource = sample.source or "rhm"
+        calc.currentMoistureSource = sample.source or "rh"
     end
 end
 
@@ -243,7 +243,7 @@ end
 ---UA: Зчитує щільність живих бур'янів перед ріжучим брусом жатки.
 ---    Суворо ігнорує засохлі/оприскані бур'яни та чистий ґрунт без бур'янів.
 ---    Повертає коефіцієнт забур'яненості в діапазоні [0.00, 1.00].
-function rhm_Combine.getLiveWeedRatio(vehicle)
+function RH_Combine.getLiveWeedRatio(vehicle)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings and not g_realisticHarvestManager.settings:getEnableWeedLoad() then
         return 0.0
     end
@@ -260,7 +260,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
         return 0.0
     end
 
-    if rhm_Combine.weedLiveStates == nil then
+    if RH_Combine.weedLiveStates == nil then
         local liveStates = { [3] = true, [4] = true, [5] = true, [6] = true }
         local deadStates = {}
         local rep = weedSystem.getHerbicideReplacements and weedSystem:getHerbicideReplacements()
@@ -307,25 +307,25 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
         liveStates[2] = nil
 
         local mapId, firstChannel, numChannels = weedSystem:getDensityMapData()
-        rhm_Combine.weedMapId = mapId
-        rhm_Combine.weedFirstChannel = firstChannel
-        rhm_Combine.weedNumChannels = numChannels
-        rhm_Combine.weedChannelMask = 2 ^ numChannels - 1
-        rhm_Combine.weedLiveStates = liveStates
+        RH_Combine.weedMapId = mapId
+        RH_Combine.weedFirstChannel = firstChannel
+        RH_Combine.weedNumChannels = numChannels
+        RH_Combine.weedChannelMask = 2 ^ numChannels - 1
+        RH_Combine.weedLiveStates = liveStates
     end
 
-    local mapId = rhm_Combine.weedMapId
+    local mapId = RH_Combine.weedMapId
     if not mapId or mapId == 0 then
         return 0.0
     end
 
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-        RHM_DiagnosticTool.perfCount("weedSample", 1)
+    if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+        RH_DiagnosticTool.perfCount("weedSample", 1)
     end
 
     -- 1. Identify primary cutter and cutting geometry
     local activeCutter = nil
-    local cutters = rhm_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._attachedCuttersBuffer)
+    local cutters = RH_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         if cutter.getIsTurnedOn and cutter:getIsTurnedOn() then
             activeCutter = cutter
@@ -345,7 +345,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
             isCutterOn = true
         end
 
-        isCutterLowered = rhm_Combine.getIsCutterLowered(vehicle, activeCutter)
+        isCutterLowered = RH_Combine.getIsCutterLowered(vehicle, activeCutter)
     end
 
     if not activeCutter or not isCutterOn or not isCutterLowered then
@@ -427,9 +427,9 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
     -- Look-ahead distance: 1.0m ahead of the cutterbar into uncut crop
     local lookAhead = 1.0
     local numSamples = math.max(3, math.min(9, math.ceil(cutterWidth / 1.8)))
-    local firstChan = rhm_Combine.weedFirstChannel or 0
-    local mask = rhm_Combine.weedChannelMask or 15
-    local liveStates = rhm_Combine.weedLiveStates or { [3] = true, [4] = true, [5] = true, [6] = true }
+    local firstChan = RH_Combine.weedFirstChannel or 0
+    local mask = RH_Combine.weedChannelMask or 15
+    local liveStates = RH_Combine.weedLiveStates or { [3] = true, [4] = true, [5] = true, [6] = true }
 
     local liveCount = 0
     local validSamples = 0
@@ -458,7 +458,7 @@ function rhm_Combine.getLiveWeedRatio(vehicle)
         if inField then
             validSamples = validSamples + 1
             local d = getDensityAtWorldPos(mapId, px, py, pz)
-            local s = rhm_bitAND(rhm_bitShiftRight(d, firstChan), mask)
+            local s = rh_bitAND(rh_bitShiftRight(d, firstChan), mask)
             if liveStates[s] then
                 liveCount = liveCount + 1
                 sampleX = px

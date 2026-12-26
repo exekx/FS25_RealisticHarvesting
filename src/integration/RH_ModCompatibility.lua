@@ -1,23 +1,23 @@
 -- ============================================================================
--- RHM_ModCompatibility.lua
+-- RH_ModCompatibility.lua
 -- Realistic Harvesting Mod - External Input & Overlay Compatibility Layer (FS25)
 -- ============================================================================
 -- Handles runtime compatibility and event mediation with auxiliary vehicle
 -- interaction managers and mouse cursor overlays to ensure seamless UI priority.
 -- ============================================================================
 
-RHM_ModCompatibility = {}
-RHM_ModCompatibility.isInitialized = false
-RHM_ModCompatibility.isICHooked = false
-RHM_ModCompatibility.isVMCHooked = false
-RHM_ModCompatibility.hasExternalCloggingMod = false
-RHM_ModCompatibility.externalCloggingModName = nil
+RH_ModCompatibility = {}
+RH_ModCompatibility.isInitialized = false
+RH_ModCompatibility.isICHooked = false
+RH_ModCompatibility.isVMCHooked = false
+RH_ModCompatibility.hasExternalCloggingMod = false
+RH_ModCompatibility.externalCloggingModName = nil
 
 local _integrityBaseline = nil
-local _rhmModEnv = (type(getfenv) == "function") and getfenv(0) or nil
-local _globalScopeEnv = (_rhmModEnv and rawget(_rhmModEnv, "_G")) or _G
+local _rhModEnv = (type(getfenv) == "function") and getfenv(0) or nil
+local _globalScopeEnv = (_rhModEnv and rawget(_rhModEnv, "_G")) or _G
 
-function RHM_ModCompatibility.registerIntegrityBaseline(entries)
+function RH_ModCompatibility.registerIntegrityBaseline(entries)
     if _integrityBaseline ~= nil or type(entries) ~= "table" then
         return
     end
@@ -27,7 +27,7 @@ end
 --- Formats a technical mod identifier into a user-friendly "Title (modName)" label when available.
 ---@param modName string|nil
 ---@return string|nil
-function RHM_ModCompatibility.formatModLabel(modName)
+function RH_ModCompatibility.formatModLabel(modName)
     if type(modName) ~= "string" or modName == "" then
         return nil
     end
@@ -41,7 +41,7 @@ function RHM_ModCompatibility.formatModLabel(modName)
 end
 
 local function extractModNameFromEnv(env)
-    if type(env) ~= "table" or env == _rhmModEnv or env == _globalScopeEnv then
+    if type(env) ~= "table" or env == _rhModEnv or env == _globalScopeEnv then
         return nil
     end
 
@@ -58,9 +58,9 @@ local function extractModNameFromEnv(env)
         end
     end
 
-    if type(g_modIsLoaded) == "table" and _rhmModEnv ~= nil then
+    if type(g_modIsLoaded) == "table" and _rhModEnv ~= nil then
         for loadedModName, isLoaded in pairs(g_modIsLoaded) do
-            if isLoaded == true and loadedModName ~= "FS25_RealisticHarvesting" and _rhmModEnv[loadedModName] == env then
+            if isLoaded == true and loadedModName ~= "FS25_RealisticHarvesting" and _rhModEnv[loadedModName] == env then
                 return tostring(loadedModName)
             end
         end
@@ -84,7 +84,7 @@ local function inspectCallableSource(targetFn, baselineFn)
     return nil, nil
 end
 
-function RHM_ModCompatibility.checkRuntimeIntegrity()
+function RH_ModCompatibility.checkRuntimeIntegrity()
     if _integrityBaseline == nil then
         return false, nil, nil
     end
@@ -108,7 +108,7 @@ function RHM_ModCompatibility.checkRuntimeIntegrity()
         if entry.tbl ~= nil and entry.fn ~= nil and entry.tbl[entry.key] ~= entry.fn then
             modified = modified or {}
             local modName, srcPath = inspectCallableSource(entry.tbl[entry.key], entry.fn)
-            local culpritLabel = modName and RHM_ModCompatibility.formatModLabel(modName) or nil
+            local culpritLabel = modName and RH_ModCompatibility.formatModLabel(modName) or nil
             if culpritLabel ~= nil then
                 addCulprit(culpritLabel)
                 table.insert(modified, string.format("%s [%s]", entry.name, culpritLabel))
@@ -124,9 +124,9 @@ function RHM_ModCompatibility.checkRuntimeIntegrity()
     if modified ~= nil and #modified > 0 then
         -- Secondary fallback: if wrapper internals are opaque in sandbox, check loaded clogging addons by signature.
         if culprits == nil then
-            local hasExtClog, extClogName = RHM_ModCompatibility.detectExternalCloggingMod()
+            local hasExtClog, extClogName = RH_ModCompatibility.detectExternalCloggingMod()
             if hasExtClog and extClogName ~= nil then
-                local label = RHM_ModCompatibility.formatModLabel(extClogName) or extClogName
+                local label = RH_ModCompatibility.formatModLabel(extClogName) or extClogName
                 addCulprit(label)
             end
         end
@@ -135,10 +135,10 @@ function RHM_ModCompatibility.checkRuntimeIntegrity()
     return false, nil, nil
 end
 
---- Detects mutually exclusive combine physics and speed controller specializations loaded alongside RHM.
+--- Detects mutually exclusive combine physics and speed controller specializations loaded alongside RH.
 ---@return boolean isConflicting
 ---@return string|nil conflictSource
-function RHM_ModCompatibility.checkConflictingCombineMods()
+function RH_ModCompatibility.checkConflictingCombineMods()
     if g_modIsLoaded ~= nil and g_modIsLoaded["FS25_RealisticCombine"] == true then
         return true, "FS25_RealisticCombine"
     end
@@ -170,7 +170,7 @@ end
 --- Detects an external harvester clogging/blockage addon to prevent double-jamming.
 ---@return boolean detected
 ---@return string|nil sourceName
-function RHM_ModCompatibility.detectExternalCloggingMod()
+function RH_ModCompatibility.detectExternalCloggingMod()
     if g_modIsLoaded ~= nil then
         for modName, loaded in pairs(g_modIsLoaded) do
             if loaded == true and modName ~= "FS25_RealisticHarvesting" then
@@ -188,7 +188,7 @@ function RHM_ModCompatibility.detectExternalCloggingMod()
         if type(specs) == "table" then
             for specName, _ in pairs(specs) do
                 local low = string.lower(tostring(specName))
-                if not low:find("rhm", 1, true) and (low:find("clog", 1, true) or low:find("verstopf", 1, true)) then
+                if not low:find("rh", 1, true) and (low:find("clog", 1, true) or low:find("verstopf", 1, true)) then
                     return true, tostring(specName)
                 end
             end
@@ -198,26 +198,26 @@ function RHM_ModCompatibility.detectExternalCloggingMod()
     return false, nil
 end
 
-function RHM_ModCompatibility.init()
-    local extDetected, extModName = RHM_ModCompatibility.detectExternalCloggingMod()
-    RHM_ModCompatibility.hasExternalCloggingMod = extDetected
-    RHM_ModCompatibility.externalCloggingModName = extModName
+function RH_ModCompatibility.init()
+    local extDetected, extModName = RH_ModCompatibility.detectExternalCloggingMod()
+    RH_ModCompatibility.hasExternalCloggingMod = extDetected
+    RH_ModCompatibility.externalCloggingModName = extModName
 
-    RHM_ModCompatibility.hookInteractiveControl()
-    RHM_ModCompatibility.hookVehicleMouseCursor()
+    RH_ModCompatibility.hookInteractiveControl()
+    RH_ModCompatibility.hookVehicleMouseCursor()
 
-    if RHM_ModCompatibility.isInitialized then
+    if RH_ModCompatibility.isInitialized then
         return
     end
 
-    RHM_ModCompatibility.isInitialized = true
-    rhm_log(string.format("RHM [Compat]: Compatibility layer initialized (externalClog=%s, name=%s).",
-        tostring(RHM_ModCompatibility.hasExternalCloggingMod), tostring(RHM_ModCompatibility.externalCloggingModName)))
+    RH_ModCompatibility.isInitialized = true
+    rh_log(string.format("RH [Compat]: Compatibility layer initialized (externalClog=%s, name=%s).",
+        tostring(RH_ModCompatibility.hasExternalCloggingMod), tostring(RH_ModCompatibility.externalCloggingModName)))
 end
 
 --- Hook interactive vehicle controller systems
-function RHM_ModCompatibility.hookInteractiveControl()
-    if RHM_ModCompatibility.isICHooked then
+function RH_ModCompatibility.hookInteractiveControl()
+    if RH_ModCompatibility.isICHooked then
         return
     end
 
@@ -270,11 +270,11 @@ function RHM_ModCompatibility.hookInteractiveControl()
             )
         end
 
-        RHM_ModCompatibility.isICHooked = true
-        rhm_log("RHM [Compat]: Successfully hooked interactive vehicle controller.")
+        RH_ModCompatibility.isICHooked = true
+        rh_log("RH [Compat]: Successfully hooked interactive vehicle controller.")
     end
 
-    if not RHM_ModCompatibility.isICManagerHooked and InteractiveControlManager ~= nil and type(InteractiveControlManager.onActionEventExecute) == "function" then
+    if not RH_ModCompatibility.isICManagerHooked and InteractiveControlManager ~= nil and type(InteractiveControlManager.onActionEventExecute) == "function" then
         InteractiveControlManager.onActionEventExecute = Utils.overwrittenFunction(
             InteractiveControlManager.onActionEventExecute,
             function(self, superFunc, ...)
@@ -284,13 +284,13 @@ function RHM_ModCompatibility.hookInteractiveControl()
                 return superFunc(self, ...)
             end
         )
-        RHM_ModCompatibility.isICManagerHooked = true
+        RH_ModCompatibility.isICManagerHooked = true
     end
 end
 
 --- Hook vehicle mouse cursor overlay
-function RHM_ModCompatibility.hookVehicleMouseCursor()
-    if RHM_ModCompatibility.isVMCHooked then
+function RH_ModCompatibility.hookVehicleMouseCursor()
+    if RH_ModCompatibility.isVMCHooked then
         return
     end
 
@@ -331,16 +331,16 @@ function RHM_ModCompatibility.hookVehicleMouseCursor()
             )
         end
 
-        RHM_ModCompatibility.isVMCHooked = true
-        rhm_log("RHM [Compat]: Successfully hooked vehicle mouse cursor overlay.")
+        RH_ModCompatibility.isVMCHooked = true
+        rh_log("RH [Compat]: Successfully hooked vehicle mouse cursor overlay.")
     end
 end
 
---- Called immediately when RHM Calibration GUI opens
-function RHM_ModCompatibility.onCalibrationGUIOpened()
+--- Called immediately when RH Calibration GUI opens
+function RH_ModCompatibility.onCalibrationGUIOpened()
     -- Ensure hooks are in place (in case auxiliary scripts loaded late)
-    RHM_ModCompatibility.hookInteractiveControl()
-    RHM_ModCompatibility.hookVehicleMouseCursor()
+    RH_ModCompatibility.hookInteractiveControl()
+    RH_ModCompatibility.hookVehicleMouseCursor()
 
     -- 1. If IC manager is active, clear active controller and unregister exclusive click action event
     if g_currentMission and g_currentMission.interactiveControl then
@@ -399,7 +399,7 @@ end
 ---@param posY number
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_ModCompatibility.isExternalHudBlockingMouse(posX, posY, vehicle)
+function RH_ModCompatibility.isExternalHudBlockingMouse(posX, posY, vehicle)
     if not posX or not posY then
         return false
     end
@@ -442,4 +442,4 @@ function RHM_ModCompatibility.isExternalHudBlockingMouse(posX, posY, vehicle)
     return false
 end
 
-return RHM_ModCompatibility
+return RH_ModCompatibility

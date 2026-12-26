@@ -1,36 +1,36 @@
--- EN: Dashboard bridge, idle clogging updates, fuel telemetry, and dirty-flag sync helpers for rhm_Combine.
--- UA: Міст панелі приладів, простій забиття, телеметрія палива та хелпери dirty-flag для rhm_Combine.
+-- EN: Dashboard bridge, idle clogging updates, fuel telemetry, and dirty-flag sync helpers for RH_Combine.
+-- UA: Міст панелі приладів, простій забиття, телеметрія палива та хелпери dirty-flag для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
----EN: Registers native "rhm.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
----UA: Реєструє нативні типи приладів "rhm.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
-function rhm_Combine:onRegisterDashboardValueTypes()
-    if RHM_DashboardBridge and RHM_DashboardBridge.registerValueTypes then
-        RHM_DashboardBridge.registerValueTypes(self)
+---EN: Registers native "rh.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
+---UA: Реєструє нативні типи приладів "rh.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
+function RH_Combine:onRegisterDashboardValueTypes()
+    if RH_DashboardBridge and RH_DashboardBridge.registerValueTypes then
+        RH_DashboardBridge.registerValueTypes(self)
     end
 end
 
----EN: Synchronizes cached cab dashboard bridge fields from replicated RHM telemetry and settings (zero allocations).
----UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RHM та налаштувань (без алокацій).
-function rhm_Combine.syncDashboardBridge(vehicle, spec, force)
+---EN: Synchronizes cached cab dashboard bridge fields from replicated RH telemetry and settings (zero allocations).
+---UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RH та налаштувань (без алокацій).
+function RH_Combine.syncDashboardBridge(vehicle, spec, force)
     if vehicle == nil or not vehicle.isClient then
         return
     end
-    if not force and not rhm_Combine.isLocalPlayerEntered(vehicle) then
+    if not force and not RH_Combine.isLocalPlayerEntered(vehicle) then
         return
     end
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-        RHM_DiagnosticTool.perfCount("dblSync", 1)
+    if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+        RH_DiagnosticTool.perfCount("dblSync", 1)
     end
-    if RHM_DashboardBridge and RHM_DashboardBridge.sync then
-        RHM_DashboardBridge.sync(vehicle, spec)
+    if RH_DashboardBridge and RH_DashboardBridge.sync then
+        RH_DashboardBridge.sync(vehicle, spec)
     end
 end
 
 ---EN: Updates clogging physics while the combine is turned off, reversing, or headlands-disengaged.
 ---UA: Оновлює фізику забивання коли комбайн вимкнений, рухається назад або підняв жатку на розвороті.
-function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
+function RH_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
     if spec == nil or spec.cloggingSystem == nil then
         return
     end
@@ -42,9 +42,9 @@ function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
         local clogFactors = (settings and settings.clogFactors) or 2
         local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or "grain"
         local tType = spec.threshingType or "grain"
-        local isAi = rhm_Combine.isAiWorkerActive(vehicle)
+        local isAi = RH_Combine.isAiWorkerActive(vehicle)
         local spd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
-        local isHeaderTurnedOn = (isTurnedOn == true) and rhm_Combine.getIsAnyCutterTurnedOn(vehicle)
+        local isHeaderTurnedOn = (isTurnedOn == true) and RH_Combine.getIsAnyCutterTurnedOn(vehicle)
         sys:update(
             vehicle, dt, 0, 0, 0, 14, 0, 1.0, mType, tType,
             isTurnedOn == true, false, false, spd, isAi,
@@ -52,16 +52,16 @@ function rhm_Combine.updateIdleClogging(vehicle, spec, dt, isTurnedOn)
             isHeaderTurnedOn
         )
     end
-    rhm_Combine.syncCloggingData(vehicle, spec)
+    RH_Combine.syncCloggingData(vehicle, spec)
 end
 
 ---EN: Captures spike-filtered live fuel consumption (L/h) on the server for MP client telemetry.
 ---UA: Зчитує відфільтровану від спайків поточну витрату палива (л/год) на сервері для MP-клієнтів.
-function rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
+function RH_Combine.updateFuelUsageTelemetry(vehicle, spec)
     if vehicle == nil or not vehicle.isServer or spec == nil or spec.data == nil then
         return
     end
-    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle))
+    local carrier = (RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle))
         or vehicle.rootVehicle or vehicle
     local mSpec = carrier and carrier.spec_motorized
     local isMotorStarted = (carrier ~= nil and carrier.getIsMotorStarted ~= nil and carrier:getIsMotorStarted() == true)
@@ -70,7 +70,7 @@ function rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
         spec.data.fuelUsageLh = 0
         return
     end
-    local maxValidLh = spec._rhmMaxValidFuelLh
+    local maxValidLh = spec._rhMaxValidFuelLh
     if maxValidLh == nil then
         local bestUsage = 0
         local consumers = mSpec.consumers
@@ -85,7 +85,7 @@ function rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
             end
         end
         maxValidLh = math.max(450.0, bestUsage * 3600000.0 * 4.5)
-        spec._rhmMaxValidFuelLh = maxValidLh
+        spec._rhMaxValidFuelLh = maxValidLh
     end
 
     local raw = mSpec.lastFuelUsage or 0
@@ -107,11 +107,11 @@ end
 
 ---EN: Throttled server dirty-flag synchronization shared across active, headland, and idle states.
 ---UA: Тротлінгова синхронізація dirty-прапорців сервера, спільна для активного, розворотного та неактивного станів.
-function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowIdleHeartbeat, perfDiag, perfT0)
+function RH_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowIdleHeartbeat, perfDiag, perfT0)
     if vehicle == nil or not vehicle.isServer or spec == nil then
         return false
     end
-    rhm_Combine.updateFuelUsageTelemetry(vehicle, spec)
+    RH_Combine.updateFuelUsageTelemetry(vehicle, spec)
     local now = g_currentMission and g_currentMission.time or g_time or 0
     local interval = spec.dataUpdateInterval or 200
     local lastUpdate = spec.lastDataUpdateTime or 0
@@ -178,7 +178,7 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
             if perfT0 ~= nil and perfDiag ~= nil then
                 perfDiag.perfCount("dirtyRaise", 1)
             end
-            rhm_Combine.raiseDataDirty(vehicle)
+            RH_Combine.raiseDataDirty(vehicle)
         end
         return true
     end
@@ -186,8 +186,8 @@ function rhm_Combine.raiseThrottledDataDirty(vehicle, spec, isActiveNow, allowId
 end
 
 ---EN: Raises the shared dirtyFlag and increments telemetry revision for multiplayer sync.
-function rhm_Combine.raiseDataDirty(vehicle)
-    local spec = vehicle and vehicle.spec_rhm_Combine
+function RH_Combine.raiseDataDirty(vehicle)
+    local spec = vehicle and vehicle.spec_rh_Combine
     if not spec then return end
     spec._dataRev = (spec._dataRev or 0) + 1
     local flag = spec.dirtyFlag
@@ -197,8 +197,8 @@ function rhm_Combine.raiseDataDirty(vehicle)
 end
 
 ---EN: Raises the shared dirtyFlag and increments settings revision for multiplayer sync.
-function rhm_Combine.raiseSettingsDirty(vehicle)
-    local spec = vehicle and vehicle.spec_rhm_Combine
+function RH_Combine.raiseSettingsDirty(vehicle)
+    local spec = vehicle and vehicle.spec_rh_Combine
     if not spec then return end
     spec._settingsRev = (spec._settingsRev or 0) + 1
     local flag = spec.dirtyFlag
@@ -207,7 +207,7 @@ function rhm_Combine.raiseSettingsDirty(vehicle)
     end
 end
 
-function rhm_Combine.notifyBlockedState(vehicle, spec)
+function RH_Combine.notifyBlockedState(vehicle, spec)
     if spec == nil or spec.data == nil then
         return
     end
@@ -222,7 +222,7 @@ function rhm_Combine.notifyBlockedState(vehicle, spec)
 end
 
 ---Check for safety warnings (Client Side)
-function rhm_Combine.syncCloggingData(vehicle, spec)
+function RH_Combine.syncCloggingData(vehicle, spec)
     if spec == nil or spec.data == nil or spec.cloggingSystem == nil then
         return
     end
@@ -231,5 +231,5 @@ function rhm_Combine.syncCloggingData(vehicle, spec)
     spec.data.clogState = sys.clogState or 0
     spec.data.clogCause = sys.clogCause or 0
     spec.data.isClogReversing = (sys.isActivelyReversing == true)
-    rhm_Combine.notifyBlockedState(vehicle, spec)
+    RH_Combine.notifyBlockedState(vehicle, spec)
 end

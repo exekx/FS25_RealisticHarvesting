@@ -56,7 +56,7 @@ end
 
 RH_FieldOwnership.hasFarmManagementRights = hasFarmManagementRights
 
-function RHM_HarvestTracker:getOwnedFieldIds(farmId)
+function RH_HarvestTracker:getOwnedFieldIds(farmId)
     local farm = self:getFarmData(farmId or 1)
     local ownedIds = {}
     local ownedFarmlands = {}
@@ -128,7 +128,7 @@ end
 ---UA: Визначає автентичний кадастровий номер ділянки (farmland ID) для об'єкта поля через координати.
 ---@param field table|nil Field object from g_fieldManager
 ---@return number farmlandId
-function RHM_HarvestTracker.resolveFarmlandId(field)
+function RH_HarvestTracker.resolveFarmlandId(field)
     if not field then return 0 end
     if field.farmlandId and type(field.farmlandId) == "number" and field.farmlandId > 0 then
         return field.farmlandId
@@ -168,7 +168,7 @@ function RHM_HarvestTracker.resolveFarmlandId(field)
     return 0
 end
 
----EN: Applies completed RHM_FieldScanner component topology & crop areas to farm data.
+---EN: Applies completed RH_FieldScanner component topology & crop areas to farm data.
 ---UA: Застосовує результати сканування реальної геометрії та площ культур до даних ферми.
 
 local NON_CROP_UTILITY_NAMES = {
@@ -184,7 +184,7 @@ local NON_CROP_UTILITY_NAMES = {
 
 ---@param name string|nil
 ---@return boolean
-function RHM_HarvestTracker.isNonCropUtilityName(name)
+function RH_HarvestTracker.isNonCropUtilityName(name)
     if type(name) ~= "string" or name == "" then
         return false
     end
@@ -195,12 +195,12 @@ end
 ---@param massKg number|nil
 ---@param cropName string|nil
 ---@return number
-function RHM_HarvestTracker.sanitizeStrawMassKg(liters, massKg, cropName)
+function RH_HarvestTracker.sanitizeStrawMassKg(liters, massKg, cropName)
     local l = tonumber(liters) or 0
     local m = tonumber(massKg) or 0
     if l > 0 and (m <= 0 or (m / l) > 0.25) then
-        local dKgPerL = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter
-            and RHM_UnitConverter.getCropDensityKgPerLiter(cropName or "STRAW")) or 0.06
+        local dKgPerL = (RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter
+            and RH_UnitConverter.getCropDensityKgPerLiter(cropName or "STRAW")) or 0.06
         if dKgPerL > 0.25 then
             dKgPerL = 0.06
         end
@@ -211,7 +211,7 @@ end
 
 ---@param cropName string|nil
 ---@return boolean isStraw
-function RHM_HarvestTracker.isStrawCropName(cropName)
+function RH_HarvestTracker.isStrawCropName(cropName)
     if not cropName or cropName == "--" or cropName == "UNKNOWN" then
         return false
     end
@@ -220,7 +220,7 @@ function RHM_HarvestTracker.isStrawCropName(cropName)
 end
 
 
-function RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
+function RH_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
     if not fieldId or fieldId == 0 then
         return nil
     end
@@ -280,7 +280,7 @@ end
 ---@param fieldId number
 ---@param farmId number
 ---@return boolean isContract
-function RHM_HarvestTracker.isContractField(fieldId, farmId)
+function RH_HarvestTracker.isContractField(fieldId, farmId)
     if not fieldId or fieldId <= 0 then return false end
     local farm = farmId or 1
 
@@ -349,11 +349,11 @@ end
 
 ---EN: Returns true if fid refers to a non-field / unbuyable road or border parcel rather than an authentic farm field.
 ---UA: Повертає true, якщо fid є не-польовою/дорожньою або некупівною ділянкою замість справжнього поля.
-function RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
+function RH_HarvestTracker.isGhostNonFieldId(fid, farmId)
     if fid == nil or fid == 0 then
         return true
     end
-    -- Negative IDs represent authentic player-plowed custom fields detected by RHM_FieldScanner
+    -- Negative IDs represent authentic player-plowed custom fields detected by RH_FieldScanner
     if fid < 0 then
         return false
     end
@@ -361,7 +361,7 @@ function RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
         return false
     end
     local fId = farmId or 1
-    if RHM_HarvestTracker.isContractField(fid, fId) then
+    if RH_HarvestTracker.isContractField(fid, fId) then
         return false
     end
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
@@ -389,7 +389,7 @@ function RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
 end
 
 ---EN: Resolves the active field object, field ID, and farmland ID for any world position.
----    Prioritizes RHM_FieldScanner ground-truth components, then falls back to g_fieldManager
+---    Prioritizes RH_FieldScanner ground-truth components, then falls back to g_fieldManager
 ---    only on arable buyable farmland (never fabricating fields from road/verge parcels).
 ---UA: Визначає об'єкт поля, ID поля та ID ділянки (farmland) для будь-якої світової координати.
 ---@param wx number World X coordinate
@@ -398,14 +398,14 @@ end
 ---@return table|nil field Field object from g_fieldManager if located on a field, or nil
 ---@return number fieldId ID of the field (1..N, or < 0 for custom plowed field), or 0 if on non-field terrain / yard
 ---@return number farmlandId ID of the underlying farmland parcel (0 if outside map/road)
-function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
+function RH_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
     if not wx or not wz then return nil, 0, 0 end
 
-    -- 0. Authoritative RHM_FieldScanner ground-truth lookup (supports merged clusters, custom plowed fields, and contracts)
+    -- 0. Authoritative RH_FieldScanner ground-truth lookup (supports merged clusters, custom plowed fields, and contracts)
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         local farmId = (vehicle and vehicle.getOwnerFarmId and vehicle:getOwnerFarmId())
-                    or (RHM_Api and RHM_Api.getActiveFarmId and RHM_Api.getActiveFarmId())
+                    or (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId())
                     or (g_currentMission and g_currentMission.getFarmId and g_currentMission:getFarmId())
                     or 1
         local comp = (scanner.getServerComponentAt and scanner:getServerComponentAt(farmId, wx, wz)) or nil
@@ -494,8 +494,8 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
     -- If position is outside map / outside any farmland, check attached implements (e.g. cutter ahead on field)
     if fmlId <= 0 and vehicle then
         local checkCutters = {}
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            local cutters = rhm_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._attachedCuttersBuffer)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            local cutters = RH_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._attachedCuttersBuffer)
             for c, _ in pairs(cutters) do
                 table.insert(checkCutters, c)
             end
@@ -516,7 +516,7 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
         for _, c in ipairs(checkCutters) do
             if c.rootNode then
                 local cx, _, cz = getWorldTranslation(c.rootNode)
-                local cf, cfid, cfml = RHM_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
+                local cf, cfid, cfml = RH_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
                 if cfid and cfid ~= 0 then
                     return cf, cfid, cfml
                 end
@@ -611,8 +611,8 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
     -- Also check cutter node if combine is provided and fmlId did not find a field
     if vehicle then
         local cutters = nil
-        if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-            cutters = rhm_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._attachedCuttersBuffer)
+        if RH_Combine and RH_Combine.getAllAttachedCutters then
+            cutters = RH_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._attachedCuttersBuffer)
         elseif vehicle.spec_combine and vehicle.spec_combine.attachedCutters then
             cutters = vehicle.spec_combine.attachedCutters
         end
@@ -621,7 +621,7 @@ function RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
                 if c.rootNode then
                     local cx, _, cz = getWorldTranslation(c.rootNode)
                     if math.abs(cx - wx) > 0.5 or math.abs(cz - wz) > 0.5 then
-                        local cf, cfid, cfml = RHM_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
+                        local cf, cfid, cfml = RH_HarvestTracker.getFieldAtWorldPosition(cx, cz, nil)
                         if cfid and cfid ~= 0 then
                             return cf, cfid, cfml
                         end
@@ -637,7 +637,7 @@ end
 
 ---Resolves authentic diesel tank fill unit index on motorized carrier
 
-function RHM_HarvestTracker.getSingleFieldNominalAreaHa(fieldId, field, fmlId)
+function RH_HarvestTracker.getSingleFieldNominalAreaHa(fieldId, field, fmlId)
     local aHa = 0
     local targetFmlId = fmlId
 
@@ -733,7 +733,7 @@ end
 
 ---EN: Resolves authentic nominal field area in hectares (aggregated if part of a merged cluster)
 ---UA: Визначає номінальну площу поля в гектарах (об'єднану якщо це частина кластера)
-function RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId, cropName)
+function RH_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId, cropName)
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local fId = farmId or 1
     if farmId == nil and g_currentMission and g_currentMission.getFarmId then
@@ -770,7 +770,7 @@ function RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId,
         if members and #members > 1 then
             local totalClusterArea = 0
             for _, mId in ipairs(members) do
-                totalClusterArea = totalClusterArea + RHM_HarvestTracker.getSingleFieldNominalAreaHa(mId, nil, nil)
+                totalClusterArea = totalClusterArea + RH_HarvestTracker.getSingleFieldNominalAreaHa(mId, nil, nil)
             end
             if totalClusterArea > 0 then
                 return totalClusterArea
@@ -778,7 +778,7 @@ function RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, field, fmlId, farmId,
         end
     end
 
-    return RHM_HarvestTracker.getSingleFieldNominalAreaHa(fieldId, field, fmlId)
+    return RH_HarvestTracker.getSingleFieldNominalAreaHa(fieldId, field, fmlId)
 end
 
 ---EN: Queries all farm fields (both owned land and active/completed contract fields) with production metrics.

@@ -1,18 +1,18 @@
 -- ============================================================================
--- RHM_HandToolMoistureMeter.lua
+-- RH_HandToolMoistureMeter.lua
 -- Realistic Harvesting Mod - FS25 HandTool Specialization for Dual Probes
 -- ============================================================================
 -- Supports two physical handheld instruments configured via XML:
---   mode="grain" : RHM ProGrain M1   (standing crop, combine, trailer)
---   mode="soil"  : RHM TerraProbe S1 (topsoil moisture, windrow/swath, bale, root digging drag)
--- Measurement feedback renders on the rigid 3D instrument LCD and via centered RHM popup.
+--   mode="grain" : RH ProGrain M1   (standing crop, combine, trailer)
+--   mode="soil"  : RH TerraProbe S1 (topsoil moisture, windrow/swath, bale, root digging drag)
+-- Measurement feedback renders on the rigid 3D instrument LCD and via centered RH popup.
 -- ============================================================================
 
-RHM_HandToolMoistureMeter = {}
+RH_HandToolMoistureMeter = {}
 
 local modName = g_currentModName
 local modDirectory = g_currentModDirectory
-local SPEC_NAME = "spec_" .. modName .. ".rhmMoistureProbe"
+local SPEC_NAME = "spec_" .. modName .. ".rhMoistureProbe"
 
 local RAYCAST_MASK = bit32.bor(
     CollisionFlag.VEHICLE or 0,
@@ -24,22 +24,22 @@ local RAYCAST_MASK = bit32.bor(
 )
 
 local SOIL_TYPE_LABELS = {
-    [1] = "rhm_probe_soiltype_loamy_sand",
-    [2] = "rhm_probe_soiltype_sandy_loam",
-    [3] = "rhm_probe_soiltype_loam",
-    [4] = "rhm_probe_soiltype_silty_clay",
+    [1] = "rh_probe_soiltype_loamy_sand",
+    [2] = "rh_probe_soiltype_sandy_loam",
+    [3] = "rh_probe_soiltype_loam",
+    [4] = "rh_probe_soiltype_silty_clay",
 }
 
 local MICRO_TAG_L10N = {
-    lowland     = "rhm_probe_micro_hollow",
-    hollow      = "rhm_probe_micro_hollow",
-    hilltop     = "rhm_probe_micro_ridge",
-    ridge       = "rhm_probe_micro_ridge",
-    north_slope = "rhm_probe_micro_north",
-    south_slope = "rhm_probe_micro_south",
-    field_edge  = "rhm_probe_micro_edge",
-    flat        = "rhm_probe_micro_open",
-    open        = "rhm_probe_micro_open",
+    lowland     = "rh_probe_micro_hollow",
+    hollow      = "rh_probe_micro_hollow",
+    hilltop     = "rh_probe_micro_ridge",
+    ridge       = "rh_probe_micro_ridge",
+    north_slope = "rh_probe_micro_north",
+    south_slope = "rh_probe_micro_south",
+    field_edge  = "rh_probe_micro_edge",
+    flat        = "rh_probe_micro_open",
+    open        = "rh_probe_micro_open",
 }
 
 -- ----------------------------------------------------------------------------
@@ -129,20 +129,20 @@ local function resolveMachineTypeForCrop(cropName, mSys, isPickup)
     end
     if cropName ~= nil then
         local upper = string.upper(cropName)
-        if RHM_MoistureSystem ~= nil and RHM_MoistureSystem.CROP_PROFILES ~= nil then
-            local prof = RHM_MoistureSystem.CROP_PROFILES[upper]
+        if RH_MoistureSystem ~= nil and RH_MoistureSystem.CROP_PROFILES ~= nil then
+            local prof = RH_MoistureSystem.CROP_PROFILES[upper]
             if prof ~= nil then
-                if prof.mode == RHM_MoistureSystem.MODE_SOIL then
+                if prof.mode == RH_MoistureSystem.MODE_SOIL then
                     return "root"
-                elseif prof.mode == RHM_MoistureSystem.MODE_FORAGE or prof.mode == RHM_MoistureSystem.MODE_WINDROW then
+                elseif prof.mode == RH_MoistureSystem.MODE_FORAGE or prof.mode == RH_MoistureSystem.MODE_WINDROW then
                     return "forage"
-                elseif prof.mode == RHM_MoistureSystem.MODE_SURFACE then
+                elseif prof.mode == RH_MoistureSystem.MODE_SURFACE then
                     return "specialty"
                 end
             end
         end
-        if RHM_CombineSettingsDatabase ~= nil and RHM_CombineSettingsDatabase.crops ~= nil then
-            local dbCrop = RHM_CombineSettingsDatabase.crops[upper]
+        if RH_CombineSettingsDatabase ~= nil and RH_CombineSettingsDatabase.crops ~= nil then
+            local dbCrop = RH_CombineSettingsDatabase.crops[upper]
             if dbCrop ~= nil and dbCrop.machineType ~= nil then
                 return dbCrop.machineType
             end
@@ -153,97 +153,97 @@ end
 
 local function formatForecastString(forecast)
     if forecast == nil then
-        return getL10n("rhm_probe_forecast_na", "N/A")
+        return getL10n("rh_probe_forecast_na", "N/A")
     end
     if forecast.status == "FROZEN" then
         if forecast.dryAtHour ~= nil then
-            local safePrefix = getL10n("rhm_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
+            local safePrefix = getL10n("rh_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
             return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
         end
-        return getL10n("rhm_probe_fc_frozen", "Frozen ground — wait for thaw")
+        return getL10n("rh_probe_fc_frozen", "Frozen ground — wait for thaw")
     elseif forecast.status == "OVERDRY" then
         if forecast.dryAtHour ~= nil then
-            local safePrefix = getL10n("rhm_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
+            local safePrefix = getL10n("rh_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
             return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
         end
-        return getL10n("rhm_probe_fc_overdry", "Over-dry — wait for dew")
+        return getL10n("rh_probe_fc_overdry", "Over-dry — wait for dew")
     elseif forecast.status == "RAINING" then
         if forecast.dryAtHour ~= nil then
-            return string.format("%s (~%s)", getL10n("rhm_probe_fc_raining", "Raining"), formatHourClock(forecast.dryAtHour))
+            return string.format("%s (~%s)", getL10n("rh_probe_fc_raining", "Raining"), formatHourClock(forecast.dryAtHour))
         end
-        return getL10n("rhm_probe_fc_raining", "Raining")
+        return getL10n("rh_probe_fc_raining", "Raining")
     elseif forecast.status == "RAIN_SOON" and forecast.nextRainInHours ~= nil then
-        return string.format("%s (%.1fh)", getL10n("rhm_probe_fc_rain_soon", "Rain soon"), forecast.nextRainInHours)
+        return string.format("%s (%.1fh)", getL10n("rh_probe_fc_rain_soon", "Rain soon"), forecast.nextRainInHours)
     elseif forecast.status == "OPTIMAL" then
-        return getL10n("rhm_probe_fc_ready", "Ready to harvest")
+        return getL10n("rh_probe_fc_ready", "Ready to harvest")
     elseif forecast.dryAtHour ~= nil and forecast.hoursUntilDry ~= nil then
-        local dryPrefix = getL10n("rhm_probe_fc_dry_at", "Safe at"):gsub("[%s~]+$", "")
+        local dryPrefix = getL10n("rh_probe_fc_dry_at", "Safe at"):gsub("[%s~]+$", "")
         return string.format("%s ~%s (%.1fh)", dryPrefix, formatHourClock(forecast.dryAtHour), forecast.hoursUntilDry)
     elseif forecast.status == "WETTING" then
-        return getL10n("rhm_probe_fc_wetting", "Moisture rising")
+        return getL10n("rh_probe_fc_wetting", "Moisture rising")
     end
-    return getL10n("rhm_probe_fc_slow_dry", "Drying > 18h")
+    return getL10n("rh_probe_fc_slow_dry", "Drying > 18h")
 end
 
 -- ----------------------------------------------------------------------------
 -- SPECIALIZATION REGISTRATION
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter.prerequisitesPresent(specializations)
+function RH_HandToolMoistureMeter.prerequisitesPresent(specializations)
     return true
 end
 
-function RHM_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
-    xmlSchema:setXMLSpecializationType("RHM_HandToolMoistureMeter")
-    xmlSchema:register(XMLValueType.STRING, "handTool.rhmMoistureProbe#mode", "Probe operating mode: grain or soil", "grain")
-    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
-    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhmMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
-    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lcdNode", "3D LCD readout text anchor node")
-    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhmMoistureProbe#lidNode", "Optional animated screw-down grinding lid node")
-    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "scan")
-    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "complete")
-    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhmMoistureProbe.sounds", "invalid")
+function RH_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
+    xmlSchema:setXMLSpecializationType("RH_HandToolMoistureMeter")
+    xmlSchema:register(XMLValueType.STRING, "handTool.rhMoistureProbe#mode", "Probe operating mode: grain or soil", "grain")
+    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
+    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhMoistureProbe#lcdNode", "3D LCD readout text anchor node")
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhMoistureProbe#lidNode", "Optional animated screw-down grinding lid node")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "scan")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "complete")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "invalid")
     xmlSchema:setXMLSpecializationType()
 end
 
-function RHM_HandToolMoistureMeter.registerFunctions(handToolType)
-    SpecializationUtil.registerFunction(handToolType, "startProbeScan", RHM_HandToolMoistureMeter.startProbeScan)
-    SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RHM_HandToolMoistureMeter.resolveSamplePoint)
-    SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RHM_HandToolMoistureMeter.performProbeMeasurement)
-    SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RHM_HandToolMoistureMeter.sampleGrainTarget)
-    SpecializationUtil.registerFunction(handToolType, "populateCropReading", RHM_HandToolMoistureMeter.populateCropReading)
-    SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RHM_HandToolMoistureMeter.sampleSoilTarget)
-    SpecializationUtil.registerFunction(handToolType, "playProbeSound", RHM_HandToolMoistureMeter.playProbeSound)
-    SpecializationUtil.registerFunction(handToolType, "updateLidPose", RHM_HandToolMoistureMeter.updateLidPose)
-    SpecializationUtil.registerFunction(handToolType, "updateProbeLcd3D", RHM_HandToolMoistureMeter.updateProbeLcd3D)
+function RH_HandToolMoistureMeter.registerFunctions(handToolType)
+    SpecializationUtil.registerFunction(handToolType, "startProbeScan", RH_HandToolMoistureMeter.startProbeScan)
+    SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RH_HandToolMoistureMeter.resolveSamplePoint)
+    SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RH_HandToolMoistureMeter.performProbeMeasurement)
+    SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RH_HandToolMoistureMeter.sampleGrainTarget)
+    SpecializationUtil.registerFunction(handToolType, "populateCropReading", RH_HandToolMoistureMeter.populateCropReading)
+    SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RH_HandToolMoistureMeter.sampleSoilTarget)
+    SpecializationUtil.registerFunction(handToolType, "playProbeSound", RH_HandToolMoistureMeter.playProbeSound)
+    SpecializationUtil.registerFunction(handToolType, "updateLidPose", RH_HandToolMoistureMeter.updateLidPose)
+    SpecializationUtil.registerFunction(handToolType, "updateProbeLcd3D", RH_HandToolMoistureMeter.updateProbeLcd3D)
 end
 
-function RHM_HandToolMoistureMeter.registerEventListeners(handToolType)
-    SpecializationUtil.registerEventListener(handToolType, "onLoad", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onDelete", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onUpdate", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onHeldStart", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onHeldEnd", RHM_HandToolMoistureMeter)
-    SpecializationUtil.registerEventListener(handToolType, "onRegisterActionEvents", RHM_HandToolMoistureMeter)
+function RH_HandToolMoistureMeter.registerEventListeners(handToolType)
+    SpecializationUtil.registerEventListener(handToolType, "onLoad", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onDelete", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onUpdate", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onHeldStart", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onHeldEnd", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onRegisterActionEvents", RH_HandToolMoistureMeter)
 end
 
 -- ----------------------------------------------------------------------------
 -- LIFECYCLE
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:onLoad(xmlFile)
+function RH_HandToolMoistureMeter:onLoad(xmlFile)
     local spec = self[SPEC_NAME]
     if spec == nil then
         spec = {}
         self[SPEC_NAME] = spec
     end
 
-    local mode = xmlFile:getValue("handTool.rhmMoistureProbe#mode", "grain")
+    local mode = xmlFile:getValue("handTool.rhMoistureProbe#mode", "grain")
     spec.mode = (mode == "soil") and "soil" or "grain"
-    spec.scanDurationMs = math.max(300, xmlFile:getValue("handTool.rhmMoistureProbe#scanDurationMs", 1200))
-    spec.maxDistance = math.max(1.5, xmlFile:getValue("handTool.rhmMoistureProbe#maxDistance", 3.5))
-    spec.lcdNode = xmlFile:getValue("handTool.rhmMoistureProbe#lcdNode", nil, self.components, self.i3dMappings)
-    spec.lidNode = xmlFile:getValue("handTool.rhmMoistureProbe#lidNode", nil, self.components, self.i3dMappings)
+    spec.scanDurationMs = math.max(300, xmlFile:getValue("handTool.rhMoistureProbe#scanDurationMs", 1200))
+    spec.maxDistance = math.max(1.5, xmlFile:getValue("handTool.rhMoistureProbe#maxDistance", 3.5))
+    spec.lcdNode = xmlFile:getValue("handTool.rhMoistureProbe#lcdNode", nil, self.components, self.i3dMappings)
+    spec.lidNode = xmlFile:getValue("handTool.rhMoistureProbe#lidNode", nil, self.components, self.i3dMappings)
 
     spec.lidClosedX, spec.lidClosedY, spec.lidClosedZ = 0, 0.056, 0.0375
     if spec.lidNode ~= nil and entityExists(spec.lidNode) then
@@ -367,9 +367,9 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
     if self.isClient then
         local baseDir = self.baseDirectory or modDirectory
         if g_soundManager ~= nil and g_soundManager.loadSample2DFromXML ~= nil then
-            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "scan", baseDir, 1, AudioGroup.VEHICLE)
-            spec.samples.complete = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "complete", baseDir, 1, AudioGroup.VEHICLE)
-            spec.samples.invalid = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhmMoistureProbe.sounds", "invalid", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "scan", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.complete = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "complete", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.invalid = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "invalid", baseDir, 1, AudioGroup.VEHICLE)
         end
     end
 
@@ -378,7 +378,7 @@ function RHM_HandToolMoistureMeter:onLoad(xmlFile)
     end
 end
 
-function RHM_HandToolMoistureMeter:onDelete()
+function RH_HandToolMoistureMeter:onDelete()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
@@ -388,7 +388,7 @@ function RHM_HandToolMoistureMeter:onDelete()
     end
 end
 
-function RHM_HandToolMoistureMeter:onHeldStart()
+function RH_HandToolMoistureMeter:onHeldStart()
     local player = self:getCarryingPlayer()
     if player == nil or not player.isOwner then
         return
@@ -408,15 +408,15 @@ function RHM_HandToolMoistureMeter:onHeldStart()
     if nm ~= nil and nm.triggerEventTutorial ~= nil then
         nm:triggerEventTutorial(
             "HANDHELD_PROBE",
-            "rhm_tut_probe_title", "MOISTURE & QUALITY PROBE",
-            "rhm_tut_probe_msg",
+            "rh_tut_probe_title", "MOISTURE & QUALITY PROBE",
+            "rh_tut_probe_msg",
             "Hold Left Mouse Button to scan standing crops, combine hoppers, trailers, silos, soil, or windrows. The grain meter also reads Quality Class, Trash %, and Cracked % in storage.",
             0
         )
     end
 end
 
-function RHM_HandToolMoistureMeter:onHeldEnd()
+function RH_HandToolMoistureMeter:onHeldEnd()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
@@ -447,7 +447,7 @@ function RHM_HandToolMoistureMeter:onHeldEnd()
     end
 end
 
-function RHM_HandToolMoistureMeter:onRegisterActionEvents()
+function RH_HandToolMoistureMeter:onRegisterActionEvents()
     if not self:getIsActiveForInput(true) then
         return
     end
@@ -457,12 +457,12 @@ function RHM_HandToolMoistureMeter:onRegisterActionEvents()
     local _, eventId = self:addActionEvent(
         InputAction.ACTIVATE_HANDTOOL,
         self,
-        RHM_HandToolMoistureMeter.onActivateAction,
+        RH_HandToolMoistureMeter.onActivateAction,
         false, true, false, true, nil
     )
     spec.activateActionEventId = eventId
     if eventId ~= nil then
-        local textKey = (spec.mode == "soil") and "rhm_probe_action_soil" or "rhm_probe_action_grain"
+        local textKey = (spec.mode == "soil") and "rh_probe_action_soil" or "rh_probe_action_grain"
         local fallback = (spec.mode == "soil") and "Sample Soil Moisture" or "Measure Grain Moisture"
         g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_VERY_HIGH)
         g_inputBinding:setActionEventText(eventId, getL10n(textKey, fallback))
@@ -470,7 +470,7 @@ function RHM_HandToolMoistureMeter:onRegisterActionEvents()
     end
 end
 
-function RHM_HandToolMoistureMeter:onActivateAction(actionName, inputValue)
+function RH_HandToolMoistureMeter:onActivateAction(actionName, inputValue)
     if inputValue == nil or inputValue <= 0 then
         return
     end
@@ -481,7 +481,7 @@ end
 -- AUDIO & SCAN TRIGGER
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:playProbeSound(soundType)
+function RH_HandToolMoistureMeter:playProbeSound(soundType)
     if not self.isClient then return end
     local spec = self[SPEC_NAME]
     if spec == nil then return end
@@ -526,12 +526,12 @@ function RHM_HandToolMoistureMeter:playProbeSound(soundType)
     end
 end
 
-function RHM_HandToolMoistureMeter:startProbeScan()
+function RH_HandToolMoistureMeter:startProbeScan()
     local spec = self[SPEC_NAME]
     if spec == nil or spec.isScanning then
         return
     end
-    local notifMgr = RHM_NotificationManager and RHM_NotificationManager.INSTANCE
+    local notifMgr = RH_NotificationManager and RH_NotificationManager.INSTANCE
     if notifMgr ~= nil and notifMgr.dismissProbeReport ~= nil then
         notifMgr:dismissProbeReport()
     end
@@ -546,7 +546,7 @@ end
 -- SCREW-DOWN GRINDING LID KINEMATICS (t: 0.0 = open poised, 1.0 = screwed tight)
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:updateLidPose(spec, t)
+function RH_HandToolMoistureMeter:updateLidPose(spec, t)
     if spec.lidNode == nil or not entityExists(spec.lidNode) then
         return
     end
@@ -580,7 +580,7 @@ end
 -- UPDATE (LIVE AIM PREVIEW + SCAN & LID ANIMATION, ZERO ALLOCATIONS)
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:onUpdate(dt)
+function RH_HandToolMoistureMeter:onUpdate(dt)
     local spec = self[SPEC_NAME]
     if spec == nil or not spec.isHeldLocal then
         return
@@ -622,7 +622,7 @@ function RHM_HandToolMoistureMeter:onUpdate(dt)
             end
             self:performProbeMeasurement()
             self:playProbeSound(spec.reading.valid and "complete" or "invalid")
-            local notifMgr = RHM_NotificationManager and RHM_NotificationManager.INSTANCE
+            local notifMgr = RH_NotificationManager and RH_NotificationManager.INSTANCE
             if notifMgr ~= nil and notifMgr.showProbeReport ~= nil then
                 local durMs = (spec.reading.isPersistent == true) and 0 or (spec.reading.valid and 8000 or 4500)
                 notifMgr:showProbeReport(spec.reading, durMs)
@@ -656,7 +656,7 @@ end
 -- TARGET RESOLUTION & 3-LAYER SAMPLING
 -- ----------------------------------------------------------------------------
 
-function RHM_HandToolMoistureMeter:resolveSamplePoint(player, spec)
+function RH_HandToolMoistureMeter:resolveSamplePoint(player, spec)
     spec._rayHit.hit = false
     spec._rayHit.objectId = 0
 
@@ -696,7 +696,7 @@ function RHM_HandToolMoistureMeter:resolveSamplePoint(player, spec)
     return tx, ty, tz, 0
 end
 
-function RHM_HandToolMoistureMeter:performProbeMeasurement()
+function RH_HandToolMoistureMeter:performProbeMeasurement()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
@@ -717,15 +717,15 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
         r.qualityPriceMod = 0.0
         r.qualityMachineType = "grain"
         r.fieldId = 0
-        r.title = getL10n("rhm_probe_disabled_title", "Moisture system disabled")
+        r.title = getL10n("rh_probe_disabled_title", "Moisture system disabled")
         r.sourceTag = "--"
-        r.statusBadge = getL10n("rhm_probe_disabled_badge", "OFF")
+        r.statusBadge = getL10n("rh_probe_disabled_badge", "OFF")
         r.primaryPct = 0.0
         r.limitPct = 0.0
         r.strawPct = 0.0
         r.trendPerHour = 0.0
         r.microText = "--"
-        r.forecastText = getL10n("rhm_probe_disabled_hint", "Enable Moisture Simulation in Game Settings")
+        r.forecastText = getL10n("rh_probe_disabled_hint", "Enable Moisture Simulation in Game Settings")
         r.adviceText = ""
         r.severity = 1
         spec.hasReading = true
@@ -755,7 +755,7 @@ function RHM_HandToolMoistureMeter:performProbeMeasurement()
 end
 
 
-RHM_HandToolMoistureMeter.UTIL = {
+RH_HandToolMoistureMeter.UTIL = {
     SPEC_NAME = SPEC_NAME,
     SOIL_TYPE_LABELS = SOIL_TYPE_LABELS,
     MICRO_TAG_L10N = MICRO_TAG_L10N,
@@ -768,16 +768,16 @@ RHM_HandToolMoistureMeter.UTIL = {
     formatForecastString = formatForecastString,
 }
 
-function RHM_HandToolMoistureMeter:sampleGrainTarget(...)
-    return RH_ProbeGrainSampler.sampleGrainTarget(self, ...)
+function RH_HandToolMoistureMeter:sampleGrainTarget(...)
+    return RH_ProbeGrainSampler.sampleGrainTarget(...)
 end
 
-function RHM_HandToolMoistureMeter:populateCropReading(...)
-    return RH_ProbeGrainSampler.populateCropReading(self, ...)
+function RH_HandToolMoistureMeter:populateCropReading(...)
+    return RH_ProbeGrainSampler.populateCropReading(...)
 end
 
-function RHM_HandToolMoistureMeter:sampleSoilTarget(...)
-    return RH_ProbeSoilSampler.sampleSoilTarget(self, ...)
+function RH_HandToolMoistureMeter:sampleSoilTarget(...)
+    return RH_ProbeSoilSampler.sampleSoilTarget(...)
 end
 
 local SEG_PATTERNS = {
@@ -815,7 +815,7 @@ local function applyDigitPattern(segNodes, pattern)
     end
 end
 
-function RHM_HandToolMoistureMeter:updateProbeLcd3D(spec)
+function RH_HandToolMoistureMeter:updateProbeLcd3D(spec)
     local l3 = spec and spec.lcd3d
     if l3 == nil or l3.digits[1][1] == nil then
         return

@@ -3,7 +3,7 @@
 
 RH_FieldAnalytics = {}
 
-function RHM_HarvestTracker:getFieldCombinedHarvestedAreaHa(farmId, fieldId, cropName, fallbackAreaHa)
+function RH_HarvestTracker:getFieldCombinedHarvestedAreaHa(farmId, fieldId, cropName, fallbackAreaHa)
     local fId = farmId or 1
     local bestHa = fallbackAreaHa or 0
     local masterId = (fieldId ~= nil and fieldId > 0) and self:getMasterFieldId(fId, fieldId) or (fieldId or 0)
@@ -15,7 +15,7 @@ function RHM_HarvestTracker:getFieldCombinedHarvestedAreaHa(farmId, fieldId, cro
         return bestHa
     end
 
-    local wantStraw = RHM_HarvestTracker.isStrawCropName(cropName)
+    local wantStraw = RH_HarvestTracker.isStrawCropName(cropName)
     local wantCropUpper = nil
     if cropName and cropName ~= "" and cropName ~= "--" and cropName ~= "UNKNOWN" then
         wantCropUpper = string.upper(tostring(cropName))
@@ -27,7 +27,7 @@ function RHM_HarvestTracker:getFieldCombinedHarvestedAreaHa(farmId, fieldId, cro
             if mTrip and (mTrip.harvestedAreaHa or 0) > 0 then
                 local rawFid = mTrip.masterFieldId or mTrip.fieldId or 0
                 local mMaster = (rawFid > 0) and self:getMasterFieldId(fId, rawFid) or rawFid
-                if mMaster == masterId and RHM_HarvestTracker.isStrawCropName(mTrip.cropName) == wantStraw then
+                if mMaster == masterId and RH_HarvestTracker.isStrawCropName(mTrip.cropName) == wantStraw then
                     local matchesCrop = true
                     if (not wantStraw) and wantCropUpper ~= nil and mTrip.cropName and mTrip.cropName ~= "" and mTrip.cropName ~= "--" and mTrip.cropName ~= "UNKNOWN" then
                         matchesCrop = (string.upper(tostring(mTrip.cropName)) == wantCropUpper)
@@ -81,7 +81,7 @@ end
 
 ---EN: Resolves the effective area & live harvest progress (%) for a field and optional crop, reconciling against live terrain state.
 ---UA: Визначає реальну площу поля, площу культури та точний % збору врожаю із звіркою за фактичним станом посівів на землі.
-function RHM_HarvestTracker:getFieldHarvestProgress(farmId, fieldId, cropName, harvestedAreaHa)
+function RH_HarvestTracker:getFieldHarvestProgress(farmId, fieldId, cropName, harvestedAreaHa)
     local fId = farmId or 1
     local harvHa = harvestedAreaHa or 0
     local masterId = (fieldId ~= nil and fieldId > 0) and self:getMasterFieldId(fId, fieldId) or (fieldId or 0)
@@ -108,7 +108,7 @@ function RHM_HarvestTracker:getFieldHarvestProgress(farmId, fieldId, cropName, h
     elseif serverScanned and (serverScanned.realAreaHa or 0) > 0.01 then
         realFieldAreaHa = serverScanned.realAreaHa
     elseif masterId > 0 then
-        realFieldAreaHa = RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, fId)
+        realFieldAreaHa = RH_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, fId)
     end
 
     local cropKey = nil
@@ -200,7 +200,7 @@ end
 ---EN: Evaluates whether two fields are physically connected / plowed together on the terrain.
 ---UA: Перевіряє, чи два поля фізично з'єднані (розорані разом) на карті.
 
-function RHM_HarvestTracker:getAvailableYears(farmId)
+function RH_HarvestTracker:getAvailableYears(farmId)
     local farm = self:getFarmData(farmId)
     local yearsMap = {}
     local currentYear = 1
@@ -238,7 +238,7 @@ end
 
 ---EN: Returns comprehensive aggregate telemetry and financial summary for a specific year or all seasons
 ---UA: Повертає повний підсумок телеметрії, площ, намолоту та фінансів для обраного року або за весь час
-function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
+function RH_HarvestTracker:getSeasonSummary(farmId, targetYear)
     local farm = self:getFarmData(farmId)
     local isAllTime = (targetYear == "ALL" or targetYear == nil)
 
@@ -275,9 +275,9 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
             if stat.cropVolumes then
                 local topVol = 0
                 for cName, vol in pairs(stat.cropVolumes) do
-                    if vol > topVol and RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter then
+                    if vol > topVol and RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter then
                         topVol = vol
-                        fallbackDensity = RHM_UnitConverter.getCropDensityTonsPerLiter(cName)
+                        fallbackDensity = RH_UnitConverter.getCropDensityTonsPerLiter(cName)
                     end
                 end
             end
@@ -319,7 +319,7 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
         -- Legacy savegame bootstrap: if yearlyStats was empty, extract totals from seasonHistory
         if summary.harvestedLiters <= 0 and farm.seasonHistory and #farm.seasonHistory > 0 then
             for _, rec in ipairs(farm.seasonHistory) do
-                local recDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(rec.cropName)) or 0.00075
+                local recDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and RH_UnitConverter.getCropDensityTonsPerLiter(rec.cropName)) or 0.00075
                 summary.harvestedLiters = summary.harvestedLiters + (rec.harvested or 0)
                 summary.harvestedMassKg = summary.harvestedMassKg + ((rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or ((rec.harvested or 0) * recDensity * 1000.0))
                 summary.harvestedAreaHa = summary.harvestedAreaHa + (rec.areaHa or 0)
@@ -344,7 +344,7 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
                 if rec.year == y then
                     count = count + 1
                     if not farm.yearlyStats or not farm.yearlyStats[y] then
-                        local recDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(rec.cropName)) or 0.00075
+                        local recDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and RH_UnitConverter.getCropDensityTonsPerLiter(rec.cropName)) or 0.00075
                         summary.harvestedLiters = summary.harvestedLiters + (rec.harvested or 0)
                         summary.harvestedMassKg = summary.harvestedMassKg + ((rec.harvestedMassKg and rec.harvestedMassKg > 0) and rec.harvestedMassKg or ((rec.harvested or 0) * recDensity * 1000.0))
                         summary.harvestedAreaHa = summary.harvestedAreaHa + (rec.areaHa or 0)
@@ -364,12 +364,12 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
 
     -- Derived calculated values
     local domDensity = 0.00075
-    if RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and summary.cropVolumes then
+    if RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and summary.cropVolumes then
         local topVol = 0
         for cName, vol in pairs(summary.cropVolumes) do
             if vol > topVol then
                 topVol = vol
-                domDensity = RHM_UnitConverter.getCropDensityTonsPerLiter(cName)
+                domDensity = RH_UnitConverter.getCropDensityTonsPerLiter(cName)
             end
         end
     end
@@ -388,8 +388,8 @@ function RHM_HarvestTracker:getSeasonSummary(farmId, targetYear)
     local totalBio = summary.harvestedLiters + summary.lostLiters
     summary.lossPct = (totalBio > 0) and ((summary.lostLiters / totalBio) * 100.0) or 0
 
-    summary.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(summary.lossPct)
-    summary.dominantReason = RHM_HarvestTracker.getDominantLossFactor(summary.reasons)
+    summary.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(summary.lossPct)
+    summary.dominantReason = RH_HarvestTracker.getDominantLossFactor(summary.reasons)
 
     summary.avgSpeed = (summary.avgSpeedCount > 0) and (summary.avgSpeedSum / summary.avgSpeedCount) or 0
     summary.avgLoad = (summary.avgLoadCount > 0) and ((summary.avgLoadSum / summary.avgLoadCount) * 100.0) or 0
@@ -421,7 +421,7 @@ end
 ---EN: Resolves raw individual field nominal area in hectares (single parcel)
 ---UA: Визначає сиру площу однієї окремої ділянки в гектарах
 
-function RHM_HarvestTracker:getFarmFields(farmId)
+function RH_HarvestTracker:getFarmFields(farmId)
     local farm = self:getFarmData(farmId)
     local result = {}
     local seen = {}
@@ -460,11 +460,11 @@ function RHM_HarvestTracker:getFarmFields(farmId)
     end
 
     -- Helper to resolve farmland ID for any field object
-    local resolveFarmlandId = RHM_HarvestTracker.resolveFarmlandId
+    local resolveFarmlandId = RH_HarvestTracker.resolveFarmlandId
 
     -- Helper to calculate nominal area in hectares
     local function resolveFieldAreaHa(field, fmlId)
-        return RHM_HarvestTracker.getSingleFieldNominalAreaHa(nil, field, fmlId)
+        return RH_HarvestTracker.getSingleFieldNominalAreaHa(nil, field, fmlId)
     end
 
     -- 2. Query fields from game engine FieldManager
@@ -664,11 +664,11 @@ function RHM_HarvestTracker:getFarmFields(farmId)
                 local totalLostL = (fStat.lostLiters or 0)
                 local totalMoney = (fStat.lossMoney or 0)
                 local totalDuration = (fStat.sessionDuration or 0)
-                local ownedByFarm = RHM_HarvestTracker.isFieldOwnedByFarm(fid, farmId)
-                local isNowContract = RHM_HarvestTracker.isContractField(fid, farmId)
+                local ownedByFarm = RH_HarvestTracker.isFieldOwnedByFarm(fid, farmId)
+                local isNowContract = RH_HarvestTracker.isContractField(fid, farmId)
                 local isContract = (fStat.isContract == true) or isNowContract or (ownedByFarm == false)
                 local isOwned = (ownedByFarm == true) and (not isContract)
-                local isGhost = (not isContract) and RHM_HarvestTracker.isGhostNonFieldId(fid, farmId)
+                local isGhost = (not isContract) and RH_HarvestTracker.isGhostNonFieldId(fid, farmId)
 
                 -- Filter out non-field road/verge ghosts and stray accidental cuts (< 0.04 ha AND < 250 L)
                 local hasStrawSig = fStat.strawStats and ((fStat.strawStats.harvestedAreaHa or 0) >= 0.04 or (fStat.strawStats.harvestedLiters or 0) >= 250)

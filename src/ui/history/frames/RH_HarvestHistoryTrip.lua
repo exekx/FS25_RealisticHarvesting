@@ -1,22 +1,22 @@
 -- ============================================================================
--- RHM_HarvestHistoryTrip.lua
+-- RH_HarvestHistoryTrip.lua
 -- Realistic Harvesting Mod - Field Trip Odometer Tab Frame
 -- ============================================================================
 
-RHM_HarvestHistoryTrip = {}
-local HarvestHistoryTrip_mt = Class(RHM_HarvestHistoryTrip, TabbedMenuFrameElement)
+RH_HarvestHistoryTrip = {}
+local HarvestHistoryTrip_mt = Class(RH_HarvestHistoryTrip, TabbedMenuFrameElement)
 
-function RHM_HarvestHistoryTrip.new(l18n)
+function RH_HarvestHistoryTrip.new(l18n)
     local self = TabbedMenuFrameElement.new(nil, HarvestHistoryTrip_mt)
     self.l18n = l18n
     return self
 end
 
-function RHM_HarvestHistoryTrip:initialize()
+function RH_HarvestHistoryTrip:initialize()
 end
 
-function RHM_HarvestHistoryTrip:onGuiSetupFinished()
-    RHM_HarvestHistoryTrip:superClass().onGuiSetupFinished(self)
+function RH_HarvestHistoryTrip:onGuiSetupFinished()
+    RH_HarvestHistoryTrip:superClass().onGuiSetupFinished(self)
     if self.resetButton then
         self.resetButton.target = self
         self.resetButton:setCallback("onClick", "onClickResetTrip", self)
@@ -27,20 +27,20 @@ function RHM_HarvestHistoryTrip:onGuiSetupFinished()
     end
 end
 
-function RHM_HarvestHistoryTrip:onFrameOpen()
-    RHM_HarvestHistoryTrip:superClass().onFrameOpen(self)
+function RH_HarvestHistoryTrip:onFrameOpen()
+    RH_HarvestHistoryTrip:superClass().onFrameOpen(self)
     self.refreshTimer = 0
     self._lastDataVersion = -1
     self:updateData()
 end
 
-function RHM_HarvestHistoryTrip:onFrameClose()
-    RHM_HarvestHistoryTrip:superClass().onFrameClose(self)
+function RH_HarvestHistoryTrip:onFrameClose()
+    RH_HarvestHistoryTrip:superClass().onFrameClose(self)
     self.refreshTimer = 0
 end
 
-function RHM_HarvestHistoryTrip:update(dt)
-    RHM_HarvestHistoryTrip:superClass().update(self, dt)
+function RH_HarvestHistoryTrip:update(dt)
+    RH_HarvestHistoryTrip:superClass().update(self, dt)
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local ver = (tracker and tracker.dataVersion) or 0
     if ver == (self._lastDataVersion or -1) then
@@ -53,11 +53,11 @@ function RHM_HarvestHistoryTrip:update(dt)
     end
 end
 
-function RHM_HarvestHistoryTrip:getActiveTrip()
+function RH_HarvestHistoryTrip:getActiveTrip()
     return RH_TripResolver.getActiveTrip(self, false)
 end
 
-function RHM_HarvestHistoryTrip:updateData()
+function RH_HarvestHistoryTrip:updateData()
     local trackerRef = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     self._lastDataVersion = (trackerRef and trackerRef.dataVersion) or 0
     local trip, activeCombine, farmId = self:getActiveTrip()
@@ -69,8 +69,8 @@ function RHM_HarvestHistoryTrip:updateData()
     if fieldId == 0 and activeCombine and activeCombine.rootNode then
         local wx, _, wz = getWorldTranslation(activeCombine.rootNode)
         local _, fId, fmlId = nil, 0, 0
-        if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
-            _, fId, fmlId = RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, activeCombine)
+        if RH_HarvestTracker and RH_HarvestTracker.getFieldAtWorldPosition then
+            _, fId, fmlId = RH_HarvestTracker.getFieldAtWorldPosition(wx, wz, activeCombine)
         end
         if fId and fId ~= 0 then
             fieldId = fId
@@ -90,18 +90,18 @@ function RHM_HarvestHistoryTrip:updateData()
     end
 
     local isContract = (trip.isContract == true)
-    if not isContract and fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.isContractField then
-        isContract = RHM_HarvestTracker.isContractField(fieldId, farmId)
+    if not isContract and fieldId > 0 and RH_HarvestTracker and RH_HarvestTracker.isContractField then
+        isContract = RH_HarvestTracker.isContractField(fieldId, farmId)
     end
-    if not isContract and fieldId ~= 0 and RHM_HarvestTracker and RHM_HarvestTracker.isFieldOwnedByFarm then
-        if RHM_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId) == false then
+    if not isContract and fieldId ~= 0 and RH_HarvestTracker and RH_HarvestTracker.isFieldOwnedByFarm then
+        if RH_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId) == false then
             isContract = true
         end
     end
 
     local contractTag = ""
     if isContract then
-        local contractText = (g_i18n and g_i18n:hasText("rhm_contract_tag")) and g_i18n:getText("rhm_contract_tag") or "(Contract)"
+        local contractText = (g_i18n and g_i18n:hasText("rh_contract_tag")) and g_i18n:getText("rh_contract_tag") or "(Contract)"
         contractTag = " " .. contractText
     end
 
@@ -113,19 +113,19 @@ function RHM_HarvestHistoryTrip:updateData()
             fieldStr = tostring(fieldId) .. contractTag
         end
     elseif fieldId < 0 then
-        local customFmt = (g_i18n and g_i18n:hasText("rhm_map_field_custom_fmt") and g_i18n:getText("rhm_map_field_custom_fmt")) or "Custom Field #%d"
+        local customFmt = (g_i18n and g_i18n:hasText("rh_map_field_custom_fmt") and g_i18n:getText("rh_map_field_custom_fmt")) or "Custom Field #%d"
         fieldStr = string.format(customFmt, math.abs(fieldId)) .. contractTag
     elseif isAtYard then
-        fieldStr = (g_i18n and g_i18n:getText("rhm_field_yard")) or "Yard / Base"
+        fieldStr = (g_i18n and g_i18n:getText("rh_field_yard")) or "Yard / Base"
     else
-        fieldStr = (g_i18n and g_i18n:getText("rhm_trip_no_field")) or "--"
+        fieldStr = (g_i18n and g_i18n:getText("rh_trip_no_field")) or "--"
     end
     local cropStr = trip.cropName or "--"
     if cropStr == "UNKNOWN" or cropStr == "--" then
         if activeCombine then
             local fillTypeIdx = nil
-            if activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.lastFillType and activeCombine.spec_rhm_Combine.lastFillType ~= FillType.UNKNOWN then
-                fillTypeIdx = activeCombine.spec_rhm_Combine.lastFillType
+            if activeCombine.spec_rh_Combine and activeCombine.spec_rh_Combine.lastFillType and activeCombine.spec_rh_Combine.lastFillType ~= FillType.UNKNOWN then
+                fillTypeIdx = activeCombine.spec_rh_Combine.lastFillType
             elseif activeCombine.spec_combine and activeCombine.spec_combine.lastValidInputFruitType then
                 local fruitIdx = activeCombine.spec_combine.lastValidInputFruitType
                 if fruitIdx and fruitIdx ~= FruitType.UNKNOWN and g_fruitTypeManager and g_fruitTypeManager.getFillTypeIndexByFruitTypeIndex then
@@ -149,13 +149,13 @@ function RHM_HarvestHistoryTrip:updateData()
 
     -- Status Band & Header Summary Box
     if self.tripSummaryHeaderTitle then
-        local fieldLabel = (g_i18n and g_i18n:hasText("rhm_field_number")) and g_i18n:getText("rhm_field_number") or "FIELD"
+        local fieldLabel = (g_i18n and g_i18n:hasText("rh_field_number")) and g_i18n:getText("rh_field_number") or "FIELD"
         local statusLabel = ""
         local hasCutterOn = false
         if activeCombine then
             local cutters = nil
-            if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-                cutters = rhm_Combine.getAllAttachedCutters(activeCombine)
+            if RH_Combine and RH_Combine.getAllAttachedCutters then
+                cutters = RH_Combine.getAllAttachedCutters(activeCombine)
             elseif activeCombine.spec_combine and activeCombine.spec_combine.attachedCutters then
                 cutters = activeCombine.spec_combine.attachedCutters
             end
@@ -181,26 +181,26 @@ function RHM_HarvestHistoryTrip:updateData()
         local isCutting = (trip.isActive == true) or (hasCutterOn and speedKmh > 0.5)
 
         if isCutting then
-            statusLabel = (g_i18n and g_i18n:hasText("rhm_status_harvesting")) and g_i18n:getText("rhm_status_harvesting") or "ACTIVE"
+            statusLabel = (g_i18n and g_i18n:hasText("rh_status_harvesting")) and g_i18n:getText("rh_status_harvesting") or "ACTIVE"
         elseif speedKmh > 0.5 then
-            statusLabel = (g_i18n and g_i18n:hasText("rhm_status_in_transit")) and g_i18n:getText("rhm_status_in_transit") or "IN TRANSIT"
+            statusLabel = (g_i18n and g_i18n:hasText("rh_status_in_transit")) and g_i18n:getText("rh_status_in_transit") or "IN TRANSIT"
         elseif isAtYard then
-            statusLabel = (g_i18n and g_i18n:hasText("rhm_status_parked_yard")) and g_i18n:getText("rhm_status_parked_yard") or "STOPPED"
+            statusLabel = (g_i18n and g_i18n:hasText("rh_status_parked_yard")) and g_i18n:getText("rh_status_parked_yard") or "STOPPED"
         else
-            statusLabel = (g_i18n and g_i18n:hasText("rhm_status_on_field_stopped")) and g_i18n:getText("rhm_status_on_field_stopped") or "STOPPED"
+            statusLabel = (g_i18n and g_i18n:hasText("rh_status_on_field_stopped")) and g_i18n:getText("rh_status_on_field_stopped") or "STOPPED"
         end
         self.tripSummaryHeaderTitle:setText(string.format("%s: %s   |   %s   ·   %s", fieldLabel, fieldStr, cropStr, statusLabel))
     end
 
-    local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
+    local sys = (RH_UnitConverter and RH_UnitConverter.getActiveSystem and RH_UnitConverter.getActiveSystem()) or 1
     local isCropLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     -- Harvested Area & Volume
     local areaHa = trip.harvestedAreaHa or 0
     local harvestedL = trip.harvestedLiters or 0
-    local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
+    local cDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and RH_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
     local harvestedTons = (trip.harvestedMassKg and trip.harvestedMassKg > 0) and (trip.harvestedMassKg / 1000.0) or (harvestedL * cDensity)
-    local nominalArea = (fieldId > 0 and RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa and RHM_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, trip.cropName)) or 0
+    local nominalArea = (fieldId > 0 and RH_HarvestTracker and RH_HarvestTracker.getFieldNominalAreaHa and RH_HarvestTracker.getFieldNominalAreaHa(masterId, nil, nil, farmId, trip.cropName)) or 0
     local progressPct = (nominalArea > 0.01) and math.min(100.0, (areaHa / nominalArea) * 100.0) or 0
     if fieldId ~= 0 and tracker and tracker.getFieldHarvestProgress then
         local progressAreaHa = (tracker.getFieldCombinedHarvestedAreaHa and tracker:getFieldCombinedHarvestedAreaHa(farmId, masterId, trip.cropName, areaHa)) or areaHa
@@ -211,30 +211,30 @@ function RHM_HarvestHistoryTrip:updateData()
         end
     end
     if self.harvestedAreaText then
-        self.harvestedAreaText:setText(RHM_UnitConverter.formatArea(areaHa, sys))
+        self.harvestedAreaText:setText(RH_UnitConverter.formatArea(areaHa, sys))
     end
     local durSec = trip.sessionDuration or 0
     local sessionRateHa = (durSec > 10 and areaHa > 0.005) and (areaHa / (durSec / 3600.0)) or 0
     local rateStr = ""
     if sessionRateHa > 0.05 then
-        local rVal, rSuffix = RHM_UnitConverter.convertArea(sessionRateHa, sys)
+        local rVal, rSuffix = RH_UnitConverter.convertArea(sessionRateHa, sys)
         rateStr = string.format(" · %.1f %s/h", rVal, rSuffix or "ha")
     end
     if self.harvestedAreaSubText then
         if nominalArea > 0.01 then
-            local nominalLabel = (g_i18n and g_i18n:hasText("rhm_fields_nominal_area")) and g_i18n:getText("rhm_fields_nominal_area") or "Nominal Area"
-            self.harvestedAreaSubText:setText(string.format("%s: %s (%.1f%%)%s", nominalLabel, RHM_UnitConverter.formatArea(nominalArea, sys), progressPct, rateStr))
+            local nominalLabel = (g_i18n and g_i18n:hasText("rh_fields_nominal_area")) and g_i18n:getText("rh_fields_nominal_area") or "Nominal Area"
+            self.harvestedAreaSubText:setText(string.format("%s: %s (%.1f%%)%s", nominalLabel, RH_UnitConverter.formatArea(nominalArea, sys), progressPct, rateStr))
         else
-            local detailAreaKey = "rhm_detail_area"
+            local detailAreaKey = "rh_detail_area"
             local areaDetailStr = (g_i18n and g_i18n:hasText(detailAreaKey)) and g_i18n:getText(detailAreaKey) or "effective harvested area"
             self.harvestedAreaSubText:setText(string.format("%s%s", areaDetailStr, rateStr))
         end
     end
     if self.harvestedVolumeText then
-        self.harvestedVolumeText:setText(RHM_UnitConverter.formatMass(harvestedTons, sys, trip.fillTypeIndex, harvestedL))
+        self.harvestedVolumeText:setText(RH_UnitConverter.formatMass(harvestedTons, sys, trip.fillTypeIndex, harvestedL))
     end
     if self.harvestedVolumeSubText then
-        local detailCleanKey = "rhm_detail_clean_grain"
+        local detailCleanKey = "rh_detail_clean_grain"
         local cleanGrainStr = (g_i18n and g_i18n:hasText(detailCleanKey)) and g_i18n:getText(detailCleanKey) or "clean grain"
         self.harvestedVolumeSubText:setText(string.format("%.0f L %s", harvestedL, cleanGrainStr))
     end
@@ -242,7 +242,7 @@ function RHM_HarvestHistoryTrip:updateData()
     -- Average Yield
     local avgYield = (areaHa > 0.01) and (harvestedTons / areaHa) or 0
     if self.avgYieldText then
-        self.avgYieldText:setText(RHM_UnitConverter.formatYield(avgYield, sys, trip.fillTypeIndex))
+        self.avgYieldText:setText(RH_UnitConverter.formatYield(avgYield, sys, trip.fillTypeIndex))
     end
 
     -- Losses & Finances
@@ -258,34 +258,34 @@ function RHM_HarvestHistoryTrip:updateData()
 
     if self.lossVolumeText then
         if isCropLossEnabled then
-            self.lossVolumeText:setText(RHM_UnitConverter.formatMass(lostTons, sys, trip.fillTypeIndex, lostL))
-            RHM_UIColors.applyTextColor(self.lossVolumeText, RHM_UIColors.getLossColor(lossPct))
+            self.lossVolumeText:setText(RH_UnitConverter.formatMass(lostTons, sys, trip.fillTypeIndex, lostL))
+            RH_UIColors.applyTextColor(self.lossVolumeText, RH_UIColors.getLossColor(lossPct))
         else
             self.lossVolumeText:setText("--")
-            RHM_UIColors.applyTextColor(self.lossVolumeText, RHM_UIColors.GRAY)
+            RH_UIColors.applyTextColor(self.lossVolumeText, RH_UIColors.GRAY)
         end
     end
     if self.lossVolumeSubText then
         if isCropLossEnabled then
-            local detailLostKey = "rhm_detail_lost_grain"
+            local detailLostKey = "rh_detail_lost_grain"
             local lostGrainStr = (g_i18n and g_i18n:hasText(detailLostKey)) and g_i18n:getText(detailLostKey) or "grain lost"
             self.lossVolumeSubText:setText(string.format("%.0f L %s", lostL, lostGrainStr))
         else
-            self.lossVolumeSubText:setText(g_i18n:getText("rhm_loss_disabled") or "Disabled")
+            self.lossVolumeSubText:setText(g_i18n:getText("rh_loss_disabled") or "Disabled")
         end
     end
     if self.lossPercentText then
         if isCropLossEnabled then
             self.lossPercentText:setText(string.format("%.2f%%", lossPct))
-            RHM_UIColors.applyTextColor(self.lossPercentText, RHM_UIColors.getLossColor(lossPct))
+            RH_UIColors.applyTextColor(self.lossPercentText, RH_UIColors.getLossColor(lossPct))
         else
             self.lossPercentText:setText("OFF")
-            RHM_UIColors.applyTextColor(self.lossPercentText, RHM_UIColors.GRAY)
+            RH_UIColors.applyTextColor(self.lossPercentText, RH_UIColors.GRAY)
         end
     end
 
     -- Loss Progress Bar (normalized width, untouched height)
-    local lossBarCol = RHM_UIColors.getLossColor(lossPct)
+    local lossBarCol = RH_UIColors.getLossColor(lossPct)
     if self.lossBarFill and self.lossBarBg and self.lossBarBg.size then
         local bgW = self.lossBarBg.size[1] or (308 / 1920)
         local lossRatio = isCropLossEnabled and math.min(1.0, math.max(0.0, lossPct / 5.0)) or 0
@@ -303,44 +303,44 @@ function RHM_HarvestHistoryTrip:updateData()
     end
     if self.lossMoneyText then
         self.lossMoneyText:setText(moneyStr)
-        RHM_UIColors.applyTextColor(self.lossMoneyText, moneyVal > 0 and RHM_UIColors.RED or RHM_UIColors.WHITE)
+        RH_UIColors.applyTextColor(self.lossMoneyText, moneyVal > 0 and RH_UIColors.RED or RH_UIColors.WHITE)
     end
 
     -- Efficiency Rank & Emblem
     local rank = isCropLossEnabled and (trip.efficiencyRank or "A") or "A"
-    local rankCol = RHM_UIColors.getRankColor(rank)
+    local rankCol = RH_UIColors.getRankColor(rank)
     if self.efficiencyRankBadge then
         self.efficiencyRankBadge:setText("[" .. rank .. "]")
-        RHM_UIColors.applyTextColor(self.efficiencyRankBadge, rankCol)
+        RH_UIColors.applyTextColor(self.efficiencyRankBadge, rankCol)
     end
 
-    local rankKey = "rhm_rank_desc_" .. string.lower(rank)
-    local rankTitleKey = "rhm_rank_title_" .. string.lower(rank)
+    local rankKey = "rh_rank_desc_" .. string.lower(rank)
+    local rankTitleKey = "rh_rank_title_" .. string.lower(rank)
     local rankTitle = (g_i18n and g_i18n:hasText(rankTitleKey)) and g_i18n:getText(rankTitleKey) or ("Rank " .. rank)
     local rankDesc = (g_i18n and g_i18n:hasText(rankKey)) and g_i18n:getText(rankKey) or ""
     if not isCropLossEnabled then
-        rankDesc = (g_i18n and g_i18n:hasText("rhm_loss_disabled_desc")) and g_i18n:getText("rhm_loss_disabled_desc") or "Loss simulation is disabled in mod settings."
+        rankDesc = (g_i18n and g_i18n:hasText("rh_loss_disabled_desc")) and g_i18n:getText("rh_loss_disabled_desc") or "Loss simulation is disabled in mod settings."
     end
     if self.efficiencyRankTitle then
         self.efficiencyRankTitle:setText(rankTitle)
-        RHM_UIColors.applyTextColor(self.efficiencyRankTitle, rankCol)
+        RH_UIColors.applyTextColor(self.efficiencyRankTitle, rankCol)
     end
     if self.efficiencyRankDesc then self.efficiencyRankDesc:setText(rankDesc) end
 
     -- Dominant Cause / Advice
     if self.dominantCauseText then
-        local adviceKey = "rhm_advice_perfect"
+        local adviceKey = "rh_advice_perfect"
         if not isCropLossEnabled then
-            adviceKey = "rhm_cause_none"
+            adviceKey = "rh_cause_none"
         elseif lossPct >= 1.5 and trip.reasons then
             local r_reasons = trip.reasons
             local maxVal = math.max(r_reasons.speed or 0, r_reasons.settings or 0, r_reasons.moisture or 0, r_reasons.wear or 0, r_reasons.slope or 0)
             if maxVal > 0 then
-                if maxVal == (r_reasons.speed or 0) then adviceKey = "rhm_advice_speed"
-                elseif maxVal == (r_reasons.settings or 0) then adviceKey = "rhm_advice_settings"
-                elseif maxVal == (r_reasons.moisture or 0) then adviceKey = "rhm_advice_moisture"
-                elseif maxVal == (r_reasons.wear or 0) then adviceKey = "rhm_advice_wear"
-                elseif maxVal == (r_reasons.slope or 0) then adviceKey = "rhm_advice_slope"
+                if maxVal == (r_reasons.speed or 0) then adviceKey = "rh_advice_speed"
+                elseif maxVal == (r_reasons.settings or 0) then adviceKey = "rh_advice_settings"
+                elseif maxVal == (r_reasons.moisture or 0) then adviceKey = "rh_advice_moisture"
+                elseif maxVal == (r_reasons.wear or 0) then adviceKey = "rh_advice_wear"
+                elseif maxVal == (r_reasons.slope or 0) then adviceKey = "rh_advice_slope"
                 end
             end
         end
@@ -369,14 +369,14 @@ function RHM_HarvestHistoryTrip:updateData()
     local durStr = (durHours > 0) and string.format("%02d:%02d:%02d", durHours, durMin, durSecRem) or string.format("%02d:%02d", durMin, durSecRem)
 
     local loadRatio = math.min(1.0, math.max(0.0, avgLoad / 100.0))
-    local loadCol = RHM_UIColors.getLoadColor(loadRatio)
+    local loadCol = RH_UIColors.getLoadColor(loadRatio)
 
     if self.avgSpeedText then
-        self.avgSpeedText:setText(RHM_UnitConverter.formatSpeed(avgSpeed, sys))
+        self.avgSpeedText:setText(RH_UnitConverter.formatSpeed(avgSpeed, sys))
     end
     if self.avgLoadText then
         self.avgLoadText:setText(string.format("%.0f%%", avgLoad))
-        RHM_UIColors.applyTextColor(self.avgLoadText, loadCol)
+        RH_UIColors.applyTextColor(self.avgLoadText, loadCol)
     end
     local durElem = self.durationText or self.sessionDurationText
     if durElem then durElem:setText(durStr) end
@@ -402,11 +402,11 @@ function RHM_HarvestHistoryTrip:updateData()
 
     -- Throughput
     local throughput = (durSec > 10) and (harvestedTons / (durSec / 3600.0)) or 0
-    local liveTPH = (activeCombine and activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.data and activeCombine.spec_rhm_Combine.data.tonPerHour) or 0
+    local liveTPH = (activeCombine and activeCombine.spec_rh_Combine and activeCombine.spec_rh_Combine.data and activeCombine.spec_rh_Combine.data.tonPerHour) or 0
     if self.avgThroughputText then
-        local avgStr = RHM_UnitConverter.formatProductivity(throughput, sys, trip.fillTypeIndex)
+        local avgStr = RH_UnitConverter.formatProductivity(throughput, sys, trip.fillTypeIndex)
         if liveTPH > 0.1 then
-            local liveStr = RHM_UnitConverter.formatProductivity(liveTPH, sys, trip.fillTypeIndex)
+            local liveStr = RH_UnitConverter.formatProductivity(liveTPH, sys, trip.fillTypeIndex)
             self.avgThroughputText:setText(string.format("%s (%s)", avgStr, liveStr))
         else
             self.avgThroughputText:setText(avgStr)
@@ -415,45 +415,45 @@ function RHM_HarvestHistoryTrip:updateData()
 
     -- Harvest Crop Quality Grade
     if self.tripQualityGradeText then
-        local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local qMode = (rhmSettings and rhmSettings.grainQualityMode) or 3
-        local isStrictTierTrip = (not rhmSettings) or (rhmSettings.tierProgressionMode ~= 2)
-        local pkgLvlTrip = (activeCombine and activeCombine.spec_rhm_Combine and activeCombine.spec_rhm_Combine.packageLevel) or 1
+        local rhSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local qMode = (rhSettings and rhSettings.grainQualityMode) or 3
+        local isStrictTierTrip = (not rhSettings) or (rhSettings.tierProgressionMode ~= 2)
+        local pkgLvlTrip = (activeCombine and activeCombine.spec_rh_Combine and activeCombine.spec_rh_Combine.packageLevel) or 1
         local qVol = trip.qualityVolL or 0
         if qMode <= 1 then
             self.tripQualityGradeText:setText("OFF")
-            if RHM_UIColors and RHM_UIColors.applyTextColor then
-                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            if RH_UIColors and RH_UIColors.applyTextColor then
+                RH_UIColors.applyTextColor(self.tripQualityGradeText, RH_UIColors.DIM or RH_UIColors.WHITE)
             end
         elseif isStrictTierTrip and pkgLvlTrip < 2 then
             self.tripQualityGradeText:setText("-- [T2]")
-            if RHM_UIColors and RHM_UIColors.applyTextColor then
-                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            if RH_UIColors and RH_UIColors.applyTextColor then
+                RH_UIColors.applyTextColor(self.tripQualityGradeText, RH_UIColors.DIM or RH_UIColors.WHITE)
             end
         elseif qVol <= 0.1 then
             self.tripQualityGradeText:setText("--")
-            if RHM_UIColors and RHM_UIColors.applyTextColor then
-                RHM_UIColors.applyTextColor(self.tripQualityGradeText, RHM_UIColors.DIM or RHM_UIColors.WHITE)
+            if RH_UIColors and RH_UIColors.applyTextColor then
+                RH_UIColors.applyTextColor(self.tripQualityGradeText, RH_UIColors.DIM or RH_UIColors.WHITE)
             end
         else
             local avgImp = (trip.qualityImpSum or 0) / qVol
             local avgCrk = (trip.qualityCrkSum or 0) / qVol
             local avgWetEx = (trip.qualityWetExSum or 0) / qVol
             local grade, pMod = 2, 0.0
-            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+            if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
                 local ignoreMoist = (avgWetEx <= 0.001)
-                grade, pMod = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
+                grade, pMod = RH_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
             end
-            local clsKey = "rhm_quality_class_" .. tostring(grade)
+            local clsKey = "rh_quality_class_" .. tostring(grade)
             local clsLbl = (g_i18n and g_i18n:hasText(clsKey)) and g_i18n:getText(clsKey) or ("Class " .. tostring(grade))
             local ftResolve = trip.fillTypeIndex
             if (ftResolve == nil or ftResolve == 0 or ftResolve == FillType.UNKNOWN) and trip.cropName and g_fillTypeManager and g_fillTypeManager.getFillTypeIndexByName then
                 ftResolve = g_fillTypeManager:getFillTypeIndexByName(string.upper(tostring(trip.cropName))) or ftResolve
             end
-            local mType = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType and RHM_GrainQualityManager.resolveQualityMachineType(ftResolve)) or "grain"
+            local mType = (RH_GrainQualityManager and RH_GrainQualityManager.resolveQualityMachineType and RH_GrainQualityManager.resolveQualityMachineType(ftResolve)) or "grain"
             local impLbl, crkLbl = "Trash", "Cracked"
-            if RHM_GrainQualityManager and RHM_GrainQualityManager.getQualityLabels then
-                impLbl, crkLbl = RHM_GrainQualityManager.getQualityLabels(mType)
+            if RH_GrainQualityManager and RH_GrainQualityManager.getQualityLabels then
+                impLbl, crkLbl = RH_GrainQualityManager.getQualityLabels(mType)
             end
             local gradeDisp = clsLbl
             if qMode == 3 then
@@ -464,13 +464,13 @@ function RHM_HarvestHistoryTrip:updateData()
                 end
             end
             self.tripQualityGradeText:setText(string.format("%s · %s %.1f%% · %s %.1f%%", gradeDisp, impLbl, avgImp, crkLbl, avgCrk))
-            if RHM_UIColors and RHM_UIColors.applyTextColor then
-                local gCol = RHM_UIColors.WHITE
-                if grade == 1 then gCol = RHM_UIColors.GREEN
-                elseif grade == 3 then gCol = RHM_UIColors.YELLOW
-                elseif grade == 4 then gCol = RHM_UIColors.RED
+            if RH_UIColors and RH_UIColors.applyTextColor then
+                local gCol = RH_UIColors.WHITE
+                if grade == 1 then gCol = RH_UIColors.GREEN
+                elseif grade == 3 then gCol = RH_UIColors.YELLOW
+                elseif grade == 4 then gCol = RH_UIColors.RED
                 end
-                RHM_UIColors.applyTextColor(self.tripQualityGradeText, gCol)
+                RH_UIColors.applyTextColor(self.tripQualityGradeText, gCol)
             end
         end
     end
@@ -480,20 +480,20 @@ function RHM_HarvestHistoryTrip:updateData()
     local wearElem = self.wearDeltaText or self.machineWearText
     if wearElem then
         wearElem:setText(string.format("%.0f%%", wearVal * 100.0))
-        RHM_UIColors.applyTextColor(wearElem, RHM_UIColors.getWearColor(wearVal))
+        RH_UIColors.applyTextColor(wearElem, RH_UIColors.getWearColor(wearVal))
     end
 
     -- Powertrain Status Guidance
     if self.powertrainStatusText then
         local msg = ""
         if avgLoad >= 98 then
-            msg = (g_i18n and g_i18n:hasText("rhm_tut_overload_msg")) and g_i18n:getText("rhm_tut_overload_msg") or "Engine is operating near peak capacity."
+            msg = (g_i18n and g_i18n:hasText("rh_tut_overload_msg")) and g_i18n:getText("rh_tut_overload_msg") or "Engine is operating near peak capacity."
         elseif lossPct >= 3.0 then
-            msg = (g_i18n and g_i18n:hasText("rhm_tut_loss_msg")) and g_i18n:getText("rhm_tut_loss_msg") or "High crop loss detected behind sieves."
+            msg = (g_i18n and g_i18n:hasText("rh_tut_loss_msg")) and g_i18n:getText("rh_tut_loss_msg") or "High crop loss detected behind sieves."
         elseif durSec < 15 then
-            msg = (g_i18n and g_i18n:hasText("rhm_tut_welcome_msg")) and g_i18n:getText("rhm_tut_welcome_msg") or "Begin harvesting to collect trip telemetry."
+            msg = (g_i18n and g_i18n:hasText("rh_tut_welcome_msg")) and g_i18n:getText("rh_tut_welcome_msg") or "Begin harvesting to collect trip telemetry."
         else
-            msg = (g_i18n and g_i18n:hasText("rhm_advice_perfect")) and g_i18n:getText("rhm_advice_perfect") or "Harvesting efficiency is optimal."
+            msg = (g_i18n and g_i18n:hasText("rh_advice_perfect")) and g_i18n:getText("rh_advice_perfect") or "Harvesting efficiency is optimal."
         end
         self.powertrainStatusText:setText(msg)
     end
@@ -520,17 +520,17 @@ function RHM_HarvestHistoryTrip:updateData()
     if self.resetButton then self.resetButton:setDisabled(not canManage) end
 end
 
-function RHM_HarvestHistoryTrip:onClickResetTrip()
+function RH_HarvestHistoryTrip:onClickResetTrip()
     local trip, activeCombine, farmId = self:getActiveTrip()
 
     local isMultiplayer = g_currentMission and g_currentMission.missionDynamicInfo.isMultiplayer
     local isDedicatedClient = isMultiplayer and not g_currentMission:getIsServer()
 
-    local machineKey = (activeCombine and RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(activeCombine)) or (trip and trip.lastMachineKey) or ""
+    local machineKey = (activeCombine and RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(activeCombine)) or (trip and trip.lastMachineKey) or ""
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if isDedicatedClient and g_client and g_client:getServerConnection() then
-        g_client:getServerConnection():sendEvent(RHM_HarvestResetTripEvent.new(farmId, activeCombine, nil, machineKey))
+        g_client:getServerConnection():sendEvent(RH_HarvestResetTripEvent.new(farmId, activeCombine, nil, machineKey))
     else
         if tracker then
             if activeCombine then

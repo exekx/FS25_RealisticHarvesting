@@ -7,22 +7,22 @@ RH_ConsoleCommands = {}
 local ConsoleCommands_mt = Class(RH_ConsoleCommands)
 
 local REGISTERED_COMMANDS = {
-    "rhmSetDifficultyMotor",
-    "rhmSetDifficultyLoss",
-    "rhmToggleSpeedLimit",
-    "rhmToggleCropLoss",
-    "rhmToggleHUD",
-    "rhmShowSettings",
-    "rhmResetSettings",
-    "rhmResetHUD",
-    "rhm_status",
-    "rhm_auto",
-    "rhm_set",
-    "rhm_load",
-    "rhm_save",
-    "rhm_profiles",
-    "rhmMoisture",
-    "rhmSetMoisture",
+    "rhSetDifficultyMotor",
+    "rhSetDifficultyLoss",
+    "rhToggleSpeedLimit",
+    "rhToggleCropLoss",
+    "rhToggleHUD",
+    "rhShowSettings",
+    "rhResetSettings",
+    "rhResetHUD",
+    "rh_status",
+    "rh_auto",
+    "rh_set",
+    "rh_load",
+    "rh_save",
+    "rh_profiles",
+    "rhMoisture",
+    "rhSetMoisture",
 }
 
 function RH_ConsoleCommands.new()
@@ -30,22 +30,22 @@ function RH_ConsoleCommands.new()
 end
 
 function RH_ConsoleCommands:registerConsoleCommands()
-    addConsoleCommand("rhmSetDifficultyMotor", "Set engine load difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyMotor", self)
-    addConsoleCommand("rhmSetDifficultyLoss", "Set crop loss difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyLoss", self)
-    addConsoleCommand("rhmToggleSpeedLimit", "Toggle speed limiting on/off", "consoleCommandToggleSpeedLimit", self)
-    addConsoleCommand("rhmToggleCropLoss", "Toggle crop loss on/off", "consoleCommandToggleCropLoss", self)
-    addConsoleCommand("rhmToggleHUD", "Toggle HUD on/off", "consoleCommandToggleHUD", self)
-    addConsoleCommand("rhmShowSettings", "Show current settings", "consoleCommandShowSettings", self)
-    addConsoleCommand("rhmResetSettings", "Reset all settings to defaults", "consoleCommandResetSettings", self)
-    addConsoleCommand("rhmResetHUD", "Reset HUD position to default", "consoleCommandResetHUD", self)
-    addConsoleCommand("rhm_status", "Show combine settings status", "consoleCommandCombineStatus", self)
-    addConsoleCommand("rhm_auto", "Apply one-shot AI calibration (Tier 4)", "consoleCommandCombineAuto", self)
-    addConsoleCommand("rhm_set", "Set combine parameter (usage: rhm_set <param> <value>)", "consoleCommandCombineSet", self)
-    addConsoleCommand("rhm_load", "Load combine profile (usage: rhm_load <profile>)", "consoleCommandCombineLoad", self)
-    addConsoleCommand("rhm_save", "Save combine profile (usage: rhm_save <name>)", "consoleCommandCombineSave", self)
-    addConsoleCommand("rhm_profiles", "List all saved profiles", "consoleCommandCombineProfiles", self)
-    addConsoleCommand("rhmMoisture", "Inspect native 3-layer moisture status and harvest window forecast", "consoleCommandMoistureStatus", self)
-    addConsoleCommand("rhmSetMoisture", "Override 3-layer moisture (usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1])", "consoleCommandSetMoisture", self)
+    addConsoleCommand("rhSetDifficultyMotor", "Set engine load difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyMotor", self)
+    addConsoleCommand("rhSetDifficultyLoss", "Set crop loss difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyLoss", self)
+    addConsoleCommand("rhToggleSpeedLimit", "Toggle speed limiting on/off", "consoleCommandToggleSpeedLimit", self)
+    addConsoleCommand("rhToggleCropLoss", "Toggle crop loss on/off", "consoleCommandToggleCropLoss", self)
+    addConsoleCommand("rhToggleHUD", "Toggle HUD on/off", "consoleCommandToggleHUD", self)
+    addConsoleCommand("rhShowSettings", "Show current settings", "consoleCommandShowSettings", self)
+    addConsoleCommand("rhResetSettings", "Reset all settings to defaults", "consoleCommandResetSettings", self)
+    addConsoleCommand("rhResetHUD", "Reset HUD position to default", "consoleCommandResetHUD", self)
+    addConsoleCommand("rh_status", "Show combine settings status", "consoleCommandCombineStatus", self)
+    addConsoleCommand("rh_auto", "Apply one-shot AI calibration (Tier 4)", "consoleCommandCombineAuto", self)
+    addConsoleCommand("rh_set", "Set combine parameter (usage: rh_set <param> <value>)", "consoleCommandCombineSet", self)
+    addConsoleCommand("rh_load", "Load combine profile (usage: rh_load <profile>)", "consoleCommandCombineLoad", self)
+    addConsoleCommand("rh_save", "Save combine profile (usage: rh_save <name>)", "consoleCommandCombineSave", self)
+    addConsoleCommand("rh_profiles", "List all saved profiles", "consoleCommandCombineProfiles", self)
+    addConsoleCommand("rhMoisture", "Inspect native 3-layer moisture status and harvest window forecast", "consoleCommandMoistureStatus", self)
+    addConsoleCommand("rhSetMoisture", "Override 3-layer moisture (usage: rhSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1])", "consoleCommandSetMoisture", self)
 end
 
 function RH_ConsoleCommands:unregisterConsoleCommands()
@@ -59,7 +59,7 @@ end
 
 function RH_ConsoleCommands:consoleCommandSetDifficultyMotor(difficulty)
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
-        return "Error: RHM not initialized"
+        return "Error: RH not initialized"
     end
     local settings = g_realisticHarvestManager.settings
     if not settings:canChangeServerSettings() then
@@ -77,7 +77,7 @@ end
 
 function RH_ConsoleCommands:consoleCommandSetDifficultyLoss(difficulty)
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
-        return "Error: RHM not initialized"
+        return "Error: RH not initialized"
     end
     local settings = g_realisticHarvestManager.settings
     if not settings:canChangeServerSettings() then
@@ -95,7 +95,7 @@ end
 
 function RH_ConsoleCommands:consoleCommandToggleSpeedLimit()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
-        return "Error: RHM not initialized"
+        return "Error: RH not initialized"
     end
     local settings = g_realisticHarvestManager.settings
     if not settings:canChangeServerSettings() then
@@ -108,7 +108,7 @@ end
 
 function RH_ConsoleCommands:consoleCommandToggleCropLoss()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
-        return "Error: RHM not initialized"
+        return "Error: RH not initialized"
     end
     local settings = g_realisticHarvestManager.settings
     if not settings:canChangeServerSettings() then
@@ -126,19 +126,19 @@ function RH_ConsoleCommands:consoleCommandToggleHUD()
         settings:save()
         return string.format("HUD: %s", settings.showHUD and "ON" or "OFF")
     end
-    return "Error: RHM not initialized"
+    return "Error: RH not initialized"
 end
 
 function RH_ConsoleCommands:consoleCommandShowSettings()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
-        return "Error: RHM not initialized"
+        return "Error: RH not initialized"
     end
     local settings = g_realisticHarvestManager.settings
     local userRole = settings:isAdmin() and "Administrator" or "User"
     local diffNames = { "Arcade", "Normal", "Realistic" }
     local motorName = diffNames[settings.difficultyMotor] or tostring(settings.difficultyMotor)
     local lossName = diffNames[settings.difficultyLoss] or tostring(settings.difficultyLoss)
-    local moistSourceName = (settings.moistureSource == 2) and "External Sync" or "Built-in (RHM)"
+    local moistSourceName = (settings.moistureSource == 2) and "External Sync" or "Built-in (RH)"
 
     return string.format(
         "=== Realistic Harvesting Settings ===\n" ..
@@ -171,12 +171,12 @@ end
 function RH_ConsoleCommands:consoleCommandResetSettings()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:resetToDefaults()
-        if RHMSettingsUI and RHMSettingsUI.refreshUI then
-            RHMSettingsUI.refreshUI(g_realisticHarvestManager.settings)
+        if RH_SettingsUI and RH_SettingsUI.refreshUI then
+            RH_SettingsUI.refreshUI(g_realisticHarvestManager.settings)
         end
-        return "RHM: Settings reset to defaults! UI refreshed. HUD position reset."
+        return "RH: Settings reset to defaults! UI refreshed. HUD position reset."
     end
-    return "Error: RHM not initialized"
+    return "Error: RH not initialized"
 end
 
 function RH_ConsoleCommands:consoleCommandResetHUD()
@@ -191,9 +191,9 @@ function RH_ConsoleCommands:consoleCommandResetHUD()
                 g_realisticHarvestManager.hud:updateLayout()
             end
         end
-        return "RHM: HUD position reset to default."
+        return "RH: HUD position reset to default."
     end
-    return "Error: RHM not initialized"
+    return "Error: RH not initialized"
 end
 
 function RH_ConsoleCommands:getCurrentCombine()
@@ -210,7 +210,7 @@ function RH_ConsoleCommands:getCurrentCombine()
         end
     end
     if not vehicle then return nil end
-    if vehicle["spec_FS25_RealisticHarvesting.rhm_Combine"] or vehicle.spec_rhm_Combine then
+    if vehicle["spec_FS25_RealisticHarvesting.rh_Combine"] or vehicle.spec_rh_Combine then
         return vehicle
     end
     return nil
@@ -221,14 +221,14 @@ function RH_ConsoleCommands:consoleCommandCombineStatus()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
     local mem = spec.combineMemory
     local settings = mem.currentSettings
     return string.format(
-        "=== RHM Combine Status ===\n" ..
+        "=== RH Combine Status ===\n" ..
         "Crop:   %s\n" ..
         "Fan:    %d%%\n" ..
         "Rotor:  %d%%\n" ..
@@ -254,7 +254,7 @@ function RH_ConsoleCommands:consoleCommandCombineAuto()
     if not g_realisticHarvestManager then
         return "[X] Realistic Harvest Manager not initialized"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
@@ -268,9 +268,9 @@ function RH_ConsoleCommands:consoleCommandCombineSet(param, value)
         return "[X] You must be in a combine to use this command"
     end
     if not param or not value then
-        return "[X] Usage: rhm_set <param> <value>\n   Valid params: fan, upperSieve, lowerSieve, rotor, feeder"
+        return "[X] Usage: rh_set <param> <value>\n   Valid params: fan, upperSieve, lowerSieve, rotor, feeder"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
@@ -290,9 +290,9 @@ function RH_ConsoleCommands:consoleCommandCombineLoad(profileName)
         return "[X] You must be in a combine to use this command"
     end
     if not profileName then
-        return "[X] Usage: rhm_load <profile>\n   Use rhm_profiles to see available profiles"
+        return "[X] Usage: rh_load <profile>\n   Use rh_profiles to see available profiles"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
@@ -308,9 +308,9 @@ function RH_ConsoleCommands:consoleCommandCombineSave(profileName)
         return "[X] You must be in a combine to use this command"
     end
     if not profileName then
-        return "[X] Usage: rhm_save <name>"
+        return "[X] Usage: rh_save <name>"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
@@ -329,7 +329,7 @@ function RH_ConsoleCommands:consoleCommandCombineProfiles()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
@@ -349,7 +349,7 @@ function RH_ConsoleCommands:consoleCommandMoistureStatus()
     local manager = g_realisticHarvestManager
     local ms = manager and manager.moistureSystem
     if not ms then
-        return "[X] RHM_MoistureSystem is not initialized"
+        return "[X] RH_MoistureSystem is not initialized"
     end
     local x, z = nil, nil
     local cropName = "WHEAT"
@@ -358,10 +358,10 @@ function RH_ConsoleCommands:consoleCommandMoistureStatus()
 
     local vehicle = self:getCurrentCombine()
     if vehicle then
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.resolveSamplingPosition then
-            x, z = RHM_MoistureAdapter.resolveSamplingPosition(vehicle)
+        if RH_MoistureAdapter and RH_MoistureAdapter.resolveSamplingPosition then
+            x, z = RH_MoistureAdapter.resolveSamplingPosition(vehicle)
         end
-        local spec = vehicle.spec_rhm_Combine
+        local spec = vehicle.spec_rh_Combine
         if spec then
             machineType = spec.machineType or "grain"
             isPickup = (spec.data and spec.data.isPickup == true)
@@ -372,8 +372,8 @@ function RH_ConsoleCommands:consoleCommandMoistureStatus()
         x, z = px, pz
     end
 
-    local sample = (RHM_MoistureAdapter and RHM_MoistureAdapter.samplePositionInto)
-        and RHM_MoistureAdapter.samplePositionInto({}, x, z, cropName, machineType, isPickup)
+    local sample = (RH_MoistureAdapter and RH_MoistureAdapter.samplePositionInto)
+        and RH_MoistureAdapter.samplePositionInto({}, x, z, cropName, machineType, isPickup)
         or ms:sampleInto({}, x, z, cropName, machineType, isPickup)
     local extOverride = (sample and sample.source == "external") and sample.primaryMoisturePct or nil
     local extLimit = (sample and sample.source == "external") and sample.moistureLimitPct or nil
@@ -384,12 +384,12 @@ function RH_ConsoleCommands:consoleCommandMoistureStatus()
     local rainStr = forecast.nextRainInHours and string.format("in %.1fh", forecast.nextRainInHours) or "none (18h)"
 
     return string.format(
-        "RHM Moisture [cfg=%s | active=%s | crop=%s | mode=%s]\n"
+        "RH Moisture [cfg=%s | active=%s | crop=%s | mode=%s]\n"
         .. "  Global layers: straw=%.2f | grainRain=%.2f | soil=%.2f | temp=%.1fC | wind=%.1fm/s\n"
         .. "  Local sample:  primary=%.1f%% (limit=%.1f%%) | grain=%.1f%% | straw=%.0f%% | soil=%.1f%% (%s, pfSoil=%d)\n"
         .. "  Microclimate:  tag=%s | trend=%+.2f%%/h | status=%s | dryAt=%s | nextRain=%s",
-        tostring((manager.settings and manager.settings.moistureSource == 2) and "ExternalSync" or "RHM_Native"),
-        tostring(sample.source or "rhm"),
+        tostring((manager.settings and manager.settings.moistureSource == 2) and "ExternalSync" or "RH_Native"),
+        tostring(sample.source or "rh"),
         tostring(cropName), tostring(sample.moistureMode),
         ms.strawWetness, ms.cropRainRetention, ms.soilWetness, ms.lastTempC or 0, ms.lastWindSpeed or 0,
         sample.primaryMoisturePct, sample.moistureLimitPct, sample.grainMoisturePct, sample.strawWetnessPct,
@@ -402,7 +402,7 @@ function RH_ConsoleCommands:consoleCommandSetMoisture(strawStr, grainStr, soilSt
     local manager = g_realisticHarvestManager
     local ms = manager and manager.moistureSystem
     if not ms or not manager.settings then
-        return "[X] RHM_MoistureSystem is not initialized"
+        return "[X] RH_MoistureSystem is not initialized"
     end
     if g_server == nil then
         return "[X] Server/host only (run on server console)"
@@ -414,7 +414,7 @@ function RH_ConsoleCommands:consoleCommandSetMoisture(strawStr, grainStr, soilSt
     local grain = tonumber(grainStr)
     local soil = tonumber(soilStr)
     if straw == nil then
-        return "Usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1]"
+        return "Usage: rhSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1]"
     end
     ms:applySyncedState(
         straw,
@@ -427,4 +427,4 @@ function RH_ConsoleCommands:consoleCommandSetMoisture(strawStr, grainStr, soilSt
 end
 
 -- Temporary compatibility alias (removed in Phase 7)
-RHMSettingsGUI = RH_ConsoleCommands
+RH_SettingsGUI = RH_ConsoleCommands

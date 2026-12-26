@@ -1,5 +1,5 @@
--- EN: Dynamically injects the RHM Package configuration into all combines.
--- UA: Динамічно ін'єктує конфігурацію RHM Пакетів у всі комбайни.
+-- EN: Dynamically injects the RH Package configuration into all combines.
+-- UA: Динамічно ін'єктує конфігурацію RH Пакетів у всі комбайни.
 
 -- EN: Helper to add store configurations from our custom XML
 local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, customEnvironment, isMod, storeItem)
@@ -8,7 +8,7 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
     -- 1. Check if the vehicle is a genuine combine via canonical RH_CombineClassifier
     local isCombine = RH_CombineClassifier.isCombineXML(xmlFile, storeItem)
 
-    -- 2. If it's a combine, inject our custom RHM Packages
+    -- 2. If it's a combine, inject our custom RH Packages
     if isCombine then
         if configurations == nil then
             configurations = {}
@@ -16,12 +16,12 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
         end
 
         -- Check if vehicle already has this configuration natively built-in
-        if configurations["rhmPackage"] == nil then
+        if configurations["rhPackage"] == nil then
             local configurationDescs = manager:getConfigurations()
-            local configurationDesc = configurationDescs["rhmPackage"]
+            local configurationDesc = configurationDescs["rhPackage"]
 
             if configurationDesc ~= nil then
-                configurations["rhmPackage"] = {}
+                configurations["rhPackage"] = {}
 
                 local function round100(v)
                     return math.floor((v / 100.0) + 0.5) * 100
@@ -38,25 +38,25 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
                 end
 
                 local packages = {
-                    {name = "rhm_package_standard", price = 0,  isDefault = true},
-                    {name = "rhm_package_sensor",   price = p2, isDefault = false},
-                    {name = "rhm_package_yield",    price = p3, isDefault = false},
-                    {name = "rhm_package_opti",     price = p4, isDefault = false}
+                    {name = "rh_package_standard", price = 0,  isDefault = true},
+                    {name = "rh_package_sensor",   price = p2, isDefault = false},
+                    {name = "rh_package_yield",    price = p3, isDefault = false},
+                    {name = "rh_package_opti",     price = p4, isDefault = false}
                 }
 
                 for i, pkg in ipairs(packages) do
-                    local configItem = configurationDesc.itemClass.new("rhmPackage")
+                    local configItem = configurationDesc.itemClass.new("rhPackage")
                     configItem:setIndex(i)
                     configItem.name = g_i18n:hasText(pkg.name) and g_i18n:getText(pkg.name) or pkg.name
                     configItem.price = pkg.price
                     configItem.isDefault = pkg.isDefault
                     configItem.isSelectable = true
                     configItem.saveId = tostring(i)
-                    configurations["rhmPackage"][i] = configItem
+                    configurations["rhPackage"][i] = configItem
                 end
 
                 if defaultConfigurationIds ~= nil then
-                    defaultConfigurationIds["rhmPackage"] = ConfigurationUtil.getDefaultConfigIdFromItems(configurations["rhmPackage"])
+                    defaultConfigurationIds["rhPackage"] = ConfigurationUtil.getDefaultConfigIdFromItems(configurations["rhPackage"])
                 end
             end
         end
@@ -65,10 +65,40 @@ local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, cust
     return configurations, defaultConfigurationIds
 end
 
--- EN: Register the configuration type "rhmPackage" if not exists
-if g_vehicleConfigurationManager.configurations["rhmPackage"] == nil then
-    g_vehicleConfigurationManager:addConfigurationType("rhmPackage", g_i18n:getText("rhm_configuration_title"), "rhmPackage", VehicleConfigurationItem)
+-- EN: Register the configuration type "rhPackage" if not exists
+if g_vehicleConfigurationManager.configurations["rhPackage"] == nil then
+    g_vehicleConfigurationManager:addConfigurationType("rhPackage", g_i18n:getText("rh_configuration_title"), "rhPackage", VehicleConfigurationItem)
     ConfigurationUtil.getConfigurationsFromXML = Utils.overwrittenFunction(ConfigurationUtil.getConfigurationsFromXML, addNewStoreConfig)
+end
+
+-- EN: Seamlessly migrate legacy "rhmPackage" savegame configuration entries to "rhPackage".
+-- UA: Безшовна міграція застарілих записів конфігурації "rhmPackage" зі збережень у "rhPackage".
+if ConfigurationUtil ~= nil and ConfigurationUtil.loadConfigurationsFromXMLFile ~= nil and not ConfigurationUtil._rhPkgMigrationHooked then
+    ConfigurationUtil._rhPkgMigrationHooked = true
+    ConfigurationUtil.loadConfigurationsFromXMLFile = Utils.overwrittenFunction(
+        ConfigurationUtil.loadConfigurationsFromXMLFile,
+        function(configFileName, superFunc, xmlFile, key)
+            local configurations, boughtConfigurations, configurationData = superFunc(configFileName, xmlFile, key)
+            if configurations ~= nil and configurations["rhPackage"] == nil and xmlFile ~= nil and key ~= nil then
+                local item = g_storeManager and g_storeManager.getItemByXMLFilename and g_storeManager:getItemByXMLFilename(configFileName)
+                if item ~= nil and item.configurations ~= nil and item.configurations["rhPackage"] ~= nil then
+                    for _, configKey in xmlFile:iterator(key) do
+                        if xmlFile:getValue(configKey .. "#name") == "rhmPackage" then
+                            local idNum = tonumber(xmlFile:getValue(configKey .. "#id"))
+                            if idNum ~= nil and idNum >= 1 and idNum <= 4 then
+                                local tierId = math.floor(idNum)
+                                configurations["rhPackage"] = tierId
+                                boughtConfigurations = boughtConfigurations or {}
+                                boughtConfigurations["rhPackage"] = boughtConfigurations["rhPackage"] or {}
+                                boughtConfigurations["rhPackage"][tierId] = true
+                            end
+                        end
+                    end
+                end
+            end
+            return configurations, boughtConfigurations, configurationData
+        end
+    )
 end
 
 -- EN: Assign realistic Tier 1-4 telemetry packages to contract/mission combines on server spawn
@@ -91,14 +121,14 @@ local function pickContractCombineTier(storeItem, mission)
     end
 end
 
-if AbstractMission ~= nil and AbstractMission.spawnVehicle ~= nil and not AbstractMission._rhmTierHooked then
-    AbstractMission._rhmTierHooked = true
+if AbstractMission ~= nil and AbstractMission.spawnVehicle ~= nil and not AbstractMission._rhTierHooked then
+    AbstractMission._rhTierHooked = true
     AbstractMission.spawnVehicle = Utils.overwrittenFunction(AbstractMission.spawnVehicle, function(self, superFunc, info)
         if self.isServer and info ~= nil and info.filename ~= nil and g_storeManager ~= nil then
             local storeItem = g_storeManager:getItemByXMLFilename(info.filename)
-            local pkgConfigs = storeItem and storeItem.configurations and storeItem.configurations["rhmPackage"]
+            local pkgConfigs = storeItem and storeItem.configurations and storeItem.configurations["rhPackage"]
             if pkgConfigs ~= nil and #pkgConfigs >= 4 then
-                local existingPkg = info.configurations and info.configurations["rhmPackage"]
+                local existingPkg = info.configurations and info.configurations["rhPackage"]
                 if existingPkg == nil then
                     local tier = pickContractCombineTier(storeItem, self)
                     local patchedConfigs = {}
@@ -107,14 +137,14 @@ if AbstractMission ~= nil and AbstractMission.spawnVehicle ~= nil and not Abstra
                             patchedConfigs[k] = v
                         end
                     end
-                    patchedConfigs["rhmPackage"] = tier
+                    patchedConfigs["rhPackage"] = tier
                     local patchedInfo = {}
                     for k, v in pairs(info) do
                         patchedInfo[k] = v
                     end
                     patchedInfo.configurations = patchedConfigs
-                    if rhm_log then
-                        rhm_log(string.format("RHM [Config]: Assigned Tier %d to contract combine %s (price=%.0f)", tier, tostring(storeItem.name or info.filename), tonumber(storeItem.price) or 0))
+                    if rh_log then
+                        rh_log(string.format("RH [Config]: Assigned Tier %d to contract combine %s (price=%.0f)", tier, tostring(storeItem.name or info.filename), tonumber(storeItem.price) or 0))
                     end
                     return superFunc(self, patchedInfo)
                 end

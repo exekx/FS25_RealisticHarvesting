@@ -6,41 +6,41 @@
 --     UA: Обробляє швидкість (км/год <-> миль/год), продуктивність (т/год <-> тон/год <-> буш/год),
 --     EN: area (ha <-> acres), yield (t/ha <-> t/acre <-> bu/acre), and physical combine setting units (RPM, mm).
 --     UA: площу (га <-> акри), врожайність (т/га <-> т/акр <-> буш/акр) та фізичні одиниці налаштувань комбайна (RPM, мм).
-RHM_UnitConverter = {}
+RH_UnitConverter = {}
 
 -- EN: Unit system ID constants.
 -- UA: Константи ідентифікаторів системи одиниць.
-RHM_UnitConverter.SYSTEM_METRIC = 1
-RHM_UnitConverter.SYSTEM_IMPERIAL = 2
-RHM_UnitConverter.SYSTEM_BUSHELS = 3
+RH_UnitConverter.SYSTEM_METRIC = 1
+RH_UnitConverter.SYSTEM_IMPERIAL = 2
+RH_UnitConverter.SYSTEM_BUSHELS = 3
 
 -- EN: Base conversion factors between unit systems.
 -- UA: Базові коефіцієнти конвертування між системами одиниць.
-RHM_UnitConverter.KMH_TO_MPH = 0.621371
-RHM_UnitConverter.TONNE_TO_TON = 1.10231
-RHM_UnitConverter.HECTARE_TO_ACRE = 2.47105
+RH_UnitConverter.KMH_TO_MPH = 0.621371
+RH_UnitConverter.TONNE_TO_TON = 1.10231
+RH_UnitConverter.HECTARE_TO_ACRE = 2.47105
 
 -- EN: Table of crop-specific bushel coefficients (initialized lazily after mission load).
 --     Key = FruitType ID, Value = bushels per tonne.
 -- UA: Таблиця коефіцієнтів бушелів для кожної культури (ліниво ініціалізується після завантаження місії).
 --     EN: Key = Crop type ID, Value = bushels per ton.
 --     UA: Ключ = ID типу врожаю, Значення = бушелі на тонну.
-RHM_UnitConverter.BUSHEL_COEFFICIENTS = {}
+RH_UnitConverter.BUSHEL_COEFFICIENTS = {}
 
 -- EN: Initializes bushel-per-tonne coefficients using standard USDA bushel weights.
 --     Must be called after FruitType data is available (i.e. after mission load).
 -- UA: Ініціалізує коефіцієнти бушелі/тонна, використовуючи стандартні ваги бушеля USDA.
 --     EN: Must be called after FruitType data becomes available (i.e., after mission load).
 --     UA: Має бути викликаний після того, як дані FruitType стануть доступні (тобто після завантаження місії).
-function RHM_UnitConverter.initBushelCoefficients()
+function RH_UnitConverter.initBushelCoefficients()
     if not FruitType then
         return
     end
 
-    RHM_UnitConverter.BUSHEL_COEFFICIENTS = {}
+    RH_UnitConverter.BUSHEL_COEFFICIENTS = {}
 
     local function addCoef(name, val)
-        if FruitType[name] then RHM_UnitConverter.BUSHEL_COEFFICIENTS[FruitType[name]] = val end
+        if FruitType[name] then RH_UnitConverter.BUSHEL_COEFFICIENTS[FruitType[name]] = val end
     end
 
     -- EN: Standard USDA bushel weights for each supported crop (bu/tonne).
@@ -64,15 +64,15 @@ end
 
 -- EN: Default bushel coefficient used when a crop is not found in the coefficients table (wheat equivalent).
 -- UA: Коефіцієнт бушеля за замовчуванням, якщо культура не знайдена в таблиці (еквівалент пшениці).
-RHM_UnitConverter.BUSHEL_DEFAULT = 36.76
+RH_UnitConverter.BUSHEL_DEFAULT = 36.76
 
-RHM_UnitConverter.METER_TO_FEET = 3.28084
+RH_UnitConverter.METER_TO_FEET = 3.28084
 
 ---EN: Resolves crop density in metric tons per liter (t/L) from g_fillTypeManager.
 ---    Returns 0.00075 t/L as standard fallback if fillType or massPerLiter is unavailable.
 ---UA: Визначає густину культури в метричних тоннах на літр (т/л) через g_fillTypeManager.
 ---    Повертає 0.00075 т/л як стандартне резервне значення, якщо fillType або massPerLiter недоступні.
-function RHM_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType)
+function RH_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType)
     if not cropNameOrFillType or cropNameOrFillType == "--" or cropNameOrFillType == "UNKNOWN" then
         return 0.00075
     end
@@ -103,15 +103,15 @@ end
 ---    Returns 0.75 kg/L as standard fallback if fillType or massPerLiter is unavailable.
 ---UA: Визначає густину культури в кілограмах на літр (кг/л) через g_fillTypeManager.
 ---    Повертає 0.75 кг/л як стандартне резервне значення, якщо fillType або massPerLiter недоступні.
-function RHM_UnitConverter.getCropDensityKgPerLiter(cropNameOrFillType)
-    return RHM_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType) * 1000.0
+function RH_UnitConverter.getCropDensityKgPerLiter(cropNameOrFillType)
+    return RH_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType) * 1000.0
 end
 
 -- EN: Returns the currently active unit system (1=Metric, 2=Imperial, 3=Bushels).
 --     Checks mod settings first, then falls back to base game settings.
 -- UA: Повертає поточно активну систему одиниць (1=Метрична, 2=Імперська, 3=Бушелі).
 --     Спочатку перевіряє налаштування мода, потім звертається до налаштувань гри.
-function RHM_UnitConverter.getActiveSystem()
+function RH_UnitConverter.getActiveSystem()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         local sys = g_realisticHarvestManager.settings.unitSystem
         if sys and sys >= 1 and sys <= 3 then
@@ -122,18 +122,18 @@ function RHM_UnitConverter.getActiveSystem()
         local useMiles = g_gameSettings:getValue(GameSettings.SETTING.USE_MILES)
         local useAcre = g_gameSettings:getValue(GameSettings.SETTING.USE_ACRE)
         if useMiles or useAcre then
-            return RHM_UnitConverter.SYSTEM_IMPERIAL
+            return RH_UnitConverter.SYSTEM_IMPERIAL
         end
     end
-    return RHM_UnitConverter.SYSTEM_METRIC
+    return RH_UnitConverter.SYSTEM_METRIC
 end
 
 -- EN: Converts a speed value from km/h to the active unit system.
 -- UA: Конвертує значення швидкості з км/год у поточну систему одиниць.
-function RHM_UnitConverter.convertSpeed(kmh, system)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_IMPERIAL or system == RHM_UnitConverter.SYSTEM_BUSHELS then
-        return (kmh or 0) * RHM_UnitConverter.KMH_TO_MPH, "mph"
+function RH_UnitConverter.convertSpeed(kmh, system)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_IMPERIAL or system == RH_UnitConverter.SYSTEM_BUSHELS then
+        return (kmh or 0) * RH_UnitConverter.KMH_TO_MPH, "mph"
     else
         return (kmh or 0), "km/h"
     end
@@ -144,9 +144,9 @@ end
 -- UA: Конвертує продуктивність з тонн/год у поточну систему одиниць.
 --     EN: Preferred method uses liters/h directly for bushel conversion (avoids density approximation).
 --     UA: Переважний метод використовує літри/год напряму для бушельної конвертації (уникає наближення густини).
-function RHM_UnitConverter.convertProductivity(tonnesPerHour, system, fruitType, litersPerHour)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_BUSHELS then
+function RH_UnitConverter.convertProductivity(tonnesPerHour, system, fruitType, litersPerHour)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_BUSHELS then
         -- EN: Direct conversion from liters to bushels (1 US Bushel = 35.2391 L).
         -- UA: Пряма конвертація з літрів у бушелі (1 американський бушель = 35.2391 л).
         if litersPerHour and litersPerHour > 0 then
@@ -155,14 +155,14 @@ function RHM_UnitConverter.convertProductivity(tonnesPerHour, system, fruitType,
 
         -- EN: Fallback: convert from mass using crop-specific bushel coefficient.
         -- UA: Резервний метод: конвертація з маси з використанням коефіцієнту бушеля для культури.
-        local coefficient = RHM_UnitConverter.BUSHEL_DEFAULT
-        if fruitType and RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
-            coefficient = RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
+        local coefficient = RH_UnitConverter.BUSHEL_DEFAULT
+        if fruitType and RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
+            coefficient = RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
         end
         return (tonnesPerHour or 0) * coefficient, "bu/h"
 
-    elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
-        return (tonnesPerHour or 0) * RHM_UnitConverter.TONNE_TO_TON, "ton/h"
+    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
+        return (tonnesPerHour or 0) * RH_UnitConverter.TONNE_TO_TON, "ton/h"
     else
         return (tonnesPerHour or 0), "t/h"
     end
@@ -173,13 +173,13 @@ end
 --     Imperial: lbs/s (or ton/h)
 --     Bushels: bu/min (or bu/h)
 -- UA: Конвертує миттєвий потік маси (витрату) з метричних т/год у активну систему одиниць.
-function RHM_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
-    system = system or RHM_UnitConverter.getActiveSystem()
+function RH_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
+    system = system or RH_UnitConverter.getActiveSystem()
     local tph = tonnesPerHour or 0
-    if system == RHM_UnitConverter.SYSTEM_BUSHELS then
-        local buPerHour, _ = RHM_UnitConverter.convertProductivity(tph, system, fruitType, litersPerHour)
+    if system == RH_UnitConverter.SYSTEM_BUSHELS then
+        local buPerHour, _ = RH_UnitConverter.convertProductivity(tph, system, fruitType, litersPerHour)
         return buPerHour / 60.0, "bu/min"
-    elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
+    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
         local lbsPerSec = (tph * 1000.0 / 3600.0) * 2.20462
         return lbsPerSec, "lbs/s"
     else
@@ -190,17 +190,17 @@ end
 
 -- EN: Formats instantaneous mass flow rate with unit suffix.
 -- UA: Форматує миттєвий потік маси з позначенням одиниці.
-function RHM_UnitConverter.formatFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
-    local val, suffix = RHM_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
+function RH_UnitConverter.formatFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
+    local val, suffix = RH_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
     return string.format("%.1f %s", val, suffix)
 end
 
 -- EN: Converts an area value from hectares to the active unit system.
 -- UA: Конвертує значення площі з гектарів у поточну систему одиниць.
-function RHM_UnitConverter.convertArea(hectares, system)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_IMPERIAL or system == RHM_UnitConverter.SYSTEM_BUSHELS then
-        return (hectares or 0) * RHM_UnitConverter.HECTARE_TO_ACRE, "ac"
+function RH_UnitConverter.convertArea(hectares, system)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_IMPERIAL or system == RH_UnitConverter.SYSTEM_BUSHELS then
+        return (hectares or 0) * RH_UnitConverter.HECTARE_TO_ACRE, "ac"
     else
         return (hectares or 0), "ha"
     end
@@ -208,19 +208,19 @@ end
 
 -- EN: Converts mass (metric tonnes) to active unit system (tonnes, US short tons, or bushels).
 -- UA: Конвертує масу (метричні тонни) у активну систему (тонни, короткі тонни США або бушелі).
-function RHM_UnitConverter.convertMass(tonnes, system, fruitType, liters)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_BUSHELS then
+function RH_UnitConverter.convertMass(tonnes, system, fruitType, liters)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_BUSHELS then
         if liters and liters > 0 then
             return liters / 35.2391, "bu"
         end
-        local coefficient = RHM_UnitConverter.BUSHEL_DEFAULT
-        if fruitType and RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
-            coefficient = RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
+        local coefficient = RH_UnitConverter.BUSHEL_DEFAULT
+        if fruitType and RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
+            coefficient = RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
         end
         return (tonnes or 0) * coefficient, "bu"
-    elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
-        return (tonnes or 0) * RHM_UnitConverter.TONNE_TO_TON, "tn"
+    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
+        return (tonnes or 0) * RH_UnitConverter.TONNE_TO_TON, "tn"
     else
         return (tonnes or 0), "t"
     end
@@ -228,8 +228,8 @@ end
 
 -- EN: Formats a mass value with its unit suffix.
 -- UA: Форматує значення маси з позначенням одиниці.
-function RHM_UnitConverter.formatMass(tonnes, system, fruitType, liters)
-    local val, suffix = RHM_UnitConverter.convertMass(tonnes, system, fruitType, liters)
+function RH_UnitConverter.formatMass(tonnes, system, fruitType, liters)
+    local val, suffix = RH_UnitConverter.convertMass(tonnes, system, fruitType, liters)
     if suffix == "bu" then
         return string.format("%.0f %s", val, suffix)
     else
@@ -239,10 +239,10 @@ end
 
 -- EN: Converts cutter/header width from meters to feet when using imperial/bushel units.
 -- UA: Конвертує ширину жатки з метрів у фути при використанні імперської/бушельної системи.
-function RHM_UnitConverter.convertWidth(meters, system)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_IMPERIAL or system == RHM_UnitConverter.SYSTEM_BUSHELS then
-        return (meters or 0) * RHM_UnitConverter.METER_TO_FEET, "ft"
+function RH_UnitConverter.convertWidth(meters, system)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_IMPERIAL or system == RH_UnitConverter.SYSTEM_BUSHELS then
+        return (meters or 0) * RH_UnitConverter.METER_TO_FEET, "ft"
     else
         return (meters or 0), "m"
     end
@@ -250,41 +250,41 @@ end
 
 -- EN: Formats a header width value with its unit suffix.
 -- UA: Форматує ширину жатки з позначенням одиниці.
-function RHM_UnitConverter.formatWidth(meters, system)
-    local val, suffix = RHM_UnitConverter.convertWidth(meters, system)
+function RH_UnitConverter.formatWidth(meters, system)
+    local val, suffix = RH_UnitConverter.convertWidth(meters, system)
     return string.format("%.1f %s", val, suffix)
 end
 
 -- EN: Formats a speed value with its unit suffix.
 -- UA: Форматує значення швидкості з позначенням одиниці.
-function RHM_UnitConverter.formatSpeed(kmh, system)
-    local value, suffix = RHM_UnitConverter.convertSpeed(kmh, system)
+function RH_UnitConverter.formatSpeed(kmh, system)
+    local value, suffix = RH_UnitConverter.convertSpeed(kmh, system)
     return string.format("%.1f %s", value, suffix)
 end
 
 -- EN: Formats a productivity value with its unit suffix.
 -- UA: Форматує значення продуктивності з позначенням одиниці.
-function RHM_UnitConverter.formatProductivity(tonnesPerHour, system, fruitType, litersPerHour)
-    local value, suffix = RHM_UnitConverter.convertProductivity(tonnesPerHour, system, fruitType, litersPerHour)
+function RH_UnitConverter.formatProductivity(tonnesPerHour, system, fruitType, litersPerHour)
+    local value, suffix = RH_UnitConverter.convertProductivity(tonnesPerHour, system, fruitType, litersPerHour)
     return string.format("%.1f %s", value, suffix)
 end
 
 -- EN: Formats an area value with its unit suffix.
 -- UA: Форматує значення площі з позначенням одиниці.
-function RHM_UnitConverter.formatArea(hectares, system)
-    local value, suffix = RHM_UnitConverter.convertArea(hectares, system)
+function RH_UnitConverter.formatArea(hectares, system)
+    local value, suffix = RH_UnitConverter.convertArea(hectares, system)
     return string.format("%.2f %s", value, suffix)
 end
 
 -- EN: Returns a human-readable name for the unit system.
 -- UA: Повертає зрозумілу назву системи одиниць.
-function RHM_UnitConverter.getSystemName(system)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_METRIC then
+function RH_UnitConverter.getSystemName(system)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_METRIC then
         return "Metric"
-    elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
+    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
         return "Imperial"
-    elseif system == RHM_UnitConverter.SYSTEM_BUSHELS then
+    elseif system == RH_UnitConverter.SYSTEM_BUSHELS then
         return "Imperial (Bushels)"
     else
         return "Unknown"
@@ -299,21 +299,21 @@ end
 --     UA: Для бушелів: т/га -> буш/акр з використанням ваги бушеля для культури.
 --     EN: For US: t/ha -> t/acre.
 --     UA: Для американської: т/га -> т/акр.
-function RHM_UnitConverter.convertYield(tPerHa, system, fruitType)
-    system = system or RHM_UnitConverter.getActiveSystem()
-    if system == RHM_UnitConverter.SYSTEM_BUSHELS then
-        local buPerTonne = RHM_UnitConverter.BUSHEL_DEFAULT
-        if fruitType and RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
-            buPerTonne = RHM_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
+function RH_UnitConverter.convertYield(tPerHa, system, fruitType)
+    system = system or RH_UnitConverter.getActiveSystem()
+    if system == RH_UnitConverter.SYSTEM_BUSHELS then
+        local buPerTonne = RH_UnitConverter.BUSHEL_DEFAULT
+        if fruitType and RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType] then
+            buPerTonne = RH_UnitConverter.BUSHEL_COEFFICIENTS[fruitType]
         end
 
         local buPerHa = (tPerHa or 0) * buPerTonne
-        local buPerAc = buPerHa / RHM_UnitConverter.HECTARE_TO_ACRE
+        local buPerAc = buPerHa / RH_UnitConverter.HECTARE_TO_ACRE
 
         return buPerAc, "bu/ac"
 
-    elseif system == RHM_UnitConverter.SYSTEM_IMPERIAL then
-        return ((tPerHa or 0) * RHM_UnitConverter.TONNE_TO_TON) / RHM_UnitConverter.HECTARE_TO_ACRE, "t/ac"
+    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
+        return ((tPerHa or 0) * RH_UnitConverter.TONNE_TO_TON) / RH_UnitConverter.HECTARE_TO_ACRE, "t/ac"
     else
         return (tPerHa or 0), "t/ha"
     end
@@ -321,8 +321,8 @@ end
 
 -- EN: Formats a yield value with its unit suffix.
 -- UA: Форматує значення врожайності з позначенням одиниці.
-function RHM_UnitConverter.formatYield(tPerHa, system, fruitType)
-    local value, suffix = RHM_UnitConverter.convertYield(tPerHa, system, fruitType)
+function RH_UnitConverter.formatYield(tPerHa, system, fruitType)
+    local value, suffix = RH_UnitConverter.convertYield(tPerHa, system, fruitType)
     return string.format("%.1f %s", value, suffix)
 end
 
@@ -339,7 +339,7 @@ end
 -- UA: Діапазони фізичних значень для кожного параметру комбайна, згруповані за типом машини.
 --     EN: These define the real working range mapped by the 0-100% backend.
 --     UA: Вони визначають реальний робочий діапазон, до якого відображується бекенд 0-100%.
-RHM_UnitConverter.PHYSICAL_RANGES = {
+RH_UnitConverter.PHYSICAL_RANGES = {
     grain = {
         fan        = { min = 300,  max = 1200, unit = "RPM", decimals = 0, step = 10 },
         rotor      = { min = 200,  max = 1100, unit = "RPM", decimals = 0, step = 10 },
@@ -376,9 +376,9 @@ RHM_UnitConverter.PHYSICAL_RANGES = {
 
 -- EN: Returns the physical range definition for a parameter and machine type combination.
 -- UA: Повертає визначення фізичного діапазону для комбінації параметру та типу машини.
-function RHM_UnitConverter.getPhysicalRange(paramName, machineType)
+function RH_UnitConverter.getPhysicalRange(paramName, machineType)
     machineType = machineType or "grain"
-    local typeRanges = RHM_UnitConverter.PHYSICAL_RANGES[machineType]
+    local typeRanges = RH_UnitConverter.PHYSICAL_RANGES[machineType]
     if typeRanges and typeRanges[paramName] then
         return typeRanges[paramName]
     end
@@ -390,8 +390,8 @@ end
 -- UA: Конвертує бекенд-відсоток (0-100) у реальне фізичне значення для заданого параметру.
 --     EN: Returns raw percentage as fallback if the parameter has no range definition.
 --     UA: Повертає сирий відсоток як резервне значення, якщо параметр не має визначення діапазону.
-function RHM_UnitConverter.percentToPhysical(paramName, percentage, machineType)
-    local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType)
+function RH_UnitConverter.percentToPhysical(paramName, percentage, machineType)
+    local range = RH_UnitConverter.getPhysicalRange(paramName, machineType)
     if not range then
         return percentage
     end
@@ -402,8 +402,8 @@ end
 
 -- EN: Converts a real physical value back to backend percentage (0-100).
 -- UA: Конвертує реальне фізичне значення назад у бекенд-відсоток (0-100).
-function RHM_UnitConverter.physicalToPercent(paramName, physicalValue, machineType)
-    local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType)
+function RH_UnitConverter.physicalToPercent(paramName, physicalValue, machineType)
+    local range = RH_UnitConverter.getPhysicalRange(paramName, machineType)
     if not range then
         return physicalValue
     end
@@ -418,13 +418,13 @@ end
 -- UA: Форматує бекенд-відсоток у зрозумілий рядок з фізичними одиницями.
 --     EN: Example: 50% fan -> "750 RPM". Fallback is "50%" if range missing.
 --     UA: Приклад: 50% вентилятор -> "750 RPM". Резервне значення "50%" якщо діапазон не визначено.
-function RHM_UnitConverter.formatSetting(paramName, percentage, machineType)
-    local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType)
+function RH_UnitConverter.formatSetting(paramName, percentage, machineType)
+    local range = RH_UnitConverter.getPhysicalRange(paramName, machineType)
     if not range then
         return string.format("%.0f%%", percentage)
     end
 
-    local physVal = RHM_UnitConverter.percentToPhysical(paramName, percentage, machineType)
+    local physVal = RH_UnitConverter.percentToPhysical(paramName, percentage, machineType)
 
     -- EN: Apply rounding step if defined
     -- UA: Застосовуємо крок округлення, якщо він заданий
@@ -452,7 +452,7 @@ local LOCALIZED_UNITS_RU = {
     ["h"] = "ч", ["min"] = "мин", ["HP"] = "л.с.",
 }
 
-function RHM_UnitConverter.getLocalizedUnit(unitKey)
+function RH_UnitConverter.getLocalizedUnit(unitKey)
     if not unitKey or unitKey == "" then return "" end
     local lang = g_languageShort or (g_i18n and g_i18n.languageShort) or "en"
     if lang == "uk" then
@@ -462,15 +462,15 @@ function RHM_UnitConverter.getLocalizedUnit(unitKey)
         local loc = LOCALIZED_UNITS_RU[unitKey]
         if loc then return loc end
     end
-    if unitKey == "t/h" and g_i18n and g_i18n:hasText("rhm_unit_t_per_hour") then
-        return g_i18n:getText("rhm_unit_t_per_hour")
-    elseif unitKey == "ha/h" and g_i18n and g_i18n:hasText("rhm_unit_ha_per_hour") then
-        return g_i18n:getText("rhm_unit_ha_per_hour")
+    if unitKey == "t/h" and g_i18n and g_i18n:hasText("rh_unit_t_per_hour") then
+        return g_i18n:getText("rh_unit_t_per_hour")
+    elseif unitKey == "ha/h" and g_i18n and g_i18n:hasText("rh_unit_ha_per_hour") then
+        return g_i18n:getText("rh_unit_ha_per_hour")
     end
     return unitKey
 end
 
-function RHM_UnitConverter.formatMoneySigned(val)
+function RH_UnitConverter.formatMoneySigned(val)
     local v = tonumber(val) or 0
     if g_i18n and g_i18n.formatMoney then
         if v >= 0 then
@@ -481,7 +481,7 @@ function RHM_UnitConverter.formatMoneySigned(val)
     return string.format("%s$%.0f", (v >= 0 and "+" or "-"), math.abs(v))
 end
 
-function RHM_UnitConverter.formatDurationStr(totalSecs)
+function RH_UnitConverter.formatDurationStr(totalSecs)
     local s = math.floor(math.max(0, tonumber(totalSecs) or 0))
     local hrs = math.floor(s / 3600)
     local mins = math.floor((s % 3600) / 60)

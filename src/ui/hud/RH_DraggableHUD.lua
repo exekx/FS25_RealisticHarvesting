@@ -1,11 +1,11 @@
 -- EN: Minimalist on-screen telemetry HUD for Realistic Harvesting.
---     Uses the authentic rounded capsule slices (rhm_atlas.dds) with 3-part border rendering.
+--     Uses the authentic rounded capsule slices (rh_atlas.dds) with 3-part border rendering.
 --     Tinted with the game HUD background color (HUD.COLOR.BACKGROUND), like the F1 help.
 --     Docks dynamically beneath the auxiliary combine telemetry bar or F1 ControlsHelp menu.
 --     Dynamically tracks the F1 help menu toggle via g_gameSettings showHelpMenu.
 --     Supports interactive click-to-cycle metrics (t/h <-> ha/h, Loss <-> Speed, Moisture <-> Yield).
 -- UA: Мінімалістичний телеметричний HUD для Realistic Harvesting.
---     Використовує текстуру капсули (rhm_atlas.dds) з 3-компонентними заокругленими кутами.
+--     Використовує текстуру капсули (rh_atlas.dds) з 3-компонентними заокругленими кутами.
 --     Тонований кольором фону HUD гри (HUD.COLOR.BACKGROUND), як довідка F1.
 --     Приліпає динамічно під смугу додаткової телеметрії комбайна або меню довідки F1 (ControlsHelp).
 --     Динамічно відстежує відкриття/закриття F1 через g_gameSettings showHelpMenu.
@@ -26,17 +26,17 @@ local DEFAULT_HUD_SUB_COL = {0.65, 0.68, 0.72, 0.90}
 local cachedHudVersionText = nil
 
 local function getHudVersionText()
-    if cachedHudVersionText == nil and RHM_Api ~= nil and RHM_Api.VERSION ~= nil then
-        cachedHudVersionText = "v" .. tostring(RHM_Api.VERSION)
+    if cachedHudVersionText == nil and RH_Api ~= nil and RH_Api.VERSION ~= nil then
+        cachedHudVersionText = "v" .. tostring(RH_Api.VERSION)
     end
     return cachedHudVersionText or "v1.6.6.0-beta-4"
 end
 
-RHMDraggableHUD = {}
-RHMDraggableHUD.__index = RHMDraggableHUD
+RH_DraggableHUD = {}
+RH_DraggableHUD.__index = RH_DraggableHUD
 
-function RHMDraggableHUD.new(modDirectory, settings)
-    local self = setmetatable({}, RHMDraggableHUD)
+function RH_DraggableHUD.new(modDirectory, settings)
+    local self = setmetatable({}, RH_DraggableHUD)
 
     self.modDirectory = modDirectory
     self.settings = settings
@@ -106,7 +106,7 @@ function RHMDraggableHUD.new(modDirectory, settings)
     return self
 end
 
-function RHMDraggableHUD:load()
+function RH_DraggableHUD:load()
     self.uiScale = 1.0
     if g_gameSettings then
         self.uiScale = g_gameSettings:getValue("uiScale") or 1.0
@@ -117,10 +117,10 @@ function RHMDraggableHUD:load()
 
     -- 1. Load authentic FS25 rounded panel texture from unified atlas
     if not self.roundedOverlay then
-        local panelTexturePath = self.modDirectory .. "textures/rhm_atlas.dds"
+        local panelTexturePath = self.modDirectory .. "textures/rh_atlas.dds"
         self.roundedOverlay = Overlay.new(panelTexturePath, 0, 0, 1, 1)
 
-        -- 9-slice UVs from rhm_atlas.dds (panel_rounded slot at X: 0, Y: 384, Size: 64x64)
+        -- 9-slice UVs from rh_atlas.dds (panel_rounded slot at X: 0, Y: 384, Size: 64x64)
         local pxUVs = {
             topLeft     = {  0, 384,  5,  5 },
             top         = {  5, 384, 54,  5 },
@@ -139,7 +139,7 @@ function RHMDraggableHUD:load()
     end
 
     -- 2. Solid 1x1 overlay for dividers and underline indicators (solid_white at X: 512, Y: 256)
-    self.iconAtlasPath = self.modDirectory .. "textures/rhm_atlas.dds"
+    self.iconAtlasPath = self.modDirectory .. "textures/rh_atlas.dds"
     self.bgUVs = GuiUtils.getUVs({516, 260, 56, 56}, {1024, 1024})
     self.rectOverlay = Overlay.new(self.iconAtlasPath, 0, 0, 1, 1)
     if self.bgUVs then
@@ -161,20 +161,20 @@ function RHMDraggableHUD:load()
 
     self:loadIcons(self.uiScale)
 
-    rhm_log("RHM [UI]: RHMDraggableHUD (PF style) loaded successfully")
+    rh_log("RH [UI]: RH_DraggableHUD (PF style) loaded successfully")
 end
 
-function RHMDraggableHUD:getHeaderHeight()
+function RH_DraggableHUD:getHeaderHeight()
     return HUD_HEADER_HEIGHT_BASE * (self.uiScale or 1.0)
 end
 
-function RHMDraggableHUD:getExpectedHeight()
+function RH_DraggableHUD:getExpectedHeight()
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
     local bodyH = (hudStyle == 2 and HUD_BODY_HEIGHT_EXPANDED or HUD_BODY_HEIGHT_COMPACT)
     return (bodyH + HUD_HEADER_HEIGHT_BASE) * (self.uiScale or 1.0)
 end
 
-function RHMDraggableHUD:updateLayout()
+function RH_DraggableHUD:updateLayout()
     self.height = self:getExpectedHeight()
     self.cachedCells = nil
     if self.isSnapped then
@@ -185,14 +185,14 @@ function RHMDraggableHUD:updateLayout()
     end
 end
 
-function RHMDraggableHUD:loadIcons(uiScale)
+function RH_DraggableHUD:loadIcons(uiScale)
     self.height = self:getExpectedHeight()
     self.width  = 0.176 * self.uiScale
 
     local iconHeight = 0.024 * self.uiScale
     local iconWidth  = iconHeight / g_screenAspectRatio
 
-    local atlasPath = self.iconAtlasPath or (self.modDirectory .. "textures/rhm_atlas.dds")
+    local atlasPath = self.iconAtlasPath or (self.modDirectory .. "textures/rh_atlas.dds")
     local atlasSize = {1024, 1024}
     local iconPx = 64
 
@@ -230,14 +230,14 @@ end
 -- EN: Dynamically wraps an InputHelpDisplay extension instance (e.g. AIModeSelection, combine telemetry)
 --     so its rendered bottom Y is captured every frame even when F1 is collapsed.
 
-function RHMDraggableHUD:getPosition()
+function RH_DraggableHUD:getPosition()
     if self.settings and self.settings.hudPosX ~= nil and self.settings.hudPosY ~= nil then
         return self.settings.hudPosX, self.settings.hudPosY
     end
     return self:getDockedPosition()
 end
 
-function RHMDraggableHUD:setPosition(x, y)
+function RH_DraggableHUD:setPosition(x, y)
     self.x = x
     self.y = y
     if self.settings then
@@ -246,7 +246,7 @@ function RHMDraggableHUD:setPosition(x, y)
     end
 end
 
-function RHMDraggableHUD:setVehicle(vehicle)
+function RH_DraggableHUD:setVehicle(vehicle)
     local vehicleChanged = (self.vehicle ~= vehicle)
     if vehicleChanged then
         self.cachedCells = nil
@@ -254,7 +254,7 @@ function RHMDraggableHUD:setVehicle(vehicle)
     end
     self.vehicle = vehicle
     if vehicle then
-        local spec = vehicle.spec_rhm_Combine
+        local spec = vehicle.spec_rh_Combine
         local vData = spec and spec.data
         if vehicleChanged then
             -- Immediately snap raw and smoothed data to prevent previous vehicle's values leaking
@@ -269,7 +269,7 @@ function RHMDraggableHUD:setVehicle(vehicle)
             self.data.targetSpeed      = (vData and (vData.targetSpeed or vData.recommendedSpeed)) or 0
             self.data.moisture         = (vData and vData.moisture) or 0
             self.data.hectaresPerHour  = (vData and vData.hectaresPerHour) or 0
-            local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+            local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
             local vSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
             if vSpeed < 0.2 and carrier and carrier.getLastSpeed then
                 vSpeed = carrier:getLastSpeed()
@@ -315,11 +315,11 @@ local function smoothField(curr, target, dtSec, isStationary, tauHarvest, tauSto
     return curr + (target - curr) * b
 end
 
-function RHMDraggableHUD:update(dt)
+function RH_DraggableHUD:update(dt)
     local vehicle = self.vehicle
     if not vehicle then return end
 
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if not spec or not spec.data then return end
 
     -- Raw synced data from combine
@@ -332,7 +332,7 @@ function RHMDraggableHUD:update(dt)
     self.data.targetSpeed      = spec.data.targetSpeed or spec.data.recommendedSpeed or 0
     self.data.moisture         = spec.data.moisture or 0
     self.data.hectaresPerHour  = spec.data.hectaresPerHour or 0
-    local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
     local vSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
     if vSpeed < 0.2 and carrier and carrier.getLastSpeed then
         vSpeed = carrier:getLastSpeed()
@@ -397,11 +397,11 @@ function RHMDraggableHUD:update(dt)
     end
 end
 
-function RHMDraggableHUD:drawPanelBackground(x, y, w, h, color)
+function RH_DraggableHUD:drawPanelBackground(x, y, w, h, color)
     RH_UIWidgets.drawPanelBackground(self.roundedOverlay, self.roundedUVs, self.rectOverlay, x, y, w, h, color or HUD_BG_COLOR, 6)
 end
 
-function RHMDraggableHUD:drawRect(x, y, w, h, r, g, b, a)
+function RH_DraggableHUD:drawRect(x, y, w, h, r, g, b, a)
     if not self.rectOverlay then return end
     self.rectOverlay:setPosition(x, y)
     self.rectOverlay:setDimension(w, h)
@@ -409,7 +409,7 @@ function RHMDraggableHUD:drawRect(x, y, w, h, r, g, b, a)
     self.rectOverlay:render()
 end
 
-function RHMDraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
+function RH_DraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
     if not self.roundedOverlay or not self.roundedUVs then return end
 
     local uiScale = self.uiScale or 1.0
@@ -420,7 +420,7 @@ function RHMDraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
     local slotW = dockW + (padX * 2)
     local slotH = (dockH or self.height) + (padY * 2)
 
-    local greenBase = (RHM_UIColors and RHM_UIColors.GREEN) or SNAP_GREEN_FALLBACK
+    local greenBase = (RH_UIColors and RH_UIColors.GREEN) or SNAP_GREEN_FALLBACK
     local pulse = 0.85 + 0.15 * math.sin((g_time or 0) * 0.008)
     local r = greenBase[1] * pulse
     local g = greenBase[2] * pulse
@@ -441,7 +441,7 @@ function RHMDraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
     self:drawPanelBackground(inX, inY, inW, inH, DOCK_INNER_BG)
 end
 
-function RHMDraggableHUD:isVisible()
+function RH_DraggableHUD:isVisible()
     if not (g_currentMission and g_currentMission:getIsClient()) then
         return false
     end
@@ -462,7 +462,7 @@ end
 
 local resetHudTextRenderState = RH_UIWidgets.resetTextState
 
-function RHMDraggableHUD:draw()
+function RH_DraggableHUD:draw()
     if not self:isVisible() then return end
 
     if not self.roundedOverlay then
@@ -472,7 +472,7 @@ function RHMDraggableHUD:draw()
 
     resetHudTextRenderState()
 
-    self.lastDrawFrame = RHMDraggableHUD.getCurrentDrawFrame()
+    self.lastDrawFrame = RH_DraggableHUD.getCurrentDrawFrame()
 
     -- Update docked coordinates dynamically each frame to track F1 toggle & auxiliary layout movement
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
@@ -623,7 +623,7 @@ function RHMDraggableHUD:draw()
         end
     end
 
-    local spec = self.vehicle and self.vehicle.spec_rhm_Combine
+    local spec = self.vehicle and self.vehicle.spec_rh_Combine
     if spec and spec.resetHoldProgress and spec.resetHoldProgress > 0 then
         local barH = 0.005 * self.uiScale
         local barY = y - barH - (0.001 * self.uiScale)
@@ -637,9 +637,9 @@ end
 
 ---EN: Returns short uppercase header title for a given HUD cell icon or mode.
 ---UA: Повертає короткий заголовок комірки для заданої іконки або режиму HUD.
-function RHMDraggableHUD:getCellHeader(keyName)
+function RH_DraggableHUD:getCellHeader(keyName)
     if not keyName then return "" end
-    local key = "rhm_hud_hdr_" .. keyName
+    local key = "rh_hud_hdr_" .. keyName
     if g_i18n and g_i18n:hasText(key) then
         return g_i18n:getText(key)
     end
@@ -665,7 +665,7 @@ end
 
 ---EN: Splits a composite unit string into primary unit and secondary metadata.
 ---UA: Розділяє складений підпис одиниці на основну одиницю та вторинні метадані.
-function RHMDraggableHUD:splitUnitString(unitStr)
+function RH_DraggableHUD:splitUnitString(unitStr)
     if not unitStr or unitStr == "" or unitStr == "OFF" then
         return "", "", false, nil, nil
     end
@@ -702,7 +702,7 @@ function RHMDraggableHUD:splitUnitString(unitStr)
     return unitStr, "", false, nil, nil
 end
 
-local function rhm_getTextWidth(size, text, defaultFallback)
+local function rh_getTextWidth(size, text, defaultFallback)
     if not text or text == "" then return 0 end
     if getTextWidth then
         local w = getTextWidth(size, text)
@@ -718,7 +718,7 @@ local function calcFitScale(totalW, maxW)
     return 1.0
 end
 
-function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, iconH, numTextSize, unitTextSize)
+function RH_DraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, iconH, numTextSize, unitTextSize)
     local layoutMode = (self.settings and self.settings.hudLayout == 2) and 2 or 1
 
     -- EN: Laid out like the game combine box: spacings in pixels, icon after the padding, each text line centred in the column after it
@@ -742,16 +742,16 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
     local columnCenterX = textX + maxTextW * 0.5
     local currentNumSize = (cell.numStr and #cell.numStr >= 5) and (numTextSize * 0.93) or numTextSize
     local numCol = cell.color or DEFAULT_HUD_NUM_COL
-    local grayCol = (RHM_UIColors and RHM_UIColors.GRAY) or DEFAULT_HUD_GRAY_COL
+    local grayCol = (RH_UIColors and RH_UIColors.GRAY) or DEFAULT_HUD_GRAY_COL
 
     -- EN: Bold value and its unit on one line, shrunk to the column and centred in it; valY nil centres the line in the cell
     -- UA: Значення та одиниця в рядку по центру колонки; valY nil центрує рядок у комірці
     local function renderValueLine(baseValSize, baseUnitSize, valY)
         local hasUnit = cell.unitStr and cell.unitStr ~= ""
         setTextBold(true)
-        local rawValW = rhm_getTextWidth(baseValSize, cell.numStr)
+        local rawValW = rh_getTextWidth(baseValSize, cell.numStr)
         setTextBold(false)
-        local rawUnitW = hasUnit and rhm_getTextWidth(baseUnitSize, cell.unitStr) or 0
+        local rawUnitW = hasUnit and rh_getTextWidth(baseUnitSize, cell.unitStr) or 0
         local unitSpacing = hasUnit and partSpacingX or 0
         local lineScale = calcFitScale(rawValW + unitSpacing + rawUnitW, maxTextW)
         local valSize = baseValSize * lineScale
@@ -782,8 +782,8 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
         local baseHdrSize = unitTextSize * 0.95
 
         setTextBold(true)
-        local rawHdrW = rhm_getTextWidth(baseHdrSize, hdrText)
-        local rawBdgW = hasBadge and rhm_getTextWidth(baseHdrSize, badgeText) or 0
+        local rawHdrW = rh_getTextWidth(baseHdrSize, hdrText)
+        local rawBdgW = hasBadge and rh_getTextWidth(baseHdrSize, badgeText) or 0
         local bdgSpacing = hasBadge and partSpacingX or 0
         local hdrScale = calcFitScale(rawHdrW + bdgSpacing + rawBdgW, maxTextW)
         local hdrSize = baseHdrSize * hdrScale
@@ -819,9 +819,9 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
                 local rkPart = cell.subStr:sub(1, closeIdx)
                 local restPart = cell.subStr:sub(closeIdx + 1):match("^%s*(.-)$") or ""
                 setTextBold(true)
-                local rawRkW = rhm_getTextWidth(baseSubSize, rkPart)
+                local rawRkW = rh_getTextWidth(baseSubSize, rkPart)
                 setTextBold(false)
-                local rawRestW = rhm_getTextWidth(baseSubSize, restPart)
+                local rawRestW = rh_getTextWidth(baseSubSize, restPart)
                 local subScale = calcFitScale(rawRkW + partSpacingX + rawRestW, maxTextW)
                 local subSize = baseSubSize * subScale
                 local subX = columnCenterX - (rawRkW + partSpacingX + rawRestW) * subScale * 0.5
@@ -836,7 +836,7 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
             else
                 local sc = cell.subColor or DEFAULT_HUD_SUB_COL
                 setTextBold(cell.subColor ~= nil and cell.subStr:sub(1, 1) == "[")
-                local rawSubW = rhm_getTextWidth(baseSubSize, cell.subStr)
+                local rawSubW = rh_getTextWidth(baseSubSize, cell.subStr)
                 local subScale = calcFitScale(rawSubW, maxTextW)
                 setTextColor(sc[1], sc[2], sc[3], sc[4] or 0.95)
                 renderText(columnCenterX - rawSubW * subScale * 0.5, subY, baseSubSize * subScale, cell.subStr)
@@ -861,12 +861,12 @@ function RHMDraggableHUD:renderCell(cell, cellX, cellY, cellW, cellH, iconW, ico
     end
 end
 
-function RHMDraggableHUD:getLoadColors(load)
-    local redCol = (RHM_UIColors and RHM_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}
-    local orangeCol = (RHM_UIColors and RHM_UIColors.ORANGE) or {0.98, 0.52, 0.10, 1.0}
-    local yellowCol = (RHM_UIColors and RHM_UIColors.YELLOW) or {0.95, 0.85, 0.12, 1.0}
-    local greenCol = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
-    local whiteCol = (RHM_UIColors and RHM_UIColors.WHITE) or {1.0, 1.0, 1.0, 1.0}
+function RH_DraggableHUD:getLoadColors(load)
+    local redCol = (RH_UIColors and RH_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}
+    local orangeCol = (RH_UIColors and RH_UIColors.ORANGE) or {0.98, 0.52, 0.10, 1.0}
+    local yellowCol = (RH_UIColors and RH_UIColors.YELLOW) or {0.95, 0.85, 0.12, 1.0}
+    local greenCol = (RH_UIColors and RH_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
+    local whiteCol = (RH_UIColors and RH_UIColors.WHITE) or {1.0, 1.0, 1.0, 1.0}
 
     if load >= 105 then
         local pulse = 0.70 + 0.30 * math.sin((g_time or 0) * 0.012)
@@ -881,11 +881,11 @@ function RHMDraggableHUD:getLoadColors(load)
     end
 end
 
-function RHMDraggableHUD:getLossColors(loss)
-    local redCol = (RHM_UIColors and RHM_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}
-    local orangeCol = (RHM_UIColors and RHM_UIColors.ORANGE) or {0.98, 0.52, 0.10, 1.0}
-    local greenCol = (RHM_UIColors and RHM_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
-    local whiteCol = (RHM_UIColors and RHM_UIColors.WHITE) or {1.0, 1.0, 1.0, 1.0}
+function RH_DraggableHUD:getLossColors(loss)
+    local redCol = (RH_UIColors and RH_UIColors.RED) or {0.96, 0.22, 0.20, 1.0}
+    local orangeCol = (RH_UIColors and RH_UIColors.ORANGE) or {0.98, 0.52, 0.10, 1.0}
+    local greenCol = (RH_UIColors and RH_UIColors.GREEN) or {0.61, 0.85, 0.15, 1.0}
+    local whiteCol = (RH_UIColors and RH_UIColors.WHITE) or {1.0, 1.0, 1.0, 1.0}
 
     if loss > 3.0 then
         local pulse = 0.70 + 0.30 * math.sin((g_time or 0) * 0.012)
@@ -898,13 +898,13 @@ function RHMDraggableHUD:getLossColors(loss)
     end
 end
 
-function RHMDraggableHUD:isMouseOver(posX, posY)
+function RH_DraggableHUD:isMouseOver(posX, posY)
     if not posX or not posY or not self.x or not self.y then return false end
     return posX >= self.x and posX <= (self.x + self.width) and
            posY >= self.y and posY <= (self.y + self.height)
 end
 
-function RHMDraggableHUD:saveDisplayModes()
+function RH_DraggableHUD:saveDisplayModes()
     if not self.settings then return end
     self.settings.hudCellModes = self.settings.hudCellModes or {}
     for k, v in pairs(self.displayModes) do
@@ -915,7 +915,7 @@ function RHMDraggableHUD:saveDisplayModes()
     end
 end
 
-function RHMDraggableHUD:resetDisplayModes()
+function RH_DraggableHUD:resetDisplayModes()
     self.displayModes.cell1 = "load"
     self.displayModes.cell2 = "loss"
     self.displayModes.cell3 = "moisture"
@@ -929,15 +929,15 @@ function RHMDraggableHUD:resetDisplayModes()
     self.displayTimer = 9999
 end
 
-function RHMDraggableHUD:handleCellClickCompact(clickedCol)
+function RH_DraggableHUD:handleCellClickCompact(clickedCol)
     local handled = false
     if clickedCol == 1 then
         local cur = self.displayModes.cell1 or "load"
         self.displayModes.cell1 = (cur == "load") and "loadHp" or "load"
         handled = true
     elseif clickedCol == 2 then
-        local pkgLevel = (self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.packageLevel) or 1
-        local mType = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.machineType
+        local pkgLevel = (self.vehicle and self.vehicle.spec_rh_Combine and self.vehicle.spec_rh_Combine.packageLevel) or 1
+        local mType = self.vehicle and self.vehicle.spec_rh_Combine and self.vehicle.spec_rh_Combine.machineType
         local isCropLossEnabled = (self.settings and self.settings.enableCropLoss ~= false)
         local isStrictTierClk = (not self.settings) or (self.settings.tierProgressionMode ~= 2)
         local canShowLoss = ((not isStrictTierClk) or (pkgLevel >= 2)) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
@@ -985,15 +985,15 @@ function RHMDraggableHUD:handleCellClickCompact(clickedCol)
     return false
 end
 
-function RHMDraggableHUD:handleCellClickExpanded(cellIndex)
+function RH_DraggableHUD:handleCellClickExpanded(cellIndex)
     local handled = false
     if cellIndex == 1 then
         local cur = self.displayModes.cell1 or "load"
         self.displayModes.cell1 = (cur == "load") and "loadHp" or "load"
         handled = true
     elseif cellIndex == 2 then
-        local pkgLevel = (self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.packageLevel) or 1
-        local mType = self.vehicle and self.vehicle.spec_rhm_Combine and self.vehicle.spec_rhm_Combine.machineType
+        local pkgLevel = (self.vehicle and self.vehicle.spec_rh_Combine and self.vehicle.spec_rh_Combine.packageLevel) or 1
+        local mType = self.vehicle and self.vehicle.spec_rh_Combine and self.vehicle.spec_rh_Combine.machineType
         local isCropLossEnabled = (self.settings and self.settings.enableCropLoss ~= false)
         local isStrictTierClk = (not self.settings) or (self.settings.tierProgressionMode ~= 2)
         local canShowLoss = ((not isStrictTierClk) or (pkgLevel >= 2)) and (mType ~= "forage" and mType ~= "cotton") and isCropLossEnabled and (self.settings and self.settings.showCropLoss ~= false)
@@ -1052,7 +1052,7 @@ function RHMDraggableHUD:handleCellClickExpanded(cellIndex)
     return false
 end
 
-function RHMDraggableHUD:handleClickAt(posX, posY)
+function RH_DraggableHUD:handleClickAt(posX, posY)
     local hudStyle = (self.settings and self.settings.hudStyle) or 2
     local w = self.width
     local h = self.height
@@ -1076,7 +1076,7 @@ function RHMDraggableHUD:handleClickAt(posX, posY)
     return handled
 end
 
-function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
+function RH_DraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
     if not self:isVisible() then
         self.isDragging = false
         self.hasMoved = false
@@ -1085,8 +1085,8 @@ function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
     end
 
     -- Yield to active external HUD overlays/dropdowns positioned above our HUD layer when not mid-drag
-    if not self.isDragging and RHM_ModCompatibility and RHM_ModCompatibility.isExternalHudBlockingMouse
-        and RHM_ModCompatibility.isExternalHudBlockingMouse(posX, posY, self.vehicle) then
+    if not self.isDragging and RH_ModCompatibility and RH_ModCompatibility.isExternalHudBlockingMouse
+        and RH_ModCompatibility.isExternalHudBlockingMouse(posX, posY, self.vehicle) then
         return false
     end
 
@@ -1175,7 +1175,7 @@ function RHMDraggableHUD:mouseEvent(posX, posY, isDown, isUp, button)
     return false
 end
 
-function RHMDraggableHUD:delete()
+function RH_DraggableHUD:delete()
     if self.roundedOverlay then
         self.roundedOverlay:delete()
         self.roundedOverlay = nil
@@ -1190,7 +1190,7 @@ function RHMDraggableHUD:delete()
     end
     self.icons = {}
 
-    rhm_log("RHM [UI]: RHMDraggableHUD unloaded")
+    rh_log("RH [UI]: RH_DraggableHUD unloaded")
 end
 
-return RHMDraggableHUD
+return RH_DraggableHUD

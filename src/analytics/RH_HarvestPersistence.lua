@@ -4,7 +4,7 @@
 
 RH_HarvestPersistence = {}
 
-function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
+function RH_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
     local farmIndex = 0
     for farmId, farm in pairs(self.farms) do
         local farmKey = string.format("%s.farm(%d)", rootKey, farmIndex)
@@ -98,7 +98,7 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
         local fleetKey = farmKey .. ".fleetStats"
         local vIdx = 0
         for key, v in pairs(farm.fleetStats) do
-            local isRented = v.isMission or v.isLeased or v.isRental or RHM_HarvestTracker.isMissionCombine(nil, v.name, key)
+            local isRented = v.isMission or v.isLeased or v.isRental or RH_HarvestTracker.isMissionCombine(nil, v.name, key)
             if not isRented then
                 local vKey = string.format("%s.vehicle(%d)", fleetKey, vIdx)
                 setXMLString(xmlFile, vKey .. "#key", key)
@@ -298,7 +298,7 @@ function RHM_HarvestTracker:saveToXMLFile(xmlFile, rootKey)
     end
 end
 
-function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
+function RH_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
     local env = g_currentMission and g_currentMission.environment
     local missionInfo = g_currentMission and g_currentMission.missionInfo
     local savedYear = getXMLInt(xmlFile, rootKey .. "#savedYear") or 0
@@ -309,7 +309,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
         or (savedYear > 0 and curYear > 0 and savedYear > curYear)
     self._lastLoadWasRollback = isRollbackDetected
     if isRollbackDetected then
-        Logging.devWarning("RHM [LOAD]: Savegame epoch mismatch (savedPlayTime=%.1f > curPlayTime=%.1f or year %d > %d) -> marking field caches for terrain rescan.",
+        Logging.devWarning("RH [LOAD]: Savegame epoch mismatch (savedPlayTime=%.1f > curPlayTime=%.1f or year %d > %d) -> marking field caches for terrain rescan.",
             savedPlayTime, curPlayTime, savedYear, curYear)
     end
 
@@ -357,7 +357,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
 
             local totalBio = farm.currentTrip.harvestedLiters + farm.currentTrip.lostLiters
             local lossPct = (totalBio > 0) and ((farm.currentTrip.lostLiters / totalBio) * 100.0) or 0
-            farm.currentTrip.efficiencyRank = RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
+            farm.currentTrip.efficiencyRank = RH_HarvestTracker.calculateEfficiencyRank(lossPct)
         end
 
         -- Per-Combine Trip Odometers
@@ -375,10 +375,10 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 local isEmptyNet = (machineKey:find("_net%d+$") ~= nil) and mHarvL <= 0.1 and mAreaHa <= 0.001
                 if not isEmptyNet then
                     local mMassKg = getXMLFloat(xmlFile, mKey .. "#harvestedMass") or 0
-                    if RHM_HarvestTracker.isStrawCropName(mCrop) then
-                        mMassKg = RHM_HarvestTracker.sanitizeStrawMassKg(mHarvL, mMassKg, mCrop)
+                    if RH_HarvestTracker.isStrawCropName(mCrop) then
+                        mMassKg = RH_HarvestTracker.sanitizeStrawMassKg(mHarvL, mMassKg, mCrop)
                     end
-                    if RHM_HarvestTracker.isNonCropUtilityName(mCrop) then
+                    if RH_HarvestTracker.isNonCropUtilityName(mCrop) then
                         mCrop = "--"
                     end
                     local mTrip = {
@@ -449,7 +449,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             local totLost = getXMLFloat(xmlFile, vKey .. "#totalLost") or 0
 
             -- Skip contract / mission rental vehicles from savegame fleet
-            if not RHM_HarvestTracker.isMissionCombine(nil, name, key) then
+            if not RH_HarvestTracker.isMissionCombine(nil, name, key) then
                 farm.fleetStats[key] = {
                     name = name,
                     workSeconds = workHours * 3600.0,
@@ -504,7 +504,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 if not hasXMLProperty(xmlFile, cKey) then break end
                 local cName = getXMLString(xmlFile, cKey .. "#name")
                 local cLit = getXMLFloat(xmlFile, cKey .. "#liters") or 0
-                if cName and cName ~= "" and not RHM_HarvestTracker.isNonCropUtilityName(cName) then
+                if cName and cName ~= "" and not RH_HarvestTracker.isNonCropUtilityName(cName) then
                     stat.cropVolumes[cName] = cLit
                 end
                 cIdx = cIdx + 1
@@ -524,8 +524,8 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             local eCrop = getXMLString(xmlFile, eKey .. "#cropName") or "UNKNOWN"
             local eHarv = getXMLFloat(xmlFile, eKey .. "#harvested") or 0
             local eMass = getXMLFloat(xmlFile, eKey .. "#harvestedMass") or 0
-            if RHM_HarvestTracker.isStrawCropName(eCrop) then
-                eMass = RHM_HarvestTracker.sanitizeStrawMassKg(eHarv, eMass, eCrop)
+            if RH_HarvestTracker.isStrawCropName(eCrop) then
+                eMass = RH_HarvestTracker.sanitizeStrawMassKg(eHarv, eMass, eCrop)
             end
             table.insert(farm.seasonHistory, {
                 year = getXMLInt(xmlFile, eKey .. "#year") or 1,
@@ -545,12 +545,12 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 qualityWetExSum = getXMLFloat(xmlFile, eKey .. "#qualityWetExSum") or 0,
                 efficiencyRank = getXMLString(xmlFile, eKey .. "#efficiencyRank") or "A",
                 dominantReason = getXMLString(xmlFile, eKey .. "#dominantReason") or "speed",
-                machineName = RHM_HarvestTracker.stripHelperSuffix(getXMLString(xmlFile, eKey .. "#machineName") or ""),
+                machineName = RH_HarvestTracker.stripHelperSuffix(getXMLString(xmlFile, eKey .. "#machineName") or ""),
                 machineKey = getXMLString(xmlFile, eKey .. "#machineKey") or ""
             })
             hIdx = hIdx + 1
         end
-        RHM_HarvestTracker.compactUnnamedSeasonHistory(farm.seasonHistory)
+        RH_HarvestTracker.compactUnnamedSeasonHistory(farm.seasonHistory)
 
         -- Field Stats
         local fieldsKey = farmKey .. ".fieldStats"
@@ -599,7 +599,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                     if not hasXMLProperty(xmlFile, cKey) then break end
                     local cName = getXMLString(xmlFile, cKey .. "#name")
                     local cLit = getXMLFloat(xmlFile, cKey .. "#liters") or 0
-                    if cName and cName ~= "" and not RHM_HarvestTracker.isNonCropUtilityName(cName) then
+                    if cName and cName ~= "" and not RH_HarvestTracker.isNonCropUtilityName(cName) then
                         farm.fieldStats[fId].cropVolumes[cName] = cLit
                     end
                     cvIdx = cvIdx + 1
@@ -609,7 +609,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 if hasXMLProperty(xmlFile, sPath) then
                     local sHarv = getXMLFloat(xmlFile, sPath .. "#harvested") or 0
                     local sMass = getXMLFloat(xmlFile, sPath .. "#harvestedMass") or 0
-                    sMass = RHM_HarvestTracker.sanitizeStrawMassKg(sHarv, sMass, "STRAW")
+                    sMass = RH_HarvestTracker.sanitizeStrawMassKg(sHarv, sMass, "STRAW")
                     farm.fieldStats[fId].strawStats = {
                         harvestedLiters = sHarv,
                         harvestedMassKg = sMass,
@@ -630,7 +630,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
             for _, entry in ipairs(farm.seasonHistory) do
                 local fId = entry.fieldId or 0
                 if fId > 0 then
-                    local isStrawEntry = RHM_HarvestTracker.isStrawCropName(entry.cropName)
+                    local isStrawEntry = RH_HarvestTracker.isStrawCropName(entry.cropName)
                     local fStat = farm.fieldStats[fId]
                     if not fStat then
                         fStat = {
@@ -656,8 +656,8 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                         }
                         farm.fieldStats[fId] = fStat
                     end
-                    local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter
-                        and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
+                    local entryDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter
+                        and RH_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
                     local entryMassKg = (entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg
                         or ((entry.harvested or 0) * entryDensity * 1000.0)
                     if isStrawEntry then
@@ -807,9 +807,9 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                 local fId = entry.fieldId or 0
                 local fStat = (fId > 0) and farm.fieldStats[fId] or nil
                 if fStat and (fStat.lastYear == nil or fStat.lastYear == 0 or (entry.year or fStat.lastYear) == fStat.lastYear) then
-                    local isStrawEntry = RHM_HarvestTracker.isStrawCropName(entry.cropName)
-                    local entryDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter
-                        and RHM_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
+                    local isStrawEntry = RH_HarvestTracker.isStrawCropName(entry.cropName)
+                    local entryDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter
+                        and RH_UnitConverter.getCropDensityTonsPerLiter(entry.cropName)) or (isStrawEntry and 0.00018 or 0.00075)
                     local entryMassKg = (entry.harvestedMassKg and entry.harvestedMassKg > 0) and entry.harvestedMassKg
                         or ((entry.harvested or 0) * entryDensity * 1000.0)
                     if isStrawEntry and needStrawHeal[fId] then
@@ -858,14 +858,14 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
         local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles) or g_currentMission.vehicles
         if vehicles then
             for _, vehicle in pairs(vehicles) do
-                if vehicle and type(vehicle) == "table" and vehicle.spec_rhm_Combine then
+                if vehicle and type(vehicle) == "table" and vehicle.spec_rh_Combine then
                     local farmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or 1
                     local farm = self:getFarmData(farmId)
                     if farm then
                         farm.combineTrips = farm.combineTrips or {}
-                        local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(vehicle)) or vehicle.configFileName or
+                        local machineKey = (RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(vehicle)) or vehicle.configFileName or
                             (vehicle.getFullName and vehicle:getFullName()) or "Harvester"
-                        local existingSpecTrip = vehicle.spec_rhm_Combine.trip
+                        local existingSpecTrip = vehicle.spec_rh_Combine.trip
                         local specHasProgress = existingSpecTrip and ((existingSpecTrip.harvestedLiters or 0) > 10 or (existingSpecTrip.harvestedAreaHa or 0) > 0.01)
 
                         local mTrip = farm.combineTrips[machineKey]
@@ -875,7 +875,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                 farm.combineTrips[machineKey] = existingSpecTrip
                                 mTrip = existingSpecTrip
                             else
-                                vehicle.spec_rhm_Combine.trip = mTrip
+                                vehicle.spec_rh_Combine.trip = mTrip
                             end
                         else
                             -- Legacy migration check (handles plain baseKey, baseKey#nodeId, and baseKey_netN)
@@ -893,7 +893,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                             end
 
                             if foundLegacyKey and farm.combineTrips[foundLegacyKey] then
-                                rhm_log(string.format("[RHM_HarvestTracker] Migrated legacy trip key from '%s' to persistent key '%s'", tostring(foundLegacyKey), tostring(machineKey)))
+                                rh_log(string.format("[RH_HarvestTracker] Migrated legacy trip key from '%s' to persistent key '%s'", tostring(foundLegacyKey), tostring(machineKey)))
                                 farm.combineTrips[machineKey] = farm.combineTrips[foundLegacyKey]
                                 farm.combineTrips[foundLegacyKey] = nil
                                 farm.combineTrips[machineKey].isActive = false
@@ -908,7 +908,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                 end
 
                                 mTrip = farm.combineTrips[machineKey]
-                                vehicle.spec_rhm_Combine.trip = mTrip
+                                vehicle.spec_rh_Combine.trip = mTrip
                             elseif specHasProgress then
                                 existingSpecTrip.isActive = false
                                 farm.combineTrips[machineKey] = existingSpecTrip
@@ -930,7 +930,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                     avgSpeedCount = farm.currentTrip.avgSpeedCount or 0,
                                     avgLoadSum = farm.currentTrip.avgLoadSum or 0,
                                     avgLoadCount = farm.currentTrip.avgLoadCount or 0,
-                                    efficiencyRank = farm.currentTrip.efficiencyRank or RHM_HarvestTracker.RANK_A,
+                                    efficiencyRank = farm.currentTrip.efficiencyRank or RH_HarvestTracker.RANK_A,
                                     reasons = {
                                         speed = farm.currentTrip.reasons and farm.currentTrip.reasons.speed or 0,
                                         settings = farm.currentTrip.reasons and farm.currentTrip.reasons.settings or 0,
@@ -942,7 +942,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                 }
                                 farm.currentTrip.lastMachineKey = machineKey
                                 mTrip = farm.combineTrips[machineKey]
-                                vehicle.spec_rhm_Combine.trip = mTrip
+                                vehicle.spec_rh_Combine.trip = mTrip
                             end
                         end
 
@@ -959,7 +959,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                                 farm.currentTrip.lossMoney = mTrip.lossMoney or 0
                                 farm.currentTrip.fuelUsedL = mTrip.fuelUsedL or 0
                                 farm.currentTrip.sessionDuration = mTrip.sessionDuration or 0
-                                farm.currentTrip.efficiencyRank = mTrip.efficiencyRank or RHM_HarvestTracker.RANK_A
+                                farm.currentTrip.efficiencyRank = mTrip.efficiencyRank or RH_HarvestTracker.RANK_A
                                 farm.currentTrip.isContract = mTrip.isContract == true
                                 farm.currentTrip.isActive = false
                                 farm.currentTrip.lastMachineKey = machineKey
@@ -967,7 +967,7 @@ function RHM_HarvestTracker:loadFromXMLFile(xmlFile, rootKey)
                             local mfId = ((mTrip.fieldId or 0) > 0) and self:getMasterFieldId(farmId, mTrip.fieldId) or (mTrip.fieldId or 0)
                             if mfId ~= 0 then
                                 farm.fieldStats = farm.fieldStats or {}
-                                local isStrawTrip = RHM_HarvestTracker.isStrawCropName(mTrip.cropName)
+                                local isStrawTrip = RH_HarvestTracker.isStrawCropName(mTrip.cropName)
                                 local fs = farm.fieldStats[mfId]
                                 if not fs then
                                     fs = {

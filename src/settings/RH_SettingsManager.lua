@@ -6,18 +6,18 @@
 --     - Серверні налаштування (settings.xml): складність, ліміт швидкості, втрати врожаю — спільні для всіх гравців (зміна тільки адміном)
 --     - Клієнтські налаштування (client.xml): видимість HUD, позиція, система одиниць — персональні переваги гравця
 --     Обидва файли зберігаються в папці modSettings/FS25_RealisticHarvesting для доступу незалежно від карти.
-RHMSettingsManager = {}
-local SettingsManager_mt = Class(RHMSettingsManager)
+RH_SettingsManager = {}
+local SettingsManager_mt = Class(RH_SettingsManager)
 
-RHMSettingsManager.MOD_NAME = g_currentModName
-RHMSettingsManager.XMLTAG = RH_SettingsSchema.XMLTAG
-RHMSettingsManager.SERVER_SETTINGS = RH_SettingsSchema.SERVER_SETTINGS
-RHMSettingsManager.CLIENT_SETTINGS = RH_SettingsSchema.CLIENT_SETTINGS
-RHMSettingsManager.defaultConfig = RH_SettingsSchema.DEFAULTS
+RH_SettingsManager.MOD_NAME = g_currentModName
+RH_SettingsManager.XMLTAG = RH_SettingsSchema.XMLTAG
+RH_SettingsManager.SERVER_SETTINGS = RH_SettingsSchema.SERVER_SETTINGS
+RH_SettingsManager.CLIENT_SETTINGS = RH_SettingsSchema.CLIENT_SETTINGS
+RH_SettingsManager.defaultConfig = RH_SettingsSchema.DEFAULTS
 
--- EN: Creates a new RHMSettingsManager instance.
--- UA: Створює новий екземпляр RHMSettingsManager.
-function RHMSettingsManager.new()
+-- EN: Creates a new RH_SettingsManager instance.
+-- UA: Створює новий екземпляр RH_SettingsManager.
+function RH_SettingsManager.new()
     return setmetatable({}, SettingsManager_mt)
 end
 
@@ -25,34 +25,34 @@ end
 --     Creates required directories (modSettings and mod subfolder) if they don't exist.
 -- UA: Повертає абсолютний шлях до XML-файлу серверних налаштувань.
 --     Створює необхідні директорії (modSettings та підпапку мода), якщо вони не існують.
-function RHMSettingsManager:getServerXmlFilePath()
+function RH_SettingsManager:getServerXmlFilePath()
     local userPath = getUserProfileAppPath()
     if not userPath then
-        rhm_log("RHM [RHMSettings]: RHM: ERROR - Cannot get user profile path")
+        rh_log("RH [RH_Settings]: RH: ERROR - Cannot get user profile path")
         return nil
     end
 
     local modSettingsPath = userPath .. "modSettings"
-    local rhmPath = modSettingsPath .. "/FS25_RealisticHarvesting"
+    local rhPath = modSettingsPath .. "/FS25_RealisticHarvesting"
 
     if not fileExists(modSettingsPath) then
         createFolder(modSettingsPath)
-        rhm_log(string.format("RHM [RHMSettings]: RHM: Created modSettings directory: %s", modSettingsPath))
+        rh_log(string.format("RH [RH_Settings]: RH: Created modSettings directory: %s", modSettingsPath))
     end
 
-    if not fileExists(rhmPath) then
-        createFolder(rhmPath)
-        rhm_log(string.format("RHM [RHMSettings]: RHM: Created mod settings directory: %s", rhmPath))
+    if not fileExists(rhPath) then
+        createFolder(rhPath)
+        rh_log(string.format("RH [RH_Settings]: RH: Created mod settings directory: %s", rhPath))
     end
 
-    return rhmPath .. "/settings.xml"
+    return rhPath .. "/settings.xml"
 end
 
 -- EN: Returns the absolute path to the client settings XML file (same folder as server file).
 --     The client file is "client.xml" alongside "settings.xml".
 -- UA: Повертає абсолютний шлях до XML-файлу клієнтських налаштувань (та сама папка, що й серверний файл).
 --     Клієнтський файл — "client.xml" поруч з "settings.xml".
-function RHMSettingsManager:getClientXmlFilePath()
+function RH_SettingsManager:getClientXmlFilePath()
     local serverPath = self:getServerXmlFilePath()
     if not serverPath then return nil end
     return serverPath:gsub("settings.xml$", "client.xml")
@@ -64,14 +64,14 @@ end
 -- UA: Завантажує серверні налаштування з XML-файлу в об'єкт налаштувань.
 --     Використовує значення за замовчуванням, якщо файл відсутній або не може бути прочитаний.
 --     Обробляє міграцію з застарілого поля "difficulty" до роздільних полів.
-function RHMSettingsManager:loadServerSettings(settingsObject)
+function RH_SettingsManager:loadServerSettings(settingsObject)
     local xmlPath = self:getServerXmlFilePath()
 
-    rhm_log(string.format("RHM [RHMSettings]: RHM: [Load] Attempting to load server settings from: %s", tostring(xmlPath)))
-    rhm_log(string.format("RHM [RHMSettings]: RHM: [Load] File exists: %s", tostring(xmlPath and fileExists(xmlPath))))
+    rh_log(string.format("RH [RH_Settings]: RH: [Load] Attempting to load server settings from: %s", tostring(xmlPath)))
+    rh_log(string.format("RH [RH_Settings]: RH: [Load] File exists: %s", tostring(xmlPath and fileExists(xmlPath))))
 
     if xmlPath and fileExists(xmlPath) then
-        local xml = XMLFile.load("RHM_ServerConfig", xmlPath)
+        local xml = XMLFile.load("RH_ServerConfig", xmlPath)
         if xml then
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
@@ -87,7 +87,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
             end
             xml:delete()
 
-            rhm_log(string.format("RHM [RHMSettings]: RHM: [Load] Loaded values - Motor: %s, Loss: %s, SpeedLimit: %s",
+            rh_log(string.format("RH [RH_Settings]: RH: [Load] Loaded values - Motor: %s, Loss: %s, SpeedLimit: %s",
                 tostring(settingsObject.difficultyMotor),
                 tostring(settingsObject.difficultyLoss),
                 tostring(settingsObject.enableSpeedLimit)))
@@ -97,7 +97,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
 
     -- EN: File missing or unreadable — use defaults.
     -- UA: Файл відсутній або нечитабельний — використовуємо значення за замовчуванням.
-    rhm_log("RHM [RHMSettings]: RHM: [Load] Using default values")
+    rh_log("RH [RH_Settings]: RH: [Load] Using default values")
     for _, key in ipairs(self.SERVER_SETTINGS) do
         settingsObject[key] = self.defaultConfig[key]
     end
@@ -107,10 +107,10 @@ end
 --     Falls back to defaults if the file is missing.
 -- UA: Завантажує клієнтські налаштування (преференції HUD) з клієнтського XML-файлу.
 --     Використовує значення за замовчуванням, якщо файл відсутній.
-function RHMSettingsManager:loadClientSettings(settingsObject)
+function RH_SettingsManager:loadClientSettings(settingsObject)
     local xmlPath = self:getClientXmlFilePath()
     if xmlPath and fileExists(xmlPath) then
-        local xml = XMLFile.load("RHM_ClientConfig", xmlPath)
+        local xml = XMLFile.load("RH_ClientConfig", xmlPath)
         if xml then
             for _, key in ipairs(self.CLIENT_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
@@ -129,15 +129,15 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
 
     -- EN: Load seen tutorial flags to prevent repeating hints
             -- UA: Завантажуємо прапорці переглянутих підказок щоб не повторювати їх
-            if RHM_NotificationManager then
+            if RH_NotificationManager then
                 local seenStr = xml:getString(self.XMLTAG..".seenTutorials", "")
                 if seenStr and seenStr ~= "" then
-                    RHM_NotificationManager.seenTutorials = RHM_NotificationManager.seenTutorials or {}
+                    RH_NotificationManager.seenTutorials = RH_NotificationManager.seenTutorials or {}
                     for tutKey in seenStr:gmatch("[^;]+") do
-                        RHM_NotificationManager.seenTutorials[tutKey] = true
+                        RH_NotificationManager.seenTutorials[tutKey] = true
                     end
-                    if RHM_NotificationManager.INSTANCE then
-                        RHM_NotificationManager.INSTANCE.seenTutorials = RHM_NotificationManager.seenTutorials
+                    if RH_NotificationManager.INSTANCE then
+                        RH_NotificationManager.INSTANCE.seenTutorials = RH_NotificationManager.seenTutorials
                     end
                 end
             end
@@ -173,7 +173,7 @@ end
 --     Everyone reads server settings; each client also reads their own client settings.
 -- UA: Головний метод завантаження — завантажує серверні та клієнтські налаштування.
 --     Всі читають серверні налаштування; кожен клієнт також читає власні клієнтські налаштування.
-function RHMSettingsManager:loadSettings(settingsObject)
+function RH_SettingsManager:loadSettings(settingsObject)
     self:loadServerSettings(settingsObject)
 
     if g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
@@ -186,21 +186,21 @@ end
 -- UA: Зберігає серверні налаштування у settings.xml. Тільки сервер повинен це викликати.
 --     EN: Verifies that the file actually exists after writing (safety measure).
 --     UA: Перевіряє, що файл справді існує після запису (запобіжний захід).
-function RHMSettingsManager:saveServerSettings(settingsObject)
+function RH_SettingsManager:saveServerSettings(settingsObject)
     local xmlPath = self:getServerXmlFilePath()
     if not xmlPath then
-        rhm_log("RHM [RHMSettings]: RHM: [Save] ERROR - Cannot get server XML path (savegame directory not available)")
+        rh_log("RH [RH_Settings]: RH: [Save] ERROR - Cannot get server XML path (savegame directory not available)")
         return
     end
 
-    rhm_log(string.format("RHM [RHMSettings]: RHM: [Save] Saving server settings to: %s", xmlPath))
-    rhm_log(string.format("RHM [RHMSettings]: RHM: [Save] Values - Motor: %s, Loss: %s, SpeedLimit: %s, CropLoss: %s",
+    rh_log(string.format("RH [RH_Settings]: RH: [Save] Saving server settings to: %s", xmlPath))
+    rh_log(string.format("RH [RH_Settings]: RH: [Save] Values - Motor: %s, Loss: %s, SpeedLimit: %s, CropLoss: %s",
         tostring(settingsObject.difficultyMotor),
         tostring(settingsObject.difficultyLoss),
         tostring(settingsObject.enableSpeedLimit),
         tostring(settingsObject.enableCropLoss)))
 
-    local xml = XMLFile.create("RHM_ServerConfig", xmlPath, self.XMLTAG)
+    local xml = XMLFile.create("RH_ServerConfig", xmlPath, self.XMLTAG)
     if xml then
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
@@ -216,24 +216,24 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
         -- EN: Verify the file was actually saved to disk.
         -- UA: Перевіряємо що файл справді збережений на диску.
         if fileExists(xmlPath) then
-            rhm_log(string.format("RHM [RHMSettings]: RHM: [Save] [OK] File verified to exist: %s", xmlPath))
+            rh_log(string.format("RH [RH_Settings]: RH: [Save] [OK] File verified to exist: %s", xmlPath))
         else
-            rhm_log(string.format("RHM [RHMSettings]: RHM: [Save] [WARN] File does NOT exist after save: %s", xmlPath))
+            rh_log(string.format("RH [RH_Settings]: RH: [Save] [WARN] File does NOT exist after save: %s", xmlPath))
         end
 
-        rhm_log("RHM [RHMSettings]: RHM: [Save] Server settings saved successfully")
+        rh_log("RH [RH_Settings]: RH: [Save] Server settings saved successfully")
     else
-        rhm_log("RHM [RHMSettings]: RHM: [Save] ERROR - Failed to create XML file")
+        rh_log("RH [RH_Settings]: RH: [Save] ERROR - Failed to create XML file")
     end
 end
 
 -- EN: Saves client-side settings (HUD preferences) to client.xml for the current player.
 -- UA: Зберігає клієнтські налаштування (переваги HUD) у client.xml для поточного гравця.
-function RHMSettingsManager:saveClientSettings(settingsObject)
+function RH_SettingsManager:saveClientSettings(settingsObject)
     local xmlPath = self:getClientXmlFilePath()
     if not xmlPath then return end
 
-    local xml = XMLFile.create("RHM_ClientConfig", xmlPath, self.XMLTAG)
+    local xml = XMLFile.create("RH_ClientConfig", xmlPath, self.XMLTAG)
     if xml then
         for _, key in ipairs(self.CLIENT_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
@@ -254,9 +254,9 @@ function RHMSettingsManager:saveClientSettings(settingsObject)
 
         -- EN: Save seen tutorial flags
         -- UA: Зберігаємо прапорці переглянутих підказок
-        if RHM_NotificationManager and RHM_NotificationManager.seenTutorials then
+        if RH_NotificationManager and RH_NotificationManager.seenTutorials then
             local seenList = {}
-            for tutKey, seen in pairs(RHM_NotificationManager.seenTutorials) do
+            for tutKey, seen in pairs(RH_NotificationManager.seenTutorials) do
                 if seen then
                     table.insert(seenList, tutKey)
                 end
@@ -287,7 +287,7 @@ end
 
 -- EN: Main save method — saves server settings if on server, client settings if on client.
 -- UA: Головний метод збереження — зберігає серверні налаштування якщо на сервері, клієнтські якщо на клієнті.
-function RHMSettingsManager:saveSettings(settingsObject)
+function RH_SettingsManager:saveSettings(settingsObject)
     if g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer() then
         self:saveServerSettings(settingsObject)
     end

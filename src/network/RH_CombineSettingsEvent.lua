@@ -4,23 +4,23 @@
 -- UA: Мережева подія для синхронізації змін налаштувань комбайна (вентилятор, ротор, решета, подача)
 --     від GUI клієнта до сервера, і від сервера до всіх інших клієнтів.
 --     Підтримує два режими: оновлення одного параметру або застосування повного профілю.
-RHM_CombineSettingsEvent = {}
-local CombineSettingsEvent_mt = Class(RHM_CombineSettingsEvent, Event)
+RH_CombineSettingsEvent = {}
+local CombineSettingsEvent_mt = Class(RH_CombineSettingsEvent, Event)
 
-InitEventClass(RHM_CombineSettingsEvent, "RHM_CombineSettingsEvent")
+InitEventClass(RH_CombineSettingsEvent, "RH_CombineSettingsEvent")
 
 -- EN: Creates an empty event instance used during network deserialization.
 -- UA: Створює порожній екземпляр події для мережевої десеріалізації.
-function RHM_CombineSettingsEvent.emptyNew()
+function RH_CombineSettingsEvent.emptyNew()
     local self = Event.new(CombineSettingsEvent_mt)
     return self
 end
 
 -- EN: Creates a new event targeting a specific vehicle and carrying setting change data.
 -- UA: Створює нову подію, що цілить на конкретний транспорт і несе дані зміни налаштувань.
-function RHM_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted, playerAutoTrim, antiSlugEnabled, harvestStrategy)
-    local self = RHM_CombineSettingsEvent.emptyNew()
-    local mem = vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.combineMemory
+function RH_CombineSettingsEvent.new(vehicle, parameter, value, isFullProfile, fullSettings, cropName, mode, cropCalibrated, autoAccepted, playerAutoTrim, antiSlugEnabled, harvestStrategy)
+    local self = RH_CombineSettingsEvent.emptyNew()
+    local mem = vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.combineMemory
     self.vehicle = vehicle
     self.parameter = parameter or ""
     self.value = value or 0
@@ -50,7 +50,7 @@ end
 
 -- EN: Deserializes event data from the network stream and immediately executes the event.
 -- UA: Десеріалізує дані події з мережевого потоку і негайно виконує її.
-function RHM_CombineSettingsEvent:readStream(streamId, connection)
+function RH_CombineSettingsEvent:readStream(streamId, connection)
     self.vehicle = NetworkUtil.readNodeObject(streamId)
     self.isFullProfile = streamReadBool(streamId)
 
@@ -85,7 +85,7 @@ end
 
 -- EN: Serializes event data into the network stream.
 -- UA: Серіалізує дані події в мережевий потік.
-function RHM_CombineSettingsEvent:writeStream(streamId, connection)
+function RH_CombineSettingsEvent:writeStream(streamId, connection)
     NetworkUtil.writeNodeObject(streamId, self.vehicle)
     streamWriteBool(streamId, self.isFullProfile)
 
@@ -117,24 +117,24 @@ function RHM_CombineSettingsEvent:writeStream(streamId, connection)
     end
 end
 
--- EN: Applies the event payload to the target combine's RHM_CombineMemory on the server.
+-- EN: Applies the event payload to the target combine's RH_CombineMemory on the server.
 --     After applying, the server broadcasts the change to all other clients.
--- UA: Застосовує дані події до RHM_CombineMemory цільового комбайна на сервері.
+-- UA: Застосовує дані події до RH_CombineMemory цільового комбайна на сервері.
 --     Після застосування сервер транслює зміну всім іншим клієнтам.
 local canConnectionModifyVehicle = RH_NetworkAuth.canConnectionModifyVehicle
 
-function RHM_CombineSettingsEvent:run(connection)
+function RH_CombineSettingsEvent:run(connection)
     -- EN: Safety checks for vehicle and components
     -- UA: Перевірки безпеки для транспорту та компонентів
     if not self.vehicle or (self.vehicle.getIsSynchronized and not self.vehicle:getIsSynchronized()) or self.vehicle.isDeleted then
         return
     end
 
-    if not self.vehicle.spec_rhm_Combine or not self.vehicle.spec_rhm_Combine.combineMemory then
+    if not self.vehicle.spec_rh_Combine or not self.vehicle.spec_rh_Combine.combineMemory then
         return
     end
 
-    local mem = self.vehicle.spec_rhm_Combine.combineMemory
+    local mem = self.vehicle.spec_rh_Combine.combineMemory
 
     if g_server ~= nil then
         if not canConnectionModifyVehicle(connection, self.vehicle) then
@@ -145,22 +145,22 @@ function RHM_CombineSettingsEvent:run(connection)
             local farmId = nil
             if connection and not connection:getIsServer() then
                 local user, userId = nil, nil
-                if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-                    user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+                if RH_SettingsSync and RH_SettingsSync.resolveUserByConnection then
+                    user, userId = RH_SettingsSync.resolveUserByConnection(connection)
                 end
                 local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
                     or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
                 farmId = farm and farm.farmId or nil
-            elseif RHM_Api and RHM_Api.getActiveFarmId then
-                farmId = RHM_Api.getActiveFarmId()
+            elseif RH_Api and RH_Api.getActiveFarmId then
+                farmId = RH_Api.getActiveFarmId()
             end
             local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
             local crop = mem.currentCrop
             local isProtected = mem.hasManualTuning and (not mem.manualTunedCrop or mem.manualTunedCrop == crop)
-                or self.vehicle._rhmSettingsLoadedFromSavegame
+                or self.vehicle._rhSettingsLoadedFromSavegame
                 or ((mem.isCalibrated or (mem.calibratedCrops and mem.calibratedCrops[crop])) and mem.aiTunedCrop ~= crop)
             if farmId ~= nil and farmId > 0 and farmId == self.vehicle:getOwnerFarmId() and crop and self.cropName == crop
-                and rhm_Combine.isAiWorkerActive(self.vehicle) and (not settings or settings.aiHelperTuning ~= 3)
+                and RH_Combine.isAiWorkerActive(self.vehicle) and (not settings or settings.aiHelperTuning ~= 3)
                 and not isProtected then
                 local profile = self.fullSettings
                 for _, name in ipairs({ "fan", "rotor", "upperSieve", "lowerSieve", "feeder", "targetEngineLoad" }) do
@@ -170,7 +170,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 end
                 -- Reuse the developer's helper profile path, including its electronics-tier mode.
                 if mem:applyAiWorkerTuning(crop, nil, profile) then
-                    self.vehicle.spec_rhm_Combine._lastAiTunedCrop = crop
+                    self.vehicle.spec_rh_Combine._lastAiTunedCrop = crop
                 end
             end
         elseif self.isFullProfile then
@@ -208,12 +208,12 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem.calibratedCrops = mem.calibratedCrops or {}
                 mem.calibratedCrops[mem.currentCrop] = true
             end
-            rhm_log("RHM [Network]: RHM: [Sync] Received full user profile settings via network")
+            rh_log("RH [Network]: RH: [Sync] Received full user profile settings via network")
         else
             if self.parameter == "CROP" then
                 if self.cropName and self.cropName ~= "" then
                     mem:switchCrop(self.cropName)
-                    rhm_log(string.format("RHM [Network]: RHM: [Sync] Server applied crop switch to %s", self.cropName))
+                    rh_log(string.format("RH [Network]: RH: [Sync] Server applied crop switch to %s", self.cropName))
                 end
             elseif self.parameter == "CALIBRATE" then
                 -- Saving a local preset must not reapply a stale copy of the machine settings.
@@ -227,13 +227,13 @@ function RHM_CombineSettingsEvent:run(connection)
             elseif self.parameter == "AUTO_SET" then
                 -- EN: Client requested one-shot optimal calibration for current crop (Tier 4 exclusive).
                 -- UA: Клієнт запросив разове оптимальне калібрування для поточної культури (тільки Тір 4).
-                local spec = self.vehicle.spec_rhm_Combine
+                local spec = self.vehicle.spec_rh_Combine
                 local pkgLevel = spec and (spec.packageLevel or 1) or 1
                 if pkgLevel >= 4 and mem.currentCrop and self.cropName == mem.currentCrop then
                     autoAccepted = mem:autoConfigureForCrop(mem.currentCrop, true) == true
                 end
             elseif self.parameter == "AUTO_TRIM" then
-                local spec = self.vehicle.spec_rhm_Combine
+                local spec = self.vehicle.spec_rh_Combine
                 local pkgLevel = spec and (spec.packageLevel or 1) or 1
                 if pkgLevel >= 4 then
                     local nextTrim = (self.value == 1)
@@ -243,13 +243,13 @@ function RHM_CombineSettingsEvent:run(connection)
                     end
                 end
             elseif self.parameter == "ANTI_SLUG" then
-                local spec = self.vehicle.spec_rhm_Combine
+                local spec = self.vehicle.spec_rh_Combine
                 local pkgLevel = spec and (spec.packageLevel or 1) or 1
                 if pkgLevel >= 4 then
                     mem.antiSlugEnabled = (self.value == 1)
                 end
             elseif self.parameter == "STRATEGY" then
-                local spec = self.vehicle.spec_rhm_Combine
+                local spec = self.vehicle.spec_rh_Combine
                 local pkgLevel = spec and (spec.packageLevel or 1) or 1
                 if pkgLevel >= 4 then
                     local nextStrat = math.max(1, math.min(3, math.floor((tonumber(self.value) or 1) + 0.5)))
@@ -268,7 +268,7 @@ function RHM_CombineSettingsEvent:run(connection)
                 end
                 if mem.currentCrop then
                     mem:autoConfigureForCrop(mem.currentCrop, false)
-                    rhm_log(string.format("RHM [Network]: RHM: [Sync] Server applied RESET to 50%% for %s", mem.currentCrop))
+                    rh_log(string.format("RH [Network]: RH: [Sync] Server applied RESET to 50%% for %s", mem.currentCrop))
                 end
             else
                 -- EN: Apply a single parameter change (e.g. "fan" = 65).
@@ -287,12 +287,12 @@ function RHM_CombineSettingsEvent:run(connection)
             targetEngineLoad = mem.currentSettings.targetEngineLoad
         }
         local calibrated = mem.calibratedCrops and mem.currentCrop and mem.calibratedCrops[mem.currentCrop] == true
-        local state = RHM_CombineSettingsEvent.new(self.vehicle, "", 0, true, fullSettings,
+        local state = RH_CombineSettingsEvent.new(self.vehicle, "", 0, true, fullSettings,
             mem.currentCrop or "", nil, calibrated, nil, mem.playerAutoTrim == true, mem.antiSlugEnabled == true, mem.harvestStrategy or 1)
         if self.parameter == "AUTO_SET" and connection then
             -- Match the native request/response pattern: only the requester receives the result.
             g_server:broadcastEvent(state, nil, connection, self.vehicle)
-            connection:sendEvent(RHM_CombineSettingsEvent.new(self.vehicle, "AUTO_SET", 0, true, fullSettings,
+            connection:sendEvent(RH_CombineSettingsEvent.new(self.vehicle, "AUTO_SET", 0, true, fullSettings,
                 mem.currentCrop or "", nil, calibrated, autoAccepted, mem.playerAutoTrim == true, mem.antiSlugEnabled == true, mem.harvestStrategy or 1))
         else
             g_server:broadcastEvent(state, nil, nil, self.vehicle)
@@ -317,8 +317,8 @@ function RHM_CombineSettingsEvent:run(connection)
                 mem.currentSettings.targetEngineLoad = self.fullSettings.targetEngineLoad or mem.currentSettings.targetEngineLoad
             end
             mem.currentCrop = (self.cropName ~= nil and self.cropName ~= "" and self.cropName) or nil
-            if self.vehicle.spec_rhm_Combine.loadCalculator then
-                self.vehicle.spec_rhm_Combine.loadCalculator.currentCrop = mem.currentCrop
+            if self.vehicle.spec_rh_Combine.loadCalculator then
+                self.vehicle.spec_rh_Combine.loadCalculator.currentCrop = mem.currentCrop
             end
             mem.isCalibrated = self.cropCalibrated == true
             mem.playerAutoTrim = (self.playerAutoTrim == true)

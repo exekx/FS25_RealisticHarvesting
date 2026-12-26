@@ -1,53 +1,53 @@
 -- EN: Diagnostic tool for monitoring and troubleshooting harvest telemetry, gate checks, and tracker state.
 --     Provides:
---       1. Live draggable in-game diagnostic overlay window (console: 'rhmDiag' / 'rhmUI')
+--       1. Live draggable in-game diagnostic overlay window (console: 'rhDiag' / 'rhUI')
 --       2. Periodic & on-demand telemetry logging to BOTH log.txt AND persistent session file:
---          modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt
+--          modSettings/FS25_RealisticHarvesting/rh_diag_session.txt
 -- UA: Діагностичний інструмент для моніторингу та діагностики телеметрії збору врожаю, умов роботи жатки та трекера.
 --     Надає:
---       1. Живе перетягуване вікно діагностики поверх гри (консоль: 'rhmDiag' / 'rhmUI')
+--       1. Живе перетягуване вікно діагностики поверх гри (консоль: 'rhDiag' / 'rhUI')
 --       2. Періодичне та миттєве збереження знімків у log.txt ТА в окремий файл:
---          modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt
+--          modSettings/FS25_RealisticHarvesting/rh_diag_session.txt
 
-RHM_DiagnosticTool = RHM_DiagnosticTool or {}
-RH_Diagnostics = RHM_DiagnosticTool
+RH_DiagnosticTool = RH_DiagnosticTool or {}
+RH_Diagnostics = RH_DiagnosticTool
 
-RHM_DiagnosticTool.isPeriodicLoggingEnabled = false
-RHM_DiagnosticTool.logIntervalMs = 5000
-RHM_DiagnosticTool.timer = 0
+RH_DiagnosticTool.isPeriodicLoggingEnabled = false
+RH_DiagnosticTool.logIntervalMs = 5000
+RH_DiagnosticTool.timer = 0
 
 -- Live Overlay Window State
-RHM_DiagnosticTool.isWindowOpen = false
-RHM_DiagnosticTool.selectedIndex = nil
-RHM_DiagnosticTool.winX = 0.55
-RHM_DiagnosticTool.winY = 0.17
-RHM_DiagnosticTool.winW = 0.440
-RHM_DiagnosticTool.winH = 0.75
-RHM_DiagnosticTool.isDragging = false
-RHM_DiagnosticTool.dragStartX = 0
-RHM_DiagnosticTool.dragStartY = 0
-RHM_DiagnosticTool.dragInitX = 0
-RHM_DiagnosticTool.dragInitY = 0
-RHM_DiagnosticTool.dragMoved = false
-RHM_DiagnosticTool.buttons = {}
-RHM_DiagnosticTool.pixelOverlay = nil
-RHM_DiagnosticTool.cachedHarvesters = {}
-RHM_DiagnosticTool.cacheTimer = 999
+RH_DiagnosticTool.isWindowOpen = false
+RH_DiagnosticTool.selectedIndex = nil
+RH_DiagnosticTool.winX = 0.55
+RH_DiagnosticTool.winY = 0.17
+RH_DiagnosticTool.winW = 0.440
+RH_DiagnosticTool.winH = 0.75
+RH_DiagnosticTool.isDragging = false
+RH_DiagnosticTool.dragStartX = 0
+RH_DiagnosticTool.dragStartY = 0
+RH_DiagnosticTool.dragInitX = 0
+RH_DiagnosticTool.dragInitY = 0
+RH_DiagnosticTool.dragMoved = false
+RH_DiagnosticTool.buttons = {}
+RH_DiagnosticTool.pixelOverlay = nil
+RH_DiagnosticTool.cachedHarvesters = {}
+RH_DiagnosticTool.cacheTimer = 999
 
 -- Persistent Session File Buffer
-RHM_DiagnosticTool.sessionSnapshots = {}
-RHM_DiagnosticTool.maxSessionSnapshots = 200
-RHM_DiagnosticTool.totalSavedCount = 0
-RHM_DiagnosticTool.lastSaveStatus = ""
+RH_DiagnosticTool.sessionSnapshots = {}
+RH_DiagnosticTool.maxSessionSnapshots = 200
+RH_DiagnosticTool.totalSavedCount = 0
+RH_DiagnosticTool.lastSaveStatus = ""
 
-local CLOG_STATE_NAMES = RHM_DiagnosticTool.CLOG_STATE_NAMES
-local CLOG_CAUSE_NAMES = RHM_DiagnosticTool.CLOG_CAUSE_NAMES
-local CLOG_MODE_NAMES = RHM_DiagnosticTool.CLOG_MODE_NAMES
-local MOTOR_DIFF_NAMES = RHM_DiagnosticTool.MOTOR_DIFF_NAMES
-local LOSS_DIFF_NAMES = RHM_DiagnosticTool.LOSS_DIFF_NAMES
-local CLOG_SENS_NAMES = RHM_DiagnosticTool.CLOG_SENS_NAMES
-local CLOG_FACTORS_NAMES = RHM_DiagnosticTool.CLOG_FACTORS_NAMES
-local AI_TUNING_NAMES = RHM_DiagnosticTool.AI_TUNING_NAMES
+local CLOG_STATE_NAMES = RH_DiagnosticTool.CLOG_STATE_NAMES
+local CLOG_CAUSE_NAMES = RH_DiagnosticTool.CLOG_CAUSE_NAMES
+local CLOG_MODE_NAMES = RH_DiagnosticTool.CLOG_MODE_NAMES
+local MOTOR_DIFF_NAMES = RH_DiagnosticTool.MOTOR_DIFF_NAMES
+local LOSS_DIFF_NAMES = RH_DiagnosticTool.LOSS_DIFF_NAMES
+local CLOG_SENS_NAMES = RH_DiagnosticTool.CLOG_SENS_NAMES
+local CLOG_FACTORS_NAMES = RH_DiagnosticTool.CLOG_FACTORS_NAMES
+local AI_TUNING_NAMES = RH_DiagnosticTool.AI_TUNING_NAMES
 
 local function fmtBool(val)
     return val and "T" or "F"
@@ -58,31 +58,31 @@ local function clamp(v, lo, hi)
     if v > hi then return hi end
     return v
 end
-RHM_DiagnosticTool._fmtBool = fmtBool
-RHM_DiagnosticTool._clamp = clamp
+RH_DiagnosticTool._fmtBool = fmtBool
+RH_DiagnosticTool._clamp = clamp
 
 ---EN: Resolves active player farm ID reliably across FS25 singleplayer and dedicated server
 ---UA: Надійно визначає ID активної ферми гравця в FS25 (синглплеєр та мультиплеєр)
-function RHM_DiagnosticTool:getFarmId()
-    if RHM_Api and RHM_Api.getActiveFarmId then
-        return RHM_Api.getActiveFarmId()
+function RH_DiagnosticTool:getFarmId()
+    if RH_Api and RH_Api.getActiveFarmId then
+        return RH_Api.getActiveFarmId()
     end
     return 1
 end
 
-function RHM_DiagnosticTool:getTracker()
+function RH_DiagnosticTool:getTracker()
     return g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
 end
 
-function RHM_DiagnosticTool:log(msg)
-    print(string.format("Info: RHM_Diag: %s", tostring(msg)))
+function RH_DiagnosticTool:log(msg)
+    print(string.format("Info: RH_Diag: %s", tostring(msg)))
 end
 
-function RHM_DiagnosticTool:logWarning(msg)
-    print(string.format("Warning: RHM_Diag: %s", tostring(msg)))
+function RH_DiagnosticTool:logWarning(msg)
+    print(string.format("Warning: RH_Diag: %s", tostring(msg)))
 end
 
-function RHM_DiagnosticTool:getSessionFilePath()
+function RH_DiagnosticTool:getSessionFilePath()
     if not getUserProfileAppPath then
         return nil
     end
@@ -92,21 +92,21 @@ function RHM_DiagnosticTool:getSessionFilePath()
     end
 
     local modSettingsPath = userPath .. "modSettings"
-    local rhmPath = modSettingsPath .. "/FS25_RealisticHarvesting"
+    local rhPath = modSettingsPath .. "/FS25_RealisticHarvesting"
 
     if createFolder then
         if not fileExists(modSettingsPath) then
             createFolder(modSettingsPath)
         end
-        if not fileExists(rhmPath) then
-            createFolder(rhmPath)
+        if not fileExists(rhPath) then
+            createFolder(rhPath)
         end
     end
 
-    return rhmPath .. "/rhm_diag_session.txt"
+    return rhPath .. "/rh_diag_session.txt"
 end
 
-function RHM_DiagnosticTool:getGameTimestampStr()
+function RH_DiagnosticTool:getGameTimestampStr()
     local env = g_currentMission and g_currentMission.environment
     if env then
         local day = env.currentDay or 1
@@ -120,7 +120,7 @@ function RHM_DiagnosticTool:getGameTimestampStr()
     return string.format("t=%.1fs", (g_time or 0) * 0.001)
 end
 
-function RHM_DiagnosticTool:flushSessionFile()
+function RH_DiagnosticTool:flushSessionFile()
     local path = self:getSessionFilePath()
     if not path or not createFile or not fileWrite then
         return false
@@ -134,7 +134,7 @@ function RHM_DiagnosticTool:flushSessionFile()
     local header = string.format(
         "=== FS25_RealisticHarvesting Diagnostic Session (v%s) | Snapshots: %d ===\n" ..
         "File: %s\n\n",
-        tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-4"),
+        tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"),
         #self.sessionSnapshots,
         path
     )
@@ -146,11 +146,11 @@ function RHM_DiagnosticTool:flushSessionFile()
     end
 
     delete(file)
-    self.lastSaveStatus = string.format("Saved %d snaps -> rhm_diag_session.txt", #self.sessionSnapshots)
+    self.lastSaveStatus = string.format("Saved %d snaps -> rh_diag_session.txt", #self.sessionSnapshots)
     return true
 end
 
-function RHM_DiagnosticTool:appendLinesToSession(lines)
+function RH_DiagnosticTool:appendLinesToSession(lines)
     if not lines or #lines == 0 then
         return
     end
@@ -163,12 +163,12 @@ function RHM_DiagnosticTool:appendLinesToSession(lines)
     self:flushSessionFile()
 end
 
-function RHM_DiagnosticTool:clearSessionFile()
+function RH_DiagnosticTool:clearSessionFile()
     self.sessionSnapshots = {}
     self.totalSavedCount = 0
     self:flushSessionFile()
-    self.lastSaveStatus = "Cleared rhm_diag_session.txt"
-    print("Info: RHM_Diag: Session diagnostic file cleared: " .. tostring(self:getSessionFilePath()))
+    self.lastSaveStatus = "Cleared rh_diag_session.txt"
+    print("Info: RH_Diag: Session diagnostic file cleared: " .. tostring(self:getSessionFilePath()))
 end
 
 local function formatParamReadout(machineType, paramName, pctVal)
@@ -176,9 +176,9 @@ local function formatParamReadout(machineType, paramName, pctVal)
     if paramName == "targetEngineLoad" then
         return string.format("LoadTgt=%d%%", val)
     end
-    if RHM_UnitConverter and RHM_UnitConverter.percentToPhysical and RHM_UnitConverter.getPhysicalRange then
-        local phys = RHM_UnitConverter.percentToPhysical(paramName, val, machineType)
-        local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType)
+    if RH_UnitConverter and RH_UnitConverter.percentToPhysical and RH_UnitConverter.getPhysicalRange then
+        local phys = RH_UnitConverter.percentToPhysical(paramName, val, machineType)
+        local range = RH_UnitConverter.getPhysicalRange(paramName, machineType)
         if phys ~= nil and range ~= nil then
             if range.unit == "RPM" then
                 return string.format("%s=%.0fRPM(%d%%)", paramName, phys, val)
@@ -189,9 +189,9 @@ local function formatParamReadout(machineType, paramName, pctVal)
     end
     return string.format("%s=%d%%", paramName, val)
 end
-RHM_DiagnosticTool._formatParamReadout = formatParamReadout
+RH_DiagnosticTool._formatParamReadout = formatParamReadout
 
-function RHM_DiagnosticTool:collectHarvesters()
+function RH_DiagnosticTool:collectHarvesters()
     local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
         or (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.getVehicles and g_currentMission.vehicleSystem:getVehicles())
         or (g_currentMission and g_currentMission.vehicles)
@@ -203,18 +203,18 @@ function RHM_DiagnosticTool:collectHarvesters()
 
     local list = {}
     for _, veh in pairs(vehicles) do
-        if type(veh) == "table" and veh.spec_rhm_Combine then
-            local spec = veh.spec_rhm_Combine
+        if type(veh) == "table" and veh.spec_rh_Combine then
+            local spec = veh.spec_rh_Combine
             local calc = spec.loadCalculator
             local mem = spec.combineMemory
-            local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(veh)) or veh
+            local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(veh)) or veh
             local rootVeh = (veh.getRootVehicle and veh:getRootVehicle()) or veh.rootVehicle or carrier
 
             local isEntered = (veh.getIsEntered and veh:getIsEntered() == true)
                 or (carrier ~= nil and carrier ~= veh and carrier.getIsEntered and carrier:getIsEntered() == true)
                 or (rootVeh ~= nil and rootVeh ~= veh and rootVeh.getIsEntered and rootVeh:getIsEntered() == true)
 
-            local isAI = (rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(veh))
+            local isAI = (RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(veh))
                 or (veh.getIsAIActive and veh:getIsAIActive() == true)
                 or (carrier ~= nil and carrier ~= veh and carrier.getIsAIActive and carrier:getIsAIActive() == true)
                 or false
@@ -228,9 +228,9 @@ function RHM_DiagnosticTool:collectHarvesters()
                 or false
             local isThreshing = (veh.spec_combine and veh.spec_combine.isThreshing == true) or false
 
-            local isReversing = (rhm_Combine and rhm_Combine.getIsVehicleReversing and rhm_Combine.getIsVehicleReversing(veh)) or false
-            local isHelperTurning = (rhm_Combine and rhm_Combine.getIsHelperTurning and rhm_Combine.getIsHelperTurning(veh)) or false
-            local cutterWorking = (rhm_Combine and rhm_Combine.getIsCutterWorking and rhm_Combine.getIsCutterWorking(veh)) or false
+            local isReversing = (RH_Combine and RH_Combine.getIsVehicleReversing and RH_Combine.getIsVehicleReversing(veh)) or false
+            local isHelperTurning = (RH_Combine and RH_Combine.getIsHelperTurning and RH_Combine.getIsHelperTurning(veh)) or false
+            local cutterWorking = (RH_Combine and RH_Combine.getIsCutterWorking and RH_Combine.getIsCutterWorking(veh)) or false
 
             local cutterWidth = 0
             local cutterLowered = false
@@ -239,7 +239,7 @@ function RHM_DiagnosticTool:collectHarvesters()
             local foldAnimTimeStr = "--"
             local cutterNames = {}
 
-            local cutters = (rhm_Combine and rhm_Combine.getAllAttachedCutters and rhm_Combine.getAllAttachedCutters(veh))
+            local cutters = (RH_Combine and RH_Combine.getAllAttachedCutters and RH_Combine.getAllAttachedCutters(veh))
                 or (veh.spec_combine and veh.spec_combine.attachedCutters)
             if cutters then
                 for cutter, _ in pairs(cutters) do
@@ -253,8 +253,8 @@ function RHM_DiagnosticTool:collectHarvesters()
                             cutterWidth = math.max(cutterWidth, cutter.spec_cutter.workingWidth or 0)
                         end
 
-                        if rhm_Combine and rhm_Combine.getIsCutterLowered then
-                            if rhm_Combine.getIsCutterLowered(veh, cutter) then
+                        if RH_Combine and RH_Combine.getIsCutterLowered then
+                            if RH_Combine.getIsCutterLowered(veh, cutter) then
                                 cutterLowered = true
                             end
                         elseif cutter.getIsLowered and cutter:getIsLowered(true) then
@@ -265,8 +265,8 @@ function RHM_DiagnosticTool:collectHarvesters()
                             cutterTurnedOn = true
                         end
 
-                        if rhm_Combine and rhm_Combine.isCutterFoldedForTransit then
-                            if rhm_Combine.isCutterFoldedForTransit(veh, cutter) then
+                        if RH_Combine and RH_Combine.isCutterFoldedForTransit then
+                            if RH_Combine.isCutterFoldedForTransit(veh, cutter) then
                                 cutterFolded = true
                             end
                         elseif cutter.spec_foldable then
@@ -285,8 +285,8 @@ function RHM_DiagnosticTool:collectHarvesters()
                 end
             end
 
-            if cutterWidth == 0 and RHM_Api and RHM_Api.getWorkingWidth then
-                cutterWidth = RHM_Api.getWorkingWidth(veh) or 0
+            if cutterWidth == 0 and RH_Api and RH_Api.getWorkingWidth then
+                cutterWidth = RH_Api.getWorkingWidth(veh) or 0
             end
             if cutterWidth == 0 and calc and calc.lastHeaderWidth then
                 cutterWidth = calc.lastHeaderWidth
@@ -326,8 +326,8 @@ function RHM_DiagnosticTool:collectHarvesters()
             local yRef = (calc and calc.lastYRef) or 0
             if yRef <= 0 and fruitDesc and calc then
                 local lpsqm = (fruitDesc.harvest and fruitDesc.harvest.literPerSqm) or fruitDesc.literPerSqm or 0
-                local dens = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter
-                    and RHM_UnitConverter.getCropDensityKgPerLiter((fillDesc and fillDesc.index) or currentCrop))
+                local dens = (RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter
+                    and RH_UnitConverter.getCropDensityKgPerLiter((fillDesc and fillDesc.index) or currentCrop))
                     or (fillDesc and fillDesc.massPerLiter and (fillDesc.massPerLiter * 1000.0))
                     or 0.75
                 if lpsqm > 0 then
@@ -336,8 +336,8 @@ function RHM_DiagnosticTool:collectHarvesters()
             end
 
             local mLimit = (spec.data and spec.data.moistureLimit) or 14.0
-            if (not mLimit or mLimit <= 0) and RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-                mLimit = RHM_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx, machineType, spec.data and spec.data.isPickup) or 14.0
+            if (not mLimit or mLimit <= 0) and RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit then
+                mLimit = RH_MoistureAdapter.getCropMoistureLimit(currentCrop, fillIdx, machineType, spec.data and spec.data.isPickup) or 14.0
             end
             local mMode = (spec.data and spec.data.moistureMode) or ((machineType == "root") and "soil" or "grain")
             local mMinDry = (spec.data and spec.data.moistureMinDry) or 0.0
@@ -348,7 +348,7 @@ function RHM_DiagnosticTool:collectHarvesters()
             local soilMoistPct = (spec.data and spec.data.soilMoisturePct) or 18.0
             local moistTrend = (spec.data and spec.data.moistureTrend) or 0
             local microTag = (spec.data and spec.data.microTag) or "flat"
-            local moistSrc = (spec.data and spec.data.moistureSource) or "rhm"
+            local moistSrc = (spec.data and spec.data.moistureSource) or "rh"
             local mMult = 1.0
             local wetReliefPct = 0.0
             local tier = spec.packageLevel or 1
@@ -369,7 +369,7 @@ function RHM_DiagnosticTool:collectHarvesters()
             local sys = spec.cloggingSystem
             local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
             local isRaining = (weather and weather.getIsRaining
-                and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather))
+                and (not RH_MoistureSystem or not RH_MoistureSystem.isNativeWeatherReady or RH_MoistureSystem.isNativeWeatherReady(weather))
                 and weather:getIsRaining() == true) or false
             local powerBoostPct = (settings and settings.getPowerBoost and settings:getPowerBoost()) or 0
             local lossMult = (settings and settings.getLossMultiplier and settings:getLossMultiplier()) or 1.0
@@ -425,7 +425,7 @@ function RHM_DiagnosticTool:collectHarvesters()
                 foldAnimTimeStr = foldAnimTimeStr,
                 cutterNames = table.concat(cutterNames, "+"),
                 isActivelyHarvesting = spec.isActivelyHarvesting == true,
-                timeSinceCut = spec._rhmTimeSinceLastHarvest or 0,
+                timeSinceCut = spec._rhTimeSinceLastHarvest or 0,
                 harvActiveSec = (calc and calc.harvestActiveTime and (calc.harvestActiveTime * 0.001)) or 0,
                 rawFlowKgS = (calc and calc.rawAvgMass) or 0,
                 avgMassKgS = (calc and calc.currentAvgMass) or 0,
@@ -440,13 +440,13 @@ function RHM_DiagnosticTool:collectHarvesters()
                 fruitName = fruitName,
                 fillName = fillName,
                 fieldId = (spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or spec._lastDetectedFieldId or 0,
-                isContract = (RHM_HarvestTracker and RHM_HarvestTracker.isContractField
-                    and RHM_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
+                isContract = (RH_HarvestTracker and RH_HarvestTracker.isContractField
+                    and RH_HarvestTracker.isContractField((spec.trip and spec.trip.fieldId) or spec._lastHarvestFieldId or 0, farmId)) or false,
                 speedKmh = speedKmh,
                 speedLimit = (spec.data and spec.data.recommendedSpeed) or (calc and calc.speedLimit) or 0,
                 calcLimit = (calc and calc.speedLimit) or 0,
                 motorLim = motorLim,
-                smoothedLim = spec._rhmSmoothedMotorLimit,
+                smoothedLim = spec._rhSmoothedMotorLimit,
                 genLimit = (calc and calc.genuineSpeedLimit and calc.genuineSpeedLimit > 0 and calc.genuineSpeedLimit) or 0,
                 engineLoad = engineLoad,
                 targetLoadPct = (mem and mem.currentSettings and mem.currentSettings.targetEngineLoad) or 90,
@@ -559,7 +559,7 @@ function RHM_DiagnosticTool:collectHarvesters()
     return list
 end
 
-function RHM_DiagnosticTool:buildGateBlockedReason(c)
+function RH_DiagnosticTool:buildGateBlockedReason(c)
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local reasons = {}
     if settings and settings.difficultyMotor == 1 then
@@ -602,34 +602,34 @@ function RHM_DiagnosticTool:buildGateBlockedReason(c)
     return nil
 end
 
-function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
+function RH_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     local v = c.vehicle
     local mem = c.mem
     local driver = c.isEntered and "PLAYER" or (c.isAI and "AI-WORKER" or (c.isMotorStarted and "RUNNING" or "IDLE"))
     local carrierText = c.carrierName and ("Carrier=" .. tostring(c.carrierName)) or "SelfPropelled"
 
     -- 1. Identity
-    table.insert(outLines, string.format("Info: RHM_Diag: -> [%d] %s | %s | Type=%s/%s | Tier=%d | Driver=%s (Seated=%s) | Profile=%s | Calib=%s",
+    table.insert(outLines, string.format("Info: RH_Diag: -> [%d] %s | %s | Type=%s/%s | Tier=%d | Driver=%s (Seated=%s) | Profile=%s | Calib=%s",
         idx, tostring(c.name), carrierText, tostring(c.machineType), tostring(c.threshingType),
         tonumber(c.tier) or 1, driver, fmtBool(c.isEntered), tostring(c.profileName), fmtBool(c.isCalibrated)))
 
     -- 2. Gates
     table.insert(outLines, string.format(
-        "Info: RHM_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | "
+        "Info: RH_Diag:    [GATE] CombOn=%s | Thresh=%s | CutWork=%s | Lower=%s | CutOn=%s | Folded=%s(t=%s) | "
         .. "Rev=%s | HelperTurn=%s | ActHarv=%s | SinceCut=%.2fs | ActTime=%.1fs | RawFlow=%.2f kg/s",
         fmtBool(c.combineOn), fmtBool(c.isThreshing), fmtBool(c.cutterWorking), fmtBool(c.cutterLowered),
         fmtBool(c.cutterTurnedOn), fmtBool(c.cutterFolded), c.foldAnimTimeStr, fmtBool(c.isReversing),
         fmtBool(c.isHelperTurning), fmtBool(c.isActivelyHarvesting), c.timeSinceCut, c.harvActiveSec, c.rawFlowKgS))
 
     if c.blockedReason and ((tonumber(c.engineLoad) or 0) <= 0.5 or not c.cutterWorking) then
-        table.insert(outLines, string.format("Info: RHM_Diag:    [GATE DIAG] BLOCKED_BY: %s", c.blockedReason))
+        table.insert(outLines, string.format("Info: RH_Diag:    [GATE DIAG] BLOCKED_BY: %s", c.blockedReason))
     end
 
     -- 3. Field & Crop
     local headerLabel = (c.cutterNames ~= "" and c.cutterNames) or "Header"
     local contractText = c.isContract and "CONTRACT" or "OWNED"
     table.insert(outLines, string.format(
-        "Info: RHM_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | "
+        "Info: RH_Diag:    Field & Crop: Field=%d (%s) | Crop=%s (Fruit=%s, Fill=%s) | %s %.1fm [%s, %s] | "
         .. "E_spec=%.2f HP/(t/h) | Yield=%.1f t/ha (yRef=%.1f) | Flow=%.1f t/h (%.0f L/h, %.2f ha/h)",
         tonumber(c.fieldId) or 0, contractText, tostring(c.currentCrop), tostring(c.fruitName), tostring(c.fillName),
         headerLabel, tonumber(c.cutterWidth) or 0, c.cutterLowered and "DOWN" or "UP", c.cutterTurnedOn and "ON" or "OFF",
@@ -639,7 +639,7 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 4. Engine & Power Balance & Governor Internals
     if v.isServer then
         table.insert(outLines, string.format(
-            "Info: RHM_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | "
+            "Info: RH_Diag:    Engine & Speed: Speed=%.1f km/h (Limit=%.1f, Vanilla=%.1f, vEq=%.1f) | "
             .. "Load=%.0f%% (Tgt=%d%%) | Fuel=%.1f L/h | Power=%.0f HP (%s, Boost=+%d%%)",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.genLimit) or 0, tonumber(c.vEq) or 0,
             tonumber(c.engineLoad) or 0, tonumber(c.targetLoadPct) or 90,
@@ -649,13 +649,13 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
             forageExtra = string.format(" [Forage: Feed=%.1f | Drum=%.1f | Blower=%.1f]",
                 tonumber(c.pForageFeed) or 0, tonumber(c.pForageDrum) or 0, tonumber(c.pForageBlower) or 0)
         end
-        table.insert(outLines, string.format("Info: RHM_Diag:    Power Balance: Total=%.1f HP [Base=%.1f | Header=%.1f | Thresh=%.1f | Chopper=%.1f | Soil=%.1f]%s",
+        table.insert(outLines, string.format("Info: RH_Diag:    Power Balance: Total=%.1f HP [Base=%.1f | Header=%.1f | Thresh=%.1f | Chopper=%.1f | Soil=%.1f]%s",
             tonumber(c.pTotal) or 0, tonumber(c.pBase) or 0, tonumber(c.pHeader) or 0,
             tonumber(c.pProcess) or 0, tonumber(c.pChopper) or 0, tonumber(c.pSoil) or 0, forageExtra))
         local motStr = (c.motorLim == nil and "--") or (c.motorLim == math.huge and "INF") or string.format("%.1f", tonumber(c.motorLim) or 0)
         local smthStr = (c.smoothedLim == nil and "--") or string.format("%.1f", tonumber(c.smoothedLim) or 0)
         table.insert(outLines, string.format(
-            "Info: RHM_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | "
+            "Info: RH_Diag:    Governor: Mode=%s | Act=%s | Look=%s(%s->%.1f) | CalcLim=%.1f | SmthLim=%s | "
             .. "MotLim=%s | Entry=%.1fkm/h->Peak=%.0f%%@%.1fs | EntryPhase=%s | AvgMass=%.2f kg/s | SteadyMass=%.2f kg/s | UnderloadT=%.1fs | kCrop=%.2f",
             c.govModeName or "Predictive", tostring(c.govAction or "IDLE"), tostring(c.lookStatus or "OFF"), tostring(c.lookCrop or "--"),
             tonumber(c.vPred) or 0, tonumber(c.calcLimit) or 0, smthStr, motStr,
@@ -663,19 +663,19 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
             fmtBool(c.isEntryPhase), tonumber(c.avgMassKgS) or 0, tonumber(c.steadyMassKgS) or 0,
             (tonumber(c.underloadTimer) or 0) * 0.001, tonumber(c.kCrop) or 0))
         if c.govTraceLines and #c.govTraceLines > 0 then
-            table.insert(outLines, "Info: RHM_Diag:    [GOV TRACE] " .. table.concat(c.govTraceLines, "  ||  "))
+            table.insert(outLines, "Info: RH_Diag:    [GOV TRACE] " .. table.concat(c.govTraceLines, "  ||  "))
         end
     else
-        table.insert(outLines, string.format("Info: RHM_Diag:    Client Telemetry: Speed=%.1f km/h (Limit=%.1f) | Load=%.0f%% | Power=%.0f HP",
+        table.insert(outLines, string.format("Info: RH_Diag:    Client Telemetry: Speed=%.1f km/h (Limit=%.1f) | Load=%.0f%% | Power=%.0f HP",
             tonumber(c.speedKmh) or 0, tonumber(c.speedLimit) or 0, tonumber(c.engineLoad) or 0, tonumber(c.effHp) or 0))
     end
 
     -- 5. Conditions, Weeds & Wear Breakdown
     table.insert(outLines, string.format(
-        "Info: RHM_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Win=%.1f-%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, "
+        "Info: RH_Diag:    Conditions: Moisture=%.1f%% [%s/%s] (Win=%.1f-%.1f%%, Mult=%.2fx, WetRelief=%.0f%%, "
         .. "Trend=%+.2f%%/h, Tag=%s, Rain=%s, Temp=%.1fC, Dry=%.2f, Frost=%.2f) | "
         .. "Straw=%.0f%% (Hdr+%.0f%% Chop+%.0f%%) | Soil=%.1f%% (Drag+%.1f%%) | Slope=%.1f deg (R:%.1f P:%.1f | Grd:%.1f%s, src=%s)",
-        tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rhm"),
+        tonumber(c.moisture) or 0, tostring(c.mMode or "grain"), tostring(c.moistSrc or "rh"),
         tonumber(c.mMinDry) or 0, tonumber(c.mLimit) or 14, c.mMult, c.wetReliefPct, tonumber(c.moistTrend) or 0, tostring(c.microTag or "flat"),
         fmtBool(c.isRaining), tonumber(c.ambientTempC) or 18.0, tonumber(c.drynessIndex) or 0.0, tonumber(c.soilFrost) or 0.0,
         tonumber(c.strawWetPct) or 0, tonumber(c.strawHdrBoostPct) or 0, tonumber(c.strawChopBoostPct) or 0,
@@ -683,7 +683,7 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
         tonumber(c.slopeAngle) or 0, tonumber(c.slopeRoll) or 0, tonumber(c.slopePitch) or 0,
         tonumber(c.terrainSlope) or 0, c.slopeLeveling and " AL" or "", tostring(c.slopeSrc or "root")))
     table.insert(outLines, string.format(
-        "Info: RHM_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, "
+        "Info: RH_Diag:    Weeds & Wear: Weeds=%.1f%% (Raw=%.1f%%, WeedLoad=%s, HdrDrag=+%.1f%%, "
         .. "DrumDrag=+%.1f%%) | Wear=[Cut:%.0f%% (Loss %.2f%%), Comb:%.0f%% (Loss %.2f%%)]",
         tonumber(c.weedPct) or 0, tonumber(c.rawWeedPct) or 0, fmtBool(c.enableWeedLoad),
         tonumber(c.weedHdrBoostPct) or 0, tonumber(c.weedDrumBoostPct) or 0,
@@ -693,24 +693,24 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     -- 6. Calibration
     local curSet = mem and mem.currentSettings
     local paramParts = {}
-    if curSet and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getParamsForMachineType then
-        local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(c.machineType)
+    if curSet and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getParamsForMachineType then
+        local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(c.machineType)
         for _, pName in ipairs(activeParams) do
             table.insert(paramParts, formatParamReadout(c.machineType, pName, curSet[pName]))
         end
     end
     local strawMode = c.isSwath and "SWATH" or "CHOPPER"
-    table.insert(outLines, string.format("Info: RHM_Diag:    Calibration: %s | Straw=%s | Eff=%.0f%% | SetLoss=%.2f%% | ClogRisk=%.2f | SEP=[%s] | CLN=[%s]",
+    table.insert(outLines, string.format("Info: RH_Diag:    Calibration: %s | Straw=%s | Eff=%.0f%% | SetLoss=%.2f%% | ClogRisk=%.2f | SEP=[%s] | CLN=[%s]",
         (#paramParts > 0 and table.concat(paramParts, " | ") or "Default"),
         strawMode, c.effPct, c.setLossVal, c.clogRisk, tostring(c.sepStatus), tostring(c.clnStatus)))
 
     -- 7. Clogging (Full State, Config & Timers)
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%%",
+    table.insert(outLines, string.format("Info: RH_Diag:    Clogging: Level=%.1f%% | State=%s(%d) | Cause=%s(%d) | Drag=+%.1f%% | ClogLoss=+%.2f%% | SpdMult=%.2fx | Rev=%s(%.0f%%) | ManClr=%.0f%%",
         tonumber(c.clogLevel) or 0, CLOG_STATE_NAMES[c.clogState] or "UNK", c.clogState,
         CLOG_CAUSE_NAMES[c.clogCause] or "UNK", c.clogCause, tonumber(c.clogDragPct) or 0, tonumber(c.clogLossPct) or 0,
         tonumber(c.clogSpeedMult) or 1, fmtBool(c.isClogRev), tonumber(c.clogRevProg) or 0,
         tonumber(c.clogManProg) or 0))
-    table.insert(outLines, string.format("Info: RHM_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=Immune | AutoSlow=%s | ReingestCD=%.1fs",
+    table.insert(outLines, string.format("Info: RH_Diag:    Clog Config/Timers: Mode=%s | Sens=%s | Factors=%s | AI=Immune | AutoSlow=%s | ReingestCD=%.1fs",
         c.clogModeName, c.clogSensName, c.clogFactorsName,
         fmtBool(c.clogAutoSlow),
         tonumber(c.clogReingestCD) or 0))
@@ -719,13 +719,13 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
     if c.lossBreakdown then
         local lb = c.lossBreakdown
         table.insert(outLines, string.format(
-            "Info: RHM_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | "
+            "Info: RH_Diag:    Loss Breakdown: Total=%.2f%% (%.1f L) | [Speed=%.2f%% (incl ClogLoss=%.2f%%) | "
             .. "Settings=%.2f%% | Moisture=%.2f%% | Wear=%.2f%% | Slope=%.2f%%]",
             tonumber(c.totalLossPct) or 0, tonumber(c.lossBioL) or 0,
             tonumber(lb.speedPct) or 0, tonumber(c.clogLossPct) or 0, tonumber(lb.settingsPct) or 0,
             tonumber(lb.moisturePct) or 0, tonumber(lb.wearPct) or 0, tonumber(lb.slopePct) or 0))
     end
-    table.insert(outLines, string.format("Info: RHM_Diag:    Settings Flags: Loss=%s(%.2fx) | SpdLim=%s | CropLoss=%s | WearLoss=%s | SlopeLoss=%s | Moist=%s | Indep=%s | AITune=%s",
+    table.insert(outLines, string.format("Info: RH_Diag:    Settings Flags: Loss=%s(%.2fx) | SpdLim=%s | CropLoss=%s | WearLoss=%s | SlopeLoss=%s | Moist=%s | Indep=%s | AITune=%s",
         c.lossDiffMode, tonumber(c.lossMult) or 1, fmtBool(c.enableSpeedLimit), fmtBool(c.enableCropLoss),
         fmtBool(c.enableWearLoss), fmtBool(c.enableSlopeLoss), fmtBool(c.enableMoisture),
         fmtBool(c.enableIndepLaunch), c.aiTuningName))
@@ -744,16 +744,16 @@ function RHM_DiagnosticTool:formatHarvesterLines(idx, c, outLines)
                 clusterInfo = string.format(" [Cluster:%s]", table.concat(members, ","))
             end
         end
-        table.insert(outLines, string.format("Info: RHM_Diag:    Machine Trip: Field=%d%s | Harv=%.0f L (%.2f t) | Area=%.2f ha | AvgYield=%.1f t/ha | Fuel=%.1f L | Dur=%.0f s | Rank=%s | Active=%s",
+        table.insert(outLines, string.format("Info: RH_Diag:    Machine Trip: Field=%d%s | Harv=%.0f L (%.2f t) | Area=%.2f ha | AvgYield=%.1f t/ha | Fuel=%.1f L | Dur=%.0f s | Rank=%s | Active=%s",
             tonumber(masterId) or 0, clusterInfo, tonumber(t.harvestedLiters) or 0, tonumber(tMass) or 0,
             tonumber(t.harvestedAreaHa) or 0, tonumber(yieldTha) or 0, tonumber(t.fuelUsedL) or 0,
             tonumber(t.sessionDuration) or 0, tostring(rank), fmtBool(t.isActive)))
     end
 end
 
-function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, focusedOnly)
+function RH_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, focusedOnly)
     if not g_currentMission then
-        print("Warning: RHM_Diag: No active mission loaded.")
+        print("Warning: RH_Diag: No active mission loaded.")
         return
     end
 
@@ -763,7 +763,7 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     local harvesters = self:collectHarvesters()
 
     if #harvesters == 0 then
-        print(string.format("Info: RHM_Diag: [IDLE MONITOR] Season %d | Farm %d | No harvesters found on map", tonumber(currentYear) or 1, tonumber(farmId) or 1))
+        print(string.format("Info: RH_Diag: [IDLE MONITOR] Season %d | Farm %d | No harvesters found on map", tonumber(currentYear) or 1, tonumber(farmId) or 1))
         return
     end
 
@@ -803,7 +803,7 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     end
 
     if #activeList == 0 then
-        print(string.format("Info: RHM_Diag: [IDLE MONITOR] Season %d | Farm %d | %d Harvesters parked/idle (use 'rhmSnap all' to inspect yard)",
+        print(string.format("Info: RH_Diag: [IDLE MONITOR] Season %d | Farm %d | %d Harvesters parked/idle (use 'rhSnap all' to inspect yard)",
             tonumber(currentYear) or 1, tonumber(farmId) or 1, #harvesters))
         return
     end
@@ -812,11 +812,11 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
     table.insert(lines, "================================================================================")
     if focusedOnly and not includeAllYard then
         local focusedIdx = activeList[1] and activeList[1].idx or 1
-        table.insert(lines, string.format("Info: RHM_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+        table.insert(lines, string.format("Info: RH_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
+            tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
     else
-        table.insert(lines, string.format("Info: RHM_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-            tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+        table.insert(lines, string.format("Info: RH_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
+            tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
     end
     table.insert(lines, "================================================================================")
 
@@ -830,7 +830,7 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
             table.insert(summary, string.format("%dx %s", cnt, tostring(mName)))
         end
         table.sort(summary)
-        table.insert(lines, string.format("Info: RHM_Diag:    Parked/Idle Yard Harvesters (%d): [%s]", parkedTotal, table.concat(summary, ", ")))
+        table.insert(lines, string.format("Info: RH_Diag:    Parked/Idle Yard Harvesters (%d): [%s]", parkedTotal, table.concat(summary, ", ")))
     end
 
     local farm = tracker and tracker:getFarmData(farmId)
@@ -841,7 +841,7 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
             local allowField = (not focusedOnly) or (focusedFieldId ~= nil and focusedFieldId > 0 and tonumber(fId) == focusedFieldId)
             if allowField and fStat.lastYear == currentYear and ((fStat.harvestedLiters or 0) > 0 or (fStat.harvestedAreaHa or 0) > 0) then
                 if fCount == 0 then
-                    table.insert(lines, "Info: RHM_Diag: --- Farm Field Cumulative Stats (Season " .. tostring(currentYear) .. ") ---")
+                    table.insert(lines, "Info: RH_Diag: --- Farm Field Cumulative Stats (Season " .. tostring(currentYear) .. ") ---")
                 end
                 fCount = fCount + 1
                 local fMass = (fStat.harvestedMassKg and fStat.harvestedMassKg > 0) and (fStat.harvestedMassKg * 0.001) or 0
@@ -849,7 +849,7 @@ function RHM_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, foc
                 local cName = fStat.lastCropName or fStat.lastCrop or "--"
                 local ops = fStat.operationsCount or 1
 
-                table.insert(lines, string.format("Info: RHM_Diag:    Field %d Cumulative: Crop=%s | Harv=%.0f L (%.2f t) | Area=%.2f ha | Yield=%.1f t/ha | Fuel=%.1f L | Ops=%d",
+                table.insert(lines, string.format("Info: RH_Diag:    Field %d Cumulative: Crop=%s | Harv=%.0f L (%.2f t) | Area=%.2f ha | Yield=%.1f t/ha | Fuel=%.1f L | Ops=%d",
                     tonumber(fId) or 0, tostring(cName), tonumber(fStat.harvestedLiters) or 0, tonumber(fMass) or 0,
                     tonumber(fStat.harvestedAreaHa) or 0, tonumber(fYield) or 0, tonumber(fStat.fuelUsedL) or 0, tonumber(ops) or 1))
             end
@@ -871,24 +871,24 @@ end
 -- CONSOLE COMMANDS & MISSION LIFECYCLE HOOKS
 -- ============================================================================
 
-function RHM_DiagnosticTool:consoleDumpState()
+function RH_DiagnosticTool:consoleDumpState()
     local lines = {}
     table.insert(lines, "================================================================================")
-    table.insert(lines, "Info: RHM_Diag: [DIAGNOSTIC STATE DUMP - START]")
+    table.insert(lines, "Info: RH_Diag: [DIAGNOSTIC STATE DUMP - START]")
     table.insert(lines, "================================================================================")
 
     local currentYear = (g_currentMission and g_currentMission.environment and g_currentMission.environment.currentYear) or 1
-    table.insert(lines, string.format("Info: RHM_Diag: Current Environment Year: %d", currentYear))
+    table.insert(lines, string.format("Info: RH_Diag: Current Environment Year: %d", currentYear))
 
     local tracker = self:getTracker()
     if tracker then
         local farmId = self:getFarmId()
-        table.insert(lines, string.format("Info: RHM_Diag: Current Player Farm ID: %d", farmId))
+        table.insert(lines, string.format("Info: RH_Diag: Current Player Farm ID: %d", farmId))
         local farm = tracker:getFarmData(farmId)
         if farm then
             local cTrip = farm.currentTrip
             if cTrip then
-                table.insert(lines, string.format("Info: RHM_Diag: [Current Trip] Field: %d | Crop: %s | Harv: %.1f L | Area: %.2f ha | Active: %s | Contract: %s",
+                table.insert(lines, string.format("Info: RH_Diag: [Current Trip] Field: %d | Crop: %s | Harv: %.1f L | Area: %.2f ha | Active: %s | Contract: %s",
                     cTrip.fieldId or 0, tostring(cTrip.cropName), cTrip.harvestedLiters or 0,
                     cTrip.harvestedAreaHa or 0, tostring(cTrip.isActive), tostring(cTrip.isContract)))
             end
@@ -896,14 +896,14 @@ function RHM_DiagnosticTool:consoleDumpState()
                 local cCount = 0
                 for mKey, mTr in pairs(farm.combineTrips) do
                     cCount = cCount + 1
-                    table.insert(lines, string.format("Info: RHM_Diag:   CombineTrip[%d] %s | Field: %d | Crop: %s | Harv: %.1f L | Area: %.2f ha | Active: %s",
+                    table.insert(lines, string.format("Info: RH_Diag:   CombineTrip[%d] %s | Field: %d | Crop: %s | Harv: %.1f L | Area: %.2f ha | Active: %s",
                         cCount, tostring(mKey), mTr.fieldId or 0, tostring(mTr.cropName),
                         mTr.harvestedLiters or 0, mTr.harvestedAreaHa or 0, tostring(mTr.isActive)))
                 end
             end
             if farm.fieldStats then
                 for fId, fStat in pairs(farm.fieldStats) do
-                    table.insert(lines, string.format("Info: RHM_Diag:   FieldStat %d: Crop: %s | Year: %s | Harv: %.1f L (%.2f t) | Area: %.2f ha | Fuel: %.1f L | Ops: %d",
+                    table.insert(lines, string.format("Info: RH_Diag:   FieldStat %d: Crop: %s | Year: %s | Harv: %.1f L (%.2f t) | Area: %.2f ha | Fuel: %.1f L | Ops: %d",
                         fId, tostring(fStat.lastCrop or fStat.lastCropName), tostring(fStat.lastYear),
                         fStat.harvestedLiters or 0, (fStat.harvestedMassKg or 0) * 0.001,
                         fStat.harvestedAreaHa or 0, fStat.fuelUsedL or 0, fStat.operationsCount or 0))
@@ -917,24 +917,24 @@ function RHM_DiagnosticTool:consoleDumpState()
     end
     self:appendLinesToSession(lines)
     self:printSnapshot(true, true)
-    print("Info: RHM_Diag: [DIAGNOSTIC STATE DUMP - END] Saved to: " .. tostring(self:getSessionFilePath()))
+    print("Info: RH_Diag: [DIAGNOSTIC STATE DUMP - END] Saved to: " .. tostring(self:getSessionFilePath()))
 end
 
-function RHM_DiagnosticTool:consoleClearHistory()
+function RH_DiagnosticTool:consoleClearHistory()
     local isServer = (g_server ~= nil) or (g_currentMission ~= nil and g_currentMission.getIsServer ~= nil and g_currentMission:getIsServer())
     if not isServer then
-        print("Warning: RHM_Diag: rhmClearHistory can only be executed on the server/host.")
+        print("Warning: RH_Diag: rhClearHistory can only be executed on the server/host.")
         return
     end
     local tracker = self:getTracker()
     if not tracker then
-        print("Warning: RHM_Diag: HarvestTracker singleton not found!")
+        print("Warning: RH_Diag: HarvestTracker singleton not found!")
         return
     end
 
     local farmId = self:getFarmId()
     if farmId == nil or farmId <= 0 then
-        print("Warning: RHM_Diag: No active farm selected for rhmClearHistory.")
+        print("Warning: RH_Diag: No active farm selected for rhClearHistory.")
         return
     end
     local farm = tracker:getFarmData(farmId)
@@ -958,13 +958,13 @@ function RHM_DiagnosticTool:consoleClearHistory()
         else
             tracker.isDirty = true
         end
-        print(string.format("Info: RHM_Diag: All harvest history data for Farm ID %d successfully CLEARED!", tonumber(farmId) or 1))
+        print(string.format("Info: RH_Diag: All harvest history data for Farm ID %d successfully CLEARED!", tonumber(farmId) or 1))
     end
 end
 
-function RHM_DiagnosticTool:consoleToggleWindow()
+function RH_DiagnosticTool:consoleToggleWindow()
     if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
-        print("Info: RHM_Diag: Diagnostic overlay window is client-only.")
+        print("Info: RH_Diag: Diagnostic overlay window is client-only.")
         return
     end
     self.isWindowOpen = not self.isWindowOpen
@@ -974,25 +974,25 @@ function RHM_DiagnosticTool:consoleToggleWindow()
     else
         self.isDragging = false
     end
-    local msg = string.format("RHM Diagnostic Window: %s", self.isWindowOpen and "OPEN" or "CLOSED")
-    print("Info: RHM_Diag: " .. msg)
+    local msg = string.format("RH Diagnostic Window: %s", self.isWindowOpen and "OPEN" or "CLOSED")
+    print("Info: RH_Diag: " .. msg)
     if g_currentMission and g_currentMission.showBlinkingWarning then
         g_currentMission:showBlinkingWarning(msg, 2000)
     end
 end
 
-function RHM_DiagnosticTool:consoleSelectHarvester(idxArg)
+function RH_DiagnosticTool:consoleSelectHarvester(idxArg)
     local idx = tonumber(idxArg)
     if idx and idx >= 1 then
         self.selectedIndex = math.floor(idx)
-        print("Info: RHM_Diag: Diagnostic window locked to harvester index #" .. tostring(self.selectedIndex))
+        print("Info: RH_Diag: Diagnostic window locked to harvester index #" .. tostring(self.selectedIndex))
     else
         self.selectedIndex = nil
-        print("Info: RHM_Diag: Diagnostic window set to AUTO-FOLLOW active harvester")
+        print("Info: RH_Diag: Diagnostic window set to AUTO-FOLLOW active harvester")
     end
 end
 
-function RHM_DiagnosticTool:consoleTogglePeriodicLogging(intervalSecArg, focusedOnly)
+function RH_DiagnosticTool:consoleTogglePeriodicLogging(intervalSecArg, focusedOnly)
     local sec = tonumber(intervalSecArg)
     if sec and sec >= 1 and sec <= 60 then
         self.logIntervalMs = sec * 1000
@@ -1006,25 +1006,25 @@ function RHM_DiagnosticTool:consoleTogglePeriodicLogging(intervalSecArg, focused
         self.recordFocusedOnly = false
     end
     self.timer = self.logIntervalMs
-    local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt"
-    local msg = string.format("RHM Telemetry Recording: %s (%.1fs) -> %s",
+    local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rh_diag_session.txt"
+    local msg = string.format("RH Telemetry Recording: %s (%.1fs) -> %s",
         self.isPeriodicLoggingEnabled and "ON" or "OFF", self.logIntervalMs * 0.001, path)
-    print("Info: RHM_Diag: " .. msg)
+    print("Info: RH_Diag: " .. msg)
     if g_currentMission and g_currentMission.showBlinkingWarning then
         g_currentMission:showBlinkingWarning(
-            string.format("RHM Recording: %s (%.0fs)", self.isPeriodicLoggingEnabled and "ON" or "OFF", self.logIntervalMs * 0.001),
+            string.format("RH Recording: %s (%.0fs)", self.isPeriodicLoggingEnabled and "ON" or "OFF", self.logIntervalMs * 0.001),
             2500
         )
     end
 end
 
-function RHM_DiagnosticTool:consoleSnap(arg)
+function RH_DiagnosticTool:consoleSnap(arg)
     local includeAll = (arg ~= nil and string.lower(tostring(arg)) == "all")
     self:printSnapshot(includeAll, true)
-    print("Info: RHM_Diag: Snapshot appended to " .. tostring(self:getSessionFilePath()))
+    print("Info: RH_Diag: Snapshot appended to " .. tostring(self:getSessionFilePath()))
 end
 
-function RHM_DiagnosticTool:consoleTogglePerf(intervalSecArg)
+function RH_DiagnosticTool:consoleTogglePerf(intervalSecArg)
     local sec = tonumber(intervalSecArg)
     if sec and sec >= 1 and sec <= 60 then
         self.perfIntervalMs = sec * 1000
@@ -1038,23 +1038,23 @@ function RHM_DiagnosticTool:consoleTogglePerf(intervalSecArg)
     else
         self.lastPerfSummary = string.format("PERF sampling (%.0fs window)...", self.perfIntervalMs * 0.001)
     end
-    local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rhm_diag_session.txt"
-    local msg = string.format("RHM Perf Profiler: %s (%.1fs) -> log.txt & %s",
+    local path = self:getSessionFilePath() or "modSettings/FS25_RealisticHarvesting/rh_diag_session.txt"
+    local msg = string.format("RH Perf Profiler: %s (%.1fs) -> log.txt & %s",
         self.isPerfEnabled and "ON" or "OFF", self.perfIntervalMs * 0.001, path)
-    print("Info: RHM_Diag: " .. msg)
+    print("Info: RH_Diag: " .. msg)
     if g_currentMission and g_currentMission.showBlinkingWarning then
         g_currentMission:showBlinkingWarning(
-            string.format("RHM Perf: %s (%.0fs)", self.isPerfEnabled and "ON" or "OFF", self.perfIntervalMs * 0.001),
+            string.format("RH Perf: %s (%.0fs)", self.isPerfEnabled and "ON" or "OFF", self.perfIntervalMs * 0.001),
             2500
         )
     end
 end
 
-function RHM_DiagnosticTool:consoleClearSessionFile()
+function RH_DiagnosticTool:consoleClearSessionFile()
     self:clearSessionFile()
 end
 
-function RHM_DiagnosticTool:update(dt)
+function RH_DiagnosticTool:update(dt)
     -- Refresh live UI cache at 5 Hz when diagnostic window is open
     if self.isWindowOpen then
         self.cacheTimer = (self.cacheTimer or 0) + (dt or 0)
@@ -1090,15 +1090,15 @@ function RHM_DiagnosticTool:update(dt)
     self:printSnapshot(false, true, (self.recordFocusedOnly == true) or (self.isWindowOpen == true))
 end
 
-function RHM_DiagnosticTool:delete()
+function RH_DiagnosticTool:delete()
     if self.pixelOverlay ~= nil then
         self.pixelOverlay:delete()
         self.pixelOverlay = nil
     end
     if removeConsoleCommand then
         for _, cmd in ipairs({
-            "rhmDiag", "rhmUI", "rhmDiagSelect", "rhmDiagClearFile",
-            "rhmDump", "rhmClearHistory", "rhmLogToggle", "rhmSnap", "rhmPerf"
+            "rhDiag", "rhUI", "rhDiagSelect", "rhDiagClearFile",
+            "rhDump", "rhClearHistory", "rhLogToggle", "rhSnap", "rhPerf"
         }) do
             removeConsoleCommand(cmd)
         end
@@ -1111,26 +1111,26 @@ function RHM_DiagnosticTool:delete()
     self.buttons = {}
 end
 
-function RHM_DiagnosticTool:logFieldsRender(seasonYear, rows, totalArea, totalMassT, totalMargin, topCropName, bestYieldField)
+function RH_DiagnosticTool:logFieldsRender(seasonYear, rows, totalArea, totalMassT, totalMargin, topCropName, bestYieldField)
     if not self.isPeriodicLoggingEnabled then
         return
     end
-    print(string.format("Info: RHM_Diag: [GUI RENDER] Season %d | %d rows rendered | Total Area: %.2f ha | Clean Harv: %.1f t | Net Margin: +EUR %.0f | Top Crop: %s | Best Yield: %s",
+    print(string.format("Info: RH_Diag: [GUI RENDER] Season %d | %d rows rendered | Total Area: %.2f ha | Clean Harv: %.1f t | Net Margin: +EUR %.0f | Top Crop: %s | Best Yield: %s",
         tonumber(seasonYear) or 0, rows and #rows or 0, tonumber(totalArea) or 0, tonumber(totalMassT) or 0,
         tonumber(totalMargin) or 0, tostring(topCropName or "--"), tostring(bestYieldField or "--")))
 end
 
-function RHM_DiagnosticTool:init()
+function RH_DiagnosticTool:init()
     if addConsoleCommand then
-        addConsoleCommand("rhmDiag", "Toggles live in-game RHM Diagnostic Window (no pause)", "consoleToggleWindow", self)
-        addConsoleCommand("rhmUI", "Alias for rhmDiag: toggles live RHM Diagnostic Window", "consoleToggleWindow", self)
-        addConsoleCommand("rhmDiagSelect", "Selects harvester index for diagnostic window (empty = auto)", "consoleSelectHarvester", self)
-        addConsoleCommand("rhmDiagClearFile", "Clears saved rhm_diag_session.txt file", "consoleClearSessionFile", self)
-        addConsoleCommand("rhmDump", "Prints full RHM harvest tracker & fleet state into log.txt + session file", "consoleDumpState", self)
-        addConsoleCommand("rhmClearHistory", "Clears all RHM harvest history for current farm", "consoleClearHistory", self)
-        addConsoleCommand("rhmLogToggle", "Toggles periodic telemetry recording [intervalSec] -> log.txt & rhm_diag_session.txt", "consoleTogglePeriodicLogging", self)
-        addConsoleCommand("rhmSnap", "Prints & saves immediate telemetry snapshot ['all' includes yard]", "consoleSnap", self)
-        addConsoleCommand("rhmPerf", "Toggles lightweight CPU/FPS/MP network profiler [intervalSec]", "consoleTogglePerf", self)
-        print("Info: RHM_Diag: Commands registered: rhmDiag, rhmUI, rhmPerf, rhmDiagSelect, rhmDiagClearFile, rhmLogToggle, rhmSnap, rhmDump, rhmClearHistory")
+        addConsoleCommand("rhDiag", "Toggles live in-game RH Diagnostic Window (no pause)", "consoleToggleWindow", self)
+        addConsoleCommand("rhUI", "Alias for rhDiag: toggles live RH Diagnostic Window", "consoleToggleWindow", self)
+        addConsoleCommand("rhDiagSelect", "Selects harvester index for diagnostic window (empty = auto)", "consoleSelectHarvester", self)
+        addConsoleCommand("rhDiagClearFile", "Clears saved rh_diag_session.txt file", "consoleClearSessionFile", self)
+        addConsoleCommand("rhDump", "Prints full RH harvest tracker & fleet state into log.txt + session file", "consoleDumpState", self)
+        addConsoleCommand("rhClearHistory", "Clears all RH harvest history for current farm", "consoleClearHistory", self)
+        addConsoleCommand("rhLogToggle", "Toggles periodic telemetry recording [intervalSec] -> log.txt & rh_diag_session.txt", "consoleTogglePeriodicLogging", self)
+        addConsoleCommand("rhSnap", "Prints & saves immediate telemetry snapshot ['all' includes yard]", "consoleSnap", self)
+        addConsoleCommand("rhPerf", "Toggles lightweight CPU/FPS/MP network profiler [intervalSec]", "consoleTogglePerf", self)
+        print("Info: RH_Diag: Commands registered: rhDiag, rhUI, rhPerf, rhDiagSelect, rhDiagClearFile, rhLogToggle, rhSnap, rhDump, rhClearHistory")
     end
 end

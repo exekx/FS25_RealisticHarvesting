@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_ElevatorReceiptEvent.lua
+-- RH_ElevatorReceiptEvent.lua
 -- Realistic Harvesting Mod - Elevator Grading Receipt Notification Event (FS25)
 -- ============================================================================
 -- EN: Lightweight server-to-client event delivering a debounced crop grading
@@ -8,17 +8,17 @@
 --     з класом якості партії клієнтам відповідної ферми.
 -- ============================================================================
 
-RHM_ElevatorReceiptEvent = {}
-local RHM_ElevatorReceiptEvent_mt = Class(RHM_ElevatorReceiptEvent, Event)
+RH_ElevatorReceiptEvent = {}
+local RH_ElevatorReceiptEvent_mt = Class(RH_ElevatorReceiptEvent, Event)
 
-InitEventClass(RHM_ElevatorReceiptEvent, "RHM_ElevatorReceiptEvent")
+InitEventClass(RH_ElevatorReceiptEvent, "RH_ElevatorReceiptEvent")
 
-function RHM_ElevatorReceiptEvent.emptyNew()
-    return Event.new(RHM_ElevatorReceiptEvent_mt)
+function RH_ElevatorReceiptEvent.emptyNew()
+    return Event.new(RH_ElevatorReceiptEvent_mt)
 end
 
-function RHM_ElevatorReceiptEvent.new(farmId, fillTypeIdx, grade, priceMod, deltaMoney, impurityPct, crackedPct, mTypeCode, ignoredMoisture)
-    local self = RHM_ElevatorReceiptEvent.emptyNew()
+function RH_ElevatorReceiptEvent.new(farmId, fillTypeIdx, grade, priceMod, deltaMoney, impurityPct, crackedPct, mTypeCode, ignoredMoisture)
+    local self = RH_ElevatorReceiptEvent.emptyNew()
     self.farmId = math.max(0, math.min(255, math.floor(tonumber(farmId) or 0)))
     self.fillTypeIdx = math.max(0, math.floor(tonumber(fillTypeIdx) or 0))
     self.grade = math.max(1, math.min(4, math.floor(tonumber(grade) or 2)))
@@ -31,7 +31,7 @@ function RHM_ElevatorReceiptEvent.new(farmId, fillTypeIdx, grade, priceMod, delt
     return self
 end
 
-function RHM_ElevatorReceiptEvent:writeStream(streamId, connection)
+function RH_ElevatorReceiptEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.farmId or 0)
     streamWriteUInt16(streamId, self.fillTypeIdx or 0)
     streamWriteUInt8(streamId, self.grade or 2)
@@ -43,7 +43,7 @@ function RHM_ElevatorReceiptEvent:writeStream(streamId, connection)
     streamWriteBool(streamId, self.ignoredMoisture == true)
 end
 
-function RHM_ElevatorReceiptEvent:readStream(streamId, connection)
+function RH_ElevatorReceiptEvent:readStream(streamId, connection)
     self.farmId = streamReadUInt8(streamId)
     self.fillTypeIdx = streamReadUInt16(streamId)
     self.grade = streamReadUInt8(streamId)
@@ -56,7 +56,7 @@ function RHM_ElevatorReceiptEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_ElevatorReceiptEvent:run(connection)
+function RH_ElevatorReceiptEvent:run(connection)
     -- Accept elevator grading receipts strictly from the server
     if connection ~= nil and not connection:getIsServer() then
         return

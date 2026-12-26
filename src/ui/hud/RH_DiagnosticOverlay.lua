@@ -1,23 +1,23 @@
--- EN: Live draggable in-game diagnostic overlay window (console: 'rhmDiag' / 'rhmUI').
+-- EN: Live draggable in-game diagnostic overlay window (console: 'rhDiag' / 'rhUI').
 --     Reuses RH_UIWidgets.resetTextState() instead of duplicating text-state reset logic.
--- UA: Живе перетягуване вікно діагностики поверх гри (консоль: 'rhmDiag' / 'rhmUI').
+-- UA: Живе перетягуване вікно діагностики поверх гри (консоль: 'rhDiag' / 'rhUI').
 --     Перевикористовує RH_UIWidgets.resetTextState().
 
 local resetDiagTextState = RH_UIWidgets.resetTextState
-local COL = RHM_DiagnosticTool.COL
-local CLOG_STATE_NAMES = RHM_DiagnosticTool.CLOG_STATE_NAMES
-local CLOG_CAUSE_NAMES = RHM_DiagnosticTool.CLOG_CAUSE_NAMES
-local fmtBool = RHM_DiagnosticTool._fmtBool
-local clamp = RHM_DiagnosticTool._clamp
+local COL = RH_DiagnosticTool.COL
+local CLOG_STATE_NAMES = RH_DiagnosticTool.CLOG_STATE_NAMES
+local CLOG_CAUSE_NAMES = RH_DiagnosticTool.CLOG_CAUSE_NAMES
+local fmtBool = RH_DiagnosticTool._fmtBool
+local clamp = RH_DiagnosticTool._clamp
 local function formatParamReadout(...)
-    return RHM_DiagnosticTool._formatParamReadout(...)
+    return RH_DiagnosticTool._formatParamReadout(...)
 end
 
 -- ============================================================================
--- LIVE DIAGNOSTIC OVERLAY WINDOW (CONSOLE: rhmDiag / rhmUI)
+-- LIVE DIAGNOSTIC OVERLAY WINDOW (CONSOLE: rhDiag / rhUI)
 -- ============================================================================
 
-function RHM_DiagnosticTool:ensureOverlay()
+function RH_DiagnosticTool:ensureOverlay()
     if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
         return nil
     end
@@ -28,7 +28,7 @@ function RHM_DiagnosticTool:ensureOverlay()
     return self.pixelOverlay
 end
 
-function RHM_DiagnosticTool:drawRect(x, y, w, h, color)
+function RH_DiagnosticTool:drawRect(x, y, w, h, color)
     local ov = self:ensureOverlay()
     if not ov or w <= 0 or h <= 0 then return end
     ov:setPosition(x, y)
@@ -37,7 +37,7 @@ function RHM_DiagnosticTool:drawRect(x, y, w, h, color)
     ov:render()
 end
 
-function RHM_DiagnosticTool:drawBorderedBox(x, y, w, h, bgCol, brdCol, pxX, pxY)
+function RH_DiagnosticTool:drawBorderedBox(x, y, w, h, bgCol, brdCol, pxX, pxY)
     self:drawRect(x, y, w, h, bgCol)
     if brdCol then
         local bw = pxX or 0.001
@@ -49,7 +49,7 @@ function RHM_DiagnosticTool:drawBorderedBox(x, y, w, h, bgCol, brdCol, pxX, pxY)
     end
 end
 
-function RHM_DiagnosticTool:drawProgressBar(x, y, w, h, ratio, fillCol, pxX, pxY)
+function RH_DiagnosticTool:drawProgressBar(x, y, w, h, ratio, fillCol, pxX, pxY)
     self:drawBorderedBox(x, y, w, h, COL.bgBar, COL.borderCard, pxX, pxY)
     local cl = clamp(ratio or 0, 0, 1)
     if cl > 0.005 then
@@ -59,11 +59,11 @@ function RHM_DiagnosticTool:drawProgressBar(x, y, w, h, ratio, fillCol, pxX, pxY
     end
 end
 
-function RHM_DiagnosticTool:isPointIn(px, py, x, y, w, h)
+function RH_DiagnosticTool:isPointIn(px, py, x, y, w, h)
     return px >= x and px <= (x + w) and py >= y and py <= (y + h)
 end
 
-function RHM_DiagnosticTool:addButton(id, x, y, w, h, label, bgCol, textCol, onClick)
+function RH_DiagnosticTool:addButton(id, x, y, w, h, label, bgCol, textCol, onClick)
     local cursorVis = g_inputBinding and g_inputBinding.getShowMouseCursor and g_inputBinding:getShowMouseCursor()
     local hovered = false
     if cursorVis and g_lastMousePosX and g_lastMousePosY then
@@ -83,7 +83,7 @@ function RHM_DiagnosticTool:addButton(id, x, y, w, h, label, bgCol, textCol, onC
     table.insert(self.buttons, { id = id, x = x, y = y, w = w, h = h, onClick = onClick })
 end
 
-function RHM_DiagnosticTool:drawBadge(x, y, w, h, label, isOk, isWarn)
+function RH_DiagnosticTool:drawBadge(x, y, w, h, label, isOk, isWarn)
     local bg = isWarn and COL.yellowBg or (isOk and COL.greenBg or COL.redBg)
     local fg = isWarn and COL.yellow or (isOk and COL.green or COL.red)
     local pxX = math.max(g_pixelSizeX or (1 / 1920), 1 / 1920)
@@ -96,7 +96,7 @@ function RHM_DiagnosticTool:drawBadge(x, y, w, h, label, isOk, isWarn)
     renderText(x + w * 0.5, y + (h - fh * 0.72) * 0.5, fh, label)
 end
 
-function RHM_DiagnosticTool:resolveTargetHarvester(list)
+function RH_DiagnosticTool:resolveTargetHarvester(list)
     if not list or #list == 0 then
         return nil, 0
     end
@@ -116,7 +116,7 @@ function RHM_DiagnosticTool:resolveTargetHarvester(list)
     return list[1], 1
 end
 
-function RHM_DiagnosticTool:draw()
+function RH_DiagnosticTool:draw()
     if not self.isWindowOpen or not g_currentMission then
         return
     end
@@ -149,7 +149,7 @@ function RHM_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    local titleStr = string.format("RHM DIAGNOSTICS v%s", tostring(RHM_Api and RHM_Api.VERSION or "1.6.6.0-beta-4"))
+    local titleStr = string.format("RH DIAGNOSTICS v%s", tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"))
     local titleX = x + padX
     local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
     renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)
@@ -239,7 +239,7 @@ function RHM_DiagnosticTool:draw()
     self:drawBorderedBox(x, y, w, footerH, COL.bgHeader, COL.borderCard, pxX, pxY)
     local footText = (self.isPerfEnabled and self.lastPerfSummary ~= "" and self.lastPerfSummary)
         or (self.lastSaveStatus ~= "" and self.lastSaveStatus)
-        or "Console: rhmDiag | rhmPerf | rhmLogToggle | rhmSnap | rhmDump | MMB: Move"
+        or "Console: rhDiag | rhPerf | rhLogToggle | rhSnap | rhDump | MMB: Move"
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(false)
     setTextColor(COL.textMuted[1], COL.textMuted[2], COL.textMuted[3], 1)
@@ -250,7 +250,7 @@ function RHM_DiagnosticTool:draw()
         setTextAlignment(RenderText.ALIGN_CENTER)
         setTextBold(true)
         setTextColor(COL.yellow[1], COL.yellow[2], COL.yellow[3], 1)
-        renderText(x + w * 0.5, y + h * 0.5, 15 * pxY, "No RHM harvesters detected on map.")
+        renderText(x + w * 0.5, y + h * 0.5, 15 * pxY, "No RH harvesters detected on map.")
         resetDiagTextState()
         return
     end
@@ -481,7 +481,7 @@ function RHM_DiagnosticTool:draw()
     setTextBold(false)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
     renderText(innerX + 8 * pxX, curTop + govH - 33 * pxY, txtS * 0.94,
-        string.format("Look: %s | RHM: %.1f | Smth: %s | MotLim: %s | vEq: %.1f",
+        string.format("Look: %s | RH: %.1f | Smth: %s | MotLim: %s | vEq: %.1f",
             lookText, tonumber(cData.calcLimit) or 0, smthStr, motStr, tonumber(cData.vEq) or 0))
 
     local peakLoad = tonumber(cData.entryPeakLoad) or 0
@@ -550,8 +550,8 @@ function RHM_DiagnosticTool:draw()
     -- Active sliders readout
     local curSet = cData.mem and cData.mem.currentSettings
     local pLine1 = {}
-    if curSet and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getParamsForMachineType then
-        local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(cData.machineType)
+    if curSet and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getParamsForMachineType then
+        local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(cData.machineType)
         for _, pName in ipairs(activeParams) do
             table.insert(pLine1, formatParamReadout(cData.machineType, pName, curSet[pName]))
         end
@@ -657,7 +657,7 @@ function RHM_DiagnosticTool:draw()
     resetDiagTextState()
 end
 
-function RHM_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
+function RH_DiagnosticTool:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.isWindowOpen then
         self.isDragging = false
         return false

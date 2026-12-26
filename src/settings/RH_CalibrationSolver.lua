@@ -1,43 +1,43 @@
 -- EN: Coupled 2-stage calibration physics solver, Tier 4 strategy optimizer, advisor hints,
---     and subsystem diagnostics extracted from RHM_CombineMemory.
+--     and subsystem diagnostics extracted from RH_CombineMemory.
 -- UA: Спряжений 2-стадійний солвер калібрування, оптимізатор стратегій Tier 4, підказки радника та діагностика.
 
 RH_CalibrationSolver = {}
 
-local getEnvironmentContext = RHM_CombineMemory.getEnvironmentContext
+local getEnvironmentContext = RH_CombineMemory.getEnvironmentContext
 
-local resolveStableYield = RHM_CombineMemory.resolveStableYield
+local resolveStableYield = RH_CombineMemory.resolveStableYield
 
-function RHM_CombineMemory:_fillLiveContext(context)
+function RH_CombineMemory:_fillLiveContext(context)
     if context then
         return context
     end
-    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
-    if not rhmSpec then
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec then
         return nil
     end
     self._cachedContext = self._cachedContext or {}
     local ctx = self._cachedContext
     local dayTimeHours, isRaining = getEnvironmentContext()
     ctx.machineType = self.machineType
-    ctx.moisture = (rhmSpec.data and rhmSpec.data.moisture) or 0
-    ctx.moistureLimit = (rhmSpec.data and rhmSpec.data.moistureLimit) or nil
-    ctx.moistureMinDry = (rhmSpec.data and rhmSpec.data.moistureMinDry) or nil
-    ctx.dryLossRate = (rhmSpec.data and rhmSpec.data.dryLossRate) or nil
-    ctx.soilFrost = (rhmSpec.data and rhmSpec.data.soilFrost) or nil
-    ctx.soilTypeIdx = (rhmSpec.data and rhmSpec.data.soilTypeIdx) or nil
-    ctx.moistureMode = (rhmSpec.data and rhmSpec.data.moistureMode) or nil
-    ctx.strawWetnessRatio = (rhmSpec.data and rhmSpec.data.strawWetnessRatio) or nil
-    ctx.soilMoisturePct = (rhmSpec.data and rhmSpec.data.soilMoisturePct) or nil
-    ctx.soilWetnessRatio = (rhmSpec.data and rhmSpec.data.soilWetnessRatio) or nil
-    ctx.drynessIndex = (rhmSpec.data and rhmSpec.data.drynessIndex) or 0
-    ctx.bodyRollDeg = (rhmSpec.data and rhmSpec.data.bodyRollDeg) or 0
-    ctx.bodyPitchDeg = (rhmSpec.data and rhmSpec.data.bodyPitchDeg) or 0
-    ctx.yield = resolveStableYield(rhmSpec)
-    ctx.weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or (rhmSpec.loadCalculator and rhmSpec.loadCalculator.currentWeedRatio) or 0
-    ctx.isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false
-    ctx.fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex)
-    ctx.fruitType = rhmSpec.lastFruitType
+    ctx.moisture = (rhSpec.data and rhSpec.data.moisture) or 0
+    ctx.moistureLimit = (rhSpec.data and rhSpec.data.moistureLimit) or nil
+    ctx.moistureMinDry = (rhSpec.data and rhSpec.data.moistureMinDry) or nil
+    ctx.dryLossRate = (rhSpec.data and rhSpec.data.dryLossRate) or nil
+    ctx.soilFrost = (rhSpec.data and rhSpec.data.soilFrost) or nil
+    ctx.soilTypeIdx = (rhSpec.data and rhSpec.data.soilTypeIdx) or nil
+    ctx.moistureMode = (rhSpec.data and rhSpec.data.moistureMode) or nil
+    ctx.strawWetnessRatio = (rhSpec.data and rhSpec.data.strawWetnessRatio) or nil
+    ctx.soilMoisturePct = (rhSpec.data and rhSpec.data.soilMoisturePct) or nil
+    ctx.soilWetnessRatio = (rhSpec.data and rhSpec.data.soilWetnessRatio) or nil
+    ctx.drynessIndex = (rhSpec.data and rhSpec.data.drynessIndex) or 0
+    ctx.bodyRollDeg = (rhSpec.data and rhSpec.data.bodyRollDeg) or 0
+    ctx.bodyPitchDeg = (rhSpec.data and rhSpec.data.bodyPitchDeg) or 0
+    ctx.yield = resolveStableYield(rhSpec)
+    ctx.weedRatio = (rhSpec.data and rhSpec.data.weedRatio) or (rhSpec.loadCalculator and rhSpec.loadCalculator.currentWeedRatio) or 0
+    ctx.isPickup = (rhSpec.data and rhSpec.data.isPickup) or false
+    ctx.fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex)
+    ctx.fruitType = rhSpec.lastFruitType
     ctx.dayTime = dayTimeHours
     ctx.isRaining = isRaining
     ctx.skipEnvOffsets = false
@@ -45,7 +45,7 @@ function RHM_CombineMemory:_fillLiveContext(context)
 end
 
 -- Helper: returns dry physical base template (zero hot-loop allocations).
-function RHM_CombineMemory:_getDryBaseTemplate(cropName, context)
+function RH_CombineMemory:_getDryBaseTemplate(cropName, context)
     self._dryBaseCtx = self._dryBaseCtx or {}
     local bc = self._dryBaseCtx
     bc.machineType = self.machineType
@@ -53,13 +53,13 @@ function RHM_CombineMemory:_getDryBaseTemplate(cropName, context)
     bc.fillType = context and context.fillType or nil
     bc.fruitType = context and context.fruitType or nil
     bc.isPickup = context and context.isPickup or nil
-    return RHM_CombineSettingsDatabase:getSettingsForCrop(cropName, bc)
+    return RH_CombineSettingsDatabase:getSettingsForCrop(cropName, bc)
 end
 
 -- Helper: reads physical scalars for coupled evaluation (zero allocations).
-function RHM_CombineMemory:_readEnvScalars(cropName, baseTemplate, context)
-    local rhmSpec = self.combine and self.combine.spec_rhm_Combine
-    local d = rhmSpec and rhmSpec.data
+function RH_CombineMemory:_readEnvScalars(cropName, baseTemplate, context)
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    local d = rhSpec and rhSpec.data
     local settingsMgr = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local isMoistOn = (settingsMgr == nil) or (settingsMgr.enableMoisture ~= false)
     local moistPct = isMoistOn and ((context and context.moisture) or (d and d.moisture) or 0.0) or 0.0
@@ -108,12 +108,12 @@ function RHM_CombineMemory:_readEnvScalars(cropName, baseTemplate, context)
 end
 
 -- Core zero-allocation coupled 2-stage evaluator for an arbitrary settings table `s`.
-function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
+function RH_CombineMemory:_evaluateCoupled(cropName, s, context, out)
     local baseTemplate = self:_getDryBaseTemplate(cropName, context)
     if not baseTemplate or not s then
         return nil
     end
-    local rhmSpecQ = self.combine and self.combine.spec_rhm_Combine
+    local rhSpecQ = self.combine and self.combine.spec_rh_Combine
     local settingsMgr = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local isQualityOn = (settingsMgr == nil) or ((settingsMgr.grainQualityMode or 3) > 1)
     local mType = self.machineType
@@ -121,7 +121,7 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
     local isRoot = (mType == "root")
     local isGrapeOrOlive = (mType == "grape" or mType == "olive")
     local isForage = (mType == "forage")
-    local canonUpper = (RHM_CombineSettingsDatabase.getCanonicalCropName and RHM_CombineSettingsDatabase:getCanonicalCropName(cropName)) or string.upper(tostring(cropName or ""))
+    local canonUpper = (RH_CombineSettingsDatabase.getCanonicalCropName and RH_CombineSettingsDatabase:getCanonicalCropName(cropName)) or string.upper(tostring(cropName or ""))
     local isSugarcane = (canonUpper == "SUGARCANE" or canonUpper == "CANE")
 
     local moistPct, moistLim, _, moistMode, isMoistOn, wetEx, dryEx, dewEx, rainF, weedF, slopeNorm, flowNorm, wearF, soilWetRatio, soilFrost, drynessIdx
@@ -151,18 +151,18 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
     local hasQual = false
     local ignoreMoist = false
 
-    local hasExtMoist = (RHM_MoistureAdapter and RHM_MoistureAdapter.hasExternalPricingProvider
-        and RHM_MoistureAdapter.hasExternalPricingProvider()) or false
+    local hasExtMoist = (RH_MoistureAdapter and RH_MoistureAdapter.hasExternalPricingProvider
+        and RH_MoistureAdapter.hasExternalPricingProvider()) or false
 
     if isGrain then
         local dens = 0.75
-        if RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter then
-            dens = RHM_UnitConverter.getCropDensityKgPerLiter((context and context.fillType) or canonUpper) or 0.75
+        if RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter then
+            dens = RH_UnitConverter.getCropDensityKgPerLiter((context and context.fillType) or canonUpper) or 0.75
         end
-        local hasStraw = (rhmSpecQ and rhmSpecQ.loadCalculator and rhmSpecQ.loadCalculator.lastCropHasStraw == true) or false
+        local hasStraw = (rhSpecQ and rhSpecQ.loadCalculator and rhSpecQ.loadCalculator.lastCropHasStraw == true) or false
         local frag, buoy, chaffK, tough = 1.0, 1.0, 1.0, 1.0
-        if RHM_CombineSettingsDatabase.getCropPhysicalPassport then
-            frag, buoy, chaffK, tough = RHM_CombineSettingsDatabase:getCropPhysicalPassport(canonUpper, dens, hasStraw)
+        if RH_CombineSettingsDatabase.getCropPhysicalPassport then
+            frag, buoy, chaffK, tough = RH_CombineSettingsDatabase:getCropPhysicalPassport(canonUpper, dens, hasStraw)
         end
 
         -- Stage 1: Coupled Threshing & Separation (rotor <-> concave/feeder)
@@ -330,7 +330,7 @@ function RHM_CombineMemory:_evaluateCoupled(cropName, s, context, out)
     local grade = 0
     if hasQual then
         local gradeMoist = (isRoot or moistMode == "soil") and 0.0 or moistPct
-        grade = RHM_CombineMemory.computeCropQualityGrade(impurityPct, crackedPct, gradeMoist, moistLim, ignoreMoist)
+        grade = RH_CombineMemory.computeCropQualityGrade(impurityPct, crackedPct, gradeMoist, moistLim, ignoreMoist)
     end
 
     out = out or self._evalOut or {}
@@ -351,7 +351,7 @@ end
 
 ---EN: Fast O(1) analytical optimal settings solver for Tier 4 strategies (zero allocations).
 ---UA: Швидкий аналітичний розрахунок оптимальних налаштувань для стратегій Tier 4 (нуль алокацій).
-function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy, outTable)
+function RH_CombineMemory:computeOptimalForStrategy(cropName, context, strategy, outTable)
     cropName = cropName or self.currentCrop
     if not cropName then return nil end
     if self.machineType == "forage" and (cropName == "MAIZE" or cropName == "CORN") then
@@ -362,7 +362,7 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
     if not baseTemplate then return nil end
 
     local strat = strategy or self.harvestStrategy or 1
-    local canonUpper = (RHM_CombineSettingsDatabase.getCanonicalCropName and RHM_CombineSettingsDatabase:getCanonicalCropName(cropName)) or string.upper(tostring(cropName))
+    local canonUpper = (RH_CombineSettingsDatabase.getCanonicalCropName and RH_CombineSettingsDatabase:getCanonicalCropName(cropName)) or string.upper(tostring(cropName))
     local _, _, _, _, _, wetEx, dryEx, dewEx, rainF, weedF, slopeNorm, flowNorm, wearF, soilWetRatio, soilFrost, _
         = self:_readEnvScalars(canonUpper, baseTemplate, ctx)
 
@@ -382,14 +382,14 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
 
     if mType == "grain" then
         local dens = 0.75
-        if RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter then
-            dens = RHM_UnitConverter.getCropDensityKgPerLiter((ctx and ctx.fillType) or canonUpper) or 0.75
+        if RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter then
+            dens = RH_UnitConverter.getCropDensityKgPerLiter((ctx and ctx.fillType) or canonUpper) or 0.75
         end
-        local rhmSpecQ = self.combine and self.combine.spec_rhm_Combine
-        local hasStraw = (rhmSpecQ and rhmSpecQ.loadCalculator and rhmSpecQ.loadCalculator.lastCropHasStraw == true) or false
+        local rhSpecQ = self.combine and self.combine.spec_rh_Combine
+        local hasStraw = (rhSpecQ and rhSpecQ.loadCalculator and rhSpecQ.loadCalculator.lastCropHasStraw == true) or false
         local frag, buoy, chaffK, tough = 1.0, 1.0, 1.0, 1.0
-        if RHM_CombineSettingsDatabase.getCropPhysicalPassport then
-            frag, buoy, chaffK, tough = RHM_CombineSettingsDatabase:getCropPhysicalPassport(canonUpper, dens, hasStraw)
+        if RH_CombineSettingsDatabase.getCropPhysicalPassport then
+            frag, buoy, chaffK, tough = RH_CombineSettingsDatabase:getCropPhysicalPassport(canonUpper, dens, hasStraw)
         end
 
         local I_req = (wetEx * 1.45 + dewEx * 6.5 + rainF * 4.5 + weedF * 4.0 + wearF * 6.0 - dryEx * 2.4) * tough
@@ -404,10 +404,10 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
 
         local rotor = R_b + dR
         local feeder = C_b + dC
-        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+        if strat == RH_CombineMemory.STRATEGY_PURITY then
             rotor = rotor - ((frag >= 1.25) and 2.5 or 1.5)
             feeder = feeder + 2.0
-        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+        elseif strat == RH_CombineMemory.STRATEGY_THROUGHPUT then
             rotor = rotor + 2.5
             feeder = feeder - 1.0
         end
@@ -420,11 +420,11 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
         local upper = math.max(10.0, math.min(94.0, U_b + flowNorm * 4.5 + wetEx * 0.55 + weedF * 4.0 + slopeNorm * 3.5 + extraChaff * 0.18))
         local lower = math.max(6.0, math.min(90.0, L_b + flowNorm * 3.0 + wetEx * 0.35))
 
-        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+        if strat == RH_CombineMemory.STRATEGY_PURITY then
             fan = fan + ((buoy >= 1.4) and 3.0 or 5.0)
             upper = upper - 1.5
             lower = lower - 4.0
-        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+        elseif strat == RH_CombineMemory.STRATEGY_THROUGHPUT then
             fan = fan + 1.0
             upper = upper + 4.5
             lower = lower + 5.5
@@ -441,9 +441,9 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
         local rotor = R_b + soilSticky * 8.0 + weedF * 6.0 - soilFrost * 6.0
         local fan = F_b + soilSticky * 10.0 + weedF * 8.0
         local feeder = C_b + flowNorm * 4.0 - soilSticky * 6.0
-        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+        if strat == RH_CombineMemory.STRATEGY_PURITY then
             rotor = rotor - 3.0; fan = fan + 4.0
-        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+        elseif strat == RH_CombineMemory.STRATEGY_THROUGHPUT then
             rotor = rotor + 2.0; fan = fan - 2.0; feeder = feeder + 3.0
         end
         out.rotor = cl(rotor); out.fan = cl(fan); out.feeder = cl(feeder); out.concave = out.feeder
@@ -451,9 +451,9 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
         local rotor = R_b + dewEx * 4.0 + rainF * 3.0
         local feeder = C_b + flowNorm * 4.0
         local fan = F_b + weedF * 5.0 + dewEx * 3.0
-        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+        if strat == RH_CombineMemory.STRATEGY_PURITY then
             rotor = rotor - 3.0; fan = fan + 4.0
-        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+        elseif strat == RH_CombineMemory.STRATEGY_THROUGHPUT then
             rotor = rotor + 3.0; fan = fan - 2.0; feeder = feeder + 3.0
         end
         out.rotor = cl(rotor); out.fan = cl(fan); out.feeder = cl(feeder); out.concave = out.feeder
@@ -469,7 +469,7 @@ function RHM_CombineMemory:computeOptimalForStrategy(cropName, context, strategy
 end
 
 -- Evaluates current settings via the coupled 2-stage model (zero allocations on hot path).
-function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarnings)
+function RH_CombineMemory:checkSettingsForCrop(cropName, context, returnWarnings)
     if not cropName then
         return 0, 0, returnWarnings and {} or nil
     end
@@ -497,7 +497,7 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
         warnings = {}
         local opt = self:computeOptimalForStrategy(cropName, ctx, self.harvestStrategy or 1)
         if opt then
-            local activeParamsList = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+            local activeParamsList = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
             for _, param in ipairs(activeParamsList) do
                 local cur = self.currentSettings[param]
                 local target = opt[param]
@@ -520,13 +520,13 @@ function RHM_CombineMemory:checkSettingsForCrop(cropName, context, returnWarning
     return res.effPenalty, res.lossPenalty, warnings
 end
 
-RHM_CombineMemory.evaluateCalibration = RHM_CombineMemory.checkSettingsForCrop
+RH_CombineMemory.evaluateCalibration = RH_CombineMemory.checkSettingsForCrop
 
 ---EN: Zero-allocation Tier 3+ live Advisor using +-5% coupled directional probes.
 ---    Returns top 1-2 parameter adjustments (dir = +1 or -1) and concise root-cause advice.
 ---UA: Живий радник Tier 3+ без алокацій: +-5% зондування пов'язаної фізики.
 ---    Повертає 1-2 головні підказки напрямку (+1/-1) та коротку причину.
-function RHM_CombineMemory:computeAdvisorHints(cropName, context)
+function RH_CombineMemory:computeAdvisorHints(cropName, context)
     cropName = cropName or self.currentCrop
     if not cropName then return nil end
     if self.machineType == "forage" and (cropName == "MAIZE" or cropName == "CORN") then
@@ -534,30 +534,30 @@ function RHM_CombineMemory:computeAdvisorHints(cropName, context)
     end
     local ctx = self:_fillLiveContext(context)
     self._advTmpS = self._advTmpS or {}
-    self._advRes = self._advRes or { dirs = {}, gains = {}, msgKey = "rhm_adv_optimal", msgFallback = "Balanced", topCount = 0 }
+    self._advRes = self._advRes or { dirs = {}, gains = {}, msgKey = "rh_adv_optimal", msgFallback = "Balanced", topCount = 0 }
     local adv = self._advRes
     for k, _ in pairs(adv.dirs) do adv.dirs[k] = nil end
     for k, _ in pairs(adv.gains) do adv.gains[k] = nil end
     adv.topCount = 0
 
     local cur = self.currentSettings or {}
-    local activeParams = RHM_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
     local tmpS = self._advTmpS
     for _, p in ipairs(activeParams) do tmpS[p] = cur[p] end
     tmpS.concave = tmpS.feeder
 
-    local strat = self.harvestStrategy or RHM_CombineMemory.STRATEGY_BALANCED
+    local strat = self.harvestStrategy or RH_CombineMemory.STRATEGY_BALANCED
     local stratOpt = self:computeOptimalForStrategy(cropName, ctx, strat)
 
     local function scoreEval(r)
         if not r then return 0.0 end
-        if strat == RHM_CombineMemory.STRATEGY_PURITY then
+        if strat == RH_CombineMemory.STRATEGY_PURITY then
             return r.sepLossPct * 1.4 + r.clnLossPct * 1.4
                 + math.max(0.0, r.impurityPct - 1.0) * 2.2
                 + math.max(0.0, r.crackedPct - 1.0) * 2.2
                 + math.max(0.0, r.tailingsPct - 22.0) * 0.08
                 + r.effPenalty * 0.18
-        elseif strat == RHM_CombineMemory.STRATEGY_THROUGHPUT then
+        elseif strat == RH_CombineMemory.STRATEGY_THROUGHPUT then
             return r.sepLossPct * 2.0 + r.clnLossPct * 2.0
                 + math.max(0.0, r.impurityPct - 1.5) * 0.9
                 + math.max(0.0, r.crackedPct - 1.8) * 0.9
@@ -630,49 +630,49 @@ function RHM_CombineMemory:computeAdvisorHints(cropName, context)
     -- Root-cause advice key tailored by machine type
     local mType = self.machineType
     if not best1Param then
-        adv.msgKey = "rhm_adv_optimal"
+        adv.msgKey = "rh_adv_optimal"
         adv.msgFallback = "Settings balanced for current field"
     elseif mType == "root" then
         if best1Param == "fan" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_root_fan_up" or "rhm_adv_root_fan_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_root_fan_up" or "rh_adv_root_fan_dn"
             adv.msgFallback = (best1Dir > 0) and "Dirt tare high: raise airflow" or "Excess loss: reduce airflow"
         elseif best1Param == "rotor" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_root_rot_up" or "rhm_adv_root_rot_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_root_rot_up" or "rh_adv_root_rot_dn"
             adv.msgFallback = (best1Dir > 0) and "Dirty tubers: speed up rollers" or "Bruising high: slow rollers"
         else
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_root_fdr_up" or "rhm_adv_root_fdr_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_root_fdr_up" or "rh_adv_root_fdr_dn"
             adv.msgFallback = (best1Dir > 0) and "Increase intake flow" or "Reduce intake speed"
         end
     elseif mType == "grape" or mType == "olive" then
         if best1Param == "rotor" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_spec_rot_up" or "rhm_adv_spec_rot_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_spec_rot_up" or "rh_adv_spec_rot_dn"
             adv.msgFallback = (best1Dir > 0) and "Unpicked fruit: raise shaker" or "Bruised fruit: soften shaker"
         elseif best1Param == "fan" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_spec_fan_up" or "rhm_adv_spec_fan_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_spec_fan_up" or "rh_adv_spec_fan_dn"
             adv.msgFallback = (best1Dir > 0) and "Leaves high: raise extractor fan" or "Fruit blowout: lower fan"
         else
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_spec_fdr_up" or "rhm_adv_spec_fdr_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_spec_fdr_up" or "rh_adv_spec_fdr_dn"
             adv.msgFallback = (best1Dir > 0) and "Raise conveyor speed" or "Slow conveyor speed"
         end
     elseif mType == "forage" then
-        adv.msgKey = (best1Dir > 0) and "rhm_adv_forage_up" or "rhm_adv_forage_dn"
+        adv.msgKey = (best1Dir > 0) and "rh_adv_forage_up" or "rh_adv_forage_dn"
         adv.msgFallback = (best1Dir > 0) and "Raise speed for current biomass" or "Lower speed to save power"
     else
         -- Grain
         if best1Param == "fan" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_fan_up" or "rhm_adv_fan_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_fan_up" or "rh_adv_fan_dn"
             adv.msgFallback = (best1Dir > 0) and "Chaff/trash high: raise fan" or "Blowout loss: lower fan"
         elseif best1Param == "rotor" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_rot_up" or "rhm_adv_rot_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_rot_up" or "rh_adv_rot_dn"
             adv.msgFallback = (best1Dir > 0) and "Under-threshed: raise rotor" or "Cracked grain: lower rotor"
         elseif best1Param == "feeder" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_conc_up" or "rhm_adv_conc_dn"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_conc_up" or "rh_adv_conc_dn"
             adv.msgFallback = (best1Dir > 0) and "Pinched grain: widen concave" or "Unthreshed heads: tighten concave"
         elseif best1Param == "upperSieve" then
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_up_open" or "rhm_adv_up_close"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_up_open" or "rh_adv_up_close"
             adv.msgFallback = (best1Dir > 0) and "Shoe spill: open upper sieve" or "High tailings: close upper sieve"
         else
-            adv.msgKey = (best1Dir > 0) and "rhm_adv_lo_open" or "rhm_adv_lo_close"
+            adv.msgKey = (best1Dir > 0) and "rh_adv_lo_open" or "rh_adv_lo_close"
             adv.msgFallback = (best1Dir > 0) and "Tailings high: open lower sieve" or "Impurity high: close lower sieve"
         end
     end
@@ -681,7 +681,7 @@ end
 
 ---EN: Evaluates physical subsystem symptom diagnostics for SEPARATION and CLEANING.
 ---UA: Оцінює фізичну діагностику вузлів SEPARATION та CLEANING.
-function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
+function RH_CombineMemory:getSubsystemDiagnostics(cropName, context)
     cropName = cropName or self.currentCrop
     if not cropName then return nil end
     local ctx = self:_fillLiveContext(context)
@@ -704,24 +704,24 @@ function RHM_CombineMemory:getSubsystemDiagnostics(cropName, context)
     out.sepSeverity = sepSev
     out.clnSeverity = clnSev
     if sepSev == 0 then
-        out.sepStatus = diagText("rhm_diag_optimal", "OPTIMAL")
+        out.sepStatus = diagText("rh_diag_optimal", "OPTIMAL")
     elseif adv and (adv.dirs.rotor == 1 or adv.dirs.feeder == -1) then
-        out.sepStatus = diagText("rhm_diag_sep_under", "UNDER-THRESH / SLUG RISK")
+        out.sepStatus = diagText("rh_diag_sep_under", "UNDER-THRESH / SLUG RISK")
     elseif adv and (adv.dirs.rotor == -1 or adv.dirs.feeder == 1) then
-        out.sepStatus = diagText("rhm_diag_sep_over", "OVER-SPEED / GRAIN CRACK")
+        out.sepStatus = diagText("rh_diag_sep_over", "OVER-SPEED / GRAIN CRACK")
     else
-        out.sepStatus = diagText("rhm_diag_sep_wide", "SEP LOSS ELEVATED")
+        out.sepStatus = diagText("rh_diag_sep_wide", "SEP LOSS ELEVATED")
     end
     if clnSev == 0 then
-        out.clnStatus = diagText("rhm_diag_optimal", "OPTIMAL")
+        out.clnStatus = diagText("rh_diag_optimal", "OPTIMAL")
     elseif adv and adv.dirs.fan == -1 then
-        out.clnStatus = diagText("rhm_diag_cln_high_air", "HIGH AIRFLOW / BLOWOUT LOSS")
+        out.clnStatus = diagText("rh_diag_cln_high_air", "HIGH AIRFLOW / BLOWOUT LOSS")
     elseif adv and adv.dirs.fan == 1 then
-        out.clnStatus = diagText("rhm_diag_cln_low_air", "LOW AIRFLOW / CHAFF MAT")
+        out.clnStatus = diagText("rh_diag_cln_low_air", "LOW AIRFLOW / CHAFF MAT")
     elseif adv and (adv.dirs.upperSieve == 1 or adv.dirs.lowerSieve == 1) then
-        out.clnStatus = diagText("rhm_diag_cln_tight", "SIEVES TIGHT / TAILINGS OVERFLOW")
+        out.clnStatus = diagText("rh_diag_cln_tight", "SIEVES TIGHT / TAILINGS OVERFLOW")
     else
-        out.clnStatus = diagText("rhm_diag_cln_wide", "SIEVES WIDE / TRASH IN TANK")
+        out.clnStatus = diagText("rh_diag_cln_wide", "SIEVES WIDE / TRASH IN TANK")
     end
     return out
 end

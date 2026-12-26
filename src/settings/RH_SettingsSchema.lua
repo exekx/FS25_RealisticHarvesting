@@ -1,5 +1,5 @@
 -- EN: Single source of truth for server & client settings schema, types, bounds, and defaults.
---     Used identically by XML persistence (RHM_SettingsManager) and MP sync (RHM_SettingsSyncEvent).
+--     Used identically by XML persistence (RH_SettingsManager) and MP sync (RH_SettingsSyncEvent).
 --     IMPORTANT: Array ordering in SERVER_SETTINGS MUST remain synchronized between server & client.
 -- UA: Єдине джерело істини для схеми, типів, меж і дефолтів серверних та клієнтських налаштувань.
 --     Використовується однаково в XML-збереженні та MP-синхронізації.

@@ -1,6 +1,6 @@
 -- EN: Input utility for managing camera rotation and zoom states during GUI interactions.
 -- UA: Утиліта вводу для керування обертанням та масштабуванням камери під час взаємодії з GUI.
-RHMInputUtil = {}
+RH_InputUtil = {}
 
 -- EN: Enable or disable camera rotation for all cameras on a vehicle.
 --     Saves original isRotatable states and restores them cleanly.
@@ -10,7 +10,7 @@ RHMInputUtil = {}
 --     Зберігає оригінальні стани isRotatable та чисто їх відновлює.
 --     НЕ обнуляє camera.rotSpeed, зберігаючи коректний стан зовнішніх систем керування.
 --     Суворо підтримує allowTranslation = false для салонних камер для запобігання колізійному зсуву в будівлях.
-function RHMInputUtil.setCameraRotation(vehicle, enableRotation, savedRotatableInfo)
+function RH_InputUtil.setCameraRotation(vehicle, enableRotation, savedRotatableInfo)
     if not vehicle or not vehicle.spec_enterable or not vehicle.spec_enterable.cameras then
         return
     end
@@ -49,9 +49,9 @@ function RHMInputUtil.setCameraRotation(vehicle, enableRotation, savedRotatableI
 
             -- EN: Safety recover rotSpeed in case it was zeroed by older versions
             -- UA: Безпечне відновлення rotSpeed якщо він був обнулений старими версіями
-            if camera.rotSpeed == 0 and camera._rhmSavedRotSpeed then
-                camera.rotSpeed = camera._rhmSavedRotSpeed
-                camera._rhmSavedRotSpeed = nil
+            if camera.rotSpeed == 0 and camera._rhSavedRotSpeed then
+                camera.rotSpeed = camera._rhSavedRotSpeed
+                camera._rhSavedRotSpeed = nil
             end
             savedRotatableInfo[camera] = nil
         else
@@ -69,7 +69,7 @@ end
 
 -- EN: Enable or disable camera zoom (mouse wheel) for all cameras on a vehicle.
 -- UA: Вмикає або вимикає масштабування камери (колесо миші) для всіх камер транспортного засобу.
-function RHMInputUtil.setCameraZoom(vehicle, enableZoom, savedZoomInfo)
+function RH_InputUtil.setCameraZoom(vehicle, enableZoom, savedZoomInfo)
     if not vehicle or not vehicle.spec_enterable or not vehicle.spec_enterable.cameras then
         return
     end
@@ -106,4 +106,4 @@ function RHMInputUtil.setCameraZoom(vehicle, enableZoom, savedZoomInfo)
     return savedZoomInfo
 end
 
-rhm_log("RHM [UI]: [OK] RHMInputUtil loaded")
+rh_log("RH [UI]: [OK] RH_InputUtil loaded")

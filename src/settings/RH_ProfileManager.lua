@@ -4,16 +4,16 @@
 -- UA: Керує глобальними профілями налаштувань культур, збережених у папці modSettings FS25.
 --     Профілі зберігають налаштування комбайна для кожної культури (вентилятор, ротор, решета, подача),
 --     які гравець зберіг вручну, і перезавантажуються між ігровими сесіями.
-RHM_ProfileManager = {}
-local ProfileManager_mt = Class(RHM_ProfileManager)
+RH_ProfileManager = {}
+local ProfileManager_mt = Class(RH_ProfileManager)
 
 -- EN: XML root tag path used within the profiles XML file.
 -- UA: Шлях кореневого тегу XML, що використовується у файлі профілів.
-RHM_ProfileManager.XMLTAG = "realisticHarvestingProfiles.profiles"
+RH_ProfileManager.XMLTAG = "realisticHarvestingProfiles.profiles"
 
--- EN: Creates a new RHM_ProfileManager instance with empty profile tables.
--- UA: Створює новий екземпляр RHM_ProfileManager з порожніми таблицями профілів.
-function RHM_ProfileManager.new()
+-- EN: Creates a new RH_ProfileManager instance with empty profile tables.
+-- UA: Створює новий екземпляр RH_ProfileManager з порожніми таблицями профілів.
+function RH_ProfileManager.new()
     local self = setmetatable({}, ProfileManager_mt)
     self.profiles = {}
     self.namedProfiles = {}
@@ -25,38 +25,38 @@ end
 --     Creates the modSettings and mod-specific subdirectory if they do not exist yet.
 -- UA: Повертає абсолютний шлях до XML-файлу профілів у директорії modSettings.
 --     Створює директорії modSettings і підпапку мода, якщо вони ще не існують.
-function RHM_ProfileManager:getXmlFilePath()
+function RH_ProfileManager:getXmlFilePath()
     local userPath = getUserProfileAppPath()
     if not userPath then
-        rhm_log("RHM [RHMSettings]: RHM: ERROR - Cannot get user profile path for profiles")
+        rh_log("RH [RH_Settings]: RH: ERROR - Cannot get user profile path for profiles")
         return nil
     end
 
     local modSettingsPath = userPath .. "modSettings"
-    local rhmPath = modSettingsPath .. "/FS25_RealisticHarvesting"
+    local rhPath = modSettingsPath .. "/FS25_RealisticHarvesting"
 
     if not fileExists(modSettingsPath) then
         createFolder(modSettingsPath)
     end
 
-    if not fileExists(rhmPath) then
-        createFolder(rhmPath)
+    if not fileExists(rhPath) then
+        createFolder(rhPath)
     end
 
-    return rhmPath .. "/profiles.xml"
+    return rhPath .. "/profiles.xml"
 end
 
 -- EN: Loads all crop profiles and named profiles from the XML file into memory.
 --     Returns false if the file does not exist yet (first launch).
 -- UA: Завантажує всі профілі культур та іменовані збереження з XML-файлу в пам'ять.
 --     Повертає false, якщо файл ще не існує (перший запуск).
-function RHM_ProfileManager:loadProfiles()
+function RH_ProfileManager:loadProfiles()
     local xmlPath = self:getXmlFilePath()
     if not xmlPath or not fileExists(xmlPath) then
         return false
     end
 
-    local xml = XMLFile.load("RHM_Profiles", xmlPath)
+    local xml = XMLFile.load("RH_Profiles", xmlPath)
     if xml then
         self.profiles = {}
         self.namedProfiles = {}
@@ -149,7 +149,7 @@ function RHM_ProfileManager:loadProfiles()
         end
 
         xml:delete()
-        rhm_log(string.format("RHM [RHMSettings]: RHM: Loaded %d named profiles and %d crop profiles from %s", #self.namedProfiles, i, xmlPath))
+        rh_log(string.format("RH [RH_Settings]: RH: Loaded %d named profiles and %d crop profiles from %s", #self.namedProfiles, i, xmlPath))
         return true
     end
     return false
@@ -157,11 +157,11 @@ end
 
 -- EN: Saves all currently loaded profiles and named profiles back to the XML file on disk.
 -- UA: Зберігає всі завантажені профілі та іменовані записи назад у XML-файл на диску.
-function RHM_ProfileManager:saveProfiles()
+function RH_ProfileManager:saveProfiles()
     local xmlPath = self:getXmlFilePath()
     if not xmlPath then return false end
 
-    local xml = XMLFile.create("RHM_Profiles", xmlPath, "realisticHarvestingProfiles")
+    local xml = XMLFile.create("RH_Profiles", xmlPath, "realisticHarvestingProfiles")
     if xml then
         if self.legacyMigrated then
             xml:setBool("realisticHarvestingProfiles#legacyMigrated", true)
@@ -206,7 +206,7 @@ function RHM_ProfileManager:saveProfiles()
 
         xml:save()
         xml:delete()
-        rhm_log(string.format("RHM [RHMSettings]: RHM: Saved %d named profiles and %d crop profiles to %s", #self.namedProfiles, i, xmlPath))
+        rh_log(string.format("RH [RH_Settings]: RH: Saved %d named profiles and %d crop profiles to %s", #self.namedProfiles, i, xmlPath))
         return true
     end
     return false
@@ -214,7 +214,7 @@ end
 
 -- EN: Returns all saved named profiles, optionally filtered by cropName.
 -- UA: Повертає список збережених іменованих профілів, опціонально відфільтрованих за культурою.
-function RHM_ProfileManager:getNamedProfiles(cropFilter)
+function RH_ProfileManager:getNamedProfiles(cropFilter)
     if not cropFilter or cropFilter == "" or cropFilter == "ALL" then
         return self.namedProfiles or {}
     end
@@ -231,7 +231,7 @@ end
 
 -- EN: Saves or overwrites a named profile with custom player title and crop.
 -- UA: Зберігає або перезаписує іменований профіль з назвою гравця та культурою.
-function RHM_ProfileManager:saveNamedProfile(name, cropName, settings)
+function RH_ProfileManager:saveNamedProfile(name, cropName, settings)
     if not cropName or not settings then return false end
     if tostring(cropName):sub(1, 8) == "FACTORY_" then return false end
 
@@ -279,7 +279,7 @@ end
 
 -- EN: Deletes a named profile by its ID or index.
 -- UA: Видаляє іменований профіль за його ID або індексом.
-function RHM_ProfileManager:deleteNamedProfile(idOrIndex)
+function RH_ProfileManager:deleteNamedProfile(idOrIndex)
     if not idOrIndex then return false end
     if type(idOrIndex) == "string" and idOrIndex:sub(1, 8) == "FACTORY_" then
         return false
@@ -330,7 +330,7 @@ end
 
 -- EN: Returns the profile for a specific crop name, or nil if none is saved.
 -- UA: Повертає профіль для конкретної назви культури, або nil якщо профілю немає.
-function RHM_ProfileManager:getProfile(cropName)
+function RH_ProfileManager:getProfile(cropName)
     if not cropName then return nil end
     local prof = self.profiles[cropName]
     if prof then return prof end
@@ -339,8 +339,8 @@ function RHM_ProfileManager:getProfile(cropName)
     prof = self.profiles[rawUpper]
     if prof then return prof end
 
-    if RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
-        local canon = RHM_CombineSettingsDatabase:getCanonicalCropName(cropName)
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName then
+        local canon = RH_CombineSettingsDatabase:getCanonicalCropName(cropName)
         if canon then
             prof = self.profiles[canon] or self.profiles[canon:upper()]
             if prof then return prof end
@@ -361,7 +361,7 @@ end
 --     Immediately persists the change to the XML file.
 -- UA: Зберігає або перезаписує профіль для конкретної культури з заданими налаштуваннями.
 --     Негайно зберігає зміну у XML-файл.
-function RHM_ProfileManager:saveProfile(cropName, settings)
+function RH_ProfileManager:saveProfile(cropName, settings)
     if not cropName or not settings then return false end
 
     local saved = {
@@ -387,27 +387,27 @@ end
 --     Never written to profiles.xml and never returned by getProfile().
 -- UA: Динамічно генерує вбудовані заводські пресети (тільки для читання) для всіх культур, сумісних із машиною.
 --     Ніколи не записуються у profiles.xml і не повертаються getProfile().
-function RHM_ProfileManager:getFactoryProfiles(machineType, vehicle, cropFilter)
+function RH_ProfileManager:getFactoryProfiles(machineType, vehicle, cropFilter)
     local out = {}
-    if not RHM_CombineSettingsDatabase or not RHM_CombineSettingsDatabase.getCropNamesForMachineType
-        or not RHM_CombineSettingsDatabase.getFactoryPresetForCrop then
+    if not RH_CombineSettingsDatabase or not RH_CombineSettingsDatabase.getCropNamesForMachineType
+        or not RH_CombineSettingsDatabase.getFactoryPresetForCrop then
         return out
     end
     local mType = machineType or "grain"
     local filterCanon = nil
     if cropFilter and cropFilter ~= "" and cropFilter ~= "ALL" then
-        filterCanon = RHM_CombineSettingsDatabase:getCanonicalCropName(cropFilter) or string.upper(tostring(cropFilter))
+        filterCanon = RH_CombineSettingsDatabase:getCanonicalCropName(cropFilter) or string.upper(tostring(cropFilter))
     end
-    local cropNames = RHM_CombineSettingsDatabase:getCropNamesForMachineType(mType, vehicle)
+    local cropNames = RH_CombineSettingsDatabase:getCropNamesForMachineType(mType, vehicle)
     local ctx = { machineType = mType, skipEnvOffsets = true }
     for _, cropName in ipairs(cropNames) do
-        local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(cropName) or string.upper(tostring(cropName))
+        local canonical = RH_CombineSettingsDatabase:getCanonicalCropName(cropName) or string.upper(tostring(cropName))
         if not filterCanon or canonical == filterCanon then
-            local preset = RHM_CombineSettingsDatabase:getFactoryPresetForCrop(canonical, ctx)
+            local preset = RH_CombineSettingsDatabase:getFactoryPresetForCrop(canonical, ctx)
             if preset then
                 local title = canonical
-                if RHM_CombineSettingsDatabase.getCropDisplayName then
-                    title = RHM_CombineSettingsDatabase:getCropDisplayName(canonical) or canonical
+                if RH_CombineSettingsDatabase.getCropDisplayName then
+                    title = RH_CombineSettingsDatabase:getCropDisplayName(canonical) or canonical
                 end
                 table.insert(out, {
                     id = "FACTORY_" .. canonical,
@@ -426,7 +426,7 @@ end
 
 -- EN: Returns user-saved named profiles followed by read-only built-in factory presets for GUI lists.
 -- UA: Повертає збережені профілі користувача та вбудовані заводські пресети для відображення у списках GUI.
-function RHM_ProfileManager:getDisplayProfiles(cropFilter, machineType, vehicle)
+function RH_ProfileManager:getDisplayProfiles(cropFilter, machineType, vehicle)
     local list = {}
     local userList = self:getNamedProfiles(cropFilter)
     for _, prof in ipairs(userList) do

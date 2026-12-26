@@ -1,19 +1,19 @@
--- EN: Lightweight zero-allocation performance profiler for Realistic Harvesting (console: 'rhmPerf').
---     Initializes the shared RHM_DiagnosticTool / RH_Diagnostics namespace.
--- UA: Легкий профайлер продуктивності без алокацій для Realistic Harvesting (консоль: 'rhmPerf').
---     Ініціалізує спільний простір імен RHM_DiagnosticTool / RH_Diagnostics.
+-- EN: Lightweight zero-allocation performance profiler for Realistic Harvesting (console: 'rhPerf').
+--     Initializes the shared RH_DiagnosticTool / RH_Diagnostics namespace.
+-- UA: Легкий профайлер продуктивності без алокацій для Realistic Harvesting (консоль: 'rhPerf').
+--     Ініціалізує спільний простір імен RH_DiagnosticTool / RH_Diagnostics.
 
-RHM_DiagnosticTool = RHM_DiagnosticTool or {}
-RH_Diagnostics = RHM_DiagnosticTool
+RH_DiagnosticTool = RH_DiagnosticTool or {}
+RH_Diagnostics = RH_DiagnosticTool
 
--- Lightweight Zero-Allocation Performance Profiler (console: 'rhmPerf')
-RHM_DiagnosticTool.isPerfEnabled = false
-RHM_DiagnosticTool.perfIntervalMs = 5000
-RHM_DiagnosticTool.perfTimer = 0
-RHM_DiagnosticTool.perfFrames = 0
-RHM_DiagnosticTool.perfFrameDtSum = 0
-RHM_DiagnosticTool.perfMaxFrameDt = 0
-RHM_DiagnosticTool.lastPerfSummary = ""
+-- Lightweight Zero-Allocation Performance Profiler (console: 'rhPerf')
+RH_DiagnosticTool.isPerfEnabled = false
+RH_DiagnosticTool.perfIntervalMs = 5000
+RH_DiagnosticTool.perfTimer = 0
+RH_DiagnosticTool.perfFrames = 0
+RH_DiagnosticTool.perfFrameDtSum = 0
+RH_DiagnosticTool.perfMaxFrameDt = 0
+RH_DiagnosticTool.lastPerfSummary = ""
 
 local PERF_BUCKET_NAMES = {
     "mgrUpdate", "mgrDraw", "hudDraw", "diagDraw",
@@ -36,7 +36,7 @@ for _, name in ipairs(PERF_COUNTER_NAMES) do
     PERF_COUNTERS[name] = 0
 end
 
-function RHM_DiagnosticTool.perfSample(bucketName, elapsedMs)
+function RH_DiagnosticTool.perfSample(bucketName, elapsedMs)
     local b = PERF_BUCKETS[bucketName]
     if b ~= nil and elapsedMs ~= nil and elapsedMs >= 0 then
         b.totalMs = b.totalMs + elapsedMs
@@ -47,14 +47,14 @@ function RHM_DiagnosticTool.perfSample(bucketName, elapsedMs)
     end
 end
 
-function RHM_DiagnosticTool.perfCount(counterName, delta)
+function RH_DiagnosticTool.perfCount(counterName, delta)
     local cur = PERF_COUNTERS[counterName]
     if cur ~= nil then
         PERF_COUNTERS[counterName] = cur + (delta or 1)
     end
 end
 
-function RHM_DiagnosticTool:resetPerfCounters()
+function RH_DiagnosticTool:resetPerfCounters()
     self.perfTimer = 0
     self.perfFrames = 0
     self.perfFrameDtSum = 0
@@ -70,7 +70,7 @@ function RHM_DiagnosticTool:resetPerfCounters()
     end
 end
 
-function RHM_DiagnosticTool:flushPerfReport()
+function RH_DiagnosticTool:flushPerfReport()
     local elapsedSec = math.max(0.001, (self.perfTimer or 0) * 0.001)
     local frames = math.max(1, self.perfFrames or 1)
     local avgFPS = (self.perfFrameDtSum > 0) and (self.perfFrames * 1000.0 / self.perfFrameDtSum) or 0
@@ -88,8 +88,8 @@ function RHM_DiagnosticTool:flushPerfReport()
         or (g_currentMission and g_currentMission.vehicles)
     if vehicleList ~= nil then
         for _, v in ipairs(vehicleList) do
-            local spec = v and v.spec_rhm_Combine
-            if spec and spec.isRhmCombine == true then
+            local spec = v and v.spec_rh_Combine
+            if spec and spec.isRhCombine == true then
                 totalCombines = totalCombines + 1
                 local isOn = (v.getIsTurnedOn and v:getIsTurnedOn()) or (v.spec_combine and v.spec_combine.isThreshing)
                 if isOn or spec.isActivelyHarvesting or ((spec.data and spec.data.clogLevel or 0) > 0.1) then
@@ -117,16 +117,16 @@ function RHM_DiagnosticTool:flushPerfReport()
     local bNetR = PERF_BUCKETS.netRead
     local bNetW = PERF_BUCKETS.netWrite
 
-    local rhmTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs + bFGui.totalMs + bMGui.totalMs
-    local rhmFrameMs = rhmTotalMs / frames
-    local rhmPct = (avgFrameMs > 0.01) and ((rhmFrameMs / avgFrameMs) * 100.0) or 0
+    local rhTotalMs = bMgrUpd.totalMs + bMgrDrw.totalMs + bHudDrw.totalMs + bCli.totalMs + bSrv.totalMs + bCut.totalMs + bNetR.totalMs + bNetW.totalMs + bFGui.totalMs + bMGui.totalMs
+    local rhFrameMs = rhTotalMs / frames
+    local rhPct = (avgFrameMs > 0.01) and ((rhFrameMs / avgFrameMs) * 100.0) or 0
 
     local l1 = string.format(
-        "Info: RHM_Perf [%s | Combines:%d (active:%d) | Win:%.1fs] FPS: %.1f (min %.1f, maxFrame %.1fms) | RHM Total: %.2fms/f (%.1f%%)",
-        roleTag, totalCombines, activeCombines, elapsedSec, avgFPS, minFPS, self.perfMaxFrameDt or 0, rhmFrameMs, rhmPct
+        "Info: RH_Perf [%s | Combines:%d (active:%d) | Win:%.1fs] FPS: %.1f (min %.1f, maxFrame %.1fms) | RH Total: %.2fms/f (%.1f%%)",
+        roleTag, totalCombines, activeCombines, elapsedSec, avgFPS, minFPS, self.perfMaxFrameDt or 0, rhFrameMs, rhPct
     )
     local l2 = string.format(
-        "Info: RHM_Perf   [Client/UI ms/f] MgrUpd:%.2f(pk %.2f) | MgrDrw:%.2f(pk %.2f) | HUD:%.2f(pk %.2f) | Diag:%.2f | CombCli:%.2f(%.0f/s,pk %.2f) | Cut:%.2f(%.0f/s)",
+        "Info: RH_Perf   [Client/UI ms/f] MgrUpd:%.2f(pk %.2f) | MgrDrw:%.2f(pk %.2f) | HUD:%.2f(pk %.2f) | Diag:%.2f | CombCli:%.2f(%.0f/s,pk %.2f) | Cut:%.2f(%.0f/s)",
         bMgrUpd.totalMs / frames, bMgrUpd.maxMs,
         bMgrDrw.totalMs / frames, bMgrDrw.maxMs,
         bHudDrw.totalMs / frames, bHudDrw.maxMs,
@@ -135,14 +135,14 @@ function RHM_DiagnosticTool:flushPerfReport()
         bCut.totalMs / frames, bCut.calls / elapsedSec
     )
     local l3 = string.format(
-        "Info: RHM_Perf   [Server/Sim ms/f] CombSrv:%.2f(%.0f/s,pk %.2f) | LoadCalc:%.2f(%.0f/s,pk %.2f) | LookAhead:%.2f(%.0f/s,pk %.2f) | Tracker:%.2f(%.0f/s)",
+        "Info: RH_Perf   [Server/Sim ms/f] CombSrv:%.2f(%.0f/s,pk %.2f) | LoadCalc:%.2f(%.0f/s,pk %.2f) | LookAhead:%.2f(%.0f/s,pk %.2f) | Tracker:%.2f(%.0f/s)",
         bSrv.totalMs / frames, bSrv.calls / elapsedSec, bSrv.maxMs,
         bLoad.totalMs / frames, bLoad.calls / elapsedSec, bLoad.maxMs,
         bLook.totalMs / frames, bLook.calls / elapsedSec, bLook.maxMs,
         bTrk.totalMs / frames, bTrk.calls / elapsedSec
     )
     local l4 = string.format(
-        "Info: RHM_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | "
+        "Info: RH_Perf   [Net & Calls/s] NetRd:%.1f/s(%.2fms,pk %.2f) | NetWr:%.1f/s(%.2fms,pk %.2f) | "
         .. "ActVis:%.1f/s | DblSync:%.1f/s | SndAttr:%.1f/s | Dirty:%.1f/s | CutScan:%.1f/s | Weed:%.1f/s | Nearby:%.1f/s",
         PERF_COUNTERS.netReadPkts / elapsedSec, bNetR.totalMs / frames, bNetR.maxMs,
         PERF_COUNTERS.netWritePkts / elapsedSec, bNetW.totalMs / frames, bNetW.maxMs,
@@ -156,7 +156,7 @@ function RHM_DiagnosticTool:flushPerfReport()
     )
 
     local l5 = string.format(
-        "Info: RHM_Perf   [Scanner/Map/GUI ms/f] FieldScan:%.2f(pk %.2f) | MoistMap:%.2f(pk %.2f) | MoistSys:%.2f(pk %.2f) | FieldsGUI:%.2f(%.1f/s,pk %.2f) | MapGUI:%.2f(pk %.2f)",
+        "Info: RH_Perf   [Scanner/Map/GUI ms/f] FieldScan:%.2f(pk %.2f) | MoistMap:%.2f(pk %.2f) | MoistSys:%.2f(pk %.2f) | FieldsGUI:%.2f(%.1f/s,pk %.2f) | MapGUI:%.2f(pk %.2f)",
         bFScan.totalMs / frames, bFScan.maxMs,
         bMMap.totalMs / frames, bMMap.maxMs,
         bMSys.totalMs / frames, bMSys.maxMs,
@@ -166,19 +166,19 @@ function RHM_DiagnosticTool:flushPerfReport()
 
     local diagHint = nil
     if (PERF_COUNTERS.actionVis / elapsedSec) > 5.0 then
-        diagHint = string.format("Info: RHM_Perf   [DIAG] High InputBinding visibility churn (%.1f/s) -> check F1 prompt state caching.", PERF_COUNTERS.actionVis / elapsedSec)
+        diagHint = string.format("Info: RH_Perf   [DIAG] High InputBinding visibility churn (%.1f/s) -> check F1 prompt state caching.", PERF_COUNTERS.actionVis / elapsedSec)
     elseif (bHudDrw.totalMs / frames) > 1.5 or (bMgrDrw.totalMs / frames) > 1.5 then
-        diagHint = "Info: RHM_Perf   [DIAG] Elevated UI/HUD draw time -> check RHM_DraggableHUD or diagnostic overlay rendering."
+        diagHint = "Info: RH_Perf   [DIAG] Elevated UI/HUD draw time -> check RH_DraggableHUD or diagnostic overlay rendering."
     elseif (bFScan.totalMs / frames) > 2.0 or (bMMap.totalMs / frames) > 2.0 then
-        diagHint = "Info: RHM_Perf   [DIAG] Elevated FieldScanner/MoistureMap time -> check active map scan or bake budget."
+        diagHint = "Info: RH_Perf   [DIAG] Elevated FieldScanner/MoistureMap time -> check active map scan or bake budget."
     elseif (bFGui.totalMs / frames) > 1.5 or (bMGui.totalMs / frames) > 1.5 then
-        diagHint = "Info: RHM_Perf   [DIAG] Elevated Shift+J menu time -> check Farm Fields or RH Map refresh rate."
+        diagHint = "Info: RH_Perf   [DIAG] Elevated Shift+J menu time -> check Farm Fields or RH Map refresh rate."
     elseif (bCli.totalMs / frames) > 1.0 then
-        diagHint = "Info: RHM_Perf   [DIAG] Elevated client combine tick -> check non-entered combine gating or dashboard sync."
+        diagHint = "Info: RH_Perf   [DIAG] Elevated client combine tick -> check non-entered combine gating or dashboard sync."
     elseif (bLoad.totalMs / frames) > 1.5 or (bLook.totalMs / frames) > 1.0 then
-        diagHint = "Info: RHM_Perf   [DIAG] Elevated server physics/density-map scan -> check LookAhead or weed sampling rate."
-    elseif isCli and rhmFrameMs < 1.0 and avgFPS > 0 and avgFPS < 45 then
-        diagHint = "Info: RHM_Perf   [DIAG] RHM Lua time is <1.0ms/frame despite low FPS -> check Net/Calls/s above or other mods/GPU."
+        diagHint = "Info: RH_Perf   [DIAG] Elevated server physics/density-map scan -> check LookAhead or weed sampling rate."
+    elseif isCli and rhFrameMs < 1.0 and avgFPS > 0 and avgFPS < 45 then
+        diagHint = "Info: RH_Perf   [DIAG] RH Lua time is <1.0ms/frame despite low FPS -> check Net/Calls/s above or other mods/GPU."
     end
 
     print(l1)
@@ -197,8 +197,8 @@ function RHM_DiagnosticTool:flushPerfReport()
     self:appendLinesToSession(outLines)
 
     self.lastPerfSummary = string.format(
-        "PERF %.0f FPS (min %.0f) | RHM %.2fms/f | Cli:%.2f HUD:%.2f Net:%.1f/s",
-        avgFPS, minFPS, rhmFrameMs, bCli.totalMs / frames, bHudDrw.totalMs / frames,
+        "PERF %.0f FPS (min %.0f) | RH %.2fms/f | Cli:%.2f HUD:%.2f Net:%.1f/s",
+        avgFPS, minFPS, rhFrameMs, bCli.totalMs / frames, bHudDrw.totalMs / frames,
         (PERF_COUNTERS.netReadPkts + PERF_COUNTERS.netWritePkts) / elapsedSec
     )
 
@@ -285,12 +285,12 @@ local COL = {
 }
 
 -- Shared diagnostic lookup tables for RH_Diagnostics & RH_DiagnosticOverlay
-RHM_DiagnosticTool.CLOG_STATE_NAMES = CLOG_STATE_NAMES
-RHM_DiagnosticTool.CLOG_CAUSE_NAMES = CLOG_CAUSE_NAMES
-RHM_DiagnosticTool.CLOG_MODE_NAMES = CLOG_MODE_NAMES
-RHM_DiagnosticTool.MOTOR_DIFF_NAMES = MOTOR_DIFF_NAMES
-RHM_DiagnosticTool.LOSS_DIFF_NAMES = LOSS_DIFF_NAMES
-RHM_DiagnosticTool.CLOG_SENS_NAMES = CLOG_SENS_NAMES
-RHM_DiagnosticTool.CLOG_FACTORS_NAMES = CLOG_FACTORS_NAMES
-RHM_DiagnosticTool.AI_TUNING_NAMES = AI_TUNING_NAMES
-RHM_DiagnosticTool.COL = COL
+RH_DiagnosticTool.CLOG_STATE_NAMES = CLOG_STATE_NAMES
+RH_DiagnosticTool.CLOG_CAUSE_NAMES = CLOG_CAUSE_NAMES
+RH_DiagnosticTool.CLOG_MODE_NAMES = CLOG_MODE_NAMES
+RH_DiagnosticTool.MOTOR_DIFF_NAMES = MOTOR_DIFF_NAMES
+RH_DiagnosticTool.LOSS_DIFF_NAMES = LOSS_DIFF_NAMES
+RH_DiagnosticTool.CLOG_SENS_NAMES = CLOG_SENS_NAMES
+RH_DiagnosticTool.CLOG_FACTORS_NAMES = CLOG_FACTORS_NAMES
+RH_DiagnosticTool.AI_TUNING_NAMES = AI_TUNING_NAMES
+RH_DiagnosticTool.COL = COL

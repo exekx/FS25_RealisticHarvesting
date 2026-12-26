@@ -1,21 +1,21 @@
--- EN: Vehicle motion, hierarchy, cutter geometry/state, and AI-worker helpers for rhm_Combine.
--- UA: Допоміжні функції руху, ієрархії, геометрії/стану жаток та ШІ-помічника для rhm_Combine.
+-- EN: Vehicle motion, hierarchy, cutter geometry/state, and AI-worker helpers for RH_Combine.
+-- UA: Допоміжні функції руху, ієрархії, геометрії/стану жаток та ШІ-помічника для RH_Combine.
 
-rhm_Combine = rhm_Combine or {}
+RH_Combine = RH_Combine or {}
 
 -- Pre-allocated reusable table for zero-allocation cutter resolution in hot loops
 local _reusableCuttersList = {}
 
 ---EN: Returns true if a local player, MP player, or AI worker is currently occupying or operating this combine.
 ---UA: Повертає true, якщо локальний гравець, гравець у МП або ШІ-помічник зараз перебуває в комбайні чи керує ним.
-function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
+function RH_Combine.isCombineOccupiedOrActive(vehicle, carrier)
     if vehicle == nil then
         return false
     end
     if (vehicle.getIsEntered ~= nil and vehicle:getIsEntered())
         or (vehicle.spec_enterable ~= nil and vehicle.spec_enterable.isEntered == true)
         or (vehicle.getIsControlled ~= nil and vehicle:getIsControlled())
-        or rhm_Combine.isAiWorkerActive(vehicle) then
+        or RH_Combine.isAiWorkerActive(vehicle) then
         return true
     end
     local root = vehicle.rootVehicle
@@ -23,7 +23,7 @@ function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
         if (root.getIsEntered ~= nil and root:getIsEntered())
             or (root.spec_enterable ~= nil and root.spec_enterable.isEntered == true)
             or (root.getIsControlled ~= nil and root:getIsControlled())
-            or rhm_Combine.isAiWorkerActive(root) then
+            or RH_Combine.isAiWorkerActive(root) then
             return true
         end
     end
@@ -31,14 +31,14 @@ function rhm_Combine.isCombineOccupiedOrActive(vehicle, carrier)
         if (carrier.getIsEntered ~= nil and carrier:getIsEntered())
             or (carrier.spec_enterable ~= nil and carrier.spec_enterable.isEntered == true)
             or (carrier.getIsControlled ~= nil and carrier:getIsControlled())
-            or rhm_Combine.isAiWorkerActive(carrier) then
+            or RH_Combine.isAiWorkerActive(carrier) then
             return true
         end
     end
     return false
 end
 
-function rhm_Combine.hasBunkerCrop(vehicle)
+function RH_Combine.hasBunkerCrop(vehicle)
     if vehicle == nil or vehicle.spec_combine == nil or vehicle.getFillUnitFillLevel == nil then
         return false
     end
@@ -52,7 +52,7 @@ function rhm_Combine.hasBunkerCrop(vehicle)
     return (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0) > 1.0
 end
 
-function rhm_Combine.getMotorizedCarrier(vehicle)
+function RH_Combine.getMotorizedCarrier(vehicle)
     if not vehicle then return nil end
     if vehicle.spec_motorized and vehicle.spec_motorized.motor then
         return vehicle
@@ -70,9 +70,9 @@ end
 
 ---EN: Resolves all active cutting headers attached directly to the combine or to its motorized carrier vehicle.
 ---UA: Визначає всі активні жатки, приєднані безпосередньо до комбайна або до його тягача-носія.
-function rhm_Combine.getAllAttachedCutters(vehicle, outTable)
-    if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-        RHM_DiagnosticTool.perfCount("cutterScan", 1)
+function RH_Combine.getAllAttachedCutters(vehicle, outTable)
+    if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+        RH_DiagnosticTool.perfCount("cutterScan", 1)
     end
     local result = outTable or _reusableCuttersList
     for k in pairs(result) do
@@ -109,7 +109,7 @@ function rhm_Combine.getAllAttachedCutters(vehicle, outTable)
     end
 
     -- 4. Modular carrier and system vehicle traversal (e.g. gantry carrier vehicle with mounted combine module)
-    local carrier = rhm_Combine.getMotorizedCarrier(vehicle)
+    local carrier = RH_Combine.getMotorizedCarrier(vehicle)
     if carrier and carrier ~= vehicle and carrier.getAttachedImplements then
         for _, impl in pairs(carrier:getAttachedImplements()) do
             local obj = impl.object
@@ -188,7 +188,7 @@ end
 
 ---EN: Checks if combine is currently driven by an automated worker or helper.
 ---UA: Перевіряє чи комбайном зараз керує наймит або автоматичний помічник.
-function rhm_Combine.isAiWorkerActive(vehicle)
+function RH_Combine.isAiWorkerActive(vehicle)
     if not vehicle then return false end
     if (vehicle.getIsAIActive and vehicle:getIsAIActive() == true) or isUnitExternalAiActive(vehicle) then
         return true
@@ -218,7 +218,7 @@ local function hasRecentForwardCropIntake(vehicle)
     if vehicle == nil then
         return false
     end
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     if spec == nil then
         return false
     end
@@ -227,7 +227,7 @@ local function hasRecentForwardCropIntake(vehicle)
         return false
     end
 
-    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local carrier = (RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
     local physTarget = (carrier ~= vehicle and carrier) or vehicle
     local movDir = physTarget.movingDirection or vehicle.movingDirection or 0
     local speedKmh = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
@@ -244,12 +244,12 @@ local function hasRecentForwardCropIntake(vehicle)
     end
 
     if speedKmh >= 0.8 and movDir >= 0 then
-        if spec._rhmTimeSinceLastHarvest ~= nil and spec._rhmTimeSinceLastHarvest < 0.6 then
+        if spec._rhTimeSinceLastHarvest ~= nil and spec._rhTimeSinceLastHarvest < 0.6 then
             return true
         end
-        if g_currentMission and rhm_Combine.getAllAttachedCutters then
+        if g_currentMission and RH_Combine.getAllAttachedCutters then
             local nowTime = g_currentMission.time
-            local cutters = rhm_Combine.getAllAttachedCutters(vehicle, spec._attachedCuttersBuffer)
+            local cutters = RH_Combine.getAllAttachedCutters(vehicle, spec._attachedCuttersBuffer)
             for cutter, _ in pairs(cutters) do
                 local cutterSpec = cutter.spec_cutter
                 if cutterSpec and cutterSpec.lastAreaBiggerZeroTime and (cutterSpec.lastAreaBiggerZeroTime + 600 >= nowTime) then
@@ -264,8 +264,8 @@ end
 
 ---EN: Checks if vehicle is currently performing a headland turn or transitional maneuver under automated guidance.
 ---UA: Перевіряє чи виконує техніка розворот на краю поля або перехідний маневр під автоматичним керуванням.
-function rhm_Combine.getIsHelperTurning(vehicle)
-    if not vehicle or not rhm_Combine.isAiWorkerActive(vehicle) then
+function RH_Combine.getIsHelperTurning(vehicle)
+    if not vehicle or not RH_Combine.isAiWorkerActive(vehicle) then
         return false
     end
 
@@ -296,12 +296,12 @@ end
 ---EN: Resolves player forward/reverse drive intent accurately across both automatic and manual
 ---    direction-change modes, reversible cabs, and crab-steering carriers.
 ---UA: Точно визначає намір руху вперед/назад для автоматичного та ручного перемикання напрямку.
-function rhm_Combine.getDriveDirectionIntent(vehicle, axisForwardOverride)
+function RH_Combine.getDriveDirectionIntent(vehicle, axisForwardOverride)
     if not vehicle then
         return false, false, false, nil
     end
 
-    local carrier = (rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local carrier = (RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
     local drvVeh = (carrier and carrier.spec_drivable and carrier)
                 or (vehicle and vehicle.spec_drivable and vehicle)
     local motorObj = (carrier and carrier.spec_motorized and carrier.spec_motorized.motor and carrier)
@@ -341,19 +341,19 @@ end
 
 ---EN: Checks if vehicle is driving or maneuvering in reverse. Harvesters NEVER harvest in reverse.
 ---UA: Перевіряє чи комбайн рухається або маневрує назад. Комбайни НІКОЛИ не збирають врожай заднім ходом.
-function rhm_Combine.getIsVehicleReversing(vehicle)
+function RH_Combine.getIsVehicleReversing(vehicle)
     if not vehicle then
         return false
     end
 
-    local spec = vehicle.spec_rhm_Combine
+    local spec = vehicle.spec_rh_Combine
     local cState = spec and ((spec.cloggingSystem and spec.cloggingSystem.clogState) or (spec.data and spec.data.clogState)) or 0
     -- Fast exit: If actively harvesting forward while not jammed, the machine is physically moving forward into standing crop!
     if hasRecentForwardCropIntake(vehicle) then
         return false
     end
 
-    local carrier = (rhm_Combine and rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
     local speedKmh = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
     if speedKmh < 0.2 and carrier and carrier.getLastSpeed then
         speedKmh = carrier:getLastSpeed()
@@ -361,7 +361,7 @@ function rhm_Combine.getIsVehicleReversing(vehicle)
 
     local target = (carrier.spec_drivable and carrier) or (vehicle.spec_drivable and vehicle)
     local revDir = (target and ((target.getReverserDirection and target:getReverserDirection()) or (target.spec_drivable and target.spec_drivable.reverserDirection))) or 1
-    local _, wantsReverse, isManualDir, motor = rhm_Combine.getDriveDirectionIntent(vehicle, nil)
+    local _, wantsReverse, isManualDir, motor = RH_Combine.getDriveDirectionIntent(vehicle, nil)
     local hasCrab = (carrier.spec_crabSteering ~= nil) or (vehicle.spec_crabSteering ~= nil)
 
     if hasCrab then
@@ -420,7 +420,7 @@ end
 ---UA: Надійно перевіряє чи жатка справді складена в транспортне положення.
 ---    Коректно обробляє жатки з ненульовим робочим діапазоном складання (наприклад RR-XL 9x45)
 ---    та самохідні/причіпні комбайни з вбудованим бункером.
-function rhm_Combine.isCutterFoldedForTransit(combine, cutter)
+function RH_Combine.isCutterFoldedForTransit(combine, cutter)
     if not cutter or not cutter.spec_foldable then
         return false
     end
@@ -501,18 +501,18 @@ end
 ---    and native Cutter getIsLowered(true) for trailed/integrated root, potato, and onion harvesters.
 ---UA: Надійно перевіряє чи опущена жатка в робоче положення.
 ---    Враховує неперервність зрізу між пікселями ряду, шарнір навіски, foldMiddleAnimTime та причіпні/вбудовані агрегати.
-function rhm_Combine.getIsCutterLowered(combine, cutter)
+function RH_Combine.getIsCutterLowered(combine, cutter)
     if not cutter then
         return false
     end
 
     -- 1. Helper turning check: Harvesters turning on headlands are NOT lowered for harvesting
-    if rhm_Combine.getIsHelperTurning(combine) or rhm_Combine.getIsHelperTurning(cutter) then
+    if RH_Combine.getIsHelperTurning(combine) or RH_Combine.getIsHelperTurning(cutter) then
         return false
     end
 
     -- 2. Foldable transit check
-    if rhm_Combine.isCutterFoldedForTransit(combine, cutter) then
+    if RH_Combine.isCutterFoldedForTransit(combine, cutter) then
         return false
     end
 
@@ -534,7 +534,7 @@ function rhm_Combine.getIsCutterLowered(combine, cutter)
     end
 
     -- 4. Fast-path: If crop is actively being cut/harvested OR within GIANTS inter-row pixel gap (<= 450ms)
-    local spec = combine and combine.spec_rhm_Combine
+    local spec = combine and combine.spec_rh_Combine
     if spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea) then
         return true
     end
@@ -606,7 +606,7 @@ end
 ---EN: Returns true ONLY when the local client player is physically entered inside this combine
 ---    (or its carrier / rootVehicle for trailed & modular rigs). Never uses getIsControlled().
 ---UA: Повертає true ТІЛЬКИ коли локальний гравець сів саме в цей комбайн (або його тягач/носій).
-function rhm_Combine.isLocalPlayerEntered(vehicle)
+function RH_Combine.isLocalPlayerEntered(vehicle)
     if not vehicle then
         return false
     end
@@ -621,7 +621,7 @@ function rhm_Combine.isLocalPlayerEntered(vehicle)
             return true
         end
     end
-    local carrier = rhm_Combine.getMotorizedCarrier and rhm_Combine.getMotorizedCarrier(vehicle) or nil
+    local carrier = RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle) or nil
     if carrier and carrier ~= vehicle and carrier ~= root then
         if (carrier.getIsEntered and carrier:getIsEntered())
             or (carrier.spec_enterable and carrier.spec_enterable.isEntered == true) then
@@ -633,13 +633,13 @@ end
 
 -- Use the same working-cutter checks on both peers; harvesting physics remain server-only.
 -- Returns (cutterIsTurnedOn, isAnyCutterLowered) in a single cutter hierarchy scan.
-function rhm_Combine.getIsCutterWorking(self)
+function RH_Combine.getIsCutterWorking(self)
     -- Early exit: Automated helpers turning on headlands are NOT actively cutting
-    if rhm_Combine.getIsHelperTurning(self) then
+    if RH_Combine.getIsHelperTurning(self) then
         return false, false
     end
 
-    local spec = self.spec_rhm_Combine
+    local spec = self.spec_rh_Combine
     local spec_combine = self.spec_combine
     local hasIncomingCrop = spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or ((spec._fallbackLiters or 0) > 0) or spec._isInsideAddCutterArea)
 
@@ -650,13 +650,13 @@ function rhm_Combine.getIsCutterWorking(self)
 
     local cutterIsTurnedOn = false
     local isAnyCutterLowered = false
-    local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
+    local cutters = RH_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
-        local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
+        local isFolded = RH_Combine.isCutterFoldedForTransit(self, cutter)
         if not isFolded then
             local cutterSpec = cutter.spec_cutter
             local hasRecentCut = cutterSpec and cutterSpec.lastAreaBiggerZeroTime and g_currentMission and (cutterSpec.lastAreaBiggerZeroTime + 450 >= g_currentMission.time)
-            local isLowered = rhm_Combine.getIsCutterLowered(self, cutter)
+            local isLowered = RH_Combine.getIsCutterLowered(self, cutter)
             if isLowered then
                 isAnyCutterLowered = true
             end
@@ -688,13 +688,13 @@ function rhm_Combine.getIsCutterWorking(self)
 end
 
 ---EN: Returns true if any attached cutter (or integrated harvester unit) is turned ON regardless of raised/lowered state.
-function rhm_Combine.getIsAnyCutterTurnedOn(self)
-    local spec = self and self.spec_rhm_Combine
+function RH_Combine.getIsAnyCutterTurnedOn(self)
+    local spec = self and self.spec_rh_Combine
     local spec_combine = self and self.spec_combine
-    local cutters = rhm_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
+    local cutters = RH_Combine.getAllAttachedCutters(self, spec and spec._attachedCuttersBuffer)
     for cutter, _ in pairs(cutters) do
         if cutter ~= self then
-            local isFolded = rhm_Combine.isCutterFoldedForTransit(self, cutter)
+            local isFolded = RH_Combine.isCutterFoldedForTransit(self, cutter)
             if not isFolded and cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true then
                 return true
             end

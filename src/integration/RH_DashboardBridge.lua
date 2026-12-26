@@ -1,18 +1,18 @@
 -- ============================================================================
--- RHM_DashboardBridge.lua
+-- RH_DashboardBridge.lua
 -- Realistic Harvesting Mod - Native GIANTS Engine 10 Cab Dashboard Bridge
 -- ============================================================================
--- EN: Manages native "rhm.*" DashboardValueType registrations and zero-allocation
+-- EN: Manages native "rh.*" DashboardValueType registrations and zero-allocation
 --     synchronization of cached `forDBL_*` telemetry properties on combine vehicles.
--- UA: Керує реєстрацією нативних каналів DashboardValueType ("rhm.*") та
+-- UA: Керує реєстрацією нативних каналів DashboardValueType ("rh.*") та
 --     синхронізацією кешованих полів телеметрії `forDBL_*` для 3D-приладів у кабіні.
 -- ============================================================================
 
-RHM_DashboardBridge = {}
+RH_DashboardBridge = {}
 
--- Static specification for native GIANTS DashboardValueType ("rhm.*") telemetry channels.
+-- Static specification for native GIANTS DashboardValueType ("rh.*") telemetry channels.
 -- Getters are allocated once at load time to avoid per-vehicle closures or hot-loop allocations.
-RHM_DashboardBridge.VALUE_SPECS = {
+RH_DashboardBridge.VALUE_SPECS = {
     -- Live physics & telemetry
     { name = "load",               field = "forDBL_load",               default = 0 },
     { name = "loadNormalized",     field = "forDBL_loadNormalized",     default = 0 },
@@ -74,19 +74,19 @@ RHM_DashboardBridge.VALUE_SPECS = {
     { name = "tripFieldId",        field = "forDBL_tripFieldId",        default = 0 }
 }
 
-RHM_DashboardBridge.XML_NAMES = {}
-for i, entry in ipairs(RHM_DashboardBridge.VALUE_SPECS) do
+RH_DashboardBridge.XML_NAMES = {}
+for i, entry in ipairs(RH_DashboardBridge.VALUE_SPECS) do
     local fieldName = entry.field
     local defVal = entry.default
     entry.getter = function(vehicle, _)
-        local spec = vehicle and vehicle.spec_rhm_Combine
-        if spec == nil or spec.isRhmCombine ~= true then
+        local spec = vehicle and vehicle.spec_rh_Combine
+        if spec == nil or spec.isRhCombine ~= true then
             return defVal
         end
         local v = spec[fieldName]
         return (v ~= nil) and v or defVal
     end
-    RHM_DashboardBridge.XML_NAMES[i] = entry.name
+    RH_DashboardBridge.XML_NAMES[i] = entry.name
 end
 
 local function sanitizeDashboardNumber(val, fallback)
@@ -98,8 +98,8 @@ end
 
 local function getPhysicalSettingValue(paramName, pctValue, machineType)
     local safeVal = sanitizeDashboardNumber(pctValue, 50)
-    if RHM_UnitConverter ~= nil and RHM_UnitConverter.getPhysicalRange ~= nil then
-        local range = RHM_UnitConverter.getPhysicalRange(paramName, machineType or "grain")
+    if RH_UnitConverter ~= nil and RH_UnitConverter.getPhysicalRange ~= nil then
+        local range = RH_UnitConverter.getPhysicalRange(paramName, machineType or "grain")
         if range ~= nil then
             local safePct = math.max(0, math.min(100, safeVal))
             local span = range.max - range.min
@@ -113,33 +113,33 @@ local function getPhysicalSettingValue(paramName, pctValue, machineType)
     return safeVal
 end
 
----EN: Registers XML schema paths for `vehicle.rhm.dashboards`.
----UA: Реєструє XML-схему для `vehicle.rhm.dashboards`.
-function RHM_DashboardBridge.registerXMLPaths(schema)
+---EN: Registers XML schema paths for `vehicle.rh.dashboards`.
+---UA: Реєструє XML-схему для `vehicle.rh.dashboards`.
+function RH_DashboardBridge.registerXMLPaths(schema)
     if schema ~= nil and Dashboard ~= nil and Dashboard.registerDashboardXMLPaths ~= nil then
-        Dashboard.registerDashboardXMLPaths(schema, "vehicle.rhm.dashboards", RHM_DashboardBridge.XML_NAMES)
+        Dashboard.registerDashboardXMLPaths(schema, "vehicle.rh.dashboards", RH_DashboardBridge.XML_NAMES)
     end
 end
 
----EN: Registers native "rhm.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
----UA: Реєструє нативні типи приладів "rhm.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
-function RHM_DashboardBridge.registerValueTypes(vehicle)
+---EN: Registers native "rh.*" GIANTS Engine DashboardValueTypes for in-cab 3D monitors and gauges.
+---UA: Реєструє нативні типи приладів "rh.*" для 3D-дисплеїв та індикаторів у кабіні комбайна.
+function RH_DashboardBridge.registerValueTypes(vehicle)
     if vehicle == nil or vehicle.registerDashboardValueType == nil or DashboardValueType == nil then
         return
     end
 
-    for _, entry in ipairs(RHM_DashboardBridge.VALUE_SPECS) do
-        local vt = DashboardValueType.new("rhm", entry.name)
-        vt:setXMLKey("vehicle.rhm.dashboards")
+    for _, entry in ipairs(RH_DashboardBridge.VALUE_SPECS) do
+        local vt = DashboardValueType.new("rh", entry.name)
+        vt:setXMLKey("vehicle.rh.dashboards")
         vt:setValue(vehicle, entry.getter)
         vehicle:registerDashboardValueType(vt)
     end
 end
 
----EN: Synchronizes cached cab dashboard bridge fields from replicated RHM telemetry and settings (zero allocations).
----UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RHM та налаштувань (без алокацій).
-function RHM_DashboardBridge.sync(vehicle, spec)
-    if vehicle == nil or spec == nil or spec.isRhmCombine ~= true then
+---EN: Synchronizes cached cab dashboard bridge fields from replicated RH telemetry and settings (zero allocations).
+---UA: Оновлює кешовані поля містка телеметрії кабінних приладів з даних RH та налаштувань (без алокацій).
+function RH_DashboardBridge.sync(vehicle, spec)
+    if vehicle == nil or spec == nil or spec.isRhCombine ~= true then
         return
     end
 
@@ -166,21 +166,21 @@ function RHM_DashboardBridge.sync(vehicle, spec)
     local cropName = memory and memory.currentCrop
     local fillType = spec.lastFillType
     local isPickup = (data and data.isPickup == true) or false
-    local srcMode = (RHM_MoistureAdapter and RHM_MoistureAdapter.getMoistureSourceMode and RHM_MoistureAdapter.getMoistureSourceMode()) or 1
-    if spec._rhmBridgeLimitVal == nil or spec._rhmBridgeLimitCrop ~= cropName or spec._rhmBridgeLimitFillType ~= fillType
-        or spec._rhmBridgeLimitSource ~= srcMode or spec._rhmBridgeLimitPickup ~= isPickup then
-        spec._rhmBridgeLimitCrop = cropName
-        spec._rhmBridgeLimitFillType = fillType
-        spec._rhmBridgeLimitSource = srcMode
-        spec._rhmBridgeLimitPickup = isPickup
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            spec._rhmBridgeLimitVal = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillType, mType, isPickup) or 14.0
+    local srcMode = (RH_MoistureAdapter and RH_MoistureAdapter.getMoistureSourceMode and RH_MoistureAdapter.getMoistureSourceMode()) or 1
+    if spec._rhBridgeLimitVal == nil or spec._rhBridgeLimitCrop ~= cropName or spec._rhBridgeLimitFillType ~= fillType
+        or spec._rhBridgeLimitSource ~= srcMode or spec._rhBridgeLimitPickup ~= isPickup then
+        spec._rhBridgeLimitCrop = cropName
+        spec._rhBridgeLimitFillType = fillType
+        spec._rhBridgeLimitSource = srcMode
+        spec._rhBridgeLimitPickup = isPickup
+        if RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit then
+            spec._rhBridgeLimitVal = RH_MoistureAdapter.getCropMoistureLimit(cropName, fillType, mType, isPickup) or 14.0
         else
-            spec._rhmBridgeLimitVal = 14.0
+            spec._rhBridgeLimitVal = 14.0
         end
     end
 
-    local limitVal = sanitizeDashboardNumber((data and data.moistureLimit) or spec._rhmBridgeLimitVal, 14.0)
+    local limitVal = sanitizeDashboardNumber((data and data.moistureLimit) or spec._rhBridgeLimitVal, 14.0)
     local strawWetPct = sanitizeDashboardNumber(data and data.strawWetnessPct, 0)
     local soilMoistPct = sanitizeDashboardNumber(data and data.soilMoisturePct, 18.0)
     local moistTrend = sanitizeDashboardNumber(data and data.moistureTrend, 0)
@@ -279,7 +279,7 @@ function RHM_DashboardBridge.sync(vehicle, spec)
     spec.forDBL_tripFuelL = tripFuelL
     spec.forDBL_tripFieldId = tripFieldId
 
-    if vehicle._rhmOwnsXpBridge == true and vehicle.spec_xpCombine ~= nil and vehicle.spec_xpCombine.mrCombineLimiter ~= nil then
+    if vehicle._rhOwnsXpBridge == true and vehicle.spec_xpCombine ~= nil and vehicle.spec_xpCombine.mrCombineLimiter ~= nil then
         local mr = vehicle.spec_xpCombine.mrCombineLimiter
         mr.engineLoad = loadPct / 100.0
         mr.loadMultiplier = 100.0

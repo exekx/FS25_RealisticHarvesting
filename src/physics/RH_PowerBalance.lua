@@ -68,7 +68,7 @@ function RH_PowerBalance.computeMoistureDragFactor(
     return factor
 end
 
-function RHM_LoadCalculator:update(vehicle, dt, mass)
+function RH_LoadCalculator:update(vehicle, dt, mass)
     -- EN: Safety check for vehicle parameter
     -- UA: Перевірка безпеки для параметра vehicle
     if not vehicle then
@@ -103,7 +103,7 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
     end
 
     local curSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 5.5
-    local sqmPerPixel = (g_currentMission and g_currentMission._rhmFruitPixelsToSqm)
+    local sqmPerPixel = (g_currentMission and g_currentMission._rhFruitPixelsToSqm)
         or (g_currentMission and type(g_currentMission.getFruitPixelsToSqm) == "function" and g_currentMission:getFruitPixelsToSqm())
         or 0.25
     local pixelPitch = math.max(0.5, math.min(2.0, math.sqrt(math.max(0.01, sqmPerPixel))))
@@ -120,7 +120,7 @@ function RHM_LoadCalculator:update(vehicle, dt, mass)
 
     if readyToUpdate then
         self.lastUpdateInterval = self.currentTime
-        local _perfDiag = RHM_DiagnosticTool
+        local _perfDiag = RH_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
         self:updateSettingsImpact() -- EN: Recalculate settings penalty / UA: Перераховання штрафу налаштувань
         self:calculateEngineLoad(vehicle)
@@ -138,16 +138,16 @@ end
 
 ---EN: Calculates Engine Load using the physical power-balance model: P_total = P_base + P_header(v) + P_process.
 ---UA: Розраховує навантаження на двигун за фізичною моделлю балансу потужностей: P_total = P_base + P_header(v) + P_process.
-function RHM_LoadCalculator:calculateEngineLoad(vehicle)
+function RH_LoadCalculator:calculateEngineLoad(vehicle)
     if self.currentTime <= 0 then
         return
     end
 
     local spec_combine = vehicle.spec_combine
-    local rhmSpec = vehicle.spec_rhm_Combine
+    local rhSpec = vehicle.spec_rh_Combine
 
     if not spec_combine then
-        rhm_log("RHM [RHM_LoadCalculator]: WARNING - vehicle.spec_combine is nil, using fallback values")
+        rh_log("RH [RH_LoadCalculator]: WARNING - vehicle.spec_combine is nil, using fallback values")
         self.engineLoad = 0
         return
     end
@@ -157,7 +157,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.currentCrop = self.combineMemory.currentCrop
     end
 
-    local machineType = (rhmSpec and rhmSpec.combineMemory) and rhmSpec.combineMemory.machineType or "grain"
+    local machineType = (rhSpec and rhSpec.combineMemory) and rhSpec.combineMemory.machineType or "grain"
 
     -- 1. HEADER INFO & POWER CONSUMPTION (PTO)
     local headerHp, maxWorkingSpeed, isCutterActive, isPickup, isForageCutter = self:getAttachedHeaderInfo(vehicle)
@@ -169,7 +169,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
 
     -- Resolve fruit type and fill type for processing energy lookup
     local inputFruitType = spec_combine.lastValidInputFruitType or 0
-    local outputFillType = (rhmSpec and rhmSpec.lastFillType) or 0
+    local outputFillType = (rhSpec and rhSpec.lastFillType) or 0
 
     -- Fallback pickup detection: WINDROW, or fruitType 0 only when actively feeding non-root swath mass
     if not isPickup then
@@ -190,7 +190,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     if self.lastCropType ~= inputFruitType then
         self.lastCropType = inputFruitType
         local mode = isPickup and "PICKUP" or (isForageCutter and "FORAGE_CUTTER" or "DIRECT_CUT")
-        rhm_log(string.format("RHM [RHM_LoadCalculator]: RHM: [INPUT] %s (Fruit: %d, Fill: %d, E_spec: %.2f HP/(t/h), Header: %.1f HP)", 
+        rh_log(string.format("RH [RH_LoadCalculator]: RH: [INPUT] %s (Fruit: %d, Fill: %d, E_spec: %.2f HP/(t/h), Header: %.1f HP)", 
             mode, inputFruitType, outputFillType, eSpec, headerHp))
     end
 
@@ -208,8 +208,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     local moistureMode = (machineType == "root") and "soil" or ((machineType == "forage") and (isPickup and "windrow" or "forage") or "grain")
     local moistureLimit = 14.5
 
-    if isMoistureEnabled and rhmSpec and rhmSpec.data then
-        local d = rhmSpec.data
+    if isMoistureEnabled and rhSpec and rhSpec.data then
+        local d = rhSpec.data
         local currentMoisture = d.moisture or self.currentMoisture or 0
         strawWetRatio = d.strawWetnessRatio or self.currentStrawWetnessRatio or 0.0
         soilMoisturePct = d.soilMoisturePct or self.currentSoilMoisturePct or 18.0
@@ -218,13 +218,13 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         soilTypeIdx = d.soilTypeIdx or self.currentSoilTypeIdx or 0
         moistureMode = d.moistureMode or self.currentMoistureMode or moistureMode
         moistureLimit = d.moistureLimit or self.currentMoistureLimit
-            or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-                and RHM_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, machineType, isPickup))
+            or (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit
+                and RH_MoistureAdapter.getCropMoistureLimit(self.currentCrop, outputFillType, machineType, isPickup))
             or nil
         if not moistureLimit or moistureLimit <= 0 then
             moistureLimit = 14.5
-            if RHM_CombineSettingsDatabase and self.currentCrop then
-                local cropSettings = RHM_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
+            if RH_CombineSettingsDatabase and self.currentCrop then
+                local cropSettings = RH_CombineSettingsDatabase:getSettingsForCrop(self.currentCrop)
                 if cropSettings and cropSettings.moistureLimit then
                     moistureLimit = cropSettings.moistureLimit
                 end
@@ -423,8 +423,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         local pRotorExtra = 1.0
 
         -- For non-grain machines keep mild rotor over-rev scaling; grain over-rev HP is already modeled in settingsEfficiency.
-        if machineType ~= "grain" and rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.currentSettings then
-            local currentRotor = rhmSpec.combineMemory.currentSettings.rotor
+        if machineType ~= "grain" and rhSpec and rhSpec.combineMemory and rhSpec.combineMemory.currentSettings then
+            local currentRotor = rhSpec.combineMemory.currentSettings.rotor
             if currentRotor and currentRotor > 75 then
                 local overRevRatio = math.min(1.0, (currentRotor - 75) / 25.0)
                 pRotorExtra = 1.0 + (0.06 * overRevRatio)
@@ -441,7 +441,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
         self.lastRotorOverRevMult = pRotorExtra
 
         local processUnitHp = ((eSpec * moistureFactor * weedFactor) / (eff * sieveBonusMult)) * pRotorExtra
-        local powerDemandFactor = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
+        local powerDemandFactor = RH_Api and RH_Api.getWearProviderValue and RH_Api.getWearProviderValue("getPowerDemandFactor", vehicle)
         if powerDemandFactor ~= nil then
             processUnitHp = processUnitHp * math.max(1.0, powerDemandFactor)
         end
@@ -452,7 +452,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
 
         -- Feederhouse & concave mat congestion drag: when clogging builds above 45%,
         -- compressed straw/weed wads rub against the rotor cage and feeder floor, adding up to +16% process power demand.
-        local clogSpec = vehicle and vehicle.spec_rhm_Combine
+        local clogSpec = vehicle and vehicle.spec_rh_Combine
         local activeClogLevel = (clogSpec and ((clogSpec.cloggingSystem and clogSpec.cloggingSystem.clogLevel) or (clogSpec.data and clogSpec.data.clogLevel))) or 0
         if activeClogLevel > 45.0 then
             local clogDragRatio = math.min(1.0, (activeClogLevel - 45.0) / 50.0)
@@ -510,8 +510,8 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 width = vehicle.spec_cutter.workingWidth
             elseif width == 0 then
                 local cutters = nil
-                if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-                    cutters = rhm_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine._attachedCuttersBuffer)
+                if RH_Combine and RH_Combine.getAllAttachedCutters then
+                    cutters = RH_Combine.getAllAttachedCutters(vehicle, vehicle.spec_rh_Combine and vehicle.spec_rh_Combine._attachedCuttersBuffer)
                 elseif vehicle.spec_combine and vehicle.spec_combine.attachedCutters then
                     cutters = vehicle.spec_combine.attachedCutters
                 end
@@ -544,7 +544,7 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
                 end
                 local minDrySoil = (moistureMinDry and moistureMinDry > 0) and moistureMinDry or 14.0
                 if soilMoisturePct > 0.1 and soilMoisturePct < minDrySoil then
-                    local clodFactor = (RHM_MoistureSystem and RHM_MoistureSystem.getSoilClodFactor and RHM_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
+                    local clodFactor = (RH_MoistureSystem and RH_MoistureSystem.getSoilClodFactor and RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
                     dryClodDrag = math.min(0.28, (minDrySoil - soilMoisturePct) * 0.045 * clodFactor)
                 end
                 if soilFrost >= 0.25 then
@@ -654,18 +654,18 @@ function RHM_LoadCalculator:calculateEngineLoad(vehicle)
     end
 
     -- Dispatch overload event to external API listeners if engine load reaches overload threshold (>= 100%)
-    if self.engineLoad >= 1.0 and RHM_Api and RHM_Api.dispatch then
+    if self.engineLoad >= 1.0 and RH_Api and RH_Api.dispatch then
         local now = g_currentMission and g_currentMission.time or 0
         if not self._lastOverloadDispatchTime or (now - self._lastOverloadDispatchTime) > 3000 then
             self._lastOverloadDispatchTime = now
-            RHM_Api.dispatch("onOverload", vehicle, self.engineLoad * 100, self.speedLimit)
+            RH_Api.dispatch("onOverload", vehicle, self.engineLoad * 100, self.speedLimit)
         end
     end
 end
 
 ---EN: Returns engine power demand scale derived from motor difficulty setting.
 ---UA: Повертає коефіцієнт масштабування потреби потужності відповідно до складності двигуна.
-function RHM_LoadCalculator:getMotorDemandScale()
+function RH_LoadCalculator:getMotorDemandScale()
     local powerBoost = 0
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         powerBoost = g_realisticHarvestManager.settings:getPowerBoost()
@@ -676,7 +676,7 @@ end
 
 ---EN: Calculates smoothed mechanical power draw (HP) from an active unloading auger or conveyor (excludes forage harvesters).
 ---UA: Розраховує згладжений механічний відбір потужності (к.с.) активним вивантажувальним шнеком або транспортером (крім кормозбиральних).
-function RHM_LoadCalculator:calculateUnloadingPowerHp(vehicle, dtSec, machineType, effectiveEngineHp)
+function RH_LoadCalculator:calculateUnloadingPowerHp(vehicle, dtSec, machineType, effectiveEngineHp)
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local enabled = (settings == nil) or (settings.enableUnloadingLoad ~= false)
     local targetHp = 0.0
@@ -736,7 +736,7 @@ end
 
 ---EN: Records discrete governor transition events into the pre-allocated 6-entry circular trace buffer.
 
-function RHM_LoadCalculator:getEngineLoad()
+function RH_LoadCalculator:getEngineLoad()
     local isArcade = false
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         isArcade = (g_realisticHarvestManager.settings.difficultyMotor == 1)

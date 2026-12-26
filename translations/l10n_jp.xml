@@ -1,834 +1,834 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; ディスプレイ" />
-        <text name="input_RHM_OPEN_MENU" text="RH: コンバイン調整メニュー" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: 収穫HUD切替" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: マウスカーソル切替" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: 通知を閉じる" />
-        <text name="rhm_ai_settings_retained" text="手動設定を保持" />
-        <text name="rhm_ai_auto_tuned" text="自動調整済み" />
-        <text name="rhm_difficulty" text="難易度" />
-        <text name="rhm_difficulty_motor" text="エンジン出力制限" />
-        <text name="rhm_difficulty_motor_long" text="エンジン負荷物理を設定します。アーケード = 無効（過負荷なし）、ノーマル = +18% 出力余裕、リアル = 100% 本格物理シミュレーション。" />
-        <text name="rhm_difficulty_loss" text="収穫ロス率ペナルティ" />
-        <text name="rhm_difficulty_loss_long" text="収穫ロス率を設定します。アーケード = 0%（ロスなし）、ノーマル = 標準ロス、リアル = ロス倍増（200%）。" />
-        <text name="rhm_diff_1" text="アーケード" />
-        <text name="rhm_diff_2" text="ノーマル" />
-        <text name="rhm_diff_3" text="リアル" />
-        <text name="rhm_show_yield" text="収量モニターを表示" />
-        <text name="rhm_show_yield_short" text="収量を表示" />
-        <text name="rhm_show_yield_long" text="HUD にリアルタイム収量（t/ha または bu/ac）を表示します。" />
-        <text name="rhm_hud_short" text="HUDを表示" />
-        <text name="rhm_hud_long" text="画面に収穫情報を表示" />
-        <text name="rhm_speedlimit_short" text="速度リミッター" />
-        <text name="rhm_speedlimit_long" text="エンジン負荷・作物密度・ヘッダー幅に応じて作業速度を自動制御します。" />
-        <text name="rhm_croploss_short" text="収穫ロスを有効化" />
-        <text name="rhm_croploss_long" text="過負荷時に穀物ロスを計算" />
-        <text name="rhm_show_speed_short" text="速度を表示" />
-        <text name="rhm_show_speed_long" text="HUDに現在の速度と推奨速度を表示" />
-        <text name="rhm_show_load_short" text="エンジン負荷を表示" />
-        <text name="rhm_show_load_long" text="HUDにエンジン負荷率（%）を表示" />
-        <text name="rhm_show_productivity_short" text="処理能力を表示" />
-        <text name="rhm_show_productivity_long" text="HUDに処理スループット（t/h）を表示" />
-        <text name="rhm_show_croploss_short" text="ロス率を表示" />
-        <text name="rhm_show_moisture_short" text="水分率を表示" />
-        <text name="rhm_show_moisture_long" text="HUDで作物の水分含有率（%）を表示" />
-        <text name="rhm_moisture_enable_short" text="水分による影響" />
-        <text name="rhm_moisture_enable_long" text="夜露や降雨、高水分作物収穫時の脱穀抵抗増加と排塵損失をシミュレートします。天候ペナルティなしで収穫するにはオフにしてください。" />
-        <text name="rhm_ui_fan_speed" text="ファン送風速度" />
-        <text name="rhm_ui_rotor_speed" text="ローター回転数" />
-        <text name="rhm_ui_upper_sieve" text="上段シーブ開度" />
-        <text name="rhm_ui_lower_sieve" text="下段シーブ開度" />
-        <text name="rhm_ui_feeder_speed" text="受け網（コンケーブ）隙間" />
-        <text name="rhm_ui_profile_delete" text="削除" />
-        <text name="rhm_show_croploss_long" text="HUDに収穫ロス率（%）を表示" />
-        <text name="rhm_section_audio" text="Realistic Harvesting - キャビン音響" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - 物理・速度" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - 環境・圃場" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - 詰まり" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - 操作・AI・トリップ" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - 単位・ヒント" />
-        <text name="rhm_alarm_sounds_short" text="過負荷アラームブザー" />
-        <text name="rhm_alarm_sounds_long" text="エンジン負荷が危険域（105%以上）に達するか、穀物ロスが5%を超えた際のキャビンブザー音。" />
-        <text name="rhm_alarm_mode_smart" text="スマート（3回ビープ）" />
-        <text name="rhm_alarm_mode_continuous" text="連続吹鳴" />
-        <text name="rhm_alarm_mode_off" text="オフ" />
-        <text name="rhm_sound_volume_short" text="アラーム音量" />
-        <text name="rhm_sound_volume_long" text="運転室内の過負荷ブザー音量を調整します。" />
-        <text name="rhm_target_load" text="目標エンジン負荷" />
-        <text name="rhm_ui_picker_speed" text="ピッカー速度" />
-        <text name="rhm_ui_cotton_doffer" text="ドッファードラム" />
-        <text name="rhm_ui_forage_fan" text="ブロワー速度" />
-        <text name="rhm_ui_forage_drum" text="細断ドラム" />
-        <text name="rhm_ui_forage_feeder" text="供給ロール" />
-        <text name="rhm_ui_root_roller" text="清掃ローラー" />
-        <text name="rhm_ui_root_feeder" text="昇降エレベーター" />
-        <text name="rhm_ui_grape_shaker" text="シェーカー速度" />
-        <text name="rhm_ui_olive_shaker" text="ビーター速度" />
-        <text name="rhm_ui_grape_conveyor" text="コンベア速度" />
-        <text name="rhm_ui_grape_fan" text="排気ファン" />
-        <text name="rhm_units_short" text="単位系" />
-        <text name="rhm_units_long" text="計測単位系（速度、質量、面積）を選択" />
-        <text name="rhm_unit_metric" text="メートル法 (km/h, t/h, ha)" />
-        <text name="rhm_unit_imperial" text="ヤード・ポンド法 (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="ブッシェル併記 (mph, bu/h, ac)" />
-        <text name="rhm_reset" text="RH設定をリセット" />
-        <text name="rhm_warning_turn_on_combine" text="先にコンバインのエンジンを始動してください！" />
-        <text name="rhm_warning_turn_on_cutter" text="ヘッダーの駆動を入れてください！" />
-        <text name="rhm_configuration_title" text="Realistic Harvesting システム" />
-        <text name="rhm_package_standard" text="ティア1：機械式" />
-        <text name="rhm_package_sensor" text="ティア2：ロスセンサー" />
-        <text name="rhm_package_yield" text="ティア3：収量/水分テレメトリー" />
-        <text name="rhm_package_opti" text="ティア4：自動最適化 Pro" />
-        <text name="rhm_msg_auto_need_crop" text="自動最適化：自動調整を始めるには数メートル刈り取ってください！" />
-        <text name="rhm_msg_auto_calibrated" text="自動最適化：%s の設定を調整しました！" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_overview_title" text="1. エンジン負荷物理と作業速度" />
-        <text name="rhm_help_overview_sub1" text="出力バランス：機体負荷と作物処理" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting は、アーケード式の固定収穫速度をリアルタイムのエンジン出力バランスモデルに置き換えます。利用可能なエンジン馬力は4つの負荷に動的に配分されます：油圧駆動損失（穀物コンバインは 8%、根菜ハーベスターは 10%）、ヘッダーの機械駆動、作物の脱穀または細断エネルギー（水分と作物密度に影響）、そして雑草や湿った土壌による追加抵抗です。HUD のエンジン負荷率は、現在消費されている出力の正確な割合を示します。" />
-        <text name="rhm_help_overview_sub2" text="スマート速度ガバナーと3つの制御モード" />
-        <text name="rhm_help_overview_2" text="作物に進入する際、コンバインは安全な進入速度を保ち、フィーダーへ作物を滑らかに送り込みます。その後、速度ガバナーがエンジン負荷を目標値付近（通常85-90%）に保つよう走行速度を調整し、ヘッダーの工場上限速度を超えることはありません。&#10;&#10;ESC設定では2つのガバナーモードから選択できます：&#10;- 適応制御（先読み）（推奨）：最大9 m先をスキャンし、トラムラインや短い隙間でも安定した速度を維持します。&#10;- 機械ティア別：ティア1-2では物理的なエンジン失速が発生し、ティア3-4およびAIでは適応制御を使用します。" />
-        <text name="rhm_help_overview_sub3" text="ストローチョッパーとワインドロー（排稈）の動力差" />
-        <text name="rhm_help_overview_3" text="わらを細断して散布する作業はエンジン馬力を大きく消費し、特に密集または湿った穀物で顕著です。高負荷でコンバインが減速する場合は、ゲームの標準キー設定でストローチョッパーをオフにしてワインドロー（すじ落とし）に切り替えてください。チョッパーを切ると脱穀用に十分な余力が生まれ、作業速度が通常 1.5–3.0 km/h 向上します。" />
-        <text name="rhm_help_overview_sub4" text="ヘッダー独立起動と雑草抵抗" />
-        <text name="rhm_help_overview_4" text="設定で「ヘッダー独立起動」を有効にすると、コンバインの始動時は脱穀胴／ローターのみが回転し、ヘッダーは別途オンにするまで停止したままになります（AI作業員を雇った場合は両方同時に作動します）。これにより誤って刈り取ることなく胴を先に立ち上げたり残留作物を空にできます。&#10;&#10;「雑草負荷」が有効な場合、密生した雑草がカッターバーと胴に絡みつき、適切に除草剤散布や除草を行うまでエンジン負荷と詰まりのリスクが高まります。" />
-        <text name="rhm_help_hud_title" text="2. インタラクティブHUDと操作" />
-        <text name="rhm_help_hud_sub1" text="コンパクト表示（4セル）vs 収量モニター（8セル）" />
-        <text name="rhm_help_hud_1" text="コンバインの運転席では HUD パネルを2種類のレイアウトで使えます（ESC → 一般設定 → HUD レイアウトで切替）：&#10;- コンパクト（4セル）：エンジン負荷 %、作物損失 %（または推奨速度）、水分 %（または ha/h 作業速度）、収量（または処理量）。&#10;- 収量モニター（8セル）：エンジン負荷、作業速度、収量、処理量、水分 %、作物損失 %、面積能率（ha/h）、雑草密度／雑草抵抗を同時表示 — さらに該当時はリアルタイムのフィーダー詰まり % と土壌状態インジケーターも表示されます。" />
-        <text name="rhm_help_hud_sub2" text="移動・ドッキング・対話型セル（MMB + LMB）" />
-        <text name="rhm_help_hud_2" text="運転席から直接 HUD を自由に配置・操作できます：&#10;- マウス中ボタン（MMB）を押すと、ゲームを一時停止せずに対話カーソルを有効化できます（再度 MMB または Esc でカメラ操作に戻ります）。&#10;- マウス左ボタン（LMB）で HUD を画面上の好きな場所へドラッグできます。F1 ヘルプ枠、右上の時計、画面端の近くにドラッグするとマグネットのように吸着します。&#10;- 各セルをクリックするとサブ表示を切り替えられます（例：t/h と l/h、雑草 % と雑草抵抗 % など）。" />
-        <text name="rhm_help_hud_sub3" text="HUD 上の詰まり・水分・土壌テレメトリ" />
-        <text name="rhm_help_hud_3" text="作業中、問題で機械が停止する前に HUD が警告を出します：&#10;- フィーダー詰まりインジケーターは作物が溜まると表示されます（35% 警告で黄色、65% スリップクラッチでオレンジ／赤、100% 閉塞でアラート）。&#10;- 水分表示は穀物含水率 %、ワインドロー表面の湿り気、または根菜ハーベスター用の地中土壌状態（乾燥 / 最適 / 粘着 / 泥濘）を示します。&#10;- 枕地（ヘッドランド）でヘッダーを上げると、数値がちらつかないよう直前の安定した収量値を短時間保持します。" />
-        <text name="rhm_help_hud_sub4" text="旧型機で数値の代わりにハイフン（--%）が表示される理由" />
-        <text name="rhm_help_hud_4" text="基本機で '--%' 表示になるのは仕様です：&#10;- ティア1（機械式）：センサー非搭載。&#10;- ティア2（ロスセンサー）：ロス%表示。&#10;- ティア3（テレメトリー）・4（自動最適化 Pro）：水分センサー搭載。" />
-        <text name="rhm_help_calibration_title" text="3. 車載調整ターミナル（Shift+K）" />
-        <text name="rhm_help_calibration_main_sub" text="Tier 1 コンバインの調整とハードウェアキー割り当て" />
-        <text name="rhm_help_calibration_main_text" text="コンバイン乗車中に Right Shift + K を押すと、4タブ構成のOEMキャリブレーションターミナル（収穫 / 設定 / システム / プロファイル）が開きます。&#10;&#10;Tier 1機は完全機械式のため、リアルタイムセンサーカード・保存プロファイル・AIボタンはロックされており、RPMとmmの値で手動調整します。主要操作はFS25の操作設定からキーボードやハンドルにも割り当て可能です。" />
-        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
-        <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
-        <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
-        <text name="rhm_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
-        <text name="rhm_help_calibration_nav_sub" text="ドラッグ・ドッキング＆ Esc でのスマートな閉じ方" />
-        <text name="rhm_help_calibration_nav_text" text="HUD と同様に、キャリブレーション端末も上部バーをドラッグして右上の時計の下へマグネット吸着させることができます。&#10;&#10;再度 Right Shift + K を押すか Esc キーでタブレットをすっきり閉じられます — Esc は下の FS25 ポーズメニューを開かずにプロファイル保存ポップアップまたはタブレット本体だけを閉じます。" />
-        <text name="rhm_help_presets_title" text="4. 作物別キャリブレーションハンドブック（RPM＆mm）" />
-        <text name="rhm_help_presets_sub1" text="ユニバーサルセッティング：なぜ回転数（RPM）と隙間（mm）は全コンバイン共通なのか" />
-        <text name="rhm_help_presets_1" text="キャビン内の調整タブレット（右Shift + K）では、すべての設定値が毎分回転数（RPM）およびミリメートル（mm）の実単位で表示されます。農芸工学の基本法則：作物の最適なベース設定値は、エンジンの馬力（300馬力から800馬力まで）や刈取幅に関係なく、全コンバインで【完全に共通】です！ 小麦の穂やトウモロコシの生物学的性質は変わらないため、小麦は常に脱穀ドラム約 ~800 RPM、ファン風速約 ~960 RPMを必要とします。馬力と刈取幅の違いは作業速度（km/h）と時間あたり処理量（t/h）にのみ影響し、これらはRHMが過負荷を防ぐため自動的に制御します。" />
-        <text name="rhm_help_presets_sub2" text="穀物、トウモロコシ、油糧種子、豆類" />
-        <text name="rhm_help_presets_2" text="緑のターゲット表示がないベーシック機（Tier 1）では、以下の出荷時基準値に合わせてください：&#10;&#10;- 小麦：ローター回転数 780–820 RPM | コンケーブ隙間 5–7 mm | ファン送風速度 940–980 RPM | 上段シーブ開度 14–15 mm | 下段シーブ開度 6–8 mm。&#10;&#10;- 大麦：ローター 780–820 RPM | コンケーブ 6–8 mm | ファン 980–1020 RPM | 上段 14–15 mm | 下段 7–9 mm（硬いノギには強い風速が必要）。&#10;&#10;- エンバク：ローター 680–720 RPM | コンケーブ 5–7 mm | ファン 730–770 RPM | 上段 14–16 mm | 下段 6–8 mm（籾殻が軽いためファン &gt;850 RPMで飛散）。&#10;&#10;- 子実トウモロコシ：ローター 310–350 RPM | コンケーブ 28–32 mm | ファン 930–970 RPM | 上段 19–21 mm | 下段 11–13 mm（芯破砕防止のため最低回転数！）。&#10;&#10;- ヒマワリ：ローター 340–380 RPM | コンケーブ 23–27 mm | ファン 730–770 RPM | 上段 17–19 mm | 下段 9–11 mm（乾いた花盤を壊さない優しい脱穀）。&#10;&#10;- キャノーラ：ローター 480–520 RPM | コンケーブ 16–19 mm | ファン 680–720 RPM | 上段 8–10 mm | 下段 3–5 mm（微小種子のため風速 &gt;750 RPMでロス発生）。&#10;&#10;- 大豆：ローター 540–580 RPM | コンケーブ 17–19 mm | ファン 960–1000 RPM | 上段 15–17 mm | 下段 8–10 mm（胚芽損傷防止）。&#10;&#10;- エンドウ豆：ローター 410–450 RPM | コンケーブ 14–16 mm | ファン 980–1020 RPM | 上段 17–19 mm | 下段 8–10 mm。&#10;&#10;- 水稲・長粒米: ローター 700–740 RPM | コンケーブ間隙 6–8 mm | ファン 1030–1070 RPM | 上部シーブ 15–17 mm | 下部シーブ 6–8 mm (湿った藁の分離).&#10;&#10;- ソルガム (Sorghum): ローター 580–620 RPM | コンケーブ間隙 17–19 mm | ファン 1080–1120 RPM | 上部シーブ 14–16 mm | 下部シーブ 7–8 mm (高風量で夾雑物を分離).&#10;&#10;- 牧草種子：ローター 780–820 RPM | コンケーブ 4–6 mm | ファン 430–470 RPM | 上段 6–8 mm | 下段 2–4 mm（最小限の風量！）。" />
-        <text name="rhm_help_presets_sub3" text="フォレージハーベスター、根菜収穫機、特殊機械" />
-        <text name="rhm_help_presets_3" text="専用機ではShift+Kがそれぞれの作業装置に対応します：&#10;&#10;- フォレージハーベスター：穀物ロスはゼロ（0%）。コーンサイレージ — ブロワー 1300–1350 RPM、細断ドラム 1150–1170 RPM、フィードロール 470–500 RPM。ウィンドローピックアップ — ブロワー 1150–1200 RPM、ドラム 1070–1100 RPM、ロール 450–470 RPM。牧草直刈り — ブロワー 1230–1270 RPM、ドラム 1120–1140 RPM、ロール 410–430 RPM。 ポプラ (木質チップ) — ブロワー 1350–1400 RPM, 細断ドラム 1180–1200 RPM, フィードロール 380–400 RPM.&#10;&#10;- 根菜類収穫機：ジャガイモ — タービン 600–620 RPM、洗浄ローラー 190–210 RPM、コンベア 300–320 RPM（塊茎の損傷防止）。 テンサイ・ビート (Beetroot) — ブロワー 630–650 RPM, ローラー 230–250 RPM, エレベーター 290–310 RPM.ニンジン — タービン 620–640 RPM、ローラー 200–220 RPM、コンベア 300–310 RPM。タマネギ — タービン 840–860 RPM、ローラー 200–220 RPM、コンベア 260–270 RPM。&#10;&#10;- 野菜収穫機: インゲン豆 (Green Beans) — クリーニングファン 700–720 RPM, 脱莢ローター 170–190 RPM, エレベーター 280–300 RPM. ホウレンソウ (Spinach) — ファン 550–580 RPM, 切断リール 140–160 RPM, エレベーター 270–290 RPM (葉を保護する低速収穫).&#10;&#10;- 綿：ブロワー 3600–3800 RPM、スピンドル 210–230 RPM、ドラム 210–230 RPM。&#10;&#10;- サトウキビ (Sugar Cane): プライマリエクストラクター 1150–1200 RPM, ビレットチョッパー 180–200 RPM, エレベーターコンベア 280–300 RPM.&#10;&#10;- ブドウ：シェイカー 450–470 RPM、コンベア 110–120 RPM、排気ファン 1250–1300 RPM。&#10;&#10;- オリーブ：シェイカー 540–560 RPM、コンベア 105–115 RPM、排気ファン 1300–1350 RPM。" />
-        <text name="rhm_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
-        <text name="rhm_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
-        <text name="rhm_help_presets_sub5" text="MOD作物とカスタムマップ：プリセットと自動検出" />
-        <text name="rhm_help_presets_5" text="1. RHM内蔵MOD作物：&#10;&#10;- ライ麦、ライ小麦、スペルト：小麦に準拠（ローター 780–820 RPM、コンケーブ 5–7 mm、ファン 940–980 RPM、シーブ 14/7 mm）。&#10;&#10;- ソバ：ローター 530–570 RPM、コンケーブ 12–14 mm、ファン 730–770 RPM、シーブ 12/6 mm。&#10;&#10;- キビ：ローター 780–820 RPM、コンケーブ 5–7 mm、ファン 850–890 RPM、シーブ 14/7 mm。&#10;&#10;- アマ、マスタード：ローター 830–870 RPM、コンケーブ 14–16 mm、ファン 780–820 RPM、シーブ 9/4 mm。&#10;&#10;- ケシ：ローター 430–470 RPM、コンケーブ 12–14 mm、ファン 430–470 RPM、シーブ 7/3 mm。&#10;&#10;- アサ：ローター 630–670 RPM、コンケーブ 12–14 mm、ファン 830–870 RPM、シーブ 14/7 mm。&#10;&#10;- ベニバナ：ヒマワリに準拠（ローター 340–380 RPM、ファン 730–770 RPM、シーブ 18/10 mm）。&#10;&#10;- クローバー種子：ローター 780–820 RPM、コンケーブ 4–6 mm、ファン 430–470 RPM、シーブ 7/3 mm。&#10;&#10;- アルファルファ（サイレージ）：ブロワー ~1250、ドラム ~1130、ロール ~420 RPM。&#10;&#10;2. 未知作物の自動検出：RHMはマップから種子密度と藁を解析します。4大系統ルール（Tier 1）：藁付き穀物 = 小麦型、微小油糧種子 = キャノーラ型、大粒豆類 = エンドウ豆型、牧草類 = 最小風速。Tier 2–4では緑の適正値が自動計算されます。" />
-        <text name="rhm_help_trip_title" text="5. 圃場カルテ、トリップ＆フリート分析 (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="5タブ統合アナリティクスハブ（車内＆徒歩）" />
-        <text name="rhm_help_trip_1" text="コンバイン乗車中も徒歩中も、いつでも Right Shift + J を押すとアナリティクスハブが開きます（もう一度 Right Shift + J または Esc で閉じます）。コンバイン内では5タブ（徒歩時は農場用の4タブ）が表示されます：&#10;1. 現在のトリップ（コンバイン内のオドメーター）&#10;2. 農場圃場＆圃場カルテ&#10;3. コンバインフリート（農場の全ハーベスターのライブテレメトリ）&#10;4. シーズン分析（年別・作物別内訳）&#10;5. 'RH Map'（インタラクティブ水分＆スキャン済み圃場境界マップ）。" />
-        <text name="rhm_help_trip_sub2" text="現在のトリップ、5つの損失要因＆クイックリセット (RShift+R)" />
-        <text name="rhm_help_trip_2" text="コンバイン内では、現在のトリップが収穫面積（ha）、正味重量（t）、燃料消費（L）、作業時間、収量（t/ha）、金額損失、および [A]（最良）〜 [D] の作業効率ランクをリアルタイム記録します。5本の診断バーが損失原因を正確に分解します：速度／過負荷、キャリブレーション設定、水分、カッターバー摩耗、圃場傾斜。&#10;&#10;車内で Right Shift + R を1秒長押しするとトリップ計測をリセットして履歴へアーカイブします。また ESC 設定で「トリップ自動リセット」（スマート / 作物変更時 / 手動）も選べます。" />
-        <text name="rhm_help_trip_sub3" text="刷新された農場圃場タブ＆インプレイス圃場カルテ" />
-        <text name="rhm_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
-        <text name="rhm_help_trip_sub4" text="コンバインフリート＆複数年シーズン分析" />
-        <text name="rhm_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
-        <text name="rhm_help_croploss_title" text="6. 穀粒損失と要因診断" />
-        <text name="rhm_help_croploss_sub1" text="グレインタンクからの物理的控除とワインドロー挙動" />
-        <text name="rhm_help_croploss_1" text="Realistic Harvesting の作物損失は完全に物理計算されます：未脱穀や吹き飛ばされた穀粒は偽の数値として表示されるのではなく、タンクに入る収量から直接差し引かれます。最適負荷を超過したり不適切な設定で刈り取ると、収穫トン数が目に見えて減少します。&#10;&#10;ワインドロー（すじ落とし）モードが有効な場合、分離されなかった穀粒は後方からわらの列へ排出されます。フォレージハーベスターとコットンピッカーでは植物全体を集めるため、脱穀損失は 0% です。" />
-        <text name="rhm_help_croploss_sub2" text="5つの根本的な損失要因と最小化のコツ" />
-        <text name="rhm_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
-        <text name="rhm_help_croploss_sub3" text="運転席過負荷アラーム＆画面診断" />
-        <text name="rhm_help_croploss_3" text="エンジン負荷が 95% を超えるか損失が急上昇すると、車内端末が過負荷アラームを鳴らします。推奨の「スマートブザー」モードでは18秒のクールダウン付きで短い3回のパルス音を発し、耳障りな連続音なしに警告します。&#10;&#10;アラームが鳴ったら走行速度を落とし、Shift+K のキャリブレーションゾーン（特に SEP/CLN）や詰まり % を確認するか、ストローチョッパーをオフにして出力余力を回復してください。" />
-        <text name="rhm_help_upgrades_title" text="7. 電子機器アップグレードパッケージ（Tier 1〜4）" />
-        <text name="rhm_help_upgrades_sub1" text="ショップ＆ワークショップの4段階電子パッケージ" />
-        <text name="rhm_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
-        <text name="rhm_help_upgrades_sub2" text="ティア1（機械式）vs ティア2（ロスセンサー）" />
-        <text name="rhm_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
-        <text name="rhm_help_upgrades_sub3" text="ティア3（テレメトリー）・ティア4（自動最適化 Pro）" />
-        <text name="rhm_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
-        <text name="rhm_help_ai_workers_title" text="8. AIヘルパーと車両自動化" />
-        <text name="rhm_help_ai_workers_sub1" text="モーター速度ガバナンス＆ AI 詰まり耐性" />
-        <text name="rhm_help_ai_workers_1" text="雇用した AI 作業員や圃場オートパイロットはコンバインのエンジン負荷コントローラーを通じて自動制御されるため、非現実的な高速で大量の損失を出しながら突っ走ることがなくなります。ガバナーはヘルパーを生産性の高い 85–95% 負荷帯に保ち、損失が農場の目標上限を超えると自動的に減速させます。&#10;&#10;無人で稼働する自動ヘルパーの信頼性を保つため、AI 作業員はフィーダー詰まりの影響を受けません。" />
-        <text name="rhm_help_ai_workers_sub2" text="ヘルパーの習熟度：車両グレードが収穫品質に与える影響" />
-        <text name="rhm_help_ai_workers_2" text="ヘルパーの調整精度はティアに依存：T1 ±18%、T2 ±10%、T3 ±4%、T4（自動最適化 Pro）0%。" />
-        <text name="rhm_help_ai_workers_sub3" text="プレイヤーの手動設定の維持と並走排出ロジスティクス" />
-        <text name="rhm_help_ai_workers_3" text="ご自身でShift+Kからコンバインを精密調整した場合やプロファイルを保存している場合は、ゲーム設定をご確認ください：「ヘルパーによる調整」設定はデフォルトで「プレイヤー設定を保持」になっています。このモードではヘルパーが設定を上書きすることはなく、プレイヤーの設定通りに作業します。「自動調整」は車両グレードに応じて再計算させ、「無効」はヘルパーによる変更を禁止します。走行中の伴走トレーラーへのアンローダー排出も停止することなく完全にサポートされます。" />
-        <text name="rhm_help_moisture_title" text="9. 3層水分システム＆天候" />
-        <text name="rhm_help_moisture_sub1" text="3つの独立した物理水分レイヤー" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting は3つの異なる水分チャンネルを同時にモデル化します：&#10;1. 穀粒／作物内部水分（%）：1日と天候を通じてゆっくり変化する種子内部の水分で、安全な貯蔵乾燥度と脱穀エネルギーを決定します。&#10;2. 表面湿り気（露・わら・ワインドロー）：朝晩の露や雨に素早く反応します — 湿ったわらは穀粒がほぼ乾いていても絡みやすく分離を低下させます。&#10;3. 地中土壌水分（乾燥 / 最適 / 粘着 / 泥濘）：根菜ハーベスターの牽引抵抗を左右し、圃場の乾燥速度を追跡します。" />
-        <text name="rhm_help_moisture_sub2" text="日周乾燥サイクル・雨・圃場微気候" />
-        <text name="rhm_help_moisture_2" text="水分は24時間および地形に応じて滑らかに変化します：&#10;- 夜間＆早朝（03:00–08:30）：露によって表面湿り気と作物水分が上昇します。&#10;- 日中の日照時間帯（11:30–18:30）：風と日光が穀粒とわらを最適なグリーンゾーンまで乾かします。&#10;- 地形と土質：日陰の北向き斜面、低地のくぼみ、重い粘土質土壌は、日当たりの良い丘の上や砂質区画よりも長く水分を保持します。&#10;- 雨：水分が 22% 超へ急上昇し、穀物収穫は重負荷・高損失・フィーダー詰まり多発となります。" />
-        <text name="rhm_help_moisture_sub3" text="グリーン・イエロー・レッド水分物理" />
-        <text name="rhm_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
-        <text name="rhm_help_moisture_sub4" text="内蔵シミュレーション vs 外部水分同期" />
-        <text name="rhm_help_moisture_4" text="ESC → ゲーム設定 → 水分ソース にて、サーバー管理者は次から選択できます：&#10;- 内蔵（RHM）：圃場・HUD・マップ・プローブ・物理演算のすべてで独自の3層水分エンジンを使用します。&#10;- 外部同期：対応する外部水分 MOD から穀粒／ワインドローの水分値を取得してコンバイン物理、Shift+K、プローブ、HUD に反映しつつ、独自の土壌および牧草レイヤーを維持します。&#10;&#10;非対応の水分 MOD を使用している場合や水分ペナルティを省きたい場合は、ESC 設定で水分シミュレーションを OFF にすることもできます。" />
-        <text name="rhm_help_probes_title" text="10. 水分計プローブ＆圃場水分マップ" />
-        <text name="rhm_help_probes_sub1" text="穀物水分計（€450 — ショップ → ハンドツール）" />
-        <text name="rhm_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
-        <text name="rhm_help_probes_sub2" text="土壌＆ワインドロー水分プローブ（€320 — ショップ → ハンドツール）" />
-        <text name="rhm_help_probes_2" text="ハンドツールから土壌＆ワインドロー水分プローブを購入して、地面とワインドローの状態を確認できます：&#10;- 裸地または根菜圃場では：1.35秒のプローブ測定を行い、地中土壌水分 % と土壌状態（乾燥 / 最適 / 粘着 / 泥濘）を表示 — ジャガイモやテンサイの掘り取り前に必須です。&#10;- わら・干し草・牧草のワインドローやベールでは：LCD ディスプレイ上にワインドロー／表面湿り気 % と乾燥傾向を直接表示し、ベール化や回収の適期を知らせます。" />
-        <text name="rhm_help_probes_sub3" text="インタラクティブ水分＆スキャン圃場マップ (Shift+J → タブ5)" />
-        <text name="rhm_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
-        <text name="rhm_help_clog_title" text="11. フィーダー＆脱穀胴の詰まりシステム" />
-        <text name="rhm_help_clog_sub1" text="3段階の深刻度と平衡ベースの自己解消" />
-        <text name="rhm_help_clog_1" text="湿った作物・雑草が多い圃場・誤ったキャリブレーションのままコンバインを無理に走らせると、フィーダーハウスと脱穀胴に作物が詰まっていきます：&#10;- 0–34%（正常）：スムーズな流れ。&#10;- 35–64%（警告）：車内に負荷音と HUD の警告バー。&#10;- 65–99%（スリップクラッチ）：保護クラッチが作動し、任意の自動減速と断続的な取り込み緩和が発生。&#10;- 100%（完全閉塞）：脱穀部が停止し、前進収穫が止まります。&#10;&#10;詰まりは強制カウントダウンではなく平衡ベースです：速度を落とせば（負荷が下がれば）胴が平衡点へ向かって自然に吐き出し、枕地でコンバインとヘッダーの両方を空回しすると蓄積を素早く一掃できます。" />
-        <text name="rhm_help_clog_sub2" text="詰まりの解消：フィーダー逆転 (RShift+B)＆手動除去 (RShift+C)" />
-        <text name="rhm_help_clog_2" text="サーバーの詰まりモードに応じて2つのリアルな解消方法が利用できます：&#10;1. 車内フィーダー逆転（Right Shift + B 長押し）：車両を完全に停止させ（1.2 km/h 未満）、RShift + B を長押ししてフィーダーを逆回転させ詰まった塊を吐き出します。全モードで 35–99% のスリップクラッチ詰まりを解消でき、「逆転のみ」モードでは 100% 閉塞も解消します。&#10;2. 徒歩での手動除去（Right Shift + C 長押し）：「リアル」モードでは 100% 完全閉塞時に駆動がロックされます — 運転席を降りてヘッダー／フィーダーハウスへ歩み寄り、RShift + C を10秒間長押しして詰まった束を引き抜いてください。" />
-        <text name="rhm_help_clog_sub3" text="発生原因・対応機種＆ MOD 互換性" />
-        <text name="rhm_help_clog_3" text="詰まりは急激なエンジン過負荷（&gt;=95%）、高負荷時の急激な流量増加（塊／厚いワインドロー）、過大な作物水分／露、緑色の雑草、そして深刻な Shift+K の設定ミスによって引き起こされます。&#10;- 対応機種：穀物コンバイン、フォレージハーベスター（チョッパー）、根菜ハーベスター（綿・サトウキビ・ブドウ・オリーブは対象外）。&#10;- AI 作業員：無人作業中に止まらないよう詰まり耐性があります。&#10;- 互換性：外部の詰まりアドオンが検出された場合、二重詰まりを防ぐため RHM は自動的に詰まり制御を譲ります。" />
-        <text name="rhm_help_special_title" text="12. フォレージハーベスター・根菜＆特殊機械" />
-        <text name="rhm_help_special_sub1" text="自走式フォレージハーベスター：動力配分＆ワインドロー" />
-        <text name="rhm_help_special_1" text="フォレージハーベスターは植物全体をサイレージ用に細断するため、穀粒の脱穀損失は常に 0% です。利用可能なエンジン出力はフィードロール（18%）、チョッピングドラム（62%）、排出アクセラレーター（20%）に配分されます。&#10;&#10;ピックアップヘッダーで干し草・わら・牧草のワインドローを拾い上げる際、密または湿った列はフィードロールの抵抗と詰まりリスクを高めます — 事前に携帯型の土壌＆ワインドロープローブで水分を確認してください。" />
-        <text name="rhm_help_special_sub2" text="根菜ハーベスター：土壌水分＆掘り取り抵抗" />
-        <text name="rhm_help_special_2" text="根菜ハーベスター（ジャガイモ、テンサイ、ニンジン、パースニップ、タマネギ）は地中の掘取刃を土中で引くため大きな牽引力を要し（作業幅 1 m あたり約 7 HP ＋ 車体抵抗 10%）、作業速度は自然と 5–8 km/h に制限されます。&#10;&#10;地中土壌水分（土壌プローブまたは 'RH Map' で確認）は抵抗に大きく影響します：最適な土壌では滑らかに収穫でき、粘着または泥濘状態の土壌では転がり／牽引抵抗とフィーダー詰まりリスクが増大します。" />
-        <text name="rhm_help_special_sub3" text="綿、ブドウ、オリーブとシステムキャリア（NEXAT / NEXCO）" />
-        <text name="rhm_help_special_3" text="綿収穫機は高速スピンドルドラムとロールベール油圧圧縮機構により、粗綿1トンあたり最大55馬力を消費します。ブドウ・オリーブ収穫機は振動シェーカーと清選ファンの抵抗を計算します。また、広輪距のNEXATシステムキャリア（1,100馬力）にNEXCOコンバインモジュールを搭載している場合、RHMシステムは牽引ユニットの全出力を連結階層全体に正確に伝達し、出力低下やエラーのない安定動作を保証します。" />
-        <text name="rhm_help_difficulty_title" text="13. 難易度モード＆設定" />
-        <text name="rhm_help_difficulty_sub1" text="難易度プリセット＆物理トグル（ESC → ゲーム設定）" />
-        <text name="rhm_help_difficulty_1" text="ESC -&gt; ゲーム設定 -&gt; Realistic Harvesting でリアリティを調整できます：&#10;- エンジン上限と損失ペナルティ：アーケード、ノーマル（既定）、リアル。&#10;- 速度ガバナーモード：適応制御（先読み）または機械ティア別。&#10;- 穀物品質モード：オフ、情報のみ、フル（サイロでのボーナス・ペナルティ適用）。&#10;- 物理トグル：速度リミッター、水分（+ 内蔵 / 外部同期）、収穫損失、雑草抵抗、傾斜損失、摩耗損失、ヘッダー独立始動、パワーブースト。" />
-        <text name="rhm_help_difficulty_sub2" text="詰まり・AI 調整＆トリップリセット設定" />
-        <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
-        <text name="rhm_help_difficulty_sub3" text="HUD 表示・音声アラート・単位＆マルチプレイ規約" />
-        <text name="rhm_help_difficulty_3" text="一般設定でUIを個別カスタマイズできます（プレイヤー別に保存）：&#10;- HUD表示、HUDスタイル（コンパクト4セル / 収量モニター8セル）、HUDレイアウト（OEMモダン / 精密カード）、個別セル表示、チュートリアル。&#10;- 単位：メートル法（t/ha, t/h）、インペリアル、ブッシェル。&#10;- 過負荷アラーム：スマート（3回ビープ）、連続吹鳴、オフ、および音量（0–100%）。&#10;&#10;マルチプレイヤーでは、物理設定はすべてサーバー管理者のみが変更できます。" />
-        <text name="rhm_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
-        <text name="rhm_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
-        <text name="rhm_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
-        <text name="rhm_help_quality_sub2" text="End-to-End Batch Blending &amp; Elevator Receipts" />
-        <text name="rhm_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
-        <text name="rhm_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
-        <text name="rhm_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
-        <text name="rhm_ui_card_engine_load" text="エンジン負荷" />
-        <text name="rhm_ui_btn_ai_auto" text="自動調整" />
-        <text name="rhm_ui_btn_auto_locked" text="自動 (ロック)" />
-        <text name="rhm_ui_btn_save_profile" text="プロファイル保存" />
-        <text name="rhm_ui_btn_save_locked" text="保存（ロック中）" />
-        <text name="rhm_msg_profile_saved" text="プロファイルを保存しました: %s" />
-        <text name="rhm_msg_profile_loaded" text="プロファイルを読み込みました: %s" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="AIワーカーの調整動作" />
-        <text name="rhm_setting_ai_tuning_long" text="ヘルパーやCourseplayの調整動作を設定。「プレイヤー設定を維持」は手動値とプロファイルを保護。「常に自動調整」はティア別に再計算。「無効」は変更を禁止。" />
-        <text name="rhm_setting_ai_tuning_keep" text="手動設定を保持" />
-        <text name="rhm_setting_ai_tuning_auto" text="常に自動調整" />
-        <text name="rhm_setting_ai_tuning_disabled" text="無効" />
-        <text name="rhm_crop_straw_windrow" text="麦わらウインドロー" />
-        <text name="rhm_crop_grass_windrow" text="牧草ウインドロー" />
-        <text name="rhm_crop_drygrass_windrow" text="乾草ウインドロー" />
-        <text name="rhm_crop_alfalfa_windrow" text="アルファルファウインドロー" />
-        <text name="rhm_crop_clover_windrow" text="クローバーウインドロー" />
-        <text name="rhm_crop_maize_forage" text="コーンサイレージ" />
-        <text name="rhm_windrow_format" text="ウインドロー: %s" />
-        <text name="rhm_setting_enableTutorials" text="チュートリアルヒント" />
-        <text name="rhm_setting_enableTutorials_long" text="収穫作業中に画面上で役立つヒントや案内を表示します。" />
-        <text name="rhm_tut_welcome_msg" text="Realistic Harvesting へようこそ！コンバインの速度はエンジン負荷、作物の密度、ヘッダー状態に応じて動的に変化します。（右Shift + K）でキャリブレーション端末を開けます。" />
-        <text name="rhm_tut_overload_title" text="エンジン過負荷" />
-        <text name="rhm_tut_overload_msg" text="エンジンが過大な負荷を受けています！ドラムの詰まりを防ぐため走行速度が自動的に減速しています。ヘッダーを少し上げるか作業幅を狭めてください。" />
-        <text name="rhm_tut_loss_title" text="高い収穫ロス" />
-        <text name="rhm_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
-        <text name="rhm_tut_moisture_title" text="作物の高水分状態" />
-        <text name="rhm_tut_moisture_msg" text="穀物の水分率が高いか雨が降り始めました！湿った作物は非常に大きな摩擦抵抗を生み、負荷とロスを急増させます。乾燥した時間帯での収穫をおすすめします。" />
-        <text name="rhm_tut_headland_title" text="作業速度メモリ機能" />
-        <text name="rhm_tut_headland_msg" text="枕地でヘッダーを上げると作業速度が自動的に記憶されます。次の筋に入ると衝撃なく滑らかに元の速度まで加速します。" />
-        <text name="rhm_tut_upgrade_title" text="コンバインのアップグレード" />
-        <text name="rhm_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
-        <text name="rhm_tut_hud_drag_title" text="インタラクティブHUD" />
-        <text name="rhm_tut_hud_drag_msg" text="まずマウス中ボタンでカーソルを解除し、左ドラッグで HUD を移動または F1 メニュー下に吸着できます。" />
-        <text name="rhm_tut_trip_title" text="圃場カウンター＆作業日誌" />
-        <text name="rhm_tut_trip_msg" text="右 Shift + J で収量・損失・保有機一覧を確認できます。キャブ内で右 Shift + R を1秒長押しするとリセット！" />
-        <text name="rhm_tut_chopper_title" text="ストローチョッパーの負荷" />
-        <text name="rhm_tut_chopper_msg" text="ワラを細断すると、ウインドロー（筋蒔き）排出に比べてエンジン出力を15〜20%多く消費します。密生した圃場でより速く作業したい場合は、ウインドロー排出に切り替えてください。" />
-        <text name="rhm_setting_wear_loss_short" text="機械摩耗によるロス" />
-        <text name="rhm_setting_wear_loss_long" text="機器の摩耗による穀物損失をシミュレート。切れ味の落ちた刃は穂先を叩き落とし（最大+3%のロスと+15%の負荷）、摩耗したドラムとシーブは脱穀不良を起こします（最大+3%のロス）。" />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: 収穫記録とマップ" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: カウンター初期化（長押し）" />
-        <text name="rhm_trip_reset_done" text="圃場カウンターをリセットしました！" />
-        <text name="rhm_tab_trip" text="現在の圃場 / 作業カウンター" />
-        <text name="rhm_tab_trip_desc" text="現在の圃場作業における収穫量、作業面積、平均収量、および収穫損失のリアルタイムテレメトリです。" />
-        <text name="rhm_tab_analytics" text="損失原因とスコアカード" />
-        <text name="rhm_tab_analytics_desc" text="損失の内訳、オペレーターの作業効率ランク、および車載コンピューターの推奨事項です。" />
-        <text name="rhm_tab_fleet" text="稼働中のコンバイン" />
-        <text name="rhm_tab_fleet_desc" text="農場内の全コンバインのリアルタイムテレメトリ、処理能力、および稼働状態です。" />
-        <text name="rhm_driver_parked" text="運転手なし" />
-        <text name="rhm_driver_cp_ai" text="AI（Courseplay）" />
-        <text name="rhm_driver_hired_ai" text="AIヘルパー" />
-        <text name="rhm_driver_player" text="プレイヤー" />
-        <text name="rhm_driver_idle_on" text="アイドリング中" />
-        <text name="rhm_field_yard" text="拠点 / ヤード" />
-        <text name="rhm_field_format" text="圃場 %d" />
-        <text name="rhm_fleet_throughput" text="処理能力" />
-        <text name="rhm_fleet_wear_state" text="摩耗状態" />
-        <text name="rhm_fleet_total_count" text="コンバイン総数" />
-        <text name="rhm_season_all_time" text="全シーズン（通算履歴）" />
-        <text name="rhm_season_format" text="第%dシーズン (%d年目)" />
-        <text name="rhm_season_current_suffix" text="[現在]" />
-        <text name="rhm_col_status" text="状態" />
-        <text name="rhm_status_harvesting" text="収穫中（稼働）" />
-        <text name="rhm_status_on_field_idle" text="圃場内（待機中）" />
-        <text name="rhm_status_on_field_stopped" text="圃場内（停止中）" />
-        <text name="rhm_status_in_transit" text="移動中" />
-        <text name="rhm_status_in_cab" text="搭乗中" />
-        <text name="rhm_status_parked_yard" text="拠点に駐車" />
-        <text name="rhm_card_field_harvest" text="作業中圃場と作物" />
-        <text name="rhm_field_number" text="圃場番号" />
-        <text name="rhm_trip_no_field" text="圃場外" />
-        <text name="rhm_crop_type" text="作物" />
-        <text name="rhm_harvested_area" text="収穫面積" />
-        <text name="rhm_clean_harvest" text="純収穫量" />
-        <text name="rhm_average_yield" text="平均収量" />
-        <text name="rhm_card_loss_finances" text="収穫損失と財務影響" />
-        <text name="rhm_loss_volume" text="損失量" />
-        <text name="rhm_loss_share" text="ロス率" />
-        <text name="rhm_financial_loss" text="経済損失" />
-        <text name="rhm_card_performance" text="作業性能と時間" />
-        <text name="rhm_avg_working_speed" text="平均作業速度" />
-        <text name="rhm_avg_engine_load" text="平均エンジン負荷" />
-        <text name="rhm_session_duration" text="作業セッション時間" />
-        <text name="rhm_btn_reset_trip" text="圃場カウンターをリセット" />
-        <text name="rhm_causes_title" text="主な損失原因" />
-        <text name="rhm_cause_speed" text="作業速度と脱穀過負荷" />
-        <text name="rhm_cause_moisture" text="作物の水分と朝露" />
-        <text name="rhm_cause_wear" text="ヘッダーと脱穀機の摩耗" />
-        <text name="rhm_cause_slope" text="圃場の傾斜と起伏" />
-        <text name="rhm_scorecard_title" text="オペレーター効率スコアカード" />
-        <text name="rhm_rank_title_a" text="ランクA: 最適" />
-        <text name="rhm_rank_desc_a" text="損失率は1.5%未満です。コンバインの設定と作業速度が完璧に適合しています。" />
-        <text name="rhm_rank_title_b" text="ランクB: 良好" />
-        <text name="rhm_rank_desc_b" text="損失率は1.5%〜3.0%です。速度またはコンケーブの微調整を推奨します。" />
-        <text name="rhm_rank_title_c" text="ランクC: やや高め" />
-        <text name="rhm_rank_desc_c" text="損失率は3.0%〜4.5%です。速度を落とすか、刃の摩耗を確認してください。" />
-        <text name="rhm_rank_title_d" text="ランクD: 過大" />
-        <text name="rhm_rank_desc_d" text="損失率が4.5%を超えています！チャフシーブの過負荷または設定不良です。" />
-        <text name="rhm_guidance_title" text="車載コンピューターのアドバイス" />
-        <text name="rhm_advice_perfect" text="収穫効率は最適です。すべての脱穀パラメータがバランスよく保たれています。" />
-        <text name="rhm_advice_speed" text="主な損失原因は作業速度の出し過ぎです。速度を落としてシーブへの負荷を軽減してください。" />
-        <text name="rhm_advice_moisture" text="高い作物水分または朝露による損失です。圃場が乾くのを待つか、速度を落としてください。" />
-        <text name="rhm_advice_wear" text="刃や脱穀バーの摩耗による損失増加です。整備工場でメンテナンスを行ってください。" />
-        <text name="rhm_advice_slope" text="斜面の傾きにより選別部に偏りが生じています。斜面では作業速度を落としてください。" />
-        <text name="rhm_col_machine" text="機械" />
-        <text name="rhm_col_hours" text="実稼働収穫時間" />
-        <text name="rhm_col_harvested" text="収穫済" />
-        <text name="rhm_col_lost" text="損失量" />
-        <text name="rhm_col_rank" text="ランク" />
-        <text name="rhm_fleet_no_combines" text="コンバインが見つかりません" />
-        <text name="rhm_setting_autoreset_title" text="圃場変更時の自動リセット" />
-        <text name="rhm_setting_autoreset_desc" text="別の圃場に移動した際、現在の記録を自動アーカイブしてカウンターをリセットします。" />
-        <text name="rhm_setting_autoreset_smart" text="スマート (圃場 / 作物)" />
-        <text name="rhm_setting_autoreset_crop" text="作物変更時のみ" />
-        <text name="rhm_setting_autoreset_disabled" text="無効 (手動)" />
-        <text name="rhm_col_field" text="圃場" />
-        <text name="rhm_col_speed" text="速度" />
-        <text name="rhm_col_load" text="負荷" />
-        <text name="rhm_col_loss" text="損失" />
-        <text name="rhm_col_tank" text="タンク" />
-        <text name="rhm_col_area" text="面積" />
-        <text name="rhm_col_driver" text="オペレーター" />
-        <text name="rhm_col_cutter" text="ヘッダー" />
-        <text name="rhm_col_throughput" text="処理能力" />
-        <text name="rhm_col_yield" text="収量" />
-        <text name="rhm_col_wear" text="摩耗" />
-        <text name="rhm_efficiency_index" text="効率ランク" />
-        <text name="rhm_trip_footer_hint" text="圃場カウンターはアクティブな圃場の収穫面積と正味収穫量を記録します。いつでもリセット可能です。" />
-        <text name="rhm_detail_area" text="総収穫圃場面積" />
-        <text name="rhm_detail_clean_grain" text="純穀物量" />
-        <text name="rhm_detail_yield" text="収穫面積の平均収量" />
-        <text name="rhm_detail_throughput" text="現在の脱穀処理能力" />
-        <text name="rhm_detail_lost_grain" text="損失穀物量" />
-        <text name="rhm_detail_financial_loss" text="収穫ロスによる経済的損失" />
-        <text name="rhm_detail_speed" text="コンバインの平均作業速度" />
-        <text name="rhm_tab_fields" text="農場圃場一覧" />
-        <text name="rhm_tab_fields_desc" text="農場の各圃場における収穫量、収量、ロス、契約作業の詳細概要。" />
-        <text name="rhm_card_field_yield" text="生産量と収量" />
-        <text name="rhm_card_field_losses" text="作物ロスと品質" />
-        <text name="rhm_fields_owned" text="所有" />
-        <text name="rhm_fields_contract" text="契約" />
-        <text name="rhm_fields_no_data" text="記録された圃場なし" />
-        <text name="rhm_contract_tag" text="(契約)" />
-        <text name="rhm_status_completed" text="収穫完了" />
-        <text name="rhm_status_idle_yard" text="拠点で待機" />
-        <text name="rhm_field_transit" text="移動中" />
-        <text name="rhm_cause_none" text="最適稼働 (ロスなし)" />
-        <text name="rhm_field_operations" text="収穫作業回数" />
-        <text name="rhm_fields_nominal_area" text="圃場面積" />
-        <text name="rhm_status_in_progress" text="作業中" />
-        <text name="rhm_fields_harvested_area" text="収穫面積" />
-        <text name="rhm_ops_many" text="回" />
-        <text name="rhm_loss_disabled" text="シミュレーション無効" />
-        <text name="rhm_loss_disabled_desc" text="MOD設定でロス計算シミュレーションが無効になっています。" />
-        <text name="rhm_filter_active" text="稼働中" />
-        <text name="rhm_filter_all" text="すべて" />
-        <text name="rhm_filter_sold" text="売却済み" />
-        <text name="rhm_status_sold" text="売却済み (アーカイブ)" />
-        <text name="rhm_field_sold" text="[売却済]" />
-        <text name="rhm_driver_sold" text="除籍" />
-        <text name="rhm_fleet_no_sold_combines" text="アーカイブに売却済みのコンバインはありません" />
-        <text name="rhm_fleet_total_count_active" text="稼働中のコンバイン" />
-        <text name="rhm_fleet_total_count_sold" text="売却済みコンバイン" />
-        <text name="rhm_slopeloss_short" text="傾斜による損失" />
-        <text name="rhm_slopeloss_long" text="4度を超える傾斜地でチャフシーブの片側に穀粒が偏る現象を再現します（最大5%の損失）。地形による傾斜ペナルティを無効にするにはオフにしてください。" />
-        <text name="rhm_weedload_short" text="雑草抵抗" />
-        <text name="rhm_weedload_long" text="水分の多い繊維質の雑草が脱穀胴に巻き付き、機械的抵抗とエンジン負荷を増加させます（最大+25%）。雑草が動力に影響しないようにするにはオフにしてください。" />
-        <text name="rhm_unloading_load_short" text="排出オーガー負荷" />
-        <text name="rhm_unloading_load_long" text="排出中のオーガーやコンベアによる機械的動力消費（エンジン負荷の約7〜10%）を再現し、走行中の排出時に作業速度をわずかに低下させます。オフにすると排出負荷を無効にします。" />
-        <text name="rhm_grain_quality_mode_short" text="収穫品質と等級" />
-        <text name="rhm_grain_quality_mode_long" text="穀物・根菜・ブドウ・オリーブの夾雑物、割れ粒、再脱穀負荷、品質等級（1〜4等）を追跡します。フルモードでは価格調整（+5% / 0% / -8% / -16%）を適用します。" />
-        <text name="rhm_grain_quality_off" text="オフ" />
-        <text name="rhm_grain_quality_analytics" text="分析のみ" />
-        <text name="rhm_grain_quality_full" text="フル（価格反映）" />
-        <text name="rhm_strategy_label" text="戦略" />
-        <text name="rhm_strategy_balanced" text="バランス" />
-        <text name="rhm_strategy_purity" text="品質" />
-        <text name="rhm_strategy_throughput" text="最大効率" />
-        <text name="rhm_quality_grade_title" text="品質等級" />
-        <text name="rhm_quality_class_1" text="1等" />
-        <text name="rhm_quality_class_2" text="2等" />
-        <text name="rhm_quality_class_3" text="3等" />
-        <text name="rhm_quality_class_4" text="4等" />
-        <text name="rhm_quality_impurity_short" text="夾雑物" />
-        <text name="rhm_quality_cracked_short" text="割れ粒" />
-        <text name="rhm_quality_tailings_short" text="再脱穀" />
-        <text name="rhm_quality_dirt_short" text="土砂" />
-        <text name="rhm_quality_bruise_short" text="傷み" />
-        <text name="rhm_quality_leaves_short" text="葉屑" />
-        <text name="rhm_fleet_badge_mission" text="[契約]" />
-        <text name="rhm_fleet_badge_leased" text="[リース]" />
-        <text name="rhm_cause_settings" text="機械設定とキャリブレーション" />
-        <text name="rhm_advice_settings" text="未最適化の機械設定によるロスが優勢です。現在の作物に合わせてコンケーブ隙間、ドラム回転数、チャフシーブを調整してください。" />
-        <text name="rhm_fuel_consumption" text="燃料消費量" />
-        <text name="rhm_fuel_used" text="使用燃料" />
-        <text name="rhm_net_margin" text="純営業利益率" />
-        <text name="rhm_tut_calib_warn_title" text="コンバインの調整" />
-        <text name="rhm_tut_calib_warn_msg" text="%s 用の調整が未完了です！右 Shift + K を押してパラメータを調整してください。" />
-        <text name="rhm_tut_calib_warn_params_msg" text="%sの最適でない設定を検出（%sが許容範囲外）！処理能力低下とロス増加の原因となります。Shift+Kで調整してください。" />
-        <text name="rhm_tut_calib_ok_title" text="最適設定を確認" />
-        <text name="rhm_tut_calib_ok_msg" text="%s向けにすべての脱穀・選別機構が許容範囲内で最適に調整されています。最高効率で稼働中です！" />
-        <text name="rhm_tut_weed_title" text="雑草による抵抗" />
-        <text name="rhm_tut_weed_msg" text="ヘッダー下の密生した雑草は刈取り・脱穀抵抗を大幅に増加させます（+15〜25%負荷）。詰まりを防ぐため自動的に減速します。" />
-        <text name="rhm_tut_slope_title" text="傾斜による選別ロス" />
-        <text name="rhm_tut_slope_msg" text="傾斜地での作業は選別板を傾け、穀粒が片寄ってチャフと共に機外へ排出されます。傾斜地では作業速度を落としてください。" />
-        <text name="rhm_tut_wear_title" text="刈刃と脱穀機構の摩耗" />
-        <text name="rhm_tut_wear_msg" text="摩耗した刈刃や脱穀部品は送り込み抵抗を高め、ヘッダー手前での脱粒ロスを引き起こします。整備工場でメンテナンスを行ってください。" />
-        <text name="rhm_field_progress" text="収穫の進捗状況" />
-        <text name="rhm_filter_owned" text="所有地" />
-        <text name="rhm_filter_contracts" text="受託作業" />
-        <text name="rhm_hud_style_title" text="HUD表示モード" />
-        <text name="rhm_hud_style_desc" text="コンパクトな1行テレメトリバー（4セル）と拡張収量モニター（質量流量、平均収量、作業面積、オドメーターを含む8セル）を切り替えます。" />
-        <text name="rhm_hud_style_compact" text="コンパクト（4セル）" />
-        <text name="rhm_hud_style_expanded" text="収量モニター（8セル）" />
-        <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="HUDセルの視覚配置を選択します：OEMモダン（固定ベースライン上で単位を同行表示）または精密カード（各数値の上部に小見出しを表示）。" />
-        <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
-        <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_hdr_load" text="LOAD" />
-        <text name="rhm_hud_hdr_loss" text="LOSS" />
-        <text name="rhm_hud_hdr_speed" text="SPEED" />
-        <text name="rhm_hud_hdr_moisture" text="MOISTURE" />
-        <text name="rhm_hud_hdr_weed" text="WEED" />
-        <text name="rhm_hud_hdr_productivity" text="FLOW RATE" />
-        <text name="rhm_hud_hdr_yield" text="YIELD" />
-        <text name="rhm_hud_hdr_area_rate" text="WORK RATE" />
-        <text name="rhm_hud_hdr_field" text="AREA" />
-        <text name="rhm_hud_hdr_trip" text="TOTAL MASS" />
-        <text name="rhm_hud_hdr_history" text="WORK TIME" />
-        <text name="rhm_hud_hdr_power" text="POWER" />
-        <text name="rhm_hud_hdr_weed_drag" text="WEED DRAG" />
-        <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
-        <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_cotton_spindle" text="スピンドル回転数" />
-        <text name="rhm_ui_sub_cotton_doffer" text="ドッファー回転数" />
-        <text name="rhm_ui_sub_cotton_fan" text="送風ダクト回転数" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: 自動調整を実行 (T4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: ローター回転 (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: ローター回転 (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: コンケーブ/送り (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: コンケーブ/送り (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: ファン回転 (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: ファン回転 (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: 上シーブ (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: 上シーブ (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: 下シーブ (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: 下シーブ (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: 目標エンジン負荷 (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: 目標エンジン負荷 (-)" />
-        <text name="rhm_warn_external_physics_override" text="警告：外部MODが公式APIを介さずにRealistic Harvestingの内部物理関数を変更しています。これによりエンジン負荷の異常、速度制限の固着、誤った穀物損失が発生する可能性があります。非公式のサードパーティ製アドオンを無効にしてください。" />
-        <text name="rhm_warn_conflicting_combine_mod" text="警告：Realistic Harvesting と同時に別のコンバイン物理または速度・負荷制御モッドが読み込まれています。2つのコンバイン物理制御を同時に動作させると、速度制限、エンジン負荷、および収穫ロスの競合が発生する可能性があります。このセーブデータではどちらか一方のみを有効にしてください。" />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: フィーダー逆転（長押し）" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: 手動詰まり除去（徒歩）" />
-        <text name="rhm_setting_clog_mode_title" text="コンバイン詰まり" />
-        <text name="rhm_setting_clog_mode_desc" text="過負荷・水分・雑草による詰まりを再現。逆転のみ：運転席から解除；リアル：重度の詰まりは降車して清掃。" />
-        <text name="rhm_clog_mode_off" text="オフ" />
-        <text name="rhm_clog_mode_reverse" text="逆転のみ" />
-        <text name="rhm_clog_mode_realistic" text="リアル (逆転 + 徒歩)" />
-        <text name="rhm_setting_clog_sens_title" text="詰まり感度" />
-        <text name="rhm_setting_clog_sens_desc" text="過負荷や悪条件での詰まりの進行速度を調整します。" />
-        <text name="rhm_clog_sens_low" text="低 (0.6x)" />
-        <text name="rhm_clog_sens_std" text="標準 (1.0x)" />
-        <text name="rhm_clog_sens_high" text="高 (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="詰まりの要因" />
-        <text name="rhm_setting_clog_factors_desc" text="極端な過負荷のみか、水分・雑草・設定ミスも含めるか選択します。" />
-        <text name="rhm_clog_factors_overload" text="過負荷のみ" />
-        <text name="rhm_clog_factors_all" text="すべて (負荷 + 水分・雑草)" />
-        <text name="rhm_clog_warn_blocked_reverse" text="フィーダー詰まり！停止して RShift+B を長押し！" />
-        <text name="rhm_clog_warn_blocked_foot" text="脱穀部詰まり！降車してヘッダー付近で RShift+C を長押し！" />
-        <text name="rhm_clog_warn_need_onfoot" text="重度の詰まり！運転席から降りてヘッダー前で手動除去してください！" />
-        <text name="rhm_clog_warn_stop_first" text="逆転する前に完全に停車してください！" />
-        <text name="rhm_clog_cleared_msg" text="詰まりを解消しました！" />
-        <text name="rhm_clog_onfoot_prompt" text="RShift+C 長押しで詰まり除去" />
-        <text name="rhm_clog_cause_overload" text="過負荷" />
-        <text name="rhm_clog_cause_moisture" text="高水分" />
-        <text name="rhm_clog_cause_weeds" text="雑草過多" />
-        <text name="rhm_clog_cause_settings" text="設定不良" />
-        <text name="rhm_clog_cause_surge" text="急激な流量" />
-        <text name="rhm_hud_clog_slug" text="詰まり" />
-        <text name="rhm_hud_clog_slip" text="SLIP" />
-        <text name="rhm_hud_clog_jam" text="完全詰まり" />
-        <text name="rhm_hud_clog_clear" text="除去" />
-        <text name="rhm_tut_clog_title" text="フィーダー詰まり" />
-        <text name="rhm_tut_clog_msg" text="過負荷や湿った雑草で詰まりが発生します。停止して右 Shift + B 長押しで逆転（リアルモードでは徒歩で右 Shift + C）。" />
-        <text name="rhm_setting_clog_slowdown_title" text="詰まり時の自動減速 (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="詰まりが65%を超えた際に自動で車速を落とし、100%の完全停止を防ぎます。" />
-        <text name="rhm_speed_governor_mode_short" text="速度制御モード" />
-        <text name="rhm_speed_governor_mode_long" text="速度リミッターによるコンバイン制御方式を選択します：適応制御（先読み）は全機種で最大9 m先をスキャンして滑らかな巡航を行い、機械ティア別はT1-T2の反応制御からT3-T4の先読み制御まで応答性を段階的に切り替えます。" />
-        <text name="rhm_speed_governor_predictive" text="適応制御（先読み）" />
-        <text name="rhm_speed_governor_tier_based" text="機械ティア別" />
-        <text name="rhm_setting_weed_slowdown_title" text="雑草時の速度保護" />
-        <text name="rhm_setting_weed_slowdown_desc" text="雑草密集地帯で目標負荷を軽く下げ、詰まり警告（35-65%）時にAIを早めに減速させます。" />
-        <text name="rhm_clog_cab_prompt" text="RShift+B長押しでフィーダー逆転" />
-        <text name="rhm_clog_reversing_title" text="フィーダー逆転中..." />
-        <text name="rhm_warn_detected_mod" text="検出されたMOD: %s" />
-        <text name="rhm_warn_modified_functions" text="変更された関数: %s" />
-        <text name="rhm_moisture_source_title" text="水分データソース" />
-        <text name="rhm_moisture_source_desc" text="収穫物理を駆動する水分エンジンを選択します。内蔵(RHM)は穀物・茎/露・土壌の3層モデルと微気候を使用します。外部同期は対応する外部プロバイダーから穀物水分を取得します。" />
-        <text name="rhm_moisture_source_native" text="内蔵 (RHM)" />
-        <text name="rhm_moisture_source_external" text="外部同期" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="やや湿潤 - ローターとシーブを調整" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Field" />
-        <text name="rhm_probe_forecast_na" text="なし" />
-        <text name="rhm_probe_grain_function" text="立毛作物・コンバイン・トレーラー用のデジタル穀物水分計。" />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (土壌 / 刈り列)" />
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
-        <text name="rhm_probe_lbl_drag" text="Share Drag" />
-        <text name="rhm_probe_lbl_limit" text="基準 &lt;=" />
-        <text name="rhm_probe_lbl_range" text="安全範囲" />
-        <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_window" text="Window" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="表土水分（根菜類・掘取抵抗）およびウインドロウ・ベールの表面水分を測定するプローブ。" />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (土壌・ウインドロウプローブ)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_crop" text="Crop" />
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
-        <text name="rhm_probe_lbl_location" text="Location" />
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
-        <text name="rhm_diag_optimal" text="OPTIMAL" />
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
-        <text name="rhm_probe_badge_damp" text="DAMP" />
-        <text name="rhm_probe_badge_dry" text="DRY" />
-        <text name="rhm_probe_badge_grain" text="GRAIN" />
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
-        <text name="rhm_probe_badge_muddy" text="MUDDY" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
-        <text name="rhm_probe_badge_soil" text="SOIL" />
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
-        <text name="rhm_probe_badge_sticky" text="STICKY" />
-        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_src_bale" text="Bale" />
-        <text name="rhm_probe_src_combine" text="COMBINE" />
-        <text name="rhm_probe_src_trailer" text="TRAILER" />
-        <text name="rhm_probe_src_windrow" text="Windrow" />
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_probe_empty_container" text="タンクは空です" />
-        <text name="rhm_probe_empty_hint" text="内部に測定できる収穫済み穀物がありません" />
-        <text name="rhm_probe_no_stored_data" text="この積載の水分記録がありません" />
-        <text name="rhm_tut_ext_moisture_title" text="外部水分MODを検出しました" />
-        <text name="rhm_tut_ext_moisture_msg" text="このセーブデータでは外部の水分MODが有効です。Realistic Harvestingはデフォルトで独自システムを使用します。穀物水分を外部MODと同期するには、ゲーム設定で水分ソースを「外部同期」に切り替えてください。" />
-        <text name="rhm_tut_quality_title" text="穀物品質と等級" />
-        <text name="rhm_tut_quality_msg" text="収穫した穀物・根菜・ブドウ/オリーブは等級1–4（販売時 +5% / 0% / -8% / -16%）で記録され、トレーラーやサイロ内で混合されます。" />
-        <text name="rhm_tut_strategies_title" text="連動キャリブレーションと戦略" />
-        <text name="rhm_tut_strategies_msg" text="ローター/コンケーブとファン/シーブは相互に影響します。Tier 3は+/-助言を表示し、Tier 4はAuto-Trim付きのバランス/品質/最大処理戦略を追加します。" />
-        <text name="rhm_tut_probe_title" text="水分・品質プローブ" />
-        <text name="rhm_tut_probe_msg" text="左クリック長押しで作物・タンク・トレーラー・サイロ・土壌・ワインドローを測定。穀物計は等級・異物%・割れ%も表示します。" />
-        <text name="rhm_tut_overdry_title" text="過乾燥リスク" />
-        <text name="rhm_tut_overdry_msg" text="水分が安全下限を下回りました！過乾燥粒は割れやすくなります。Shift+Kでローターを下げるかコンケーブを少し開いてください。" />
-        <text name="rhm_tut_sticky_soil_title" text="粘着性のある湿った土" />
-        <text name="rhm_tut_sticky_soil_msg" text="湿った土が根菜に付着し等級を下げます。土の乾燥を待つかファン/ローラーを上げてください。" />
-        <text name="rhm_tut_contract_tier_title" text="契約コンバイン" />
-        <text name="rhm_tut_contract_tier_msg" text="契約で借りたコンバインには独自の電子パッケージ（Tier 1–4）が付与されます。契約穀物は品質ボーナス/ペナルティから保護されます。" />
-        <text name="rhm_indep_launch_short" text="ヘッダー独立起動" />
-        <text name="rhm_indep_launch_long" text="ヘッダーの作動とコンバインの脱穀起動を分離し、カッターバーを個別に操作できるようにします。" />
-        <text name="rhm_probe_disabled_title" text="水分システム無効" />
-        <text name="rhm_probe_disabled_badge" text="OFF" />
-        <text name="rhm_probe_disabled_hint" text="ゲーム設定で水分シミュレーションを有効にしてください" />
-        <text name="rhm_map_layer_crop" text="表面水分" />
-        <text name="rhm_map_layer_soil" text="土壌水分" />
-        <text name="rhm_map_crop_tier_1" text="乾燥 / 良好" />
-        <text name="rhm_map_crop_tier_2" text="適度" />
-        <text name="rhm_map_crop_tier_3" text="やや湿 / 露" />
-        <text name="rhm_map_crop_tier_4" text="湿潤" />
-        <text name="rhm_map_crop_tier_5" text="飽和 / 過湿" />
-        <text name="rhm_map_soil_tier_1" text="乾燥土壌" />
-        <text name="rhm_map_soil_tier_2" text="最適土壌" />
-        <text name="rhm_map_soil_tier_3" text="湿潤土壌" />
-        <text name="rhm_map_soil_tier_4" text="粘着土壌" />
-        <text name="rhm_map_soil_tier_5" text="泥濘 / 飽和" />
-        <text name="rhm_map_crop_hint" text="露・雨残り・地形の凹凸や斜面に応じた圃場表面の湿り気を表示します。" />
-        <text name="rhm_map_soil_hint" text="地形の窪地・斜面・土壌種別の耕作土水分を示します。" />
-        <text name="rhm_map_status_ready" text="マップは最新です" />
-        <text name="rhm_map_status_updating" text="マップ更新中... %d%%" />
-        <text name="rhm_map_status_disabled" text="ゲーム設定で水分シミュレーションが無効です。" />
-        <text name="rhm_map_status_external" text="外部水分ソースが有効です。作物マップは標準天候モデルを表示します。" />
-        <text name="rhm_map_btn_refresh" text="マップ更新" />
-        <text name="rhm_map_probe_tip" text="正確な数値は圃場で携帯型穀物・土壌水分計を使用して計測してください。" />
-        <text name="rhm_map_cond_dry" text="状態：乾燥・良好" />
-        <text name="rhm_map_cond_drying" text="状態：乾燥進行中" />
-        <text name="rhm_map_cond_dew" text="状態：朝露・夜露あり" />
-        <text name="rhm_map_cond_rain" text="状態：降雨・湿潤中" />
-        <text name="rhm_map_status_no_fields" text="圃場データが検出されません" />
-        <text name="rhm_map_layer_fields" text="所有圃場" />
-        <text name="rhm_map_fields_hint" text="実際の耕作境界、結合圃場、新規開拓地、契約中の圃場を表示します。" />
-        <text name="rhm_map_fields_tip" text="強調表示された圃場にカーソルを合わせると、実面積・圃場番号・作物を確認できます。" />
-        <text name="rhm_map_field_cat_single" text="所有圃場" />
-        <text name="rhm_map_field_cat_merged" text="結合圃場" />
-        <text name="rhm_map_field_cat_custom" text="開拓圃場" />
-        <text name="rhm_map_field_cat_contract" text="契約中" />
-        <text name="rhm_map_inspector_title" text="圃場インスペクター" />
-        <text name="rhm_map_field_summary_title" text="農場概要" />
-        <text name="rhm_map_fields_scanning" text="圃場をスキャン中... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d 圃場 (%d 結合) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="ハイライトされた圃場にカーソルを合わせると面積と作物を表示します。" />
-        <text name="rhm_map_field_custom_fmt" text="開拓圃場 #%d" />
-        <text name="rhm_map_crop_state_ready" text="収穫期" />
-        <text name="rhm_map_crop_state_growing" text="生育中" />
-        <text name="rhm_map_crop_state_cut" text="収穫済み" />
-        <text name="rhm_map_crop_state_withered" text="枯死" />
-        <text name="rhm_map_crop_state_bare" text="耕起済み / 空" />
-        <text name="rhm_map_status_initializing" text="マップを初期化中..." />
-        <text name="rhm_fields_contract_past" text="過去の契約" />
-        <text name="rhm_status_ended" text="終了" />
-        <text name="rhm_col_type" text="Type" />
-        <text name="rhm_fields_open_details" text="Open Details" />
-        <text name="rhm_fields_back_to_list" text="Back to List" />
-        <text name="rhm_fields_crops_switcher" text="Crops:" />
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
-        <text name="rhm_fields_straw_status" text="Straw Status" />
-        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
-        <text name="rhm_fields_straw_collected" text="Collected Mass" />
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
-        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
-        <text name="rhm_fields_straw_state_collected" text="Collected" />
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
-        <text name="rhm_fields_straw_state_expected" text="Expected" />
-        <text name="rhm_fields_straw_state_none" text="No Straw" />
-        <text name="rhm_fields_straw_inline" text="+Straw %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Straw" />
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
-        <text name="rhm_fields_comp_type" text="Geometry Type" />
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
-        <text name="rhm_fields_comp_single" text="Single Parcel" />
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
-        <text name="rhm_fields_comp_members" text="Included Map Fields" />
-        <text name="rhm_fields_comp_owner" text="Ownership" />
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
-        <text name="rhm_fields_op_harvest" text="Harvest" />
-        <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Speed" />
-        <text name="rhm_fields_loss_short_settings" text="Settings" />
-        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
-        <text name="rhm_fields_loss_short_wear" text="Wear" />
-        <text name="rhm_fields_loss_short_slope" text="Slope" />
-        <text name="rhm_fields_all_crops" text="All Crops" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archived" />
-        <text name="rhm_fields_no_season_data" text="No data in this season" />
-        <text name="rhm_hud_clog_rev" text="逆転" />
-        <text name="rhm_status_parked_offbase" text="駐車中" />
-        <text name="rhm_status_idle_offbase" text="アイドリング" />
-        <text name="rhm_probe_badge_overdry" text="過乾燥" />
-        <text name="rhm_probe_badge_frozen" text="凍結" />
-        <text name="rhm_probe_adv_overdry" text="過乾燥！脱粒・割れのリスク - ローター/ファンを下げるか朝露を待ってください" />
-        <text name="rhm_probe_soil_overdry" text="土壌が過乾燥 - 硬い土塊で負荷が増え根菜が折れやすくなります" />
-        <text name="rhm_probe_soil_frozen" text="土壌凍結！高負荷と深刻な損傷リスク" />
-        <text name="rhm_probe_fc_overdry" text="過乾燥 - 露待ち" />
-        <text name="rhm_probe_fc_frozen" text="凍結中 - 解凍待ち" />
-        <text name="rhm_probe_fc_safe_at" text="適正時刻" />
-        <text name="rhm_map_cond_overdry" text="状態: 干ばつ / 過乾燥" />
-        <text name="rhm_map_cond_frozen" text="状態: 氷点下 / 土壌凍結" />
-        <text name="rhm_setting_tier_prog_title" text="センサー段階解除" />
-        <text name="rhm_setting_tier_prog_desc" text="電子グレードに応じてHUDセンサーを解除するか（リアル：T2でロス・詰まり予兆、T3で水分・収量・流量・雑草）、常にHUDを表示するか（フリーテレメトリ）を設定します。" />
-        <text name="rhm_setting_tier_prog_realistic" text="リアル進行" />
-        <text name="rhm_setting_tier_prog_free" text="フリーテレメトリ" />
-        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
-        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_oem_tab_run" text="収穫" />
-        <text name="rhm_oem_tab_settings" text="設定" />
-        <text name="rhm_oem_tab_systems" text="システム" />
-        <text name="rhm_oem_tab_profiles" text="プロファイル" />
-        <text name="rhm_oem_field" text="圃場" />
-        <text name="rhm_oem_no_field" text="圃場 --" />
-        <text name="rhm_oem_crop" text="作物" />
-        <text name="rhm_oem_quick_settings" text="現在の設定" />
-        <text name="rhm_oem_edit" text="編集 &gt;" />
-        <text name="rhm_oem_straw" text="わら" />
-        <text name="rhm_oem_chopper" text="チョッパー" />
-        <text name="rhm_oem_windrow" text="ウインドロー (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="速度 / 上限" />
-        <text name="rhm_oem_speed_eff" text="速度効率" />
-        <text name="rhm_oem_clogging" text="詰まり" />
-        <text name="rhm_oem_reversing" text="逆転中..." />
-        <text name="rhm_oem_reverse_btn" text="逆転クリア (RShift+B)" />
-        <text name="rhm_oem_trailer_direct" text="直接排出" />
-        <text name="rhm_oem_bale" text="ベール" />
-        <text name="rhm_oem_tank" text="タンク" />
-        <text name="rhm_oem_tank_na" text="タンクなし" />
-        <text name="rhm_oem_preset_custom" text="手動" />
-        <text name="rhm_oem_preset_factory" text="工場出荷" />
-        <text name="rhm_oem_change" text="一覧" />
-        <text name="rhm_oem_dew" text="露" />
-        <text name="rhm_oem_soil" text="土壌" />
-        <text name="rhm_oem_air" text="気温" />
-        <text name="rhm_oem_dry_idx" text="乾燥度" />
-        <text name="rhm_oem_frost" text="凍結" />
-        <text name="rhm_oem_monitor_work" text="作業モニター" />
-        <text name="rhm_oem_monitor_loss" text="ロスモニター" />
-        <text name="rhm_oem_req_t2" text="ティア2必要" />
-        <text name="rhm_oem_lbl_cal" text="調整" />
-        <text name="rhm_oem_lbl_env" text="環境" />
-        <text name="rhm_oem_lbl_wear" text="摩耗" />
-        <text name="rhm_oem_lbl_load" text="負荷" />
-        <text name="rhm_oem_sep_label" text="分離ロス" />
-        <text name="rhm_oem_cln_label" text="選別ロス" />
-        <text name="rhm_oem_wet_cap" text="高水分!" />
-        <text name="rhm_oem_manual" text="手動" />
-        <text name="rhm_oem_moisture_3layer" text="水分・天候 (3層)" />
-        <text name="rhm_oem_window" text="水分スケール" />
-        <text name="rhm_oem_opt_short" text="最適" />
-        <text name="rhm_oem_forecast_18h" text="18時間予報" />
-        <text name="rhm_oem_fc_unavailable" text="予報なし" />
-        <text name="rhm_oem_fc_optimal" text="収穫可能" />
-        <text name="rhm_oem_fc_raining" text="降雨中" />
-        <text name="rhm_oem_fc_rain_in" text="雨まで" />
-        <text name="rhm_oem_power_balance" text="出力バランス" />
-        <text name="rhm_oem_p_base" text="基本" />
-        <text name="rhm_oem_p_hdr" text="ヘッダー" />
-        <text name="rhm_oem_field_mech" text="傾斜・雑草・摩耗" />
-        <text name="rhm_oem_roll_pitch" text="ロール / ピッチ" />
-        <text name="rhm_oem_wear_cutter" text="ヘッダー摩耗" />
-        <text name="rhm_oem_wear_thresher" text="脱穀摩耗" />
-        <text name="rhm_oem_wear_unit" text="装置摩耗" />
-        <text name="rhm_oem_filter_all" text="すべて" />
-        <text name="rhm_oem_filter_crop" text="現在の作物" />
-        <text name="rhm_oem_no_profiles" text="保存済みプロファイルはありません。" />
-        <text name="rhm_oem_load" text="読込" />
-        <text name="rhm_oem_update" text="更新" />
-        <text name="rhm_oem_lock_t3_title" text="テレメトリ必須 (ティア3)" />
-        <text name="rhm_oem_lock_t3_desc" text="3層水分・18時間予報・出力バランスを解放します。" />
-        <text name="rhm_oem_proc_grain" text="脱穀" />
-        <text name="rhm_oem_proc_forage" text="細断" />
-        <text name="rhm_oem_proc_root" text="分離" />
-        <text name="rhm_oem_proc_cotton" text="スピンドル" />
-        <text name="rhm_oem_proc_grape" text="加振" />
-        <text name="rhm_oem_proc_olive" text="ビーター" />
-        <text name="rhm_oem_status_opt" text="最適" />
-        <text name="rhm_oem_status_frozen" text="凍結" />
-        <text name="rhm_oem_status_mud" text="泥濘" />
-        <text name="rhm_oem_status_wet" text="過湿" />
-        <text name="rhm_oem_status_sticky" text="粘土" />
-        <text name="rhm_oem_status_damp" text="やや湿" />
-        <text name="rhm_oem_status_clods" text="土塊" />
-        <text name="rhm_oem_status_dry" text="過乾燥" />
-        <text name="rhm_finance_quality_bonus" text="穀物品質ボーナス" />
-        <text name="rhm_finance_quality_penalty" text="穀物品質減額" />
-        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_probe_lbl_grade" text="品質等級" />
-        <text name="rhm_quality_analytics_title" text="年間作物品質とサイロ評価額" />
-        <text name="rhm_quality_elevator_impact" text="品質ボーナス / 減額" />
-        <text name="rhm_quality_graded_sales" text="%d 件の等級査定済み納品" />
-        <text name="rhm_ui_btn_factory" text="工場設定" />
-        <text name="rhm_oem_badge_factory" text="工場" />
-        <text name="rhm_oem_base_tick" text="基準" />
-        <text name="rhm_oem_advisor_t3" text="アドバイザー [T3]" />
-        <text name="rhm_adv_optimal" text="現在の圃場に最適なバランス" />
-        <text name="rhm_adv_fan_up" text="ゴミ/わら過多：ファンを上げる" />
-        <text name="rhm_adv_fan_dn" text="飛散ロス：ファンを下げる" />
-        <text name="rhm_adv_rot_up" text="脱穀不足：ローターを上げる" />
-        <text name="rhm_adv_rot_dn" text="割れ粒：ローターを下げる" />
-        <text name="rhm_adv_conc_up" text="粒損傷：コンケーブを広げる" />
-        <text name="rhm_adv_conc_dn" text="未脱穀：コンケーブを狭める" />
-        <text name="rhm_adv_up_open" text="ふるいロス：上ふるいを開く" />
-        <text name="rhm_adv_up_close" text="戻し過多：上ふるいを閉じる" />
-        <text name="rhm_adv_lo_open" text="戻し過多：下ふるいを開く" />
-        <text name="rhm_adv_lo_close" text="夾雑物過多：下ふるいを閉じる" />
-        <text name="rhm_adv_root_fan_up" text="土付着多：風量を上げる" />
-        <text name="rhm_adv_root_fan_dn" text="ロス過多：風量を下げる" />
-        <text name="rhm_adv_root_rot_up" text="汚れ過多：ローラーを上げる" />
-        <text name="rhm_adv_root_rot_dn" text="傷過多：ローラーを下げる" />
-        <text name="rhm_adv_root_fdr_up" text="供給量を増やす" />
-        <text name="rhm_adv_root_fdr_dn" text="供給速度を下げる" />
-        <text name="rhm_adv_spec_rot_up" text="取り残し：シェーカーを上げる" />
-        <text name="rhm_adv_spec_rot_dn" text="果実損傷：シェーカーを下げる" />
-        <text name="rhm_adv_spec_fan_up" text="葉混入多：ファンを上げる" />
-        <text name="rhm_adv_spec_fan_dn" text="飛散ロス：ファンを下げる" />
-        <text name="rhm_adv_spec_fdr_up" text="コンベアを速く" />
-        <text name="rhm_adv_spec_fdr_dn" text="コンベアを遅く" />
-        <text name="rhm_adv_forage_up" text="作物量に合わせ速度を上げる" />
-        <text name="rhm_adv_forage_dn" text="出力節約のため速度を下げる" />
-        <text name="rhm_probe_err_use_soil_probe" text="根菜類：TerraProbe S1 を使用" />
-        <text name="rhm_probe_adv_root_ok" text="基準内のクリーンな積荷" />
-        <text name="rhm_probe_adv_root_dirt" text="土付着多：ファン/ローラーを上げる" />
-        <text name="rhm_probe_adv_root_bruise" text="傷過多：ローラー速度を下げる" />
-        <text name="rhm_probe_adv_root_mixed" text="風量とローラー速度を確認" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD &amp; ディスプレイ" />
+        <text name="input_RH_OPEN_MENU" text="RH: コンバイン調整メニュー" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: 収穫HUD切替" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: マウスカーソル切替" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: 通知を閉じる" />
+        <text name="rh_ai_settings_retained" text="手動設定を保持" />
+        <text name="rh_ai_auto_tuned" text="自動調整済み" />
+        <text name="rh_difficulty" text="難易度" />
+        <text name="rh_difficulty_motor" text="エンジン出力制限" />
+        <text name="rh_difficulty_motor_long" text="エンジン負荷物理を設定します。アーケード = 無効（過負荷なし）、ノーマル = +18% 出力余裕、リアル = 100% 本格物理シミュレーション。" />
+        <text name="rh_difficulty_loss" text="収穫ロス率ペナルティ" />
+        <text name="rh_difficulty_loss_long" text="収穫ロス率を設定します。アーケード = 0%（ロスなし）、ノーマル = 標準ロス、リアル = ロス倍増（200%）。" />
+        <text name="rh_diff_1" text="アーケード" />
+        <text name="rh_diff_2" text="ノーマル" />
+        <text name="rh_diff_3" text="リアル" />
+        <text name="rh_show_yield" text="収量モニターを表示" />
+        <text name="rh_show_yield_short" text="収量を表示" />
+        <text name="rh_show_yield_long" text="HUD にリアルタイム収量（t/ha または bu/ac）を表示します。" />
+        <text name="rh_hud_short" text="HUDを表示" />
+        <text name="rh_hud_long" text="画面に収穫情報を表示" />
+        <text name="rh_speedlimit_short" text="速度リミッター" />
+        <text name="rh_speedlimit_long" text="エンジン負荷・作物密度・ヘッダー幅に応じて作業速度を自動制御します。" />
+        <text name="rh_croploss_short" text="収穫ロスを有効化" />
+        <text name="rh_croploss_long" text="過負荷時に穀物ロスを計算" />
+        <text name="rh_show_speed_short" text="速度を表示" />
+        <text name="rh_show_speed_long" text="HUDに現在の速度と推奨速度を表示" />
+        <text name="rh_show_load_short" text="エンジン負荷を表示" />
+        <text name="rh_show_load_long" text="HUDにエンジン負荷率（%）を表示" />
+        <text name="rh_show_productivity_short" text="処理能力を表示" />
+        <text name="rh_show_productivity_long" text="HUDに処理スループット（t/h）を表示" />
+        <text name="rh_show_croploss_short" text="ロス率を表示" />
+        <text name="rh_show_moisture_short" text="水分率を表示" />
+        <text name="rh_show_moisture_long" text="HUDで作物の水分含有率（%）を表示" />
+        <text name="rh_moisture_enable_short" text="水分による影響" />
+        <text name="rh_moisture_enable_long" text="夜露や降雨、高水分作物収穫時の脱穀抵抗増加と排塵損失をシミュレートします。天候ペナルティなしで収穫するにはオフにしてください。" />
+        <text name="rh_ui_fan_speed" text="ファン送風速度" />
+        <text name="rh_ui_rotor_speed" text="ローター回転数" />
+        <text name="rh_ui_upper_sieve" text="上段シーブ開度" />
+        <text name="rh_ui_lower_sieve" text="下段シーブ開度" />
+        <text name="rh_ui_feeder_speed" text="受け網（コンケーブ）隙間" />
+        <text name="rh_ui_profile_delete" text="削除" />
+        <text name="rh_show_croploss_long" text="HUDに収穫ロス率（%）を表示" />
+        <text name="rh_section_audio" text="Realistic Harvesting - キャビン音響" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - 物理・速度" />
+        <text name="rh_section_environment" text="Realistic Harvesting - 環境・圃場" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - 詰まり" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - 操作・AI・トリップ" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - 単位・ヒント" />
+        <text name="rh_alarm_sounds_short" text="過負荷アラームブザー" />
+        <text name="rh_alarm_sounds_long" text="エンジン負荷が危険域（105%以上）に達するか、穀物ロスが5%を超えた際のキャビンブザー音。" />
+        <text name="rh_alarm_mode_smart" text="スマート（3回ビープ）" />
+        <text name="rh_alarm_mode_continuous" text="連続吹鳴" />
+        <text name="rh_alarm_mode_off" text="オフ" />
+        <text name="rh_sound_volume_short" text="アラーム音量" />
+        <text name="rh_sound_volume_long" text="運転室内の過負荷ブザー音量を調整します。" />
+        <text name="rh_target_load" text="目標エンジン負荷" />
+        <text name="rh_ui_picker_speed" text="ピッカー速度" />
+        <text name="rh_ui_cotton_doffer" text="ドッファードラム" />
+        <text name="rh_ui_forage_fan" text="ブロワー速度" />
+        <text name="rh_ui_forage_drum" text="細断ドラム" />
+        <text name="rh_ui_forage_feeder" text="供給ロール" />
+        <text name="rh_ui_root_roller" text="清掃ローラー" />
+        <text name="rh_ui_root_feeder" text="昇降エレベーター" />
+        <text name="rh_ui_grape_shaker" text="シェーカー速度" />
+        <text name="rh_ui_olive_shaker" text="ビーター速度" />
+        <text name="rh_ui_grape_conveyor" text="コンベア速度" />
+        <text name="rh_ui_grape_fan" text="排気ファン" />
+        <text name="rh_units_short" text="単位系" />
+        <text name="rh_units_long" text="計測単位系（速度、質量、面積）を選択" />
+        <text name="rh_unit_metric" text="メートル法 (km/h, t/h, ha)" />
+        <text name="rh_unit_imperial" text="ヤード・ポンド法 (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="ブッシェル併記 (mph, bu/h, ac)" />
+        <text name="rh_reset" text="RH設定をリセット" />
+        <text name="rh_warning_turn_on_combine" text="先にコンバインのエンジンを始動してください！" />
+        <text name="rh_warning_turn_on_cutter" text="ヘッダーの駆動を入れてください！" />
+        <text name="rh_configuration_title" text="Realistic Harvesting システム" />
+        <text name="rh_package_standard" text="ティア1：機械式" />
+        <text name="rh_package_sensor" text="ティア2：ロスセンサー" />
+        <text name="rh_package_yield" text="ティア3：収量/水分テレメトリー" />
+        <text name="rh_package_opti" text="ティア4：自動最適化 Pro" />
+        <text name="rh_msg_auto_need_crop" text="自動最適化：自動調整を始めるには数メートル刈り取ってください！" />
+        <text name="rh_msg_auto_calibrated" text="自動最適化：%s の設定を調整しました！" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. エンジン負荷物理と作業速度" />
+        <text name="rh_help_overview_sub1" text="出力バランス：機体負荷と作物処理" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting は、アーケード式の固定収穫速度をリアルタイムのエンジン出力バランスモデルに置き換えます。利用可能なエンジン馬力は4つの負荷に動的に配分されます：油圧駆動損失（穀物コンバインは 8%、根菜ハーベスターは 10%）、ヘッダーの機械駆動、作物の脱穀または細断エネルギー（水分と作物密度に影響）、そして雑草や湿った土壌による追加抵抗です。HUD のエンジン負荷率は、現在消費されている出力の正確な割合を示します。" />
+        <text name="rh_help_overview_sub2" text="スマート速度ガバナーと3つの制御モード" />
+        <text name="rh_help_overview_2" text="作物に進入する際、コンバインは安全な進入速度を保ち、フィーダーへ作物を滑らかに送り込みます。その後、速度ガバナーがエンジン負荷を目標値付近（通常85-90%）に保つよう走行速度を調整し、ヘッダーの工場上限速度を超えることはありません。&#10;&#10;ESC設定では2つのガバナーモードから選択できます：&#10;- 適応制御（先読み）（推奨）：最大9 m先をスキャンし、トラムラインや短い隙間でも安定した速度を維持します。&#10;- 機械ティア別：ティア1-2では物理的なエンジン失速が発生し、ティア3-4およびAIでは適応制御を使用します。" />
+        <text name="rh_help_overview_sub3" text="ストローチョッパーとワインドロー（排稈）の動力差" />
+        <text name="rh_help_overview_3" text="わらを細断して散布する作業はエンジン馬力を大きく消費し、特に密集または湿った穀物で顕著です。高負荷でコンバインが減速する場合は、ゲームの標準キー設定でストローチョッパーをオフにしてワインドロー（すじ落とし）に切り替えてください。チョッパーを切ると脱穀用に十分な余力が生まれ、作業速度が通常 1.5–3.0 km/h 向上します。" />
+        <text name="rh_help_overview_sub4" text="ヘッダー独立起動と雑草抵抗" />
+        <text name="rh_help_overview_4" text="設定で「ヘッダー独立起動」を有効にすると、コンバインの始動時は脱穀胴／ローターのみが回転し、ヘッダーは別途オンにするまで停止したままになります（AI作業員を雇った場合は両方同時に作動します）。これにより誤って刈り取ることなく胴を先に立ち上げたり残留作物を空にできます。&#10;&#10;「雑草負荷」が有効な場合、密生した雑草がカッターバーと胴に絡みつき、適切に除草剤散布や除草を行うまでエンジン負荷と詰まりのリスクが高まります。" />
+        <text name="rh_help_hud_title" text="2. インタラクティブHUDと操作" />
+        <text name="rh_help_hud_sub1" text="コンパクト表示（4セル）vs 収量モニター（8セル）" />
+        <text name="rh_help_hud_1" text="コンバインの運転席では HUD パネルを2種類のレイアウトで使えます（ESC → 一般設定 → HUD レイアウトで切替）：&#10;- コンパクト（4セル）：エンジン負荷 %、作物損失 %（または推奨速度）、水分 %（または ha/h 作業速度）、収量（または処理量）。&#10;- 収量モニター（8セル）：エンジン負荷、作業速度、収量、処理量、水分 %、作物損失 %、面積能率（ha/h）、雑草密度／雑草抵抗を同時表示 — さらに該当時はリアルタイムのフィーダー詰まり % と土壌状態インジケーターも表示されます。" />
+        <text name="rh_help_hud_sub2" text="移動・ドッキング・対話型セル（MMB + LMB）" />
+        <text name="rh_help_hud_2" text="運転席から直接 HUD を自由に配置・操作できます：&#10;- マウス中ボタン（MMB）を押すと、ゲームを一時停止せずに対話カーソルを有効化できます（再度 MMB または Esc でカメラ操作に戻ります）。&#10;- マウス左ボタン（LMB）で HUD を画面上の好きな場所へドラッグできます。F1 ヘルプ枠、右上の時計、画面端の近くにドラッグするとマグネットのように吸着します。&#10;- 各セルをクリックするとサブ表示を切り替えられます（例：t/h と l/h、雑草 % と雑草抵抗 % など）。" />
+        <text name="rh_help_hud_sub3" text="HUD 上の詰まり・水分・土壌テレメトリ" />
+        <text name="rh_help_hud_3" text="作業中、問題で機械が停止する前に HUD が警告を出します：&#10;- フィーダー詰まりインジケーターは作物が溜まると表示されます（35% 警告で黄色、65% スリップクラッチでオレンジ／赤、100% 閉塞でアラート）。&#10;- 水分表示は穀物含水率 %、ワインドロー表面の湿り気、または根菜ハーベスター用の地中土壌状態（乾燥 / 最適 / 粘着 / 泥濘）を示します。&#10;- 枕地（ヘッドランド）でヘッダーを上げると、数値がちらつかないよう直前の安定した収量値を短時間保持します。" />
+        <text name="rh_help_hud_sub4" text="旧型機で数値の代わりにハイフン（--%）が表示される理由" />
+        <text name="rh_help_hud_4" text="基本機で '--%' 表示になるのは仕様です：&#10;- ティア1（機械式）：センサー非搭載。&#10;- ティア2（ロスセンサー）：ロス%表示。&#10;- ティア3（テレメトリー）・4（自動最適化 Pro）：水分センサー搭載。" />
+        <text name="rh_help_calibration_title" text="3. 車載調整ターミナル（Shift+K）" />
+        <text name="rh_help_calibration_main_sub" text="Tier 1 コンバインの調整とハードウェアキー割り当て" />
+        <text name="rh_help_calibration_main_text" text="コンバイン乗車中に Right Shift + K を押すと、4タブ構成のOEMキャリブレーションターミナル（収穫 / 設定 / システム / プロファイル）が開きます。&#10;&#10;Tier 1機は完全機械式のため、リアルタイムセンサーカード・保存プロファイル・AIボタンはロックされており、RPMとmmの値で手動調整します。主要操作はFS25の操作設定からキーボードやハンドルにも割り当て可能です。" />
+        <text name="rh_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
+        <text name="rh_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
+        <text name="rh_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
+        <text name="rh_help_calibration_nav_sub" text="ドラッグ・ドッキング＆ Esc でのスマートな閉じ方" />
+        <text name="rh_help_calibration_nav_text" text="HUD と同様に、キャリブレーション端末も上部バーをドラッグして右上の時計の下へマグネット吸着させることができます。&#10;&#10;再度 Right Shift + K を押すか Esc キーでタブレットをすっきり閉じられます — Esc は下の FS25 ポーズメニューを開かずにプロファイル保存ポップアップまたはタブレット本体だけを閉じます。" />
+        <text name="rh_help_presets_title" text="4. 作物別キャリブレーションハンドブック（RPM＆mm）" />
+        <text name="rh_help_presets_sub1" text="ユニバーサルセッティング：なぜ回転数（RPM）と隙間（mm）は全コンバイン共通なのか" />
+        <text name="rh_help_presets_1" text="キャビン内の調整タブレット（右Shift + K）では、すべての設定値が毎分回転数（RPM）およびミリメートル（mm）の実単位で表示されます。農芸工学の基本法則：作物の最適なベース設定値は、エンジンの馬力（300馬力から800馬力まで）や刈取幅に関係なく、全コンバインで【完全に共通】です！ 小麦の穂やトウモロコシの生物学的性質は変わらないため、小麦は常に脱穀ドラム約 ~800 RPM、ファン風速約 ~960 RPMを必要とします。馬力と刈取幅の違いは作業速度（km/h）と時間あたり処理量（t/h）にのみ影響し、これらはRHが過負荷を防ぐため自動的に制御します。" />
+        <text name="rh_help_presets_sub2" text="穀物、トウモロコシ、油糧種子、豆類" />
+        <text name="rh_help_presets_2" text="緑のターゲット表示がないベーシック機（Tier 1）では、以下の出荷時基準値に合わせてください：&#10;&#10;- 小麦：ローター回転数 780–820 RPM | コンケーブ隙間 5–7 mm | ファン送風速度 940–980 RPM | 上段シーブ開度 14–15 mm | 下段シーブ開度 6–8 mm。&#10;&#10;- 大麦：ローター 780–820 RPM | コンケーブ 6–8 mm | ファン 980–1020 RPM | 上段 14–15 mm | 下段 7–9 mm（硬いノギには強い風速が必要）。&#10;&#10;- エンバク：ローター 680–720 RPM | コンケーブ 5–7 mm | ファン 730–770 RPM | 上段 14–16 mm | 下段 6–8 mm（籾殻が軽いためファン &gt;850 RPMで飛散）。&#10;&#10;- 子実トウモロコシ：ローター 310–350 RPM | コンケーブ 28–32 mm | ファン 930–970 RPM | 上段 19–21 mm | 下段 11–13 mm（芯破砕防止のため最低回転数！）。&#10;&#10;- ヒマワリ：ローター 340–380 RPM | コンケーブ 23–27 mm | ファン 730–770 RPM | 上段 17–19 mm | 下段 9–11 mm（乾いた花盤を壊さない優しい脱穀）。&#10;&#10;- キャノーラ：ローター 480–520 RPM | コンケーブ 16–19 mm | ファン 680–720 RPM | 上段 8–10 mm | 下段 3–5 mm（微小種子のため風速 &gt;750 RPMでロス発生）。&#10;&#10;- 大豆：ローター 540–580 RPM | コンケーブ 17–19 mm | ファン 960–1000 RPM | 上段 15–17 mm | 下段 8–10 mm（胚芽損傷防止）。&#10;&#10;- エンドウ豆：ローター 410–450 RPM | コンケーブ 14–16 mm | ファン 980–1020 RPM | 上段 17–19 mm | 下段 8–10 mm。&#10;&#10;- 水稲・長粒米: ローター 700–740 RPM | コンケーブ間隙 6–8 mm | ファン 1030–1070 RPM | 上部シーブ 15–17 mm | 下部シーブ 6–8 mm (湿った藁の分離).&#10;&#10;- ソルガム (Sorghum): ローター 580–620 RPM | コンケーブ間隙 17–19 mm | ファン 1080–1120 RPM | 上部シーブ 14–16 mm | 下部シーブ 7–8 mm (高風量で夾雑物を分離).&#10;&#10;- 牧草種子：ローター 780–820 RPM | コンケーブ 4–6 mm | ファン 430–470 RPM | 上段 6–8 mm | 下段 2–4 mm（最小限の風量！）。" />
+        <text name="rh_help_presets_sub3" text="フォレージハーベスター、根菜収穫機、特殊機械" />
+        <text name="rh_help_presets_3" text="専用機ではShift+Kがそれぞれの作業装置に対応します：&#10;&#10;- フォレージハーベスター：穀物ロスはゼロ（0%）。コーンサイレージ — ブロワー 1300–1350 RPM、細断ドラム 1150–1170 RPM、フィードロール 470–500 RPM。ウィンドローピックアップ — ブロワー 1150–1200 RPM、ドラム 1070–1100 RPM、ロール 450–470 RPM。牧草直刈り — ブロワー 1230–1270 RPM、ドラム 1120–1140 RPM、ロール 410–430 RPM。 ポプラ (木質チップ) — ブロワー 1350–1400 RPM, 細断ドラム 1180–1200 RPM, フィードロール 380–400 RPM.&#10;&#10;- 根菜類収穫機：ジャガイモ — タービン 600–620 RPM、洗浄ローラー 190–210 RPM、コンベア 300–320 RPM（塊茎の損傷防止）。 テンサイ・ビート (Beetroot) — ブロワー 630–650 RPM, ローラー 230–250 RPM, エレベーター 290–310 RPM.ニンジン — タービン 620–640 RPM、ローラー 200–220 RPM、コンベア 300–310 RPM。タマネギ — タービン 840–860 RPM、ローラー 200–220 RPM、コンベア 260–270 RPM。&#10;&#10;- 野菜収穫機: インゲン豆 (Green Beans) — クリーニングファン 700–720 RPM, 脱莢ローター 170–190 RPM, エレベーター 280–300 RPM. ホウレンソウ (Spinach) — ファン 550–580 RPM, 切断リール 140–160 RPM, エレベーター 270–290 RPM (葉を保護する低速収穫).&#10;&#10;- 綿：ブロワー 3600–3800 RPM、スピンドル 210–230 RPM、ドラム 210–230 RPM。&#10;&#10;- サトウキビ (Sugar Cane): プライマリエクストラクター 1150–1200 RPM, ビレットチョッパー 180–200 RPM, エレベーターコンベア 280–300 RPM.&#10;&#10;- ブドウ：シェイカー 450–470 RPM、コンベア 110–120 RPM、排気ファン 1250–1300 RPM。&#10;&#10;- オリーブ：シェイカー 540–560 RPM、コンベア 105–115 RPM、排気ファン 1300–1350 RPM。" />
+        <text name="rh_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
+        <text name="rh_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
+        <text name="rh_help_presets_sub5" text="MOD作物とカスタムマップ：プリセットと自動検出" />
+        <text name="rh_help_presets_5" text="1. RH内蔵MOD作物：&#10;&#10;- ライ麦、ライ小麦、スペルト：小麦に準拠（ローター 780–820 RPM、コンケーブ 5–7 mm、ファン 940–980 RPM、シーブ 14/7 mm）。&#10;&#10;- ソバ：ローター 530–570 RPM、コンケーブ 12–14 mm、ファン 730–770 RPM、シーブ 12/6 mm。&#10;&#10;- キビ：ローター 780–820 RPM、コンケーブ 5–7 mm、ファン 850–890 RPM、シーブ 14/7 mm。&#10;&#10;- アマ、マスタード：ローター 830–870 RPM、コンケーブ 14–16 mm、ファン 780–820 RPM、シーブ 9/4 mm。&#10;&#10;- ケシ：ローター 430–470 RPM、コンケーブ 12–14 mm、ファン 430–470 RPM、シーブ 7/3 mm。&#10;&#10;- アサ：ローター 630–670 RPM、コンケーブ 12–14 mm、ファン 830–870 RPM、シーブ 14/7 mm。&#10;&#10;- ベニバナ：ヒマワリに準拠（ローター 340–380 RPM、ファン 730–770 RPM、シーブ 18/10 mm）。&#10;&#10;- クローバー種子：ローター 780–820 RPM、コンケーブ 4–6 mm、ファン 430–470 RPM、シーブ 7/3 mm。&#10;&#10;- アルファルファ（サイレージ）：ブロワー ~1250、ドラム ~1130、ロール ~420 RPM。&#10;&#10;2. 未知作物の自動検出：RHはマップから種子密度と藁を解析します。4大系統ルール（Tier 1）：藁付き穀物 = 小麦型、微小油糧種子 = キャノーラ型、大粒豆類 = エンドウ豆型、牧草類 = 最小風速。Tier 2–4では緑の適正値が自動計算されます。" />
+        <text name="rh_help_trip_title" text="5. 圃場カルテ、トリップ＆フリート分析 (Shift+J)" />
+        <text name="rh_help_trip_sub1" text="5タブ統合アナリティクスハブ（車内＆徒歩）" />
+        <text name="rh_help_trip_1" text="コンバイン乗車中も徒歩中も、いつでも Right Shift + J を押すとアナリティクスハブが開きます（もう一度 Right Shift + J または Esc で閉じます）。コンバイン内では5タブ（徒歩時は農場用の4タブ）が表示されます：&#10;1. 現在のトリップ（コンバイン内のオドメーター）&#10;2. 農場圃場＆圃場カルテ&#10;3. コンバインフリート（農場の全ハーベスターのライブテレメトリ）&#10;4. シーズン分析（年別・作物別内訳）&#10;5. 'RH Map'（インタラクティブ水分＆スキャン済み圃場境界マップ）。" />
+        <text name="rh_help_trip_sub2" text="現在のトリップ、5つの損失要因＆クイックリセット (RShift+R)" />
+        <text name="rh_help_trip_2" text="コンバイン内では、現在のトリップが収穫面積（ha）、正味重量（t）、燃料消費（L）、作業時間、収量（t/ha）、金額損失、および [A]（最良）〜 [D] の作業効率ランクをリアルタイム記録します。5本の診断バーが損失原因を正確に分解します：速度／過負荷、キャリブレーション設定、水分、カッターバー摩耗、圃場傾斜。&#10;&#10;車内で Right Shift + R を1秒長押しするとトリップ計測をリセットして履歴へアーカイブします。また ESC 設定で「トリップ自動リセット」（スマート / 作物変更時 / 手動）も選べます。" />
+        <text name="rh_help_trip_sub3" text="刷新された農場圃場タブ＆インプレイス圃場カルテ" />
+        <text name="rh_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
+        <text name="rh_help_trip_sub4" text="コンバインフリート＆複数年シーズン分析" />
+        <text name="rh_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
+        <text name="rh_help_croploss_title" text="6. 穀粒損失と要因診断" />
+        <text name="rh_help_croploss_sub1" text="グレインタンクからの物理的控除とワインドロー挙動" />
+        <text name="rh_help_croploss_1" text="Realistic Harvesting の作物損失は完全に物理計算されます：未脱穀や吹き飛ばされた穀粒は偽の数値として表示されるのではなく、タンクに入る収量から直接差し引かれます。最適負荷を超過したり不適切な設定で刈り取ると、収穫トン数が目に見えて減少します。&#10;&#10;ワインドロー（すじ落とし）モードが有効な場合、分離されなかった穀粒は後方からわらの列へ排出されます。フォレージハーベスターとコットンピッカーでは植物全体を集めるため、脱穀損失は 0% です。" />
+        <text name="rh_help_croploss_sub2" text="5つの根本的な損失要因と最小化のコツ" />
+        <text name="rh_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
+        <text name="rh_help_croploss_sub3" text="運転席過負荷アラーム＆画面診断" />
+        <text name="rh_help_croploss_3" text="エンジン負荷が 95% を超えるか損失が急上昇すると、車内端末が過負荷アラームを鳴らします。推奨の「スマートブザー」モードでは18秒のクールダウン付きで短い3回のパルス音を発し、耳障りな連続音なしに警告します。&#10;&#10;アラームが鳴ったら走行速度を落とし、Shift+K のキャリブレーションゾーン（特に SEP/CLN）や詰まり % を確認するか、ストローチョッパーをオフにして出力余力を回復してください。" />
+        <text name="rh_help_upgrades_title" text="7. 電子機器アップグレードパッケージ（Tier 1〜4）" />
+        <text name="rh_help_upgrades_sub1" text="ショップ＆ワークショップの4段階電子パッケージ" />
+        <text name="rh_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
+        <text name="rh_help_upgrades_sub2" text="ティア1（機械式）vs ティア2（ロスセンサー）" />
+        <text name="rh_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
+        <text name="rh_help_upgrades_sub3" text="ティア3（テレメトリー）・ティア4（自動最適化 Pro）" />
+        <text name="rh_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
+        <text name="rh_help_ai_workers_title" text="8. AIヘルパーと車両自動化" />
+        <text name="rh_help_ai_workers_sub1" text="モーター速度ガバナンス＆ AI 詰まり耐性" />
+        <text name="rh_help_ai_workers_1" text="雇用した AI 作業員や圃場オートパイロットはコンバインのエンジン負荷コントローラーを通じて自動制御されるため、非現実的な高速で大量の損失を出しながら突っ走ることがなくなります。ガバナーはヘルパーを生産性の高い 85–95% 負荷帯に保ち、損失が農場の目標上限を超えると自動的に減速させます。&#10;&#10;無人で稼働する自動ヘルパーの信頼性を保つため、AI 作業員はフィーダー詰まりの影響を受けません。" />
+        <text name="rh_help_ai_workers_sub2" text="ヘルパーの習熟度：車両グレードが収穫品質に与える影響" />
+        <text name="rh_help_ai_workers_2" text="ヘルパーの調整精度はティアに依存：T1 ±18%、T2 ±10%、T3 ±4%、T4（自動最適化 Pro）0%。" />
+        <text name="rh_help_ai_workers_sub3" text="プレイヤーの手動設定の維持と並走排出ロジスティクス" />
+        <text name="rh_help_ai_workers_3" text="ご自身でShift+Kからコンバインを精密調整した場合やプロファイルを保存している場合は、ゲーム設定をご確認ください：「ヘルパーによる調整」設定はデフォルトで「プレイヤー設定を保持」になっています。このモードではヘルパーが設定を上書きすることはなく、プレイヤーの設定通りに作業します。「自動調整」は車両グレードに応じて再計算させ、「無効」はヘルパーによる変更を禁止します。走行中の伴走トレーラーへのアンローダー排出も停止することなく完全にサポートされます。" />
+        <text name="rh_help_moisture_title" text="9. 3層水分システム＆天候" />
+        <text name="rh_help_moisture_sub1" text="3つの独立した物理水分レイヤー" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting は3つの異なる水分チャンネルを同時にモデル化します：&#10;1. 穀粒／作物内部水分（%）：1日と天候を通じてゆっくり変化する種子内部の水分で、安全な貯蔵乾燥度と脱穀エネルギーを決定します。&#10;2. 表面湿り気（露・わら・ワインドロー）：朝晩の露や雨に素早く反応します — 湿ったわらは穀粒がほぼ乾いていても絡みやすく分離を低下させます。&#10;3. 地中土壌水分（乾燥 / 最適 / 粘着 / 泥濘）：根菜ハーベスターの牽引抵抗を左右し、圃場の乾燥速度を追跡します。" />
+        <text name="rh_help_moisture_sub2" text="日周乾燥サイクル・雨・圃場微気候" />
+        <text name="rh_help_moisture_2" text="水分は24時間および地形に応じて滑らかに変化します：&#10;- 夜間＆早朝（03:00–08:30）：露によって表面湿り気と作物水分が上昇します。&#10;- 日中の日照時間帯（11:30–18:30）：風と日光が穀粒とわらを最適なグリーンゾーンまで乾かします。&#10;- 地形と土質：日陰の北向き斜面、低地のくぼみ、重い粘土質土壌は、日当たりの良い丘の上や砂質区画よりも長く水分を保持します。&#10;- 雨：水分が 22% 超へ急上昇し、穀物収穫は重負荷・高損失・フィーダー詰まり多発となります。" />
+        <text name="rh_help_moisture_sub3" text="グリーン・イエロー・レッド水分物理" />
+        <text name="rh_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
+        <text name="rh_help_moisture_sub4" text="内蔵シミュレーション vs 外部水分同期" />
+        <text name="rh_help_moisture_4" text="ESC → ゲーム設定 → 水分ソース にて、サーバー管理者は次から選択できます：&#10;- 内蔵（RH）：圃場・HUD・マップ・プローブ・物理演算のすべてで独自の3層水分エンジンを使用します。&#10;- 外部同期：対応する外部水分 MOD から穀粒／ワインドローの水分値を取得してコンバイン物理、Shift+K、プローブ、HUD に反映しつつ、独自の土壌および牧草レイヤーを維持します。&#10;&#10;非対応の水分 MOD を使用している場合や水分ペナルティを省きたい場合は、ESC 設定で水分シミュレーションを OFF にすることもできます。" />
+        <text name="rh_help_probes_title" text="10. 水分計プローブ＆圃場水分マップ" />
+        <text name="rh_help_probes_sub1" text="穀物水分計（€450 — ショップ → ハンドツール）" />
+        <text name="rh_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
+        <text name="rh_help_probes_sub2" text="土壌＆ワインドロー水分プローブ（€320 — ショップ → ハンドツール）" />
+        <text name="rh_help_probes_2" text="ハンドツールから土壌＆ワインドロー水分プローブを購入して、地面とワインドローの状態を確認できます：&#10;- 裸地または根菜圃場では：1.35秒のプローブ測定を行い、地中土壌水分 % と土壌状態（乾燥 / 最適 / 粘着 / 泥濘）を表示 — ジャガイモやテンサイの掘り取り前に必須です。&#10;- わら・干し草・牧草のワインドローやベールでは：LCD ディスプレイ上にワインドロー／表面湿り気 % と乾燥傾向を直接表示し、ベール化や回収の適期を知らせます。" />
+        <text name="rh_help_probes_sub3" text="インタラクティブ水分＆スキャン圃場マップ (Shift+J → タブ5)" />
+        <text name="rh_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
+        <text name="rh_help_clog_title" text="11. フィーダー＆脱穀胴の詰まりシステム" />
+        <text name="rh_help_clog_sub1" text="3段階の深刻度と平衡ベースの自己解消" />
+        <text name="rh_help_clog_1" text="湿った作物・雑草が多い圃場・誤ったキャリブレーションのままコンバインを無理に走らせると、フィーダーハウスと脱穀胴に作物が詰まっていきます：&#10;- 0–34%（正常）：スムーズな流れ。&#10;- 35–64%（警告）：車内に負荷音と HUD の警告バー。&#10;- 65–99%（スリップクラッチ）：保護クラッチが作動し、任意の自動減速と断続的な取り込み緩和が発生。&#10;- 100%（完全閉塞）：脱穀部が停止し、前進収穫が止まります。&#10;&#10;詰まりは強制カウントダウンではなく平衡ベースです：速度を落とせば（負荷が下がれば）胴が平衡点へ向かって自然に吐き出し、枕地でコンバインとヘッダーの両方を空回しすると蓄積を素早く一掃できます。" />
+        <text name="rh_help_clog_sub2" text="詰まりの解消：フィーダー逆転 (RShift+B)＆手動除去 (RShift+C)" />
+        <text name="rh_help_clog_2" text="サーバーの詰まりモードに応じて2つのリアルな解消方法が利用できます：&#10;1. 車内フィーダー逆転（Right Shift + B 長押し）：車両を完全に停止させ（1.2 km/h 未満）、RShift + B を長押ししてフィーダーを逆回転させ詰まった塊を吐き出します。全モードで 35–99% のスリップクラッチ詰まりを解消でき、「逆転のみ」モードでは 100% 閉塞も解消します。&#10;2. 徒歩での手動除去（Right Shift + C 長押し）：「リアル」モードでは 100% 完全閉塞時に駆動がロックされます — 運転席を降りてヘッダー／フィーダーハウスへ歩み寄り、RShift + C を10秒間長押しして詰まった束を引き抜いてください。" />
+        <text name="rh_help_clog_sub3" text="発生原因・対応機種＆ MOD 互換性" />
+        <text name="rh_help_clog_3" text="詰まりは急激なエンジン過負荷（&gt;=95%）、高負荷時の急激な流量増加（塊／厚いワインドロー）、過大な作物水分／露、緑色の雑草、そして深刻な Shift+K の設定ミスによって引き起こされます。&#10;- 対応機種：穀物コンバイン、フォレージハーベスター（チョッパー）、根菜ハーベスター（綿・サトウキビ・ブドウ・オリーブは対象外）。&#10;- AI 作業員：無人作業中に止まらないよう詰まり耐性があります。&#10;- 互換性：外部の詰まりアドオンが検出された場合、二重詰まりを防ぐため RH は自動的に詰まり制御を譲ります。" />
+        <text name="rh_help_special_title" text="12. フォレージハーベスター・根菜＆特殊機械" />
+        <text name="rh_help_special_sub1" text="自走式フォレージハーベスター：動力配分＆ワインドロー" />
+        <text name="rh_help_special_1" text="フォレージハーベスターは植物全体をサイレージ用に細断するため、穀粒の脱穀損失は常に 0% です。利用可能なエンジン出力はフィードロール（18%）、チョッピングドラム（62%）、排出アクセラレーター（20%）に配分されます。&#10;&#10;ピックアップヘッダーで干し草・わら・牧草のワインドローを拾い上げる際、密または湿った列はフィードロールの抵抗と詰まりリスクを高めます — 事前に携帯型の土壌＆ワインドロープローブで水分を確認してください。" />
+        <text name="rh_help_special_sub2" text="根菜ハーベスター：土壌水分＆掘り取り抵抗" />
+        <text name="rh_help_special_2" text="根菜ハーベスター（ジャガイモ、テンサイ、ニンジン、パースニップ、タマネギ）は地中の掘取刃を土中で引くため大きな牽引力を要し（作業幅 1 m あたり約 7 HP ＋ 車体抵抗 10%）、作業速度は自然と 5–8 km/h に制限されます。&#10;&#10;地中土壌水分（土壌プローブまたは 'RH Map' で確認）は抵抗に大きく影響します：最適な土壌では滑らかに収穫でき、粘着または泥濘状態の土壌では転がり／牽引抵抗とフィーダー詰まりリスクが増大します。" />
+        <text name="rh_help_special_sub3" text="綿、ブドウ、オリーブとシステムキャリア（NEXAT / NEXCO）" />
+        <text name="rh_help_special_3" text="綿収穫機は高速スピンドルドラムとロールベール油圧圧縮機構により、粗綿1トンあたり最大55馬力を消費します。ブドウ・オリーブ収穫機は振動シェーカーと清選ファンの抵抗を計算します。また、広輪距のNEXATシステムキャリア（1,100馬力）にNEXCOコンバインモジュールを搭載している場合、RHシステムは牽引ユニットの全出力を連結階層全体に正確に伝達し、出力低下やエラーのない安定動作を保証します。" />
+        <text name="rh_help_difficulty_title" text="13. 難易度モード＆設定" />
+        <text name="rh_help_difficulty_sub1" text="難易度プリセット＆物理トグル（ESC → ゲーム設定）" />
+        <text name="rh_help_difficulty_1" text="ESC -&gt; ゲーム設定 -&gt; Realistic Harvesting でリアリティを調整できます：&#10;- エンジン上限と損失ペナルティ：アーケード、ノーマル（既定）、リアル。&#10;- 速度ガバナーモード：適応制御（先読み）または機械ティア別。&#10;- 穀物品質モード：オフ、情報のみ、フル（サイロでのボーナス・ペナルティ適用）。&#10;- 物理トグル：速度リミッター、水分（+ 内蔵 / 外部同期）、収穫損失、雑草抵抗、傾斜損失、摩耗損失、ヘッダー独立始動、パワーブースト。" />
+        <text name="rh_help_difficulty_sub2" text="詰まり・AI 調整＆トリップリセット設定" />
+        <text name="rh_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="HUD 表示・音声アラート・単位＆マルチプレイ規約" />
+        <text name="rh_help_difficulty_3" text="一般設定でUIを個別カスタマイズできます（プレイヤー別に保存）：&#10;- HUD表示、HUDスタイル（コンパクト4セル / 収量モニター8セル）、HUDレイアウト（OEMモダン / 精密カード）、個別セル表示、チュートリアル。&#10;- 単位：メートル法（t/ha, t/h）、インペリアル、ブッシェル。&#10;- 過負荷アラーム：スマート（3回ビープ）、連続吹鳴、オフ、および音量（0–100%）。&#10;&#10;マルチプレイヤーでは、物理設定はすべてサーバー管理者のみが変更できます。" />
+        <text name="rh_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
+        <text name="rh_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
+        <text name="rh_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
+        <text name="rh_help_quality_sub2" text="End-to-End Batch Blending &amp; Elevator Receipts" />
+        <text name="rh_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
+        <text name="rh_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
+        <text name="rh_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
+        <text name="rh_ui_card_engine_load" text="エンジン負荷" />
+        <text name="rh_ui_btn_ai_auto" text="自動調整" />
+        <text name="rh_ui_btn_auto_locked" text="自動 (ロック)" />
+        <text name="rh_ui_btn_save_profile" text="プロファイル保存" />
+        <text name="rh_ui_btn_save_locked" text="保存（ロック中）" />
+        <text name="rh_msg_profile_saved" text="プロファイルを保存しました: %s" />
+        <text name="rh_msg_profile_loaded" text="プロファイルを読み込みました: %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="AIワーカーの調整動作" />
+        <text name="rh_setting_ai_tuning_long" text="ヘルパーやCourseplayの調整動作を設定。「プレイヤー設定を維持」は手動値とプロファイルを保護。「常に自動調整」はティア別に再計算。「無効」は変更を禁止。" />
+        <text name="rh_setting_ai_tuning_keep" text="手動設定を保持" />
+        <text name="rh_setting_ai_tuning_auto" text="常に自動調整" />
+        <text name="rh_setting_ai_tuning_disabled" text="無効" />
+        <text name="rh_crop_straw_windrow" text="麦わらウインドロー" />
+        <text name="rh_crop_grass_windrow" text="牧草ウインドロー" />
+        <text name="rh_crop_drygrass_windrow" text="乾草ウインドロー" />
+        <text name="rh_crop_alfalfa_windrow" text="アルファルファウインドロー" />
+        <text name="rh_crop_clover_windrow" text="クローバーウインドロー" />
+        <text name="rh_crop_maize_forage" text="コーンサイレージ" />
+        <text name="rh_windrow_format" text="ウインドロー: %s" />
+        <text name="rh_setting_enableTutorials" text="チュートリアルヒント" />
+        <text name="rh_setting_enableTutorials_long" text="収穫作業中に画面上で役立つヒントや案内を表示します。" />
+        <text name="rh_tut_welcome_msg" text="Realistic Harvesting へようこそ！コンバインの速度はエンジン負荷、作物の密度、ヘッダー状態に応じて動的に変化します。（右Shift + K）でキャリブレーション端末を開けます。" />
+        <text name="rh_tut_overload_title" text="エンジン過負荷" />
+        <text name="rh_tut_overload_msg" text="エンジンが過大な負荷を受けています！ドラムの詰まりを防ぐため走行速度が自動的に減速しています。ヘッダーを少し上げるか作業幅を狭めてください。" />
+        <text name="rh_tut_loss_title" text="高い収穫ロス" />
+        <text name="rh_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
+        <text name="rh_tut_moisture_title" text="作物の高水分状態" />
+        <text name="rh_tut_moisture_msg" text="穀物の水分率が高いか雨が降り始めました！湿った作物は非常に大きな摩擦抵抗を生み、負荷とロスを急増させます。乾燥した時間帯での収穫をおすすめします。" />
+        <text name="rh_tut_headland_title" text="作業速度メモリ機能" />
+        <text name="rh_tut_headland_msg" text="枕地でヘッダーを上げると作業速度が自動的に記憶されます。次の筋に入ると衝撃なく滑らかに元の速度まで加速します。" />
+        <text name="rh_tut_upgrade_title" text="コンバインのアップグレード" />
+        <text name="rh_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="インタラクティブHUD" />
+        <text name="rh_tut_hud_drag_msg" text="まずマウス中ボタンでカーソルを解除し、左ドラッグで HUD を移動または F1 メニュー下に吸着できます。" />
+        <text name="rh_tut_trip_title" text="圃場カウンター＆作業日誌" />
+        <text name="rh_tut_trip_msg" text="右 Shift + J で収量・損失・保有機一覧を確認できます。キャブ内で右 Shift + R を1秒長押しするとリセット！" />
+        <text name="rh_tut_chopper_title" text="ストローチョッパーの負荷" />
+        <text name="rh_tut_chopper_msg" text="ワラを細断すると、ウインドロー（筋蒔き）排出に比べてエンジン出力を15〜20%多く消費します。密生した圃場でより速く作業したい場合は、ウインドロー排出に切り替えてください。" />
+        <text name="rh_setting_wear_loss_short" text="機械摩耗によるロス" />
+        <text name="rh_setting_wear_loss_long" text="機器の摩耗による穀物損失をシミュレート。切れ味の落ちた刃は穂先を叩き落とし（最大+3%のロスと+15%の負荷）、摩耗したドラムとシーブは脱穀不良を起こします（最大+3%のロス）。" />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: 収穫記録とマップ" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: カウンター初期化（長押し）" />
+        <text name="rh_trip_reset_done" text="圃場カウンターをリセットしました！" />
+        <text name="rh_tab_trip" text="現在の圃場 / 作業カウンター" />
+        <text name="rh_tab_trip_desc" text="現在の圃場作業における収穫量、作業面積、平均収量、および収穫損失のリアルタイムテレメトリです。" />
+        <text name="rh_tab_analytics" text="損失原因とスコアカード" />
+        <text name="rh_tab_analytics_desc" text="損失の内訳、オペレーターの作業効率ランク、および車載コンピューターの推奨事項です。" />
+        <text name="rh_tab_fleet" text="稼働中のコンバイン" />
+        <text name="rh_tab_fleet_desc" text="農場内の全コンバインのリアルタイムテレメトリ、処理能力、および稼働状態です。" />
+        <text name="rh_driver_parked" text="運転手なし" />
+        <text name="rh_driver_cp_ai" text="AI（Courseplay）" />
+        <text name="rh_driver_hired_ai" text="AIヘルパー" />
+        <text name="rh_driver_player" text="プレイヤー" />
+        <text name="rh_driver_idle_on" text="アイドリング中" />
+        <text name="rh_field_yard" text="拠点 / ヤード" />
+        <text name="rh_field_format" text="圃場 %d" />
+        <text name="rh_fleet_throughput" text="処理能力" />
+        <text name="rh_fleet_wear_state" text="摩耗状態" />
+        <text name="rh_fleet_total_count" text="コンバイン総数" />
+        <text name="rh_season_all_time" text="全シーズン（通算履歴）" />
+        <text name="rh_season_format" text="第%dシーズン (%d年目)" />
+        <text name="rh_season_current_suffix" text="[現在]" />
+        <text name="rh_col_status" text="状態" />
+        <text name="rh_status_harvesting" text="収穫中（稼働）" />
+        <text name="rh_status_on_field_idle" text="圃場内（待機中）" />
+        <text name="rh_status_on_field_stopped" text="圃場内（停止中）" />
+        <text name="rh_status_in_transit" text="移動中" />
+        <text name="rh_status_in_cab" text="搭乗中" />
+        <text name="rh_status_parked_yard" text="拠点に駐車" />
+        <text name="rh_card_field_harvest" text="作業中圃場と作物" />
+        <text name="rh_field_number" text="圃場番号" />
+        <text name="rh_trip_no_field" text="圃場外" />
+        <text name="rh_crop_type" text="作物" />
+        <text name="rh_harvested_area" text="収穫面積" />
+        <text name="rh_clean_harvest" text="純収穫量" />
+        <text name="rh_average_yield" text="平均収量" />
+        <text name="rh_card_loss_finances" text="収穫損失と財務影響" />
+        <text name="rh_loss_volume" text="損失量" />
+        <text name="rh_loss_share" text="ロス率" />
+        <text name="rh_financial_loss" text="経済損失" />
+        <text name="rh_card_performance" text="作業性能と時間" />
+        <text name="rh_avg_working_speed" text="平均作業速度" />
+        <text name="rh_avg_engine_load" text="平均エンジン負荷" />
+        <text name="rh_session_duration" text="作業セッション時間" />
+        <text name="rh_btn_reset_trip" text="圃場カウンターをリセット" />
+        <text name="rh_causes_title" text="主な損失原因" />
+        <text name="rh_cause_speed" text="作業速度と脱穀過負荷" />
+        <text name="rh_cause_moisture" text="作物の水分と朝露" />
+        <text name="rh_cause_wear" text="ヘッダーと脱穀機の摩耗" />
+        <text name="rh_cause_slope" text="圃場の傾斜と起伏" />
+        <text name="rh_scorecard_title" text="オペレーター効率スコアカード" />
+        <text name="rh_rank_title_a" text="ランクA: 最適" />
+        <text name="rh_rank_desc_a" text="損失率は1.5%未満です。コンバインの設定と作業速度が完璧に適合しています。" />
+        <text name="rh_rank_title_b" text="ランクB: 良好" />
+        <text name="rh_rank_desc_b" text="損失率は1.5%〜3.0%です。速度またはコンケーブの微調整を推奨します。" />
+        <text name="rh_rank_title_c" text="ランクC: やや高め" />
+        <text name="rh_rank_desc_c" text="損失率は3.0%〜4.5%です。速度を落とすか、刃の摩耗を確認してください。" />
+        <text name="rh_rank_title_d" text="ランクD: 過大" />
+        <text name="rh_rank_desc_d" text="損失率が4.5%を超えています！チャフシーブの過負荷または設定不良です。" />
+        <text name="rh_guidance_title" text="車載コンピューターのアドバイス" />
+        <text name="rh_advice_perfect" text="収穫効率は最適です。すべての脱穀パラメータがバランスよく保たれています。" />
+        <text name="rh_advice_speed" text="主な損失原因は作業速度の出し過ぎです。速度を落としてシーブへの負荷を軽減してください。" />
+        <text name="rh_advice_moisture" text="高い作物水分または朝露による損失です。圃場が乾くのを待つか、速度を落としてください。" />
+        <text name="rh_advice_wear" text="刃や脱穀バーの摩耗による損失増加です。整備工場でメンテナンスを行ってください。" />
+        <text name="rh_advice_slope" text="斜面の傾きにより選別部に偏りが生じています。斜面では作業速度を落としてください。" />
+        <text name="rh_col_machine" text="機械" />
+        <text name="rh_col_hours" text="実稼働収穫時間" />
+        <text name="rh_col_harvested" text="収穫済" />
+        <text name="rh_col_lost" text="損失量" />
+        <text name="rh_col_rank" text="ランク" />
+        <text name="rh_fleet_no_combines" text="コンバインが見つかりません" />
+        <text name="rh_setting_autoreset_title" text="圃場変更時の自動リセット" />
+        <text name="rh_setting_autoreset_desc" text="別の圃場に移動した際、現在の記録を自動アーカイブしてカウンターをリセットします。" />
+        <text name="rh_setting_autoreset_smart" text="スマート (圃場 / 作物)" />
+        <text name="rh_setting_autoreset_crop" text="作物変更時のみ" />
+        <text name="rh_setting_autoreset_disabled" text="無効 (手動)" />
+        <text name="rh_col_field" text="圃場" />
+        <text name="rh_col_speed" text="速度" />
+        <text name="rh_col_load" text="負荷" />
+        <text name="rh_col_loss" text="損失" />
+        <text name="rh_col_tank" text="タンク" />
+        <text name="rh_col_area" text="面積" />
+        <text name="rh_col_driver" text="オペレーター" />
+        <text name="rh_col_cutter" text="ヘッダー" />
+        <text name="rh_col_throughput" text="処理能力" />
+        <text name="rh_col_yield" text="収量" />
+        <text name="rh_col_wear" text="摩耗" />
+        <text name="rh_efficiency_index" text="効率ランク" />
+        <text name="rh_trip_footer_hint" text="圃場カウンターはアクティブな圃場の収穫面積と正味収穫量を記録します。いつでもリセット可能です。" />
+        <text name="rh_detail_area" text="総収穫圃場面積" />
+        <text name="rh_detail_clean_grain" text="純穀物量" />
+        <text name="rh_detail_yield" text="収穫面積の平均収量" />
+        <text name="rh_detail_throughput" text="現在の脱穀処理能力" />
+        <text name="rh_detail_lost_grain" text="損失穀物量" />
+        <text name="rh_detail_financial_loss" text="収穫ロスによる経済的損失" />
+        <text name="rh_detail_speed" text="コンバインの平均作業速度" />
+        <text name="rh_tab_fields" text="農場圃場一覧" />
+        <text name="rh_tab_fields_desc" text="農場の各圃場における収穫量、収量、ロス、契約作業の詳細概要。" />
+        <text name="rh_card_field_yield" text="生産量と収量" />
+        <text name="rh_card_field_losses" text="作物ロスと品質" />
+        <text name="rh_fields_owned" text="所有" />
+        <text name="rh_fields_contract" text="契約" />
+        <text name="rh_fields_no_data" text="記録された圃場なし" />
+        <text name="rh_contract_tag" text="(契約)" />
+        <text name="rh_status_completed" text="収穫完了" />
+        <text name="rh_status_idle_yard" text="拠点で待機" />
+        <text name="rh_field_transit" text="移動中" />
+        <text name="rh_cause_none" text="最適稼働 (ロスなし)" />
+        <text name="rh_field_operations" text="収穫作業回数" />
+        <text name="rh_fields_nominal_area" text="圃場面積" />
+        <text name="rh_status_in_progress" text="作業中" />
+        <text name="rh_fields_harvested_area" text="収穫面積" />
+        <text name="rh_ops_many" text="回" />
+        <text name="rh_loss_disabled" text="シミュレーション無効" />
+        <text name="rh_loss_disabled_desc" text="MOD設定でロス計算シミュレーションが無効になっています。" />
+        <text name="rh_filter_active" text="稼働中" />
+        <text name="rh_filter_all" text="すべて" />
+        <text name="rh_filter_sold" text="売却済み" />
+        <text name="rh_status_sold" text="売却済み (アーカイブ)" />
+        <text name="rh_field_sold" text="[売却済]" />
+        <text name="rh_driver_sold" text="除籍" />
+        <text name="rh_fleet_no_sold_combines" text="アーカイブに売却済みのコンバインはありません" />
+        <text name="rh_fleet_total_count_active" text="稼働中のコンバイン" />
+        <text name="rh_fleet_total_count_sold" text="売却済みコンバイン" />
+        <text name="rh_slopeloss_short" text="傾斜による損失" />
+        <text name="rh_slopeloss_long" text="4度を超える傾斜地でチャフシーブの片側に穀粒が偏る現象を再現します（最大5%の損失）。地形による傾斜ペナルティを無効にするにはオフにしてください。" />
+        <text name="rh_weedload_short" text="雑草抵抗" />
+        <text name="rh_weedload_long" text="水分の多い繊維質の雑草が脱穀胴に巻き付き、機械的抵抗とエンジン負荷を増加させます（最大+25%）。雑草が動力に影響しないようにするにはオフにしてください。" />
+        <text name="rh_unloading_load_short" text="排出オーガー負荷" />
+        <text name="rh_unloading_load_long" text="排出中のオーガーやコンベアによる機械的動力消費（エンジン負荷の約7〜10%）を再現し、走行中の排出時に作業速度をわずかに低下させます。オフにすると排出負荷を無効にします。" />
+        <text name="rh_grain_quality_mode_short" text="収穫品質と等級" />
+        <text name="rh_grain_quality_mode_long" text="穀物・根菜・ブドウ・オリーブの夾雑物、割れ粒、再脱穀負荷、品質等級（1〜4等）を追跡します。フルモードでは価格調整（+5% / 0% / -8% / -16%）を適用します。" />
+        <text name="rh_grain_quality_off" text="オフ" />
+        <text name="rh_grain_quality_analytics" text="分析のみ" />
+        <text name="rh_grain_quality_full" text="フル（価格反映）" />
+        <text name="rh_strategy_label" text="戦略" />
+        <text name="rh_strategy_balanced" text="バランス" />
+        <text name="rh_strategy_purity" text="品質" />
+        <text name="rh_strategy_throughput" text="最大効率" />
+        <text name="rh_quality_grade_title" text="品質等級" />
+        <text name="rh_quality_class_1" text="1等" />
+        <text name="rh_quality_class_2" text="2等" />
+        <text name="rh_quality_class_3" text="3等" />
+        <text name="rh_quality_class_4" text="4等" />
+        <text name="rh_quality_impurity_short" text="夾雑物" />
+        <text name="rh_quality_cracked_short" text="割れ粒" />
+        <text name="rh_quality_tailings_short" text="再脱穀" />
+        <text name="rh_quality_dirt_short" text="土砂" />
+        <text name="rh_quality_bruise_short" text="傷み" />
+        <text name="rh_quality_leaves_short" text="葉屑" />
+        <text name="rh_fleet_badge_mission" text="[契約]" />
+        <text name="rh_fleet_badge_leased" text="[リース]" />
+        <text name="rh_cause_settings" text="機械設定とキャリブレーション" />
+        <text name="rh_advice_settings" text="未最適化の機械設定によるロスが優勢です。現在の作物に合わせてコンケーブ隙間、ドラム回転数、チャフシーブを調整してください。" />
+        <text name="rh_fuel_consumption" text="燃料消費量" />
+        <text name="rh_fuel_used" text="使用燃料" />
+        <text name="rh_net_margin" text="純営業利益率" />
+        <text name="rh_tut_calib_warn_title" text="コンバインの調整" />
+        <text name="rh_tut_calib_warn_msg" text="%s 用の調整が未完了です！右 Shift + K を押してパラメータを調整してください。" />
+        <text name="rh_tut_calib_warn_params_msg" text="%sの最適でない設定を検出（%sが許容範囲外）！処理能力低下とロス増加の原因となります。Shift+Kで調整してください。" />
+        <text name="rh_tut_calib_ok_title" text="最適設定を確認" />
+        <text name="rh_tut_calib_ok_msg" text="%s向けにすべての脱穀・選別機構が許容範囲内で最適に調整されています。最高効率で稼働中です！" />
+        <text name="rh_tut_weed_title" text="雑草による抵抗" />
+        <text name="rh_tut_weed_msg" text="ヘッダー下の密生した雑草は刈取り・脱穀抵抗を大幅に増加させます（+15〜25%負荷）。詰まりを防ぐため自動的に減速します。" />
+        <text name="rh_tut_slope_title" text="傾斜による選別ロス" />
+        <text name="rh_tut_slope_msg" text="傾斜地での作業は選別板を傾け、穀粒が片寄ってチャフと共に機外へ排出されます。傾斜地では作業速度を落としてください。" />
+        <text name="rh_tut_wear_title" text="刈刃と脱穀機構の摩耗" />
+        <text name="rh_tut_wear_msg" text="摩耗した刈刃や脱穀部品は送り込み抵抗を高め、ヘッダー手前での脱粒ロスを引き起こします。整備工場でメンテナンスを行ってください。" />
+        <text name="rh_field_progress" text="収穫の進捗状況" />
+        <text name="rh_filter_owned" text="所有地" />
+        <text name="rh_filter_contracts" text="受託作業" />
+        <text name="rh_hud_style_title" text="HUD表示モード" />
+        <text name="rh_hud_style_desc" text="コンパクトな1行テレメトリバー（4セル）と拡張収量モニター（質量流量、平均収量、作業面積、オドメーターを含む8セル）を切り替えます。" />
+        <text name="rh_hud_style_compact" text="コンパクト（4セル）" />
+        <text name="rh_hud_style_expanded" text="収量モニター（8セル）" />
+        <text name="rh_hud_layout_title" text="HUD Layout Variant" />
+        <text name="rh_hud_layout_desc" text="HUDセルの視覚配置を選択します：OEMモダン（固定ベースライン上で単位を同行表示）または精密カード（各数値の上部に小見出しを表示）。" />
+        <text name="rh_hud_layout_oem" text="OEM Modern (Inline)" />
+        <text name="rh_hud_layout_card" text="Precision Card (Header Top)" />
+        <text name="rh_hud_hdr_load" text="LOAD" />
+        <text name="rh_hud_hdr_loss" text="LOSS" />
+        <text name="rh_hud_hdr_speed" text="SPEED" />
+        <text name="rh_hud_hdr_moisture" text="MOISTURE" />
+        <text name="rh_hud_hdr_weed" text="WEED" />
+        <text name="rh_hud_hdr_productivity" text="FLOW RATE" />
+        <text name="rh_hud_hdr_yield" text="YIELD" />
+        <text name="rh_hud_hdr_area_rate" text="WORK RATE" />
+        <text name="rh_hud_hdr_field" text="AREA" />
+        <text name="rh_hud_hdr_trip" text="TOTAL MASS" />
+        <text name="rh_hud_hdr_history" text="WORK TIME" />
+        <text name="rh_hud_hdr_power" text="POWER" />
+        <text name="rh_hud_hdr_weed_drag" text="WEED DRAG" />
+        <text name="rh_hud_hdr_throughput" text="THROUGHPUT" />
+        <text name="rh_hud_hdr_avg_yield" text="AVG YIELD" />
+        <text name="rh_hud_hdr_volume" text="VOLUME" />
+        <text name="rh_ui_sub_forage_drum" text="Chopping Drum RPM" />
+        <text name="rh_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
+        <text name="rh_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
+        <text name="rh_ui_sub_root_roller" text="Cleaning Roller RPM" />
+        <text name="rh_ui_sub_root_feeder" text="Intake Web Speed" />
+        <text name="rh_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rh_ui_sub_cotton_spindle" text="スピンドル回転数" />
+        <text name="rh_ui_sub_cotton_doffer" text="ドッファー回転数" />
+        <text name="rh_ui_sub_cotton_fan" text="送風ダクト回転数" />
+        <text name="rh_ui_sub_mechanical_calib" text="Mechanical Calibration" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: 自動調整を実行 (T4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: ローター回転 (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: ローター回転 (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: コンケーブ/送り (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: コンケーブ/送り (-)" />
+        <text name="input_RH_FAN_INC" text="RH: ファン回転 (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: ファン回転 (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: 上シーブ (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: 上シーブ (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: 下シーブ (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: 下シーブ (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: 目標エンジン負荷 (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: 目標エンジン負荷 (-)" />
+        <text name="rh_warn_external_physics_override" text="警告：外部MODが公式APIを介さずにRealistic Harvestingの内部物理関数を変更しています。これによりエンジン負荷の異常、速度制限の固着、誤った穀物損失が発生する可能性があります。非公式のサードパーティ製アドオンを無効にしてください。" />
+        <text name="rh_warn_conflicting_combine_mod" text="警告：Realistic Harvesting と同時に別のコンバイン物理または速度・負荷制御モッドが読み込まれています。2つのコンバイン物理制御を同時に動作させると、速度制限、エンジン負荷、および収穫ロスの競合が発生する可能性があります。このセーブデータではどちらか一方のみを有効にしてください。" />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: フィーダー逆転（長押し）" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: 手動詰まり除去（徒歩）" />
+        <text name="rh_setting_clog_mode_title" text="コンバイン詰まり" />
+        <text name="rh_setting_clog_mode_desc" text="過負荷・水分・雑草による詰まりを再現。逆転のみ：運転席から解除；リアル：重度の詰まりは降車して清掃。" />
+        <text name="rh_clog_mode_off" text="オフ" />
+        <text name="rh_clog_mode_reverse" text="逆転のみ" />
+        <text name="rh_clog_mode_realistic" text="リアル (逆転 + 徒歩)" />
+        <text name="rh_setting_clog_sens_title" text="詰まり感度" />
+        <text name="rh_setting_clog_sens_desc" text="過負荷や悪条件での詰まりの進行速度を調整します。" />
+        <text name="rh_clog_sens_low" text="低 (0.6x)" />
+        <text name="rh_clog_sens_std" text="標準 (1.0x)" />
+        <text name="rh_clog_sens_high" text="高 (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="詰まりの要因" />
+        <text name="rh_setting_clog_factors_desc" text="極端な過負荷のみか、水分・雑草・設定ミスも含めるか選択します。" />
+        <text name="rh_clog_factors_overload" text="過負荷のみ" />
+        <text name="rh_clog_factors_all" text="すべて (負荷 + 水分・雑草)" />
+        <text name="rh_clog_warn_blocked_reverse" text="フィーダー詰まり！停止して RShift+B を長押し！" />
+        <text name="rh_clog_warn_blocked_foot" text="脱穀部詰まり！降車してヘッダー付近で RShift+C を長押し！" />
+        <text name="rh_clog_warn_need_onfoot" text="重度の詰まり！運転席から降りてヘッダー前で手動除去してください！" />
+        <text name="rh_clog_warn_stop_first" text="逆転する前に完全に停車してください！" />
+        <text name="rh_clog_cleared_msg" text="詰まりを解消しました！" />
+        <text name="rh_clog_onfoot_prompt" text="RShift+C 長押しで詰まり除去" />
+        <text name="rh_clog_cause_overload" text="過負荷" />
+        <text name="rh_clog_cause_moisture" text="高水分" />
+        <text name="rh_clog_cause_weeds" text="雑草過多" />
+        <text name="rh_clog_cause_settings" text="設定不良" />
+        <text name="rh_clog_cause_surge" text="急激な流量" />
+        <text name="rh_hud_clog_slug" text="詰まり" />
+        <text name="rh_hud_clog_slip" text="SLIP" />
+        <text name="rh_hud_clog_jam" text="完全詰まり" />
+        <text name="rh_hud_clog_clear" text="除去" />
+        <text name="rh_tut_clog_title" text="フィーダー詰まり" />
+        <text name="rh_tut_clog_msg" text="過負荷や湿った雑草で詰まりが発生します。停止して右 Shift + B 長押しで逆転（リアルモードでは徒歩で右 Shift + C）。" />
+        <text name="rh_setting_clog_slowdown_title" text="詰まり時の自動減速 (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="詰まりが65%を超えた際に自動で車速を落とし、100%の完全停止を防ぎます。" />
+        <text name="rh_speed_governor_mode_short" text="速度制御モード" />
+        <text name="rh_speed_governor_mode_long" text="速度リミッターによるコンバイン制御方式を選択します：適応制御（先読み）は全機種で最大9 m先をスキャンして滑らかな巡航を行い、機械ティア別はT1-T2の反応制御からT3-T4の先読み制御まで応答性を段階的に切り替えます。" />
+        <text name="rh_speed_governor_predictive" text="適応制御（先読み）" />
+        <text name="rh_speed_governor_tier_based" text="機械ティア別" />
+        <text name="rh_setting_weed_slowdown_title" text="雑草時の速度保護" />
+        <text name="rh_setting_weed_slowdown_desc" text="雑草密集地帯で目標負荷を軽く下げ、詰まり警告（35-65%）時にAIを早めに減速させます。" />
+        <text name="rh_clog_cab_prompt" text="RShift+B長押しでフィーダー逆転" />
+        <text name="rh_clog_reversing_title" text="フィーダー逆転中..." />
+        <text name="rh_warn_detected_mod" text="検出されたMOD: %s" />
+        <text name="rh_warn_modified_functions" text="変更された関数: %s" />
+        <text name="rh_moisture_source_title" text="水分データソース" />
+        <text name="rh_moisture_source_desc" text="収穫物理を駆動する水分エンジンを選択します。内蔵(RH)は穀物・茎/露・土壌の3層モデルと微気候を使用します。外部同期は対応する外部プロバイダーから穀物水分を取得します。" />
+        <text name="rh_moisture_source_native" text="内蔵 (RH)" />
+        <text name="rh_moisture_source_external" text="外部同期" />
+        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rh_probe_adv_tune" text="やや湿潤 - ローターとシーブを調整" />
+        <text name="rh_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rh_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rh_probe_fc_dry_at" text="Safe at" />
+        <text name="rh_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rh_probe_fc_raining" text="Raining" />
+        <text name="rh_probe_fc_ready" text="Ready to harvest" />
+        <text name="rh_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rh_probe_fc_wetting" text="Moisture rising" />
+        <text name="rh_probe_field_prefix" text="Field" />
+        <text name="rh_probe_forecast_na" text="なし" />
+        <text name="rh_probe_grain_function" text="立毛作物・コンバイン・トレーラー用のデジタル穀物水分計。" />
+        <text name="rh_probe_grain_name" text="RH ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rh_probe_hud_grain_title" text="RH PROGRAIN M1 (GRAIN)" />
+        <text name="rh_probe_hud_soil_title" text="RH TERRAPROBE S1 (土壌 / 刈り列)" />
+        <text name="rh_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rh_probe_lbl_drag" text="Share Drag" />
+        <text name="rh_probe_lbl_limit" text="基準 &lt;=" />
+        <text name="rh_probe_lbl_range" text="安全範囲" />
+        <text name="rh_probe_lbl_micro" text="Microclimate" />
+        <text name="rh_probe_lbl_window" text="Window" />
+        <text name="rh_probe_micro_edge" text="Field Edge" />
+        <text name="rh_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rh_probe_micro_north" text="North Slope" />
+        <text name="rh_probe_micro_open" text="Open Field" />
+        <text name="rh_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rh_probe_micro_south" text="South Slope" />
+        <text name="rh_probe_no_crop" text="No crop detected" />
+        <text name="rh_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rh_probe_soil_function" text="表土水分（根菜類・掘取抵抗）およびウインドロウ・ベールの表面水分を測定するプローブ。" />
+        <text name="rh_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rh_probe_soil_name" text="RH TerraProbe S1 (土壌・ウインドロウプローブ)" />
+        <text name="rh_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rh_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rh_probe_soiltype_loam" text="Loam" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rh_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rh_probe_topsoil" text="Topsoil Sample" />
+        <text name="rh_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rh_probe_dew_damp" text="Damp" />
+        <text name="rh_probe_dew_dry" text="Dry" />
+        <text name="rh_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rh_probe_lbl_crop" text="Crop" />
+        <text name="rh_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rh_probe_lbl_location" text="Location" />
+        <text name="rh_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rh_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rh_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rh_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rh_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rh_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rh_diag_optimal" text="OPTIMAL" />
+        <text name="rh_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rh_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rh_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rh_probe_badge_damp" text="DAMP" />
+        <text name="rh_probe_badge_dry" text="DRY" />
+        <text name="rh_probe_badge_grain" text="GRAIN" />
+        <text name="rh_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rh_probe_badge_muddy" text="MUDDY" />
+        <text name="rh_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rh_probe_badge_soil" text="SOIL" />
+        <text name="rh_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rh_probe_badge_sticky" text="STICKY" />
+        <text name="rh_probe_badge_too_wet" text="TOO WET" />
+        <text name="rh_probe_src_bale" text="Bale" />
+        <text name="rh_probe_src_combine" text="COMBINE" />
+        <text name="rh_probe_src_trailer" text="TRAILER" />
+        <text name="rh_probe_src_windrow" text="Windrow" />
+        <text name="rh_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rh_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rh_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rh_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rh_probe_empty_container" text="タンクは空です" />
+        <text name="rh_probe_empty_hint" text="内部に測定できる収穫済み穀物がありません" />
+        <text name="rh_probe_no_stored_data" text="この積載の水分記録がありません" />
+        <text name="rh_tut_ext_moisture_title" text="外部水分MODを検出しました" />
+        <text name="rh_tut_ext_moisture_msg" text="このセーブデータでは外部の水分MODが有効です。Realistic Harvestingはデフォルトで独自システムを使用します。穀物水分を外部MODと同期するには、ゲーム設定で水分ソースを「外部同期」に切り替えてください。" />
+        <text name="rh_tut_quality_title" text="穀物品質と等級" />
+        <text name="rh_tut_quality_msg" text="収穫した穀物・根菜・ブドウ/オリーブは等級1–4（販売時 +5% / 0% / -8% / -16%）で記録され、トレーラーやサイロ内で混合されます。" />
+        <text name="rh_tut_strategies_title" text="連動キャリブレーションと戦略" />
+        <text name="rh_tut_strategies_msg" text="ローター/コンケーブとファン/シーブは相互に影響します。Tier 3は+/-助言を表示し、Tier 4はAuto-Trim付きのバランス/品質/最大処理戦略を追加します。" />
+        <text name="rh_tut_probe_title" text="水分・品質プローブ" />
+        <text name="rh_tut_probe_msg" text="左クリック長押しで作物・タンク・トレーラー・サイロ・土壌・ワインドローを測定。穀物計は等級・異物%・割れ%も表示します。" />
+        <text name="rh_tut_overdry_title" text="過乾燥リスク" />
+        <text name="rh_tut_overdry_msg" text="水分が安全下限を下回りました！過乾燥粒は割れやすくなります。Shift+Kでローターを下げるかコンケーブを少し開いてください。" />
+        <text name="rh_tut_sticky_soil_title" text="粘着性のある湿った土" />
+        <text name="rh_tut_sticky_soil_msg" text="湿った土が根菜に付着し等級を下げます。土の乾燥を待つかファン/ローラーを上げてください。" />
+        <text name="rh_tut_contract_tier_title" text="契約コンバイン" />
+        <text name="rh_tut_contract_tier_msg" text="契約で借りたコンバインには独自の電子パッケージ（Tier 1–4）が付与されます。契約穀物は品質ボーナス/ペナルティから保護されます。" />
+        <text name="rh_indep_launch_short" text="ヘッダー独立起動" />
+        <text name="rh_indep_launch_long" text="ヘッダーの作動とコンバインの脱穀起動を分離し、カッターバーを個別に操作できるようにします。" />
+        <text name="rh_probe_disabled_title" text="水分システム無効" />
+        <text name="rh_probe_disabled_badge" text="OFF" />
+        <text name="rh_probe_disabled_hint" text="ゲーム設定で水分シミュレーションを有効にしてください" />
+        <text name="rh_map_layer_crop" text="表面水分" />
+        <text name="rh_map_layer_soil" text="土壌水分" />
+        <text name="rh_map_crop_tier_1" text="乾燥 / 良好" />
+        <text name="rh_map_crop_tier_2" text="適度" />
+        <text name="rh_map_crop_tier_3" text="やや湿 / 露" />
+        <text name="rh_map_crop_tier_4" text="湿潤" />
+        <text name="rh_map_crop_tier_5" text="飽和 / 過湿" />
+        <text name="rh_map_soil_tier_1" text="乾燥土壌" />
+        <text name="rh_map_soil_tier_2" text="最適土壌" />
+        <text name="rh_map_soil_tier_3" text="湿潤土壌" />
+        <text name="rh_map_soil_tier_4" text="粘着土壌" />
+        <text name="rh_map_soil_tier_5" text="泥濘 / 飽和" />
+        <text name="rh_map_crop_hint" text="露・雨残り・地形の凹凸や斜面に応じた圃場表面の湿り気を表示します。" />
+        <text name="rh_map_soil_hint" text="地形の窪地・斜面・土壌種別の耕作土水分を示します。" />
+        <text name="rh_map_status_ready" text="マップは最新です" />
+        <text name="rh_map_status_updating" text="マップ更新中... %d%%" />
+        <text name="rh_map_status_disabled" text="ゲーム設定で水分シミュレーションが無効です。" />
+        <text name="rh_map_status_external" text="外部水分ソースが有効です。作物マップは標準天候モデルを表示します。" />
+        <text name="rh_map_btn_refresh" text="マップ更新" />
+        <text name="rh_map_probe_tip" text="正確な数値は圃場で携帯型穀物・土壌水分計を使用して計測してください。" />
+        <text name="rh_map_cond_dry" text="状態：乾燥・良好" />
+        <text name="rh_map_cond_drying" text="状態：乾燥進行中" />
+        <text name="rh_map_cond_dew" text="状態：朝露・夜露あり" />
+        <text name="rh_map_cond_rain" text="状態：降雨・湿潤中" />
+        <text name="rh_map_status_no_fields" text="圃場データが検出されません" />
+        <text name="rh_map_layer_fields" text="所有圃場" />
+        <text name="rh_map_fields_hint" text="実際の耕作境界、結合圃場、新規開拓地、契約中の圃場を表示します。" />
+        <text name="rh_map_fields_tip" text="強調表示された圃場にカーソルを合わせると、実面積・圃場番号・作物を確認できます。" />
+        <text name="rh_map_field_cat_single" text="所有圃場" />
+        <text name="rh_map_field_cat_merged" text="結合圃場" />
+        <text name="rh_map_field_cat_custom" text="開拓圃場" />
+        <text name="rh_map_field_cat_contract" text="契約中" />
+        <text name="rh_map_inspector_title" text="圃場インスペクター" />
+        <text name="rh_map_field_summary_title" text="農場概要" />
+        <text name="rh_map_fields_scanning" text="圃場をスキャン中... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d 圃場 (%d 結合) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="ハイライトされた圃場にカーソルを合わせると面積と作物を表示します。" />
+        <text name="rh_map_field_custom_fmt" text="開拓圃場 #%d" />
+        <text name="rh_map_crop_state_ready" text="収穫期" />
+        <text name="rh_map_crop_state_growing" text="生育中" />
+        <text name="rh_map_crop_state_cut" text="収穫済み" />
+        <text name="rh_map_crop_state_withered" text="枯死" />
+        <text name="rh_map_crop_state_bare" text="耕起済み / 空" />
+        <text name="rh_map_status_initializing" text="マップを初期化中..." />
+        <text name="rh_fields_contract_past" text="過去の契約" />
+        <text name="rh_status_ended" text="終了" />
+        <text name="rh_col_type" text="Type" />
+        <text name="rh_fields_open_details" text="Open Details" />
+        <text name="rh_fields_back_to_list" text="Back to List" />
+        <text name="rh_fields_crops_switcher" text="Crops:" />
+        <text name="rh_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rh_fields_straw_status" text="Straw Status" />
+        <text name="rh_fields_straw_revenue" text="Straw Margin" />
+        <text name="rh_fields_straw_collected" text="Collected Mass" />
+        <text name="rh_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rh_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rh_fields_straw_state_collecting" text="Collecting" />
+        <text name="rh_fields_straw_state_collected" text="Collected" />
+        <text name="rh_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rh_fields_straw_state_expected" text="Expected" />
+        <text name="rh_fields_straw_state_none" text="No Straw" />
+        <text name="rh_fields_straw_inline" text="+Straw %s" />
+        <text name="rh_fields_straw_badge_collected" text="Straw" />
+        <text name="rh_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rh_fields_comp_type" text="Geometry Type" />
+        <text name="rh_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rh_fields_comp_single" text="Single Parcel" />
+        <text name="rh_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rh_fields_comp_members" text="Included Map Fields" />
+        <text name="rh_fields_comp_owner" text="Ownership" />
+        <text name="rh_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rh_fields_op_harvest" text="Harvest" />
+        <text name="rh_fields_op_straw" text="Straw" />
+        <text name="rh_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rh_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rh_fields_loss_short_speed" text="Speed" />
+        <text name="rh_fields_loss_short_settings" text="Settings" />
+        <text name="rh_fields_loss_short_moisture" text="Moisture" />
+        <text name="rh_fields_loss_short_wear" text="Wear" />
+        <text name="rh_fields_loss_short_slope" text="Slope" />
+        <text name="rh_fields_all_crops" text="All Crops" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Archived" />
+        <text name="rh_fields_no_season_data" text="No data in this season" />
+        <text name="rh_hud_clog_rev" text="逆転" />
+        <text name="rh_status_parked_offbase" text="駐車中" />
+        <text name="rh_status_idle_offbase" text="アイドリング" />
+        <text name="rh_probe_badge_overdry" text="過乾燥" />
+        <text name="rh_probe_badge_frozen" text="凍結" />
+        <text name="rh_probe_adv_overdry" text="過乾燥！脱粒・割れのリスク - ローター/ファンを下げるか朝露を待ってください" />
+        <text name="rh_probe_soil_overdry" text="土壌が過乾燥 - 硬い土塊で負荷が増え根菜が折れやすくなります" />
+        <text name="rh_probe_soil_frozen" text="土壌凍結！高負荷と深刻な損傷リスク" />
+        <text name="rh_probe_fc_overdry" text="過乾燥 - 露待ち" />
+        <text name="rh_probe_fc_frozen" text="凍結中 - 解凍待ち" />
+        <text name="rh_probe_fc_safe_at" text="適正時刻" />
+        <text name="rh_map_cond_overdry" text="状態: 干ばつ / 過乾燥" />
+        <text name="rh_map_cond_frozen" text="状態: 氷点下 / 土壌凍結" />
+        <text name="rh_setting_tier_prog_title" text="センサー段階解除" />
+        <text name="rh_setting_tier_prog_desc" text="電子グレードに応じてHUDセンサーを解除するか（リアル：T2でロス・詰まり予兆、T3で水分・収量・流量・雑草）、常にHUDを表示するか（フリーテレメトリ）を設定します。" />
+        <text name="rh_setting_tier_prog_realistic" text="リアル進行" />
+        <text name="rh_setting_tier_prog_free" text="フリーテレメトリ" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="収穫" />
+        <text name="rh_oem_tab_settings" text="設定" />
+        <text name="rh_oem_tab_systems" text="システム" />
+        <text name="rh_oem_tab_profiles" text="プロファイル" />
+        <text name="rh_oem_field" text="圃場" />
+        <text name="rh_oem_no_field" text="圃場 --" />
+        <text name="rh_oem_crop" text="作物" />
+        <text name="rh_oem_quick_settings" text="現在の設定" />
+        <text name="rh_oem_edit" text="編集 &gt;" />
+        <text name="rh_oem_straw" text="わら" />
+        <text name="rh_oem_chopper" text="チョッパー" />
+        <text name="rh_oem_windrow" text="ウインドロー (0 HP)" />
+        <text name="rh_oem_speed_limit" text="速度 / 上限" />
+        <text name="rh_oem_speed_eff" text="速度効率" />
+        <text name="rh_oem_clogging" text="詰まり" />
+        <text name="rh_oem_reversing" text="逆転中..." />
+        <text name="rh_oem_reverse_btn" text="逆転クリア (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="直接排出" />
+        <text name="rh_oem_bale" text="ベール" />
+        <text name="rh_oem_tank" text="タンク" />
+        <text name="rh_oem_tank_na" text="タンクなし" />
+        <text name="rh_oem_preset_custom" text="手動" />
+        <text name="rh_oem_preset_factory" text="工場出荷" />
+        <text name="rh_oem_change" text="一覧" />
+        <text name="rh_oem_dew" text="露" />
+        <text name="rh_oem_soil" text="土壌" />
+        <text name="rh_oem_air" text="気温" />
+        <text name="rh_oem_dry_idx" text="乾燥度" />
+        <text name="rh_oem_frost" text="凍結" />
+        <text name="rh_oem_monitor_work" text="作業モニター" />
+        <text name="rh_oem_monitor_loss" text="ロスモニター" />
+        <text name="rh_oem_req_t2" text="ティア2必要" />
+        <text name="rh_oem_lbl_cal" text="調整" />
+        <text name="rh_oem_lbl_env" text="環境" />
+        <text name="rh_oem_lbl_wear" text="摩耗" />
+        <text name="rh_oem_lbl_load" text="負荷" />
+        <text name="rh_oem_sep_label" text="分離ロス" />
+        <text name="rh_oem_cln_label" text="選別ロス" />
+        <text name="rh_oem_wet_cap" text="高水分!" />
+        <text name="rh_oem_manual" text="手動" />
+        <text name="rh_oem_moisture_3layer" text="水分・天候 (3層)" />
+        <text name="rh_oem_window" text="水分スケール" />
+        <text name="rh_oem_opt_short" text="最適" />
+        <text name="rh_oem_forecast_18h" text="18時間予報" />
+        <text name="rh_oem_fc_unavailable" text="予報なし" />
+        <text name="rh_oem_fc_optimal" text="収穫可能" />
+        <text name="rh_oem_fc_raining" text="降雨中" />
+        <text name="rh_oem_fc_rain_in" text="雨まで" />
+        <text name="rh_oem_power_balance" text="出力バランス" />
+        <text name="rh_oem_p_base" text="基本" />
+        <text name="rh_oem_p_hdr" text="ヘッダー" />
+        <text name="rh_oem_field_mech" text="傾斜・雑草・摩耗" />
+        <text name="rh_oem_roll_pitch" text="ロール / ピッチ" />
+        <text name="rh_oem_wear_cutter" text="ヘッダー摩耗" />
+        <text name="rh_oem_wear_thresher" text="脱穀摩耗" />
+        <text name="rh_oem_wear_unit" text="装置摩耗" />
+        <text name="rh_oem_filter_all" text="すべて" />
+        <text name="rh_oem_filter_crop" text="現在の作物" />
+        <text name="rh_oem_no_profiles" text="保存済みプロファイルはありません。" />
+        <text name="rh_oem_load" text="読込" />
+        <text name="rh_oem_update" text="更新" />
+        <text name="rh_oem_lock_t3_title" text="テレメトリ必須 (ティア3)" />
+        <text name="rh_oem_lock_t3_desc" text="3層水分・18時間予報・出力バランスを解放します。" />
+        <text name="rh_oem_proc_grain" text="脱穀" />
+        <text name="rh_oem_proc_forage" text="細断" />
+        <text name="rh_oem_proc_root" text="分離" />
+        <text name="rh_oem_proc_cotton" text="スピンドル" />
+        <text name="rh_oem_proc_grape" text="加振" />
+        <text name="rh_oem_proc_olive" text="ビーター" />
+        <text name="rh_oem_status_opt" text="最適" />
+        <text name="rh_oem_status_frozen" text="凍結" />
+        <text name="rh_oem_status_mud" text="泥濘" />
+        <text name="rh_oem_status_wet" text="過湿" />
+        <text name="rh_oem_status_sticky" text="粘土" />
+        <text name="rh_oem_status_damp" text="やや湿" />
+        <text name="rh_oem_status_clods" text="土塊" />
+        <text name="rh_oem_status_dry" text="過乾燥" />
+        <text name="rh_finance_quality_bonus" text="穀物品質ボーナス" />
+        <text name="rh_finance_quality_penalty" text="穀物品質減額" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="品質等級" />
+        <text name="rh_quality_analytics_title" text="年間作物品質とサイロ評価額" />
+        <text name="rh_quality_elevator_impact" text="品質ボーナス / 減額" />
+        <text name="rh_quality_graded_sales" text="%d 件の等級査定済み納品" />
+        <text name="rh_ui_btn_factory" text="工場設定" />
+        <text name="rh_oem_badge_factory" text="工場" />
+        <text name="rh_oem_base_tick" text="基準" />
+        <text name="rh_oem_advisor_t3" text="アドバイザー [T3]" />
+        <text name="rh_adv_optimal" text="現在の圃場に最適なバランス" />
+        <text name="rh_adv_fan_up" text="ゴミ/わら過多：ファンを上げる" />
+        <text name="rh_adv_fan_dn" text="飛散ロス：ファンを下げる" />
+        <text name="rh_adv_rot_up" text="脱穀不足：ローターを上げる" />
+        <text name="rh_adv_rot_dn" text="割れ粒：ローターを下げる" />
+        <text name="rh_adv_conc_up" text="粒損傷：コンケーブを広げる" />
+        <text name="rh_adv_conc_dn" text="未脱穀：コンケーブを狭める" />
+        <text name="rh_adv_up_open" text="ふるいロス：上ふるいを開く" />
+        <text name="rh_adv_up_close" text="戻し過多：上ふるいを閉じる" />
+        <text name="rh_adv_lo_open" text="戻し過多：下ふるいを開く" />
+        <text name="rh_adv_lo_close" text="夾雑物過多：下ふるいを閉じる" />
+        <text name="rh_adv_root_fan_up" text="土付着多：風量を上げる" />
+        <text name="rh_adv_root_fan_dn" text="ロス過多：風量を下げる" />
+        <text name="rh_adv_root_rot_up" text="汚れ過多：ローラーを上げる" />
+        <text name="rh_adv_root_rot_dn" text="傷過多：ローラーを下げる" />
+        <text name="rh_adv_root_fdr_up" text="供給量を増やす" />
+        <text name="rh_adv_root_fdr_dn" text="供給速度を下げる" />
+        <text name="rh_adv_spec_rot_up" text="取り残し：シェーカーを上げる" />
+        <text name="rh_adv_spec_rot_dn" text="果実損傷：シェーカーを下げる" />
+        <text name="rh_adv_spec_fan_up" text="葉混入多：ファンを上げる" />
+        <text name="rh_adv_spec_fan_dn" text="飛散ロス：ファンを下げる" />
+        <text name="rh_adv_spec_fdr_up" text="コンベアを速く" />
+        <text name="rh_adv_spec_fdr_dn" text="コンベアを遅く" />
+        <text name="rh_adv_forage_up" text="作物量に合わせ速度を上げる" />
+        <text name="rh_adv_forage_dn" text="出力節約のため速度を下げる" />
+        <text name="rh_probe_err_use_soil_probe" text="根菜類：TerraProbe S1 を使用" />
+        <text name="rh_probe_adv_root_ok" text="基準内のクリーンな積荷" />
+        <text name="rh_probe_adv_root_dirt" text="土付着多：ファン/ローラーを上げる" />
+        <text name="rh_probe_adv_root_bruise" text="傷過多：ローラー速度を下げる" />
+        <text name="rh_probe_adv_root_mixed" text="風量とローラー速度を確認" />
     </texts>
 </l10n>

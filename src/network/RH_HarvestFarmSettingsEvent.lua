@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestFarmSettingsEvent.lua
+-- RH_HarvestFarmSettingsEvent.lua
 -- Realistic Harvesting Mod - Farm Harvesting Settings Sync Event
 -- ============================================================================
 -- Technical architecture:
@@ -9,23 +9,23 @@
 --     Server -> Clients: Broadcasts updated settings to all clients of this farm.
 -- ============================================================================
 
-RHM_HarvestFarmSettingsEvent = {}
-local HarvestFarmSettingsEvent_mt = Class(RHM_HarvestFarmSettingsEvent, Event)
+RH_HarvestFarmSettingsEvent = {}
+local HarvestFarmSettingsEvent_mt = Class(RH_HarvestFarmSettingsEvent, Event)
 
-InitEventClass(RHM_HarvestFarmSettingsEvent, "RHM_HarvestFarmSettingsEvent")
+InitEventClass(RH_HarvestFarmSettingsEvent, "RH_HarvestFarmSettingsEvent")
 
-function RHM_HarvestFarmSettingsEvent.emptyNew()
+function RH_HarvestFarmSettingsEvent.emptyNew()
     return Event.new(HarvestFarmSettingsEvent_mt)
 end
 
-function RHM_HarvestFarmSettingsEvent.new(farmId, settings)
-    local self = RHM_HarvestFarmSettingsEvent.emptyNew()
+function RH_HarvestFarmSettingsEvent.new(farmId, settings)
+    local self = RH_HarvestFarmSettingsEvent.emptyNew()
     self.farmId = farmId or 1
     self.settings = settings or {}
     return self
 end
 
-function RHM_HarvestFarmSettingsEvent:writeStream(streamId, connection)
+function RH_HarvestFarmSettingsEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.farmId)
     streamWriteBool(streamId, self.settings.aiSpeedLimiter ~= false)
     streamWriteFloat32(streamId, self.settings.aiMaxLossPct or 2.0)
@@ -34,7 +34,7 @@ function RHM_HarvestFarmSettingsEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.settings.autoResetMode or (self.settings.autoResetOnFieldChange ~= false and 1 or 3))
 end
 
-function RHM_HarvestFarmSettingsEvent:readStream(streamId, connection)
+function RH_HarvestFarmSettingsEvent:readStream(streamId, connection)
     self.farmId = streamReadUInt8(streamId)
     self.settings = {
         aiSpeedLimiter = streamReadBool(streamId),
@@ -46,14 +46,14 @@ function RHM_HarvestFarmSettingsEvent:readStream(streamId, connection)
     self:run(connection)
 end
 
-function RHM_HarvestFarmSettingsEvent:run(connection)
+function RH_HarvestFarmSettingsEvent:run(connection)
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if not tracker then return end
 
     if g_currentMission:getIsServer() then
         local user, userId = nil, nil
-        if connection and RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
+        if connection and RH_SettingsSync and RH_SettingsSync.resolveUserByConnection then
+            user, userId = RH_SettingsSync.resolveUserByConnection(connection)
         end
         if connection and not connection:getIsServer() and user == nil and userId == nil then return end
         local lossPct = tonumber(self.settings.aiMaxLossPct)

@@ -1,834 +1,834 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD și Afișaj" />
-        <text name="input_RHM_OPEN_MENU" text="RH: Meniu calibrare combină" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: Comută HUD recoltare" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Comută cursorul mouse-ului" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Închide notificarea" />
-        <text name="rhm_ai_settings_retained" text="Setările manuale au fost păstrate" />
-        <text name="rhm_ai_auto_tuned" text="Autoreglat" />
-        <text name="rhm_difficulty" text="Dificultate" />
-        <text name="rhm_difficulty_motor" text="Limită Putere Motor" />
-        <text name="rhm_difficulty_motor_long" text="Determină fizica sarcinii motorului. Arcadă = Dezactivat (fără supraîncărcare), Normal = +18% rezervă de putere, Realistic = 100% fizică autentică." />
-        <text name="rhm_difficulty_loss" text="Pierderi Recoltă" />
-        <text name="rhm_difficulty_loss_long" text="Determină pierderile de recoltă. Arcadă = 0% (fără pierderi), Normal = pierderi standard, Realistic = pierderi mărite (200%)." />
-        <text name="rhm_diff_1" text="Arcadă" />
-        <text name="rhm_diff_2" text="Normal" />
-        <text name="rhm_diff_3" text="Realistic" />
-        <text name="rhm_show_yield" text="Show Yield Monitor" />
-        <text name="rhm_show_yield_short" text="Afișează Randamentul" />
-        <text name="rhm_show_yield_long" text="Afișează randamentul în timp real în HUD (t/ha sau bu/ac)." />
-        <text name="rhm_hud_short" text="Show HUD" />
-        <text name="rhm_hud_long" text="Display harvest info" />
-        <text name="rhm_speedlimit_short" text="Enable Speed Limiter" />
-        <text name="rhm_speedlimit_long" text="Reglează automat viteza de recoltare în funcție de sarcina motorului, densitatea culturii și lățimea hederului." />
-        <text name="rhm_croploss_short" text="Enable Crop Loss" />
-        <text name="rhm_croploss_long" text="Calculate crop loss when overloaded" />
-        <text name="rhm_show_speed_short" text="Afișează Viteza" />
-        <text name="rhm_show_speed_long" text="Afișează viteza optimă și viteza curentă pe HUD." />
-        <text name="rhm_show_load_short" text="Afișează Sarcina" />
-        <text name="rhm_show_load_long" text="Afișează procentul de încărcare pe HUD." />
-        <text name="rhm_show_productivity_short" text="Afișează Productivitatea" />
-        <text name="rhm_show_productivity_long" text="Afișează debitul procesat în tone/oră." />
-        <text name="rhm_show_croploss_short" text="Show Crop Loss" />
-        <text name="rhm_show_moisture_short" text="Afișează Umiditatea" />
-        <text name="rhm_show_moisture_long" text="Afișează umiditatea culturii (sistem Moisture)." />
-        <text name="rhm_moisture_enable_short" text="Impact umiditate" />
-        <text name="rhm_moisture_enable_long" text="Simulează rezistența sporită la treierat și pierderile prin paie umede pe timp de rouă, ploaie sau umiditate mare. Dezactivați pentru recoltare fără penalități meteo." />
-        <text name="rhm_ui_fan_speed" text="Fan Speed" />
-        <text name="rhm_ui_rotor_speed" text="Rotor Speed" />
-        <text name="rhm_ui_upper_sieve" text="Upper Sieve" />
-        <text name="rhm_ui_lower_sieve" text="Lower Sieve" />
-        <text name="rhm_ui_feeder_speed" text="Concave Clearance" />
-        <text name="rhm_ui_profile_delete" text="DELETE" />
-        <text name="rhm_show_croploss_long" text="Display crop loss percentage in HUD" />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Audio cabină" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fizică și Viteză" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Mediu și Câmp" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Înfundare" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Control, AI și Contor" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Unități și Sfaturi" />
-        <text name="rhm_alarm_sounds_short" text="Alarmă Suprasarcină" />
-        <text name="rhm_alarm_sounds_long" text="Modul avertizorului sonor din cabină la suprasarcină severă (105%+) sau pierderi mari (&gt;5%)." />
-        <text name="rhm_alarm_mode_smart" text="Inteligent (3 bipuri)" />
-        <text name="rhm_alarm_mode_continuous" text="Continuu" />
-        <text name="rhm_alarm_mode_off" text="Oprit" />
-        <text name="rhm_sound_volume_short" text="Volum Sunete" />
-        <text name="rhm_sound_volume_long" text="Ajustează volumul alarmei sonore de suprasarcină din cabină." />
-        <text name="rhm_target_load" text="Target Engine Load" />
-        <text name="rhm_ui_picker_speed" text="Picker Speed" />
-        <text name="rhm_ui_cotton_doffer" text="Tamburi de desprindere" />
-        <text name="rhm_ui_forage_fan" text="Blower Speed" />
-        <text name="rhm_ui_forage_drum" text="Chopping Drum" />
-        <text name="rhm_ui_forage_feeder" text="Feed Rolls" />
-        <text name="rhm_ui_root_roller" text="Cleaning Rollers" />
-        <text name="rhm_ui_root_feeder" text="Elevator Web" />
-        <text name="rhm_ui_grape_shaker" text="Viteza scuturătorilor" />
-        <text name="rhm_ui_olive_shaker" text="Viteza bătătoarelor" />
-        <text name="rhm_ui_grape_conveyor" text="Viteza transportorului" />
-        <text name="rhm_ui_grape_fan" text="Ventilatoare curățare" />
-        <text name="rhm_units_short" text="Sistem de Unități" />
-        <text name="rhm_units_long" text="Selectează metric, imperial sau bushels." />
-        <text name="rhm_unit_metric" text="Metric (km/h, t/ha)" />
-        <text name="rhm_unit_imperial" text="Imperial (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Busheli (mph, bu/ac)" />
-        <text name="rhm_reset" text="Resetează Setările" />
-        <text name="rhm_warning_turn_on_combine" text="Porniți mai întâi combina!" />
-        <text name="rhm_warning_turn_on_cutter" text="Porniți hederul combinei!" />
-        <text name="rhm_configuration_title" text="Sisteme Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Nivel 1: Mecanic" />
-        <text name="rhm_package_sensor" text="Nivel 2: Senzori pierderi" />
-        <text name="rhm_package_yield" text="Nivel 3: Telemetrie și umiditate" />
-        <text name="rhm_package_opti" text="Nivel 4: Auto-Optimizare Pro" />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Optimizare: recoltați câțiva metri pentru a porni autoreglajul!" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Optimizare: setări reglate pentru %s!" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_overview_title" text="1. Fizica sarcinii motorului &amp; Viteza" />
-        <text name="rhm_help_overview_sub1" text="Balanța de putere: Rezistența utilajului și procesarea recoltei" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting înlocuiește vitezele arcade fixe de recoltare cu un model fizic în timp real al balanței de putere a motorului. Puterea disponibilă a motorului este împărțită dinamic între patru sarcini: pierderile transmisiei hidrostatice (8% la combinele de cereale, 10% la recoltatoarele de rădăcinoase), antrenarea mecanică a hederului, energia de treierat sau tocat (influențată de umiditate și densitatea culturii) și rezistența suplimentară a buruienilor sau a solului umed. Procentul de Sarcină motor de pe HUD arată exact cota de putere utilizată în acel moment." />
-        <text name="rhm_help_overview_sub2" text="Regulator inteligent de viteză și trei moduri de control" />
-        <text name="rhm_help_overview_2" text="La intrarea în cultură, combina menține o viteză sigură pentru ca materialul să umple uniform canalul de alimentare. Apoi regulatorul ajustează viteza pentru a ține sarcina motorului aproape de țintă (de obicei 85-90%), fără a depăși vreodată limita din fabrică a hederului.&#10;&#10;În setările ESC poți alege între două moduri ale regulatorului:&#10;- Adaptiv (Anticipativ) (Recomandat): scanează până la 9 m în față și menține ritmul constant peste cărările tehnologice și goluri scurte.&#10;- După nivelul utilajului: pierdere fizică de turație pe nivelurile 1-2, control Adaptiv pe nivelurile 3-4 și AI." />
-        <text name="rhm_help_overview_sub3" text="Tocător de paie vs. brazdă de paie — economie de putere" />
-        <text name="rhm_help_overview_3" text="Tocarea și împrăștierea paielor consumă o putere considerabilă din motor, mai ales în culturile dese sau umede de cereale. Dacă combina încetinește sub sarcină mare, oprește tocătorul de paie cu tasta standard a jocului pentru a lăsa brazdă în schimb. Decuplarea tocătorului eliberează o putere substanțială pentru treierat și crește de obicei viteza de lucru cu 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Pornire independentă a hederului și rezistența buruienilor" />
-        <text name="rhm_help_overview_4" text="Când 'Pornire independentă heder' este activată în setări, pornirea combinei pornește doar toba/rotorul de treierat — hederul rămâne oprit până îl pornești separat (sau ambele pornesc împreună când angajezi un lucrător AI). Acest lucru îți permite să turezi toba curat sau să golești resturile fără a tăia accidental.&#10;&#10;Dacă 'Sarcină buruieni' este activată, buruienile dese se înfășoară pe bara de tăiere și pe tobă, crescând rezistența motorului și riscul de înfundare până când parcelele sunt erbicidate sau plivite." />
-        <text name="rhm_help_hud_title" text="2. HUD interactiv &amp; Comenzi" />
-        <text name="rhm_help_hud_sub1" text="Mod Compact (4 celule) vs. Monitor Randament (8 celule)" />
-        <text name="rhm_help_hud_1" text="În interiorul combinei, panoul HUD poate fi folosit în două aspecte (comutabile din ESC → Setări generale → Aspect HUD):&#10;- Compact (4 celule): Sarcină motor %, Pierderi % (sau Viteză recomandată), Umiditate % (sau ritm ha/h) și Randament (sau Debit).&#10;- Monitor Randament (8 celule): afișează simultan Sarcină motor, Viteză de lucru, Randament, Debit, Umiditate %, Pierderi %, Ritm suprafață (ha/h) și Densitate buruieni / Rezistență buruieni — plus indicatori în timp real pentru Înfundare % și Stare sol când este cazul." />
-        <text name="rhm_help_hud_sub2" text="Mutare, andocare și celule interactive (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="Poți repoziționa și interacționa liber cu HUD-ul direct din cabină:&#10;- Apasă butonul mijlociu al mouse-ului (MMB) pentru a debloca cursorul interactiv fără a pune jocul pe pauză (apasă MMB sau Esc pentru a reveni la controlul camerei).&#10;- Trage HUD-ul cu butonul stâng al mouse-ului (LMB) oriunde pe ecran; tragerea lângă caseta de ajutor F1, ceasul din dreapta sus sau marginile ecranului îl fixează magnetic la locul lui.&#10;- Fă clic pe celulele individuale pentru a schimba sub-vederile (de ex. t/h vs. l/h, sau Buruieni % vs. Rezistență buruieni %)." />
-        <text name="rhm_help_hud_sub3" text="Telemetrie de înfundare, umiditate și sol pe HUD" />
-        <text name="rhm_help_hud_3" text="În timpul lucrului, HUD-ul te avertizează înainte ca o problemă să oprească utilajul:&#10;- Un indicator de Înfundare la alimentare apare pe măsură ce se acumulează material (devine galben la 35% Avertisment, portocaliu/roșu la 65% Cuplaj de siguranță și alarmează la 100% Blocaj).&#10;- Umiditatea arată % de umiditate a boabelor, umiditatea de suprafață a brazdei sau starea solului de sub suprafață (Uscat / Optim / Lipicios / Noroios) pentru recoltatoarele de rădăcinoase.&#10;- Ridicarea hederului la capăt de rând menține scurt ultima valoare stabilă a randamentului astfel încât cifrele să nu pâlpâie." />
-        <text name="rhm_help_hud_sub4" text="De ce utilajele vechi arată liniuțe (--%) în loc de cifre" />
-        <text name="rhm_help_hud_4" text="Dacă o combină de bază afișează '--%', este realism intenționat:&#10;- Nivel 1 (Mecanic): fără senzori electronici.&#10;- Nivel 2 (Senzori pierderi): afișează pierderile %.&#10;- Nivel 3 (Telemetrie) și Nivel 4 (Auto-Optimizare Pro): adaugă senzorul de umiditate." />
-        <text name="rhm_help_calibration_title" text="3. Terminal de calibrare în cabină (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Reglarea combinelor Nivel 1 și taste dedicate" />
-        <text name="rhm_help_calibration_main_text" text="Apasă Shift Dreapta + K în combină pentru a deschide Terminalul OEM de calibrare cu 4 file (Recoltare / Setări / Sisteme / Profile).&#10;&#10;Utilajele Tier 1 sunt pur mecanice: cardurile cu senzori live, profilele salvate și butoanele AI sunt blocate, deci calibrezi manual folosind valori RPM și mm. Comenzile principale pot fi asociate și la taste sau volane în Controale FS25." />
-        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
-        <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
-        <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
-        <text name="rhm_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
-        <text name="rhm_help_calibration_nav_sub" text="Mutare, andocare și închidere curată cu Esc" />
-        <text name="rhm_help_calibration_nav_text" text="La fel ca HUD-ul, Terminalul de Calibrare poate fi tras de bara sa superioară și andocat magnetic sub ceasul din dreapta sus.&#10;&#10;Apasă din nou RShift+K sau apasă Esc pentru a închide tableta curat — Esc închide doar fereastra de salvare a profilului sau tableta însăși, fără a deschide meniul de pauză FS25 dedesubt." />
-        <text name="rhm_help_presets_title" text="4. Ghid de calibrare a culturilor (RPM și mm)" />
-        <text name="rhm_help_presets_sub1" text="Setări universale: De ce valorile RPM și mm sunt identice pe toate combinele" />
-        <text name="rhm_help_presets_1" text="Pe tableta din cabină (Shift Dreapta + K), toți parametrii sunt afișați în unități fizice reale: rotații pe minut (RPM) și deschideri în milimetri (mm). Regulă agronomică de bază: reglajele optime inițiale pentru orice cultură sunt IDENTICE pe toate combinele, indiferent de puterea motorului (de la 300 la 800 CP) sau de lățimea hederului! Biologia spicului de grâu sau a știuletelui de porumb nu se schimbă: grâul necesită întotdeauna ~800 RPM la rotor/bătător și ~960 RPM la ventilator, altfel boabele rămân netreierate sau sunt aruncate cu pleava. Puterea motorului și hederul determină doar viteza de lucru (km/h) și debitul (t/h), reglate automat de RHM." />
-        <text name="rhm_help_presets_sub2" text="Cereale, porumb, oleaginoase și leguminoase" />
-        <text name="rhm_help_presets_2" text="Pentru combinele de bază (Tier 1) fără zone verzi iluminate, aplicați aceste valori din fabrică:&#10;&#10;- Grâu: Turație Rotor 780–820 RPM | Distanță bătător 5–7 mm | Turație Ventilator 940–980 RPM | Sită Superioară 14–15 mm | Sită Inferioară 6–8 mm.&#10;&#10;- Orz: Rotor 780–820 RPM | Bătător 6–8 mm | Ventilator 980–1020 RPM | Sită Sup. 14–15 mm | Sită Inf. 7–9 mm (aristele tari cer aer puternic).&#10;&#10;- Ovăz: Rotor 680–720 RPM | Bătător 5–7 mm | Ventilator 730–770 RPM | Sită Sup. 14–16 mm | Sită Inf. 6–8 mm (glume ușoare; vânt &gt;850 RPM suflă boabele).&#10;&#10;- Porumb boabe: Rotor 310–350 RPM | Bătător 28–32 mm | Ventilator 930–970 RPM | Sită Sup. 19–21 mm | Sită Inf. 11–13 mm (ATENȚIE: turație minimă pentru a nu sparge știuleții!).&#10;&#10;- Floarea-soarelui: Rotor 340–380 RPM | Bătător 23–27 mm | Ventilator 730–770 RPM | Sită Sup. 17–19 mm | Sită Inf. 9–11 mm (treierat blând pentru calatidii).&#10;&#10;- Rapiță: Rotor 480–520 RPM | Bătător 16–19 mm | Ventilator 680–720 RPM | Sită Sup. 8–10 mm | Sită Inf. 3–5 mm (semințe mici; aer &gt;750 RPM aruncă recolta).&#10;&#10;- Soia: Rotor 540–580 RPM | Bătător 17–19 mm | Ventilator 960–1000 RPM | Sită Sup. 15–17 mm | Sită Inf. 8–10 mm.&#10;&#10;- Mazăre, Bob: Rotor 410–450 RPM | Bătător 14–16 mm | Ventilator 980–1020 RPM | Sită Sup. 17–19 mm | Sită Inf. 8–10 mm.&#10;&#10;- Orez și Orez cu bob lung: Rotor 700–740 RPM | Distanță bătător 6–8 mm | Ventilator 1030–1070 RPM | Sită superioară 15–17 mm | Sită inferioară 6–8 mm (paie abrazive și umede).&#10;&#10;- Sorg: Rotor 580–620 RPM | Distanță bătător 17–19 mm | Ventilator 1080–1120 RPM | Sită superioară 14–16 mm | Sită inferioară 7–8 mm (paniculele dense necesită flux de aer puternic).&#10;&#10;- Semințe de iarbă (Mac, Trifoi): Rotor 780–820 RPM | Bătător 4–6 mm | Ventilator 430–470 RPM | Sită Sup. 6–8 mm | Sită Inf. 2–4 mm (vânt minim!)." />
-        <text name="rhm_help_presets_sub3" text="Combine de furaj, recoltat rădăcinoase și utilaje speciale" />
-        <text name="rhm_help_presets_3" text="Pentru utilajele speciale, Shift+K activează organele de lucru dedicate:&#10;&#10;- Combine de furaj (siloz): Pierderi zero de boabe (0%). Siloz de porumb — Suflantă 1300–1350 RPM, Tambur tocător 1150–1170 RPM, Role alimentare 470–500 RPM. Ridicare brazdă (fân/paie) — Suflantă 1150–1200 RPM, Tambur 1070–1100 RPM, Role 450–470 RPM. Cosire directă iarbă — Suflantă 1230–1270 RPM, Tambur 1120–1140 RPM, Role 410–430 RPM. Plop (tocătură de lemn) — Suflantă 1350–1400 RPM, Tambur tocător 1180–1200 RPM, Rulouri alimentare 380–400 RPM.&#10;&#10;- Recoltat rădăcinoase: Cartofi — Turbină 600–620 RPM, Role curățare 190–210 RPM, Bandă sită 300–320 RPM (protejează tuberculii). Sfeclă de zahăr și Sfeclă roșie — Turbină 630–650 RPM, Role 230–250 RPM, Bandă elevator 290–310 RPM. Morcovi — Turbină 620–640 RPM, Role 200–220 RPM, Bandă 300–310 RPM. Ceapă — Turbină 840–860 RPM, Role 200–220 RPM, Bandă 260–270 RPM.&#10;&#10;- Combine de legume: Fasole verde (Green Beans) — Ventilator de curățare 700–720 RPM, Rotor culegător 170–190 RPM, Elevator 280–300 RPM. Spanac (Spinach) — Ventilator 550–580 RPM, Tambur tăietor 140–160 RPM, Elevator 270–290 RPM (recoltare delicată a frunzelor).&#10;&#10;- Bumbac: Ventilator 3600–3800 RPM, Axuri 210–230 RPM, Tamburi 210–230 RPM.&#10;&#10;- Trestie de zahăr: Extractor primar 1150–1200 RPM, Tamburi mărunțire 180–200 RPM, Bandă elevator 280–300 RPM.&#10;&#10;- Struguri: Scuturători 450–470 RPM, Transportor 110–120 RPM, Extractoare 1250–1300 RPM.&#10;&#10;- Măsline: Scuturători 540–560 RPM, Transportor 105–115 RPM, Extractoare 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
-        <text name="rhm_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
-        <text name="rhm_help_presets_sub5" text="Culturi modificate și hărți personalizate: Autodetecție" />
-        <text name="rhm_help_presets_5" text="1. Culturi modificate prezente în baza de date RHM:&#10;&#10;- Secară, Triticale, Alac: reglați ca la grâu (Rotor 780–820 RPM, Bătător 5–7 mm, Ventilator 940–980 RPM, Site 14/7 mm).&#10;&#10;- Hrișcă: Rotor 530–570 RPM, Bătător 12–14 mm, Ventilator 730–770 RPM, Site 12/6 mm.&#10;&#10;- Mei: Rotor 780–820 RPM, Bătător 5–7 mm, Ventilator 850–890 RPM, Site 14/7 mm.&#10;&#10;- In, Muștar: Rotor 830–870 RPM, Bătător 14–16 mm, Ventilator 780–820 RPM, Site 9/4 mm.&#10;&#10;- Mac: Rotor 430–470 RPM, Bătător 12–14 mm, Ventilator 430–470 RPM, Site 7/3 mm (micro-semințe!).&#10;&#10;- Cânepă: Rotor 630–670 RPM, Bătător 12–14 mm, Ventilator 830–870 RPM, Site 14/7 mm.&#10;&#10;- Șofrănel: ca la floarea-soarelui (Rotor 340–380 RPM, Ventilator 730–770 RPM, Site 18/10 mm).&#10;&#10;- Trifoi / Ierburi: Rotor 780–820 RPM, Bătător 4–6 mm, Ventilator 430–470 RPM, Site 7/3 mm.&#10;&#10;- Lucernă (siloz): Combină siloz — Suflantă ~1250, Tambur ~1130, Role ~420 RPM.&#10;&#10;2. Autodetecție culturi: RHM citește masa hectolitrică și paiele din hartă. Regula celor 4 familii (Tier 1): cereale cu paie = grâu; semințe mici = rapiță; leguminoase = mazăre; ierburi = vânt minim. La Tier 2–4 zona verde se calculează automat." />
-        <text name="rhm_help_trip_title" text="5. Dosar parcelă, cursă și analiză flotă (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Centru de analiză cu 5 file (în cabină și pe jos)" />
-        <text name="rhm_help_trip_1" text="Apasă Shift Dreapta + J (RShift+J) oricând — atât în combină, cât și pe jos — pentru a deschide Centrul de Analiză (apasă din nou RShift+J sau Esc pentru a închide). În combină sunt afișate 5 file (sau 4 file de fermă pe jos):&#10;1. Cursa curentă (kilometrajul din combină)&#10;2. Parcelele fermei și Dosarul parcelei&#10;3. Flota de combine (telemetrie live pentru toate combinele fermei)&#10;4. Analiza sezoanelor (defalcări anuale și pe culturi)&#10;5. RH Map (hartă interactivă a umidității și a limitelor scanate ale parcelelor)." />
-        <text name="rhm_help_trip_sub2" text="Cursa curentă, 5 cauze ale pierderilor și resetare rapidă (RShift+R)" />
-        <text name="rhm_help_trip_2" text="În combină, Cursa curentă urmărește live suprafața recoltată (ha), masa netă (t), combustibilul consumat (L), timpul de lucru, randamentul (t/ha), pierderea financiară și calificativul de eficiență al operatorului de la [A] (cel mai bun) la [D]. Cinci bare de diagnosticare detaliază cauzele exacte ale pierderilor: Viteză/Suprasarcină, Setări calibrare, Umiditate, Uzură heder și Înclinația terenului.&#10;&#10;Ține apăsat RShift+R timp de 1 secundă în cabină pentru a reseta contorul cursei și a arhiva trecerea, sau folosește 'Resetare automată cursă' (Inteligent / Schimbare cultură / Manual) în setările ESC." />
-        <text name="rhm_help_trip_sub3" text="Parcelele fermei reproiectate și Dosar parcelă integrat" />
-        <text name="rhm_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
-        <text name="rhm_help_trip_sub4" text="Flota de combine și analiza multianuală a sezoanelor" />
-        <text name="rhm_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
-        <text name="rhm_help_croploss_title" text="6. Pierderi de recoltă &amp; Diagnostic cauze" />
-        <text name="rhm_help_croploss_sub1" text="Deduceri fizice în buncăr și comportamentul brazdei de paie" />
-        <text name="rhm_help_croploss_1" text="Pierderile de recoltă în Realistic Harvesting sunt complet fizice: boabele netreierate sau suflate peste site sunt scăzute direct din producția care intră în buncăr, în loc să apară ca simple cifre false. Depășirea sarcinii optime sau lucrul cu setări slabe reduce vizibil tonajul recoltat.&#10;&#10;Când modul de brazdă de paie este activ, boabele neseparate ies prin spate pe brazdă; la combinele de furaje și culegătoarele de bumbac, pierderea de treierat boabe este 0% deoarece se recoltează întreaga biomasă." />
-        <text name="rhm_help_croploss_sub2" text="Cinci factori principali de pierdere și cum îi reduci" />
-        <text name="rhm_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
-        <text name="rhm_help_croploss_sub3" text="Alarmă de suprasarcină în cabină și diagnosticare pe ecran" />
-        <text name="rhm_help_croploss_3" text="Când sarcina motorului depășește 95% sau pierderile cresc brusc, terminalul din cabină emite o alarmă de suprasarcină. În modul recomandat 'Buzzer inteligent', emite trei impulsuri scurte cu o pauză de 18 secunde, avertizându-te fără zgomot continuu.&#10;&#10;Când auzi alarma, redu viteza de deplasare, verifică zonele de calibrare din Shift+K (mai ales SEP/CLN), verifică % de înfundare sau oprește tocătorul de paie pentru a recăpăta rezerva de putere." />
-        <text name="rhm_help_upgrades_title" text="7. Pachete electronice (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Patru niveluri de electronică la dealer și atelier" />
-        <text name="rhm_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
-        <text name="rhm_help_upgrades_sub2" text="Nivel 1 (Mecanic) vs Nivel 2 (Senzori pierderi)" />
-        <text name="rhm_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
-        <text name="rhm_help_upgrades_sub3" text="Nivel 3 (Telemetrie) și Nivel 4 (Auto-Optimizare Pro)" />
-        <text name="rhm_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
-        <text name="rhm_help_ai_workers_title" text="8. Muncitori angajați &amp; Piloți automați" />
-        <text name="rhm_help_ai_workers_sub1" text="Controlul turației motorului și imunitatea AI la înfundare" />
-        <text name="rhm_help_ai_workers_1" text="Lucrătorii AI angajați și piloții automați de câmp sunt controlați automat prin regulatorul de sarcină al motorului combinei, astfel încât nu mai gonesc peste parcele la viteze nerealiste și cu pierderi uriașe. Regulatorul menține ajutoarele într-o bandă productivă de 85–95% sarcină și le încetinește automat dacă pierderile depășesc limita țintă a fermei tale.&#10;&#10;Pentru ca ajutoarele automate să rămână fiabile nesupravegheate, lucrătorii AI sunt imuni la înfundarea transportorului." />
-        <text name="rhm_help_ai_workers_sub2" text="Pregătirea muncitorilor: impactul dotării utilajului" />
-        <text name="rhm_help_ai_workers_2" text="Precizia lucrătorilor depinde de nivel: Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimizare Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Păstrarea reglajelor jucătorului &amp; Descărcare din mers" />
-        <text name="rhm_help_ai_workers_3" text="Dacă ați calibrat personal combina în Shift+K sau ați salvat un profil, verificați opțiunile: parametrul «Reglaje ajutoare» este setat implicit pe «Păstrează ale mele». În acest mod, angajatul nu vă va schimba niciodată reglajele. «Autoreglare» îi permite recalcularea după nivelul mașinii, iar «Dezactivat» interzice orice modificare. Descărcarea din mers în remorci este complet susținută fără oprirea combinei." />
-        <text name="rhm_help_moisture_title" text="9. Sistem de umiditate în 3 straturi și vremea" />
-        <text name="rhm_help_moisture_sub1" text="Trei straturi fizice independente de umiditate" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting modelează simultan trei canale distincte de umiditate:&#10;1. Umiditatea interioară a boabelor / culturii (%): umiditatea internă a semințelor care variază lent pe parcursul zilei și în funcție de vreme, determinând uscarea sigură pentru depozitare și energia de treierat.&#10;2. Umiditatea de suprafață (Rouă, Paie și Brazde): reacționează rapid la roua de dimineață/seară și la ploaie — paiele umede se înfășoară ușor și reduc separarea chiar și când boabele sunt aproape uscate.&#10;3. Umiditatea solului de sub suprafață (Uscat / Optim / Lipicios / Noroios): controlează rezistența la tracțiune pentru recoltatoarele de rădăcinoase și urmărește viteza de uscare a parcelei." />
-        <text name="rhm_help_moisture_sub2" text="Ciclul diurn de uscare, ploaia și microclimatul parcelei" />
-        <text name="rhm_help_moisture_2" text="Umiditatea se modifică lin pe parcursul a 24 de ore și în funcție de teren:&#10;- Noaptea și dimineața devreme (03:00–08:30): roua crește umiditatea de suprafață și umiditatea culturii.&#10;- Fereastra solară de zi (11:30–18:30): vântul și lumina soarelui usucă boabele și paiele înapoi în Zona Verde optimă.&#10;- Relief și tip de sol: versanții nordici umbriți, depresiunile joase și solurile argiloase grele rețin umiditatea mai mult decât dealurile însorite sau parcelele nisipoase.&#10;- Ploaia: umiditatea sare peste 22%, făcând recoltarea cerealelor grea, cu pierderi mari și predispusă la blocaje în alimentare." />
-        <text name="rhm_help_moisture_sub3" text="Fizica umidității în zonele Verde, Galbenă și Roșie" />
-        <text name="rhm_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
-        <text name="rhm_help_moisture_sub4" text="Simulare integrată vs. sincronizare externă a umidității" />
-        <text name="rhm_help_moisture_4" text="În ESC → Setări joc → Sursă umiditate, administratorii de server pot alege:&#10;- Integrată (RHM): folosește motorul nativ de umiditate în 3 straturi peste tot (parcele, HUD, hartă, sonde și fizică).&#10;- Sincronizare externă: preia valorile umidității boabelor/brazdelor dintr-un mod extern de umiditate compatibil în fizica combinei, Shift+K, sonde și HUD, păstrând straturile native pentru sol și furaje.&#10;&#10;Dacă folosești un mod de umiditate incompatibil sau preferi să sari peste penalizările de umiditate, poți de asemenea să oprești Simularea umidității din setările ESC." />
-        <text name="rhm_help_probes_title" text="10. Sonde de umiditate și harta umidității parcelelor" />
-        <text name="rhm_help_probes_sub1" text="Umidometru pentru cereale (€450 — Magazin → Unelte de mână)" />
-        <text name="rhm_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
-        <text name="rhm_help_probes_sub2" text="Sondă de umiditate sol și brazde (€320 — Magazin → Unelte de mână)" />
-        <text name="rhm_help_probes_2" text="Cumpără Sonda de umiditate sol și brazde de la Unelte de mână pentru a verifica starea terenului și a brazdelor:&#10;- Pe sol liber sau parcele cu rădăcinoase: efectuează un test de 1.35 s care arată Umiditatea solului de sub suprafață % și Starea solului (Uscat / Optim / Lipicios / Noroios) — esențial înainte de scoaterea cartofilor sau sfeclei.&#10;- Pe brazde și baloți de paie, fân sau iarbă: măsoară Umiditatea brazdei / de suprafață % și tendința de uscare direct pe afișajul LCD ca să știi când sunt gata brazdele pentru balotat sau adunat." />
-        <text name="rhm_help_probes_sub3" text="Hartă interactivă de umiditate și parcele scanate (Shift+J → Fila 5)" />
-        <text name="rhm_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
-        <text name="rhm_help_clog_title" text="11. Sistem de înfundare a transportorului și tobei" />
-        <text name="rhm_help_clog_sub1" text="Trei trepte de severitate și autocurățare prin echilibru" />
-        <text name="rhm_help_clog_1" text="Forțarea excesivă a combinei în culturi umede, îmburuienate sau prost calibrate acumulează blocaj în transportorul de alimentare și tobă:&#10;- 0–34% (Normal): flux curat.&#10;- 35–64% (Avertisment): sunet de efort în cabină și bară de avertizare pe HUD.&#10;- 65–99% (Cuplaj de siguranță): cuplajul de protecție intervine cu încetinire automată opțională și descărcare intermitentă a alimentării.&#10;- 100% (Blocaj sever): batoza se oprește și recoltarea înainte se blochează.&#10;&#10;Înfundarea se bazează pe echilibru, nu este o numărătoare inversă inevitabilă: încetinirea (sarcină mai mică) permite tobei să se curețe înapoi spre echilibru, iar rularea în gol a combinei și hederului la capăt de rând curăță rapid acumularea." />
-        <text name="rhm_help_clog_sub2" text="Deblocarea: Inversare transportor (RShift+B) și Curățare manuală (RShift+C)" />
-        <text name="rhm_help_clog_2" text="Sunt suportate două metode autentice de deblocare, în funcție de Modul de înfundare al serverului:&#10;1. Inversare transportor din cabină (Ține apăsat RShift+B): oprește complet (&lt; 1.2 km/h) și ține apăsat RShift+B pentru a roti transportorul înapoi și a arunca dopul afară. Curăță blocajele de 35–99% ale cuplajului în toate modurile și curăță blocajele de 100% în modul 'Doar inversare'.&#10;2. Curățare manuală pe jos (Ține apăsat RShift+C): în modul 'Realist', un blocaj sever de 100% blochează transmisia — coboară din cabină, mergi la heder/transportor și ține apăsat RShift+C timp de 10 secunde pentru a scoate manual masa blocată." />
-        <text name="rhm_help_clog_sub3" text="Cauze, utilaje suportate și compatibilitate cu moduri" />
-        <text name="rhm_help_clog_3" text="Înfundarea este provocată de suprasarcina acută a motorului (&gt;=95%), vârfuri bruște de masă (grămezi/brazde groase la sarcină mare), exces de umiditate/rouă, buruieni verzi și decalibrare severă în Shift+K.&#10;- Suportate: combine de cereale, combine de furaje (tocătoare) și recoltatoare de rădăcinoase (bumbacul, trestia de zahăr, strugurii și măslinele sunt exceptate).&#10;- Lucrători AI: imuni la înfundare, astfel încât ajutoarele automate să nu se oprească nesupravegheate.&#10;- Compatibilitate: dacă este detectat un addon extern de înfundare, RHM cedează automat controlul înfundării pentru a preveni blocajele duble." />
-        <text name="rhm_help_special_title" text="12. Combine de furaje, rădăcinoase și utilaje speciale" />
-        <text name="rhm_help_special_sub1" text="Combine autopropulsate de furaje: Împărțirea puterii și brazde" />
-        <text name="rhm_help_special_1" text="Combinele de furaje toacă plantele întregi în siloz, deci pierderea de treierat boabe este întotdeauna 0%. Puterea disponibilă a motorului se împarte între valțurile de alimentare (18%), toba de tocare (62%) și acceleratorul de evacuare (20%).&#10;&#10;La ridicarea brazdelor de fân, paie sau iarbă cu un heder pick-up, brazdele dese sau umede cresc rezistența valțurilor de alimentare și riscul de înfundare — verifică mai întâi umiditatea brazdei cu Sonda portabilă de sol și brazde." />
-        <text name="rhm_help_special_sub2" text="Recoltatoare de rădăcinoase: Umiditatea solului și rezistența la dislocare" />
-        <text name="rhm_help_special_2" text="Recoltatoarele de rădăcinoase (cartofi, sfeclă de zahăr, morcovi, păstârnac, ceapă) trag brăzdare subterane prin sol, consumând multă putere de tracțiune (~7 CP pe metru de lățime de lucru plus 10% rezistență a șasiului), limitând natural viteza la 5–8 km/h.&#10;&#10;Umiditatea solului de sub suprafață (verificată cu Sonda de sol sau pe RH Map) influențează puternic rezistența: solul Optim se recoltează lin, în timp ce solul Lipicios sau Noroios crește rezistența la rulare/tracțiune și riscul de înfundare a transportorului." />
-        <text name="rhm_help_special_sub3" text="Bumbac, struguri, măsline &amp; Șasiuri modulare (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="Combinele de bumbac consumă până la 55 CP pe fiecare tonă de recoltă pentru axele de cules și presarea baloților rotunzi. Mașinile de struguri și măsline calculează rezistența barelor scuturătoare și a ventilatoarelor. Dacă folosiți purtătorul de ecartament larg NEXAT de 1.100 CP cu modulul NEXCO, RHM transferă complet puterea motorului prin toate conexiunile fără pierderi artificiale." />
-        <text name="rhm_help_difficulty_title" text="13. Moduri de dificultate și setări" />
-        <text name="rhm_help_difficulty_sub1" text="Presetări de dificultate și comutatoare de fizică (ESC → Setări joc)" />
-        <text name="rhm_help_difficulty_1" text="Personalizează realismul în ESC -&gt; Setări joc -&gt; Realistic Harvesting:&#10;- Limită motor și penalizare pierderi: Arcadă, Normal (implicit) sau Realistic.&#10;- Mod regulator viteză: Adaptiv (Anticipativ) sau După nivelul utilajului.&#10;- Mod calitate boabe: Oprit, Doar info sau Complet (cu bonusuri și penalizări la siloz).&#10;- Comutatoare fizică: Limitator viteză, Umiditate (+ Integrat / Sincronizare externă), Pierderi cultură, Rezistență buruieni, Pierderi în pantă, Pierderi din uzură, Pornire independentă heder și Boost putere." />
-        <text name="rhm_help_difficulty_sub2" text="Înfundare, reglaj AI și opțiuni de resetare a cursei" />
-        <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
-        <text name="rhm_help_difficulty_sub3" text="Afișaj HUD, alerte audio, unități și reguli Multiplayer" />
-        <text name="rhm_help_difficulty_3" text="Personalizează interfața în Setări generale (salvate per jucător):&#10;- Vizibilitate HUD, stil HUD (Compact 4 celule vs. Monitor recoltare 8 celule), aranjare HUD (OEM Modern vs. Card de precizie), celule individuale și ferestre tutorial.&#10;- Unități de măsură: Metric (t/ha, t/h), Imperial sau Busheli.&#10;- Alarmă suprasarcină: Inteligent (3 bipuri), Continuu sau Oprit, plus Volum (0–100%).&#10;&#10;În Multiplayer, toate setările de fizică sunt controlate exclusiv de administratorul serverului." />
-        <text name="rhm_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
-        <text name="rhm_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
-        <text name="rhm_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
-        <text name="rhm_help_quality_sub2" text="End-to-End Batch Blending &amp; Elevator Receipts" />
-        <text name="rhm_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
-        <text name="rhm_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
-        <text name="rhm_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
-        <text name="rhm_ui_card_engine_load" text="SARCINĂ MOTOR" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-REGLAJ" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (BLOC.)" />
-        <text name="rhm_ui_btn_save_profile" text="SALVEAZĂ PROFIL" />
-        <text name="rhm_ui_btn_save_locked" text="SAVE (LOCKED)" />
-        <text name="rhm_msg_profile_saved" text="Saved Profile: %s" />
-        <text name="rhm_msg_profile_loaded" text="Loaded Profile: %s" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="Reglare muncitori IA" />
-        <text name="rhm_setting_ai_tuning_long" text="Controlează calibrarea făcută de lucrători și Courseplay. 'Păstrează setările mele' protejează valorile și profilurile. 'Mereu autoreglaj' recalculează după nivel. 'Dezactivat' interzice modificările." />
-        <text name="rhm_setting_ai_tuning_keep" text="Păstrează setările" />
-        <text name="rhm_setting_ai_tuning_auto" text="Mereu auto-calibrare" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Dezactivat" />
-        <text name="rhm_crop_straw_windrow" text="Brazdă de paie" />
-        <text name="rhm_crop_grass_windrow" text="Brazdă de iarbă" />
-        <text name="rhm_crop_drygrass_windrow" text="Brazdă de fân" />
-        <text name="rhm_crop_alfalfa_windrow" text="Brazdă de lucernă" />
-        <text name="rhm_crop_clover_windrow" text="Brazdă de trifoi" />
-        <text name="rhm_crop_maize_forage" text="Siloz de porumb" />
-        <text name="rhm_windrow_format" text="Brazdă: %s" />
-        <text name="rhm_setting_enableTutorials" text="Sfaturi tutorial" />
-        <text name="rhm_setting_enableTutorials_long" text="Afișează sfaturi interactive în timpul recoltării." />
-        <text name="rhm_tut_welcome_msg" text="Bun venit în Realistic Harvesting! Viteza combinei depinde dinamic de sarcina motorului, densitatea culturii și heder. Deschideți terminalul cu (Shift dreapta + K)." />
-        <text name="rhm_tut_overload_title" text="Supraîncărcare Motor" />
-        <text name="rhm_tut_overload_msg" text="Motorul este suprasolicitat! Transmisia hidrostatică încetinește combina pentru a preveni blocarea tobei. Ridicați hederul sau reduceți lățimea de tăiere." />
-        <text name="rhm_tut_loss_title" text="Pierderi Mari de Boabe" />
-        <text name="rhm_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
-        <text name="rhm_tut_moisture_title" text="Umiditate Ridicată" />
-        <text name="rhm_tut_moisture_msg" text="Umiditatea culturii este mare sau a început ploaia! Paiele umede creează frecare mare, crescând sarcina motorului. Recoltați pe vreme uscată." />
-        <text name="rhm_tut_headland_title" text="Memorie Viteză de Lucru" />
-        <text name="rhm_tut_headland_msg" text="La ridicarea hederului la capăt de rând, combina memorează viteza de lucru, reaccelerând lin la intrarea pe următorul rând." />
-        <text name="rhm_tut_upgrade_title" text="Îmbunătățiri Combină" />
-        <text name="rhm_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
-        <text name="rhm_tut_hud_drag_title" text="HUD Interactiv" />
-        <text name="rhm_tut_hud_drag_msg" text="Apasă butonul din mijloc al mouse-ului pentru cursor, apoi ține clic stânga pentru a muta sau fixa HUD-ul." />
-        <text name="rhm_tut_trip_title" text="Contor Parcelă și Jurnal" />
-        <text name="rhm_tut_trip_msg" text="Apasă Shift Dreapta + J pentru statistici și flotă. Ține Shift Dreapta + R 1 secundă pentru resetare!" />
-        <text name="rhm_tut_chopper_title" text="Sarcina Tocătorului de Paie" />
-        <text name="rhm_tut_chopper_msg" text="Tocarea paielor consumă cu 15-20% mai multă putere a motorului comparativ cu așezarea în brazdă. Dacă aveți nevoie de mai multă viteză în culturi dese, comutați pe brazdă." />
-        <text name="rhm_setting_wear_loss_short" text="Pierderi prin uzură mecanică" />
-        <text name="rhm_setting_wear_loss_long" text="Simulează pierderile de boabe cauzate de uzura utilajelor. Cuțitele tocite scutură plantele (până la +3% pierderi și +15% rezistență). Toba și sitele uzate pierd boabe (până la +3% pierderi)." />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Registru recoltare și hartă" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Resetează contorul (ține apăsat)" />
-        <text name="rhm_trip_reset_done" text="Contor de parcelă resetat!" />
-        <text name="rhm_tab_trip" text="Parcelă actuală / Contor" />
-        <text name="rhm_tab_trip_desc" text="Telemetrie în direct pentru volumul recoltat, suprafața lucrată, randamentul mediu și pierderi." />
-        <text name="rhm_tab_analytics" text="Cauze pierderi &amp; Fişă de evaluare" />
-        <text name="rhm_tab_analytics_desc" text="Distribuția factorilor de pierdere, nota de eficiență a operatorului și recomandările computerului de bord." />
-        <text name="rhm_tab_fleet" text="Combine pe câmp" />
-        <text name="rhm_tab_fleet_desc" text="Telemetrie în timp real, productivitate și starea tuturor combinelor din fermă." />
-        <text name="rhm_driver_parked" text="Fără șofer" />
-        <text name="rhm_driver_cp_ai" text="AI (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="Muncitor AI" />
-        <text name="rhm_driver_player" text="Jucător" />
-        <text name="rhm_driver_idle_on" text="Ralanti" />
-        <text name="rhm_field_yard" text="Fermă / Bază" />
-        <text name="rhm_field_format" text="Parcela %d" />
-        <text name="rhm_fleet_throughput" text="Productivitate" />
-        <text name="rhm_fleet_wear_state" text="Uzură utilaj" />
-        <text name="rhm_fleet_total_count" text="Total combine" />
-        <text name="rhm_season_all_time" text="Toate sezoanele (Istoric complet)" />
-        <text name="rhm_season_format" text="Sezon %d (Anul %d)" />
-        <text name="rhm_season_current_suffix" text="[Curent]" />
-        <text name="rhm_col_status" text="Stare" />
-        <text name="rhm_status_harvesting" text="Recoltează (activ)" />
-        <text name="rhm_status_on_field_idle" text="Pe parcelă (ralanti)" />
-        <text name="rhm_status_on_field_stopped" text="Pe parcelă (oprit)" />
-        <text name="rhm_status_in_transit" text="Pe drum / Deplasare" />
-        <text name="rhm_status_in_cab" text="Ocupat (Jucător)" />
-        <text name="rhm_status_parked_yard" text="Parcat în bază" />
-        <text name="rhm_card_field_harvest" text="PARCELA ȘI CULTURA CURENTĂ" />
-        <text name="rhm_field_number" text="Număr parcelă" />
-        <text name="rhm_trip_no_field" text="În afara parcelei" />
-        <text name="rhm_crop_type" text="Cultură" />
-        <text name="rhm_harvested_area" text="Suprafață recoltată" />
-        <text name="rhm_clean_harvest" text="Recoltă curată" />
-        <text name="rhm_average_yield" text="Randament mediu" />
-        <text name="rhm_card_loss_finances" text="PIERDERI &amp; FINANȚE" />
-        <text name="rhm_loss_volume" text="Volum pierdut" />
-        <text name="rhm_loss_share" text="Rată de pierdere" />
-        <text name="rhm_financial_loss" text="Impact financiar" />
-        <text name="rhm_card_performance" text="PERFORMANȚĂ &amp; TIMP" />
-        <text name="rhm_avg_working_speed" text="Viteză medie de lucru" />
-        <text name="rhm_avg_engine_load" text="Sarcină medie motor" />
-        <text name="rhm_session_duration" text="Durată sesiune" />
-        <text name="rhm_btn_reset_trip" text="Resetare contor parcelă" />
-        <text name="rhm_causes_title" text="CAUZE PRINCIPALE ALE PIERDERILOR" />
-        <text name="rhm_cause_speed" text="Viteză și supraîncărcare bătător" />
-        <text name="rhm_cause_moisture" text="Umiditate cultură și rouă" />
-        <text name="rhm_cause_wear" text="Uzură heder și aparat de treierat" />
-        <text name="rhm_cause_slope" text="Pante parcelă și denivelări" />
-        <text name="rhm_scorecard_title" text="EVALUAREA EFICIENȚEI OPERATORULUI" />
-        <text name="rhm_rank_title_a" text="Grad A: Optim" />
-        <text name="rhm_rank_desc_a" text="Pierderi sub 1,5%. Reglajul combinei și viteza de lucru sunt perfect echilibrate." />
-        <text name="rhm_rank_title_b" text="Grad B: Acceptabil" />
-        <text name="rhm_rank_desc_b" text="Pierderi între 1,5% și 3,0%. Se recomandă mici ajustări de viteză sau bătător." />
-        <text name="rhm_rank_title_c" text="Grad C: Pierderi ridicate" />
-        <text name="rhm_rank_desc_c" text="Pierderi între 3,0% și 4,5%. Reduceți viteza sau verificați ascuțirea cuțitelor." />
-        <text name="rhm_rank_title_d" text="Grad D: Pierderi critice" />
-        <text name="rhm_rank_desc_d" text="Pierderile depășesc 4,5%! Supraîncărcare severă a sitelor sau calibrare defectuoasă." />
-        <text name="rhm_guidance_title" text="RECOMANDĂRILE COMPUTERULUI DE BORD" />
-        <text name="rhm_advice_perfect" text="Eficiența recoltării este optimă. Toți parametrii de separare sunt echilibrați." />
-        <text name="rhm_advice_speed" text="Pierderi cauzate de viteza excesivă. Încetiniți pentru a reduce încărcarea sitelor." />
-        <text name="rhm_advice_moisture" text="Pierderi cauzate de umiditate mare sau rouă. Așteptați uscarea sau reduceți viteza." />
-        <text name="rhm_advice_wear" text="Pierderi ridicate din cauza uzurii cuțitelor sau bătătoarelor. Efectuați mentenanța în atelier." />
-        <text name="rhm_advice_slope" text="Înclinația laterală pe pante provoacă încărcare inegală a sitelor. Încetiniți pe pante." />
-        <text name="rhm_col_machine" text="Utilaj" />
-        <text name="rhm_col_hours" text="Timp activ de recoltare" />
-        <text name="rhm_col_harvested" text="Recoltat" />
-        <text name="rhm_col_lost" text="Pierderi" />
-        <text name="rhm_col_rank" text="Grad" />
-        <text name="rhm_fleet_no_combines" text="Nu s-au găsit combine" />
-        <text name="rhm_setting_autoreset_title" text="AUTORESETARE LA SCHIMBAREA PARCELEI" />
-        <text name="rhm_setting_autoreset_desc" text="Arhivează și resetează automat contorul de parcelă la intrarea pe altă parcelă." />
-        <text name="rhm_setting_autoreset_smart" text="Inteligent (Parcelă / Cultură)" />
-        <text name="rhm_setting_autoreset_crop" text="Doar la schimbarea culturii" />
-        <text name="rhm_setting_autoreset_disabled" text="Dezactivat (Manual)" />
-        <text name="rhm_col_field" text="Câmp" />
-        <text name="rhm_col_speed" text="Viteză" />
-        <text name="rhm_col_load" text="Sarcină" />
-        <text name="rhm_col_loss" text="Pierderi" />
-        <text name="rhm_col_tank" text="Buncăr" />
-        <text name="rhm_col_area" text="Suprafață" />
-        <text name="rhm_col_driver" text="Operator" />
-        <text name="rhm_col_cutter" text="Heder" />
-        <text name="rhm_col_throughput" text="Capacitate de treierare" />
-        <text name="rhm_col_yield" text="Randament" />
-        <text name="rhm_col_wear" text="Uzură" />
-        <text name="rhm_efficiency_index" text="Grad de eficiență" />
-        <text name="rhm_trip_footer_hint" text="Contorul de cursă monitorizează suprafața recoltată și volumul de boabe curate pentru parcela activă. Poate fi resetat oricând." />
-        <text name="rhm_detail_area" text="Suprafața totală recoltată a parcelei" />
-        <text name="rhm_detail_clean_grain" text="de boabe curate" />
-        <text name="rhm_detail_yield" text="Producție medie pe suprafața recoltată" />
-        <text name="rhm_detail_throughput" text="Capacitate curentă de treierat" />
-        <text name="rhm_detail_lost_grain" text="de boabe pierdute" />
-        <text name="rhm_detail_financial_loss" text="Impact financiar datorat pierderilor de recoltă" />
-        <text name="rhm_detail_speed" text="Viteza medie de lucru a combinei" />
-        <text name="rhm_tab_fields" text="Câmpurile fermei" />
-        <text name="rhm_tab_fields_desc" text="Prezentare detaliată a recoltei, randamentelor, pierderilor și contractelor pentru fiecare câmp." />
-        <text name="rhm_card_field_yield" text="PRODUCȚIE &amp; RANDAMENT" />
-        <text name="rhm_card_field_losses" text="PIERDERI &amp; CALITATE" />
-        <text name="rhm_fields_owned" text="Propriu" />
-        <text name="rhm_fields_contract" text="Contract" />
-        <text name="rhm_fields_no_data" text="Niciun câmp înregistrat" />
-        <text name="rhm_contract_tag" text="(Contract)" />
-        <text name="rhm_status_completed" text="Recoltat" />
-        <text name="rhm_status_idle_yard" text="La fermă (în așteptare)" />
-        <text name="rhm_field_transit" text="În tranzit / Pe drum" />
-        <text name="rhm_cause_none" text="Funcționare optimă (fără pierderi)" />
-        <text name="rhm_field_operations" text="Operațiuni de recoltare" />
-        <text name="rhm_fields_nominal_area" text="Suprafață nominală" />
-        <text name="rhm_status_in_progress" text="În desfășurare" />
-        <text name="rhm_fields_harvested_area" text="Suprafață recoltată" />
-        <text name="rhm_ops_many" text="recoltări" />
-        <text name="rhm_loss_disabled" text="Simulare dezactivată" />
-        <text name="rhm_loss_disabled_desc" text="Simularea pierderilor de recoltă este dezactivată în setările modului." />
-        <text name="rhm_filter_active" text="Active" />
-        <text name="rhm_filter_all" text="Toate" />
-        <text name="rhm_filter_sold" text="Vândute" />
-        <text name="rhm_status_sold" text="Vândut (Arhivă)" />
-        <text name="rhm_field_sold" text="[Vândut]" />
-        <text name="rhm_driver_sold" text="Radiat" />
-        <text name="rhm_fleet_no_sold_combines" text="Nicio combină vândută în arhivă" />
-        <text name="rhm_fleet_total_count_active" text="Combine active" />
-        <text name="rhm_fleet_total_count_sold" text="Combine vândute" />
-        <text name="rhm_slopeloss_short" text="Pierderi în pantă" />
-        <text name="rhm_slopeloss_long" text="Simulează deplasarea boabelor pe o parte a sitelor pe pante mai mari de 4° (până la 5% pierderi). Dezactivați pentru a elimina penalizarea de înclinație." />
-        <text name="rhm_weedload_short" text="Rezistență buruieni" />
-        <text name="rhm_weedload_long" text="Buruienile fibroase se înfășoară pe tambur și măresc rezistența mecanică și sarcina motorului (până la +25%). Dezactivați pentru a anula impactul buruienilor." />
-        <text name="rhm_unloading_load_short" text="Sarcină șnec de descărcare" />
-        <text name="rhm_unloading_load_long" text="Simulează puterea mecanică consumată de șnecul sau banda de descărcare (aprox. 7–10% sarcină motor), reducând ușor viteza de lucru la descărcarea din mers. Dezactivează pentru a elimina această sarcină." />
-        <text name="rhm_grain_quality_mode_short" text="Calitate și clase" />
-        <text name="rhm_grain_quality_mode_long" text="Urmărește impuritățile, boabele sparte, returnarea și clasele de calitate (1–4) la cereale, rădăcinoase, struguri și măsline. Modul complet ajustează prețul (+5% / 0% / -8% / -16%)." />
-        <text name="rhm_grain_quality_off" text="Oprit" />
-        <text name="rhm_grain_quality_analytics" text="Doar analiză" />
-        <text name="rhm_grain_quality_full" text="Complet (preț)" />
-        <text name="rhm_strategy_label" text="Strategie" />
-        <text name="rhm_strategy_balanced" text="Echilibru" />
-        <text name="rhm_strategy_purity" text="Calitate" />
-        <text name="rhm_strategy_throughput" text="Ritm max" />
-        <text name="rhm_quality_grade_title" text="Clasă calitate" />
-        <text name="rhm_quality_class_1" text="Clasa 1" />
-        <text name="rhm_quality_class_2" text="Clasa 2" />
-        <text name="rhm_quality_class_3" text="Clasa 3" />
-        <text name="rhm_quality_class_4" text="Clasa 4" />
-        <text name="rhm_quality_impurity_short" text="Impurit." />
-        <text name="rhm_quality_cracked_short" text="Spart" />
-        <text name="rhm_quality_tailings_short" text="Retur" />
-        <text name="rhm_quality_dirt_short" text="Pământ" />
-        <text name="rhm_quality_bruise_short" text="Deterior." />
-        <text name="rhm_quality_leaves_short" text="Frunze" />
-        <text name="rhm_fleet_badge_mission" text="[Contract]" />
-        <text name="rhm_fleet_badge_leased" text="[Închiriat]" />
-        <text name="rhm_cause_settings" text="Setări și calibrare combină" />
-        <text name="rhm_advice_settings" text="Pierderi cauzate de reglarea neoptimizată a combinei. Reglați distanța bătătorului, turația tobei și sitele pentru recolta curentă." />
-        <text name="rhm_fuel_consumption" text="Consum de combustibil" />
-        <text name="rhm_fuel_used" text="Combustibil consumat" />
-        <text name="rhm_net_margin" text="Marjă operațională netă" />
-        <text name="rhm_tut_calib_warn_title" text="CALIBRAREA COMBINEI" />
-        <text name="rhm_tut_calib_warn_msg" text="Combina nu este calibrată pentru %s! Apasă Shift Dreapta + K pentru a ajusta setările." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Reglaje neoptime detectate pentru %s (%s în afara toleranței)! Reduce debitul de lucru și sporește pierderile. Apăsați Shift+K pentru calibrare." />
-        <text name="rhm_tut_calib_ok_title" text="CALIBRARE OPTIMĂ CONFIRMATĂ" />
-        <text name="rhm_tut_calib_ok_msg" text="Toate mecanismele de treierat și curățare sunt calibrate în toleranța optimă pentru %s. Eficiență maximă de lucru!" />
-        <text name="rhm_tut_weed_title" text="REZISTENȚA BURUIENILOR" />
-        <text name="rhm_tut_weed_msg" text="Buruienile dense sub heder sporesc considerabil rezistența la tăiere și treierare (+15–25% sarcină motor). Viteza scade automat pentru a preveni înfundarea." />
-        <text name="rhm_tut_slope_title" text="PIERDERI PE PANTE" />
-        <text name="rhm_tut_slope_msg" text="Lucrul pe teren înclinat înclină sitele de curățare, aglomerând boabele pe o parte și aruncându-le cu pleava. Reduceți viteza pe pante." />
-        <text name="rhm_tut_wear_title" text="UZURA CUȚITELOR ȘI ROTORULUI" />
-        <text name="rhm_tut_wear_msg" text="Cuțitele tocite și elementele uzate de treier sporesc rezistența și provoacă scuturarea boabelor înainte de heder. Reparați utilajul la atelier." />
-        <text name="rhm_field_progress" text="Progresul recoltării" />
-        <text name="rhm_filter_owned" text="Proprii" />
-        <text name="rhm_filter_contracts" text="Contracte" />
-        <text name="rhm_hud_style_title" text="Mod afișare HUD" />
-        <text name="rhm_hud_style_desc" text="Alegeți între bara de telemetrie compactă cu un singur rând (4 celule) și monitorul de recoltare extins (8 celule cu debit masic, randament mediu, progres suprafață și odometru)." />
-        <text name="rhm_hud_style_compact" text="Compact (4 celule)" />
-        <text name="rhm_hud_style_expanded" text="Monitor recoltare (8 celule)" />
-        <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="Alege aranjarea vizuală a celulelor HUD: OEM Modern (unități pe același rând, pe o bază fixă) sau Card de precizie (micro-anteturi deasupra fiecărei valori)." />
-        <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
-        <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_hdr_load" text="LOAD" />
-        <text name="rhm_hud_hdr_loss" text="LOSS" />
-        <text name="rhm_hud_hdr_speed" text="SPEED" />
-        <text name="rhm_hud_hdr_moisture" text="MOISTURE" />
-        <text name="rhm_hud_hdr_weed" text="WEED" />
-        <text name="rhm_hud_hdr_productivity" text="FLOW RATE" />
-        <text name="rhm_hud_hdr_yield" text="YIELD" />
-        <text name="rhm_hud_hdr_area_rate" text="WORK RATE" />
-        <text name="rhm_hud_hdr_field" text="AREA" />
-        <text name="rhm_hud_hdr_trip" text="TOTAL MASS" />
-        <text name="rhm_hud_hdr_history" text="WORK TIME" />
-        <text name="rhm_hud_hdr_power" text="POWER" />
-        <text name="rhm_hud_hdr_weed_drag" text="WEED DRAG" />
-        <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
-        <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_cotton_spindle" text="Turație tambur fuse" />
-        <text name="rhm_ui_sub_cotton_doffer" text="Turație tambur desprindere" />
-        <text name="rhm_ui_sub_cotton_fan" text="Turație suflantă aer" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Aplică autoreglajul (Nivel 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: Turație rotor (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: Turație rotor (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: Contrabătător / alim. (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: Contrabătător / alim. (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: Turație ventilator (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: Turație ventilator (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Sita superioară (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Sita superioară (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Sita inferioară (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Sita inferioară (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Sarcină țintă motor (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Sarcină țintă motor (-)" />
-        <text name="rhm_warn_external_physics_override" text="Avertisment: un mod extern a modificat funcțiile interne de fizică ale Realistic Harvesting în afara API-ului oficial. Acest lucru poate cauza sarcină incorectă a motorului, blocarea limitatorului de viteză sau pierderi eronate. Dezactivați extensiile neoficiale." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Avertisment: un alt mod de realism sau de control al vitezei și sarcinii combinelor este activ împreună cu Realistic Harvesting. Rularea simultană a două sisteme de fizică pentru combine poate provoca conflicte privind limita de viteză, sarcina motorului și pierderile de recoltă. Te rugăm să lași activat doar unul în această salvare." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: Reversare heder (ține)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: Curăță blocajul (pe jos)" />
-        <text name="rhm_setting_clog_mode_title" text="Înfundare combină" />
-        <text name="rhm_setting_clog_mode_desc" text="Simulează înfundarea din suprasarcină, umiditate sau buruieni. Doar inversare: din cabină; Realist: curățare pe jos." />
-        <text name="rhm_clog_mode_off" text="Oprit" />
-        <text name="rhm_clog_mode_reverse" text="Doar inversare" />
-        <text name="rhm_clog_mode_realistic" text="Realist (Inversare + Pe jos)" />
-        <text name="rhm_setting_clog_sens_title" text="Sensibilitate înfundare" />
-        <text name="rhm_setting_clog_sens_desc" text="Reglează cât de repede se acumulează blocajul la suprasarcină." />
-        <text name="rhm_clog_sens_low" text="Scăzută (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Standard (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Ridicată (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Cauze înfundare" />
-        <text name="rhm_setting_clog_factors_desc" text="Alege dacă doar suprasarcina extremă sau și umiditatea, buruienile și reglajul greșit provoacă blocaje." />
-        <text name="rhm_clog_factors_overload" text="Doar suprasarcină" />
-        <text name="rhm_clog_factors_all" text="Toate (Sarcină + Umiditate și Buruieni)" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Transportor blocat! Oprește complet și ține RShift+B!" />
-        <text name="rhm_clog_warn_blocked_foot" text="Transportor blocat! Coboară și curăță la heder (RShift+C)!" />
-        <text name="rhm_clog_warn_need_onfoot" text="Blocaj sever! Ieși din cabină și curăță manual la heder!" />
-        <text name="rhm_clog_warn_stop_first" text="Oprește combina complet înainte de inversare!" />
-        <text name="rhm_clog_cleared_msg" text="Blocaj curățat!" />
-        <text name="rhm_clog_onfoot_prompt" text="Ține apăsat RShift+C pentru curățare" />
-        <text name="rhm_clog_cause_overload" text="Suprasarcină" />
-        <text name="rhm_clog_cause_moisture" text="Umiditate mare" />
-        <text name="rhm_clog_cause_weeds" text="Buruieni" />
-        <text name="rhm_clog_cause_settings" text="Calibrare" />
-        <text name="rhm_clog_cause_surge" text="Val de masă" />
-        <text name="rhm_hud_clog_slug" text="BLOC." />
-        <text name="rhm_hud_clog_slip" text="PATIN" />
-        <text name="rhm_hud_clog_jam" text="BLOCAT" />
-        <text name="rhm_hud_clog_clear" text="CURĂȚ" />
-        <text name="rhm_tut_clog_title" text="ÎNFUNDARE COMBINĂ" />
-        <text name="rhm_tut_clog_msg" text="Suprasarcina sau umiditatea pot bloca hederul. Oprește-te și ține Shift Dreapta + B (în modul Realist curăță pe jos cu Shift Dreapta + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Încetinire automată la înfundare (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Reduce automat viteza de deplasare când înfundarea depășește 65% pentru a preveni blocarea completă la 100%." />
-        <text name="rhm_speed_governor_mode_short" text="Mod regulator viteză" />
-        <text name="rhm_speed_governor_mode_long" text="Selectează modul în care limitatorul de viteză controlează combina: Adaptiv (Anticipativ) scanează până la 9 m în față pentru o deplasare lină pe toate utilajele, sau După nivelul utilajului scalează răspunsul de la reactiv T1-T2 până la Anticipativ T3-T4." />
-        <text name="rhm_speed_governor_predictive" text="Adaptiv (Anticipativ)" />
-        <text name="rhm_speed_governor_tier_based" text="După nivelul utilajului" />
-        <text name="rhm_setting_weed_slowdown_title" text="Protecție viteză în buruieni" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Scade ușor sarcina țintă în buruieni dese și încetinește AI-ul devreme la avertizarea de blocare (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Tine apasat RShift+B pentru inversare" />
-        <text name="rhm_clog_reversing_title" text="Inversare alimentator..." />
-        <text name="rhm_warn_detected_mod" text="Mod(uri) detectat(e): %s" />
-        <text name="rhm_warn_modified_functions" text="Funcții modificate: %s" />
-        <text name="rhm_moisture_source_title" text="Sursă umiditate" />
-        <text name="rhm_moisture_source_desc" text="Selectează motorul de umiditate pentru fizica recoltării. Integrat (RHM) folosește modelul pe 3 straturi (boabe, paie/rouă, sol) cu microclimat. Sincronizarea externă citește umiditatea dintr-un furnizor compatibil." />
-        <text name="rhm_moisture_source_native" text="Integrat (RHM)" />
-        <text name="rhm_moisture_source_external" text="Sincronizare externă" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Umed - reglați rotorul și sitele" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Field" />
-        <text name="rhm_probe_forecast_na" text="N/A" />
-        <text name="rhm_probe_grain_function" text="Umidometru digital pentru cereale în picioare, combine și remorci." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOL / BRAZDĂ)" />
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
-        <text name="rhm_probe_lbl_drag" text="Share Drag" />
-        <text name="rhm_probe_lbl_limit" text="Limită &lt;=" />
-        <text name="rhm_probe_lbl_range" text="Sigur" />
-        <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_window" text="Window" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="Sondă manuală pentru umiditatea solului (rădăcinoase), a brazdelor și a baloților." />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sondă sol și brazde)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_crop" text="Crop" />
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
-        <text name="rhm_probe_lbl_location" text="Location" />
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
-        <text name="rhm_diag_optimal" text="OPTIMAL" />
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
-        <text name="rhm_probe_badge_damp" text="DAMP" />
-        <text name="rhm_probe_badge_dry" text="DRY" />
-        <text name="rhm_probe_badge_grain" text="GRAIN" />
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
-        <text name="rhm_probe_badge_muddy" text="MUDDY" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
-        <text name="rhm_probe_badge_soil" text="SOIL" />
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
-        <text name="rhm_probe_badge_sticky" text="STICKY" />
-        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_src_bale" text="Bale" />
-        <text name="rhm_probe_src_combine" text="COMBINE" />
-        <text name="rhm_probe_src_trailer" text="TRAILER" />
-        <text name="rhm_probe_src_windrow" text="Windrow" />
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_probe_empty_container" text="Recipientul este gol" />
-        <text name="rhm_probe_empty_hint" text="Nu există cereale recoltate în interior pentru probă" />
-        <text name="rhm_probe_no_stored_data" text="Fără înregistrare de umiditate pentru această încărcătură" />
-        <text name="rhm_tut_ext_moisture_title" text="MOD EXTERN DE UMIDITATE DETECTAT" />
-        <text name="rhm_tut_ext_moisture_msg" text="Un mod extern de umiditate este activ în această salvare. Realistic Harvesting folosește propriul sistem implicit; pentru a sincroniza umiditatea cerealelor, comutați Sursa de umiditate pe 'Sincronizare externă' în Setările jocului." />
-        <text name="rhm_tut_quality_title" text="CALITATEA BOABELOR &amp; CLASE" />
-        <text name="rhm_tut_quality_msg" text="Cerealele, rădăcinoasele, strugurii și măslinele sunt încadrate în Clasele 1–4 (+5% / 0% / -8% / -16% la vânzare) și se amestecă în remorci și silozuri." />
-        <text name="rhm_tut_strategies_title" text="CALIBRARE CUPLATĂ &amp; STRATEGII" />
-        <text name="rhm_tut_strategies_msg" text="Rotorul/contrabătătorul și ventilatorul/sitele interacționează. Tier 3 arată sfaturi +/-; Tier 4 adaugă Echilibru, Calitate și Debit max cu Auto-Trim." />
-        <text name="rhm_tut_probe_title" text="SONDĂ UMIDITATE &amp; CALITATE" />
-        <text name="rhm_tut_probe_msg" text="Țineți apăsat clic stânga pentru a scana culturi, buncăre, remorci, silozuri, sol sau brazde. Sonda arată și Clasa, Impurități % și Sparte %." />
-        <text name="rhm_tut_overdry_title" text="RISC DE SUPRAUSCARE" />
-        <text name="rhm_tut_overdry_msg" text="Umiditatea a scăzut sub limita minimă sigură! Boabele prea uscate se sparg ușor. Reduceți rotorul sau deschideți ușor contrabătătorul (Shift+K)." />
-        <text name="rhm_tut_sticky_soil_title" text="SOL UMED ȘI LIPICIOS" />
-        <text name="rhm_tut_sticky_soil_msg" text="Pământul umed se lipește de rădăcinoase și scade Clasa de calitate. Așteptați sol mai uscat sau creșteți ventilatorul/rolele." />
-        <text name="rhm_tut_contract_tier_title" text="COMBINĂ DE CONTRACT" />
-        <text name="rhm_tut_contract_tier_msg" text="Combinele închiriate pe contract primesc propriul pachet electronic (Tier 1–4). Cerealele de contract sunt protejate de bonusuri/penalizări." />
-        <text name="rhm_indep_launch_short" text="Pornire independentă a hederului" />
-        <text name="rhm_indep_launch_long" text="Separă cuplarea hederului de activarea batozei combinei pentru control independent." />
-        <text name="rhm_probe_disabled_title" text="Sistemul de umiditate dezactivat" />
-        <text name="rhm_probe_disabled_badge" text="OPRIT" />
-        <text name="rhm_probe_disabled_hint" text="Activați simularea umidității în Setările jocului" />
-        <text name="rhm_map_layer_crop" text="Umiditate suprafață" />
-        <text name="rhm_map_layer_soil" text="Umiditate sol" />
-        <text name="rhm_map_crop_tier_1" text="Uscat / Favorabil" />
-        <text name="rhm_map_crop_tier_2" text="Moderat" />
-        <text name="rhm_map_crop_tier_3" text="Umed / Rouă" />
-        <text name="rhm_map_crop_tier_4" text="Ud" />
-        <text name="rhm_map_crop_tier_5" text="Saturat" />
-        <text name="rhm_map_soil_tier_1" text="Sol uscat" />
-        <text name="rhm_map_soil_tier_2" text="Sol optim" />
-        <text name="rhm_map_soil_tier_3" text="Sol umed" />
-        <text name="rhm_map_soil_tier_4" text="Sol lipicios" />
-        <text name="rhm_map_soil_tier_5" text="Noroi / Saturat" />
-        <text name="rhm_map_crop_hint" text="Afișează umiditatea de suprafață a câmpurilor din rouă, ploaie, relief și pante." />
-        <text name="rhm_map_soil_hint" text="Arată umiditatea stratului arabil pe văi, pante și tipuri de sol." />
-        <text name="rhm_map_status_ready" text="Hartă actualizată" />
-        <text name="rhm_map_status_updating" text="Actualizare hartă... %d%%" />
-        <text name="rhm_map_status_disabled" text="Simularea umidității este dezactivată în setările jocului." />
-        <text name="rhm_map_status_external" text="Sursă externă activă; harta culturilor afișează previzualizarea meteo nativă." />
-        <text name="rhm_map_btn_refresh" text="Actualizează harta" />
-        <text name="rhm_map_probe_tip" text="Folosiți aparatele portabile în câmp pentru procentele exacte." />
-        <text name="rhm_map_cond_dry" text="Condiții: Uscat și favorabil" />
-        <text name="rhm_map_cond_drying" text="Condiții: Uscare activă" />
-        <text name="rhm_map_cond_dew" text="Condiții: Rouă la suprafață" />
-        <text name="rhm_map_cond_rain" text="Condiții: Ploaie / Umezire" />
-        <text name="rhm_map_status_no_fields" text="Nu au fost detectate date de câmp" />
-        <text name="rhm_map_layer_fields" text="Terenurile mele" />
-        <text name="rhm_map_fields_hint" text="Arată limitele reale arate, terenurile unite, parcelele noi și contractele active." />
-        <text name="rhm_map_fields_tip" text="Plasați cursorul pe un teren evidențiat pentru suprafața reală, numere și culturi." />
-        <text name="rhm_map_field_cat_single" text="Teren propriu" />
-        <text name="rhm_map_field_cat_merged" text="Terenuri unite" />
-        <text name="rhm_map_field_cat_custom" text="Parcelă arată" />
-        <text name="rhm_map_field_cat_contract" text="Contract activ" />
-        <text name="rhm_map_inspector_title" text="INSPECTOR TEREN" />
-        <text name="rhm_map_field_summary_title" text="Rezumat fermă" />
-        <text name="rhm_map_fields_scanning" text="Scanare terenuri... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d terenuri (%d unite) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Plasați cursorul peste un teren pentru suprafață și culturi." />
-        <text name="rhm_map_field_custom_fmt" text="Teren propriu #%d" />
-        <text name="rhm_map_crop_state_ready" text="Copt" />
-        <text name="rhm_map_crop_state_growing" text="În creștere" />
-        <text name="rhm_map_crop_state_cut" text="Recoltat" />
-        <text name="rhm_map_crop_state_withered" text="Ofilit" />
-        <text name="rhm_map_crop_state_bare" text="Lucrat / Gol" />
-        <text name="rhm_map_status_initializing" text="Se inițializează harta..." />
-        <text name="rhm_fields_contract_past" text="Contract încheiat" />
-        <text name="rhm_status_ended" text="Încheiat" />
-        <text name="rhm_col_type" text="Type" />
-        <text name="rhm_fields_open_details" text="Open Details" />
-        <text name="rhm_fields_back_to_list" text="Back to List" />
-        <text name="rhm_fields_crops_switcher" text="Crops:" />
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
-        <text name="rhm_fields_straw_status" text="Straw Status" />
-        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
-        <text name="rhm_fields_straw_collected" text="Collected Mass" />
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
-        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
-        <text name="rhm_fields_straw_state_collected" text="Collected" />
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
-        <text name="rhm_fields_straw_state_expected" text="Expected" />
-        <text name="rhm_fields_straw_state_none" text="No Straw" />
-        <text name="rhm_fields_straw_inline" text="+Straw %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Straw" />
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
-        <text name="rhm_fields_comp_type" text="Geometry Type" />
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
-        <text name="rhm_fields_comp_single" text="Single Parcel" />
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
-        <text name="rhm_fields_comp_members" text="Included Map Fields" />
-        <text name="rhm_fields_comp_owner" text="Ownership" />
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
-        <text name="rhm_fields_op_harvest" text="Harvest" />
-        <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Speed" />
-        <text name="rhm_fields_loss_short_settings" text="Settings" />
-        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
-        <text name="rhm_fields_loss_short_wear" text="Wear" />
-        <text name="rhm_fields_loss_short_slope" text="Slope" />
-        <text name="rhm_fields_all_crops" text="All Crops" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archived" />
-        <text name="rhm_fields_no_season_data" text="No data in this season" />
-        <text name="rhm_hud_clog_rev" text="REV" />
-        <text name="rhm_status_parked_offbase" text="Parcat" />
-        <text name="rhm_status_idle_offbase" text="Ralanti" />
-        <text name="rhm_probe_badge_overdry" text="PREA USCAT" />
-        <text name="rhm_probe_badge_frozen" text="ÎNGHEȚAT" />
-        <text name="rhm_probe_adv_overdry" text="Prea uscat! Risc de scuturare și spargere - redu rotor/ventilator sau așteaptă roua" />
-        <text name="rhm_probe_soil_overdry" text="Sol prea uscat - bulgării tari cresc rezistența și rup rădăcinile" />
-        <text name="rhm_probe_soil_frozen" text="Sol înghețat! Rezistență mare și risc grav de deteriorare" />
-        <text name="rhm_probe_fc_overdry" text="Prea uscat - așteaptă roua" />
-        <text name="rhm_probe_fc_frozen" text="Înghețat - așteaptă dezghețul" />
-        <text name="rhm_probe_fc_safe_at" text="Optim la" />
-        <text name="rhm_map_cond_overdry" text="Condiții: Secetă / Prea uscat" />
-        <text name="rhm_map_cond_frozen" text="Condiții: Îngheț / Sol înghețat" />
-        <text name="rhm_setting_tier_prog_title" text="Progresia senzorilor" />
-        <text name="rhm_setting_tier_prog_desc" text="Controlează dacă nivelurile electronice deblochează senzorii HUD (Realistă: T2 pierderi și avertizare timpurie, T3 umiditate, randament, debit și buruieni) sau rămân mereu vizibili (Telemetrie liberă)." />
-        <text name="rhm_setting_tier_prog_realistic" text="Progresie realistă" />
-        <text name="rhm_setting_tier_prog_free" text="Telemetrie liberă" />
-        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
-        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_oem_tab_run" text="Recoltare" />
-        <text name="rhm_oem_tab_settings" text="Setări" />
-        <text name="rhm_oem_tab_systems" text="Sisteme" />
-        <text name="rhm_oem_tab_profiles" text="Profile" />
-        <text name="rhm_oem_field" text="Câmp" />
-        <text name="rhm_oem_no_field" text="Câmp --" />
-        <text name="rhm_oem_crop" text="Cultură" />
-        <text name="rhm_oem_quick_settings" text="Setări curente" />
-        <text name="rhm_oem_edit" text="Editare &gt;" />
-        <text name="rhm_oem_straw" text="Paie" />
-        <text name="rhm_oem_chopper" text="Tocător" />
-        <text name="rhm_oem_windrow" text="Brazdă (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Viteză / Max." />
-        <text name="rhm_oem_speed_eff" text="Ef. viteză" />
-        <text name="rhm_oem_clogging" text="Înfundare" />
-        <text name="rhm_oem_reversing" text="Inversare..." />
-        <text name="rhm_oem_reverse_btn" text="Inversare curățare (RShift+B)" />
-        <text name="rhm_oem_trailer_direct" text="Descărcare directă" />
-        <text name="rhm_oem_bale" text="Balot" />
-        <text name="rhm_oem_tank" text="Buncăr" />
-        <text name="rhm_oem_tank_na" text="Fără buncăr" />
-        <text name="rhm_oem_preset_custom" text="Manual" />
-        <text name="rhm_oem_preset_factory" text="Fabrică" />
-        <text name="rhm_oem_change" text="Listă" />
-        <text name="rhm_oem_dew" text="Rouă" />
-        <text name="rhm_oem_soil" text="Sol" />
-        <text name="rhm_oem_air" text="Aer" />
-        <text name="rhm_oem_dry_idx" text="Uscăciune" />
-        <text name="rhm_oem_frost" text="Îngheț" />
-        <text name="rhm_oem_monitor_work" text="Monitor lucru" />
-        <text name="rhm_oem_monitor_loss" text="Monitor pierderi" />
-        <text name="rhm_oem_req_t2" text="Necesită Nivel 2" />
-        <text name="rhm_oem_lbl_cal" text="Cal" />
-        <text name="rhm_oem_lbl_env" text="Mediu" />
-        <text name="rhm_oem_lbl_wear" text="Uzură" />
-        <text name="rhm_oem_lbl_load" text="Sarc" />
-        <text name="rhm_oem_sep_label" text="Separare" />
-        <text name="rhm_oem_cln_label" text="Curățare" />
-        <text name="rhm_oem_wet_cap" text="Umed!" />
-        <text name="rhm_oem_manual" text="MANUAL" />
-        <text name="rhm_oem_moisture_3layer" text="Umiditate &amp; meteo (3 straturi)" />
-        <text name="rhm_oem_window" text="Scară umiditate" />
-        <text name="rhm_oem_opt_short" text="Opt." />
-        <text name="rhm_oem_forecast_18h" text="Prognoză 18 h" />
-        <text name="rhm_oem_fc_unavailable" text="Fără date" />
-        <text name="rhm_oem_fc_optimal" text="Gata de recoltat" />
-        <text name="rhm_oem_fc_raining" text="Plouă" />
-        <text name="rhm_oem_fc_rain_in" text="Ploaie în" />
-        <text name="rhm_oem_power_balance" text="Bilanț putere" />
-        <text name="rhm_oem_p_base" text="Bază" />
-        <text name="rhm_oem_p_hdr" text="Heder" />
-        <text name="rhm_oem_field_mech" text="Pantă, buruieni &amp; uzură" />
-        <text name="rhm_oem_roll_pitch" text="Ruliu / Tang." />
-        <text name="rhm_oem_wear_cutter" text="Uzură heder" />
-        <text name="rhm_oem_wear_thresher" text="Uzură batoză" />
-        <text name="rhm_oem_wear_unit" text="Uzură unitate" />
-        <text name="rhm_oem_filter_all" text="Toate" />
-        <text name="rhm_oem_filter_crop" text="Cultura curentă" />
-        <text name="rhm_oem_no_profiles" text="Nu există profile salvate." />
-        <text name="rhm_oem_load" text="Încarcă" />
-        <text name="rhm_oem_update" text="Actual." />
-        <text name="rhm_oem_lock_t3_title" text="Necesită pachet Telemetrie (Nivel 3)" />
-        <text name="rhm_oem_lock_t3_desc" text="Îmbunătățește pentru umiditate 3 straturi și prognoză 18 h." />
-        <text name="rhm_oem_proc_grain" text="Treierat" />
-        <text name="rhm_oem_proc_forage" text="Tocat" />
-        <text name="rhm_oem_proc_root" text="Separare" />
-        <text name="rhm_oem_proc_cotton" text="Fuse" />
-        <text name="rhm_oem_proc_grape" text="Scuturare" />
-        <text name="rhm_oem_proc_olive" text="Batere" />
-        <text name="rhm_oem_status_opt" text="OPTIM" />
-        <text name="rhm_oem_status_frozen" text="ÎNGHEȚAT" />
-        <text name="rhm_oem_status_mud" text="NOROI" />
-        <text name="rhm_oem_status_wet" text="UD" />
-        <text name="rhm_oem_status_sticky" text="LIPICIOS" />
-        <text name="rhm_oem_status_damp" text="UMED" />
-        <text name="rhm_oem_status_clods" text="BULGĂRI" />
-        <text name="rhm_oem_status_dry" text="PREA USCAT" />
-        <text name="rhm_finance_quality_bonus" text="Bonus calitate cereale" />
-        <text name="rhm_finance_quality_penalty" text="Deducere calitate cereale" />
-        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_probe_lbl_grade" text="Clasă de calitate" />
-        <text name="rhm_quality_analytics_title" text="Calitate sezonieră și impact siloz" />
-        <text name="rhm_quality_elevator_impact" text="Bonus / deducere de calitate" />
-        <text name="rhm_quality_graded_sales" text="%d livrări clasificate" />
-        <text name="rhm_ui_btn_factory" text="Fabrică" />
-        <text name="rhm_oem_badge_factory" text="FABRICĂ" />
-        <text name="rhm_oem_base_tick" text="Bază" />
-        <text name="rhm_oem_advisor_t3" text="Consilier [T3]" />
-        <text name="rhm_adv_optimal" text="Setări echilibrate pentru parcelă" />
-        <text name="rhm_adv_fan_up" text="Pleavă/impurități: crește ventilatorul" />
-        <text name="rhm_adv_fan_dn" text="Pierdere suflare: scade ventilatorul" />
-        <text name="rhm_adv_rot_up" text="Treierat slab: crește rotorul" />
-        <text name="rhm_adv_rot_dn" text="Boabe sparte: scade rotorul" />
-        <text name="rhm_adv_conc_up" text="Boabe strivite: deschide contrabătătorul" />
-        <text name="rhm_adv_conc_dn" text="Spice netreierate: strânge contrabătătorul" />
-        <text name="rhm_adv_up_open" text="Pierdere sită: deschide superioară" />
-        <text name="rhm_adv_up_close" text="Retur mare: închide superioară" />
-        <text name="rhm_adv_lo_open" text="Retur mare: deschide inferioară" />
-        <text name="rhm_adv_lo_close" text="Impurități mari: închide inferioară" />
-        <text name="rhm_adv_root_fan_up" text="Mult pământ: crește debitul de aer" />
-        <text name="rhm_adv_root_fan_dn" text="Pierderi mari: scade aerul" />
-        <text name="rhm_adv_root_rot_up" text="Tuberculi murdari: accelerează rolele" />
-        <text name="rhm_adv_root_rot_dn" text="Lovituri mari: încetinește rolele" />
-        <text name="rhm_adv_root_fdr_up" text="Crește fluxul de alimentare" />
-        <text name="rhm_adv_root_fdr_dn" text="Redu viteza de alimentare" />
-        <text name="rhm_adv_spec_rot_up" text="Fructe rămase: crește scuturătorul" />
-        <text name="rhm_adv_spec_rot_dn" text="Fructe strivite: scade scuturătorul" />
-        <text name="rhm_adv_spec_fan_up" text="Multe frunze: crește extractorul" />
-        <text name="rhm_adv_spec_fan_dn" text="Pierdere fructe: scade ventilatorul" />
-        <text name="rhm_adv_spec_fdr_up" text="Accelerează transportorul" />
-        <text name="rhm_adv_spec_fdr_dn" text="Încetinește transportorul" />
-        <text name="rhm_adv_forage_up" text="Crește viteza pentru biomasă" />
-        <text name="rhm_adv_forage_dn" text="Scade viteza pentru putere" />
-        <text name="rhm_probe_err_use_soil_probe" text="Rădăcinoase: folosește TerraProbe S1" />
-        <text name="rhm_probe_adv_root_ok" text="Încărcătură curată în limite" />
-        <text name="rhm_probe_adv_root_dirt" text="Mult pământ: crește aer / role" />
-        <text name="rhm_probe_adv_root_bruise" text="Lovituri mari: redu rolele" />
-        <text name="rhm_probe_adv_root_mixed" text="Verifică aerul și turația rolelor" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD și Afișaj" />
+        <text name="input_RH_OPEN_MENU" text="RH: Meniu calibrare combină" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: Comută HUD recoltare" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: Comută cursorul mouse-ului" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: Închide notificarea" />
+        <text name="rh_ai_settings_retained" text="Setările manuale au fost păstrate" />
+        <text name="rh_ai_auto_tuned" text="Autoreglat" />
+        <text name="rh_difficulty" text="Dificultate" />
+        <text name="rh_difficulty_motor" text="Limită Putere Motor" />
+        <text name="rh_difficulty_motor_long" text="Determină fizica sarcinii motorului. Arcadă = Dezactivat (fără supraîncărcare), Normal = +18% rezervă de putere, Realistic = 100% fizică autentică." />
+        <text name="rh_difficulty_loss" text="Pierderi Recoltă" />
+        <text name="rh_difficulty_loss_long" text="Determină pierderile de recoltă. Arcadă = 0% (fără pierderi), Normal = pierderi standard, Realistic = pierderi mărite (200%)." />
+        <text name="rh_diff_1" text="Arcadă" />
+        <text name="rh_diff_2" text="Normal" />
+        <text name="rh_diff_3" text="Realistic" />
+        <text name="rh_show_yield" text="Show Yield Monitor" />
+        <text name="rh_show_yield_short" text="Afișează Randamentul" />
+        <text name="rh_show_yield_long" text="Afișează randamentul în timp real în HUD (t/ha sau bu/ac)." />
+        <text name="rh_hud_short" text="Show HUD" />
+        <text name="rh_hud_long" text="Display harvest info" />
+        <text name="rh_speedlimit_short" text="Enable Speed Limiter" />
+        <text name="rh_speedlimit_long" text="Reglează automat viteza de recoltare în funcție de sarcina motorului, densitatea culturii și lățimea hederului." />
+        <text name="rh_croploss_short" text="Enable Crop Loss" />
+        <text name="rh_croploss_long" text="Calculate crop loss when overloaded" />
+        <text name="rh_show_speed_short" text="Afișează Viteza" />
+        <text name="rh_show_speed_long" text="Afișează viteza optimă și viteza curentă pe HUD." />
+        <text name="rh_show_load_short" text="Afișează Sarcina" />
+        <text name="rh_show_load_long" text="Afișează procentul de încărcare pe HUD." />
+        <text name="rh_show_productivity_short" text="Afișează Productivitatea" />
+        <text name="rh_show_productivity_long" text="Afișează debitul procesat în tone/oră." />
+        <text name="rh_show_croploss_short" text="Show Crop Loss" />
+        <text name="rh_show_moisture_short" text="Afișează Umiditatea" />
+        <text name="rh_show_moisture_long" text="Afișează umiditatea culturii (sistem Moisture)." />
+        <text name="rh_moisture_enable_short" text="Impact umiditate" />
+        <text name="rh_moisture_enable_long" text="Simulează rezistența sporită la treierat și pierderile prin paie umede pe timp de rouă, ploaie sau umiditate mare. Dezactivați pentru recoltare fără penalități meteo." />
+        <text name="rh_ui_fan_speed" text="Fan Speed" />
+        <text name="rh_ui_rotor_speed" text="Rotor Speed" />
+        <text name="rh_ui_upper_sieve" text="Upper Sieve" />
+        <text name="rh_ui_lower_sieve" text="Lower Sieve" />
+        <text name="rh_ui_feeder_speed" text="Concave Clearance" />
+        <text name="rh_ui_profile_delete" text="DELETE" />
+        <text name="rh_show_croploss_long" text="Display crop loss percentage in HUD" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Audio cabină" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Fizică și Viteză" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Mediu și Câmp" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Înfundare" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Control, AI și Contor" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Unități și Sfaturi" />
+        <text name="rh_alarm_sounds_short" text="Alarmă Suprasarcină" />
+        <text name="rh_alarm_sounds_long" text="Modul avertizorului sonor din cabină la suprasarcină severă (105%+) sau pierderi mari (&gt;5%)." />
+        <text name="rh_alarm_mode_smart" text="Inteligent (3 bipuri)" />
+        <text name="rh_alarm_mode_continuous" text="Continuu" />
+        <text name="rh_alarm_mode_off" text="Oprit" />
+        <text name="rh_sound_volume_short" text="Volum Sunete" />
+        <text name="rh_sound_volume_long" text="Ajustează volumul alarmei sonore de suprasarcină din cabină." />
+        <text name="rh_target_load" text="Target Engine Load" />
+        <text name="rh_ui_picker_speed" text="Picker Speed" />
+        <text name="rh_ui_cotton_doffer" text="Tamburi de desprindere" />
+        <text name="rh_ui_forage_fan" text="Blower Speed" />
+        <text name="rh_ui_forage_drum" text="Chopping Drum" />
+        <text name="rh_ui_forage_feeder" text="Feed Rolls" />
+        <text name="rh_ui_root_roller" text="Cleaning Rollers" />
+        <text name="rh_ui_root_feeder" text="Elevator Web" />
+        <text name="rh_ui_grape_shaker" text="Viteza scuturătorilor" />
+        <text name="rh_ui_olive_shaker" text="Viteza bătătoarelor" />
+        <text name="rh_ui_grape_conveyor" text="Viteza transportorului" />
+        <text name="rh_ui_grape_fan" text="Ventilatoare curățare" />
+        <text name="rh_units_short" text="Sistem de Unități" />
+        <text name="rh_units_long" text="Selectează metric, imperial sau bushels." />
+        <text name="rh_unit_metric" text="Metric (km/h, t/ha)" />
+        <text name="rh_unit_imperial" text="Imperial (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Busheli (mph, bu/ac)" />
+        <text name="rh_reset" text="Resetează Setările" />
+        <text name="rh_warning_turn_on_combine" text="Porniți mai întâi combina!" />
+        <text name="rh_warning_turn_on_cutter" text="Porniți hederul combinei!" />
+        <text name="rh_configuration_title" text="Sisteme Realistic Harvesting" />
+        <text name="rh_package_standard" text="Nivel 1: Mecanic" />
+        <text name="rh_package_sensor" text="Nivel 2: Senzori pierderi" />
+        <text name="rh_package_yield" text="Nivel 3: Telemetrie și umiditate" />
+        <text name="rh_package_opti" text="Nivel 4: Auto-Optimizare Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Optimizare: recoltați câțiva metri pentru a porni autoreglajul!" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Optimizare: setări reglate pentru %s!" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Fizica sarcinii motorului &amp; Viteza" />
+        <text name="rh_help_overview_sub1" text="Balanța de putere: Rezistența utilajului și procesarea recoltei" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting înlocuiește vitezele arcade fixe de recoltare cu un model fizic în timp real al balanței de putere a motorului. Puterea disponibilă a motorului este împărțită dinamic între patru sarcini: pierderile transmisiei hidrostatice (8% la combinele de cereale, 10% la recoltatoarele de rădăcinoase), antrenarea mecanică a hederului, energia de treierat sau tocat (influențată de umiditate și densitatea culturii) și rezistența suplimentară a buruienilor sau a solului umed. Procentul de Sarcină motor de pe HUD arată exact cota de putere utilizată în acel moment." />
+        <text name="rh_help_overview_sub2" text="Regulator inteligent de viteză și trei moduri de control" />
+        <text name="rh_help_overview_2" text="La intrarea în cultură, combina menține o viteză sigură pentru ca materialul să umple uniform canalul de alimentare. Apoi regulatorul ajustează viteza pentru a ține sarcina motorului aproape de țintă (de obicei 85-90%), fără a depăși vreodată limita din fabrică a hederului.&#10;&#10;În setările ESC poți alege între două moduri ale regulatorului:&#10;- Adaptiv (Anticipativ) (Recomandat): scanează până la 9 m în față și menține ritmul constant peste cărările tehnologice și goluri scurte.&#10;- După nivelul utilajului: pierdere fizică de turație pe nivelurile 1-2, control Adaptiv pe nivelurile 3-4 și AI." />
+        <text name="rh_help_overview_sub3" text="Tocător de paie vs. brazdă de paie — economie de putere" />
+        <text name="rh_help_overview_3" text="Tocarea și împrăștierea paielor consumă o putere considerabilă din motor, mai ales în culturile dese sau umede de cereale. Dacă combina încetinește sub sarcină mare, oprește tocătorul de paie cu tasta standard a jocului pentru a lăsa brazdă în schimb. Decuplarea tocătorului eliberează o putere substanțială pentru treierat și crește de obicei viteza de lucru cu 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Pornire independentă a hederului și rezistența buruienilor" />
+        <text name="rh_help_overview_4" text="Când 'Pornire independentă heder' este activată în setări, pornirea combinei pornește doar toba/rotorul de treierat — hederul rămâne oprit până îl pornești separat (sau ambele pornesc împreună când angajezi un lucrător AI). Acest lucru îți permite să turezi toba curat sau să golești resturile fără a tăia accidental.&#10;&#10;Dacă 'Sarcină buruieni' este activată, buruienile dese se înfășoară pe bara de tăiere și pe tobă, crescând rezistența motorului și riscul de înfundare până când parcelele sunt erbicidate sau plivite." />
+        <text name="rh_help_hud_title" text="2. HUD interactiv &amp; Comenzi" />
+        <text name="rh_help_hud_sub1" text="Mod Compact (4 celule) vs. Monitor Randament (8 celule)" />
+        <text name="rh_help_hud_1" text="În interiorul combinei, panoul HUD poate fi folosit în două aspecte (comutabile din ESC → Setări generale → Aspect HUD):&#10;- Compact (4 celule): Sarcină motor %, Pierderi % (sau Viteză recomandată), Umiditate % (sau ritm ha/h) și Randament (sau Debit).&#10;- Monitor Randament (8 celule): afișează simultan Sarcină motor, Viteză de lucru, Randament, Debit, Umiditate %, Pierderi %, Ritm suprafață (ha/h) și Densitate buruieni / Rezistență buruieni — plus indicatori în timp real pentru Înfundare % și Stare sol când este cazul." />
+        <text name="rh_help_hud_sub2" text="Mutare, andocare și celule interactive (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="Poți repoziționa și interacționa liber cu HUD-ul direct din cabină:&#10;- Apasă butonul mijlociu al mouse-ului (MMB) pentru a debloca cursorul interactiv fără a pune jocul pe pauză (apasă MMB sau Esc pentru a reveni la controlul camerei).&#10;- Trage HUD-ul cu butonul stâng al mouse-ului (LMB) oriunde pe ecran; tragerea lângă caseta de ajutor F1, ceasul din dreapta sus sau marginile ecranului îl fixează magnetic la locul lui.&#10;- Fă clic pe celulele individuale pentru a schimba sub-vederile (de ex. t/h vs. l/h, sau Buruieni % vs. Rezistență buruieni %)." />
+        <text name="rh_help_hud_sub3" text="Telemetrie de înfundare, umiditate și sol pe HUD" />
+        <text name="rh_help_hud_3" text="În timpul lucrului, HUD-ul te avertizează înainte ca o problemă să oprească utilajul:&#10;- Un indicator de Înfundare la alimentare apare pe măsură ce se acumulează material (devine galben la 35% Avertisment, portocaliu/roșu la 65% Cuplaj de siguranță și alarmează la 100% Blocaj).&#10;- Umiditatea arată % de umiditate a boabelor, umiditatea de suprafață a brazdei sau starea solului de sub suprafață (Uscat / Optim / Lipicios / Noroios) pentru recoltatoarele de rădăcinoase.&#10;- Ridicarea hederului la capăt de rând menține scurt ultima valoare stabilă a randamentului astfel încât cifrele să nu pâlpâie." />
+        <text name="rh_help_hud_sub4" text="De ce utilajele vechi arată liniuțe (--%) în loc de cifre" />
+        <text name="rh_help_hud_4" text="Dacă o combină de bază afișează '--%', este realism intenționat:&#10;- Nivel 1 (Mecanic): fără senzori electronici.&#10;- Nivel 2 (Senzori pierderi): afișează pierderile %.&#10;- Nivel 3 (Telemetrie) și Nivel 4 (Auto-Optimizare Pro): adaugă senzorul de umiditate." />
+        <text name="rh_help_calibration_title" text="3. Terminal de calibrare în cabină (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Reglarea combinelor Nivel 1 și taste dedicate" />
+        <text name="rh_help_calibration_main_text" text="Apasă Shift Dreapta + K în combină pentru a deschide Terminalul OEM de calibrare cu 4 file (Recoltare / Setări / Sisteme / Profile).&#10;&#10;Utilajele Tier 1 sunt pur mecanice: cardurile cu senzori live, profilele salvate și butoanele AI sunt blocate, deci calibrezi manual folosind valori RPM și mm. Comenzile principale pot fi asociate și la taste sau volane în Controale FS25." />
+        <text name="rh_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
+        <text name="rh_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
+        <text name="rh_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
+        <text name="rh_help_calibration_nav_sub" text="Mutare, andocare și închidere curată cu Esc" />
+        <text name="rh_help_calibration_nav_text" text="La fel ca HUD-ul, Terminalul de Calibrare poate fi tras de bara sa superioară și andocat magnetic sub ceasul din dreapta sus.&#10;&#10;Apasă din nou RShift+K sau apasă Esc pentru a închide tableta curat — Esc închide doar fereastra de salvare a profilului sau tableta însăși, fără a deschide meniul de pauză FS25 dedesubt." />
+        <text name="rh_help_presets_title" text="4. Ghid de calibrare a culturilor (RPM și mm)" />
+        <text name="rh_help_presets_sub1" text="Setări universale: De ce valorile RPM și mm sunt identice pe toate combinele" />
+        <text name="rh_help_presets_1" text="Pe tableta din cabină (Shift Dreapta + K), toți parametrii sunt afișați în unități fizice reale: rotații pe minut (RPM) și deschideri în milimetri (mm). Regulă agronomică de bază: reglajele optime inițiale pentru orice cultură sunt IDENTICE pe toate combinele, indiferent de puterea motorului (de la 300 la 800 CP) sau de lățimea hederului! Biologia spicului de grâu sau a știuletelui de porumb nu se schimbă: grâul necesită întotdeauna ~800 RPM la rotor/bătător și ~960 RPM la ventilator, altfel boabele rămân netreierate sau sunt aruncate cu pleava. Puterea motorului și hederul determină doar viteza de lucru (km/h) și debitul (t/h), reglate automat de RH." />
+        <text name="rh_help_presets_sub2" text="Cereale, porumb, oleaginoase și leguminoase" />
+        <text name="rh_help_presets_2" text="Pentru combinele de bază (Tier 1) fără zone verzi iluminate, aplicați aceste valori din fabrică:&#10;&#10;- Grâu: Turație Rotor 780–820 RPM | Distanță bătător 5–7 mm | Turație Ventilator 940–980 RPM | Sită Superioară 14–15 mm | Sită Inferioară 6–8 mm.&#10;&#10;- Orz: Rotor 780–820 RPM | Bătător 6–8 mm | Ventilator 980–1020 RPM | Sită Sup. 14–15 mm | Sită Inf. 7–9 mm (aristele tari cer aer puternic).&#10;&#10;- Ovăz: Rotor 680–720 RPM | Bătător 5–7 mm | Ventilator 730–770 RPM | Sită Sup. 14–16 mm | Sită Inf. 6–8 mm (glume ușoare; vânt &gt;850 RPM suflă boabele).&#10;&#10;- Porumb boabe: Rotor 310–350 RPM | Bătător 28–32 mm | Ventilator 930–970 RPM | Sită Sup. 19–21 mm | Sită Inf. 11–13 mm (ATENȚIE: turație minimă pentru a nu sparge știuleții!).&#10;&#10;- Floarea-soarelui: Rotor 340–380 RPM | Bătător 23–27 mm | Ventilator 730–770 RPM | Sită Sup. 17–19 mm | Sită Inf. 9–11 mm (treierat blând pentru calatidii).&#10;&#10;- Rapiță: Rotor 480–520 RPM | Bătător 16–19 mm | Ventilator 680–720 RPM | Sită Sup. 8–10 mm | Sită Inf. 3–5 mm (semințe mici; aer &gt;750 RPM aruncă recolta).&#10;&#10;- Soia: Rotor 540–580 RPM | Bătător 17–19 mm | Ventilator 960–1000 RPM | Sită Sup. 15–17 mm | Sită Inf. 8–10 mm.&#10;&#10;- Mazăre, Bob: Rotor 410–450 RPM | Bătător 14–16 mm | Ventilator 980–1020 RPM | Sită Sup. 17–19 mm | Sită Inf. 8–10 mm.&#10;&#10;- Orez și Orez cu bob lung: Rotor 700–740 RPM | Distanță bătător 6–8 mm | Ventilator 1030–1070 RPM | Sită superioară 15–17 mm | Sită inferioară 6–8 mm (paie abrazive și umede).&#10;&#10;- Sorg: Rotor 580–620 RPM | Distanță bătător 17–19 mm | Ventilator 1080–1120 RPM | Sită superioară 14–16 mm | Sită inferioară 7–8 mm (paniculele dense necesită flux de aer puternic).&#10;&#10;- Semințe de iarbă (Mac, Trifoi): Rotor 780–820 RPM | Bătător 4–6 mm | Ventilator 430–470 RPM | Sită Sup. 6–8 mm | Sită Inf. 2–4 mm (vânt minim!)." />
+        <text name="rh_help_presets_sub3" text="Combine de furaj, recoltat rădăcinoase și utilaje speciale" />
+        <text name="rh_help_presets_3" text="Pentru utilajele speciale, Shift+K activează organele de lucru dedicate:&#10;&#10;- Combine de furaj (siloz): Pierderi zero de boabe (0%). Siloz de porumb — Suflantă 1300–1350 RPM, Tambur tocător 1150–1170 RPM, Role alimentare 470–500 RPM. Ridicare brazdă (fân/paie) — Suflantă 1150–1200 RPM, Tambur 1070–1100 RPM, Role 450–470 RPM. Cosire directă iarbă — Suflantă 1230–1270 RPM, Tambur 1120–1140 RPM, Role 410–430 RPM. Plop (tocătură de lemn) — Suflantă 1350–1400 RPM, Tambur tocător 1180–1200 RPM, Rulouri alimentare 380–400 RPM.&#10;&#10;- Recoltat rădăcinoase: Cartofi — Turbină 600–620 RPM, Role curățare 190–210 RPM, Bandă sită 300–320 RPM (protejează tuberculii). Sfeclă de zahăr și Sfeclă roșie — Turbină 630–650 RPM, Role 230–250 RPM, Bandă elevator 290–310 RPM. Morcovi — Turbină 620–640 RPM, Role 200–220 RPM, Bandă 300–310 RPM. Ceapă — Turbină 840–860 RPM, Role 200–220 RPM, Bandă 260–270 RPM.&#10;&#10;- Combine de legume: Fasole verde (Green Beans) — Ventilator de curățare 700–720 RPM, Rotor culegător 170–190 RPM, Elevator 280–300 RPM. Spanac (Spinach) — Ventilator 550–580 RPM, Tambur tăietor 140–160 RPM, Elevator 270–290 RPM (recoltare delicată a frunzelor).&#10;&#10;- Bumbac: Ventilator 3600–3800 RPM, Axuri 210–230 RPM, Tamburi 210–230 RPM.&#10;&#10;- Trestie de zahăr: Extractor primar 1150–1200 RPM, Tamburi mărunțire 180–200 RPM, Bandă elevator 280–300 RPM.&#10;&#10;- Struguri: Scuturători 450–470 RPM, Transportor 110–120 RPM, Extractoare 1250–1300 RPM.&#10;&#10;- Măsline: Scuturători 540–560 RPM, Transportor 105–115 RPM, Extractoare 1300–1350 RPM." />
+        <text name="rh_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
+        <text name="rh_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
+        <text name="rh_help_presets_sub5" text="Culturi modificate și hărți personalizate: Autodetecție" />
+        <text name="rh_help_presets_5" text="1. Culturi modificate prezente în baza de date RH:&#10;&#10;- Secară, Triticale, Alac: reglați ca la grâu (Rotor 780–820 RPM, Bătător 5–7 mm, Ventilator 940–980 RPM, Site 14/7 mm).&#10;&#10;- Hrișcă: Rotor 530–570 RPM, Bătător 12–14 mm, Ventilator 730–770 RPM, Site 12/6 mm.&#10;&#10;- Mei: Rotor 780–820 RPM, Bătător 5–7 mm, Ventilator 850–890 RPM, Site 14/7 mm.&#10;&#10;- In, Muștar: Rotor 830–870 RPM, Bătător 14–16 mm, Ventilator 780–820 RPM, Site 9/4 mm.&#10;&#10;- Mac: Rotor 430–470 RPM, Bătător 12–14 mm, Ventilator 430–470 RPM, Site 7/3 mm (micro-semințe!).&#10;&#10;- Cânepă: Rotor 630–670 RPM, Bătător 12–14 mm, Ventilator 830–870 RPM, Site 14/7 mm.&#10;&#10;- Șofrănel: ca la floarea-soarelui (Rotor 340–380 RPM, Ventilator 730–770 RPM, Site 18/10 mm).&#10;&#10;- Trifoi / Ierburi: Rotor 780–820 RPM, Bătător 4–6 mm, Ventilator 430–470 RPM, Site 7/3 mm.&#10;&#10;- Lucernă (siloz): Combină siloz — Suflantă ~1250, Tambur ~1130, Role ~420 RPM.&#10;&#10;2. Autodetecție culturi: RH citește masa hectolitrică și paiele din hartă. Regula celor 4 familii (Tier 1): cereale cu paie = grâu; semințe mici = rapiță; leguminoase = mazăre; ierburi = vânt minim. La Tier 2–4 zona verde se calculează automat." />
+        <text name="rh_help_trip_title" text="5. Dosar parcelă, cursă și analiză flotă (Shift+J)" />
+        <text name="rh_help_trip_sub1" text="Centru de analiză cu 5 file (în cabină și pe jos)" />
+        <text name="rh_help_trip_1" text="Apasă Shift Dreapta + J (RShift+J) oricând — atât în combină, cât și pe jos — pentru a deschide Centrul de Analiză (apasă din nou RShift+J sau Esc pentru a închide). În combină sunt afișate 5 file (sau 4 file de fermă pe jos):&#10;1. Cursa curentă (kilometrajul din combină)&#10;2. Parcelele fermei și Dosarul parcelei&#10;3. Flota de combine (telemetrie live pentru toate combinele fermei)&#10;4. Analiza sezoanelor (defalcări anuale și pe culturi)&#10;5. RH Map (hartă interactivă a umidității și a limitelor scanate ale parcelelor)." />
+        <text name="rh_help_trip_sub2" text="Cursa curentă, 5 cauze ale pierderilor și resetare rapidă (RShift+R)" />
+        <text name="rh_help_trip_2" text="În combină, Cursa curentă urmărește live suprafața recoltată (ha), masa netă (t), combustibilul consumat (L), timpul de lucru, randamentul (t/ha), pierderea financiară și calificativul de eficiență al operatorului de la [A] (cel mai bun) la [D]. Cinci bare de diagnosticare detaliază cauzele exacte ale pierderilor: Viteză/Suprasarcină, Setări calibrare, Umiditate, Uzură heder și Înclinația terenului.&#10;&#10;Ține apăsat RShift+R timp de 1 secundă în cabină pentru a reseta contorul cursei și a arhiva trecerea, sau folosește 'Resetare automată cursă' (Inteligent / Schimbare cultură / Manual) în setările ESC." />
+        <text name="rh_help_trip_sub3" text="Parcelele fermei reproiectate și Dosar parcelă integrat" />
+        <text name="rh_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
+        <text name="rh_help_trip_sub4" text="Flota de combine și analiza multianuală a sezoanelor" />
+        <text name="rh_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
+        <text name="rh_help_croploss_title" text="6. Pierderi de recoltă &amp; Diagnostic cauze" />
+        <text name="rh_help_croploss_sub1" text="Deduceri fizice în buncăr și comportamentul brazdei de paie" />
+        <text name="rh_help_croploss_1" text="Pierderile de recoltă în Realistic Harvesting sunt complet fizice: boabele netreierate sau suflate peste site sunt scăzute direct din producția care intră în buncăr, în loc să apară ca simple cifre false. Depășirea sarcinii optime sau lucrul cu setări slabe reduce vizibil tonajul recoltat.&#10;&#10;Când modul de brazdă de paie este activ, boabele neseparate ies prin spate pe brazdă; la combinele de furaje și culegătoarele de bumbac, pierderea de treierat boabe este 0% deoarece se recoltează întreaga biomasă." />
+        <text name="rh_help_croploss_sub2" text="Cinci factori principali de pierdere și cum îi reduci" />
+        <text name="rh_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
+        <text name="rh_help_croploss_sub3" text="Alarmă de suprasarcină în cabină și diagnosticare pe ecran" />
+        <text name="rh_help_croploss_3" text="Când sarcina motorului depășește 95% sau pierderile cresc brusc, terminalul din cabină emite o alarmă de suprasarcină. În modul recomandat 'Buzzer inteligent', emite trei impulsuri scurte cu o pauză de 18 secunde, avertizându-te fără zgomot continuu.&#10;&#10;Când auzi alarma, redu viteza de deplasare, verifică zonele de calibrare din Shift+K (mai ales SEP/CLN), verifică % de înfundare sau oprește tocătorul de paie pentru a recăpăta rezerva de putere." />
+        <text name="rh_help_upgrades_title" text="7. Pachete electronice (Tiers 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Patru niveluri de electronică la dealer și atelier" />
+        <text name="rh_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Nivel 1 (Mecanic) vs Nivel 2 (Senzori pierderi)" />
+        <text name="rh_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
+        <text name="rh_help_upgrades_sub3" text="Nivel 3 (Telemetrie) și Nivel 4 (Auto-Optimizare Pro)" />
+        <text name="rh_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
+        <text name="rh_help_ai_workers_title" text="8. Muncitori angajați &amp; Piloți automați" />
+        <text name="rh_help_ai_workers_sub1" text="Controlul turației motorului și imunitatea AI la înfundare" />
+        <text name="rh_help_ai_workers_1" text="Lucrătorii AI angajați și piloții automați de câmp sunt controlați automat prin regulatorul de sarcină al motorului combinei, astfel încât nu mai gonesc peste parcele la viteze nerealiste și cu pierderi uriașe. Regulatorul menține ajutoarele într-o bandă productivă de 85–95% sarcină și le încetinește automat dacă pierderile depășesc limita țintă a fermei tale.&#10;&#10;Pentru ca ajutoarele automate să rămână fiabile nesupravegheate, lucrătorii AI sunt imuni la înfundarea transportorului." />
+        <text name="rh_help_ai_workers_sub2" text="Pregătirea muncitorilor: impactul dotării utilajului" />
+        <text name="rh_help_ai_workers_2" text="Precizia lucrătorilor depinde de nivel: Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimizare Pro) 0%." />
+        <text name="rh_help_ai_workers_sub3" text="Păstrarea reglajelor jucătorului &amp; Descărcare din mers" />
+        <text name="rh_help_ai_workers_3" text="Dacă ați calibrat personal combina în Shift+K sau ați salvat un profil, verificați opțiunile: parametrul «Reglaje ajutoare» este setat implicit pe «Păstrează ale mele». În acest mod, angajatul nu vă va schimba niciodată reglajele. «Autoreglare» îi permite recalcularea după nivelul mașinii, iar «Dezactivat» interzice orice modificare. Descărcarea din mers în remorci este complet susținută fără oprirea combinei." />
+        <text name="rh_help_moisture_title" text="9. Sistem de umiditate în 3 straturi și vremea" />
+        <text name="rh_help_moisture_sub1" text="Trei straturi fizice independente de umiditate" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting modelează simultan trei canale distincte de umiditate:&#10;1. Umiditatea interioară a boabelor / culturii (%): umiditatea internă a semințelor care variază lent pe parcursul zilei și în funcție de vreme, determinând uscarea sigură pentru depozitare și energia de treierat.&#10;2. Umiditatea de suprafață (Rouă, Paie și Brazde): reacționează rapid la roua de dimineață/seară și la ploaie — paiele umede se înfășoară ușor și reduc separarea chiar și când boabele sunt aproape uscate.&#10;3. Umiditatea solului de sub suprafață (Uscat / Optim / Lipicios / Noroios): controlează rezistența la tracțiune pentru recoltatoarele de rădăcinoase și urmărește viteza de uscare a parcelei." />
+        <text name="rh_help_moisture_sub2" text="Ciclul diurn de uscare, ploaia și microclimatul parcelei" />
+        <text name="rh_help_moisture_2" text="Umiditatea se modifică lin pe parcursul a 24 de ore și în funcție de teren:&#10;- Noaptea și dimineața devreme (03:00–08:30): roua crește umiditatea de suprafață și umiditatea culturii.&#10;- Fereastra solară de zi (11:30–18:30): vântul și lumina soarelui usucă boabele și paiele înapoi în Zona Verde optimă.&#10;- Relief și tip de sol: versanții nordici umbriți, depresiunile joase și solurile argiloase grele rețin umiditatea mai mult decât dealurile însorite sau parcelele nisipoase.&#10;- Ploaia: umiditatea sare peste 22%, făcând recoltarea cerealelor grea, cu pierderi mari și predispusă la blocaje în alimentare." />
+        <text name="rh_help_moisture_sub3" text="Fizica umidității în zonele Verde, Galbenă și Roșie" />
+        <text name="rh_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
+        <text name="rh_help_moisture_sub4" text="Simulare integrată vs. sincronizare externă a umidității" />
+        <text name="rh_help_moisture_4" text="În ESC → Setări joc → Sursă umiditate, administratorii de server pot alege:&#10;- Integrată (RH): folosește motorul nativ de umiditate în 3 straturi peste tot (parcele, HUD, hartă, sonde și fizică).&#10;- Sincronizare externă: preia valorile umidității boabelor/brazdelor dintr-un mod extern de umiditate compatibil în fizica combinei, Shift+K, sonde și HUD, păstrând straturile native pentru sol și furaje.&#10;&#10;Dacă folosești un mod de umiditate incompatibil sau preferi să sari peste penalizările de umiditate, poți de asemenea să oprești Simularea umidității din setările ESC." />
+        <text name="rh_help_probes_title" text="10. Sonde de umiditate și harta umidității parcelelor" />
+        <text name="rh_help_probes_sub1" text="Umidometru pentru cereale (€450 — Magazin → Unelte de mână)" />
+        <text name="rh_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
+        <text name="rh_help_probes_sub2" text="Sondă de umiditate sol și brazde (€320 — Magazin → Unelte de mână)" />
+        <text name="rh_help_probes_2" text="Cumpără Sonda de umiditate sol și brazde de la Unelte de mână pentru a verifica starea terenului și a brazdelor:&#10;- Pe sol liber sau parcele cu rădăcinoase: efectuează un test de 1.35 s care arată Umiditatea solului de sub suprafață % și Starea solului (Uscat / Optim / Lipicios / Noroios) — esențial înainte de scoaterea cartofilor sau sfeclei.&#10;- Pe brazde și baloți de paie, fân sau iarbă: măsoară Umiditatea brazdei / de suprafață % și tendința de uscare direct pe afișajul LCD ca să știi când sunt gata brazdele pentru balotat sau adunat." />
+        <text name="rh_help_probes_sub3" text="Hartă interactivă de umiditate și parcele scanate (Shift+J → Fila 5)" />
+        <text name="rh_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
+        <text name="rh_help_clog_title" text="11. Sistem de înfundare a transportorului și tobei" />
+        <text name="rh_help_clog_sub1" text="Trei trepte de severitate și autocurățare prin echilibru" />
+        <text name="rh_help_clog_1" text="Forțarea excesivă a combinei în culturi umede, îmburuienate sau prost calibrate acumulează blocaj în transportorul de alimentare și tobă:&#10;- 0–34% (Normal): flux curat.&#10;- 35–64% (Avertisment): sunet de efort în cabină și bară de avertizare pe HUD.&#10;- 65–99% (Cuplaj de siguranță): cuplajul de protecție intervine cu încetinire automată opțională și descărcare intermitentă a alimentării.&#10;- 100% (Blocaj sever): batoza se oprește și recoltarea înainte se blochează.&#10;&#10;Înfundarea se bazează pe echilibru, nu este o numărătoare inversă inevitabilă: încetinirea (sarcină mai mică) permite tobei să se curețe înapoi spre echilibru, iar rularea în gol a combinei și hederului la capăt de rând curăță rapid acumularea." />
+        <text name="rh_help_clog_sub2" text="Deblocarea: Inversare transportor (RShift+B) și Curățare manuală (RShift+C)" />
+        <text name="rh_help_clog_2" text="Sunt suportate două metode autentice de deblocare, în funcție de Modul de înfundare al serverului:&#10;1. Inversare transportor din cabină (Ține apăsat RShift+B): oprește complet (&lt; 1.2 km/h) și ține apăsat RShift+B pentru a roti transportorul înapoi și a arunca dopul afară. Curăță blocajele de 35–99% ale cuplajului în toate modurile și curăță blocajele de 100% în modul 'Doar inversare'.&#10;2. Curățare manuală pe jos (Ține apăsat RShift+C): în modul 'Realist', un blocaj sever de 100% blochează transmisia — coboară din cabină, mergi la heder/transportor și ține apăsat RShift+C timp de 10 secunde pentru a scoate manual masa blocată." />
+        <text name="rh_help_clog_sub3" text="Cauze, utilaje suportate și compatibilitate cu moduri" />
+        <text name="rh_help_clog_3" text="Înfundarea este provocată de suprasarcina acută a motorului (&gt;=95%), vârfuri bruște de masă (grămezi/brazde groase la sarcină mare), exces de umiditate/rouă, buruieni verzi și decalibrare severă în Shift+K.&#10;- Suportate: combine de cereale, combine de furaje (tocătoare) și recoltatoare de rădăcinoase (bumbacul, trestia de zahăr, strugurii și măslinele sunt exceptate).&#10;- Lucrători AI: imuni la înfundare, astfel încât ajutoarele automate să nu se oprească nesupravegheate.&#10;- Compatibilitate: dacă este detectat un addon extern de înfundare, RH cedează automat controlul înfundării pentru a preveni blocajele duble." />
+        <text name="rh_help_special_title" text="12. Combine de furaje, rădăcinoase și utilaje speciale" />
+        <text name="rh_help_special_sub1" text="Combine autopropulsate de furaje: Împărțirea puterii și brazde" />
+        <text name="rh_help_special_1" text="Combinele de furaje toacă plantele întregi în siloz, deci pierderea de treierat boabe este întotdeauna 0%. Puterea disponibilă a motorului se împarte între valțurile de alimentare (18%), toba de tocare (62%) și acceleratorul de evacuare (20%).&#10;&#10;La ridicarea brazdelor de fân, paie sau iarbă cu un heder pick-up, brazdele dese sau umede cresc rezistența valțurilor de alimentare și riscul de înfundare — verifică mai întâi umiditatea brazdei cu Sonda portabilă de sol și brazde." />
+        <text name="rh_help_special_sub2" text="Recoltatoare de rădăcinoase: Umiditatea solului și rezistența la dislocare" />
+        <text name="rh_help_special_2" text="Recoltatoarele de rădăcinoase (cartofi, sfeclă de zahăr, morcovi, păstârnac, ceapă) trag brăzdare subterane prin sol, consumând multă putere de tracțiune (~7 CP pe metru de lățime de lucru plus 10% rezistență a șasiului), limitând natural viteza la 5–8 km/h.&#10;&#10;Umiditatea solului de sub suprafață (verificată cu Sonda de sol sau pe RH Map) influențează puternic rezistența: solul Optim se recoltează lin, în timp ce solul Lipicios sau Noroios crește rezistența la rulare/tracțiune și riscul de înfundare a transportorului." />
+        <text name="rh_help_special_sub3" text="Bumbac, struguri, măsline &amp; Șasiuri modulare (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="Combinele de bumbac consumă până la 55 CP pe fiecare tonă de recoltă pentru axele de cules și presarea baloților rotunzi. Mașinile de struguri și măsline calculează rezistența barelor scuturătoare și a ventilatoarelor. Dacă folosiți purtătorul de ecartament larg NEXAT de 1.100 CP cu modulul NEXCO, RH transferă complet puterea motorului prin toate conexiunile fără pierderi artificiale." />
+        <text name="rh_help_difficulty_title" text="13. Moduri de dificultate și setări" />
+        <text name="rh_help_difficulty_sub1" text="Presetări de dificultate și comutatoare de fizică (ESC → Setări joc)" />
+        <text name="rh_help_difficulty_1" text="Personalizează realismul în ESC -&gt; Setări joc -&gt; Realistic Harvesting:&#10;- Limită motor și penalizare pierderi: Arcadă, Normal (implicit) sau Realistic.&#10;- Mod regulator viteză: Adaptiv (Anticipativ) sau După nivelul utilajului.&#10;- Mod calitate boabe: Oprit, Doar info sau Complet (cu bonusuri și penalizări la siloz).&#10;- Comutatoare fizică: Limitator viteză, Umiditate (+ Integrat / Sincronizare externă), Pierderi cultură, Rezistență buruieni, Pierderi în pantă, Pierderi din uzură, Pornire independentă heder și Boost putere." />
+        <text name="rh_help_difficulty_sub2" text="Înfundare, reglaj AI și opțiuni de resetare a cursei" />
+        <text name="rh_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="Afișaj HUD, alerte audio, unități și reguli Multiplayer" />
+        <text name="rh_help_difficulty_3" text="Personalizează interfața în Setări generale (salvate per jucător):&#10;- Vizibilitate HUD, stil HUD (Compact 4 celule vs. Monitor recoltare 8 celule), aranjare HUD (OEM Modern vs. Card de precizie), celule individuale și ferestre tutorial.&#10;- Unități de măsură: Metric (t/ha, t/h), Imperial sau Busheli.&#10;- Alarmă suprasarcină: Inteligent (3 bipuri), Continuu sau Oprit, plus Volum (0–100%).&#10;&#10;În Multiplayer, toate setările de fizică sunt controlate exclusiv de administratorul serverului." />
+        <text name="rh_help_quality_title" text="14. Grain Quality &amp; Elevator Grading" />
+        <text name="rh_help_quality_sub1" text="Four Quality Classes &amp; Crop Metrics" />
+        <text name="rh_help_quality_1" text="Harvested grain, roots, grapes, and olives are tracked by physical quality metrics:&#10;- Class 1 (+5% price): clean, intact, and within safe moisture (Trash &lt;=1.8%, Cracked &lt;=2.2%, excess moisture &lt;=0.5%).&#10;- Class 2 (0% standard): baseline market quality (Trash &lt;=3.8%, Cracked &lt;=4.8%, excess &lt;=2.5%).&#10;- Class 3 (-8% penalty): noticeable impurities, damage, or dampness (Trash &lt;=7.0%, Cracked &lt;=9.0%, excess &lt;=5.5%).&#10;- Class 4 (-16% penalty): heavily contaminated, damaged, or wet crop.&#10;&#10;Metrics adapt automatically: grains track Trash &amp; Cracked; root crops track Dirt Tare &amp; Bruised (ignoring moisture at sale); grapes/olives track Leaves &amp; Bruised. Set Grain Quality Mode (Off / Info Only / Full with Elevator Prices) in ESC Game Settings." />
+        <text name="rh_help_quality_sub2" text="End-to-End Batch Blending &amp; Elevator Receipts" />
+        <text name="rh_help_quality_2" text="Quality follows your harvest volume-weighted from the combine hopper into trailers, silos, trains, and selling stations. Mixing a clean Class 1 load with a dirty Class 3 load produces an accurate weighted average.&#10;&#10;Check any batch on foot with the ProGrain M1 probe. When selling owned crops in Full mode, the elevator settles bonuses or deductions automatically, displays a receipt toast, and records the net balance inside Shift+J Season Analytics." />
+        <text name="rh_help_quality_sub3" text="Contract Protection &amp; Processed Goods Exclusion" />
+        <text name="rh_help_quality_3" text="Active harvest contract deliveries are protected by 3 layers so contracts never pay unexpected penalties or bonuses on borrowed grain. Processed factory products (cleaned/dried grain, flour, cut sugarbeet, pellets, waste) are automatically ignored by quality tracking and elevator grading." />
+        <text name="rh_ui_card_engine_load" text="SARCINĂ MOTOR" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-REGLAJ" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (BLOC.)" />
+        <text name="rh_ui_btn_save_profile" text="SALVEAZĂ PROFIL" />
+        <text name="rh_ui_btn_save_locked" text="SAVE (LOCKED)" />
+        <text name="rh_msg_profile_saved" text="Saved Profile: %s" />
+        <text name="rh_msg_profile_loaded" text="Loaded Profile: %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="Reglare muncitori IA" />
+        <text name="rh_setting_ai_tuning_long" text="Controlează calibrarea făcută de lucrători și Courseplay. 'Păstrează setările mele' protejează valorile și profilurile. 'Mereu autoreglaj' recalculează după nivel. 'Dezactivat' interzice modificările." />
+        <text name="rh_setting_ai_tuning_keep" text="Păstrează setările" />
+        <text name="rh_setting_ai_tuning_auto" text="Mereu auto-calibrare" />
+        <text name="rh_setting_ai_tuning_disabled" text="Dezactivat" />
+        <text name="rh_crop_straw_windrow" text="Brazdă de paie" />
+        <text name="rh_crop_grass_windrow" text="Brazdă de iarbă" />
+        <text name="rh_crop_drygrass_windrow" text="Brazdă de fân" />
+        <text name="rh_crop_alfalfa_windrow" text="Brazdă de lucernă" />
+        <text name="rh_crop_clover_windrow" text="Brazdă de trifoi" />
+        <text name="rh_crop_maize_forage" text="Siloz de porumb" />
+        <text name="rh_windrow_format" text="Brazdă: %s" />
+        <text name="rh_setting_enableTutorials" text="Sfaturi tutorial" />
+        <text name="rh_setting_enableTutorials_long" text="Afișează sfaturi interactive în timpul recoltării." />
+        <text name="rh_tut_welcome_msg" text="Bun venit în Realistic Harvesting! Viteza combinei depinde dinamic de sarcina motorului, densitatea culturii și heder. Deschideți terminalul cu (Shift dreapta + K)." />
+        <text name="rh_tut_overload_title" text="Supraîncărcare Motor" />
+        <text name="rh_tut_overload_msg" text="Motorul este suprasolicitat! Transmisia hidrostatică încetinește combina pentru a preveni blocarea tobei. Ridicați hederul sau reduceți lățimea de tăiere." />
+        <text name="rh_tut_loss_title" text="Pierderi Mari de Boabe" />
+        <text name="rh_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
+        <text name="rh_tut_moisture_title" text="Umiditate Ridicată" />
+        <text name="rh_tut_moisture_msg" text="Umiditatea culturii este mare sau a început ploaia! Paiele umede creează frecare mare, crescând sarcina motorului. Recoltați pe vreme uscată." />
+        <text name="rh_tut_headland_title" text="Memorie Viteză de Lucru" />
+        <text name="rh_tut_headland_msg" text="La ridicarea hederului la capăt de rând, combina memorează viteza de lucru, reaccelerând lin la intrarea pe următorul rând." />
+        <text name="rh_tut_upgrade_title" text="Îmbunătățiri Combină" />
+        <text name="rh_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="HUD Interactiv" />
+        <text name="rh_tut_hud_drag_msg" text="Apasă butonul din mijloc al mouse-ului pentru cursor, apoi ține clic stânga pentru a muta sau fixa HUD-ul." />
+        <text name="rh_tut_trip_title" text="Contor Parcelă și Jurnal" />
+        <text name="rh_tut_trip_msg" text="Apasă Shift Dreapta + J pentru statistici și flotă. Ține Shift Dreapta + R 1 secundă pentru resetare!" />
+        <text name="rh_tut_chopper_title" text="Sarcina Tocătorului de Paie" />
+        <text name="rh_tut_chopper_msg" text="Tocarea paielor consumă cu 15-20% mai multă putere a motorului comparativ cu așezarea în brazdă. Dacă aveți nevoie de mai multă viteză în culturi dese, comutați pe brazdă." />
+        <text name="rh_setting_wear_loss_short" text="Pierderi prin uzură mecanică" />
+        <text name="rh_setting_wear_loss_long" text="Simulează pierderile de boabe cauzate de uzura utilajelor. Cuțitele tocite scutură plantele (până la +3% pierderi și +15% rezistență). Toba și sitele uzate pierd boabe (până la +3% pierderi)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: Registru recoltare și hartă" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: Resetează contorul (ține apăsat)" />
+        <text name="rh_trip_reset_done" text="Contor de parcelă resetat!" />
+        <text name="rh_tab_trip" text="Parcelă actuală / Contor" />
+        <text name="rh_tab_trip_desc" text="Telemetrie în direct pentru volumul recoltat, suprafața lucrată, randamentul mediu și pierderi." />
+        <text name="rh_tab_analytics" text="Cauze pierderi &amp; Fişă de evaluare" />
+        <text name="rh_tab_analytics_desc" text="Distribuția factorilor de pierdere, nota de eficiență a operatorului și recomandările computerului de bord." />
+        <text name="rh_tab_fleet" text="Combine pe câmp" />
+        <text name="rh_tab_fleet_desc" text="Telemetrie în timp real, productivitate și starea tuturor combinelor din fermă." />
+        <text name="rh_driver_parked" text="Fără șofer" />
+        <text name="rh_driver_cp_ai" text="AI (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="Muncitor AI" />
+        <text name="rh_driver_player" text="Jucător" />
+        <text name="rh_driver_idle_on" text="Ralanti" />
+        <text name="rh_field_yard" text="Fermă / Bază" />
+        <text name="rh_field_format" text="Parcela %d" />
+        <text name="rh_fleet_throughput" text="Productivitate" />
+        <text name="rh_fleet_wear_state" text="Uzură utilaj" />
+        <text name="rh_fleet_total_count" text="Total combine" />
+        <text name="rh_season_all_time" text="Toate sezoanele (Istoric complet)" />
+        <text name="rh_season_format" text="Sezon %d (Anul %d)" />
+        <text name="rh_season_current_suffix" text="[Curent]" />
+        <text name="rh_col_status" text="Stare" />
+        <text name="rh_status_harvesting" text="Recoltează (activ)" />
+        <text name="rh_status_on_field_idle" text="Pe parcelă (ralanti)" />
+        <text name="rh_status_on_field_stopped" text="Pe parcelă (oprit)" />
+        <text name="rh_status_in_transit" text="Pe drum / Deplasare" />
+        <text name="rh_status_in_cab" text="Ocupat (Jucător)" />
+        <text name="rh_status_parked_yard" text="Parcat în bază" />
+        <text name="rh_card_field_harvest" text="PARCELA ȘI CULTURA CURENTĂ" />
+        <text name="rh_field_number" text="Număr parcelă" />
+        <text name="rh_trip_no_field" text="În afara parcelei" />
+        <text name="rh_crop_type" text="Cultură" />
+        <text name="rh_harvested_area" text="Suprafață recoltată" />
+        <text name="rh_clean_harvest" text="Recoltă curată" />
+        <text name="rh_average_yield" text="Randament mediu" />
+        <text name="rh_card_loss_finances" text="PIERDERI &amp; FINANȚE" />
+        <text name="rh_loss_volume" text="Volum pierdut" />
+        <text name="rh_loss_share" text="Rată de pierdere" />
+        <text name="rh_financial_loss" text="Impact financiar" />
+        <text name="rh_card_performance" text="PERFORMANȚĂ &amp; TIMP" />
+        <text name="rh_avg_working_speed" text="Viteză medie de lucru" />
+        <text name="rh_avg_engine_load" text="Sarcină medie motor" />
+        <text name="rh_session_duration" text="Durată sesiune" />
+        <text name="rh_btn_reset_trip" text="Resetare contor parcelă" />
+        <text name="rh_causes_title" text="CAUZE PRINCIPALE ALE PIERDERILOR" />
+        <text name="rh_cause_speed" text="Viteză și supraîncărcare bătător" />
+        <text name="rh_cause_moisture" text="Umiditate cultură și rouă" />
+        <text name="rh_cause_wear" text="Uzură heder și aparat de treierat" />
+        <text name="rh_cause_slope" text="Pante parcelă și denivelări" />
+        <text name="rh_scorecard_title" text="EVALUAREA EFICIENȚEI OPERATORULUI" />
+        <text name="rh_rank_title_a" text="Grad A: Optim" />
+        <text name="rh_rank_desc_a" text="Pierderi sub 1,5%. Reglajul combinei și viteza de lucru sunt perfect echilibrate." />
+        <text name="rh_rank_title_b" text="Grad B: Acceptabil" />
+        <text name="rh_rank_desc_b" text="Pierderi între 1,5% și 3,0%. Se recomandă mici ajustări de viteză sau bătător." />
+        <text name="rh_rank_title_c" text="Grad C: Pierderi ridicate" />
+        <text name="rh_rank_desc_c" text="Pierderi între 3,0% și 4,5%. Reduceți viteza sau verificați ascuțirea cuțitelor." />
+        <text name="rh_rank_title_d" text="Grad D: Pierderi critice" />
+        <text name="rh_rank_desc_d" text="Pierderile depășesc 4,5%! Supraîncărcare severă a sitelor sau calibrare defectuoasă." />
+        <text name="rh_guidance_title" text="RECOMANDĂRILE COMPUTERULUI DE BORD" />
+        <text name="rh_advice_perfect" text="Eficiența recoltării este optimă. Toți parametrii de separare sunt echilibrați." />
+        <text name="rh_advice_speed" text="Pierderi cauzate de viteza excesivă. Încetiniți pentru a reduce încărcarea sitelor." />
+        <text name="rh_advice_moisture" text="Pierderi cauzate de umiditate mare sau rouă. Așteptați uscarea sau reduceți viteza." />
+        <text name="rh_advice_wear" text="Pierderi ridicate din cauza uzurii cuțitelor sau bătătoarelor. Efectuați mentenanța în atelier." />
+        <text name="rh_advice_slope" text="Înclinația laterală pe pante provoacă încărcare inegală a sitelor. Încetiniți pe pante." />
+        <text name="rh_col_machine" text="Utilaj" />
+        <text name="rh_col_hours" text="Timp activ de recoltare" />
+        <text name="rh_col_harvested" text="Recoltat" />
+        <text name="rh_col_lost" text="Pierderi" />
+        <text name="rh_col_rank" text="Grad" />
+        <text name="rh_fleet_no_combines" text="Nu s-au găsit combine" />
+        <text name="rh_setting_autoreset_title" text="AUTORESETARE LA SCHIMBAREA PARCELEI" />
+        <text name="rh_setting_autoreset_desc" text="Arhivează și resetează automat contorul de parcelă la intrarea pe altă parcelă." />
+        <text name="rh_setting_autoreset_smart" text="Inteligent (Parcelă / Cultură)" />
+        <text name="rh_setting_autoreset_crop" text="Doar la schimbarea culturii" />
+        <text name="rh_setting_autoreset_disabled" text="Dezactivat (Manual)" />
+        <text name="rh_col_field" text="Câmp" />
+        <text name="rh_col_speed" text="Viteză" />
+        <text name="rh_col_load" text="Sarcină" />
+        <text name="rh_col_loss" text="Pierderi" />
+        <text name="rh_col_tank" text="Buncăr" />
+        <text name="rh_col_area" text="Suprafață" />
+        <text name="rh_col_driver" text="Operator" />
+        <text name="rh_col_cutter" text="Heder" />
+        <text name="rh_col_throughput" text="Capacitate de treierare" />
+        <text name="rh_col_yield" text="Randament" />
+        <text name="rh_col_wear" text="Uzură" />
+        <text name="rh_efficiency_index" text="Grad de eficiență" />
+        <text name="rh_trip_footer_hint" text="Contorul de cursă monitorizează suprafața recoltată și volumul de boabe curate pentru parcela activă. Poate fi resetat oricând." />
+        <text name="rh_detail_area" text="Suprafața totală recoltată a parcelei" />
+        <text name="rh_detail_clean_grain" text="de boabe curate" />
+        <text name="rh_detail_yield" text="Producție medie pe suprafața recoltată" />
+        <text name="rh_detail_throughput" text="Capacitate curentă de treierat" />
+        <text name="rh_detail_lost_grain" text="de boabe pierdute" />
+        <text name="rh_detail_financial_loss" text="Impact financiar datorat pierderilor de recoltă" />
+        <text name="rh_detail_speed" text="Viteza medie de lucru a combinei" />
+        <text name="rh_tab_fields" text="Câmpurile fermei" />
+        <text name="rh_tab_fields_desc" text="Prezentare detaliată a recoltei, randamentelor, pierderilor și contractelor pentru fiecare câmp." />
+        <text name="rh_card_field_yield" text="PRODUCȚIE &amp; RANDAMENT" />
+        <text name="rh_card_field_losses" text="PIERDERI &amp; CALITATE" />
+        <text name="rh_fields_owned" text="Propriu" />
+        <text name="rh_fields_contract" text="Contract" />
+        <text name="rh_fields_no_data" text="Niciun câmp înregistrat" />
+        <text name="rh_contract_tag" text="(Contract)" />
+        <text name="rh_status_completed" text="Recoltat" />
+        <text name="rh_status_idle_yard" text="La fermă (în așteptare)" />
+        <text name="rh_field_transit" text="În tranzit / Pe drum" />
+        <text name="rh_cause_none" text="Funcționare optimă (fără pierderi)" />
+        <text name="rh_field_operations" text="Operațiuni de recoltare" />
+        <text name="rh_fields_nominal_area" text="Suprafață nominală" />
+        <text name="rh_status_in_progress" text="În desfășurare" />
+        <text name="rh_fields_harvested_area" text="Suprafață recoltată" />
+        <text name="rh_ops_many" text="recoltări" />
+        <text name="rh_loss_disabled" text="Simulare dezactivată" />
+        <text name="rh_loss_disabled_desc" text="Simularea pierderilor de recoltă este dezactivată în setările modului." />
+        <text name="rh_filter_active" text="Active" />
+        <text name="rh_filter_all" text="Toate" />
+        <text name="rh_filter_sold" text="Vândute" />
+        <text name="rh_status_sold" text="Vândut (Arhivă)" />
+        <text name="rh_field_sold" text="[Vândut]" />
+        <text name="rh_driver_sold" text="Radiat" />
+        <text name="rh_fleet_no_sold_combines" text="Nicio combină vândută în arhivă" />
+        <text name="rh_fleet_total_count_active" text="Combine active" />
+        <text name="rh_fleet_total_count_sold" text="Combine vândute" />
+        <text name="rh_slopeloss_short" text="Pierderi în pantă" />
+        <text name="rh_slopeloss_long" text="Simulează deplasarea boabelor pe o parte a sitelor pe pante mai mari de 4° (până la 5% pierderi). Dezactivați pentru a elimina penalizarea de înclinație." />
+        <text name="rh_weedload_short" text="Rezistență buruieni" />
+        <text name="rh_weedload_long" text="Buruienile fibroase se înfășoară pe tambur și măresc rezistența mecanică și sarcina motorului (până la +25%). Dezactivați pentru a anula impactul buruienilor." />
+        <text name="rh_unloading_load_short" text="Sarcină șnec de descărcare" />
+        <text name="rh_unloading_load_long" text="Simulează puterea mecanică consumată de șnecul sau banda de descărcare (aprox. 7–10% sarcină motor), reducând ușor viteza de lucru la descărcarea din mers. Dezactivează pentru a elimina această sarcină." />
+        <text name="rh_grain_quality_mode_short" text="Calitate și clase" />
+        <text name="rh_grain_quality_mode_long" text="Urmărește impuritățile, boabele sparte, returnarea și clasele de calitate (1–4) la cereale, rădăcinoase, struguri și măsline. Modul complet ajustează prețul (+5% / 0% / -8% / -16%)." />
+        <text name="rh_grain_quality_off" text="Oprit" />
+        <text name="rh_grain_quality_analytics" text="Doar analiză" />
+        <text name="rh_grain_quality_full" text="Complet (preț)" />
+        <text name="rh_strategy_label" text="Strategie" />
+        <text name="rh_strategy_balanced" text="Echilibru" />
+        <text name="rh_strategy_purity" text="Calitate" />
+        <text name="rh_strategy_throughput" text="Ritm max" />
+        <text name="rh_quality_grade_title" text="Clasă calitate" />
+        <text name="rh_quality_class_1" text="Clasa 1" />
+        <text name="rh_quality_class_2" text="Clasa 2" />
+        <text name="rh_quality_class_3" text="Clasa 3" />
+        <text name="rh_quality_class_4" text="Clasa 4" />
+        <text name="rh_quality_impurity_short" text="Impurit." />
+        <text name="rh_quality_cracked_short" text="Spart" />
+        <text name="rh_quality_tailings_short" text="Retur" />
+        <text name="rh_quality_dirt_short" text="Pământ" />
+        <text name="rh_quality_bruise_short" text="Deterior." />
+        <text name="rh_quality_leaves_short" text="Frunze" />
+        <text name="rh_fleet_badge_mission" text="[Contract]" />
+        <text name="rh_fleet_badge_leased" text="[Închiriat]" />
+        <text name="rh_cause_settings" text="Setări și calibrare combină" />
+        <text name="rh_advice_settings" text="Pierderi cauzate de reglarea neoptimizată a combinei. Reglați distanța bătătorului, turația tobei și sitele pentru recolta curentă." />
+        <text name="rh_fuel_consumption" text="Consum de combustibil" />
+        <text name="rh_fuel_used" text="Combustibil consumat" />
+        <text name="rh_net_margin" text="Marjă operațională netă" />
+        <text name="rh_tut_calib_warn_title" text="CALIBRAREA COMBINEI" />
+        <text name="rh_tut_calib_warn_msg" text="Combina nu este calibrată pentru %s! Apasă Shift Dreapta + K pentru a ajusta setările." />
+        <text name="rh_tut_calib_warn_params_msg" text="Reglaje neoptime detectate pentru %s (%s în afara toleranței)! Reduce debitul de lucru și sporește pierderile. Apăsați Shift+K pentru calibrare." />
+        <text name="rh_tut_calib_ok_title" text="CALIBRARE OPTIMĂ CONFIRMATĂ" />
+        <text name="rh_tut_calib_ok_msg" text="Toate mecanismele de treierat și curățare sunt calibrate în toleranța optimă pentru %s. Eficiență maximă de lucru!" />
+        <text name="rh_tut_weed_title" text="REZISTENȚA BURUIENILOR" />
+        <text name="rh_tut_weed_msg" text="Buruienile dense sub heder sporesc considerabil rezistența la tăiere și treierare (+15–25% sarcină motor). Viteza scade automat pentru a preveni înfundarea." />
+        <text name="rh_tut_slope_title" text="PIERDERI PE PANTE" />
+        <text name="rh_tut_slope_msg" text="Lucrul pe teren înclinat înclină sitele de curățare, aglomerând boabele pe o parte și aruncându-le cu pleava. Reduceți viteza pe pante." />
+        <text name="rh_tut_wear_title" text="UZURA CUȚITELOR ȘI ROTORULUI" />
+        <text name="rh_tut_wear_msg" text="Cuțitele tocite și elementele uzate de treier sporesc rezistența și provoacă scuturarea boabelor înainte de heder. Reparați utilajul la atelier." />
+        <text name="rh_field_progress" text="Progresul recoltării" />
+        <text name="rh_filter_owned" text="Proprii" />
+        <text name="rh_filter_contracts" text="Contracte" />
+        <text name="rh_hud_style_title" text="Mod afișare HUD" />
+        <text name="rh_hud_style_desc" text="Alegeți între bara de telemetrie compactă cu un singur rând (4 celule) și monitorul de recoltare extins (8 celule cu debit masic, randament mediu, progres suprafață și odometru)." />
+        <text name="rh_hud_style_compact" text="Compact (4 celule)" />
+        <text name="rh_hud_style_expanded" text="Monitor recoltare (8 celule)" />
+        <text name="rh_hud_layout_title" text="HUD Layout Variant" />
+        <text name="rh_hud_layout_desc" text="Alege aranjarea vizuală a celulelor HUD: OEM Modern (unități pe același rând, pe o bază fixă) sau Card de precizie (micro-anteturi deasupra fiecărei valori)." />
+        <text name="rh_hud_layout_oem" text="OEM Modern (Inline)" />
+        <text name="rh_hud_layout_card" text="Precision Card (Header Top)" />
+        <text name="rh_hud_hdr_load" text="LOAD" />
+        <text name="rh_hud_hdr_loss" text="LOSS" />
+        <text name="rh_hud_hdr_speed" text="SPEED" />
+        <text name="rh_hud_hdr_moisture" text="MOISTURE" />
+        <text name="rh_hud_hdr_weed" text="WEED" />
+        <text name="rh_hud_hdr_productivity" text="FLOW RATE" />
+        <text name="rh_hud_hdr_yield" text="YIELD" />
+        <text name="rh_hud_hdr_area_rate" text="WORK RATE" />
+        <text name="rh_hud_hdr_field" text="AREA" />
+        <text name="rh_hud_hdr_trip" text="TOTAL MASS" />
+        <text name="rh_hud_hdr_history" text="WORK TIME" />
+        <text name="rh_hud_hdr_power" text="POWER" />
+        <text name="rh_hud_hdr_weed_drag" text="WEED DRAG" />
+        <text name="rh_hud_hdr_throughput" text="THROUGHPUT" />
+        <text name="rh_hud_hdr_avg_yield" text="AVG YIELD" />
+        <text name="rh_hud_hdr_volume" text="VOLUME" />
+        <text name="rh_ui_sub_forage_drum" text="Chopping Drum RPM" />
+        <text name="rh_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
+        <text name="rh_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
+        <text name="rh_ui_sub_root_roller" text="Cleaning Roller RPM" />
+        <text name="rh_ui_sub_root_feeder" text="Intake Web Speed" />
+        <text name="rh_ui_sub_root_blower" text="Cleaning Blower Velocity" />
+        <text name="rh_ui_sub_cotton_spindle" text="Turație tambur fuse" />
+        <text name="rh_ui_sub_cotton_doffer" text="Turație tambur desprindere" />
+        <text name="rh_ui_sub_cotton_fan" text="Turație suflantă aer" />
+        <text name="rh_ui_sub_mechanical_calib" text="Mechanical Calibration" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: Aplică autoreglajul (Nivel 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: Turație rotor (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: Turație rotor (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: Contrabătător / alim. (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: Contrabătător / alim. (-)" />
+        <text name="input_RH_FAN_INC" text="RH: Turație ventilator (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: Turație ventilator (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: Sita superioară (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: Sita superioară (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: Sita inferioară (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: Sita inferioară (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: Sarcină țintă motor (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: Sarcină țintă motor (-)" />
+        <text name="rh_warn_external_physics_override" text="Avertisment: un mod extern a modificat funcțiile interne de fizică ale Realistic Harvesting în afara API-ului oficial. Acest lucru poate cauza sarcină incorectă a motorului, blocarea limitatorului de viteză sau pierderi eronate. Dezactivați extensiile neoficiale." />
+        <text name="rh_warn_conflicting_combine_mod" text="Avertisment: un alt mod de realism sau de control al vitezei și sarcinii combinelor este activ împreună cu Realistic Harvesting. Rularea simultană a două sisteme de fizică pentru combine poate provoca conflicte privind limita de viteză, sarcina motorului și pierderile de recoltă. Te rugăm să lași activat doar unul în această salvare." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: Reversare heder (ține)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: Curăță blocajul (pe jos)" />
+        <text name="rh_setting_clog_mode_title" text="Înfundare combină" />
+        <text name="rh_setting_clog_mode_desc" text="Simulează înfundarea din suprasarcină, umiditate sau buruieni. Doar inversare: din cabină; Realist: curățare pe jos." />
+        <text name="rh_clog_mode_off" text="Oprit" />
+        <text name="rh_clog_mode_reverse" text="Doar inversare" />
+        <text name="rh_clog_mode_realistic" text="Realist (Inversare + Pe jos)" />
+        <text name="rh_setting_clog_sens_title" text="Sensibilitate înfundare" />
+        <text name="rh_setting_clog_sens_desc" text="Reglează cât de repede se acumulează blocajul la suprasarcină." />
+        <text name="rh_clog_sens_low" text="Scăzută (0.6x)" />
+        <text name="rh_clog_sens_std" text="Standard (1.0x)" />
+        <text name="rh_clog_sens_high" text="Ridicată (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Cauze înfundare" />
+        <text name="rh_setting_clog_factors_desc" text="Alege dacă doar suprasarcina extremă sau și umiditatea, buruienile și reglajul greșit provoacă blocaje." />
+        <text name="rh_clog_factors_overload" text="Doar suprasarcină" />
+        <text name="rh_clog_factors_all" text="Toate (Sarcină + Umiditate și Buruieni)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Transportor blocat! Oprește complet și ține RShift+B!" />
+        <text name="rh_clog_warn_blocked_foot" text="Transportor blocat! Coboară și curăță la heder (RShift+C)!" />
+        <text name="rh_clog_warn_need_onfoot" text="Blocaj sever! Ieși din cabină și curăță manual la heder!" />
+        <text name="rh_clog_warn_stop_first" text="Oprește combina complet înainte de inversare!" />
+        <text name="rh_clog_cleared_msg" text="Blocaj curățat!" />
+        <text name="rh_clog_onfoot_prompt" text="Ține apăsat RShift+C pentru curățare" />
+        <text name="rh_clog_cause_overload" text="Suprasarcină" />
+        <text name="rh_clog_cause_moisture" text="Umiditate mare" />
+        <text name="rh_clog_cause_weeds" text="Buruieni" />
+        <text name="rh_clog_cause_settings" text="Calibrare" />
+        <text name="rh_clog_cause_surge" text="Val de masă" />
+        <text name="rh_hud_clog_slug" text="BLOC." />
+        <text name="rh_hud_clog_slip" text="PATIN" />
+        <text name="rh_hud_clog_jam" text="BLOCAT" />
+        <text name="rh_hud_clog_clear" text="CURĂȚ" />
+        <text name="rh_tut_clog_title" text="ÎNFUNDARE COMBINĂ" />
+        <text name="rh_tut_clog_msg" text="Suprasarcina sau umiditatea pot bloca hederul. Oprește-te și ține Shift Dreapta + B (în modul Realist curăță pe jos cu Shift Dreapta + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Încetinire automată la înfundare (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Reduce automat viteza de deplasare când înfundarea depășește 65% pentru a preveni blocarea completă la 100%." />
+        <text name="rh_speed_governor_mode_short" text="Mod regulator viteză" />
+        <text name="rh_speed_governor_mode_long" text="Selectează modul în care limitatorul de viteză controlează combina: Adaptiv (Anticipativ) scanează până la 9 m în față pentru o deplasare lină pe toate utilajele, sau După nivelul utilajului scalează răspunsul de la reactiv T1-T2 până la Anticipativ T3-T4." />
+        <text name="rh_speed_governor_predictive" text="Adaptiv (Anticipativ)" />
+        <text name="rh_speed_governor_tier_based" text="După nivelul utilajului" />
+        <text name="rh_setting_weed_slowdown_title" text="Protecție viteză în buruieni" />
+        <text name="rh_setting_weed_slowdown_desc" text="Scade ușor sarcina țintă în buruieni dese și încetinește AI-ul devreme la avertizarea de blocare (35-65%)." />
+        <text name="rh_clog_cab_prompt" text="Tine apasat RShift+B pentru inversare" />
+        <text name="rh_clog_reversing_title" text="Inversare alimentator..." />
+        <text name="rh_warn_detected_mod" text="Mod(uri) detectat(e): %s" />
+        <text name="rh_warn_modified_functions" text="Funcții modificate: %s" />
+        <text name="rh_moisture_source_title" text="Sursă umiditate" />
+        <text name="rh_moisture_source_desc" text="Selectează motorul de umiditate pentru fizica recoltării. Integrat (RH) folosește modelul pe 3 straturi (boabe, paie/rouă, sol) cu microclimat. Sincronizarea externă citește umiditatea dintr-un furnizor compatibil." />
+        <text name="rh_moisture_source_native" text="Integrat (RH)" />
+        <text name="rh_moisture_source_external" text="Sincronizare externă" />
+        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
+        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
+        <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
+        <text name="rh_probe_adv_tune" text="Umed - reglați rotorul și sitele" />
+        <text name="rh_probe_adv_wait" text="Too wet - wait for drying window" />
+        <text name="rh_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
+        <text name="rh_probe_fc_dry_at" text="Safe at" />
+        <text name="rh_probe_fc_rain_soon" text="Rain soon" />
+        <text name="rh_probe_fc_raining" text="Raining" />
+        <text name="rh_probe_fc_ready" text="Ready to harvest" />
+        <text name="rh_probe_fc_slow_dry" text="Drying &gt; 18h" />
+        <text name="rh_probe_fc_wetting" text="Moisture rising" />
+        <text name="rh_probe_field_prefix" text="Field" />
+        <text name="rh_probe_forecast_na" text="N/A" />
+        <text name="rh_probe_grain_function" text="Umidometru digital pentru cereale în picioare, combine și remorci." />
+        <text name="rh_probe_grain_name" text="RH ProGrain M1 (Grain Moisture Meter)" />
+        <text name="rh_probe_hud_grain_title" text="RH PROGRAIN M1 (GRAIN)" />
+        <text name="rh_probe_hud_soil_title" text="RH TERRAPROBE S1 (SOL / BRAZDĂ)" />
+        <text name="rh_probe_lbl_dew" text="Straw/Dew" />
+        <text name="rh_probe_lbl_drag" text="Share Drag" />
+        <text name="rh_probe_lbl_limit" text="Limită &lt;=" />
+        <text name="rh_probe_lbl_range" text="Sigur" />
+        <text name="rh_probe_lbl_micro" text="Microclimate" />
+        <text name="rh_probe_lbl_window" text="Window" />
+        <text name="rh_probe_micro_edge" text="Field Edge" />
+        <text name="rh_probe_micro_hollow" text="Hollow (wet)" />
+        <text name="rh_probe_micro_north" text="North Slope" />
+        <text name="rh_probe_micro_open" text="Open Field" />
+        <text name="rh_probe_micro_ridge" text="Ridge (dry)" />
+        <text name="rh_probe_micro_south" text="South Slope" />
+        <text name="rh_probe_no_crop" text="No crop detected" />
+        <text name="rh_probe_soil_dry" text="Dry firm ground - easy digging" />
+        <text name="rh_probe_soil_function" text="Sondă manuală pentru umiditatea solului (rădăcinoase), a brazdelor și a baloților." />
+        <text name="rh_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
+        <text name="rh_probe_soil_name" text="RH TerraProbe S1 (Sondă sol și brazde)" />
+        <text name="rh_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
+        <text name="rh_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
+        <text name="rh_probe_soiltype_loam" text="Loam" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Loamy Sand" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Sandy Loam" />
+        <text name="rh_probe_soiltype_silty_clay" text="Silty Clay" />
+        <text name="rh_probe_topsoil" text="Topsoil Sample" />
+        <text name="rh_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
+        <text name="rh_probe_dew_damp" text="Damp" />
+        <text name="rh_probe_dew_dry" text="Dry" />
+        <text name="rh_probe_dew_heavy" text="Heavy Dew" />
+        <text name="rh_probe_lbl_crop" text="Crop" />
+        <text name="rh_probe_lbl_limit_trend" text="Safe / Trend" />
+        <text name="rh_probe_lbl_location" text="Location" />
+        <text name="rh_probe_unit_grain" text="GRAIN MOISTURE" />
+        <text name="rh_probe_unit_soil" text="SOIL MOISTURE" />
+        <text name="rh_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
+        <text name="rh_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
+        <text name="rh_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
+        <text name="rh_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
+        <text name="rh_diag_optimal" text="OPTIMAL" />
+        <text name="rh_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
+        <text name="rh_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
+        <text name="rh_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
+        <text name="rh_probe_badge_damp" text="DAMP" />
+        <text name="rh_probe_badge_dry" text="DRY" />
+        <text name="rh_probe_badge_grain" text="GRAIN" />
+        <text name="rh_probe_badge_heavy_dew" text="HEAVY DEW" />
+        <text name="rh_probe_badge_muddy" text="MUDDY" />
+        <text name="rh_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rh_probe_badge_soil" text="SOIL" />
+        <text name="rh_probe_badge_soil_only" text="SOIL ONLY" />
+        <text name="rh_probe_badge_sticky" text="STICKY" />
+        <text name="rh_probe_badge_too_wet" text="TOO WET" />
+        <text name="rh_probe_src_bale" text="Bale" />
+        <text name="rh_probe_src_combine" text="COMBINE" />
+        <text name="rh_probe_src_trailer" text="TRAILER" />
+        <text name="rh_probe_src_windrow" text="Windrow" />
+        <text name="rh_probe_unit_crop" text="CROP MOISTURE" />
+        <text name="rh_probe_unit_forage" text="FORAGE MOISTURE" />
+        <text name="rh_probe_unit_windrow" text="WINDROW MOISTURE" />
+        <text name="rh_probe_unit_bale" text="BALE MOISTURE" />
+        <text name="rh_probe_empty_container" text="Recipientul este gol" />
+        <text name="rh_probe_empty_hint" text="Nu există cereale recoltate în interior pentru probă" />
+        <text name="rh_probe_no_stored_data" text="Fără înregistrare de umiditate pentru această încărcătură" />
+        <text name="rh_tut_ext_moisture_title" text="MOD EXTERN DE UMIDITATE DETECTAT" />
+        <text name="rh_tut_ext_moisture_msg" text="Un mod extern de umiditate este activ în această salvare. Realistic Harvesting folosește propriul sistem implicit; pentru a sincroniza umiditatea cerealelor, comutați Sursa de umiditate pe 'Sincronizare externă' în Setările jocului." />
+        <text name="rh_tut_quality_title" text="CALITATEA BOABELOR &amp; CLASE" />
+        <text name="rh_tut_quality_msg" text="Cerealele, rădăcinoasele, strugurii și măslinele sunt încadrate în Clasele 1–4 (+5% / 0% / -8% / -16% la vânzare) și se amestecă în remorci și silozuri." />
+        <text name="rh_tut_strategies_title" text="CALIBRARE CUPLATĂ &amp; STRATEGII" />
+        <text name="rh_tut_strategies_msg" text="Rotorul/contrabătătorul și ventilatorul/sitele interacționează. Tier 3 arată sfaturi +/-; Tier 4 adaugă Echilibru, Calitate și Debit max cu Auto-Trim." />
+        <text name="rh_tut_probe_title" text="SONDĂ UMIDITATE &amp; CALITATE" />
+        <text name="rh_tut_probe_msg" text="Țineți apăsat clic stânga pentru a scana culturi, buncăre, remorci, silozuri, sol sau brazde. Sonda arată și Clasa, Impurități % și Sparte %." />
+        <text name="rh_tut_overdry_title" text="RISC DE SUPRAUSCARE" />
+        <text name="rh_tut_overdry_msg" text="Umiditatea a scăzut sub limita minimă sigură! Boabele prea uscate se sparg ușor. Reduceți rotorul sau deschideți ușor contrabătătorul (Shift+K)." />
+        <text name="rh_tut_sticky_soil_title" text="SOL UMED ȘI LIPICIOS" />
+        <text name="rh_tut_sticky_soil_msg" text="Pământul umed se lipește de rădăcinoase și scade Clasa de calitate. Așteptați sol mai uscat sau creșteți ventilatorul/rolele." />
+        <text name="rh_tut_contract_tier_title" text="COMBINĂ DE CONTRACT" />
+        <text name="rh_tut_contract_tier_msg" text="Combinele închiriate pe contract primesc propriul pachet electronic (Tier 1–4). Cerealele de contract sunt protejate de bonusuri/penalizări." />
+        <text name="rh_indep_launch_short" text="Pornire independentă a hederului" />
+        <text name="rh_indep_launch_long" text="Separă cuplarea hederului de activarea batozei combinei pentru control independent." />
+        <text name="rh_probe_disabled_title" text="Sistemul de umiditate dezactivat" />
+        <text name="rh_probe_disabled_badge" text="OPRIT" />
+        <text name="rh_probe_disabled_hint" text="Activați simularea umidității în Setările jocului" />
+        <text name="rh_map_layer_crop" text="Umiditate suprafață" />
+        <text name="rh_map_layer_soil" text="Umiditate sol" />
+        <text name="rh_map_crop_tier_1" text="Uscat / Favorabil" />
+        <text name="rh_map_crop_tier_2" text="Moderat" />
+        <text name="rh_map_crop_tier_3" text="Umed / Rouă" />
+        <text name="rh_map_crop_tier_4" text="Ud" />
+        <text name="rh_map_crop_tier_5" text="Saturat" />
+        <text name="rh_map_soil_tier_1" text="Sol uscat" />
+        <text name="rh_map_soil_tier_2" text="Sol optim" />
+        <text name="rh_map_soil_tier_3" text="Sol umed" />
+        <text name="rh_map_soil_tier_4" text="Sol lipicios" />
+        <text name="rh_map_soil_tier_5" text="Noroi / Saturat" />
+        <text name="rh_map_crop_hint" text="Afișează umiditatea de suprafață a câmpurilor din rouă, ploaie, relief și pante." />
+        <text name="rh_map_soil_hint" text="Arată umiditatea stratului arabil pe văi, pante și tipuri de sol." />
+        <text name="rh_map_status_ready" text="Hartă actualizată" />
+        <text name="rh_map_status_updating" text="Actualizare hartă... %d%%" />
+        <text name="rh_map_status_disabled" text="Simularea umidității este dezactivată în setările jocului." />
+        <text name="rh_map_status_external" text="Sursă externă activă; harta culturilor afișează previzualizarea meteo nativă." />
+        <text name="rh_map_btn_refresh" text="Actualizează harta" />
+        <text name="rh_map_probe_tip" text="Folosiți aparatele portabile în câmp pentru procentele exacte." />
+        <text name="rh_map_cond_dry" text="Condiții: Uscat și favorabil" />
+        <text name="rh_map_cond_drying" text="Condiții: Uscare activă" />
+        <text name="rh_map_cond_dew" text="Condiții: Rouă la suprafață" />
+        <text name="rh_map_cond_rain" text="Condiții: Ploaie / Umezire" />
+        <text name="rh_map_status_no_fields" text="Nu au fost detectate date de câmp" />
+        <text name="rh_map_layer_fields" text="Terenurile mele" />
+        <text name="rh_map_fields_hint" text="Arată limitele reale arate, terenurile unite, parcelele noi și contractele active." />
+        <text name="rh_map_fields_tip" text="Plasați cursorul pe un teren evidențiat pentru suprafața reală, numere și culturi." />
+        <text name="rh_map_field_cat_single" text="Teren propriu" />
+        <text name="rh_map_field_cat_merged" text="Terenuri unite" />
+        <text name="rh_map_field_cat_custom" text="Parcelă arată" />
+        <text name="rh_map_field_cat_contract" text="Contract activ" />
+        <text name="rh_map_inspector_title" text="INSPECTOR TEREN" />
+        <text name="rh_map_field_summary_title" text="Rezumat fermă" />
+        <text name="rh_map_fields_scanning" text="Scanare terenuri... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d terenuri (%d unite) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Plasați cursorul peste un teren pentru suprafață și culturi." />
+        <text name="rh_map_field_custom_fmt" text="Teren propriu #%d" />
+        <text name="rh_map_crop_state_ready" text="Copt" />
+        <text name="rh_map_crop_state_growing" text="În creștere" />
+        <text name="rh_map_crop_state_cut" text="Recoltat" />
+        <text name="rh_map_crop_state_withered" text="Ofilit" />
+        <text name="rh_map_crop_state_bare" text="Lucrat / Gol" />
+        <text name="rh_map_status_initializing" text="Se inițializează harta..." />
+        <text name="rh_fields_contract_past" text="Contract încheiat" />
+        <text name="rh_status_ended" text="Încheiat" />
+        <text name="rh_col_type" text="Type" />
+        <text name="rh_fields_open_details" text="Open Details" />
+        <text name="rh_fields_back_to_list" text="Back to List" />
+        <text name="rh_fields_crops_switcher" text="Crops:" />
+        <text name="rh_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
+        <text name="rh_fields_straw_status" text="Straw Status" />
+        <text name="rh_fields_straw_revenue" text="Straw Margin" />
+        <text name="rh_fields_straw_collected" text="Collected Mass" />
+        <text name="rh_fields_straw_pickup_area" text="Pickup Area" />
+        <text name="rh_fields_straw_pickup_loss" text="Pickup Loss" />
+        <text name="rh_fields_straw_state_collecting" text="Collecting" />
+        <text name="rh_fields_straw_state_collected" text="Collected" />
+        <text name="rh_fields_straw_state_not_collected" text="Not Collected" />
+        <text name="rh_fields_straw_state_expected" text="Expected" />
+        <text name="rh_fields_straw_state_none" text="No Straw" />
+        <text name="rh_fields_straw_inline" text="+Straw %s" />
+        <text name="rh_fields_straw_badge_collected" text="Straw" />
+        <text name="rh_fields_card_composition" text="FIELD COMPOSITION" />
+        <text name="rh_fields_comp_type" text="Geometry Type" />
+        <text name="rh_fields_comp_merged" text="Merged Cluster (%d fields)" />
+        <text name="rh_fields_comp_single" text="Single Parcel" />
+        <text name="rh_fields_comp_custom" text="Player-Plowed Plot" />
+        <text name="rh_fields_comp_members" text="Included Map Fields" />
+        <text name="rh_fields_comp_owner" text="Ownership" />
+        <text name="rh_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
+        <text name="rh_fields_op_harvest" text="Harvest" />
+        <text name="rh_fields_op_straw" text="Straw" />
+        <text name="rh_fields_no_ops" text="No recorded operations for this crop yet" />
+        <text name="rh_fields_margin_split" text="Crop: %s  |  Straw: %s" />
+        <text name="rh_fields_loss_short_speed" text="Speed" />
+        <text name="rh_fields_loss_short_settings" text="Settings" />
+        <text name="rh_fields_loss_short_moisture" text="Moisture" />
+        <text name="rh_fields_loss_short_wear" text="Wear" />
+        <text name="rh_fields_loss_short_slope" text="Slope" />
+        <text name="rh_fields_all_crops" text="All Crops" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Archived" />
+        <text name="rh_fields_no_season_data" text="No data in this season" />
+        <text name="rh_hud_clog_rev" text="REV" />
+        <text name="rh_status_parked_offbase" text="Parcat" />
+        <text name="rh_status_idle_offbase" text="Ralanti" />
+        <text name="rh_probe_badge_overdry" text="PREA USCAT" />
+        <text name="rh_probe_badge_frozen" text="ÎNGHEȚAT" />
+        <text name="rh_probe_adv_overdry" text="Prea uscat! Risc de scuturare și spargere - redu rotor/ventilator sau așteaptă roua" />
+        <text name="rh_probe_soil_overdry" text="Sol prea uscat - bulgării tari cresc rezistența și rup rădăcinile" />
+        <text name="rh_probe_soil_frozen" text="Sol înghețat! Rezistență mare și risc grav de deteriorare" />
+        <text name="rh_probe_fc_overdry" text="Prea uscat - așteaptă roua" />
+        <text name="rh_probe_fc_frozen" text="Înghețat - așteaptă dezghețul" />
+        <text name="rh_probe_fc_safe_at" text="Optim la" />
+        <text name="rh_map_cond_overdry" text="Condiții: Secetă / Prea uscat" />
+        <text name="rh_map_cond_frozen" text="Condiții: Îngheț / Sol înghețat" />
+        <text name="rh_setting_tier_prog_title" text="Progresia senzorilor" />
+        <text name="rh_setting_tier_prog_desc" text="Controlează dacă nivelurile electronice deblochează senzorii HUD (Realistă: T2 pierderi și avertizare timpurie, T3 umiditate, randament, debit și buruieni) sau rămân mereu vizibili (Telemetrie liberă)." />
+        <text name="rh_setting_tier_prog_realistic" text="Progresie realistă" />
+        <text name="rh_setting_tier_prog_free" text="Telemetrie liberă" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Recoltare" />
+        <text name="rh_oem_tab_settings" text="Setări" />
+        <text name="rh_oem_tab_systems" text="Sisteme" />
+        <text name="rh_oem_tab_profiles" text="Profile" />
+        <text name="rh_oem_field" text="Câmp" />
+        <text name="rh_oem_no_field" text="Câmp --" />
+        <text name="rh_oem_crop" text="Cultură" />
+        <text name="rh_oem_quick_settings" text="Setări curente" />
+        <text name="rh_oem_edit" text="Editare &gt;" />
+        <text name="rh_oem_straw" text="Paie" />
+        <text name="rh_oem_chopper" text="Tocător" />
+        <text name="rh_oem_windrow" text="Brazdă (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Viteză / Max." />
+        <text name="rh_oem_speed_eff" text="Ef. viteză" />
+        <text name="rh_oem_clogging" text="Înfundare" />
+        <text name="rh_oem_reversing" text="Inversare..." />
+        <text name="rh_oem_reverse_btn" text="Inversare curățare (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Descărcare directă" />
+        <text name="rh_oem_bale" text="Balot" />
+        <text name="rh_oem_tank" text="Buncăr" />
+        <text name="rh_oem_tank_na" text="Fără buncăr" />
+        <text name="rh_oem_preset_custom" text="Manual" />
+        <text name="rh_oem_preset_factory" text="Fabrică" />
+        <text name="rh_oem_change" text="Listă" />
+        <text name="rh_oem_dew" text="Rouă" />
+        <text name="rh_oem_soil" text="Sol" />
+        <text name="rh_oem_air" text="Aer" />
+        <text name="rh_oem_dry_idx" text="Uscăciune" />
+        <text name="rh_oem_frost" text="Îngheț" />
+        <text name="rh_oem_monitor_work" text="Monitor lucru" />
+        <text name="rh_oem_monitor_loss" text="Monitor pierderi" />
+        <text name="rh_oem_req_t2" text="Necesită Nivel 2" />
+        <text name="rh_oem_lbl_cal" text="Cal" />
+        <text name="rh_oem_lbl_env" text="Mediu" />
+        <text name="rh_oem_lbl_wear" text="Uzură" />
+        <text name="rh_oem_lbl_load" text="Sarc" />
+        <text name="rh_oem_sep_label" text="Separare" />
+        <text name="rh_oem_cln_label" text="Curățare" />
+        <text name="rh_oem_wet_cap" text="Umed!" />
+        <text name="rh_oem_manual" text="MANUAL" />
+        <text name="rh_oem_moisture_3layer" text="Umiditate &amp; meteo (3 straturi)" />
+        <text name="rh_oem_window" text="Scară umiditate" />
+        <text name="rh_oem_opt_short" text="Opt." />
+        <text name="rh_oem_forecast_18h" text="Prognoză 18 h" />
+        <text name="rh_oem_fc_unavailable" text="Fără date" />
+        <text name="rh_oem_fc_optimal" text="Gata de recoltat" />
+        <text name="rh_oem_fc_raining" text="Plouă" />
+        <text name="rh_oem_fc_rain_in" text="Ploaie în" />
+        <text name="rh_oem_power_balance" text="Bilanț putere" />
+        <text name="rh_oem_p_base" text="Bază" />
+        <text name="rh_oem_p_hdr" text="Heder" />
+        <text name="rh_oem_field_mech" text="Pantă, buruieni &amp; uzură" />
+        <text name="rh_oem_roll_pitch" text="Ruliu / Tang." />
+        <text name="rh_oem_wear_cutter" text="Uzură heder" />
+        <text name="rh_oem_wear_thresher" text="Uzură batoză" />
+        <text name="rh_oem_wear_unit" text="Uzură unitate" />
+        <text name="rh_oem_filter_all" text="Toate" />
+        <text name="rh_oem_filter_crop" text="Cultura curentă" />
+        <text name="rh_oem_no_profiles" text="Nu există profile salvate." />
+        <text name="rh_oem_load" text="Încarcă" />
+        <text name="rh_oem_update" text="Actual." />
+        <text name="rh_oem_lock_t3_title" text="Necesită pachet Telemetrie (Nivel 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Îmbunătățește pentru umiditate 3 straturi și prognoză 18 h." />
+        <text name="rh_oem_proc_grain" text="Treierat" />
+        <text name="rh_oem_proc_forage" text="Tocat" />
+        <text name="rh_oem_proc_root" text="Separare" />
+        <text name="rh_oem_proc_cotton" text="Fuse" />
+        <text name="rh_oem_proc_grape" text="Scuturare" />
+        <text name="rh_oem_proc_olive" text="Batere" />
+        <text name="rh_oem_status_opt" text="OPTIM" />
+        <text name="rh_oem_status_frozen" text="ÎNGHEȚAT" />
+        <text name="rh_oem_status_mud" text="NOROI" />
+        <text name="rh_oem_status_wet" text="UD" />
+        <text name="rh_oem_status_sticky" text="LIPICIOS" />
+        <text name="rh_oem_status_damp" text="UMED" />
+        <text name="rh_oem_status_clods" text="BULGĂRI" />
+        <text name="rh_oem_status_dry" text="PREA USCAT" />
+        <text name="rh_finance_quality_bonus" text="Bonus calitate cereale" />
+        <text name="rh_finance_quality_penalty" text="Deducere calitate cereale" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Clasă de calitate" />
+        <text name="rh_quality_analytics_title" text="Calitate sezonieră și impact siloz" />
+        <text name="rh_quality_elevator_impact" text="Bonus / deducere de calitate" />
+        <text name="rh_quality_graded_sales" text="%d livrări clasificate" />
+        <text name="rh_ui_btn_factory" text="Fabrică" />
+        <text name="rh_oem_badge_factory" text="FABRICĂ" />
+        <text name="rh_oem_base_tick" text="Bază" />
+        <text name="rh_oem_advisor_t3" text="Consilier [T3]" />
+        <text name="rh_adv_optimal" text="Setări echilibrate pentru parcelă" />
+        <text name="rh_adv_fan_up" text="Pleavă/impurități: crește ventilatorul" />
+        <text name="rh_adv_fan_dn" text="Pierdere suflare: scade ventilatorul" />
+        <text name="rh_adv_rot_up" text="Treierat slab: crește rotorul" />
+        <text name="rh_adv_rot_dn" text="Boabe sparte: scade rotorul" />
+        <text name="rh_adv_conc_up" text="Boabe strivite: deschide contrabătătorul" />
+        <text name="rh_adv_conc_dn" text="Spice netreierate: strânge contrabătătorul" />
+        <text name="rh_adv_up_open" text="Pierdere sită: deschide superioară" />
+        <text name="rh_adv_up_close" text="Retur mare: închide superioară" />
+        <text name="rh_adv_lo_open" text="Retur mare: deschide inferioară" />
+        <text name="rh_adv_lo_close" text="Impurități mari: închide inferioară" />
+        <text name="rh_adv_root_fan_up" text="Mult pământ: crește debitul de aer" />
+        <text name="rh_adv_root_fan_dn" text="Pierderi mari: scade aerul" />
+        <text name="rh_adv_root_rot_up" text="Tuberculi murdari: accelerează rolele" />
+        <text name="rh_adv_root_rot_dn" text="Lovituri mari: încetinește rolele" />
+        <text name="rh_adv_root_fdr_up" text="Crește fluxul de alimentare" />
+        <text name="rh_adv_root_fdr_dn" text="Redu viteza de alimentare" />
+        <text name="rh_adv_spec_rot_up" text="Fructe rămase: crește scuturătorul" />
+        <text name="rh_adv_spec_rot_dn" text="Fructe strivite: scade scuturătorul" />
+        <text name="rh_adv_spec_fan_up" text="Multe frunze: crește extractorul" />
+        <text name="rh_adv_spec_fan_dn" text="Pierdere fructe: scade ventilatorul" />
+        <text name="rh_adv_spec_fdr_up" text="Accelerează transportorul" />
+        <text name="rh_adv_spec_fdr_dn" text="Încetinește transportorul" />
+        <text name="rh_adv_forage_up" text="Crește viteza pentru biomasă" />
+        <text name="rh_adv_forage_dn" text="Scade viteza pentru putere" />
+        <text name="rh_probe_err_use_soil_probe" text="Rădăcinoase: folosește TerraProbe S1" />
+        <text name="rh_probe_adv_root_ok" text="Încărcătură curată în limite" />
+        <text name="rh_probe_adv_root_dirt" text="Mult pământ: crește aer / role" />
+        <text name="rh_probe_adv_root_bruise" text="Lovituri mari: redu rolele" />
+        <text name="rh_probe_adv_root_mixed" text="Verifică aerul și turația rolelor" />
     </texts>
 </l10n>

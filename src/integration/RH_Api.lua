@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_Api.lua
+-- RH_Api.lua
 -- Realistic Harvesting Mod - Official Public Integration API (FS25)
 -- ============================================================================
 -- EN: Dedicated, zero-friction public API providing third-party integration
@@ -12,11 +12,11 @@
 --     навантаження двигуна, вологості, налаштувань та рівнів електроніки.
 -- ============================================================================
 
-RHM_Api = {}
-RH_Api = RHM_Api
-RHM_Api.VERSION = "1.6.6.0-beta-4"
-RHM_Api.listeners = {}
-RHM_Api.wearProvider = nil
+RH_Api = {}
+RH_Api = RH_Api
+RH_Api.VERSION = "1.6.6.0-beta-4"
+RH_Api.listeners = {}
+RH_Api.wearProvider = nil
 
 -- ============================================================================
 -- 1. VEHICLE RESOLUTION & HIERARCHY TRAVERSAL
@@ -35,24 +35,24 @@ end
 ---    трактора (з причіпним комбайном) або жатки. Якщо nil — бере керовану техніку.
 ---@param vehicle table|nil
 ---@return table|nil combineVehicle
-function RHM_Api.findCombine(vehicle)
+function RH_Api.findCombine(vehicle)
     local target = vehicle
     if target == nil and g_currentMission ~= nil then
         target = g_currentMission.controlledVehicle
     end
     -- Fallback 1: check if local player is sitting in an active combine
-    if target == nil and RHM_Api.findPlayerEnteredCombine then
-        target = RHM_Api.findPlayerEnteredCombine()
+    if target == nil and RH_Api.findPlayerEnteredCombine then
+        target = RH_Api.findPlayerEnteredCombine()
     end
     -- Fallback 2: check if any combine is active on player's farm
-    if target == nil and RHM_Api.findActiveCombine then
-        target = RHM_Api.findActiveCombine()
+    if target == nil and RH_Api.findActiveCombine then
+        target = RH_Api.findActiveCombine()
     end
     if target == nil then
         return nil
     end
 
-    -- Fast-path: target itself is an RHM combine or harvester
+    -- Fast-path: target itself is an RH combine or harvester
     if isGenuineCombine(target) then
         return target
     end
@@ -111,7 +111,7 @@ end
 ---EN: Resolves the active player farm ID reliably across FS25 singleplayer, multiplayer, and dedicated server.
 ---UA: Надійно визначає ID активної ферми поточного гравця в FS25.
 ---@return number farmId
-function RHM_Api.getActiveFarmId()
+function RH_Api.getActiveFarmId()
     local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
     local isMP = (g_currentMission ~= nil and g_currentMission.missionDynamicInfo ~= nil and g_currentMission.missionDynamicInfo.isMultiplayer == true)
     local function isValidFarm(id)
@@ -146,8 +146,8 @@ end
 ---UA: Знаходить будь-який активний комбайн заданої ферми.
 ---@param farmId number|nil
 ---@return table|nil combine
-function RHM_Api.findActiveCombine(farmId)
-    local targetFarmId = farmId or RHM_Api.getActiveFarmId()
+function RH_Api.findActiveCombine(farmId)
+    local targetFarmId = farmId or RH_Api.getActiveFarmId()
     if targetFarmId == nil or targetFarmId <= 0 or (FarmManager ~= nil and targetFarmId == FarmManager.SPECTATOR_FARM_ID) then
         return nil
     end
@@ -157,14 +157,14 @@ function RHM_Api.findActiveCombine(farmId)
             or g_currentMission.vehicles
             or {}
         for _, veh in pairs(vehicles) do
-            if type(veh) == "table" and veh.spec_rhm_Combine and (veh.getOwnerFarmId and veh:getOwnerFarmId() == targetFarmId) then
-                if veh.spec_rhm_Combine.isActivelyHarvesting or (veh.getIsMotorStarted and veh:getIsMotorStarted()) then
+            if type(veh) == "table" and veh.spec_rh_Combine and (veh.getOwnerFarmId and veh:getOwnerFarmId() == targetFarmId) then
+                if veh.spec_rh_Combine.isActivelyHarvesting or (veh.getIsMotorStarted and veh:getIsMotorStarted()) then
                     return veh
                 end
             end
         end
         for _, veh in pairs(vehicles) do
-            if type(veh) == "table" and veh.spec_rhm_Combine and (veh.getOwnerFarmId and veh:getOwnerFarmId() == targetFarmId) then
+            if type(veh) == "table" and veh.spec_rh_Combine and (veh.getOwnerFarmId and veh:getOwnerFarmId() == targetFarmId) then
                 return veh
             end
         end
@@ -176,30 +176,30 @@ end
 -- 2. STATUS & HARDWARE IDENTIFICATION
 -- ============================================================================
 
----EN: Returns true if the target vehicle is a functional combine managed by RHM.
----UA: Повертає true, якщо транспорт є активним комбайном під керуванням RHM.
+---EN: Returns true if the target vehicle is a functional combine managed by RH.
+---UA: Повертає true, якщо транспорт є активним комбайном під керуванням RH.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isRHMActive(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    return combine ~= nil and combine.spec_rhm_Combine ~= nil
+function RH_Api.isRHActive(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    return combine ~= nil and combine.spec_rh_Combine ~= nil
 end
 
 ---EN: Returns the active version string of Realistic Harvesting mod.
 ---UA: Повертає версію Realistic Harvesting.
 ---@return string
-function RHM_Api.getVersion()
-    return RHM_Api.VERSION
+function RH_Api.getVersion()
+    return RH_Api.VERSION
 end
 
 ---EN: Returns the machine harvester category: "grain", "forage", "root", "cotton", "grape", "olive", or "unknown".
 ---UA: Повертає категорію комбайна: "grain", "forage", "root", "cotton", "grape", "olive" або "unknown".
 ---@param vehicle table|nil
 ---@return string|nil machineType ("grain", "forage", "root", "cotton", "grape", "olive") or nil if unmanaged
-function RHM_Api.getMachineType(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
-        return combine.spec_rhm_Combine.combineMemory.machineType or "grain"
+function RH_Api.getMachineType(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory then
+        return combine.spec_rh_Combine.combineMemory.machineType or "grain"
     end
     return "unknown"
 end
@@ -208,12 +208,12 @@ end
 ---UA: Повертає тип молотильної системи: "grain", "forage", "root" або "specialty".
 ---@param vehicle table|nil
 ---@return string threshingType ("grain", "forage", "root", "specialty")
-function RHM_Api.getThreshingType(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        return combine.spec_rhm_Combine.threshingType
-            or (combine.spec_rhm_Combine.combineMemory and combine.spec_rhm_Combine.combineMemory.threshingType)
-            or (combine.spec_rhm_Combine.loadCalculator and combine.spec_rhm_Combine.loadCalculator.threshingType)
+function RH_Api.getThreshingType(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        return combine.spec_rh_Combine.threshingType
+            or (combine.spec_rh_Combine.combineMemory and combine.spec_rh_Combine.combineMemory.threshingType)
+            or (combine.spec_rh_Combine.loadCalculator and combine.spec_rh_Combine.loadCalculator.threshingType)
             or "grain"
     end
     return "grain"
@@ -223,16 +223,16 @@ end
 ---UA: Повертає true, якщо комбайн є виноградозбиральним.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isGrapeHarvester(vehicle)
-    return RHM_Api.getMachineType(vehicle) == "grape"
+function RH_Api.isGrapeHarvester(vehicle)
+    return RH_Api.getMachineType(vehicle) == "grape"
 end
 
 ---EN: Returns true if target combine is a specialized olive harvester.
 ---UA: Повертає true, якщо комбайн є оливкозбиральним.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isOliveHarvester(vehicle)
-    return RHM_Api.getMachineType(vehicle) == "olive"
+function RH_Api.isOliveHarvester(vehicle)
+    return RH_Api.getMachineType(vehicle) == "olive"
 end
 
 ---EN: Returns the installed electronic package level (1..4):
@@ -240,10 +240,10 @@ end
 ---UA: Повертає встановлений пакет електроніки (1..4).
 ---@param vehicle table|nil
 ---@return integer packageLevel (1..4)
-function RHM_Api.getPackageLevel(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        return combine.spec_rhm_Combine.packageLevel or 1
+function RH_Api.getPackageLevel(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        return combine.spec_rh_Combine.packageLevel or 1
     end
     return 1
 end
@@ -254,14 +254,14 @@ end
 
 ---EN: Returns real physical engine load percentage (0.0 to 150.0+ %).
 ---    Reflects true mechanical resistance and cylinder power demand.
----    Returns nil if the vehicle is not an RHM-managed combine harvester.
+---    Returns nil if the vehicle is not an RH-managed combine harvester.
 ---UA: Повертає реальне фізичне навантаження (0.0 .. 150.0+ %).
 ---@param vehicle table|nil
 ---@return number engineLoadPct
-function RHM_Api.getEngineLoad(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getEngineLoad(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if spec.data and spec.data.load then
             return spec.data.load
         end
@@ -278,8 +278,8 @@ end
 ---UA: Повертає нормалізоване навантаження суворо від 0.0 до 1.0 (0% .. 100%).
 ---@param vehicle table|nil
 ---@return number normalizedLoad (0.0 .. 1.0)
-function RHM_Api.getNormalizedEngineLoad(vehicle)
-    local raw = RHM_Api.getEngineLoad(vehicle) or 0.0
+function RH_Api.getNormalizedEngineLoad(vehicle)
+    local raw = RH_Api.getEngineLoad(vehicle) or 0.0
     return math.max(0.0, math.min(1.0, raw / 100.0))
 end
 
@@ -287,10 +287,10 @@ end
 ---UA: Повертає задане цільове навантаження у відсотках.
 ---@param vehicle table|nil
 ---@return number targetLoadPct
-function RHM_Api.getTargetEngineLoad(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
-        local mem = combine.spec_rhm_Combine.combineMemory
+function RH_Api.getTargetEngineLoad(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory then
+        local mem = combine.spec_rh_Combine.combineMemory
         if mem.currentSettings and mem.currentSettings.targetEngineLoad then
             return mem.currentSettings.targetEngineLoad
         end
@@ -304,10 +304,10 @@ end
 ---    { pTotal, effectiveHp, pBase, pHeader, pProcess, pChopper, pSoil }.
 ---@param vehicle table|nil
 ---@return table
-function RHM_Api.getPowerBreakdown(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getPowerBreakdown(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then
             local d = spec.data
             local pBase = d.powerBaseHp or 0.0
@@ -353,10 +353,10 @@ end
 ---UA: Повертає true, якщо подрібнювач соломи активно подрібнює та розкидає солому.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isStrawChopperActive(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.isStrawChopperActive(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.isStrawChopperActive == true end
         return spec.loadCalculator.isStrawChopperActive == true
     end
@@ -367,10 +367,10 @@ end
 ---UA: Повертає поточну потужність подрібнювача соломи в кінських силах (к.с.).
 ---@param vehicle table|nil
 ---@return number chopperHp
-function RHM_Api.getChopperPowerHp(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getChopperPowerHp(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then
             return spec.data.chopperPowerHp or 0.0
         end
@@ -385,10 +385,10 @@ end
 ---UA: Повертає true, якщо транспортний засіб є кормозбиральним комбайном (силосорізкою).
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isForageHarvester(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.isForageHarvester(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         local mType = (spec.combineMemory and spec.combineMemory.machineType) or spec.machineType or ""
         return mType == "forage"
     end
@@ -399,10 +399,10 @@ end
 ---UA: Повертає true, якщо підключене робоче знаряддя є підбирачем валків з землі.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isPickupActive(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        return combine.spec_rhm_Combine.data and combine.spec_rhm_Combine.data.isPickup == true or false
+function RH_Api.isPickupActive(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        return combine.spec_rh_Combine.data and combine.spec_rh_Combine.data.isPickup == true or false
     end
     return false
 end
@@ -413,10 +413,10 @@ end
 ---    { feedPower, drumPower, blowerPower, totalProcessPower }.
 ---@param vehicle table|nil
 ---@return table
-function RHM_Api.getForagePowerBreakdown(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local calc = combine.spec_rhm_Combine.loadCalculator
+function RH_Api.getForagePowerBreakdown(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local calc = combine.spec_rh_Combine.loadCalculator
         return {
             feedPower         = calc.lastPowerForageFeed or 0.0,
             drumPower         = calc.lastPowerForageDrum or 0.0,
@@ -436,12 +436,12 @@ end
 ---UA: Повертає поточну продуктивність збирання свіжої маси в тоннах за годину (т/год).
 ---@param vehicle table|nil
 ---@return number freshMatterTph
-function RHM_Api.getFreshMatterThroughput(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getFreshMatterThroughput(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.tonPerHour or 0.0 end
-        return combine.spec_rhm_Combine.loadCalculator:getTonPerHour() or 0.0
+        return combine.spec_rh_Combine.loadCalculator:getTonPerHour() or 0.0
     end
     return 0.0
 end
@@ -450,10 +450,10 @@ end
 ---UA: Повертає номінальну потужність двигуна (к.с.) комбайна або тягача (наприклад, NEXAT).
 ---@param vehicle table|nil
 ---@return number engineHp
-function RHM_Api.getEnginePowerHp(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator:getEnginePowerHp(combine) or 0.0
+function RH_Api.getEnginePowerHp(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator:getEnginePowerHp(combine) or 0.0
     end
     return 0.0
 end
@@ -466,10 +466,10 @@ end
 ---UA: Повертає true, якщо через молотарку зараз іде активний потік культури.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isActivelyHarvesting(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.isActivelyHarvesting(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then
             return (spec.data.tonPerHour or 0) > 0.05
         end
@@ -484,10 +484,10 @@ end
 ---UA: Повертає true, якщо жатка увімкнена та опущена в робоче положення.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isCutterActive(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.isCutterActive(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer then
             if combine.getIsTurnedOn and combine:getIsTurnedOn() then
                 return (spec.data and (spec.data.tonPerHour or 0) > 0.01) or (combine.isLowered == true)
@@ -501,14 +501,14 @@ function RHM_Api.isCutterActive(vehicle)
     return false
 end
 
----EN: Returns dynamic RHM recommended speed limit (km/h) computed by hydrostatic controller.
+---EN: Returns dynamic RH recommended speed limit (km/h) computed by hydrostatic controller.
 ---UA: Повертає динамічний рекомендований ліміт швидкості (км/год).
 ---@param vehicle table|nil
 ---@return number speedKmh
-function RHM_Api.getRecommendedSpeed(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getRecommendedSpeed(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data and spec.data.recommendedSpeed ~= nil then
             return spec.data.recommendedSpeed
         end
@@ -523,9 +523,9 @@ end
 ---UA: Повертає робочу ширину жатки в метрах.
 ---@param vehicle table|nil
 ---@return number widthMeters
-function RHM_Api.getWorkingWidth(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if not combine or not combine.spec_rhm_Combine then
+function RH_Api.getWorkingWidth(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if not combine or not combine.spec_rh_Combine then
         return 0.0
     end
 
@@ -582,8 +582,8 @@ function RHM_Api.getWorkingWidth(vehicle)
 
     local bestWidth = 0
     local cutters = nil
-    if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-        cutters = rhm_Combine.getAllAttachedCutters(combine)
+    if RH_Combine and RH_Combine.getAllAttachedCutters then
+        cutters = RH_Combine.getAllAttachedCutters(combine)
     elseif combine.spec_combine and combine.spec_combine.attachedCutters then
         cutters = combine.spec_combine.attachedCutters
     end
@@ -616,16 +616,16 @@ end
 ---UA: Повертає поточну продуктивність комбайна в тоннах за годину (т/год).
 ---@param vehicle table|nil
 ---@return number tonPerHour
-function RHM_Api.getTonPerHour(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
+function RH_Api.getTonPerHour(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
         local currentSpeed = (combine.getLastSpeed and combine:getLastSpeed()) or 0
         if currentSpeed < 0.5 then
             return 0.0
         end
-        local spec = combine.spec_rhm_Combine
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.tonPerHour or 0.0 end
-        return combine.spec_rhm_Combine.loadCalculator:getTonPerHour() or 0.0
+        return combine.spec_rh_Combine.loadCalculator:getTonPerHour() or 0.0
     end
     return 0.0
 end
@@ -636,13 +636,13 @@ end
 ---@param system number|nil Optional unit system (1=Metric, 2=Imperial, 3=Bushels)
 ---@return number flowRate
 ---@return string unitSuffix
-function RHM_Api.getFlowRate(vehicle, system)
-    local tph = RHM_Api.getTonPerHour(vehicle)
-    if tph > 0 and RHM_UnitConverter and RHM_UnitConverter.convertFlowRate then
-        local combine = RHM_Api.findCombine(vehicle)
+function RH_Api.getFlowRate(vehicle, system)
+    local tph = RH_Api.getTonPerHour(vehicle)
+    if tph > 0 and RH_UnitConverter and RH_UnitConverter.convertFlowRate then
+        local combine = RH_Api.findCombine(vehicle)
         local fruitType = combine and combine.spec_combine and combine.spec_combine.lastValidInputFruitType
-        local lph = RHM_Api.getLitersPerHour(vehicle) or 0
-        return RHM_UnitConverter.convertFlowRate(tph, system, fruitType, lph)
+        local lph = RH_Api.getLitersPerHour(vehicle) or 0
+        return RH_UnitConverter.convertFlowRate(tph, system, fruitType, lph)
     end
     return 0.0, (system == 2 and "lbs/s") or (system == 3 and "bu/min") or "kg/s"
 end
@@ -651,16 +651,16 @@ end
 ---UA: Повертає об'ємну продуктивність у літрах за годину (л/год).
 ---@param vehicle table|nil
 ---@return number litersPerHour
-function RHM_Api.getLitersPerHour(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
+function RH_Api.getLitersPerHour(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
         local currentSpeed = (combine.getLastSpeed and combine:getLastSpeed()) or 0
         if currentSpeed < 0.5 then
             return 0.0
         end
-        local spec = combine.spec_rhm_Combine
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.litersPerHour or 0.0 end
-        return combine.spec_rhm_Combine.loadCalculator:getLitersPerHour() or 0.0
+        return combine.spec_rh_Combine.loadCalculator:getLitersPerHour() or 0.0
     end
     return 0.0
 end
@@ -669,16 +669,16 @@ end
 ---UA: Повертає продуктивність обробки площі в гектарах за годину (га/год).
 ---@param vehicle table|nil
 ---@return number hectaresPerHour
-function RHM_Api.getHectaresPerHour(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
+function RH_Api.getHectaresPerHour(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
         local currentSpeed = (combine.getLastSpeed and combine:getLastSpeed()) or 0
         if currentSpeed < 0.5 then
             return 0.0
         end
-        local spec = combine.spec_rhm_Combine
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.hectaresPerHour or 0.0 end
-        return combine.spec_rhm_Combine.loadCalculator:getHectaresPerHour() or 0.0
+        return combine.spec_rh_Combine.loadCalculator:getHectaresPerHour() or 0.0
     end
     return 0.0
 end
@@ -687,10 +687,10 @@ end
 ---UA: Повертає середньозмінну продуктивність поїздки в гектарах за годину (га/год).
 ---@param vehicle table|nil
 ---@return number avgHectaresPerHour
-function RHM_Api.getAverageHectaresPerHour(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local trip = combine.spec_rhm_Combine.trip
+function RH_Api.getAverageHectaresPerHour(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local trip = combine.spec_rh_Combine.trip
         if trip and (trip.harvestedAreaHa or 0) > 0.005 and (trip.sessionDuration or 0) > 10 then
             return (trip.harvestedAreaHa) / (trip.sessionDuration / 3600.0)
         end
@@ -702,12 +702,12 @@ end
 ---UA: Повертає середню врожайність поля в тоннах на гектар (т/га).
 ---@param vehicle table|nil
 ---@return number yieldTonPerHa
-function RHM_Api.getYield(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getYield(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.yield or 0.0 end
-        return combine.spec_rhm_Combine.loadCalculator.currentYield or 0.0
+        return combine.spec_rh_Combine.loadCalculator.currentYield or 0.0
     end
     return 0.0
 end
@@ -716,10 +716,10 @@ end
 ---UA: Повертає останню валідну ненульову врожайність поля в тоннах на гектар (т/га).
 ---@param vehicle table|nil
 ---@return number lastValidYield
-function RHM_Api.getLastValidYield(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getLastValidYield(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data then return spec.data.lastValidYield or 0.0 end
         return spec.loadCalculator.lastValidYield or 0.0
     end
@@ -730,10 +730,10 @@ end
 ---UA: Повертає загальну накопичену зібрану масу за сесію в кілограмах (кг).
 ---@param vehicle table|nil
 ---@return number massKg
-function RHM_Api.getTotalHarvestedMass(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getTotalHarvestedMass(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.trip and spec.trip.harvestedMassKg ~= nil then
             return spec.trip.harvestedMassKg
         end
@@ -748,10 +748,10 @@ end
 ---UA: Повертає повну синхронізовану таблицю живої телеметрії.
 ---@param vehicle table|nil
 ---@return table
-function RHM_Api.getTelemetry(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        return combine.spec_rhm_Combine.data or {}
+function RH_Api.getTelemetry(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        return combine.spec_rh_Combine.data or {}
     end
     return {}
 end
@@ -764,10 +764,10 @@ end
 ---UA: Повертає назву поточної культури (наприклад, "WHEAT", "CORN").
 ---@param vehicle table|nil
 ---@return string
-function RHM_Api.getCurrentCrop(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
-        return combine.spec_rhm_Combine.combineMemory.currentCrop or "--"
+function RH_Api.getCurrentCrop(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory then
+        return combine.spec_rh_Combine.combineMemory.currentCrop or "--"
     end
     return "--"
 end
@@ -776,17 +776,17 @@ end
 ---UA: Повертає поточну вологість культури (%).
 ---@param vehicle table|nil
 ---@return number moisturePct
-function RHM_Api.getMoisture(vehicle)
+function RH_Api.getMoisture(vehicle)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false then
         return 0.0
     end
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        local m = combine.spec_rhm_Combine.data.moisture or 0.0
-        if m <= 0.0 and RHM_MoistureAdapter and RHM_MoistureAdapter.getStandingCropMoisture then
-            local fillType = combine.spec_rhm_Combine.lastFillType or (combine.spec_rhm_Combine.combineMemory and combine.spec_rhm_Combine.combineMemory.currentCrop)
-            m = RHM_MoistureAdapter.getStandingCropMoisture(combine, fillType) or 0.0
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        local m = combine.spec_rh_Combine.data.moisture or 0.0
+        if m <= 0.0 and RH_MoistureAdapter and RH_MoistureAdapter.getStandingCropMoisture then
+            local fillType = combine.spec_rh_Combine.lastFillType or (combine.spec_rh_Combine.combineMemory and combine.spec_rh_Combine.combineMemory.currentCrop)
+            m = RH_MoistureAdapter.getStandingCropMoisture(combine, fillType) or 0.0
         end
         return m
     end
@@ -799,13 +799,13 @@ end
 ---@param vehicle table|nil
 ---@param fillType number|string|nil
 ---@return number|nil moisturePct
-function RHM_Api.getLiveFieldMoisture(vehicle, fillType)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and RHM_MoistureAdapter and RHM_MoistureAdapter.getLiveFieldMoisture then
-        local specRhm = combine.spec_rhm_Combine
-        local fallbackCrop = specRhm and (specRhm.lastFillType or (specRhm.combineMemory and specRhm.combineMemory.currentCrop))
+function RH_Api.getLiveFieldMoisture(vehicle, fillType)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and RH_MoistureAdapter and RH_MoistureAdapter.getLiveFieldMoisture then
+        local specRh = combine.spec_rh_Combine
+        local fallbackCrop = specRh and (specRh.lastFillType or (specRh.combineMemory and specRh.combineMemory.currentCrop))
         local targetFill = fillType or fallbackCrop
-        return RHM_MoistureAdapter.getLiveFieldMoisture(combine, targetFill)
+        return RH_MoistureAdapter.getLiveFieldMoisture(combine, targetFill)
     end
     return nil
 end
@@ -814,22 +814,22 @@ end
 ---UA: Повертає гранично допустиму вологість культури (%).
 ---@param vehicle table|nil
 ---@return number limitPct
-function RHM_Api.getMoistureLimit(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getMoistureLimit(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if spec.data and spec.data.moistureLimit and spec.data.moistureLimit > 0 then
             return spec.data.moistureLimit
         end
-        local crop = RHM_Api.getCurrentCrop(combine)
+        local crop = RH_Api.getCurrentCrop(combine)
         local fillType = spec.lastFillType
         local mType = spec.machineType or "grain"
         local isPickup = (spec.data and spec.data.isPickup == true) or false
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit then
-            return RHM_MoistureAdapter.getCropMoistureLimit(crop, fillType, mType, isPickup)
+        if RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit then
+            return RH_MoistureAdapter.getCropMoistureLimit(crop, fillType, mType, isPickup)
         end
-        if crop and crop ~= "" and crop ~= "--" and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
-            local settings = RHM_CombineSettingsDatabase:getSettingsForCrop(crop)
+        if crop and crop ~= "" and crop ~= "--" and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getSettingsForCrop then
+            local settings = RH_CombineSettingsDatabase:getSettingsForCrop(crop)
             if settings and settings.moistureLimit then
                 return settings.moistureLimit
             end
@@ -842,9 +842,9 @@ end
 ---UA: Повертає true, якщо вологість перевищує норму.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isMoistureExceeded(vehicle)
-    local m = RHM_Api.getMoisture(vehicle)
-    local lim = RHM_Api.getMoistureLimit(vehicle)
+function RH_Api.isMoistureExceeded(vehicle)
+    local m = RH_Api.getMoisture(vehicle)
+    local lim = RH_Api.getMoistureLimit(vehicle)
     if m <= 0.0 or lim <= 0.0 then return false end
     return m > lim
 end
@@ -853,19 +853,19 @@ end
 ---UA: Повертає нижню оптимальну межу вологості (minDry %) до початку втрат від пересихання.
 ---@param vehicle table|nil
 ---@return number minDryPct
-function RHM_Api.getMoistureMinDry(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getMoistureMinDry(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if spec.data and spec.data.moistureMinDry and spec.data.moistureMinDry > 0 then
             return spec.data.moistureMinDry
         end
-        local crop = RHM_Api.getCurrentCrop(combine)
+        local crop = RH_Api.getCurrentCrop(combine)
         local fillType = spec.lastFillType
         local mType = spec.machineType or "grain"
         local isPickup = (spec.data and spec.data.isPickup == true) or false
-        if RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureMinDry then
-            return RHM_MoistureAdapter.getCropMoistureMinDry(crop, fillType, mType, isPickup)
+        if RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureMinDry then
+            return RH_MoistureAdapter.getCropMoistureMinDry(crop, fillType, mType, isPickup)
         end
     end
     return 0.0
@@ -874,7 +874,7 @@ end
 ---EN: Returns current topsoil frost index (0.0 .. 1.0) from the native moisture engine.
 ---UA: Повертає поточний індекс промерзання ґрунту (0.0 .. 1.0).
 ---@return number soilFrost
-function RHM_Api.getSoilFrost()
+function RH_Api.getSoilFrost()
     local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
     return (mSys and mSys.soilFrost) or 0.0
 end
@@ -882,7 +882,7 @@ end
 ---EN: Returns current accumulated drought / over-dry index (0.0 .. 1.0) from the native moisture engine.
 ---UA: Повертає поточний індекс накопиченої засухи / пересихання (0.0 .. 1.0).
 ---@return number drynessIndex
-function RHM_Api.getDrynessIndex()
+function RH_Api.getDrynessIndex()
     local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
     return (mSys and mSys.drynessIndex) or 0.0
 end
@@ -890,15 +890,15 @@ end
 ---EN: Returns live ambient air temperature (°C) tracked by the native moisture engine.
 ---UA: Повертає поточну температуру повітря (°C), зафіксовану системою вологості.
 ---@return number tempC
-function RHM_Api.getAmbientTemperature()
+function RH_Api.getAmbientTemperature()
     local mSys = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
     return (mSys and mSys.lastTempC) or 18.0
 end
 
----EN: Returns configured moisture source mode (1 = Built-in RHM, 2 = External Sync).
----UA: Повертає налаштоване джерело вологості (1 = Вбудована RHM, 2 = Зовнішня синхронізація).
+---EN: Returns configured moisture source mode (1 = Built-in RH, 2 = External Sync).
+---UA: Повертає налаштоване джерело вологості (1 = Вбудована RH, 2 = Зовнішня синхронізація).
 ---@return number mode
-function RHM_Api.getMoistureSource()
+function RH_Api.getMoistureSource()
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (settings and settings.moistureSource == 2) and 2 or 1
 end
@@ -908,12 +908,12 @@ end
 ---@param vehicle table|nil
 ---@param fillType number|string|nil
 ---@return table|nil snapshot
-function RHM_Api.getMoistureSnapshot(vehicle, fillType)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
-        local specRhm = combine.spec_rhm_Combine
-        local fallbackCrop = specRhm and (specRhm.lastFillType or (specRhm.combineMemory and specRhm.combineMemory.currentCrop))
-        return RHM_MoistureAdapter.sampleVehicleMoistureInto({}, combine, fillType or fallbackCrop, true)
+function RH_Api.getMoistureSnapshot(vehicle, fillType)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and RH_MoistureAdapter and RH_MoistureAdapter.sampleVehicleMoistureInto then
+        local specRh = combine.spec_rh_Combine
+        local fallbackCrop = specRh and (specRh.lastFillType or (specRh.combineMemory and specRh.combineMemory.currentCrop))
+        return RH_MoistureAdapter.sampleVehicleMoistureInto({}, combine, fillType or fallbackCrop, true)
     end
     return nil
 end
@@ -922,17 +922,17 @@ end
 ---UA: Повертає локальну вологість стебла/соломи (роса/дощ, 0..100%) у позиції комбайна.
 ---@param vehicle table|nil
 ---@return number strawWetnessPct
-function RHM_Api.getStrawWetness(vehicle)
+function RH_Api.getStrawWetness(vehicle)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false then
         return 0.0
     end
-    local combine = RHM_Api.findCombine(vehicle)
-    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    local combine = RH_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data
     if data and data.strawWetnessPct ~= nil then
         return data.strawWetnessPct
     end
-    local snap = RHM_Api.getMoistureSnapshot(combine)
+    local snap = RH_Api.getMoistureSnapshot(combine)
     return (snap and snap.strawWetnessPct) or 0.0
 end
 
@@ -940,17 +940,17 @@ end
 ---UA: Повертає локальну вологість ґрунту (%) у позиції комбайна.
 ---@param vehicle table|nil
 ---@return number soilMoisturePct
-function RHM_Api.getSoilMoisture(vehicle)
+function RH_Api.getSoilMoisture(vehicle)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings
         and g_realisticHarvestManager.settings.enableMoisture == false then
         return 0.0
     end
-    local combine = RHM_Api.findCombine(vehicle)
-    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+    local combine = RH_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data
     if data and data.soilMoisturePct ~= nil then
         return data.soilMoisturePct
     end
-    local snap = RHM_Api.getMoistureSnapshot(combine)
+    local snap = RH_Api.getMoistureSnapshot(combine)
     return (snap and snap.soilMoisturePct) or 18.0
 end
 
@@ -958,13 +958,13 @@ end
 ---UA: Повертає активний режим вологості для комбайна ("grain", "soil", "surface", "forage", "windrow").
 ---@param vehicle table|nil
 ---@return string mode
-function RHM_Api.getMoistureMode(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local data = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data
+function RH_Api.getMoistureMode(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local data = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data
     if data and data.moistureMode ~= nil then
         return data.moistureMode
     end
-    local snap = RHM_Api.getMoistureSnapshot(combine)
+    local snap = RH_Api.getMoistureSnapshot(combine)
     return (snap and snap.moistureMode) or "grain"
 end
 
@@ -972,12 +972,12 @@ end
 ---UA: Повертає прогноз вікна висихання для поточної культури та позиції комбайна.
 ---@param vehicle table|nil
 ---@return table|nil forecast
-function RHM_Api.getHarvestWindowForecast(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and RHM_MoistureAdapter and RHM_MoistureAdapter.getHarvestWindowForecast then
-        local specRhm = combine.spec_rhm_Combine
-        local fallbackCrop = specRhm and (specRhm.lastFillType or (specRhm.combineMemory and specRhm.combineMemory.currentCrop))
-        return RHM_MoistureAdapter.getHarvestWindowForecast(combine, fallbackCrop)
+function RH_Api.getHarvestWindowForecast(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and RH_MoistureAdapter and RH_MoistureAdapter.getHarvestWindowForecast then
+        local specRh = combine.spec_rh_Combine
+        local fallbackCrop = specRh and (specRh.lastFillType or (specRh.combineMemory and specRh.combineMemory.currentCrop))
+        return RH_MoistureAdapter.getHarvestWindowForecast(combine, fallbackCrop)
     end
     return nil
 end
@@ -986,10 +986,10 @@ end
 ---UA: Повертає поточний рівень забур'яненості на жатці (від 0.00 до 1.00).
 ---@param vehicle table|nil
 ---@return number weedRatio
-function RHM_Api.getWeedRatio(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.weedRatio or 0.0
+function RH_Api.getWeedRatio(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.weedRatio or 0.0
     end
     return 0.0
 end
@@ -1002,10 +1002,10 @@ end
 ---UA: Повертає загальний відсоток втрат врожаю (0.0 .. 50.0 %).
 ---@param vehicle table|nil
 ---@return number totalLossPct
-function RHM_Api.getTotalCropLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.cropLoss or 0.0
+function RH_Api.getTotalCropLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.cropLoss or 0.0
     end
     return 0.0
 end
@@ -1014,18 +1014,18 @@ end
 ---UA: Псевдонім для getTotalCropLoss. Повертає загальний відсоток втрат врожаю (0.0 .. 50.0 %).
 ---@param vehicle table|nil
 ---@return number cropLossPct
-function RHM_Api.getCropLoss(vehicle)
-    return RHM_Api.getTotalCropLoss(vehicle)
+function RH_Api.getCropLoss(vehicle)
+    return RH_Api.getTotalCropLoss(vehicle)
 end
 
 ---EN: Returns crop loss percentage caused purely by engine & thresher overload.
 ---UA: Повертає втрати від фізичного перевантаження молотарки (%).
 ---@param vehicle table|nil
 ---@return number overloadLossPct
-function RHM_Api.getOverloadLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local calc = combine.spec_rhm_Combine.loadCalculator
+function RH_Api.getOverloadLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local calc = combine.spec_rh_Combine.loadCalculator
         return calc.baseLoss or calc.overloadLoss or 0.0
     end
     return 0.0
@@ -1035,10 +1035,10 @@ end
 ---UA: Повертає моментальні втрати від надмірної вологості культури (%).
 ---@param vehicle table|nil
 ---@return number moistureLossPct
-function RHM_Api.getMoistureLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.moistureLoss or 0.0
+function RH_Api.getMoistureLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator.moistureLoss or 0.0
     end
     return 0.0
 end
@@ -1047,10 +1047,10 @@ end
 ---UA: Повертає втрати від неточних налаштувань обмолоту (%).
 ---@param vehicle table|nil
 ---@return number settingsLossPct
-function RHM_Api.getSettingsLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.settingsLoss or 0.0
+function RH_Api.getSettingsLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator.settingsLoss or 0.0
     end
     return 0.0
 end
@@ -1061,10 +1061,10 @@ end
 ---@return number totalWearLoss
 ---@return number cutterWearLoss
 ---@return number combineWearLoss
-function RHM_Api.getWearLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        local calc = combine.spec_rhm_Combine.loadCalculator
+function RH_Api.getWearLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        local calc = combine.spec_rh_Combine.loadCalculator
         return calc.totalWearLoss or 0.0, calc.cutterWearLoss or 0.0, calc.combineWearLoss or 0.0
     end
     return 0.0, 0.0, 0.0
@@ -1074,10 +1074,10 @@ end
 ---UA: Повертає моментальні втрати від нахилу комбайна (%).
 ---@param vehicle table|nil
 ---@return number slopeLossPct
-function RHM_Api.getSlopeLoss(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.slopeLoss or 0.0
+function RH_Api.getSlopeLoss(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator.slopeLoss or 0.0
     end
     return 0.0
 end
@@ -1086,10 +1086,10 @@ end
 ---UA: Повертає ефективний кут нахилу корпусу молотарки (град.) з урахуванням автовирівнювання.
 ---@param vehicle table|nil
 ---@return number slopeAngleDeg
-function RHM_Api.getSlopeAngle(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getSlopeAngle(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         local calc = spec.loadCalculator
         if calc and calc.smoothedSlopeAngle ~= nil then
             return calc.smoothedSlopeAngle
@@ -1107,10 +1107,10 @@ end
 ---@return number pitchDeg
 ---@return number terrainDeg
 ---@return boolean isLevelingActive
-function RHM_Api.getSlopeTelemetry(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getSlopeTelemetry(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         local calc = spec.loadCalculator
         if calc and calc._slopeInitialized then
             return calc.smoothedSlopeAngle or 0.0,
@@ -1129,10 +1129,10 @@ end
 ---UA: Повертає рівень механічного зносу приєднаної жатки (0.0 .. 1.0).
 ---@param vehicle table|nil
 ---@return number cutterDamage
-function RHM_Api.getCutterDamage(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.lastCutterDamage or 0.0
+function RH_Api.getCutterDamage(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator.lastCutterDamage or 0.0
     end
     return 0.0
 end
@@ -1141,10 +1141,10 @@ end
 ---UA: Повертає рівень механічного зносу самого комбайна/молотарки (0.0 .. 1.0).
 ---@param vehicle table|nil
 ---@return number combineDamage
-function RHM_Api.getCombineDamage(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.loadCalculator then
-        return combine.spec_rhm_Combine.loadCalculator.lastCombineDamage or 0.0
+function RH_Api.getCombineDamage(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.loadCalculator then
+        return combine.spec_rh_Combine.loadCalculator.lastCombineDamage or 0.0
     end
     if combine and combine.getDamageAmount then
         return combine:getDamageAmount() or 0.0
@@ -1161,10 +1161,10 @@ end
 ---UA: Повертає поточні налаштування обмолоту.
 ---@param vehicle table|nil
 ---@return table
-function RHM_Api.getSettings(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
-        return combine.spec_rhm_Combine.combineMemory.currentSettings or {}
+function RH_Api.getSettings(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory then
+        return combine.spec_rh_Combine.combineMemory.currentSettings or {}
     end
     return {}
 end
@@ -1174,27 +1174,27 @@ end
 ---UA: Повертає рекомендовані налаштування для поточної культури з урахуванням живих поправок середовища.
 ---@param vehicle table|nil
 ---@return table|nil
-function RHM_Api.getOptimalSettings(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local crop = RHM_Api.getCurrentCrop(combine)
-    if crop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
+function RH_Api.getOptimalSettings(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local crop = RH_Api.getCurrentCrop(combine)
+    if crop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getSettingsForCrop then
         local context = nil
-        if combine and combine.spec_rhm_Combine then
-            local rhmSpec = combine.spec_rhm_Combine
+        if combine and combine.spec_rh_Combine then
+            local rhSpec = combine.spec_rh_Combine
             local dayTimeHours, isRaining = 12.0, false
-            if RHM_MoistureAdapter and RHM_MoistureAdapter.getEnvironmentContext then
-                dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
+            if RH_MoistureAdapter and RH_MoistureAdapter.getEnvironmentContext then
+                dayTimeHours, isRaining = RH_MoistureAdapter.getEnvironmentContext()
             end
-            local m = (rhmSpec.data and rhmSpec.data.moisture) or 0
-            local mLimit = rhmSpec.data and rhmSpec.data.moistureLimit
-            local mMinDry = rhmSpec.data and rhmSpec.data.moistureMinDry
-            local sFrost = rhmSpec.data and rhmSpec.data.soilFrost
-            local mMode = rhmSpec.data and rhmSpec.data.moistureMode
-            local strawRatio = rhmSpec.data and rhmSpec.data.strawWetnessRatio
-            local soilPct = rhmSpec.data and rhmSpec.data.soilMoisturePct
-            if m <= 0 and RHM_MoistureAdapter and RHM_MoistureAdapter.sampleVehicleMoistureInto then
-                local fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex) or (rhmSpec.combineMemory and rhmSpec.combineMemory.currentCrop)
-                local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(nil, combine, fillType, false)
+            local m = (rhSpec.data and rhSpec.data.moisture) or 0
+            local mLimit = rhSpec.data and rhSpec.data.moistureLimit
+            local mMinDry = rhSpec.data and rhSpec.data.moistureMinDry
+            local sFrost = rhSpec.data and rhSpec.data.soilFrost
+            local mMode = rhSpec.data and rhSpec.data.moistureMode
+            local strawRatio = rhSpec.data and rhSpec.data.strawWetnessRatio
+            local soilPct = rhSpec.data and rhSpec.data.soilMoisturePct
+            if m <= 0 and RH_MoistureAdapter and RH_MoistureAdapter.sampleVehicleMoistureInto then
+                local fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex) or (rhSpec.combineMemory and rhSpec.combineMemory.currentCrop)
+                local sample = RH_MoistureAdapter.sampleVehicleMoistureInto(nil, combine, fillType, false)
                 if sample then
                     m = sample.primaryMoisturePct or 0
                     mLimit = sample.moistureLimitPct or mLimit
@@ -1206,7 +1206,7 @@ function RHM_Api.getOptimalSettings(vehicle)
                 end
             end
             context = {
-                machineType = rhmSpec.machineType or "grain",
+                machineType = rhSpec.machineType or "grain",
                 moisture = m,
                 moistureLimit = mLimit,
                 moistureMinDry = mMinDry,
@@ -1214,16 +1214,16 @@ function RHM_Api.getOptimalSettings(vehicle)
                 moistureMode = mMode,
                 strawWetnessRatio = strawRatio,
                 soilMoisturePct = soilPct,
-                yield = (rhmSpec.data and rhmSpec.data.yield) or 0,
-                weedRatio = (rhmSpec.data and rhmSpec.data.weedRatio) or 0,
-                isPickup = (rhmSpec.data and rhmSpec.data.isPickup) or false,
-                fillType = rhmSpec.lastFillType or (rhmSpec.trip and rhmSpec.trip.fillTypeIndex),
-                fruitType = rhmSpec.lastFruitType,
+                yield = (rhSpec.data and rhSpec.data.yield) or 0,
+                weedRatio = (rhSpec.data and rhSpec.data.weedRatio) or 0,
+                isPickup = (rhSpec.data and rhSpec.data.isPickup) or false,
+                fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex),
+                fruitType = rhSpec.lastFruitType,
                 dayTime = dayTimeHours,
                 isRaining = isRaining,
             }
         end
-        return RHM_CombineSettingsDatabase:getSettingsForCrop(crop, context)
+        return RH_CombineSettingsDatabase:getSettingsForCrop(crop, context)
     end
     return nil
 end
@@ -1232,10 +1232,10 @@ end
 ---UA: Повертає коефіцієнт ефективності обмолоту (0.25 .. 1.0).
 ---@param vehicle table|nil
 ---@return number|nil efficiency or nil if unmanaged
-function RHM_Api.getSettingsEfficiency(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine then
-        local spec = combine.spec_rhm_Combine
+function RH_Api.getSettingsEfficiency(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine then
+        local spec = combine.spec_rh_Combine
         if not combine.isServer and spec.data and spec.data.settingsEfficiency ~= nil then
             return spec.data.settingsEfficiency
         end
@@ -1250,12 +1250,12 @@ end
 ---UA: Повертає ефективний режим керування: "AUTO" коли комбайном Tier 4 керує ШІ-помічник, інакше "MANUAL".
 ---@param vehicle table|nil
 ---@return string|nil mode ("MANUAL", "AUTO") or nil if unmanaged
-function RHM_Api.getSettingsMode(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory then
-        local pkgLevel = combine.spec_rhm_Combine.packageLevel or 1
-        local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(combine)
-        local isAutoTrim = combine.spec_rhm_Combine.combineMemory.playerAutoTrim == true
+function RH_Api.getSettingsMode(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory then
+        local pkgLevel = combine.spec_rh_Combine.packageLevel or 1
+        local isAi = RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(combine)
+        local isAutoTrim = combine.spec_rh_Combine.combineMemory.playerAutoTrim == true
         return (pkgLevel >= 4 and (isAi or isAutoTrim)) and "AUTO" or "MANUAL"
     end
     return nil
@@ -1269,13 +1269,13 @@ end
 ---UA: Повертає true, якщо комбайн керується наймитом або системою автопілота.
 ---@param vehicle table|nil
 ---@return boolean|nil isAiActive or nil if unmanaged
-function RHM_Api.isAiWorkerActive(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if not combine or not combine.spec_rhm_Combine then
+function RH_Api.isAiWorkerActive(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if not combine or not combine.spec_rh_Combine then
         return nil
     end
-    if rhm_Combine and rhm_Combine.isAiWorkerActive then
-        return rhm_Combine.isAiWorkerActive(combine)
+    if RH_Combine and RH_Combine.isAiWorkerActive then
+        return RH_Combine.isAiWorkerActive(combine)
     end
     if combine.getIsAIActive then
         return combine:getIsAIActive()
@@ -1287,17 +1287,17 @@ end
 -- 10. EVENT DISPATCHER & LISTENER SUBSCRIPTIONS
 -- ============================================================================
 
----EN: Registers a callback listener for RHM events.
+---EN: Registers a callback listener for RH events.
 ---    Supported events: "onOverload", "onCropChanged", "onSettingsChanged".
----UA: Реєструє функцію зворотного виклику (callback) на події RHM.
+---UA: Реєструє функцію зворотного виклику (callback) на події RH.
 ---@param eventName string
 ---@param callback function
-function RHM_Api.registerEventListener(eventName, callback)
+function RH_Api.registerEventListener(eventName, callback)
     if type(eventName) ~= "string" or type(callback) ~= "function" then
         return
     end
-    RHM_Api.listeners[eventName] = RHM_Api.listeners[eventName] or {}
-    table.insert(RHM_Api.listeners[eventName], callback)
+    RH_Api.listeners[eventName] = RH_Api.listeners[eventName] or {}
+    table.insert(RH_Api.listeners[eventName], callback)
 end
 
 ---EN: Lets a mod that simulates machine wear replace the wear RH reads from the game.
@@ -1308,8 +1308,8 @@ end
 ---UA: Дозволяє моду, що симулює знос техніки, замінити знос, який RH читає з гри.
 ---    Провайдер — таблиця необов'язкових функцій; кожна отримує комбайн і повертає nil, щоб залишити значення RH.
 ---@param provider table|nil nil removes the provider
-function RHM_Api.registerWearProvider(provider)
-    RHM_Api.wearProvider = provider
+function RH_Api.registerWearProvider(provider)
+    RH_Api.wearProvider = provider
 end
 
 ---EN: Returns a value of the registered wear provider, nil without a provider or a value.
@@ -1317,8 +1317,8 @@ end
 ---@param name string provider function name
 ---@param vehicle table combine
 ---@return number|nil
-function RHM_Api.getWearProviderValue(name, vehicle)
-    local provider = RHM_Api.wearProvider
+function RH_Api.getWearProviderValue(name, vehicle)
+    local provider = RH_Api.wearProvider
     if provider == nil or type(provider[name]) ~= "function" then
         return nil
     end
@@ -1328,18 +1328,18 @@ end
 ---EN: Registers an external moisture provider table used when Moisture Source is set to External Sync.
 ---    Accepts either (providerTable) or (idString, providerTable). Higher `priority` wins (default 100).
 ---    Optional callbacks: getMoistureAtPosition, getVehicleMoisture, getObjectMoisture,
----    getCropMoistureLimit, getCropMoistureMinDry. Return nil from any callback to fall back to RHM.
+---    getCropMoistureLimit, getCropMoistureMinDry. Return nil from any callback to fall back to RH.
 ---    Native SOIL and FORAGE channels stay protected unless supportsSoil / supportsForage is true.
 ---UA: Реєструє таблицю зовнішнього провайдера вологості для режиму External Sync.
 ---    Приймає (providerTable) або (idString, providerTable). Вищий `priority` має перевагу (за замовч. 100).
----    Необов'язкові callback-и повертають nil для fallback на RHM; канали SOIL/FORAGE захищені без прапорців.
+---    Необов'язкові callback-и повертають nil для fallback на RH; канали SOIL/FORAGE захищені без прапорців.
 ---@param idOrProvider string|table
 ---@param provider table|nil
 ---@return boolean ok
 ---@return string|nil providerId
-function RHM_Api.registerMoistureProvider(idOrProvider, provider)
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.registerProvider ~= nil then
-        return RHM_MoistureAdapter.registerProvider(idOrProvider, provider)
+function RH_Api.registerMoistureProvider(idOrProvider, provider)
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.registerProvider ~= nil then
+        return RH_MoistureAdapter.registerProvider(idOrProvider, provider)
     end
     return false, nil
 end
@@ -1348,9 +1348,9 @@ end
 ---UA: Видаляє раніше зареєстрованого зовнішнього провайдера вологості за ID або посиланням на таблицю.
 ---@param idOrProvider string|table
 ---@return boolean removed
-function RHM_Api.unregisterMoistureProvider(idOrProvider)
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.unregisterProvider ~= nil then
-        return RHM_MoistureAdapter.unregisterProvider(idOrProvider)
+function RH_Api.unregisterMoistureProvider(idOrProvider)
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.unregisterProvider ~= nil then
+        return RH_MoistureAdapter.unregisterProvider(idOrProvider)
     end
     return false
 end
@@ -1359,34 +1359,34 @@ end
 ---UA: Повертає найпріоритетнішого зареєстрованого API-провайдера вологості та його ID, або nil.
 ---@return table|nil provider
 ---@return string|nil providerId
-function RHM_Api.getMoistureProvider()
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getRegisteredProvider ~= nil then
-        return RHM_MoistureAdapter.getRegisteredProvider()
+function RH_Api.getMoistureProvider()
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.getRegisteredProvider ~= nil then
+        return RH_MoistureAdapter.getRegisteredProvider()
     end
     return nil, nil
 end
 
 ---EN: Returns the currently active moisture source kind, provider ID, and whether External Sync is active.
 ---UA: Повертає тип активного джерела вологості, ID провайдера та чи активний режим External Sync.
----@return string sourceKind ("rhm", "api", "global", or "grain")
+---@return string sourceKind ("rh", "api", "global", or "grain")
 ---@return string providerId
 ---@return boolean isExternalActive
-function RHM_Api.getActiveMoistureSource()
-    if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.getActiveSourceInfo ~= nil then
-        return RHM_MoistureAdapter.getActiveSourceInfo()
+function RH_Api.getActiveMoistureSource()
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.getActiveSourceInfo ~= nil then
+        return RH_MoistureAdapter.getActiveSourceInfo()
     end
-    return "rhm", "rhm", false
+    return "rh", "rh", false
 end
 
 ---EN: Unregisters an existing callback listener.
 ---UA: Видаляє раніше зареєстрований callback.
 ---@param eventName string
 ---@param callback function
-function RHM_Api.unregisterEventListener(eventName, callback)
-    if RHM_Api.listeners[eventName] == nil then return end
-    for i, fn in ipairs(RHM_Api.listeners[eventName]) do
+function RH_Api.unregisterEventListener(eventName, callback)
+    if RH_Api.listeners[eventName] == nil then return end
+    for i, fn in ipairs(RH_Api.listeners[eventName]) do
         if fn == callback then
-            table.remove(RHM_Api.listeners[eventName], i)
+            table.remove(RH_Api.listeners[eventName], i)
             break
         end
     end
@@ -1396,8 +1396,8 @@ end
 ---UA: Безпечно розсилає подію зареєстрованим слухачам.
 ---@param eventName string
 ---@param ... any
-function RHM_Api.dispatch(eventName, ...)
-    local list = RHM_Api.listeners[eventName]
+function RH_Api.dispatch(eventName, ...)
+    local list = RH_Api.listeners[eventName]
     if list == nil then return end
     for _, callback in ipairs(list) do
         callback(...)
@@ -1410,16 +1410,16 @@ end
 
 ---EN: Returns the singleton HarvestTracker instance.
 ---UA: Повертає синглтон-екземпляр трекера збору врожаю.
-function RHM_Api.getHarvestTracker()
+function RH_Api.getHarvestTracker()
     return g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
 end
 
 ---EN: Returns the active field trip odometer data for a given farm.
 ---UA: Повертає дані активного одометра поля для заданої ферми.
-function RHM_Api.getFarmTrip(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmTrip(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker then
-        local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
+        local farm = tracker:getFarmData(farmId or RH_Api.getActiveFarmId())
         return farm and farm.currentTrip
     end
     return nil
@@ -1429,23 +1429,23 @@ end
 ---UA: Повертає дані одометра поля для конкретного комбайна.
 ---@param vehicle table|nil
 ---@return table|nil trip
-function RHM_Api.getCombineTrip(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
+function RH_Api.getCombineTrip(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
     if not combine then return nil end
-    local sTrip = combine.spec_rhm_Combine and combine.spec_rhm_Combine.trip
+    local sTrip = combine.spec_rh_Combine and combine.spec_rh_Combine.trip
     if sTrip and ((sTrip.harvestedLiters and sTrip.harvestedLiters > 0) or (sTrip.harvestedAreaHa and sTrip.harvestedAreaHa > 0.001) or (sTrip.sessionDuration and sTrip.sessionDuration > 0)) then
         return sTrip
     end
-    local tracker = RHM_Api.getHarvestTracker()
+    local tracker = RH_Api.getHarvestTracker()
     if tracker then
-        local farmId = (combine.getOwnerFarmId and combine:getOwnerFarmId()) or RHM_Api.getActiveFarmId()
+        local farmId = (combine.getOwnerFarmId and combine:getOwnerFarmId()) or RH_Api.getActiveFarmId()
         local farm = tracker:getFarmData(farmId)
-        local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(combine)) or combine.configFileName or
+        local machineKey = (RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(combine)) or combine.configFileName or
             (combine.getFullName and combine:getFullName()) or "Harvester"
         if farm and farm.combineTrips then
             if farm.combineTrips[machineKey] then
-                if combine.spec_rhm_Combine then
-                    combine.spec_rhm_Combine.trip = farm.combineTrips[machineKey]
+                if combine.spec_rh_Combine then
+                    combine.spec_rh_Combine.trip = farm.combineTrips[machineKey]
                 end
                 return farm.combineTrips[machineKey]
             end
@@ -1462,19 +1462,19 @@ end
 ---EN: Resolves the combine harvester currently occupied or driven by the local player.
 ---UA: Визначає комбайн, в якому зараз сидить або яким керує локальний гравець.
 ---@return table|nil combine
-function RHM_Api.findPlayerEnteredCombine()
-    if RHM_HarvestTracker and RHM_HarvestTracker.findPlayerEnteredCombine then
-        return RHM_HarvestTracker.findPlayerEnteredCombine()
+function RH_Api.findPlayerEnteredCombine()
+    if RH_HarvestTracker and RH_HarvestTracker.findPlayerEnteredCombine then
+        return RH_HarvestTracker.findPlayerEnteredCombine()
     end
     return nil
 end
 
 ---EN: Returns fleet statistics for all harvesters of a given farm.
 ---UA: Повертає статистику парку комбайнів для заданої ферми.
-function RHM_Api.getFarmFleetStats(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmFleetStats(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker then
-        local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
+        local farm = tracker:getFarmData(farmId or RH_Api.getActiveFarmId())
         return farm and farm.fleetStats
     end
     return nil
@@ -1482,28 +1482,28 @@ end
 
 ---EN: Returns whether a combine is rented via contract mission or leased from dealership.
 ---UA: Повертає, чи орендовано комбайн під контракт чи взято в лізинг у магазині.
-function RHM_Api.getVehicleRentalState(vehicle)
-    if RHM_HarvestTracker and RHM_HarvestTracker.getVehicleRentalState then
-        return RHM_HarvestTracker.getVehicleRentalState(vehicle)
+function RH_Api.getVehicleRentalState(vehicle)
+    if RH_HarvestTracker and RH_HarvestTracker.getVehicleRentalState then
+        return RH_HarvestTracker.getVehicleRentalState(vehicle)
     end
     return false, false
 end
 
 ---EN: Returns true if combine belongs to a contract mission.
 ---UA: Повертає true, якщо комбайн належить до контрактної місії.
-function RHM_Api.isMissionCombine(vehicle)
-    if RHM_HarvestTracker and RHM_HarvestTracker.isMissionCombine then
-        return RHM_HarvestTracker.isMissionCombine(vehicle)
+function RH_Api.isMissionCombine(vehicle)
+    if RH_HarvestTracker and RH_HarvestTracker.isMissionCombine then
+        return RH_HarvestTracker.isMissionCombine(vehicle)
     end
     return false
 end
 
 ---EN: Returns historical multi-season field harvest entries for a given farm.
 ---UA: Повертає історію збору врожаю за попередні сезони для заданої ферми.
-function RHM_Api.getFarmHistory(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmHistory(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker then
-        local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
+        local farm = tracker:getFarmData(farmId or RH_Api.getActiveFarmId())
         return farm and farm.seasonHistory
     end
     return nil
@@ -1511,16 +1511,16 @@ end
 
 ---EN: Calculates efficiency rank grade (A, B, C, D) from loss percentage.
 ---UA: Розраховує ранг ефективності (A, B, C, D) за відсотком втрат.
-function RHM_Api.getEfficiencyRank(lossPct)
-    return RHM_HarvestTracker.calculateEfficiencyRank(lossPct)
+function RH_Api.getEfficiencyRank(lossPct)
+    return RH_HarvestTracker.calculateEfficiencyRank(lossPct)
 end
 
 ---EN: Requests a reset of the trip odometer for a given farm.
 ---UA: Запитує скидання одометра поля для заданої ферми.
-function RHM_Api.resetFarmTrip(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.resetFarmTrip(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker then
-        local resolvedFarmId = farmId or RHM_Api.getActiveFarmId()
+        local resolvedFarmId = farmId or RH_Api.getActiveFarmId()
         if resolvedFarmId == nil or resolvedFarmId <= 0
             or (FarmManager ~= nil and resolvedFarmId == FarmManager.SPECTATOR_FARM_ID) then
             return false
@@ -1528,7 +1528,7 @@ function RHM_Api.resetFarmTrip(farmId)
         if g_currentMission and not g_currentMission:getIsServer() then
             local connection = g_client and g_client:getServerConnection()
             if not connection then return false end
-            connection:sendEvent(RHM_HarvestResetTripEvent.new(resolvedFarmId, nil))
+            connection:sendEvent(RH_HarvestResetTripEvent.new(resolvedFarmId, nil))
             return true
         end
         return tracker:resetTrip(resolvedFarmId, nil)
@@ -1538,30 +1538,30 @@ end
 
 ---EN: Returns list of recorded season years plus 'ALL' for a given farm.
 ---UA: Повертає список доступних сезонів та 'ALL' для заданої ферми.
-function RHM_Api.getAvailableSeasons(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getAvailableSeasons(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker and tracker.getAvailableYears then
-        return tracker:getAvailableYears(farmId or RHM_Api.getActiveFarmId())
+        return tracker:getAvailableYears(farmId or RH_Api.getActiveFarmId())
     end
     return { 1, "ALL" }
 end
 
 ---EN: Returns comprehensive aggregate telemetry, harvest throughput, and finances for a specific season.
 ---UA: Повертає повний підсумок намолоту, площі, втрат та телеметрії для обраного сезону.
-function RHM_Api.getFarmSeasonSummary(farmId, year)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmSeasonSummary(farmId, year)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker and tracker.getSeasonSummary then
-        return tracker:getSeasonSummary(farmId or RHM_Api.getActiveFarmId(), year)
+        return tracker:getSeasonSummary(farmId or RH_Api.getActiveFarmId(), year)
     end
     return nil
 end
 
 ---EN: Returns all-time historical harvest totals and performance metrics across all seasons.
 ---UA: Повертає агреговані підсумки жнив за весь час (усі сезони разом) для заданої ферми.
-function RHM_Api.getFarmAllTimeSummary(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmAllTimeSummary(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker and tracker.getSeasonSummary then
-        return tracker:getSeasonSummary(farmId or RHM_Api.getActiveFarmId(), "ALL")
+        return tracker:getSeasonSummary(farmId or RH_Api.getActiveFarmId(), "ALL")
     end
     return nil
 end
@@ -1571,9 +1571,9 @@ end
 ---@param fieldId number
 ---@param farmId number|nil
 ---@return boolean
-function RHM_Api.isContractField(fieldId, farmId)
-    if RHM_HarvestTracker and RHM_HarvestTracker.isContractField then
-        return RHM_HarvestTracker.isContractField(fieldId, farmId or RHM_Api.getActiveFarmId())
+function RH_Api.isContractField(fieldId, farmId)
+    if RH_HarvestTracker and RH_HarvestTracker.isContractField then
+        return RH_HarvestTracker.isContractField(fieldId, farmId or RH_Api.getActiveFarmId())
     end
     return false
 end
@@ -1582,10 +1582,10 @@ end
 ---UA: Повертає список полів ферми та контрактних місій із накопиченою телеметрією збору врожаю.
 ---@param farmId number|nil
 ---@return table
-function RHM_Api.getFarmFields(farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFarmFields(farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker and tracker.getFarmFields then
-        return tracker:getFarmFields(farmId or RHM_Api.getActiveFarmId())
+        return tracker:getFarmFields(farmId or RH_Api.getActiveFarmId())
     end
     return {}
 end
@@ -1595,9 +1595,9 @@ end
 ---@param fieldId number
 ---@param farmId number|nil
 ---@return table|nil
-function RHM_Api.getFieldStats(fieldId, farmId)
-    local tracker = RHM_Api.getHarvestTracker()
-    local resolvedFarmId = farmId or RHM_Api.getActiveFarmId()
+function RH_Api.getFieldStats(fieldId, farmId)
+    local tracker = RH_Api.getHarvestTracker()
+    local resolvedFarmId = farmId or RH_Api.getActiveFarmId()
     if tracker and fieldId and fieldId ~= 0 then
         local farm = tracker:getFarmData(resolvedFarmId)
         if farm and farm.fieldStats and farm.fieldStats[fieldId] then
@@ -1626,10 +1626,10 @@ end
 ---@param fieldId number
 ---@param farmId number|nil
 ---@return string factor Dominant loss factor or "none"
-function RHM_Api.getFieldDominantLossFactor(fieldId, farmId)
-    local fStat = RHM_Api.getFieldStats(fieldId, farmId)
-    if fStat and fStat.reasons and RHM_HarvestTracker and RHM_HarvestTracker.getDominantLossFactor then
-        return RHM_HarvestTracker.getDominantLossFactor(fStat.reasons) or "none"
+function RH_Api.getFieldDominantLossFactor(fieldId, farmId)
+    local fStat = RH_Api.getFieldStats(fieldId, farmId)
+    if fStat and fStat.reasons and RH_HarvestTracker and RH_HarvestTracker.getDominantLossFactor then
+        return RH_HarvestTracker.getDominantLossFactor(fStat.reasons) or "none"
     end
     return "none"
 end
@@ -1642,9 +1642,9 @@ end
 ---@return table|nil field
 ---@return number fieldId
 ---@return number farmlandId
-function RHM_Api.getFieldAtWorldPosition(wx, wz, vehicle)
-    if RHM_HarvestTracker and RHM_HarvestTracker.getFieldAtWorldPosition then
-        return RHM_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
+function RH_Api.getFieldAtWorldPosition(wx, wz, vehicle)
+    if RH_HarvestTracker and RH_HarvestTracker.getFieldAtWorldPosition then
+        return RH_HarvestTracker.getFieldAtWorldPosition(wx, wz, vehicle)
     end
     return nil, 0, 0
 end
@@ -1653,8 +1653,8 @@ end
 ---UA: Повертає загальну витрату дизельного пального (у літрах) конкретним комбайном за поточну сесію.
 ---@param vehicle table|nil
 ---@return number fuelUsedL
-function RHM_Api.getCombineFuelUsed(vehicle)
-    local trip = RHM_Api.getCombineTrip(vehicle)
+function RH_Api.getCombineFuelUsed(vehicle)
+    local trip = RH_Api.getCombineTrip(vehicle)
     if trip then
         return trip.fuelUsedL or 0
     end
@@ -1666,12 +1666,12 @@ end
 ---@param vehicle table|nil
 ---@return number lPerHa
 ---@return number lPerTon
-function RHM_Api.getCombineFuelRate(vehicle)
-    local trip = RHM_Api.getCombineTrip(vehicle)
+function RH_Api.getCombineFuelRate(vehicle)
+    local trip = RH_Api.getCombineTrip(vehicle)
     if trip then
         local fuelL = trip.fuelUsedL or 0
         local areaHa = trip.harvestedAreaHa or 0.0
-        local cDensity = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter and RHM_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
+        local cDensity = (RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter and RH_UnitConverter.getCropDensityTonsPerLiter(trip.fillTypeIndex or trip.cropName)) or 0.00075
         local massTons = (trip.harvestedMassKg and trip.harvestedMassKg > 0) and (trip.harvestedMassKg / 1000.0) or ((trip.harvestedLiters or 0) * cDensity)
         local lPerHa = (areaHa > 0.01) and (fuelL / areaHa) or 0
         local lPerTon = (massTons > 0.01) and (fuelL / massTons) or 0
@@ -1686,10 +1686,10 @@ end
 ---@param farmId number|nil
 ---@return number masterFieldId
 ---@return table members
-function RHM_Api.getFieldCluster(fieldId, farmId)
-    local tracker = RHM_Api.getHarvestTracker()
+function RH_Api.getFieldCluster(fieldId, farmId)
+    local tracker = RH_Api.getHarvestTracker()
     if tracker and fieldId and fieldId ~= 0 then
-        local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
+        local farm = tracker:getFarmData(farmId or RH_Api.getActiveFarmId())
         if farm then
             local masterId = (farm.fieldClusterMembers and farm.fieldClusterMembers[fieldId]) or fieldId
             local members = (farm.fieldClusters and farm.fieldClusters[masterId] and farm.fieldClusters[masterId].members) or { [masterId] = true }
@@ -1709,9 +1709,9 @@ end
 ---@param fieldId number
 ---@param farmId number|nil
 ---@return number nominalAreaHa
-function RHM_Api.getFieldNominalArea(fieldId, farmId)
-    if RHM_HarvestTracker and RHM_HarvestTracker.getFieldNominalAreaHa then
-        return RHM_HarvestTracker.getFieldNominalAreaHa(fieldId, nil, nil, farmId or RHM_Api.getActiveFarmId()) or 0
+function RH_Api.getFieldNominalArea(fieldId, farmId)
+    if RH_HarvestTracker and RH_HarvestTracker.getFieldNominalAreaHa then
+        return RH_HarvestTracker.getFieldNominalAreaHa(fieldId, nil, nil, farmId or RH_Api.getActiveFarmId()) or 0
     end
     return 0
 end
@@ -1721,8 +1721,8 @@ end
 ---@param fieldId number
 ---@param farmId number|nil
 ---@return table ledger
-function RHM_Api.getFieldEconomicLedger(fieldId, farmId)
-    local fStat = RHM_Api.getFieldStats(fieldId, farmId)
+function RH_Api.getFieldEconomicLedger(fieldId, farmId)
+    local fStat = RH_Api.getFieldStats(fieldId, farmId)
     if fStat then
         return {
             grossRevenue = fStat.grossRevenue or 0,
@@ -1748,54 +1748,54 @@ end
 ---EN: Returns the currently active unit system (1=Metric, 2=Imperial, 3=Bushels).
 ---UA: Повертає поточно активну систему одиниць вимірювання (1=Метрична, 2=Імперська, 3=Бушелі).
 ---@return number
-function RHM_Api.getUnitSystem()
-    if RHM_UnitConverter and RHM_UnitConverter.getActiveSystem then
-        return RHM_UnitConverter.getActiveSystem()
+function RH_Api.getUnitSystem()
+    if RH_UnitConverter and RH_UnitConverter.getActiveSystem then
+        return RH_UnitConverter.getActiveSystem()
     end
     return 1
 end
 
 ---EN: Formats a speed value with unit label ("km/h" or "mph").
 ---UA: Форматує швидкість з підписом одиниці ("км/год" або "миль/год").
-function RHM_Api.formatSpeed(kmh, system)
-    if RHM_UnitConverter and RHM_UnitConverter.formatSpeed then
-        return RHM_UnitConverter.formatSpeed(kmh, system)
+function RH_Api.formatSpeed(kmh, system)
+    if RH_UnitConverter and RH_UnitConverter.formatSpeed then
+        return RH_UnitConverter.formatSpeed(kmh, system)
     end
     return string.format("%.1f km/h", kmh or 0)
 end
 
 ---EN: Formats an area value with unit label ("ha" or "ac").
 ---UA: Форматує площу з підписом одиниці ("га" або "акр").
-function RHM_Api.formatArea(hectares, system)
-    if RHM_UnitConverter and RHM_UnitConverter.formatArea then
-        return RHM_UnitConverter.formatArea(hectares, system)
+function RH_Api.formatArea(hectares, system)
+    if RH_UnitConverter and RH_UnitConverter.formatArea then
+        return RH_UnitConverter.formatArea(hectares, system)
     end
     return string.format("%.2f ha", hectares or 0)
 end
 
 ---EN: Formats a yield value with unit label ("t/ha", "t/ac", or "bu/ac").
 ---UA: Форматує врожайність з підписом одиниці ("т/га", "т/акр" або "буш/акр").
-function RHM_Api.formatYield(tPerHa, system, fruitType)
-    if RHM_UnitConverter and RHM_UnitConverter.formatYield then
-        return RHM_UnitConverter.formatYield(tPerHa, system, fruitType)
+function RH_Api.formatYield(tPerHa, system, fruitType)
+    if RH_UnitConverter and RH_UnitConverter.formatYield then
+        return RH_UnitConverter.formatYield(tPerHa, system, fruitType)
     end
     return string.format("%.2f t/ha", tPerHa or 0)
 end
 
 ---EN: Formats a mass value with unit label ("t", "tn", or "bu").
 ---UA: Форматує масу з підписом одиниці ("т", "тон" або "буш").
-function RHM_Api.formatMass(tonnes, system, fruitType, liters)
-    if RHM_UnitConverter and RHM_UnitConverter.formatMass then
-        return RHM_UnitConverter.formatMass(tonnes, system, fruitType, liters)
+function RH_Api.formatMass(tonnes, system, fruitType, liters)
+    if RH_UnitConverter and RH_UnitConverter.formatMass then
+        return RH_UnitConverter.formatMass(tonnes, system, fruitType, liters)
     end
     return string.format("%.1f t", tonnes or 0)
 end
 
 ---EN: Formats a cutter/header width with unit label ("m" or "ft").
 ---UA: Форматує ширину жатки з підписом одиниці ("м" або "фут").
-function RHM_Api.formatWidth(meters, system)
-    if RHM_UnitConverter and RHM_UnitConverter.formatWidth then
-        return RHM_UnitConverter.formatWidth(meters, system)
+function RH_Api.formatWidth(meters, system)
+    if RH_UnitConverter and RH_UnitConverter.formatWidth then
+        return RH_UnitConverter.formatWidth(meters, system)
     end
     return string.format("%.1f m", meters or 0)
 end
@@ -1807,35 +1807,35 @@ end
 ---EN: Returns true if dynamic crop loss simulation is enabled in mod settings.
 ---UA: Повертає true, якщо симуляція втрат врожаю увімкнена в налаштуваннях.
 ---@return boolean
-function RHM_Api.isCropLossEnabled()
+function RH_Api.isCropLossEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss ~= false) or false
 end
 
 ---EN: Returns true if moisture difficulty simulation is enabled.
 ---UA: Повертає true, якщо симуляція вологості увімкнена.
 ---@return boolean
-function RHM_Api.isMoistureEnabled()
+function RH_Api.isMoistureEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture ~= false) or false
 end
 
 ---EN: Returns true if dynamic motor speed limit enforcement is enabled.
 ---UA: Повертає true, якщо динамічне обмеження швидкості увімкнено.
 ---@return boolean
-function RHM_Api.isSpeedLimitEnabled()
+function RH_Api.isSpeedLimitEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSpeedLimit ~= false) or false
 end
 
 ---EN: Returns the active speed governor mode (1=Predictive PI, 2=Tier-Based, 3=Classic).
 ---UA: Повертає активний режим регулятора швидкості (1=Predictive PI, 2=Tier-Based, 3=Classic).
 ---@return number speedGovernorMode
-function RHM_Api.getSpeedGovernorMode()
+function RH_Api.getSpeedGovernorMode()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
 end
 
 ---EN: Returns electronics tier progression mode (1=Realistic Progression, 2=Free Telemetry).
 ---UA: Повертає режим прогресії датчиків по тірах (1=Реалістична прогресія, 2=Вільна телеметрія).
 ---@return number tierProgressionMode
-function RHM_Api.getTierProgressionMode()
+function RH_Api.getTierProgressionMode()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.tierProgressionMode == 2) and 2 or 1
 end
@@ -1843,14 +1843,14 @@ end
 ---EN: Returns calibration terminal style (always 2=OEM Terminal; Classic removed).
 ---UA: Повертає стиль терміналу калібрування (завжди 2=OEM-термінал; Classic видалено).
 ---@return number terminalStyle
-function RHM_Api.getTerminalStyle()
+function RH_Api.getTerminalStyle()
     return 2
 end
 
 ---EN: Returns motor power difficulty (1=Arcade, 2=Normal, 3=Realistic).
 ---UA: Повертає складність потужності двигуна (1=Аркада, 2=Нормальна, 3=Реалістична).
 ---@return number
-function RHM_Api.getMotorDifficulty()
+function RH_Api.getMotorDifficulty()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.difficultyMotor) or 2
 end
@@ -1858,7 +1858,7 @@ end
 ---EN: Returns crop loss penalty difficulty (1=Arcade, 2=Normal, 3=Realistic).
 ---UA: Повертає складність штрафу втрат врожаю (1=Аркада, 2=Нормальна, 3=Реалістична).
 ---@return number
-function RHM_Api.getLossDifficulty()
+function RH_Api.getLossDifficulty()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.difficultyLoss) or 2
 end
@@ -1866,7 +1866,7 @@ end
 ---EN: Returns AI helper tuning mode (1=Keep Player Settings, 2=Always Auto-Tune, 3=Disabled).
 ---UA: Повертає режим налаштування комбайна ШІ (1=Зберігати гравця, 2=Авто, 3=Вимкнено).
 ---@return number
-function RHM_Api.getAiHelperTuning()
+function RH_Api.getAiHelperTuning()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.aiHelperTuning) or 1
 end
@@ -1874,7 +1874,7 @@ end
 ---EN: Returns trip auto-reset mode (1=Smart Field/Crop, 2=Crop Only, 3=Disabled).
 ---UA: Повертає режим автоскидання одометра (1=Розумне, 2=Тільки культура, 3=Вимкнено).
 ---@return number
-function RHM_Api.getAutoResetTripMode()
+function RH_Api.getAutoResetTripMode()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.autoResetTripMode) or 1
 end
@@ -1882,7 +1882,7 @@ end
 ---EN: Returns true if independent header launch is enabled.
 ---UA: Повертає true, якщо увімкнено незалежний запуск жатки.
 ---@return boolean
-function RHM_Api.isIndependentLaunchEnabled()
+function RH_Api.isIndependentLaunchEnabled()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.enableIndependentLaunch == true) or false
 end
@@ -1890,7 +1890,7 @@ end
 ---EN: Returns combine clogging mode (1=Off, 2=Reverse Only, 3=Realistic).
 ---UA: Повертає режим забивання комбайна (1=Вимкнено, 2=Реверс, 3=Реалістичний).
 ---@return number
-function RHM_Api.getCloggingMode()
+function RH_Api.getCloggingMode()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.cloggingMode) or 2
 end
@@ -1898,7 +1898,7 @@ end
 ---EN: Returns clogging accumulation sensitivity (1=Low, 2=Standard, 3=High).
 ---UA: Повертає чутливість накопичення забивання (1=Низька, 2=Стандарт, 3=Висока).
 ---@return number
-function RHM_Api.getClogSensitivity()
+function RH_Api.getClogSensitivity()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.clogSensitivity) or 2
 end
@@ -1906,7 +1906,7 @@ end
 ---EN: Returns clogging factor mode (1=Overload Only, 2=All Factors).
 ---UA: Повертає режим факторів забивання (1=Лише перевантаження, 2=Усі фактори).
 ---@return number
-function RHM_Api.getClogFactors()
+function RH_Api.getClogFactors()
     local s = g_realisticHarvestManager and g_realisticHarvestManager.settings
     return (s and s.clogFactors) or 2
 end
@@ -1915,9 +1915,9 @@ end
 ---UA: Повертає true, якщо увімкнений Auto-Trim для гравця на комбайні Tier 4.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isPlayerAutoTrimEnabled(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local spec = combine and combine.spec_rhm_Combine
+function RH_Api.isPlayerAutoTrimEnabled(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rh_Combine
     if not spec or (spec.packageLevel or 1) < 4 then return false end
     return spec.combineMemory ~= nil and spec.combineMemory.playerAutoTrim == true
 end
@@ -1926,9 +1926,9 @@ end
 ---UA: Повертає true, якщо увімкнений захист Anti-Slug на комбайні Tier 4.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isAntiSlugEnabled(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local spec = combine and combine.spec_rhm_Combine
+function RH_Api.isAntiSlugEnabled(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rh_Combine
     if not spec or (spec.packageLevel or 1) < 4 then return false end
     return spec.combineMemory ~= nil and spec.combineMemory.antiSlugEnabled == true
 end
@@ -1938,9 +1938,9 @@ end
 ---@param vehicle table|nil
 ---@param enabled boolean
 ---@return boolean ok
-function RHM_Api.setPlayerAutoTrim(vehicle, enabled)
-    local combine = RHM_Api.findCombine(vehicle)
-    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+function RH_Api.setPlayerAutoTrim(vehicle, enabled)
+    local combine = RH_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory
     if mem and mem.requestSetPlayerAutoTrim then
         return mem:requestSetPlayerAutoTrim(enabled == true) == true
     end
@@ -1952,9 +1952,9 @@ end
 ---@param vehicle table|nil
 ---@param enabled boolean
 ---@return boolean ok
-function RHM_Api.setAntiSlug(vehicle, enabled)
-    local combine = RHM_Api.findCombine(vehicle)
-    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+function RH_Api.setAntiSlug(vehicle, enabled)
+    local combine = RH_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory
     if mem and mem.requestSetAntiSlug then
         return mem:requestSetAntiSlug(enabled == true) == true
     end
@@ -1964,63 +1964,63 @@ end
 ---EN: Returns true if mechanical wear loss simulation is enabled.
 ---UA: Повертає true, якщо додаткові втрати від зносу техніки увімкнені.
 ---@return boolean
-function RHM_Api.isWearLossEnabled()
+function RH_Api.isWearLossEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWearLoss ~= false) or false
 end
 
 ---EN: Returns true if slope loss simulation is enabled.
 ---UA: Повертає true, якщо симуляція втрат від нахилу рельєфу увімкнена.
 ---@return boolean
-function RHM_Api.isSlopeLossEnabled()
+function RH_Api.isSlopeLossEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSlopeLoss ~= false) or false
 end
 
 ---EN: Returns true if weed resistance on engine load is enabled.
 ---UA: Повертає true, якщо опір та додаткове навантаження від бур'янів увімкнені.
 ---@return boolean
-function RHM_Api.isWeedLoadEnabled()
+function RH_Api.isWeedLoadEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedLoad ~= false) or false
 end
 
 ---EN: Returns true if unloading auger power draw on engine load is enabled.
 ---UA: Повертає true, якщо навантаження на двигун від шнека при вивантаженні увімкнено.
 ---@return boolean
-function RHM_Api.isUnloadingLoadEnabled()
+function RH_Api.isUnloadingLoadEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableUnloadingLoad ~= false) or false
 end
 
 ---EN: Returns true if preventive target-load relief in weeds and early AI slowdown are enabled.
 ---UA: Повертає true, якщо увімкнено профілактичне зниження цільового навантаження у бур'янах та раннє пригальмування ШІ.
 ---@return boolean
-function RHM_Api.isWeedSlowdownEnabled()
+function RH_Api.isWeedSlowdownEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableWeedSlowdown ~= false) or false
 end
 
 ---EN: Returns true if in-cab interactive mouse cursor mode is currently active.
 ---UA: Повертає true, якщо режим інтерактивного курсора миші в кабіні активний.
 ---@return boolean
-function RHM_Api.isMouseCursorVisible()
+function RH_Api.isMouseCursorVisible()
     return (g_realisticHarvestManager and g_realisticHarvestManager.isCursorVisible == true) or false
 end
 
 ---EN: Returns unified UI color palette database
 ---UA: Повертає базу єдиної кольорової палітри інтерфейсу
 ---@return table|nil
-function RHM_Api.getUIColors()
-    return RHM_UIColors
+function RH_Api.getUIColors()
+    return RH_UIColors
 end
 
 ---EN: Returns active HUD display style (1=Compact 4 cells, 2=Yield Monitor 8 cells).
 ---UA: Повертає активний стиль відображення HUD (1=Компактний 4 комірки, 2=Монітор врожайності 8 комірок).
 ---@return number
-function RHM_Api.getHudStyle()
+function RH_Api.getHudStyle()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.hudStyle) or 2
 end
 
 ---EN: Sets active HUD display style (1=Compact 4 cells, 2=Yield Monitor 8 cells).
 ---UA: Встановлює активний стиль відображення HUD (1=Компактний 4 комірки, 2=Монітор врожайності 8 комірок).
 ---@param style number
-function RHM_Api.setHudStyle(style)
+function RH_Api.setHudStyle(style)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:setHudStyle(style)
     end
@@ -2029,14 +2029,14 @@ end
 ---EN: Returns active HUD layout variant (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
 ---UA: Повертає активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
 ---@return number
-function RHM_Api.getHudLayout()
+function RH_Api.getHudLayout()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.hudLayout) or 1
 end
 
 ---EN: Sets active HUD layout variant (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
 ---UA: Встановлює активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
 ---@param layout number
-function RHM_Api.setHudLayout(layout)
+function RH_Api.setHudLayout(layout)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:setHudLayout(layout)
     end
@@ -2050,10 +2050,10 @@ end
 ---UA: Повертає поточний рівень забивання комбайна (0.0 .. 100.0%).
 ---@param vehicle table|nil
 ---@return number clogLevel
-function RHM_Api.getClogLevel(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.clogLevel or 0.0
+function RH_Api.getClogLevel(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.clogLevel or 0.0
     end
     return 0.0
 end
@@ -2062,10 +2062,10 @@ end
 ---UA: Повертає код стану забивання (0=Норма, 1=Попередження, 2=Запобіжна муфта, 3=Повне забивання).
 ---@param vehicle table|nil
 ---@return number clogState
-function RHM_Api.getClogState(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.clogState or 0
+function RH_Api.getClogState(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.clogState or 0
     end
     return 0
 end
@@ -2074,18 +2074,18 @@ end
 ---UA: Повертає true якщо комбайн забуксував на запобіжній муфті або повністю забитий.
 ---@param vehicle table|nil
 ---@return boolean
-function RHM_Api.isClogged(vehicle)
-    return RHM_Api.getClogState(vehicle) >= 2
+function RH_Api.isClogged(vehicle)
+    return RH_Api.getClogState(vehicle) >= 2
 end
 
 ---EN: Returns active primary clogging cause code (0=None, 1=Overload, 2=Moisture, 3=Weeds, 4=Settings, 5=Surge).
 ---UA: Повертає код основної причини забивання.
 ---@param vehicle table|nil
 ---@return number clogCause
-function RHM_Api.getClogCause(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.clogCause or 0
+function RH_Api.getClogCause(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.clogCause or 0
     end
     return 0
 end
@@ -2093,7 +2093,7 @@ end
 ---EN: Returns true if automatic speed reduction at >=65% clogging is enabled in global server settings.
 ---UA: Повертає true, якщо авто-зменшення швидкості при забиванні >=65% увімкнено в серверних налаштуваннях.
 ---@return boolean
-function RHM_Api.isClogAutoSlowdownEnabled()
+function RH_Api.isClogAutoSlowdownEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.clogAutoSlowdown ~= false) or false
 end
 
@@ -2104,24 +2104,24 @@ end
 ---EN: Returns global grain/crop quality mode (1=Off, 2=Analytics only, 3=Full elevator pricing).
 ---UA: Повертає глобальний режим якості врожаю (1=Вимк, 2=Аналітика, 3=Повна).
 ---@return number mode
-function RHM_Api.getGrainQualityMode()
+function RH_Api.getGrainQualityMode()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.grainQualityMode) or 3
 end
 
 ---EN: Returns true if grain/crop quality tracking is enabled (mode > 1).
 ---UA: Повертає true, якщо відстеження якості врожаю увімкнено (mode > 1).
 ---@return boolean
-function RHM_Api.isGrainQualityEnabled()
-    return RHM_Api.getGrainQualityMode() > 1
+function RH_Api.isGrainQualityEnabled()
+    return RH_Api.getGrainQualityMode() > 1
 end
 
 ---EN: Returns active Tier 4 harvest strategy (1=Balanced, 2=Purity, 3=Throughput).
 ---UA: Повертає активну стратегію збирання Tier 4 (1=Баланс, 2=Чистота, 3=Продуктивність).
 ---@param vehicle table|nil
 ---@return number strategy
-function RHM_Api.getHarvestStrategy(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+function RH_Api.getHarvestStrategy(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory
     return (mem and mem.harvestStrategy) or 1
 end
 
@@ -2130,9 +2130,9 @@ end
 ---@param vehicle table|nil
 ---@param strategy number
 ---@return boolean success
-function RHM_Api.setHarvestStrategy(vehicle, strategy)
-    local combine = RHM_Api.findCombine(vehicle)
-    local mem = combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.combineMemory
+function RH_Api.setHarvestStrategy(vehicle, strategy)
+    local combine = RH_Api.findCombine(vehicle)
+    local mem = combine and combine.spec_rh_Combine and combine.spec_rh_Combine.combineMemory
     if mem and mem.requestSetHarvestStrategy then
         return mem:requestSetHarvestStrategy(strategy) == true
     end
@@ -2143,10 +2143,10 @@ end
 ---UA: Повертає поточне завантаження колосового елеватора дообмолоту (0..100%).
 ---@param vehicle table|nil
 ---@return number tailingsPct
-function RHM_Api.getTailingsLoad(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    if combine and combine.spec_rhm_Combine and combine.spec_rhm_Combine.data then
-        return combine.spec_rhm_Combine.data.tailingsRatio or 0.0
+function RH_Api.getTailingsLoad(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    if combine and combine.spec_rh_Combine and combine.spec_rh_Combine.data then
+        return combine.spec_rh_Combine.data.tailingsRatio or 0.0
     end
     return 0.0
 end
@@ -2155,9 +2155,9 @@ end
 ---UA: Повертає поточний відсоток сміття/домішок (або землі/листя).
 ---@param vehicle table|nil
 ---@return number impurityPct
-function RHM_Api.getGrainImpurity(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local spec = combine and combine.spec_rhm_Combine
+function RH_Api.getGrainImpurity(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rh_Combine
     if not spec then return 0.0 end
     if spec.tankImpurityPct ~= nil and spec.tankImpurityPct > 0 then
         return spec.tankImpurityPct
@@ -2169,9 +2169,9 @@ end
 ---UA: Повертає поточний відсоток битого/пошкодженого врожаю.
 ---@param vehicle table|nil
 ---@return number crackedPct
-function RHM_Api.getCrackedGrain(vehicle)
-    local combine = RHM_Api.findCombine(vehicle)
-    local spec = combine and combine.spec_rhm_Combine
+function RH_Api.getCrackedGrain(vehicle)
+    local combine = RH_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rh_Combine
     if not spec then return 0.0 end
     if spec.tankCrackedPct ~= nil and spec.tankCrackedPct > 0 then
         return spec.tankCrackedPct
@@ -2184,13 +2184,13 @@ end
 ---@param vehicle table|nil
 ---@return number grade
 ---@return number priceMod
-function RHM_Api.getGrainGrade(vehicle)
+function RH_Api.getGrainGrade(vehicle)
     local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
     if qm ~= nil and qm.getQualityMode ~= nil and qm:getQualityMode() <= 1 then
         return 0, 0.0
     end
-    local combine = RHM_Api.findCombine(vehicle)
-    local spec = combine and combine.spec_rhm_Combine
+    local combine = RH_Api.findCombine(vehicle)
+    local spec = combine and combine.spec_rh_Combine
     if not spec or not spec.data or spec.data.hasQualitySupport ~= true then
         return 0, 0.0
     end
@@ -2208,7 +2208,7 @@ end
 ---@param vehicle table
 ---@param fillUnitIndex number|nil
 ---@return table|nil quality `{ fillType, moisture, impurity, cracked, grade, priceModifier, machineType }`
-function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
+function RH_Api.getContainerQuality(vehicle, fillUnitIndex)
     if vehicle == nil then
         return nil
     end
@@ -2216,13 +2216,13 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
     if qm ~= nil and qm.getQualityMode ~= nil and qm:getQualityMode() <= 1 then
         return nil
     end
-    local hasExtMoist = (RHM_MoistureAdapter ~= nil
-        and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil
-        and RHM_MoistureAdapter.hasExternalPricingProvider())
+    local hasExtMoist = (RH_MoistureAdapter ~= nil
+        and RH_MoistureAdapter.hasExternalPricingProvider ~= nil
+        and RH_MoistureAdapter.hasExternalPricingProvider())
     local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableMoisture == false)
 
-    if vehicle.spec_rhm_Combine ~= nil then
-        local spec = vehicle.spec_rhm_Combine
+    if vehicle.spec_rh_Combine ~= nil then
+        local spec = vehicle.spec_rh_Combine
         if spec.data == nil or spec.data.hasQualitySupport ~= true then
             return nil
         end
@@ -2236,18 +2236,18 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
                 return nil
             end
         end
-        local rawMT = (RHM_GrainQualityManager and RHM_GrainQualityManager.resolveQualityMachineType(ft)) or spec.machineType or "grain"
+        local rawMT = (RH_GrainQualityManager and RH_GrainQualityManager.resolveQualityMachineType(ft)) or spec.machineType or "grain"
         local mType = (rawMT == "grape" or rawMT == "olive") and "specialty" or rawMT
         local isRootOrSoil = (mType == "root" or spec.data.moistureMode == "soil")
         local moist = isRootOrSoil and 0.0 or ((spec.tankMoisturePct ~= nil and spec.tankMoisturePct > 0.1) and spec.tankMoisturePct or (spec.data.moisture or 0.0))
         local imp = (spec.tankImpurityPct ~= nil and spec.tankImpurityPct) or (spec.data.impurityPct or 0.0)
         local crk = (spec.tankCrackedPct ~= nil and spec.tankCrackedPct) or (spec.data.crackedPct or 0.0)
         local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and ft > 0) and g_fillTypeManager:getFillTypeNameByIndex(ft) or nil
-        local limit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
-            and RHM_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
+        local limit = (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit)
+            and RH_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
         local grade, priceMod = 0, 0.0
-        if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-            grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(imp, crk, moist, limit, isRootOrSoil or hasExtMoist or not isMoistOn)
+        if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
+            grade, priceMod = RH_CombineMemory.computeCropQualityGrade(imp, crk, moist, limit, isRootOrSoil or hasExtMoist or not isMoistOn)
         end
         return {
             fillType = ft,
@@ -2279,11 +2279,11 @@ function RHM_Api.getContainerQuality(vehicle, fillUnitIndex)
     local ft = batch.fillType or 0
     local mType = batch.machineType or "grain"
     local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and ft > 0) and g_fillTypeManager:getFillTypeNameByIndex(ft) or nil
-    local limit = (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit)
-        and RHM_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
+    local limit = (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit)
+        and RH_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
     local grade, priceMod = 0, 0.0
-    if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
-        grade, priceMod = RHM_CombineMemory.computeCropQualityGrade(
+    if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
+        grade, priceMod = RH_CombineMemory.computeCropQualityGrade(
             batch.impurity, batch.cracked, batch.moisture, limit,
             mType == "root" or hasExtMoist or not isMoistOn
         )
@@ -2303,24 +2303,27 @@ end
 -- 10. ACTIVE FARM & UTILITY HELPERS
 -- ============================================================================
 
----EN: Resolves crop density in kg per liter (kg/L) through RHM_UnitConverter.
----UA: Визначає густину культури в кг на літр (кг/л) через RHM_UnitConverter.
+---EN: Resolves crop density in kg per liter (kg/L) through RH_UnitConverter.
+---UA: Визначає густину культури в кг на літр (кг/л) через RH_UnitConverter.
 ---@param cropNameOrFillType string|number
 ---@return number densityKgPerL
-function RHM_Api.getCropDensityKgPerLiter(cropNameOrFillType)
-    if RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter then
-        return RHM_UnitConverter.getCropDensityKgPerLiter(cropNameOrFillType)
+function RH_Api.getCropDensityKgPerLiter(cropNameOrFillType)
+    if RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter then
+        return RH_UnitConverter.getCropDensityKgPerLiter(cropNameOrFillType)
     end
     return 0.75
 end
 
----EN: Resolves crop density in metric tons per liter (t/L) through RHM_UnitConverter.
----UA: Визначає густину культури в метричних тоннах на літр (т/л) через RHM_UnitConverter.
+---EN: Resolves crop density in metric tons per liter (t/L) through RH_UnitConverter.
+---UA: Визначає густину культури в метричних тоннах на літр (т/л) через RH_UnitConverter.
 ---@param cropNameOrFillType string|number
 ---@return number densityTonsPerL
-function RHM_Api.getCropDensityTonsPerLiter(cropNameOrFillType)
-    if RHM_UnitConverter and RHM_UnitConverter.getCropDensityTonsPerLiter then
-        return RHM_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType)
+function RH_Api.getCropDensityTonsPerLiter(cropNameOrFillType)
+    if RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter then
+        return RH_UnitConverter.getCropDensityTonsPerLiter(cropNameOrFillType)
     end
     return 0.00075
 end
+
+-- Legacy API compatibility alias for external integrations
+RH_Api.isRHMActive = RH_Api.isRHActive

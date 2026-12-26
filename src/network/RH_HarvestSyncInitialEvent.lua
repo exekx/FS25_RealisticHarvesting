@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestSyncInitialEvent.lua
+-- RH_HarvestSyncInitialEvent.lua
 -- Realistic Harvesting Mod - Initial Full Farm State Sync Event
 -- ============================================================================
 -- Technical architecture:
@@ -8,23 +8,23 @@
 --   Runs Server -> Client.
 -- ============================================================================
 
-RHM_HarvestSyncInitialEvent = {}
-local HarvestSyncInitialEvent_mt = Class(RHM_HarvestSyncInitialEvent, Event)
+RH_HarvestSyncInitialEvent = {}
+local HarvestSyncInitialEvent_mt = Class(RH_HarvestSyncInitialEvent, Event)
 
-InitEventClass(RHM_HarvestSyncInitialEvent, "RHM_HarvestSyncInitialEvent")
+InitEventClass(RH_HarvestSyncInitialEvent, "RH_HarvestSyncInitialEvent")
 
-function RHM_HarvestSyncInitialEvent.emptyNew()
+function RH_HarvestSyncInitialEvent.emptyNew()
     return Event.new(HarvestSyncInitialEvent_mt)
 end
 
-function RHM_HarvestSyncInitialEvent.new(farmId, farmData)
-    local self = RHM_HarvestSyncInitialEvent.emptyNew()
+function RH_HarvestSyncInitialEvent.new(farmId, farmData)
+    local self = RH_HarvestSyncInitialEvent.emptyNew()
     self.farmId = farmId or 1
     self.farmData = farmData
     return self
 end
 
-function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
+function RH_HarvestSyncInitialEvent:writeStream(streamId, connection)
     streamWriteUInt8(streamId, self.farmId)
     streamWriteBool(streamId, self.isDelta == true)
 
@@ -153,7 +153,7 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteFloat32(streamId, yStat.avgLoadSum or 0)
         streamWriteUInt32(streamId, yStat.avgLoadCount or 0)
         streamWriteUInt16(streamId, yStat.fieldOperations or 0)
-        RHM_HarvestSyncInitialEvent.writeStatDetails(streamId, yStat)
+        RH_HarvestSyncInitialEvent.writeStatDetails(streamId, yStat)
     end
 
     -- Combine Trips count & entries (capped at 20)
@@ -223,7 +223,7 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
         streamWriteFloat32(streamId, fStat.qualityCrkSum or 0)
         streamWriteFloat32(streamId, fStat.qualityVolL or 0)
         streamWriteFloat32(streamId, fStat.qualityWetExSum or 0)
-        RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, fStat.cropVolumes)
+        RH_HarvestSyncInitialEvent.writeCropVolumes(streamId, fStat.cropVolumes)
         local fReasons = fStat.reasons or {}
         streamWriteFloat32(streamId, fReasons.speed or 0)
         streamWriteFloat32(streamId, fReasons.settings or 0)
@@ -313,13 +313,13 @@ function RHM_HarvestSyncInitialEvent:writeStream(streamId, connection)
     end
 end
 
-function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
+function RH_HarvestSyncInitialEvent:readStream(streamId, connection)
     self.farmId = streamReadUInt8(streamId)
     self.isDelta = streamReadBool(streamId)
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     local apply = connection ~= nil and connection:getIsServer() and tracker ~= nil
-    local farm = apply and tracker:getFarmData(self.farmId) or RHM_HarvestTracker:createDefaultFarmData()
+    local farm = apply and tracker:getFarmData(self.farmId) or RH_HarvestTracker:createDefaultFarmData()
 
     -- Current Trip
     local hasTrip = streamReadBool(streamId)
@@ -437,7 +437,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
             avgLoadCount = streamReadUInt32(streamId) or 0,
             fieldOperations = streamReadUInt16(streamId) or 0
         }
-        RHM_HarvestSyncInitialEvent.readStatDetails(streamId, yStat)
+        RH_HarvestSyncInitialEvent.readStatDetails(streamId, yStat)
         if y ~= nil then
             farm.yearlyStats[y] = yStat
         end
@@ -511,7 +511,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
             avgSpeedCount = 0,
             avgLoadSum = 0,
             avgLoadCount = 0,
-            cropVolumes = RHM_HarvestSyncInitialEvent.readCropVolumes(streamId),
+            cropVolumes = RH_HarvestSyncInitialEvent.readCropVolumes(streamId),
             reasons = {
                 speed = streamReadFloat32(streamId) or 0,
                 settings = streamReadFloat32(streamId) or 0,
@@ -625,14 +625,14 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
         local vehicles = (g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles) or g_currentMission.vehicles
         if vehicles then
             for _, vehicle in pairs(vehicles) do
-                if vehicle and type(vehicle) == "table" and vehicle.spec_rhm_Combine then
+                if vehicle and type(vehicle) == "table" and vehicle.spec_rh_Combine then
                     local vFarmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or 1
                     if vFarmId == self.farmId and farm.combineTrips then
-                        local machineKey = (RHM_HarvestTracker and RHM_HarvestTracker.getMachineKey and RHM_HarvestTracker.getMachineKey(vehicle)) or vehicle.configFileName or
+                        local machineKey = (RH_HarvestTracker and RH_HarvestTracker.getMachineKey and RH_HarvestTracker.getMachineKey(vehicle)) or vehicle.configFileName or
                             (vehicle.getFullName and vehicle:getFullName()) or "Harvester"
                         local mTrip = farm.combineTrips[machineKey]
                         if mTrip then
-                            vehicle.spec_rhm_Combine.trip = mTrip
+                            vehicle.spec_rh_Combine.trip = mTrip
                         end
                     end
                 end
@@ -643,7 +643,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
     if apply then self:run(connection) end
 end
 
-function RHM_HarvestSyncInitialEvent:run(connection)
+function RH_HarvestSyncInitialEvent:run(connection)
     local mgr = g_realisticHarvestManager
     if mgr and mgr.harvestTracker and mgr.harvestTracker.markDataDirty then
         mgr.harvestTracker:markDataDirty()
@@ -654,7 +654,7 @@ function RHM_HarvestSyncInitialEvent:run(connection)
     end
 end
 
-function RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, volumes)
+function RH_HarvestSyncInitialEvent.writeCropVolumes(streamId, volumes)
     local entries = {}
     for crop, liters in pairs(volumes or {}) do
         table.insert(entries, { crop = crop, liters = liters })
@@ -666,7 +666,7 @@ function RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, volumes)
     end
 end
 
-function RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
+function RH_HarvestSyncInitialEvent.readCropVolumes(streamId)
     local volumes = {}
     local count = streamReadUInt16(streamId) or 0
     for _ = 1, count do
@@ -679,7 +679,7 @@ function RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
     return volumes
 end
 
-function RHM_HarvestSyncInitialEvent.writeStatDetails(streamId, stat)
+function RH_HarvestSyncInitialEvent.writeStatDetails(streamId, stat)
     local reasons = stat.reasons or {}
     for _, reason in ipairs({ "speed", "settings", "moisture", "wear", "slope" }) do
         streamWriteFloat32(streamId, reasons[reason] or 0)
@@ -690,10 +690,10 @@ function RHM_HarvestSyncInitialEvent.writeStatDetails(streamId, stat)
     streamWriteFloat32(streamId, stat.qualityWetExSum or 0)
     streamWriteFloat32(streamId, stat.elevatorQualityDelta or 0)
     streamWriteUInt16(streamId, math.max(0, math.floor(stat.gradedSalesCount or 0)))
-    RHM_HarvestSyncInitialEvent.writeCropVolumes(streamId, stat.cropVolumes)
+    RH_HarvestSyncInitialEvent.writeCropVolumes(streamId, stat.cropVolumes)
 end
 
-function RHM_HarvestSyncInitialEvent.readStatDetails(streamId, stat)
+function RH_HarvestSyncInitialEvent.readStatDetails(streamId, stat)
     stat.reasons = {}
     for _, reason in ipairs({ "speed", "settings", "moisture", "wear", "slope" }) do
         stat.reasons[reason] = streamReadFloat32(streamId)
@@ -704,5 +704,5 @@ function RHM_HarvestSyncInitialEvent.readStatDetails(streamId, stat)
     stat.qualityWetExSum = streamReadFloat32(streamId) or 0
     stat.elevatorQualityDelta = streamReadFloat32(streamId) or 0
     stat.gradedSalesCount = streamReadUInt16(streamId) or 0
-    stat.cropVolumes = RHM_HarvestSyncInitialEvent.readCropVolumes(streamId)
+    stat.cropVolumes = RH_HarvestSyncInitialEvent.readCropVolumes(streamId)
 end

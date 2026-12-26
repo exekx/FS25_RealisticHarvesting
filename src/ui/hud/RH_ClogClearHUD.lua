@@ -49,8 +49,8 @@ function RH_ClogClearHUD:setClearClogPromptVisible(visible)
     if self._clearClogEventId and g_inputBinding and g_inputBinding.setActionEventTextVisibility
         and self._lastClearClogPromptVisible ~= isVis then
         self._lastClearClogPromptVisible = isVis
-        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-            RHM_DiagnosticTool.perfCount("actionVis", 1)
+        if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+            RH_DiagnosticTool.perfCount("actionVis", 1)
         end
         g_inputBinding:setActionEventTextVisibility(self._clearClogEventId, isVis)
     end
@@ -106,8 +106,8 @@ function RH_ClogClearHUD:findNearbyBlockedCombine()
     local bestVehicle = nil
     local bestDistSq = 18.0 -- ~4.25m proximity around header/feederhouse
     for v, _ in pairs(self.blockedCombines) do
-        local spec = v and v.spec_rhm_Combine
-        if v == nil or v.isDeleted or not spec or spec.isRhmCombine ~= true or not spec.data or spec.data.clogState ~= 3 then
+        local spec = v and v.spec_rh_Combine
+        if v == nil or v.isDeleted or not spec or spec.isRhCombine ~= true or not spec.data or spec.data.clogState ~= 3 then
             self.blockedCombines[v] = nil
         else
             local refNode = v.rootNode or (v.components and v.components[1] and v.components[1].node)
@@ -151,14 +151,14 @@ function RH_ClogClearHUD:updateOnFootClogClearing(dt)
     self._clogProximityTimer = (self._clogProximityTimer or 250) + (dt or 0)
     if self._clogProximityTimer >= 250 then
         self._clogProximityTimer = 0
-        if RHM_DiagnosticTool and RHM_DiagnosticTool.isPerfEnabled == true then
-            RHM_DiagnosticTool.perfCount("nearbyScan", 1)
+        if RH_DiagnosticTool and RH_DiagnosticTool.isPerfEnabled == true then
+            RH_DiagnosticTool.perfCount("nearbyScan", 1)
         end
         self.nearbyBlockedCombine = self:findNearbyBlockedCombine()
     end
 
     local target = self.nearbyBlockedCombine
-    local hasTarget = (target ~= nil and target.spec_rhm_Combine ~= nil and target.spec_rhm_Combine.cloggingSystem ~= nil)
+    local hasTarget = (target ~= nil and target.spec_rh_Combine ~= nil and target.spec_rh_Combine.cloggingSystem ~= nil)
 
     self:setClearClogPromptVisible(hasTarget)
 
@@ -168,7 +168,7 @@ function RH_ClogClearHUD:updateOnFootClogClearing(dt)
         return
     end
 
-    local spec = target.spec_rhm_Combine
+    local spec = target.spec_rh_Combine
     local sys = spec.cloggingSystem
     local completed = sys:processManualClearTick(target, dt or 0, self.isHoldingClearClog == true)
     local mgr = self.manager
@@ -181,10 +181,10 @@ function RH_ClogClearHUD:updateOnFootClogClearing(dt)
                 self:stopManualClearSample()
             end
             if not (g_soundManager.getIsSamplePlaying and g_soundManager:getIsSamplePlaying(spec.samples.manualClear)) then
-                rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, true)
+                RH_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, true)
                 g_soundManager:playSample(spec.samples.manualClear)
             else
-                rhm_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, false)
+                RH_Combine.applySampleVolume(spec.samples.manualClear, vol, 1.0, false)
             end
             self._activeManualClearSample = spec.samples.manualClear
         else
@@ -206,15 +206,15 @@ function RH_ClogClearHUD:updateOnFootClogClearing(dt)
         end
         if g_server ~= nil then
             sys:clearBlockage(target)
-            rhm_Combine.syncCloggingData(target, spec)
-            if rhm_Combine and rhm_Combine.raiseDataDirty then
-                rhm_Combine.raiseDataDirty(target)
+            RH_Combine.syncCloggingData(target, spec)
+            if RH_Combine and RH_Combine.raiseDataDirty then
+                RH_Combine.raiseDataDirty(target)
             end
         elseif g_client and g_client:getServerConnection() then
-            g_client:getServerConnection():sendEvent(RHM_ClogActionEvent.new(target, RHM_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE, true))
+            g_client:getServerConnection():sendEvent(RH_ClogActionEvent.new(target, RH_ClogActionEvent.ACTION_MANUAL_CLEAR_COMPLETE, true))
         end
         if g_currentMission and g_currentMission.showBlinkingWarning then
-            g_currentMission:showBlinkingWarning(tr("rhm_clog_cleared_msg", "Feeder cleared!"), 2000)
+            g_currentMission:showBlinkingWarning(tr("rh_clog_cleared_msg", "Feeder cleared!"), 2000)
         end
     end
 end
@@ -225,7 +225,7 @@ function RH_ClogClearHUD:initOverlay()
         return
     end
 
-    local atlasPath = Utils.getFilename("textures/rhm_atlas.png", modDir)
+    local atlasPath = Utils.getFilename("textures/rh_atlas.png", modDir)
     self.clearIndicatorOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
     local uvs = RH_UIWidgets.createChassisUVs()
     uvs.iconSlot        = GuiUtils.getUVs({860, 784,  44,  44}, ATLAS_SIZE)
@@ -369,7 +369,7 @@ function RH_ClogClearHUD:renderClearIndicatorBox(boxYNorm, promptText, subLine, 
 end
 
 function RH_ClogClearHUD:drawManualClearIndicator(combine)
-    local spec = combine and combine.spec_rhm_Combine
+    local spec = combine and combine.spec_rh_Combine
     local sys = spec and spec.cloggingSystem
     if sys == nil then
         return
@@ -377,10 +377,10 @@ function RH_ClogClearHUD:drawManualClearIndicator(combine)
 
     local prog = math.max(0.0, math.min(1.0, sys.manualClearProgress or 0.0))
     local isClearing = prog > 0.01
-    local statusLbl = isClearing and tr("rhm_hud_clog_clear", "CLEAR") or tr("rhm_hud_clog_jam", "CLOG")
-    local promptText = tr("rhm_clog_onfoot_prompt", "Hold RShift+C to clear feeder")
+    local statusLbl = isClearing and tr("rh_hud_clog_clear", "CLEAR") or tr("rh_hud_clog_jam", "CLOG")
+    local promptText = tr("rh_clog_onfoot_prompt", "Hold RShift+C to clear feeder")
     local combineName = (combine.getFullName and combine:getFullName()) or "Combine"
-    local causeStr = (RHM_CloggingSystem and RHM_CloggingSystem.getCauseText and RHM_CloggingSystem.getCauseText(sys.clogCause)) or ""
+    local causeStr = (RH_CloggingSystem and RH_CloggingSystem.getCauseText and RH_CloggingSystem.getCauseText(sys.clogCause)) or ""
     local subLine = (causeStr ~= "" and string.format("%s  -  %s", combineName, causeStr)) or combineName
 
     self:renderClearIndicatorBox(0.185, promptText, subLine, statusLbl, isClearing, prog)
@@ -388,7 +388,7 @@ end
 
 function RH_ClogClearHUD:drawCabReverseIndicator(combine)
     local mgr = self.manager
-    if not combine or not combine.spec_rhm_Combine then
+    if not combine or not combine.spec_rh_Combine then
         self._cabReverseActive = false
         return
     end
@@ -396,12 +396,12 @@ function RH_ClogClearHUD:drawCabReverseIndicator(combine)
         self._cabReverseActive = false
         return
     end
-    if not (rhm_Combine and rhm_Combine.isLocalPlayerEntered and rhm_Combine.isLocalPlayerEntered(combine)) then
+    if not (RH_Combine and RH_Combine.isLocalPlayerEntered and RH_Combine.isLocalPlayerEntered(combine)) then
         self._cabReverseActive = false
         return
     end
 
-    local spec = combine.spec_rhm_Combine
+    local spec = combine.spec_rh_Combine
     local data = spec.data
     if not data then
         self._cabReverseActive = false
@@ -440,22 +440,22 @@ function RH_ClogClearHUD:drawCabReverseIndicator(combine)
         local startLvl = self._cabReverseStartLevel or 100.0
         local denom = math.max(1.0, startLvl - 4.0)
         prog = math.max(0.0, math.min(1.0, (startLvl - cLevel) / denom))
-        promptText = tr("rhm_clog_reversing_title", "Reversing feeder...")
-        statusLbl = tr("rhm_hud_clog_clear", "CLEAR")
+        promptText = tr("rh_clog_reversing_title", "Reversing feeder...")
+        statusLbl = tr("rh_hud_clog_clear", "CLEAR")
     else
         self._cabReverseActive = false
         if cState == 3 and isRealistic then
-            promptText = tr("rhm_clog_onfoot_prompt", "Hold RShift+C to clear feeder")
-            statusLbl = tr("rhm_hud_clog_jam", "CLOG")
+            promptText = tr("rh_clog_onfoot_prompt", "Hold RShift+C to clear feeder")
+            statusLbl = tr("rh_hud_clog_jam", "CLOG")
         else
-            promptText = tr("rhm_clog_cab_prompt", "Hold RShift+B to reverse feeder")
-            statusLbl = (cState == 3) and tr("rhm_hud_clog_jam", "CLOG") or tr("rhm_hud_clog_slip", "SLIP")
+            promptText = tr("rh_clog_cab_prompt", "Hold RShift+B to reverse feeder")
+            statusLbl = (cState == 3) and tr("rh_hud_clog_jam", "CLOG") or tr("rh_hud_clog_slip", "SLIP")
         end
         prog = math.max(0.0, math.min(1.0, (100.0 - cLevel) / 96.0))
     end
 
     local combineName = (combine.getFullName and combine:getFullName()) or "Combine"
-    local causeStr = (RHM_CloggingSystem and RHM_CloggingSystem.getCauseText and RHM_CloggingSystem.getCauseText(cCause)) or ""
+    local causeStr = (RH_CloggingSystem and RH_CloggingSystem.getCauseText and RH_CloggingSystem.getCauseText(cCause)) or ""
     local subLine = (causeStr ~= "" and string.format("%s  -  %s (%.0f%%)", combineName, causeStr, cLevel))
         or string.format("%s (%.0f%%)", combineName, cLevel)
 

@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestHistoryFields.lua
+-- RH_HarvestHistoryFields.lua
 -- Realistic Harvesting Mod - Farm Fields & In-Place Field Dossier Frame
 -- ============================================================================
 -- Technical architecture:
@@ -9,15 +9,15 @@
 --   Dossier drill-down with multi-crop cluster switching & operations log.
 -- ============================================================================
 
-RHM_HarvestHistoryFields = {}
-local HarvestHistoryFields_mt = Class(RHM_HarvestHistoryFields, TabbedMenuFrameElement)
+RH_HarvestHistoryFields = {}
+local HarvestHistoryFields_mt = Class(RH_HarvestHistoryFields, TabbedMenuFrameElement)
 
-local COLOR_PROFIT  = RHM_UIColors.GREEN
-local COLOR_WARN    = RHM_UIColors.ORANGE
-local COLOR_NEUTRAL = RHM_UIColors.WHITE
-local COLOR_DIM     = RHM_UIColors.GRAY
-local COLOR_YELLOW  = RHM_UIColors.YELLOW
-local COLOR_CYAN    = RHM_UIColors.CYAN
+local COLOR_PROFIT  = RH_UIColors.GREEN
+local COLOR_WARN    = RH_UIColors.ORANGE
+local COLOR_NEUTRAL = RH_UIColors.WHITE
+local COLOR_DIM     = RH_UIColors.GRAY
+local COLOR_YELLOW  = RH_UIColors.YELLOW
+local COLOR_CYAN    = RH_UIColors.CYAN
 
 local FALLBACK_STRAW_CROPS = {
     WHEAT = true,
@@ -29,17 +29,17 @@ local FALLBACK_STRAW_CROPS = {
 }
 
 local safeL10n = RH_UIWidgets.tr
-local formatMoneySigned = RHM_UnitConverter.formatMoneySigned
-local formatDurationStr = RHM_UnitConverter.formatDurationStr
+local formatMoneySigned = RH_UnitConverter.formatMoneySigned
+local formatDurationStr = RH_UnitConverter.formatDurationStr
 
-local function getFieldsHelper(name) return RHM_HarvestHistoryFields[name] end
-local function formatCropDisplayName(...) return RHM_HarvestHistoryFields._formatCropDisplayName(...) end
-local function mapStatusToFilterKey(...) return RHM_HarvestHistoryFields._mapStatusToFilterKey(...) end
-local function sortFieldItems(...) return RHM_HarvestHistoryFields._sortFieldItems(...) end
-local function resolveCropPricePerLiter(...) return RHM_HarvestHistoryFields._resolveCropPricePerLiter(...) end
-local function resolveCropDensity(...) return RHM_HarvestHistoryFields._resolveCropDensity(...) end
-local function isStrawRecordCrop(...) return RHM_HarvestHistoryFields._isStrawRecordCrop(...) end
-local function isStrawProducingCrop(...) return RHM_HarvestHistoryFields._isStrawProducingCrop(...) end
+local function getFieldsHelper(name) return RH_HarvestHistoryFields[name] end
+local function formatCropDisplayName(...) return RH_HarvestHistoryFields._formatCropDisplayName(...) end
+local function mapStatusToFilterKey(...) return RH_HarvestHistoryFields._mapStatusToFilterKey(...) end
+local function sortFieldItems(...) return RH_HarvestHistoryFields._sortFieldItems(...) end
+local function resolveCropPricePerLiter(...) return RH_HarvestHistoryFields._resolveCropPricePerLiter(...) end
+local function resolveCropDensity(...) return RH_HarvestHistoryFields._resolveCropDensity(...) end
+local function isStrawRecordCrop(...) return RH_HarvestHistoryFields._isStrawRecordCrop(...) end
+local function isStrawProducingCrop(...) return RH_HarvestHistoryFields._isStrawProducingCrop(...) end
 
 local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     if not btn then return end
@@ -59,7 +59,7 @@ local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     end
 end
 
-function RHM_HarvestHistoryFields.new(l18n)
+function RH_HarvestHistoryFields.new(l18n)
     local self = TabbedMenuFrameElement.new(nil, HarvestHistoryFields_mt)
     self.l18n = l18n
     self.fieldsData = {}
@@ -83,7 +83,7 @@ function RHM_HarvestHistoryFields.new(l18n)
     return self
 end
 
-function RHM_HarvestHistoryFields:bindListElements()
+function RH_HarvestHistoryFields:bindListElements()
     if self.fieldsTable then
         self.fieldsTable:setDataSource(self)
         self.fieldsTable:setDelegate(self)
@@ -94,39 +94,39 @@ function RHM_HarvestHistoryFields:bindListElements()
     end
 end
 
-function RHM_HarvestHistoryFields:initialize()
+function RH_HarvestHistoryFields:initialize()
     self:bindListElements()
 end
 
-function RHM_HarvestHistoryFields:onGuiSetupFinished()
-    RHM_HarvestHistoryFields:superClass().onGuiSetupFinished(self)
+function RH_HarvestHistoryFields:onGuiSetupFinished()
+    RH_HarvestHistoryFields:superClass().onGuiSetupFinished(self)
     self:bindListElements()
 end
 
-function RHM_HarvestHistoryFields:updateFilterUI(cntAll, cntOwned, cntContract)
+function RH_HarvestHistoryFields:updateFilterUI(cntAll, cntOwned, cntContract)
     local mode = self.fieldsFilterMode or "all"
-    local allTxt = safeL10n("rhm_filter_all", "All")
-    local ownTxt = safeL10n("rhm_filter_owned", "Owned")
-    local ctrTxt = safeL10n("rhm_filter_contracts", "Contracts")
+    local allTxt = safeL10n("rh_filter_all", "All")
+    local ownTxt = safeL10n("rh_filter_owned", "Owned")
+    local ctrTxt = safeL10n("rh_filter_contracts", "Contracts")
     if cntAll ~= nil then
         allTxt = string.format("%s (%d)", allTxt, cntAll)
         ownTxt = string.format("%s (%d)", ownTxt, cntOwned or 0)
         ctrTxt = string.format("%s (%d)", ctrTxt, cntContract or 0)
     end
 
-    applyPillStyle(self.btnFilterAll, mode == "all", "rhmPillFilterActive", "rhmPillFilter", allTxt)
-    applyPillStyle(self.btnFilterOwned, mode == "owned", "rhmPillFilterActive", "rhmPillFilter", ownTxt)
-    applyPillStyle(self.btnFilterContract, mode == "contract", "rhmPillFilterActive", "rhmPillFilter", ctrTxt)
+    applyPillStyle(self.btnFilterAll, mode == "all", "rhPillFilterActive", "rhPillFilter", allTxt)
+    applyPillStyle(self.btnFilterOwned, mode == "owned", "rhPillFilterActive", "rhPillFilter", ownTxt)
+    applyPillStyle(self.btnFilterContract, mode == "contract", "rhPillFilterActive", "rhPillFilter", ctrTxt)
 
     local sMode = self.statusFilterMode or "all"
-    applyPillStyle(self.btnStatusAll, sMode == "all", "rhmPillFilterActive", "rhmPillFilter")
-    applyPillStyle(self.btnStatusActive, sMode == "active", "rhmPillFilterActive", "rhmPillFilter")
-    applyPillStyle(self.btnStatusReady, sMode == "ready", "rhmPillFilterActive", "rhmPillFilter")
-    applyPillStyle(self.btnStatusGrowing, sMode == "growing", "rhmPillFilterActive", "rhmPillFilter")
-    applyPillStyle(self.btnStatusHarvested, sMode == "harvested", "rhmPillFilterActive", "rhmPillFilter")
+    applyPillStyle(self.btnStatusAll, sMode == "all", "rhPillFilterActive", "rhPillFilter")
+    applyPillStyle(self.btnStatusActive, sMode == "active", "rhPillFilterActive", "rhPillFilter")
+    applyPillStyle(self.btnStatusReady, sMode == "ready", "rhPillFilterActive", "rhPillFilter")
+    applyPillStyle(self.btnStatusGrowing, sMode == "growing", "rhPillFilterActive", "rhPillFilter")
+    applyPillStyle(self.btnStatusHarvested, sMode == "harvested", "rhPillFilterActive", "rhPillFilter")
 end
 
-function RHM_HarvestHistoryFields:onClickFilterAll()
+function RH_HarvestHistoryFields:onClickFilterAll()
     if self.fieldsFilterMode == "all" then return end
     self.fieldsFilterMode = "all"
     self.selectedIndex = 1
@@ -134,7 +134,7 @@ function RHM_HarvestHistoryFields:onClickFilterAll()
     self:updateData()
 end
 
-function RHM_HarvestHistoryFields:onClickFilterOwned()
+function RH_HarvestHistoryFields:onClickFilterOwned()
     if self.fieldsFilterMode == "owned" then return end
     self.fieldsFilterMode = "owned"
     self.selectedIndex = 1
@@ -142,7 +142,7 @@ function RHM_HarvestHistoryFields:onClickFilterOwned()
     self:updateData()
 end
 
-function RHM_HarvestHistoryFields:onClickFilterContract()
+function RH_HarvestHistoryFields:onClickFilterContract()
     if self.fieldsFilterMode == "contract" then return end
     self.fieldsFilterMode = "contract"
     self.selectedIndex = 1
@@ -150,7 +150,7 @@ function RHM_HarvestHistoryFields:onClickFilterContract()
     self:updateData()
 end
 
-function RHM_HarvestHistoryFields:setStatusFilter(mode)
+function RH_HarvestHistoryFields:setStatusFilter(mode)
     if self.statusFilterMode == mode then return end
     self.statusFilterMode = mode
     self.selectedIndex = 1
@@ -158,14 +158,14 @@ function RHM_HarvestHistoryFields:setStatusFilter(mode)
     self:updateData()
 end
 
-function RHM_HarvestHistoryFields:onClickStatusAll()       self:setStatusFilter("all") end
-function RHM_HarvestHistoryFields:onClickStatusActive()    self:setStatusFilter("active") end
-function RHM_HarvestHistoryFields:onClickStatusReady()     self:setStatusFilter("ready") end
-function RHM_HarvestHistoryFields:onClickStatusGrowing()   self:setStatusFilter("growing") end
-function RHM_HarvestHistoryFields:onClickStatusHarvested() self:setStatusFilter("harvested") end
+function RH_HarvestHistoryFields:onClickStatusAll()       self:setStatusFilter("all") end
+function RH_HarvestHistoryFields:onClickStatusActive()    self:setStatusFilter("active") end
+function RH_HarvestHistoryFields:onClickStatusReady()     self:setStatusFilter("ready") end
+function RH_HarvestHistoryFields:onClickStatusGrowing()   self:setStatusFilter("growing") end
+function RH_HarvestHistoryFields:onClickStatusHarvested() self:setStatusFilter("harvested") end
 
-function RHM_HarvestHistoryFields:onFrameOpen()
-    RHM_HarvestHistoryFields:superClass().onFrameOpen(self)
+function RH_HarvestHistoryFields:onFrameOpen()
+    RH_HarvestHistoryFields:superClass().onFrameOpen(self)
     self.selectedIndex = 1
     self.lastClickedIndex = nil
     self.isDetailMode = false
@@ -199,8 +199,8 @@ function RHM_HarvestHistoryFields:onFrameOpen()
     self:updateData(false)
 end
 
-function RHM_HarvestHistoryFields:update(dt)
-    RHM_HarvestHistoryFields:superClass().update(self, dt)
+function RH_HarvestHistoryFields:update(dt)
+    RH_HarvestHistoryFields:superClass().update(self, dt)
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil then
         if scanner.update then
@@ -213,23 +213,23 @@ function RHM_HarvestHistoryFields:update(dt)
     end
 end
 
-function RHM_HarvestHistoryFields:onFrameClose()
+function RH_HarvestHistoryFields:onFrameClose()
     self.isDetailMode = false
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil and scanner.setForeground ~= nil then
         scanner:setForeground(false)
     end
-    RHM_HarvestHistoryFields:superClass().onFrameClose(self)
+    RH_HarvestHistoryFields:superClass().onFrameClose(self)
 end
 
-function RHM_HarvestHistoryFields:getFarmId()
-    if RHM_Api and RHM_Api.getActiveFarmId then
-        return RHM_Api.getActiveFarmId()
+function RH_HarvestHistoryFields:getFarmId()
+    if RH_Api and RH_Api.getActiveFarmId then
+        return RH_Api.getActiveFarmId()
     end
     return 1
 end
 
-function RHM_HarvestHistoryFields:onClickPrevSeason()
+function RH_HarvestHistoryFields:onClickPrevSeason()
     if not self.seasonYearList or #self.seasonYearList <= 1 then return end
     self.selectedSeasonIndex = self.selectedSeasonIndex - 1
     if self.selectedSeasonIndex < 1 then
@@ -240,7 +240,7 @@ function RHM_HarvestHistoryFields:onClickPrevSeason()
     self:updateData(false)
 end
 
-function RHM_HarvestHistoryFields:onClickNextSeason()
+function RH_HarvestHistoryFields:onClickNextSeason()
     if not self.seasonYearList or #self.seasonYearList <= 1 then return end
     self.selectedSeasonIndex = self.selectedSeasonIndex + 1
     if self.selectedSeasonIndex > #self.seasonYearList then
@@ -251,7 +251,7 @@ function RHM_HarvestHistoryFields:onClickNextSeason()
     self:updateData(false)
 end
 
-function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFallback, totalOwnedCountFallback, sys, isLossEnabled, numYear, currentYear, isAllTime)
+function RH_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFallback, totalOwnedCountFallback, sys, isLossEnabled, numYear, currentYear, isAllTime)
     local fNominalArea = 0
     local fHarvestedArea = 0
     local fHarvestL = 0
@@ -329,31 +329,31 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
     local bioTotal = fHarvestL + fLostL
     local lossPct = (isLossEnabled and bioTotal > 0) and ((fLostL / bioTotal) * 100.0) or 0
     local overallYield = (fHarvestedArea > 0.001) and (fHarvestTons / fHarvestedArea) or 0
-    local overallRank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
+    local overallRank = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(lossPct) or "A"
 
-    local domFactor = RHM_HarvestTracker.getDominantLossFactor(fReasonSums)
-    local rKey = "rhm_cause_" .. tostring(domFactor or "speed")
+    local domFactor = RH_HarvestTracker.getDominantLossFactor(fReasonSums)
+    local rKey = "rh_cause_" .. tostring(domFactor or "speed")
     if (not isLossEnabled) or (fLostL <= 0.001) then
-        rKey = "rhm_cause_none"
+        rKey = "rh_cause_none"
     end
     local domText = safeL10n(rKey, domFactor or "Speed")
 
     -- KPI 1: Area
     local pctArea = (fNominalArea > 0.01) and math.min(100.0, (fHarvestedArea / fNominalArea) * 100.0) or 0
-    if self.kpi1Value then self.kpi1Value:setText(RHM_UnitConverter.formatArea(fHarvestedArea, sys)) end
+    if self.kpi1Value then self.kpi1Value:setText(RH_UnitConverter.formatArea(fHarvestedArea, sys)) end
     if self.kpi1Sub then
         self.kpi1Sub:setText(string.format("%s / %s (%.0f%%)",
-            RHM_UnitConverter.formatArea(fHarvestedArea, sys),
-            RHM_UnitConverter.formatArea(math.max(fNominalArea, fHarvestedArea), sys), pctArea))
+            RH_UnitConverter.formatArea(fHarvestedArea, sys),
+            RH_UnitConverter.formatArea(math.max(fNominalArea, fHarvestedArea), sys), pctArea))
     end
 
     -- KPI 2: Clean Harvest
-    if self.kpi2Value then self.kpi2Value:setText(RHM_UnitConverter.formatMass(fHarvestTons, sys)) end
+    if self.kpi2Value then self.kpi2Value:setText(RH_UnitConverter.formatMass(fHarvestTons, sys)) end
     if self.kpi2Sub then
-        local yStr = (overallYield > 0) and RHM_UnitConverter.formatYield(overallYield, sys) or "--"
+        local yStr = (overallYield > 0) and RH_UnitConverter.formatYield(overallYield, sys) or "--"
         if fStrawTons > 0.05 then
-            local sMass = RHM_UnitConverter.formatMass(fStrawTons, sys)
-            self.kpi2Sub:setText(string.format("%s  |  %s", yStr, string.format(safeL10n("rhm_fields_straw_inline", "+Straw %s"), sMass)))
+            local sMass = RH_UnitConverter.formatMass(fStrawTons, sys)
+            self.kpi2Sub:setText(string.format("%s  |  %s", yStr, string.format(safeL10n("rh_fields_straw_inline", "+Straw %s"), sMass)))
         else
             self.kpi2Sub:setText(string.format("%s  |  %s", yStr, topCrop))
         end
@@ -363,35 +363,35 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
     if self.kpi3Value then
         if isLossEnabled then
             self.kpi3Value:setText(string.format("%.2f%%  [%s]", lossPct, overallRank))
-            RHM_UIColors.applyTextColor(self.kpi3Value, RHM_UIColors.getLossColor(lossPct))
+            RH_UIColors.applyTextColor(self.kpi3Value, RH_UIColors.getLossColor(lossPct))
         else
             self.kpi3Value:setText("OFF  [A]")
-            RHM_UIColors.applyTextColor(self.kpi3Value, COLOR_DIM)
+            RH_UIColors.applyTextColor(self.kpi3Value, COLOR_DIM)
         end
     end
     if self.kpi3Sub then
         if isLossEnabled then
-            self.kpi3Sub:setText(string.format("%s  |  %s", RHM_UnitConverter.formatMass(fLostTons, sys), domText))
+            self.kpi3Sub:setText(string.format("%s  |  %s", RH_UnitConverter.formatMass(fLostTons, sys), domText))
         else
-            self.kpi3Sub:setText(safeL10n("rhm_loss_disabled", "Simulation Disabled"))
+            self.kpi3Sub:setText(safeL10n("rh_loss_disabled", "Simulation Disabled"))
         end
     end
 
     -- KPI 4: Net Margin
     if self.kpi4Value then
         self.kpi4Value:setText(formatMoneySigned(fTotalMargin))
-        RHM_UIColors.applyTextColor(self.kpi4Value, RHM_UIColors.getMoneyColor(fTotalMargin))
+        RH_UIColors.applyTextColor(self.kpi4Value, RH_UIColors.getMoneyColor(fTotalMargin))
     end
     if self.kpi4Sub then
         if math.abs(fStrawMargin) >= 1 then
-            self.kpi4Sub:setText(string.format("%s: %s", safeL10n("rhm_fields_straw_badge_collected", "Straw"), formatMoneySigned(fStrawMargin)))
+            self.kpi4Sub:setText(string.format("%s: %s", safeL10n("rh_fields_straw_badge_collected", "Straw"), formatMoneySigned(fStrawMargin)))
         else
             local parts = {}
-            if activeCount > 0 then table.insert(parts, string.format("%d %s", activeCount, safeL10n("rhm_status_in_progress", "In Progress"))) end
-            if readyCount > 0 then table.insert(parts, string.format("%d %s", readyCount, safeL10n("rhm_map_crop_state_ready", "Ready"))) end
-            if growingCount > 0 then table.insert(parts, string.format("%d %s", growingCount, safeL10n("rhm_map_crop_state_growing", "Growing"))) end
-            if harvestedCount > 0 then table.insert(parts, string.format("%d %s", harvestedCount, safeL10n("rhm_status_completed", "Harvested"))) end
-            self.kpi4Sub:setText((#parts > 0) and table.concat(parts, " | ") or string.format("0 %s", safeL10n("rhm_col_field", "Fields")))
+            if activeCount > 0 then table.insert(parts, string.format("%d %s", activeCount, safeL10n("rh_status_in_progress", "In Progress"))) end
+            if readyCount > 0 then table.insert(parts, string.format("%d %s", readyCount, safeL10n("rh_map_crop_state_ready", "Ready"))) end
+            if growingCount > 0 then table.insert(parts, string.format("%d %s", growingCount, safeL10n("rh_map_crop_state_growing", "Growing"))) end
+            if harvestedCount > 0 then table.insert(parts, string.format("%d %s", harvestedCount, safeL10n("rh_status_completed", "Harvested"))) end
+            self.kpi4Sub:setText((#parts > 0) and table.concat(parts, " | ") or string.format("0 %s", safeL10n("rh_col_field", "Fields")))
         end
     end
 
@@ -400,24 +400,24 @@ function RHM_HarvestHistoryFields:updateKpiCards(filteredItems, totalOwnedAreaFa
     end
     if self.fieldsSummaryCountText then
         self.fieldsSummaryCountText:setText(string.format("%d %s  |  %s",
-            #filteredItems, safeL10n("rhm_col_field", "Fields"),
-            RHM_UnitConverter.formatArea(math.max(fNominalArea, fHarvestedArea), sys)))
+            #filteredItems, safeL10n("rh_col_field", "Fields"),
+            RH_UnitConverter.formatArea(math.max(fNominalArea, fHarvestedArea), sys)))
     end
 
-    if (not isAllTime) and RHM_DiagnosticTool and RHM_DiagnosticTool.logFieldsRender then
-        RHM_DiagnosticTool:logFieldsRender(numYear, filteredItems, fHarvestedArea, fHarvestTons, fTotalMargin, topCrop, bestYieldField)
+    if (not isAllTime) and RH_DiagnosticTool and RH_DiagnosticTool.logFieldsRender then
+        RH_DiagnosticTool:logFieldsRender(numYear, filteredItems, fHarvestedArea, fHarvestTons, fTotalMargin, topCrop, bestYieldField)
     end
 end
 
-function RHM_HarvestHistoryFields:updateData(preserveDetail)
+function RH_HarvestHistoryFields:updateData(preserveDetail)
     local farmId = self:getFarmId()
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
     if not tracker then return end
 
-    local diag = RHM_DiagnosticTool
+    local diag = RH_DiagnosticTool
     local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-    local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
+    local sys = (RH_UnitConverter and RH_UnitConverter.getActiveSystem and RH_UnitConverter.getActiveSystem()) or 1
     local isLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     local currentYear = 1
@@ -442,10 +442,10 @@ function RHM_HarvestHistoryFields:updateData(preserveDetail)
 
     if isAllTime then
         self.currentTitleStr = string.format("[%d/%d]  %s", self.selectedSeasonIndex, #self.seasonYearList,
-            safeL10n("rhm_season_all_time", "All Seasons (All-Time)"))
+            safeL10n("rh_season_all_time", "All Seasons (All-Time)"))
     else
-        local suffix = (numYear == currentYear) and (" " .. safeL10n("rhm_season_current_suffix", "[Current]")) or ""
-        local sName = string.format(safeL10n("rhm_season_format", "Season %d (Year %d)"), numYear, numYear)
+        local suffix = (numYear == currentYear) and (" " .. safeL10n("rh_season_current_suffix", "[Current]")) or ""
+        local sName = string.format(safeL10n("rh_season_format", "Season %d (Year %d)"), numYear, numYear)
         self.currentTitleStr = string.format("[%d/%d]  %s%s", self.selectedSeasonIndex, #self.seasonYearList, sName, suffix)
     end
 
@@ -528,8 +528,8 @@ function RHM_HarvestHistoryFields:updateData(preserveDetail)
             status = "--",
             statusCode = "BARE",
             area = "--",
-            crop = safeL10n("rhm_fields_no_data", "No Fields Recorded"),
-            cropCellText = safeL10n("rhm_fields_no_data", "No Fields Recorded"),
+            crop = safeL10n("rh_fields_no_data", "No Fields Recorded"),
+            cropCellText = safeL10n("rh_fields_no_data", "No Fields Recorded"),
             harvested = "--",
             yield = "--",
             loss = "--",
@@ -581,22 +581,22 @@ function RHM_HarvestHistoryFields:updateData(preserveDetail)
     end
 end
 
-function RHM_HarvestHistoryFields:getNumberOfSections(list)
+function RH_HarvestHistoryFields:getNumberOfSections(list)
     return 1
 end
 
-function RHM_HarvestHistoryFields:getNumberOfItemsInSection(list, section)
+function RH_HarvestHistoryFields:getNumberOfItemsInSection(list, section)
     if list == self.detailOpsTable then
         return #self.detailOpsData
     end
     return #self.fieldsData
 end
 
-function RHM_HarvestHistoryFields:getTitleForSectionHeader(list, section)
+function RH_HarvestHistoryFields:getTitleForSectionHeader(list, section)
     return ""
 end
 
-function RHM_HarvestHistoryFields:onClickListItem(list, section, index, cell)
+function RH_HarvestHistoryFields:onClickListItem(list, section, index, cell)
     if list == self.detailOpsTable then
         return
     end
@@ -614,7 +614,7 @@ function RHM_HarvestHistoryFields:onClickListItem(list, section, index, cell)
     end
 end
 
-function RHM_HarvestHistoryFields:onListSelectionChanged(list, section, index)
+function RH_HarvestHistoryFields:onListSelectionChanged(list, section, index)
     if list == self.detailOpsTable then
         return
     end
@@ -627,7 +627,7 @@ function RHM_HarvestHistoryFields:onListSelectionChanged(list, section, index)
     end
 end
 
-function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, index, cell)
+function RH_HarvestHistoryFields:populateCellForItemInSection(list, section, index, cell)
     if list == self.detailOpsTable then
         local op = self.detailOpsData[index]
         if not op then return end
@@ -635,7 +635,7 @@ function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, in
         if tElem and tElem.setText then
             tElem:setText(op.typeLabel or "--")
             local tCol = op.isStraw and COLOR_CYAN or COLOR_PROFIT
-            RHM_UIColors.applyTextColor(tElem, tCol)
+            RH_UIColors.applyTextColor(tElem, tCol)
         end
         local mElem = cell:getDescendantByName("opMachine")
         if mElem and mElem.setText then mElem:setText(op.machine or "--") end
@@ -646,12 +646,12 @@ function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, in
         local lElem = cell:getDescendantByName("opLoss")
         if lElem and lElem.setText then
             lElem:setText(op.loss or "--")
-            RHM_UIColors.applyTextColor(lElem, RHM_UIColors.getLossColor(op.lossPct))
+            RH_UIColors.applyTextColor(lElem, RH_UIColors.getLossColor(op.lossPct))
         end
         local rElem = cell:getDescendantByName("opRank")
         if rElem and rElem.setText then
             rElem:setText(op.rank or "--")
-            RHM_UIColors.applyTextColor(rElem, RHM_UIColors.getRankColor(op.rankRaw))
+            RH_UIColors.applyTextColor(rElem, RH_UIColors.getRankColor(op.rankRaw))
         end
         return
     end
@@ -667,13 +667,13 @@ function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, in
     local tElem = cell:getDescendantByName("colType")
     if tElem and tElem.setText then
         tElem:setText(item.typeLabel or "--")
-        RHM_UIColors.applyTextColor(tElem, item.typeColor or COLOR_NEUTRAL)
+        RH_UIColors.applyTextColor(tElem, item.typeColor or COLOR_NEUTRAL)
     end
 
     local sElem = cell:getDescendantByName("colStatus")
     if sElem and sElem.setText then
         sElem:setText(item.status or "--")
-        RHM_UIColors.applyTextColor(sElem, RHM_UIColors.getStatusColor(item.statusCode))
+        RH_UIColors.applyTextColor(sElem, RH_UIColors.getStatusColor(item.statusCode))
     end
 
     local aElem = cell:getDescendantByName("colArea")
@@ -691,28 +691,28 @@ function RHM_HarvestHistoryFields:populateCellForItemInSection(list, section, in
     local lElem = cell:getDescendantByName("colLoss")
     if lElem and lElem.setText then
         lElem:setText(item.loss or "--")
-        RHM_UIColors.applyTextColor(lElem, item.isEmpty and COLOR_DIM or RHM_UIColors.getLossColor(item.lossPct))
+        RH_UIColors.applyTextColor(lElem, item.isEmpty and COLOR_DIM or RH_UIColors.getLossColor(item.lossPct))
     end
 
     local mElem = cell:getDescendantByName("colMoney")
     if mElem and mElem.setText then
         mElem:setText(item.money or "--")
-        RHM_UIColors.applyTextColor(mElem, item.isEmpty and COLOR_DIM or RHM_UIColors.getMoneyColor(item.rawMoney))
+        RH_UIColors.applyTextColor(mElem, item.isEmpty and COLOR_DIM or RH_UIColors.getMoneyColor(item.rawMoney))
     end
 
     local rElem = cell:getDescendantByName("colRank")
     if rElem and rElem.setText then
         rElem:setText(item.rankDisplay or item.rank or "--")
-        RHM_UIColors.applyTextColor(rElem, item.isEmpty and COLOR_DIM or RHM_UIColors.getRankColor(item.rank))
+        RH_UIColors.applyTextColor(rElem, item.isEmpty and COLOR_DIM or RH_UIColors.getRankColor(item.rank))
     end
 end
 
 -- Dossier XML callbacks (delegating into RH_FieldsDossierView)
-function RHM_HarvestHistoryFields:onClickBackToList()
+function RH_HarvestHistoryFields:onClickBackToList()
     self:closeDetail()
 end
 
-function RHM_HarvestHistoryFields:onClickDetailPrevSeason()
+function RH_HarvestHistoryFields:onClickDetailPrevSeason()
     if not self.seasonYearList or #self.seasonYearList <= 1 then return end
     self.selectedSeasonIndex = self.selectedSeasonIndex - 1
     if self.selectedSeasonIndex < 1 then
@@ -721,7 +721,7 @@ function RHM_HarvestHistoryFields:onClickDetailPrevSeason()
     self:updateData(true)
 end
 
-function RHM_HarvestHistoryFields:onClickDetailNextSeason()
+function RH_HarvestHistoryFields:onClickDetailNextSeason()
     if not self.seasonYearList or #self.seasonYearList <= 1 then return end
     self.selectedSeasonIndex = self.selectedSeasonIndex + 1
     if self.selectedSeasonIndex > #self.seasonYearList then
@@ -730,33 +730,33 @@ function RHM_HarvestHistoryFields:onClickDetailNextSeason()
     self:updateData(true)
 end
 
-function RHM_HarvestHistoryFields:onClickOpsFilterAll()
+function RH_HarvestHistoryFields:onClickOpsFilterAll()
     if self.detailOpsFilterMode == "all" then return end
     self.detailOpsFilterMode = "all"
     self:populateDetailView()
 end
 
-function RHM_HarvestHistoryFields:onClickOpsFilterHarvest()
+function RH_HarvestHistoryFields:onClickOpsFilterHarvest()
     if self.detailOpsFilterMode == "harvest" then return end
     self.detailOpsFilterMode = "harvest"
     self:populateDetailView()
 end
 
-function RHM_HarvestHistoryFields:onClickOpsFilterStraw()
+function RH_HarvestHistoryFields:onClickOpsFilterStraw()
     if self.detailOpsFilterMode == "straw" then return end
     self.detailOpsFilterMode = "straw"
     self:populateDetailView()
 end
 
-function RHM_HarvestHistoryFields:onClickOpenDetails()
+function RH_HarvestHistoryFields:onClickOpenDetails()
     local entry = self.fieldsData[self.selectedIndex]
     if entry and not entry.isEmpty then
         self:openDetailForItem(entry)
     end
 end
 
-function RHM_HarvestHistoryFields:onClickDetailAllCrops() self:selectDetailCrop(0) end
-function RHM_HarvestHistoryFields:onClickDetailCrop1()    self:selectDetailCrop(1) end
-function RHM_HarvestHistoryFields:onClickDetailCrop2()    self:selectDetailCrop(2) end
-function RHM_HarvestHistoryFields:onClickDetailCrop3()    self:selectDetailCrop(3) end
-function RHM_HarvestHistoryFields:onClickDetailCrop4()    self:selectDetailCrop(4) end
+function RH_HarvestHistoryFields:onClickDetailAllCrops() self:selectDetailCrop(0) end
+function RH_HarvestHistoryFields:onClickDetailCrop1()    self:selectDetailCrop(1) end
+function RH_HarvestHistoryFields:onClickDetailCrop2()    self:selectDetailCrop(2) end
+function RH_HarvestHistoryFields:onClickDetailCrop3()    self:selectDetailCrop(3) end
+function RH_HarvestHistoryFields:onClickDetailCrop4()    self:selectDetailCrop(4) end

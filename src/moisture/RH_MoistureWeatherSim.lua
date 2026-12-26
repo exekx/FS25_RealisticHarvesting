@@ -1,5 +1,5 @@
 -- EN: Weather sensor reading, solar/dew evaporation physics, simulation stepping,
---     and 24h harvest-window forecasting extracted from RHM_MoistureSystem.
+--     and 24h harvest-window forecasting extracted from RH_MoistureSystem.
 -- UA: Зчитування погоди, фізика випаровування/роси, кроки симуляції та прогноз вікна збирання.
 
 RH_MoistureWeatherSim = {}
@@ -69,7 +69,7 @@ end
 ---UA: Повертає true, коли нативний Weather у FS25 синхронізований та має прогноз, безпечний для опитування.
 ---@param weather table|nil
 ---@return boolean
-function RHM_MoistureSystem.isNativeWeatherReady(weather)
+function RH_MoistureSystem.isNativeWeatherReady(weather)
     local env = g_currentMission and g_currentMission.environment
     weather = weather or (env and env.weather)
     if weather == nil then
@@ -89,7 +89,7 @@ end
 local function getSnowScaleFromWeather()
     local env = g_currentMission and g_currentMission.environment
     local weather = env and env.weather
-    if RHM_MoistureSystem.isNativeWeatherReady(weather) and weather.getSnowFallScale then
+    if RH_MoistureSystem.isNativeWeatherReady(weather) and weather.getSnowFallScale then
         return math.max(0.0, weather:getSnowFallScale() or 0.0)
     end
     return 0.0
@@ -117,7 +117,7 @@ local function readNativeWeatherSensors()
     local groundWetness = 0.0
     local timeSinceRainMin = 9999.0
 
-    if RHM_MoistureSystem.isNativeWeatherReady(weather) then
+    if RH_MoistureSystem.isNativeWeatherReady(weather) then
         if weather.getRainFallScale then
             rainScale = math.max(0.0, weather:getRainFallScale() or 0.0)
         end
@@ -294,7 +294,7 @@ RH_MoistureWeatherSim.readNativeWeatherSensors = readNativeWeatherSensors
 RH_MoistureWeatherSim.solarCurveAt = solarCurveAt
 RH_MoistureWeatherSim.cloudSunFactor = cloudSunFactor
 
-function RHM_MoistureSystem:seedFromNativeEngine()
+function RH_MoistureSystem:seedFromNativeEngine()
     local precip, isRaining, tempC, weatherType, windSpeed, groundWetness, timeSinceRainMin = readNativeWeatherSensors()
     local hour = getCurrentHour()
     local month = getCurrentMonth()
@@ -339,13 +339,13 @@ function RHM_MoistureSystem:seedFromNativeEngine()
     self.lastWindSpeed = windSpeed
     self.lastWeatherType = weatherType
     self.isInitialized = true
-    rhm_log(string.format(
-        "RHM [Moisture]: Seeded native 3-layer state (straw=%.2f, grainRain=%.2f, soil=%.2f, dry=%.2f, frost=%.2f, groundWet=%.2f, tsr=%.0fm)",
+    rh_log(string.format(
+        "RH [Moisture]: Seeded native 3-layer state (straw=%.2f, grainRain=%.2f, soil=%.2f, dry=%.2f, frost=%.2f, groundWet=%.2f, tsr=%.0fm)",
         self.strawWetness, self.cropRainRetention, self.soilWetness, self.drynessIndex, self.soilFrost, groundWetness, timeSinceRainMin
     ))
 end
 
-function RHM_MoistureSystem:onMissionLoaded()
+function RH_MoistureSystem:onMissionLoaded()
     if not self.loadedFromSave then
         self:seedFromNativeEngine()
     else
@@ -358,7 +358,7 @@ end
 -- SERVER SIMULATION STEP (3-LAYER WEATHER PHYSICS)
 -- ============================================================================
 
-function RHM_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, tempC, weatherType, windSpeed, groundWetness, month)
+function RH_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, tempC, weatherType, windSpeed, groundWetness, month)
     if dtMinutes <= 0.0 then
         return
     end
@@ -473,11 +473,11 @@ function RHM_MoistureSystem:advanceByGameMinutes(dtMinutes, precip, isRaining, t
     end
 end
 
-function RHM_MoistureSystem:update(dt)
+function RH_MoistureSystem:update(dt)
     local isServer = (g_currentMission and g_currentMission.getIsServer and g_currentMission:getIsServer()) or (g_server ~= nil)
     if not isServer then
         -- MP client: wait until network weather forecast is synced before reading native weather sensors
-        if not RHM_MoistureSystem.isNativeWeatherReady() then
+        if not RH_MoistureSystem.isNativeWeatherReady() then
             return
         end
         self.clientSensorAccumMs = (self.clientSensorAccumMs or 0) + (dt or 0)
@@ -528,7 +528,7 @@ function RHM_MoistureSystem:update(dt)
     end
 
     -- Periodic multiplayer broadcast only when state changed meaningfully
-    if g_server ~= nil and RHM_MoistureSyncEvent ~= nil then
+    if g_server ~= nil and RH_MoistureSyncEvent ~= nil then
         self.syncAccumMs = self.syncAccumMs + (dt or 0)
         if self.syncAccumMs >= self.syncIntervalMs then
             self.syncAccumMs = 0
@@ -548,7 +548,7 @@ end
 local function getForecastWeatherTypeAt(hoursAhead)
     local env = g_currentMission and g_currentMission.environment
     local weather = env and env.weather
-    if not RHM_MoistureSystem.isNativeWeatherReady(weather) or not weather.getWeatherObjectByIndex then
+    if not RH_MoistureSystem.isNativeWeatherReady(weather) or not weather.getWeatherObjectByIndex then
         return nil
     end
 
@@ -586,7 +586,7 @@ end
 ---EN: Forecasts harvest drying window over the next 18 in-game hours using native weather.forecastItems.
 ---    Intended for UI / handheld meter / Shift+K / Shift+J calls (not per-frame hot loops).
 ---UA: Прогнозує вікно висихання на найближчі 18 ігрових годин із урахуванням нативного прогнозу погоди FS25.
-function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, overrideCurrentPct, overrideLimitPct)
+function RH_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, overrideCurrentPct, overrideLimitPct)
     local nowSample = self:sampleInto({}, x, z, cropName, machineType, isPickup)
     local profile = self:resolveCropProfile(cropName, machineType, isPickup)
     local effectiveCurrent = (type(overrideCurrentPct) == "number" and overrideCurrentPct > 0)
@@ -627,7 +627,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         end
     end
 
-    local needThaw = (profile.mode == RHM_MoistureSystem.MODE_SOIL and (self.soilFrost or 0.0) >= 0.28)
+    local needThaw = (profile.mode == RH_MoistureSystem.MODE_SOIL and (self.soilFrost or 0.0) >= 0.28)
     local needDewRecover = ((not needThaw) and minDry > 0.0 and effectiveCurrent < minDry)
 
     if (not needThaw) and (not needDewRecover) and effectiveCurrent <= limit then
@@ -660,9 +660,9 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
     local simDryness = self.drynessIndex or 0.0
     local simFrost = self.soilFrost or 0.0
     local baseNowPct
-    if profile.mode == RHM_MoistureSystem.MODE_SOIL then
+    if profile.mode == RH_MoistureSystem.MODE_SOIL then
         baseNowPct = 12.0 + self.soilWetness * 26.0
-    elseif profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+    elseif profile.mode == RH_MoistureSystem.MODE_SURFACE or profile.mode == RH_MoistureSystem.MODE_WINDROW then
         local dryMaskNow = 1.0 - clamp(self.strawWetness * 1.35, 0.0, 1.0)
         baseNowPct = profile.base + profile.rain * math.max(self.cropRainRetention, self.strawWetness * 0.75) + profile.dew * self.strawWetness - (profile.dryDrop or 0.0) * simDryness * dryMaskNow
     else
@@ -724,12 +724,12 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
 
         local simPct
         local dryMaskSim = 1.0 - clamp(simStraw * 1.35, 0.0, 1.0)
-        if profile.mode == RHM_MoistureSystem.MODE_SOIL then
+        if profile.mode == RH_MoistureSystem.MODE_SOIL then
             simPct = 12.0 + simSoil * 26.0 + siteDeltaPct
         else
             local wetAmpSim = 0.55 + 0.90 * math.max(simStraw, simGrain)
             local simSiteDelta = siteDeltaPct * (wetAmpSim / wetAmpNow)
-            if profile.mode == RHM_MoistureSystem.MODE_SURFACE or profile.mode == RHM_MoistureSystem.MODE_WINDROW then
+            if profile.mode == RH_MoistureSystem.MODE_SURFACE or profile.mode == RH_MoistureSystem.MODE_WINDROW then
                 simPct = profile.base + profile.rain * math.max(simGrain, simStraw * 0.75) + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + simSiteDelta
             else
                 simPct = profile.base + profile.rain * simGrain + profile.dew * simStraw - (profile.dryDrop or 0.0) * simDryness * dryMaskSim + simSiteDelta
@@ -737,7 +737,7 @@ function RHM_MoistureSystem:getHarvestWindowForecast(x, z, cropName, machineType
         end
 
         local effSimPct = simPct + extDeltaPct
-        local isFrostSafe = (profile.mode ~= RHM_MoistureSystem.MODE_SOIL) or (simFrost < 0.25)
+        local isFrostSafe = (profile.mode ~= RH_MoistureSystem.MODE_SOIL) or (simFrost < 0.25)
         local isWetSafe = effSimPct <= limit
         local isDrySafe = (minDry <= 0) or (effSimPct >= minDry)
         if (not willRain) and isFrostSafe and isWetSafe and isDrySafe then

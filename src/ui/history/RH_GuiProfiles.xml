@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUIProfiles>
     <!-- Table Header Profile -->
-    <Profile name="rhmTableHeader" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhTableHeader" extends="baseReference" with="anchorTopLeft">
         <imageColor value="0 0 0 0" />
         <textFocusedColor value="$preset_fs25_colorMainHighlight" />
         <textHighlightedColor value="$preset_fs25_colorMainHighlight" />
@@ -14,16 +14,16 @@
     </Profile>
 
     <!-- Table Header Bar Container (Native procedural rounded strip) -->
-    <Profile name="rhmTableHeaderBox" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhTableHeaderBox" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorGreyDark_50" />
         <cornerSize value="0.10" />
     </Profile>
 
     <!-- Table Container -->
-    <Profile name="rhmTable" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhTable" extends="emptyPanel" with="anchorTopLeft" />
 
     <!-- List Row Item Profile (FS25 Clean Alternating Neutral Rows & Neon-Lime Selection) -->
-    <Profile name="rhmListItem" extends="baseReference" with="anchorTopLeft alternating">
+    <Profile name="rhListItem" extends="baseReference" with="anchorTopLeft alternating">
         <height value="38px"/>
         <imageColor value="$preset_fs25_colorGreyDark_50" />
         <alternateBackgroundColor value="$preset_colorBlack50" />
@@ -33,7 +33,7 @@
     </Profile>
 
     <!-- Row Cell Profiles -->
-    <Profile name="rhmRowCellLeft" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhRowCellLeft" extends="baseReference" with="anchorTopLeft">
         <textBold value="false" />
         <textSize value="14px" />
         <textAlignment value="left" />
@@ -45,7 +45,7 @@
         <textDisabledColor value="$preset_colorDisabled" />
     </Profile>
 
-    <Profile name="rhmRowCellRight" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhRowCellRight" extends="baseReference" with="anchorTopLeft">
         <textBold value="false" />
         <textSize value="14px" />
         <textAlignment value="right" />
@@ -57,7 +57,7 @@
         <textDisabledColor value="$preset_colorDisabled" />
     </Profile>
 
-    <Profile name="rhmRowCellCenter" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhRowCellCenter" extends="baseReference" with="anchorTopLeft">
         <textBold value="true" />
         <textSize value="14px" />
         <textAlignment value="center" />
@@ -71,32 +71,32 @@
 
     <!-- Clean FS25 RoundCorner Profiles (Hardware-Antialiased, Borderless, Official Dark Graphite) -->
     <!-- Container Profiles with explicit Top-Left Anchoring -->
-    <Profile name="rhmCardContainer" extends="emptyPanel" with="anchorTopLeft" />
-    <Profile name="rhmStatusBandContainer" extends="emptyPanel" with="anchorTopLeft" />
-    <Profile name="rhmTableHeaderContainer" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhCardContainer" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhStatusBandContainer" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhTableHeaderContainer" extends="emptyPanel" with="anchorTopLeft" />
 
-    <Profile name="rhmCardSurface" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardSurface" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorGreyDark_50"/>
         <cornerSize value="0.06"/>
     </Profile>
 
-    <Profile name="rhmSurfaceBand" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhSurfaceBand" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_colorBlack50"/>
         <cornerSize value="0.08"/>
     </Profile>
 
-    <Profile name="rhmMachineHeaderBox" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMachineHeaderBox" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorGreyDark_50"/>
         <cornerSize value="0.10"/>
     </Profile>
 
-    <Profile name="rhmInnerPanel" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhInnerPanel" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_colorBlack50"/>
         <cornerSize value="0.06"/>
     </Profile>
 
     <!-- Modern Typography Profiles -->
-    <Profile name="rhmSectionTitle" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhSectionTitle" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px"/>
         <textBold value="true"/>
         <textUpperCase value="true"/>
@@ -105,7 +105,7 @@
         <textVerticalAlignment value="middle"/>
     </Profile>
 
-    <Profile name="rhmCardTitle" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardTitle" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px" />
         <textBold value="true" />
         <textUpperCase value="true" />
@@ -113,7 +113,7 @@
         <textAlignment value="left" />
     </Profile>
 
-    <Profile name="rhmCardSubValue" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardSubValue" extends="baseReference" with="anchorTopLeft">
         <textSize value="12px" />
         <textBold value="true" />
         <textUpperCase value="true" />
@@ -121,21 +121,21 @@
         <textAlignment value="left" />
     </Profile>
 
-    <Profile name="rhmCardValue" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardValue" extends="baseReference" with="anchorTopLeft">
         <textSize value="26px" />
         <textBold value="true" />
         <textColor value="$preset_fs25_colorMainLight" />
         <textAlignment value="left" />
     </Profile>
 
-    <Profile name="rhmCardDetailText" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardDetailText" extends="baseReference" with="anchorTopLeft">
         <textSize value="12px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorGreyLight" />
         <textAlignment value="left" />
     </Profile>
 
-    <Profile name="rhmStatusText" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhStatusText" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px"/>
         <textBold value="true"/>
         <textUpperCase value="true"/>
@@ -144,7 +144,7 @@
         <textVerticalAlignment value="middle"/>
     </Profile>
 
-    <Profile name="rhmCardHeaderVehicle" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCardHeaderVehicle" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px"/>
         <textBold value="true"/>
         <textColor value="$preset_fs25_colorMainLight"/>
@@ -153,19 +153,19 @@
     </Profile>
 
     <!-- Native Flat Progress Bar Profiles (gui.colorPreset - Crisp, No Distortion) -->
-    <Profile name="rhmProgressBarBg" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhProgressBarBg" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset"/>
         <imageColor value="$preset_fs25_colorGrey"/>
     </Profile>
-    <Profile name="rhmGaugeTrack" extends="rhmProgressBarBg"/>
+    <Profile name="rhGaugeTrack" extends="rhProgressBarBg"/>
 
-    <Profile name="rhmProgressBarFill" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhProgressBarFill" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset"/>
         <imageColor value="$preset_fs25_colorMainHighlight"/>
     </Profile>
-    <Profile name="rhmGaugeFill" extends="rhmProgressBarFill"/>
+    <Profile name="rhGaugeFill" extends="rhProgressBarFill"/>
 
-    <Profile name="rhmGaugeEdgeLabel" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhGaugeEdgeLabel" extends="baseReference" with="anchorTopLeft">
         <textSize value="11px"/>
         <textBold value="true"/>
         <textColor value="$preset_colorDisabled"/>
@@ -173,7 +173,7 @@
     </Profile>
 
     <!-- Action Button (Base game clean dark button with neon highlight on hover) -->
-    <Profile name="rhmActionButton" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhActionButton" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorGreyDark_50" />
         <imageFocusedColor value="$preset_fs25_colorGreyDark_50" />
@@ -193,7 +193,7 @@
     <!-- Sub-Tab Button Profiles -->
 
     <!-- Sub-Tab Filter Button Profiles (For Active / All / Sold fleet filters) -->
-    <Profile name="rhmSubTabFilter" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhSubTabFilter" extends="baseReference" with="anchorTopLeft">
         <size value="120px 34px" />
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorGreyDark_50" />
@@ -211,7 +211,7 @@
         <textAlignment value="center" />
     </Profile>
 
-    <Profile name="rhmSubTabFilterActive" extends="rhmSubTabFilter">
+    <Profile name="rhSubTabFilterActive" extends="rhSubTabFilter">
         <size value="120px 34px" />
         <imageColor value="$preset_fs25_colorMainHighlight" />
         <imageFocusedColor value="$preset_fs25_colorMainHighlight" />
@@ -224,7 +224,7 @@
     </Profile>
 
     <!-- Header Machine Carousel Prev/Next Buttons -->
-    <Profile name="rhmSelectorButton" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhSelectorButton" extends="baseReference" with="anchorTopLeft">
         <size value="32px 30px" />
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_colorBlack50" />
@@ -239,42 +239,42 @@
     </Profile>
 
     <!-- Text Description Profiles -->
-    <Profile name="rhmDescriptiveText" extends="fs25_textGrey" with="anchorTopLeft">
+    <Profile name="rhDescriptiveText" extends="fs25_textGrey" with="anchorTopLeft">
         <textSize value="14px"/>
         <textMaxNumLines value="4"/>
         <textVerticalAlignment value="top"/>
         <textColor value="$preset_fs25_colorGreyLight" />
     </Profile>
 
-    <Profile name="rhmFooterText" extends="fs25_textGrey" with="anchorTopLeft">
+    <Profile name="rhFooterText" extends="fs25_textGrey" with="anchorTopLeft">
         <textSize value="13px"/>
         <textVerticalAlignment value="middle"/>
         <textColor value="$preset_colorDisabled" />
     </Profile>
 
-    <Profile name="rhmTopNavContainer" extends="emptyPanel" with="anchorTopLeft" />
-    <Profile name="rhmSubPanel" extends="emptyPanel" with="anchorTopLeft" />
-    <Profile name="rhmDividerLine" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhTopNavContainer" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhSubPanel" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhDividerLine" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorGreyLight_50" />
     </Profile>
 
     <!-- General Icon Style -->
-    <Profile name="rhmIcon" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhIcon" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_fs25_colorMainLight" />
     </Profile>
 
-    <Profile name="rhmSliderBox" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhSliderBox" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_colorTransparent" />
     </Profile>
 
     <!-- Moisture Map Frame Profiles (Native FS25 Left Map Drawer + Shift+J Dark Linear Colors) -->
-    <Profile name="rhmMapFullFrame" extends="emptyPanel" with="anchorTopLeft">
+    <Profile name="rhMapFullFrame" extends="emptyPanel" with="anchorTopLeft">
         <size value="100% 100%" />
         <position value="0px 0px" />
     </Profile>
 
-    <Profile name="rhmMoistureIngameMap" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMoistureIngameMap" extends="baseReference" with="anchorTopLeft">
         <size value="100% 100%" />
         <position value="0px 0px" />
         <mapAlpha value="1" />
@@ -282,28 +282,28 @@
         <limitCursorMovement value="false" />
     </Profile>
 
-    <Profile name="rhmMapSidePanel" extends="emptyPanel" with="anchorTopLeft" />
+    <Profile name="rhMapSidePanel" extends="emptyPanel" with="anchorTopLeft" />
 
-    <Profile name="rhmMapSidebarBg" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapSidebarBg" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="0.016 0.017 0.015 0.96" />
     </Profile>
 
-    <Profile name="rhmMapSidebarBorder" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapSidebarBorder" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorGreyLight_50" />
     </Profile>
 
-    <Profile name="rhmMapCircleBtnBg" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapCircleBtnBg" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorMainHighlight" />
         <cornerSize value="0.90" />
     </Profile>
 
-    <Profile name="rhmMapArrowGlyph" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapArrowGlyph" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_fs25_colorMainDark" />
     </Profile>
 
-    <Profile name="rhmMapInvisibleHitBtn" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapInvisibleHitBtn" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="0 0 0 0" />
         <imageFocusedColor value="0 0 0 0" />
@@ -311,7 +311,7 @@
         <imageHighlightedColor value="0 0 0 0" />
     </Profile>
 
-    <Profile name="rhmMapCategoryTitle" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapCategoryTitle" extends="baseReference" with="anchorTopLeft">
         <textSize value="20px" />
         <textBold value="true" />
         <textUpperCase value="true" />
@@ -321,27 +321,27 @@
         <textLayoutMode value="resize" />
     </Profile>
 
-    <Profile name="rhmMapDotActive" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapDotActive" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorMainHighlight" />
         <cornerSize value="0.25" />
     </Profile>
 
-    <Profile name="rhmMapDotInactive" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapDotInactive" extends="baseReference" with="anchorTopLeft">
         <color value="0.16 0.17 0.16 1.0" />
         <cornerSize value="0.25" />
     </Profile>
 
-    <Profile name="rhmMapLegendPill" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapLegendPill" extends="baseReference" with="anchorTopLeft">
         <color value="0.032 0.034 0.031 1.0" />
         <cornerSize value="0.30" />
     </Profile>
 
-    <Profile name="rhmMapLegendCap" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapLegendCap" extends="baseReference" with="anchorTopLeft">
         <color value="1 1 1 1" />
         <cornerSize value="0.30" />
     </Profile>
 
-    <Profile name="rhmMapLegendRowText" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapLegendRowText" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px" />
         <textBold value="true" />
         <textUpperCase value="true" />
@@ -351,12 +351,12 @@
         <textLayoutMode value="resize" />
     </Profile>
 
-    <Profile name="rhmMapInfoPill" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapInfoPill" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_colorBlack50" />
         <cornerSize value="0.25" />
     </Profile>
 
-    <Profile name="rhmMapLegendText" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapLegendText" extends="baseReference" with="anchorTopLeft">
         <textSize value="13px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorMainLight" />
@@ -364,7 +364,7 @@
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmMapBodyText" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapBodyText" extends="baseReference" with="anchorTopLeft">
         <textSize value="12px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorGreyLight" />
@@ -373,51 +373,51 @@
         <textMaxNumLines value="3" />
     </Profile>
 
-    <Profile name="rhmMapBottomBtn" extends="rhmActionButton" />
+    <Profile name="rhMapBottomBtn" extends="rhActionButton" />
 
-    <Profile name="rhmMapCollapseBg" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapCollapseBg" extends="baseReference" with="anchorTopLeft">
         <color value="0.016 0.017 0.015 0.96" />
         <cornerSize value="0.40" />
     </Profile>
 
-    <Profile name="rhmMapCollapseArrow" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMapCollapseArrow" extends="baseReference" with="anchorTopLeft">
         <imageColor value="$preset_fs25_colorMainLight" />
     </Profile>
 
     <!-- Farm Fields Redesign & Field Dossier Profiles -->
 
-    <Profile name="rhmKpiValueCompact" extends="rhmCardValue">
+    <Profile name="rhKpiValueCompact" extends="rhCardValue">
         <textSize value="22px" />
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmDetailMetricValue" extends="rhmCardValue">
+    <Profile name="rhDetailMetricValue" extends="rhCardValue">
         <textSize value="18px" />
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmDetailMetricValueLg" extends="rhmCardValue">
+    <Profile name="rhDetailMetricValueLg" extends="rhCardValue">
         <textSize value="21px" />
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmCompactListItem" extends="rhmListItem">
+    <Profile name="rhCompactListItem" extends="rhListItem">
         <height value="30px" />
     </Profile>
 
-    <Profile name="rhmCompactRowCellLeft" extends="rhmRowCellLeft">
+    <Profile name="rhCompactRowCellLeft" extends="rhRowCellLeft">
         <textSize value="13px" />
     </Profile>
 
-    <Profile name="rhmCompactRowCellRight" extends="rhmRowCellRight">
+    <Profile name="rhCompactRowCellRight" extends="rhRowCellRight">
         <textSize value="13px" />
     </Profile>
 
-    <Profile name="rhmCompactRowCellCenter" extends="rhmRowCellCenter">
+    <Profile name="rhCompactRowCellCenter" extends="rhRowCellCenter">
         <textSize value="13px" />
     </Profile>
 
-    <Profile name="rhmCauseLabel" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCauseLabel" extends="baseReference" with="anchorTopLeft">
         <textSize value="12px" />
         <textBold value="false" />
         <textColor value="$preset_fs25_colorGreyLight" />
@@ -425,7 +425,7 @@
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmCausePct" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhCausePct" extends="baseReference" with="anchorTopLeft">
         <textSize value="12px" />
         <textBold value="true" />
         <textColor value="$preset_fs25_colorMainLight" />
@@ -433,14 +433,14 @@
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmCompositionBody" extends="rhmCardDetailText">
+    <Profile name="rhCompositionBody" extends="rhCardDetailText">
         <textSize value="13px" />
         <textColor value="$preset_fs25_colorMainLight" />
         <textMaxNumLines value="3" />
     </Profile>
 
     <!-- Size-free Pill Filter Profiles (applyProfile never overwrites XML size) -->
-    <Profile name="rhmPillFilter" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhPillFilter" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorGreyDark_50" />
         <imageFocusedColor value="$preset_fs25_colorGreyDark_50" />
@@ -458,7 +458,7 @@
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmPillFilterActive" extends="rhmPillFilter">
+    <Profile name="rhPillFilterActive" extends="rhPillFilter">
         <imageColor value="$preset_fs25_colorMainHighlight" />
         <imageFocusedColor value="$preset_fs25_colorMainHighlight" />
         <imageHighlightedColor value="$preset_fs25_colorMainHighlight" />
@@ -469,56 +469,56 @@
         <textSelectedColor value="$preset_fs25_colorMainDark" />
     </Profile>
 
-    <Profile name="rhmPillSmall" extends="rhmPillFilter">
+    <Profile name="rhPillSmall" extends="rhPillFilter">
         <textSize value="11px" />
     </Profile>
 
-    <Profile name="rhmPillSmallActive" extends="rhmPillFilterActive">
+    <Profile name="rhPillSmallActive" extends="rhPillFilterActive">
         <textSize value="11px" />
     </Profile>
 
-    <Profile name="rhmTableHeaderRight" extends="rhmTableHeader">
+    <Profile name="rhTableHeaderRight" extends="rhTableHeader">
         <textAlignment value="right" />
     </Profile>
 
-    <Profile name="rhmTableHeaderCenter" extends="rhmTableHeader">
+    <Profile name="rhTableHeaderCenter" extends="rhTableHeader">
         <textAlignment value="center" />
     </Profile>
 
-    <Profile name="rhmAccentLime" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhAccentLime" extends="baseReference" with="anchorTopLeft">
         <color value="$preset_fs25_colorMainHighlight" />
         <cornerSize value="0.25" />
     </Profile>
 
-    <Profile name="rhmAccentCyan" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhAccentCyan" extends="baseReference" with="anchorTopLeft">
         <color value="0.20 0.75 0.95 1.0" />
         <cornerSize value="0.25" />
     </Profile>
 
-    <Profile name="rhmAccentOrange" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhAccentOrange" extends="baseReference" with="anchorTopLeft">
         <color value="0.98 0.52 0.10 1.0" />
         <cornerSize value="0.25" />
     </Profile>
 
     <!-- Shared Top-Right Brand Badge for Shift+J Harvest Records -->
-    <Profile name="rhmMenuBrandContainer" extends="emptyPanel" with="anchorTopRight" />
+    <Profile name="rhMenuBrandContainer" extends="emptyPanel" with="anchorTopRight" />
 
-    <Profile name="rhmMenuBrandBg" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMenuBrandBg" extends="baseReference" with="anchorTopLeft">
         <color value="0.006 0.007 0.008 0.90" />
         <cornerSize value="0.10" />
     </Profile>
 
-    <Profile name="rhmMenuBrandNotch" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMenuBrandNotch" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="$preset_fs25_colorMainHighlight" />
     </Profile>
 
-    <Profile name="rhmMenuBrandSep" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMenuBrandSep" extends="baseReference" with="anchorTopLeft">
         <imageSliceId value="gui.colorPreset" />
         <imageColor value="1 1 1 0.18" />
     </Profile>
 
-    <Profile name="rhmMenuBrandTitle" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMenuBrandTitle" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px" />
         <textBold value="true" />
         <textUpperCase value="true" />
@@ -527,7 +527,7 @@
         <textVerticalAlignment value="middle" />
     </Profile>
 
-    <Profile name="rhmMenuBrandVersion" extends="baseReference" with="anchorTopLeft">
+    <Profile name="rhMenuBrandVersion" extends="baseReference" with="anchorTopLeft">
         <textSize value="14px" />
         <textBold value="true" />
         <textColor value="$preset_fs25_colorMainHighlight" />

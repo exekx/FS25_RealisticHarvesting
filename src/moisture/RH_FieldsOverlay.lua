@@ -1,16 +1,16 @@
 -- EN: Scanned field boundaries/categories overlay baking & prewarming (LAYER_FIELDS),
---     extracted from RHM_MoistureMap.
+--     extracted from RH_MoistureMap.
 -- UA: Запікання та попередній прогрів шару меж і категорій полів (LAYER_FIELDS).
 
 RH_FieldsOverlay = {}
 
 local BAKE_BUDGET_SEC = 0.0045
 local BG_BAKE_BUDGET_SEC = 0.0014
-local nowSec = function() return RHM_MoistureMap._nowSec() end
-local resolveActiveFarmId = function() return RHM_MoistureMap._resolveActiveFarmId() end
-local isFieldGroundAt = RHM_MoistureMap.isFieldGroundAt
+local nowSec = function() return RH_MoistureMap._nowSec() end
+local resolveActiveFarmId = function() return RH_MoistureMap._resolveActiveFarmId() end
+local isFieldGroundAt = RH_MoistureMap.isFieldGroundAt
 
-function RHM_MoistureMap.getFieldCategory(comp)
+function RH_MoistureMap.getFieldCategory(comp)
     if comp == nil then
         return 1
     end
@@ -24,22 +24,22 @@ function RHM_MoistureMap.getFieldCategory(comp)
     return 1
 end
 
-function RHM_MoistureMap:onFieldScanCompleted(scanner)
+function RH_MoistureMap:onFieldScanCompleted(scanner)
     self._fieldsBakedVersion = -1
-    if self.activeLayer == RHM_MoistureMap.LAYER_FIELDS or self.isInitialized then
+    if self.activeLayer == RH_MoistureMap.LAYER_FIELDS or self.isInitialized then
         self:bakeFieldsFromScanner(scanner)
     end
 end
 
-function RHM_MoistureMap:finalizeFieldsVisOverlays()
+function RH_MoistureMap:finalizeFieldsVisOverlays()
     if not self.useNativeOverlay or self.fieldsFillVisOverlay == nil or self.fieldsBorderVisOverlay == nil then
         return
     end
     resetDensityMapVisualizationOverlay(self.fieldsFillVisOverlay)
     resetDensityMapVisualizationOverlay(self.fieldsBorderVisOverlay)
     for cat = 1, 4 do
-        local fillCol = RHM_MoistureMap.FIELD_COLORS[cat]
-        local borderCol = RHM_MoistureMap.FIELD_BORDER_COLORS[cat] or fillCol
+        local fillCol = RH_MoistureMap.FIELD_COLORS[cat]
+        local borderCol = RH_MoistureMap.FIELD_BORDER_COLORS[cat] or fillCol
         setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, cat, fillCol[1], fillCol[2], fillCol[3])
         setDensityMapVisualizationOverlayStateColor(self.fieldsFillVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, fillCol[1], fillCol[2], fillCol[3])
         setDensityMapVisualizationOverlayStateColor(self.fieldsBorderVisOverlay, self.fieldsBitMap, 0, 0, 0, 5, 4 + cat, borderCol[1], borderCol[2], borderCol[3])
@@ -54,7 +54,7 @@ function RHM_MoistureMap:finalizeFieldsVisOverlays()
     end
 end
 
-function RHM_MoistureMap:stepFieldsBorderBake(unbudgeted)
+function RH_MoistureMap:stepFieldsBorderBake(unbudgeted)
     local job = self._fieldsBorderJob
     if job == nil then
         return
@@ -195,7 +195,7 @@ function RHM_MoistureMap:stepFieldsBorderBake(unbudgeted)
     end
 end
 
-function RHM_MoistureMap:stepFieldsPass1Bake(unbudgeted)
+function RH_MoistureMap:stepFieldsPass1Bake(unbudgeted)
     local job = self._fieldsPass1Job
     if job == nil then
         return
@@ -401,7 +401,7 @@ function RHM_MoistureMap:stepFieldsPass1Bake(unbudgeted)
     end
 end
 
-function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
+function RH_MoistureMap:bakeFieldsFromScanner(scanner)
     if scanner == nil or not self:ensureInitialized() then
         return
     end
@@ -443,7 +443,7 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
     local minGz, maxGz = gridDim - 1, 0
     local catByCompId = {}
     for _, comp in ipairs(comps) do
-        catByCompId[comp.id] = RHM_MoistureMap.getFieldCategory(comp)
+        catByCompId[comp.id] = RH_MoistureMap.getFieldCategory(comp)
         if comp.minGx < minGx then minGx = comp.minGx end
         if comp.maxGx > maxGx then maxGx = comp.maxGx end
         if comp.minGz < minGz then minGz = comp.minGz end
@@ -490,7 +490,7 @@ function RHM_MoistureMap:bakeFieldsFromScanner(scanner)
 end
 
 
-function RHM_MoistureMap:prewarmFieldsSync(triggerName)
+function RH_MoistureMap:prewarmFieldsSync(triggerName)
     if g_currentMission == nil or not g_currentMission:getIsClient() then
         return
     end
@@ -508,7 +508,7 @@ function RHM_MoistureMap:prewarmFieldsSync(triggerName)
         return
     end
 
-    local curSig = RHM_FieldScanner.getActiveContractSignature(activeFarm)
+    local curSig = RH_FieldScanner.getActiveContractSignature(activeFarm)
     if self._fieldsPrewarmed == true
         and scanner.clientFarmId == activeFarm
         and scanner.clientSummary ~= nil
@@ -516,7 +516,7 @@ function RHM_MoistureMap:prewarmFieldsSync(triggerName)
         if #(scanner.clientFarmComponents or {}) > 0 then
             return
         end
-        local ownedFmls = RHM_FieldScanner.getOwnedFarmlandSet(activeFarm)
+        local ownedFmls = RH_FieldScanner.getOwnedFarmlandSet(activeFarm)
         if next(ownedFmls) == nil and curSig == "" then
             return
         end
@@ -540,7 +540,7 @@ function RHM_MoistureMap:prewarmFieldsSync(triggerName)
         local compCount = (scanner.clientFarmComponents ~= nil) and #scanner.clientFarmComponents or 0
         local cSig = (scanner._lastClientContractSig ~= nil and scanner._lastClientContractSig ~= "") and scanner._lastClientContractSig or "none"
         Logging.info(string.format(
-            "RHM [MoistureMap]: My Fields prewarm finished in %.2fs (trigger=%s, farm=%d, comps=%d, contracts=%s)",
+            "RH [MoistureMap]: My Fields prewarm finished in %.2fs (trigger=%s, farm=%d, comps=%d, contracts=%s)",
             elapsed, tostring(triggerName), activeFarm, compCount, cSig
         ))
     end

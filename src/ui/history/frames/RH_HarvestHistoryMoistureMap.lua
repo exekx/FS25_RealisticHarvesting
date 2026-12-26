@@ -1,5 +1,5 @@
 -- ============================================================================
--- RHM_HarvestHistoryMoistureMap.lua
+-- RH_HarvestHistoryMoistureMap.lua
 -- Realistic Harvesting Mod - Shared Interactive Moisture Heatmap Frame
 -- ============================================================================
 -- EN: TabbedMenuFrameElement hosting the native IngameMap + floating sidebar
@@ -11,8 +11,8 @@
 --     Показує два якісні шари (вологість культур та ґрунту) без точних цифр.
 -- ============================================================================
 
-RHM_HarvestHistoryMoistureMap = {}
-local HarvestHistoryMoistureMap_mt = Class(RHM_HarvestHistoryMoistureMap, TabbedMenuFrameElement)
+RH_HarvestHistoryMoistureMap = {}
+local HarvestHistoryMoistureMap_mt = Class(RH_HarvestHistoryMoistureMap, TabbedMenuFrameElement)
 
 local safeL10n = RH_UIWidgets.tr
 
@@ -31,17 +31,17 @@ local function setRoundColor(elem, r, g, b, a)
 end
 
 local MICRO_TAG_KEYS = {
-    lowland = "rhm_probe_micro_hollow",
-    hilltop = "rhm_probe_micro_ridge",
-    north_slope = "rhm_probe_micro_north",
-    south_slope = "rhm_probe_micro_south",
-    flat = "rhm_probe_micro_open",
+    lowland = "rh_probe_micro_hollow",
+    hilltop = "rh_probe_micro_ridge",
+    north_slope = "rh_probe_micro_north",
+    south_slope = "rh_probe_micro_south",
+    flat = "rh_probe_micro_open",
 }
 
-function RHM_HarvestHistoryMoistureMap.new(l18n)
+function RH_HarvestHistoryMoistureMap.new(l18n)
     local self = TabbedMenuFrameElement.new(nil, HarvestHistoryMoistureMap_mt)
     self.l18n = l18n
-    self.activeLayer = RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP or 1
+    self.activeLayer = RH_MoistureMap and RH_MoistureMap.LAYER_CROP or 1
     self.statusRefreshTimer = 0
     self.cursorRefreshTimer = 0
     self.isPanelCollapsed = false
@@ -51,7 +51,7 @@ function RHM_HarvestHistoryMoistureMap.new(l18n)
     return self
 end
 
-function RHM_HarvestHistoryMoistureMap:bindIngameMap()
+function RH_HarvestHistoryMoistureMap:bindIngameMap()
     if self.ingameMap == nil or g_currentMission == nil then
         return false
     end
@@ -80,19 +80,19 @@ function RHM_HarvestHistoryMoistureMap:bindIngameMap()
     return false
 end
 
-function RHM_HarvestHistoryMoistureMap:initialize()
+function RH_HarvestHistoryMoistureMap:initialize()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
-    self.activeLayer = (mapMgr and mapMgr.activeLayer) or (RHM_MoistureMap and RHM_MoistureMap.LAYER_CROP) or 1
+    self.activeLayer = (mapMgr and mapMgr.activeLayer) or (RH_MoistureMap and RH_MoistureMap.LAYER_CROP) or 1
     self.statusRefreshTimer = 0
     self:bindIngameMap()
 end
 
-function RHM_HarvestHistoryMoistureMap:onGuiSetupFinished()
-    RHM_HarvestHistoryMoistureMap:superClass().onGuiSetupFinished(self)
+function RH_HarvestHistoryMoistureMap:onGuiSetupFinished()
+    RH_HarvestHistoryMoistureMap:superClass().onGuiSetupFinished(self)
 end
 
-function RHM_HarvestHistoryMoistureMap:onFrameOpen()
-    RHM_HarvestHistoryMoistureMap:superClass().onFrameOpen(self)
+function RH_HarvestHistoryMoistureMap:onFrameOpen()
+    RH_HarvestHistoryMoistureMap:superClass().onFrameOpen(self)
 
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr and mapMgr.activeLayer then
@@ -133,7 +133,7 @@ function RHM_HarvestHistoryMoistureMap:onFrameOpen()
     self:refreshCursorReadout()
 end
 
-function RHM_HarvestHistoryMoistureMap:onFrameClose()
+function RH_HarvestHistoryMoistureMap:onFrameClose()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil and mapMgr.setMenuOpen ~= nil then
         mapMgr:setMenuOpen(false)
@@ -145,10 +145,10 @@ function RHM_HarvestHistoryMoistureMap:onFrameClose()
     if self.ingameMap ~= nil and self.ingameMap.ingameMap ~= nil and self.ingameMap.onClose ~= nil then
         self.ingameMap:onClose()
     end
-    RHM_HarvestHistoryMoistureMap:superClass().onFrameClose(self)
+    RH_HarvestHistoryMoistureMap:superClass().onFrameClose(self)
 end
 
-function RHM_HarvestHistoryMoistureMap:updateCursorDeadzones()
+function RH_HarvestHistoryMoistureMap:updateCursorDeadzones()
     if self.ingameMap == nil or self.ingameMap.clearCursorDeadzones == nil then
         return
     end
@@ -177,11 +177,11 @@ function RHM_HarvestHistoryMoistureMap:updateCursorDeadzones()
     self.ingameMap:addCursorDeadzone(0.0, 0.0, 1.0, 0.085)
 end
 
-function RHM_HarvestHistoryMoistureMap:update(dt)
-    local diag = RHM_DiagnosticTool
+function RH_HarvestHistoryMoistureMap:update(dt)
+    local diag = RH_DiagnosticTool
     local t0 = (diag and diag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-    RHM_HarvestHistoryMoistureMap:superClass().update(self, dt)
+    RH_HarvestHistoryMoistureMap:superClass().update(self, dt)
 
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     if scanner ~= nil and scanner.update ~= nil then
@@ -219,20 +219,20 @@ function RHM_HarvestHistoryMoistureMap:update(dt)
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:onDrawPreIngameMap(element, ingameMap)
+function RH_HarvestHistoryMoistureMap:onDrawPreIngameMap(element, ingameMap)
     if ingameMap == nil then
         self:bindIngameMap()
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:onDrawPostIngameMap(element, ingameMap)
+function RH_HarvestHistoryMoistureMap:onDrawPostIngameMap(element, ingameMap)
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil then
         mapMgr:drawOverlay(ingameMap)
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:applyHoveredTier(tier)
+function RH_HarvestHistoryMoistureMap:applyHoveredTier(tier)
     local target = tier or 0
     if self._hoveredTier == target then
         return
@@ -256,13 +256,13 @@ function RHM_HarvestHistoryMoistureMap:applyHoveredTier(tier)
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
+function RH_HarvestHistoryMoistureMap:refreshSidebarVisuals()
     local layer = self.activeLayer or 1
-    local isSoil = (layer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
-    local isFields = (layer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_FIELDS or 3))
+    local isSoil = (layer == (RH_MoistureMap and RH_MoistureMap.LAYER_SOIL or 2))
+    local isFields = (layer == (RH_MoistureMap and RH_MoistureMap.LAYER_FIELDS or 3))
 
     if self.layerTitleText then
-        local titleKey = isFields and "rhm_map_layer_fields" or (isSoil and "rhm_map_layer_soil" or "rhm_map_layer_crop")
+        local titleKey = isFields and "rh_map_layer_fields" or (isSoil and "rh_map_layer_soil" or "rh_map_layer_crop")
         local fallback = isFields and "My Fields" or (isSoil and "Soil Moisture" or "Surface Moisture")
         self.layerTitleText:setText(safeL10n(titleKey, fallback))
     end
@@ -279,12 +279,12 @@ function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
     end
 
     if self.layerHintText then
-        local hintKey = isFields and "rhm_map_fields_hint" or (isSoil and "rhm_map_soil_hint" or "rhm_map_crop_hint")
+        local hintKey = isFields and "rh_map_fields_hint" or (isSoil and "rh_map_soil_hint" or "rh_map_crop_hint")
         self.layerHintText:setText(safeL10n(hintKey, ""))
     end
 
     if self.probeTipText then
-        local tipKey = isFields and "rhm_map_fields_tip" or "rhm_map_probe_tip"
+        local tipKey = isFields and "rh_map_fields_tip" or "rh_map_probe_tip"
         self.probeTipText:setText(safeL10n(tipKey, ""))
     end
 
@@ -295,27 +295,27 @@ function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
 
     if isFields then
         local catKeys = {
-            "rhm_map_field_cat_single",
-            "rhm_map_field_cat_merged",
-            "rhm_map_field_cat_custom",
-            "rhm_map_field_cat_contract"
+            "rh_map_field_cat_single",
+            "rh_map_field_cat_merged",
+            "rh_map_field_cat_custom",
+            "rh_map_field_cat_contract"
         }
         local catFallbacks = { "Single Field", "Merged Fields", "Plowed Plot", "Active Contract" }
         for cat = 1, 4 do
             local swatch = self["legendSwatch" .. cat]
             local label = self["legendLabel" .. cat]
-            local col = RHM_MoistureMap and RHM_MoistureMap.getTierColor(layer, cat) or { 0.5, 0.5, 0.5 }
+            local col = RH_MoistureMap and RH_MoistureMap.getTierColor(layer, cat) or { 0.5, 0.5, 0.5 }
             setRoundColor(swatch, col[1], col[2], col[3], 1.0)
             if label then
                 label:setText(safeL10n(catKeys[cat], catFallbacks[cat]))
             end
         end
     else
-        local prefix = isSoil and "rhm_map_soil_tier_" or "rhm_map_crop_tier_"
+        local prefix = isSoil and "rh_map_soil_tier_" or "rh_map_crop_tier_"
         for tier = 1, 5 do
             local swatch = self["legendSwatch" .. tier]
             local label = self["legendLabel" .. tier]
-            local col = RHM_MoistureMap and RHM_MoistureMap.getTierColor(layer, tier) or { 0.5, 0.5, 0.5 }
+            local col = RH_MoistureMap and RH_MoistureMap.getTierColor(layer, tier) or { 0.5, 0.5, 0.5 }
             setRoundColor(swatch, col[1], col[2], col[3], 1.0)
             if label then
                 label:setText(safeL10n(prefix .. tier, ""))
@@ -327,11 +327,11 @@ function RHM_HarvestHistoryMoistureMap:refreshSidebarVisuals()
     self:applyHoveredTier(0)
 end
 
-function RHM_HarvestHistoryMoistureMap:refreshStatusText()
+function RH_HarvestHistoryMoistureMap:refreshStatusText()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     local layer = self.activeLayer or 1
-    local isSoil = (layer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_SOIL or 2))
-    local isFields = (layer == (RHM_MoistureMap and RHM_MoistureMap.LAYER_FIELDS or 3))
+    local isSoil = (layer == (RH_MoistureMap and RH_MoistureMap.LAYER_SOIL or 2))
+    local isFields = (layer == (RH_MoistureMap and RH_MoistureMap.LAYER_FIELDS or 3))
 
     if isFields then
         if self.noticeBox then
@@ -341,16 +341,16 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
     end
 
     if self.conditionText then
-        local condKey = (mapMgr and mapMgr.getQualitativeConditionKey and mapMgr:getQualitativeConditionKey()) or "rhm_map_cond_dry"
+        local condKey = (mapMgr and mapMgr.getQualitativeConditionKey and mapMgr:getQualitativeConditionKey()) or "rh_map_cond_dry"
         self.conditionText:setText(safeL10n(condKey, ""))
     end
 
     if mapMgr == nil or not mapMgr:isMoistureEnabled() then
         if self.statusText then
-            self.statusText:setText(safeL10n("rhm_map_status_disabled", "Moisture disabled"))
+            self.statusText:setText(safeL10n("rh_map_status_disabled", "Moisture disabled"))
         end
         if self.noticeBox and self.noticeText then
-            self.noticeText:setText(safeL10n("rhm_map_status_disabled", "Moisture disabled"))
+            self.noticeText:setText(safeL10n("rh_map_status_disabled", "Moisture disabled"))
             self.noticeBox:setVisible(true)
         end
         return
@@ -358,7 +358,7 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
 
     if mapMgr:isUsingExternalSource() and not isSoil then
         if self.noticeBox and self.noticeText then
-            self.noticeText:setText(safeL10n("rhm_map_status_external", "External moisture source active"))
+            self.noticeText:setText(safeL10n("rh_map_status_external", "External moisture source active"))
             self.noticeBox:setVisible(true)
         end
     elseif self.noticeBox then
@@ -367,24 +367,24 @@ function RHM_HarvestHistoryMoistureMap:refreshStatusText()
 
     if self.statusText then
         if not mapMgr.isInitialized then
-            self.statusText:setText(safeL10n("rhm_map_status_initializing", "Initializing map..."))
+            self.statusText:setText(safeL10n("rh_map_status_initializing", "Initializing map..."))
         elseif mapMgr.isBaking or mapMgr._visGenerating then
             local pct = mapMgr._visGenerating and 99 or math.floor((mapMgr:getBakeProgress() or 0) * 100 + 0.5)
-            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+            local fmt = safeL10n("rh_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, pct))
         elseif not mapMgr.hasBakedOnce then
-            local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+            local fmt = safeL10n("rh_map_status_updating", "Updating... %d%%")
             self.statusText:setText(string.format(fmt, 0))
         elseif (mapMgr._bakeFieldCells or 0) == 0 then
-            self.statusText:setText(safeL10n("rhm_map_status_no_fields", "No field data detected"))
+            self.statusText:setText(safeL10n("rh_map_status_no_fields", "No field data detected"))
         else
-            self.statusText:setText(safeL10n("rhm_map_status_ready", "Heatmap up to date"))
+            self.statusText:setText(safeL10n("rh_map_status_ready", "Heatmap up to date"))
         end
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
-    local microLbl = safeL10n("rhm_probe_lbl_micro", "Microclimate")
+function RH_HarvestHistoryMoistureMap:refreshCursorReadout()
+    local microLbl = safeL10n("rh_probe_lbl_micro", "Microclimate")
 
     if self.cursorMicroLabel then
         self.cursorMicroLabel:setText(microLbl)
@@ -403,10 +403,10 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     end
 
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
-    local isFieldsLayer = ((self.activeLayer or 1) == (RHM_MoistureMap and RHM_MoistureMap.LAYER_FIELDS or 3))
+    local isFieldsLayer = ((self.activeLayer or 1) == (RH_MoistureMap and RH_MoistureMap.LAYER_FIELDS or 3))
 
     if isFieldsLayer then
-        local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
+        local sys = (RH_UnitConverter and RH_UnitConverter.getActiveSystem and RH_UnitConverter.getActiveSystem()) or 1
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
         local nowMs = g_time or 0
@@ -422,40 +422,40 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
             self._lastInspectTimeMs = nowMs
             self:applyHoveredTier(0)
             if self.fieldInspectorTitle then
-                self.fieldInspectorTitle:setText(safeL10n("rhm_map_inspector_title", "FIELD INSPECTOR"))
+                self.fieldInspectorTitle:setText(safeL10n("rh_map_inspector_title", "FIELD INSPECTOR"))
             end
             if scanner == nil or scanner:isClientScanning() then
                 local pct = scanner and math.floor((scanner:getClientScanProgress() or 0) * 100 + 0.5) or 0
                 if self.fieldInspectorHeader then
-                    self.fieldInspectorHeader:setText(safeL10n("rhm_map_field_summary_title", "Farm Overview"))
+                    self.fieldInspectorHeader:setText(safeL10n("rh_map_field_summary_title", "Farm Overview"))
                 end
                 if self.fieldInspectorArea then
-                    self.fieldInspectorArea:setText(string.format(safeL10n("rhm_map_fields_scanning", "Scanning fields... %d%%"), pct))
+                    self.fieldInspectorArea:setText(string.format(safeL10n("rh_map_fields_scanning", "Scanning fields... %d%%"), pct))
                 end
                 if self.fieldInspectorCrops then
-                    self.fieldInspectorCrops:setText(safeL10n("rhm_map_fields_hover_prompt", "Hover any highlighted field to inspect real area and planted crops."))
+                    self.fieldInspectorCrops:setText(safeL10n("rh_map_fields_hover_prompt", "Hover any highlighted field to inspect real area and planted crops."))
                 end
                 return
             end
 
             local sum = scanner.clientSummary or {}
             if self.fieldInspectorHeader then
-                self.fieldInspectorHeader:setText(safeL10n("rhm_map_field_summary_title", "Farm Overview"))
+                self.fieldInspectorHeader:setText(safeL10n("rh_map_field_summary_title", "Farm Overview"))
             end
             if self.fieldInspectorArea then
-                local totalAreaStr = RHM_UnitConverter.formatArea(sum.totalRealAreaHa or 0, sys)
-                self.fieldInspectorArea:setText(string.format(safeL10n("rhm_map_fields_summary_line", "%d Fields (%d Merged) | %s"),
+                local totalAreaStr = RH_UnitConverter.formatArea(sum.totalRealAreaHa or 0, sys)
+                self.fieldInspectorArea:setText(string.format(safeL10n("rh_map_fields_summary_line", "%d Fields (%d Merged) | %s"),
                     sum.totalFields or 0, sum.mergedCount or 0, totalAreaStr))
             end
             if self.fieldInspectorCrops then
                 local lines = {}
                 if (sum.ownedRealAreaHa or 0) > 0.01 then
-                    table.insert(lines, string.format("%s: %s", safeL10n("rhm_fields_owned", "Owned"), RHM_UnitConverter.formatArea(sum.ownedRealAreaHa, sys)))
+                    table.insert(lines, string.format("%s: %s", safeL10n("rh_fields_owned", "Owned"), RH_UnitConverter.formatArea(sum.ownedRealAreaHa, sys)))
                 end
                 if (sum.contractCount or 0) > 0 then
-                    table.insert(lines, string.format("%s (%d): %s", safeL10n("rhm_fields_contract", "Contract"), sum.contractCount, RHM_UnitConverter.formatArea(sum.contractRealAreaHa or 0, sys)))
+                    table.insert(lines, string.format("%s (%d): %s", safeL10n("rh_fields_contract", "Contract"), sum.contractCount, RH_UnitConverter.formatArea(sum.contractRealAreaHa or 0, sys)))
                 end
-                table.insert(lines, safeL10n("rhm_map_fields_hover_prompt", "Hover any highlighted field to inspect real area and planted crops."))
+                table.insert(lines, safeL10n("rh_map_fields_hover_prompt", "Hover any highlighted field to inspect real area and planted crops."))
                 self.fieldInspectorCrops:setText(table.concat(lines, "\n"))
             end
         end
@@ -538,32 +538,32 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
         self._lastInspectKey = cKey
         self._lastInspectTimeMs = nowMs
 
-        local cat = RHM_MoistureMap and RHM_MoistureMap.getFieldCategory(comp) or 1
+        local cat = RH_MoistureMap and RH_MoistureMap.getFieldCategory(comp) or 1
         self:applyHoveredTier(cat)
 
         if self.fieldInspectorHeader then
             local hdrStr = ""
             if comp.isCustom then
-                hdrStr = string.format(safeL10n("rhm_map_field_custom_fmt", "Custom Field #%d"), comp.customIndex or 1)
+                hdrStr = string.format(safeL10n("rh_map_field_custom_fmt", "Custom Field #%d"), comp.customIndex or 1)
             elseif #comp.memberFieldIds > 1 then
-                hdrStr = string.format("%s (%s)", string.format(safeL10n("rhm_field_format", "Field %d"), comp.masterFieldId), table.concat(comp.memberFieldIds, ", "))
+                hdrStr = string.format("%s (%s)", string.format(safeL10n("rh_field_format", "Field %d"), comp.masterFieldId), table.concat(comp.memberFieldIds, ", "))
             else
-                hdrStr = string.format(safeL10n("rhm_field_format", "Field %d"), comp.masterFieldId)
+                hdrStr = string.format(safeL10n("rh_field_format", "Field %d"), comp.masterFieldId)
             end
             if comp.isContract then
-                hdrStr = hdrStr .. " [" .. safeL10n("rhm_fields_contract", "Contract") .. "]"
+                hdrStr = hdrStr .. " [" .. safeL10n("rh_fields_contract", "Contract") .. "]"
             end
             self.fieldInspectorHeader:setText(hdrStr)
         end
 
         if self.fieldInspectorArea then
-            local realStr = RHM_UnitConverter.formatArea(comp.realAreaHa or 0, sys)
+            local realStr = RH_UnitConverter.formatArea(comp.realAreaHa or 0, sys)
             local diffHa = (comp.realAreaHa or 0) - (comp.baseXmlAreaHa or 0)
             if (not comp.isCustom) and (comp.baseXmlAreaHa or 0) > 0.05 and diffHa > 0.15 then
                 self.fieldInspectorArea:setText(string.format("%s: %s (+%s)",
-                    safeL10n("rhm_col_area", "Area"), realStr, RHM_UnitConverter.formatArea(diffHa, sys)))
+                    safeL10n("rh_col_area", "Area"), realStr, RH_UnitConverter.formatArea(diffHa, sys)))
             else
-                self.fieldInspectorArea:setText(string.format("%s: %s", safeL10n("rhm_col_area", "Area"), realStr))
+                self.fieldInspectorArea:setText(string.format("%s: %s", safeL10n("rh_col_area", "Area"), realStr))
             end
         end
 
@@ -578,8 +578,8 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
 
             local cropList = {}
             for idx, cInfo in ipairs(allCrops) do
-                local sig = (RHM_FieldScanner and RHM_FieldScanner.isSignificantCropPatch)
-                    and RHM_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, idx == 1)
+                local sig = (RH_FieldScanner and RH_FieldScanner.isSignificantCropPatch)
+                    and RH_FieldScanner.isSignificantCropPatch(cInfo.totalAreaHa, comp.realAreaHa, idx == 1)
                     or ((cInfo.totalAreaHa or 0) >= 0.02)
                 if sig then
                     table.insert(cropList, cInfo)
@@ -593,11 +593,11 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
             local fieldStats = farmData and farmData.fieldStats or nil
             for i = 1, maxLines do
                 local c = cropList[i]
-                local cAreaStr = RHM_UnitConverter.formatArea(c.totalAreaHa or 0, sys)
-                local cropTitle = (RHM_FieldScanner and RHM_FieldScanner.sanitizeCropTitle)
-                    and RHM_FieldScanner.sanitizeCropTitle(c.title, c.cropName)
+                local cAreaStr = RH_UnitConverter.formatArea(c.totalAreaHa or 0, sys)
+                local cropTitle = (RH_FieldScanner and RH_FieldScanner.sanitizeCropTitle)
+                    and RH_FieldScanner.sanitizeCropTitle(c.title, c.cropName)
                     or (c.title or c.cropName)
-                local stText = safeL10n("rhm_map_crop_state_" .. tostring(c.stateKey or "growing"), tostring(c.stateKey or ""))
+                local stText = safeL10n("rh_map_crop_state_" .. tostring(c.stateKey or "growing"), tostring(c.stateKey or ""))
                 if c.stateKey == "ready" and tracker ~= nil then
                     local cropUpper = string.upper(tostring(c.cropName or c.cropKey or ""))
                     local harvHa = 0
@@ -618,7 +618,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
                     end
                     if harvHa >= 0.04 or (c.cutAreaHa or 0) >= 0.04 then
                         local livePct, _, liveRemHa = tracker:getFieldHarvestProgress(farmId, comp.masterFieldId, c.cropName, harvHa)
-                        local remStr = RHM_UnitConverter.formatArea(liveRemHa or c.harvestableAreaHa or c.totalAreaHa or 0, sys)
+                        local remStr = RH_UnitConverter.formatArea(liveRemHa or c.harvestableAreaHa or c.totalAreaHa or 0, sys)
                         table.insert(lines, string.format("%s - %s (%.0f%% | %s)", cropTitle, cAreaStr, livePct, remStr))
                     else
                         table.insert(lines, string.format("%s - %s (%s)", cropTitle, cAreaStr, stText))
@@ -628,7 +628,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
                 end
             end
             if #lines == 0 then
-                table.insert(lines, safeL10n("rhm_map_crop_state_bare", "Tilled / Bare Soil"))
+                table.insert(lines, safeL10n("rh_map_crop_state_bare", "Tilled / Bare Soil"))
             end
             self.fieldInspectorCrops:setText(table.concat(lines, "\n"))
         end
@@ -728,7 +728,7 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     end
     self._lastMoistReadoutKey = mKey
 
-    local tagKey = MICRO_TAG_KEYS[microTag] or "rhm_probe_micro_open"
+    local tagKey = MICRO_TAG_KEYS[microTag] or "rh_probe_micro_open"
     local microText = safeL10n(tagKey, microTag or "Open Field")
     if self.cursorMicroText then
         self.cursorMicroText:setText(self.cursorMicroLabel and microText or (microLbl .. ": " .. microText))
@@ -737,27 +737,27 @@ function RHM_HarvestHistoryMoistureMap:refreshCursorReadout()
     self:applyHoveredTier(tier)
 end
 
-function RHM_HarvestHistoryMoistureMap:updateData()
+function RH_HarvestHistoryMoistureMap:updateData()
     self:refreshSidebarVisuals()
     self:refreshStatusText()
     self:refreshCursorReadout()
 end
 
-function RHM_HarvestHistoryMoistureMap:onClickPrevLayer()
+function RH_HarvestHistoryMoistureMap:onClickPrevLayer()
     local cur = self.activeLayer or 1
-    local count = (RHM_MoistureMap and RHM_MoistureMap.LAYER_COUNT) or 3
+    local count = (RH_MoistureMap and RH_MoistureMap.LAYER_COUNT) or 3
     local prevLayer = ((cur - 2) % count) + 1
     self:selectLayer(prevLayer)
 end
 
-function RHM_HarvestHistoryMoistureMap:onClickNextLayer()
+function RH_HarvestHistoryMoistureMap:onClickNextLayer()
     local cur = self.activeLayer or 1
-    local count = (RHM_MoistureMap and RHM_MoistureMap.LAYER_COUNT) or 3
+    local count = (RH_MoistureMap and RH_MoistureMap.LAYER_COUNT) or 3
     local nextLayer = (cur % count) + 1
     self:selectLayer(nextLayer)
 end
 
-function RHM_HarvestHistoryMoistureMap:onClickToggleSidebar()
+function RH_HarvestHistoryMoistureMap:onClickToggleSidebar()
     if self.collapseHandle ~= nil and self._collapseOpenX == nil and self.collapseHandle.position ~= nil then
         self._collapseOpenX = self.collapseHandle.position[1]
         self._collapseOpenY = self.collapseHandle.position[2]
@@ -775,13 +775,13 @@ function RHM_HarvestHistoryMoistureMap:onClickToggleSidebar()
     end
 
     if self.collapseArrow ~= nil and self.collapseArrow.setImageSlice ~= nil then
-        self.collapseArrow:setImageSlice(nil, self.isPanelCollapsed and "rhmUi.glyph_arrow_right" or "rhmUi.glyph_arrow_left")
+        self.collapseArrow:setImageSlice(nil, self.isPanelCollapsed and "rhUi.glyph_arrow_right" or "rhUi.glyph_arrow_left")
     end
 
     self:updateCursorDeadzones()
 end
 
-function RHM_HarvestHistoryMoistureMap:isAnyScanBusy()
+function RH_HarvestHistoryMoistureMap:isAnyScanBusy()
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
     return (mapMgr ~= nil and (mapMgr.isBaking == true or mapMgr._visGenerating == true
@@ -789,7 +789,7 @@ function RHM_HarvestHistoryMoistureMap:isAnyScanBusy()
         or (scanner ~= nil and scanner.isClientScanning ~= nil and scanner:isClientScanning() == true)
 end
 
-function RHM_HarvestHistoryMoistureMap:updateRefreshButtonState(isBusy)
+function RH_HarvestHistoryMoistureMap:updateRefreshButtonState(isBusy)
     if self.btnRefresh == nil then
         return
     end
@@ -808,14 +808,14 @@ function RHM_HarvestHistoryMoistureMap:updateRefreshButtonState(isBusy)
         else
             pct = 99
         end
-        local fmt = safeL10n("rhm_map_status_updating", "Updating... %d%%")
+        local fmt = safeL10n("rh_map_status_updating", "Updating... %d%%")
         self.btnRefresh:setText(string.format(fmt, pct))
     else
-        self.btnRefresh:setText(safeL10n("rhm_map_btn_refresh", "Refresh"))
+        self.btnRefresh:setText(safeL10n("rh_map_btn_refresh", "Refresh"))
     end
 end
 
-function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
+function RH_HarvestHistoryMoistureMap:selectLayer(layer)
     self.activeLayer = layer
     self._lastInspectKey = nil
     self._lastInspectTimeMs = 0
@@ -830,7 +830,7 @@ function RHM_HarvestHistoryMoistureMap:selectLayer(layer)
     self:refreshCursorReadout()
 end
 
-function RHM_HarvestHistoryMoistureMap:onClickRefreshMap()
+function RH_HarvestHistoryMoistureMap:onClickRefreshMap()
     if self:isAnyScanBusy() then
         return
     end

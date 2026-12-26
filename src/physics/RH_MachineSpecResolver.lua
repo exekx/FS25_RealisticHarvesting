@@ -1,5 +1,5 @@
 -- EN: Engine power, attached header PTO/width, and ASABE specific processing energy resolver.
---     Extracted from RHM_LoadCalculator; attaches methods directly for zero-overhead hot-loop calls.
+--     Extracted from RH_LoadCalculator; attaches methods directly for zero-overhead hot-loop calls.
 -- UA: Визначення потужності двигуна, параметрів жатки та питомої енергії обмолоту (ASABE).
 
 RH_MachineSpecResolver = {}
@@ -42,10 +42,10 @@ local function resolveGrainChopperSpecHp(cropUpper, hasStraw)
 end
 
 local function resolveMachineNominalHpPerTph(calc, vehicle)
-    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
+    local rhSpec = vehicle and vehicle.spec_rh_Combine
     local machineType = (calc and calc.combineMemory and calc.combineMemory.machineType)
-        or (rhmSpec and rhmSpec.combineMemory and rhmSpec.combineMemory.machineType)
-        or (rhmSpec and rhmSpec.machineType)
+        or (rhSpec and rhSpec.combineMemory and rhSpec.combineMemory.machineType)
+        or (rhSpec and rhSpec.machineType)
         or (calc and calc.threshingType)
         or ""
 
@@ -93,7 +93,7 @@ RH_MachineSpecResolver.isSurfaceVegetableOrCane = isSurfaceVegetableOrCane
 RH_MachineSpecResolver.resolveGrainChopperSpecHp = resolveGrainChopperSpecHp
 RH_MachineSpecResolver.resolveMachineNominalHpPerTph = resolveMachineNominalHpPerTph
 
-function RHM_LoadCalculator:getEnginePowerHp(vehicle)
+function RH_LoadCalculator:getEnginePowerHp(vehicle)
     -- 1. Check motorized spec on vehicle or root/attacher carrier (for trailed harvesters, tractor setups, or NEXAT)
     local motorObj = vehicle
     if not (vehicle.spec_motorized and vehicle.spec_motorized.motor) then
@@ -110,9 +110,9 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
 
     -- EN: A registered wear provider gives the power the engine has now (tuning, power losses); fallback to towing carrier for trailed harvesters
     -- UA: Зареєстрований провайдер зносу дає потужність, яку двигун має зараз (тюнінг, втрати потужності); для причіпних комбайнів фолбек на тягач
-    local providerHp = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getEnginePowerHp", vehicle)
+    local providerHp = RH_Api and RH_Api.getWearProviderValue and RH_Api.getWearProviderValue("getEnginePowerHp", vehicle)
     if (providerHp == nil or providerHp <= 0) and motorObj ~= nil and motorObj ~= vehicle then
-        providerHp = RHM_Api and RHM_Api.getWearProviderValue and RHM_Api.getWearProviderValue("getEnginePowerHp", motorObj)
+        providerHp = RH_Api and RH_Api.getWearProviderValue and RH_Api.getWearProviderValue("getEnginePowerHp", motorObj)
     end
     if providerHp ~= nil and providerHp > 0 then
         self.lastEffectiveHp = providerHp
@@ -125,23 +125,23 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
     local carrierConfigIndex = motorConfigIndex
     local motorPowerMult = (motorInstance and tonumber(motorInstance.powerMultiplier)) or 1.0
 
-    if vehicle._rhm_engineHp and vehicle._rhm_engineHpConfig == motorConfigIndex and vehicle._rhm_engineExtraConfig == extraConfigIndex
-        and vehicle._rhm_engineMotor == motorInstance and math.abs((vehicle._rhm_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
-        and vehicle._rhm_engineHp > 0 then
-        self.lastEffectiveHp = vehicle._rhm_engineHp
-        return vehicle._rhm_engineHp
+    if vehicle._rh_engineHp and vehicle._rh_engineHpConfig == motorConfigIndex and vehicle._rh_engineExtraConfig == extraConfigIndex
+        and vehicle._rh_engineMotor == motorInstance and math.abs((vehicle._rh_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
+        and vehicle._rh_engineHp > 0 then
+        self.lastEffectiveHp = vehicle._rh_engineHp
+        return vehicle._rh_engineHp
     end
 
-    if motorObj._rhm_engineHp and motorObj._rhm_engineHpConfig == motorConfigIndex and motorObj._rhm_engineExtraConfig == extraConfigIndex
-        and motorObj._rhm_engineMotor == motorInstance and math.abs((motorObj._rhm_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
-        and motorObj._rhm_engineHp > 0 then
-        self.lastEffectiveHp = motorObj._rhm_engineHp
-        vehicle._rhm_engineHp = motorObj._rhm_engineHp
-        vehicle._rhm_engineHpConfig = motorConfigIndex
-        vehicle._rhm_engineExtraConfig = extraConfigIndex
-        vehicle._rhm_engineMotor = motorInstance
-        vehicle._rhm_enginePowerMult = motorPowerMult
-        return motorObj._rhm_engineHp
+    if motorObj._rh_engineHp and motorObj._rh_engineHpConfig == motorConfigIndex and motorObj._rh_engineExtraConfig == extraConfigIndex
+        and motorObj._rh_engineMotor == motorInstance and math.abs((motorObj._rh_enginePowerMult or 1.0) - motorPowerMult) <= 0.001
+        and motorObj._rh_engineHp > 0 then
+        self.lastEffectiveHp = motorObj._rh_engineHp
+        vehicle._rh_engineHp = motorObj._rh_engineHp
+        vehicle._rh_engineHpConfig = motorConfigIndex
+        vehicle._rh_engineExtraConfig = extraConfigIndex
+        vehicle._rh_engineMotor = motorInstance
+        vehicle._rh_enginePowerMult = motorPowerMult
+        return motorObj._rh_engineHp
     end
 
     local resolvedHp = nil
@@ -201,9 +201,9 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
         local xmlFile = nil
         local schema = (Vehicle and Vehicle.xmlSchema) or nil
         if XMLFile and XMLFile.loadIfExists then
-            xmlFile = XMLFile.loadIfExists("RHM_EngineHpCheck", motorObj.configFileName, schema)
+            xmlFile = XMLFile.loadIfExists("RH_EngineHpCheck", motorObj.configFileName, schema)
         elseif loadXMLFile then
-            xmlFile = loadXMLFile("RHM_EngineHpCheck", motorObj.configFileName)
+            xmlFile = loadXMLFile("RH_EngineHpCheck", motorObj.configFileName)
         end
 
         if xmlFile then
@@ -325,19 +325,19 @@ function RHM_LoadCalculator:getEnginePowerHp(vehicle)
 
     resolvedHp = resolvedHp or 400
     self.lastEffectiveHp = resolvedHp
-    vehicle._rhm_engineHp = resolvedHp
-    vehicle._rhm_engineHpConfig = motorConfigIndex
-    vehicle._rhm_engineExtraConfig = extraConfigIndex
-    vehicle._rhm_engineMotor = motorInstance
-    vehicle._rhm_enginePowerMult = motorPowerMult
+    vehicle._rh_engineHp = resolvedHp
+    vehicle._rh_engineHpConfig = motorConfigIndex
+    vehicle._rh_engineExtraConfig = extraConfigIndex
+    vehicle._rh_engineMotor = motorInstance
+    vehicle._rh_enginePowerMult = motorPowerMult
 
-    motorObj._rhm_engineHp = resolvedHp
-    motorObj._rhm_engineHpConfig = motorConfigIndex
-    motorObj._rhm_engineExtraConfig = extraConfigIndex
-    motorObj._rhm_engineMotor = motorInstance
-    motorObj._rhm_enginePowerMult = motorPowerMult
+    motorObj._rh_engineHp = resolvedHp
+    motorObj._rh_engineHpConfig = motorConfigIndex
+    motorObj._rh_engineExtraConfig = extraConfigIndex
+    motorObj._rh_engineMotor = motorInstance
+    motorObj._rh_enginePowerMult = motorPowerMult
 
-    rhm_log(string.format("RHM [RHM_LoadCalculator]: Detected engine power for %s: %.0f HP (config #%d)", 
+    rh_log(string.format("RH [RH_LoadCalculator]: Detected engine power for %s: %.0f HP (config #%d)", 
         motorObj.getFullName and motorObj:getFullName() or "Harvester", resolvedHp, motorConfigIndex))
 
     return resolvedHp
@@ -360,7 +360,7 @@ end
 ---UA: Динамічно визначає вимоги жатки до потужності (к.с.) та її властивості з XML/специфікацій FS25.
 ---    Повністю підтримує стандартні комбайни, модульні системи NEXAT, самохідні комбайни з вбудованими жатками
 ---    (картопля/морква/бавовна) та зв'язки знарядь на тракторі (передній гичкозрізувач + задній комбайн).
-function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
+function RH_LoadCalculator:getAttachedHeaderInfo(vehicle)
     local headerHp = 0
     local maxWorkingSpeed = nil
     local isCutterActive = false
@@ -415,7 +415,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                        or obj.spec_forageCutter ~= nil or obj.spec_pickup ~= nil)
 
         -- In trailed setups, a separate harvester implement consumes PTO power.
-        -- Must NOT be the vehicle running RHM itself.
+        -- Must NOT be the vehicle running RH itself.
         local isTrailedHarvester = (obj ~= motorCarrier and obj ~= vehicle and obj.spec_combine ~= nil)
         local isGrapeOrOliveMachine = (obj == vehicle and self.combineMemory and (self.combineMemory.machineType == "grape" or self.combineMemory.machineType == "olive"))
 
@@ -445,7 +445,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
 
             -- Working speed limit of the header/tool
             -- CRITICAL FIX: NEVER call obj:getSpeedLimit(true) on the vehicle itself,
-            -- because vehicle:getSpeedLimit is hooked by RHM and returns our own dynamic speedLimit (locking it to 5 km/h)!
+            -- because vehicle:getSpeedLimit is hooked by RH and returns our own dynamic speedLimit (locking it to 5 km/h)!
             local limit = nil
             if obj ~= vehicle then
                 if obj.spec_cutter and obj.spec_cutter.maxWorkingSpeed then
@@ -456,14 +456,14 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                     limit = obj:getSpeedLimit(true)
                 end
                 if limit and limit > 0 and limit < 50 then
-                    obj._rhmDesignMaxSpeed = math.max(obj._rhmDesignMaxSpeed or 0, limit)
-                    limit = obj._rhmDesignMaxSpeed
-                elseif obj._rhmDesignMaxSpeed and obj._rhmDesignMaxSpeed > 0 then
-                    limit = obj._rhmDesignMaxSpeed
+                    obj._rhDesignMaxSpeed = math.max(obj._rhDesignMaxSpeed or 0, limit)
+                    limit = obj._rhDesignMaxSpeed
+                elseif obj._rhDesignMaxSpeed and obj._rhDesignMaxSpeed > 0 then
+                    limit = obj._rhDesignMaxSpeed
                 end
             else
                 -- For self-propelled machines with integrated/built-in cutters (obj == vehicle):
-                -- Use the genuine vanilla working speed captured before RHM limiting,
+                -- Use the genuine vanilla working speed captured before RH limiting,
                 -- or read directly from spec_cutter.maxWorkingSpeed or obj.speedLimit.
                 if self.vanillaWorkingSpeed and self.vanillaWorkingSpeed > 0 then
                     limit = self.vanillaWorkingSpeed
@@ -516,7 +516,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
             end
 
             -- D: Resolve physical working width (including string store specs and 3D workAreas) before PTO bounds
-            local width = obj._rhmCachedHeaderWidth or 0
+            local width = obj._rhCachedHeaderWidth or 0
             if width <= 0 and obj.getWorkingWidth then
                 local w = tonumber(obj:getWorkingWidth())
                 if w and w > 0 then width = w end
@@ -552,7 +552,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
                 end
             end
             if width > 0 then
-                obj._rhmCachedHeaderWidth = width
+                obj._rhCachedHeaderWidth = width
                 self.lastHeaderWidth = width
             else
                 width = 6.0
@@ -583,7 +583,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
             end
 
             local mType = (self.combineMemory and self.combineMemory.machineType)
-                or (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+                or (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.machineType)
                 or "grain"
             if cropUpper:find("CORN") or cropUpper:find("MAIZE") then
                 if not isForageCutter then
@@ -639,7 +639,7 @@ function RHM_LoadCalculator:getAttachedHeaderInfo(vehicle)
         end
 
         local selfMType = (self.combineMemory and self.combineMemory.machineType)
-            or (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.machineType)
+            or (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.machineType)
             or "grain"
         local isStripper = (selfMType == "root") and (cropUpper == "PEA" or cropUpper == "PEAS"
             or cropUpper:find("GREENBEAN") or cropUpper:find("GREEN_BEAN") or cropUpper:find("SPINACH"))
@@ -666,7 +666,7 @@ end
 ---    using an agricultural two-component biomass model (ASABE D497.7 / EP496: harvested product stream + MOG/stem biomass stream).
 ---UA: Динамічно розраховує питому енергію обмолоту/подрібнення (к.с. на т/год) з реальних даних FruitTypeDesc та FillTypeDesc у FS25
 ---    за двокомпонентною фізичною моделлю біомаси (ASABE D497.7 / EP496: потік продукту в бункер + потік стебел/соломи MOG).
-function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex, machineType, isPickup, isForageCutter)
+function RH_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex, machineType, isPickup, isForageCutter)
     machineType = machineType or "grain"
 
     local fruitTypeDesc = nil
@@ -707,8 +707,8 @@ function RHM_LoadCalculator:getCropSpecificEnergy(fruitTypeIndex, fillTypeIndex,
     end
 
     -- 1. Resolve product bulk density (kg/L = t/m^3) directly from FS25 FillTypeManager
-    local density = (RHM_UnitConverter and RHM_UnitConverter.getCropDensityKgPerLiter
-        and RHM_UnitConverter.getCropDensityKgPerLiter((fillTypeDesc and fillTypeDesc.index) or (fruitTypeDesc and fruitTypeDesc.fillType and fruitTypeDesc.fillType.index) or cropName)) or 0.75
+    local density = (RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter
+        and RH_UnitConverter.getCropDensityKgPerLiter((fillTypeDesc and fillTypeDesc.index) or (fruitTypeDesc and fruitTypeDesc.fillType and fruitTypeDesc.fillType.index) or cropName)) or 0.75
 
     -- 2. Resolve base harvest litersPerSqm and windrow litersPerSqm from FS25 FruitTypeDesc
     local lpsqm = 0.85
@@ -915,25 +915,25 @@ end
 
 ---EN: Sets base performance mass / UA: Встановлює базову продуктивність (маса)
 
-function RHM_LoadCalculator:setBasePerformance(basePerfMass)
+function RH_LoadCalculator:setBasePerformance(basePerfMass)
     self.basePerfMass = basePerfMass
     if not self.lastEffectiveHp and basePerfMass and basePerfMass > 0 then
         self.lastEffectiveHp = math.max(100, basePerfMass * 3.6 * resolveMachineNominalHpPerTph(self, nil))
     end
 
-    rhm_log(string.format("RHM [RHM_LoadCalculator]: RHM: Base performance set to %.2f kg/s (%.1f t/h)", 
+    rh_log(string.format("RH [RH_LoadCalculator]: RH: Base performance set to %.2f kg/s (%.1f t/h)", 
         self.basePerfMass, self.basePerfMass * 3.6))
 end
 
 ---EN: Calculates nominal base throughput capacity (kg/s) based on engine horsepower and machine type.
 ---UA: Розраховує номінальну базову пропускну здатність (кг/с) на основі потужності двигуна та типу машини.
-function RHM_LoadCalculator:getBasePerformanceFromPower(vehicle)
+function RH_LoadCalculator:getBasePerformanceFromPower(vehicle)
     local hp = self:getEnginePowerHp(vehicle)
     local hpPerTph = resolveMachineNominalHpPerTph(self, vehicle)
     local nominalTph = hp / hpPerTph
 
     local nominalKgPerSec = (nominalTph * 1000) / 3600
-    rhm_log(string.format("RHM [RHM_LoadCalculator]: Nominal base capacity for %s (%d HP): %.1f t/h (%.2f kg/s)", 
+    rh_log(string.format("RH [RH_LoadCalculator]: Nominal base capacity for %s (%d HP): %.1f t/h (%.2f kg/s)", 
         vehicle:getFullName(), hp, nominalTph, nominalKgPerSec))
     return nominalKgPerSec
 end

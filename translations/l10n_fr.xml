@@ -1,834 +1,834 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Affichage" />
-        <text name="input_RHM_OPEN_MENU" text="RH : Menu de calibration" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH : Afficher/masquer le HUD" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH : Activer/désactiver le curseur" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH : Fermer la notification" />
-        <text name="rhm_ai_settings_retained" text="Réglages manuels conservés" />
-        <text name="rhm_ai_auto_tuned" text="Auto-réglé" />
-        <text name="rhm_difficulty" text="Difficulté" />
-        <text name="rhm_difficulty_motor" text="Puissance moteur" />
-        <text name="rhm_difficulty_motor_long" text="Détermine la physique de charge moteur. Arcade = Désactivé (sans surcharge), Normal = +18% de réserve, Réaliste = 100% physique authentique." />
-        <text name="rhm_difficulty_loss" text="Perte de récolte" />
-        <text name="rhm_difficulty_loss_long" text="Détermine les pertes de récolte. Arcade = 0% (aucune perte), Normal = pertes standard, Réaliste = pertes augmentées (200%)." />
-        <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_diff_2" text="Normal" />
-        <text name="rhm_diff_3" text="Réaliste" />
-        <text name="rhm_show_yield" text="Afficher le moniteur de rendement" />
-        <text name="rhm_show_yield_short" text="Afficher rendement" />
-        <text name="rhm_show_yield_long" text="Afficher le rendement en temps réel dans le HUD (t/ha ou bu/ac)." />
-        <text name="rhm_hud_short" text="Afficher HUD" />
-        <text name="rhm_hud_long" text="Afficher les infos de récolte" />
-        <text name="rhm_speedlimit_short" text="Limiteur de vitesse" />
-        <text name="rhm_speedlimit_long" text="Régule automatiquement la vitesse de récolte selon la charge moteur, la densité et la largeur de barre." />
-        <text name="rhm_croploss_short" text="Activer perte de récolte" />
-        <text name="rhm_croploss_long" text="Calculer la perte de récolte en cas de surcharge" />
-        <text name="rhm_show_speed_short" text="Afficher vitesse" />
-        <text name="rhm_show_speed_long" text="Afficher la vitesse actuelle et recommandée dans le HUD" />
-        <text name="rhm_show_load_short" text="Afficher charge moteur" />
-        <text name="rhm_show_load_long" text="Afficher le pourcentage de charge moteur dans le HUD" />
-        <text name="rhm_show_productivity_short" text="Afficher productivité" />
-        <text name="rhm_show_productivity_long" text="Afficher le débit (t/h) dans le HUD" />
-        <text name="rhm_show_croploss_short" text="Afficher perte" />
-        <text name="rhm_show_moisture_short" text="Afficher l'humidité" />
-        <text name="rhm_show_moisture_long" text="Afficher le pourcentage d'humidité dans le HUD" />
-        <text name="rhm_moisture_enable_short" text="Impact d'humidité" />
-        <text name="rhm_moisture_enable_long" text="Simule la résistance accrue au battage et les pertes de séparation par temps humide, rosée ou pluie. Désactiver pour récolter sans pénalités météo." />
-        <text name="rhm_ui_fan_speed" text="Vitesse Ventilateur" />
-        <text name="rhm_ui_rotor_speed" text="Vitesse Rotor" />
-        <text name="rhm_ui_upper_sieve" text="Grille Supérieure" />
-        <text name="rhm_ui_lower_sieve" text="Grille Inférieure" />
-        <text name="rhm_ui_feeder_speed" text="Écartement du contre-batteur" />
-        <text name="rhm_ui_profile_delete" text="SUPPRIMER" />
-        <text name="rhm_show_croploss_long" text="Afficher le pourcentage de perte dans le HUD" />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Audio de cabine" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Physique &amp; Vitesse" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Environnement &amp; Champ" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Bourrage" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Commandes, IA &amp; Trajet" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Unités &amp; Conseils" />
-        <text name="rhm_alarm_sounds_short" text="Avertisseur de surcharge" />
-        <text name="rhm_alarm_sounds_long" text="Mode de l'avertisseur sonore en cabine en cas de surcharge sévère (105%+) ou de pertes élevées (&gt;5%)." />
-        <text name="rhm_alarm_mode_smart" text="Intelligent (3 bips)" />
-        <text name="rhm_alarm_mode_continuous" text="Continu" />
-        <text name="rhm_alarm_mode_off" text="Désactivé" />
-        <text name="rhm_sound_volume_short" text="Volume sonore" />
-        <text name="rhm_sound_volume_long" text="Règle le volume de l'avertisseur sonore de surcharge en cabine." />
-        <text name="rhm_target_load" text="Charge Cible" />
-        <text name="rhm_ui_picker_speed" text="Vitesse du cueilleur" />
-        <text name="rhm_ui_cotton_doffer" text="Tambours débourreurs" />
-        <text name="rhm_ui_forage_fan" text="Accélérateur" />
-        <text name="rhm_ui_forage_drum" text="Tambour hacheur" />
-        <text name="rhm_ui_forage_feeder" text="Rouleaux d'alimentation" />
-        <text name="rhm_ui_root_roller" text="Rouleaux de nettoyage" />
-        <text name="rhm_ui_root_feeder" text="Tapis cribleur" />
-        <text name="rhm_ui_grape_shaker" text="Vitesse secoueurs" />
-        <text name="rhm_ui_olive_shaker" text="Vitesse batteurs" />
-        <text name="rhm_ui_grape_conveyor" text="Vitesse convoyeur" />
-        <text name="rhm_ui_grape_fan" text="Turbines d'aspiration" />
-        <text name="rhm_units_short" text="Unités" />
-        <text name="rhm_units_long" text="Choisissez le système de mesure (vitesse, masse, superficie)" />
-        <text name="rhm_unit_metric" text="Métrique (km/h, t/h, ha)" />
-        <text name="rhm_unit_imperial" text="Impérial (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Impérial avec boisseaux (mph, bu/h, ac)" />
-        <text name="rhm_reset" text="Réinitialiser les paramètres RH" />
-        <text name="rhm_warning_turn_on_combine" text="Allumez d'abord la moissonneuse !" />
-        <text name="rhm_warning_turn_on_cutter" text="Allumez la barre de coupe !" />
-        <text name="rhm_configuration_title" text="Systèmes Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Niveau 1 : Mécanique" />
-        <text name="rhm_package_sensor" text="Niveau 2 : Capteurs de pertes" />
-        <text name="rhm_package_yield" text="Niveau 3 : Télémétrie rendement &amp; humidité" />
-        <text name="rhm_package_opti" text="Niveau 4 : Auto-Optimisation Pro" />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Optimisation : récoltez quelques mètres pour lancer le réglage automatique !" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Optimisation : réglages ajustés pour %s !" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_overview_title" text="1. Physique de charge moteur &amp; Vitesse" />
-        <text name="rhm_help_overview_sub1" text="Bilan de puissance : résistance mécanique &amp; traitement des cultures" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting remplace les vitesses de récolte fixes d'arcade par un modèle physique de puissance moteur en temps réel. La puissance disponible est répartie dynamiquement entre quatre charges : pertes de transmission hydrostatique (8% pour les moissonneuses-batteuses à céréales, 10% pour les arracheuses de racines), entraînement mécanique de la coupe, énergie de battage ou de hachage (influencée par l'humidité et la densité) et résistance supplémentaire des adventices ou d'un sol humide. Le pourcentage de charge moteur sur le HUD indique la part exacte de puissance utilisée à cet instant." />
-        <text name="rhm_help_overview_sub2" text="Régulateur intelligent &amp; trois modes de contrôle" />
-        <text name="rhm_help_overview_2" text="En entrant dans la culture, la machine adopte une vitesse d'entrée sûre pour remplir le convoyeur en douceur. Ensuite, le régulateur ajuste l'avancement pour maintenir la charge moteur autour de la cible (généralement 85-90%), sans jamais dépasser la limite d'usine de la barre de coupe.&#10;&#10;Dans les paramètres Échap, vous pouvez choisir entre deux modes du régulateur :&#10;- Adaptatif (Anticipation) (Recommandé) : analyse jusqu'à 9 m devant et reste stable sur les jalonnages et courts vides.&#10;- Selon le niveau : baisse physique du moteur aux niveaux 1-2, contrôle Adaptatif aux niveaux 3-4 et pour l'IA." />
-        <text name="rhm_help_overview_sub3" text="Broyeur de paille vs puissance en andain" />
-        <text name="rhm_help_overview_3" text="Broyer et éparpiller la paille consomme une puissance moteur importante, surtout dans les céréales denses ou humides. Si la moissonneuse ralentit sous forte charge, coupez le broyeur de paille via la touche standard du jeu pour déposer un andain. Désengager le broyeur libère une puissance notable pour le battage et augmente généralement la vitesse de travail de 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Démarrage indépendant de la coupe &amp; résistance aux adventices" />
-        <text name="rhm_help_overview_4" text="Lorsque 'Démarrage indépendant de la coupe' est activé, la mise en route de la moissonneuse ne lance que le batteur/rotor — la barre de coupe reste arrêtée jusqu'à son activation séparée (ou les deux démarrent ensemble avec un ouvrier IA). Cela permet de lancer le tambour proprement ou de vider les résidus sans couper accidentellement.&#10;&#10;Avec 'Charge des adventices' activée, les mauvaises herbes denses s'enroulent autour du lamier et du batteur, augmentant la traînée moteur et le risque de bourrage tant que le champ n'est pas traité." />
-        <text name="rhm_help_hud_title" text="2. HUD interactif &amp; Commandes" />
-        <text name="rhm_help_hud_sub1" text="Mode Compact (4 cases) vs Moniteur de rendement (8 cases)" />
-        <text name="rhm_help_hud_1" text="Dans une moissonneuse, le panneau HUD propose deux affichages (modifiables dans ESC → Paramètres généraux → Mode d'affichage du HUD) :&#10;- Compact (4 cases) : Charge moteur %, Pertes % (ou vitesse conseillée), Humidité % (ou rythme ha/h) et Rendement (ou Débit).&#10;- Moniteur de rendement (8 cases) : affiche simultanément Charge moteur, Vitesse, Rendement, Débit, Humidité %, Pertes %, Débit de chantier (ha/h) et Densité / Résistance des adventices — plus les indicateurs en direct de Bourrage % et d'État du sol selon la machine." />
-        <text name="rhm_help_hud_sub2" text="Déplacement, ancrage &amp; cases interactives (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="Vous pouvez repositionner et manipuler le HUD librement depuis la cabine :&#10;- Appuyez sur le bouton central de la souris (MMB) pour déverrouiller le curseur interactif sans mettre le jeu en pause (MMB ou Esc pour revenir à la caméra).&#10;- Faites glisser le HUD avec le bouton gauche (LMB) n'importe où à l'écran ; près de la fenêtre F1, de l'horloge en haut à droite ou des bords, il s'aimante automatiquement.&#10;- Cliquez sur les cases pour basculer les sous-vues (ex. t/h vs l/h, ou Adventices % vs Résistance %)." />
-        <text name="rhm_help_hud_sub3" text="Télémétrie de bourrage, d'humidité &amp; de sol sur le HUD" />
-        <text name="rhm_help_hud_3" text="Pendant le travail, le HUD vous avertit avant qu'un incident n'arrête la machine :&#10;- Une jauge de Bourrage apparaît dès que la matière s'accumule (jaune à 35% Avertissement, orange/rouge à 65% Embrayage à friction, alerte à 100% Blocage).&#10;- L'Humidité indique le % d'humidité du grain, l'humidité de surface des andains ou l'état du sous-sol (Sec / Optimal / Collant / Boueux) pour les arracheuses de racines.&#10;- Au relevage de la coupe en fourrière, la dernière lecture stable de rendement reste figée brièvement pour éviter le scintillement." />
-        <text name="rhm_help_hud_sub4" text="Pourquoi d'anciennes machines affichent des tirets (--%)" />
-        <text name="rhm_help_hud_4" text="Si une machine de base affiche '--%', c'est voulu :&#10;- Niveau 1 (Mécanique) : aucun capteur électronique.&#10;- Niveau 2 (Capteurs de pertes) : affiche les pertes %.&#10;- Niveau 3 (Télémétrie) et Niveau 4 (Auto-Optimisation Pro) : ajoutent le capteur d'humidité." />
-        <text name="rhm_help_calibration_title" text="3. Console de calibrage en cabine (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Réglage des machines Tier 1 &amp; raccourcis matériels" />
-        <text name="rhm_help_calibration_main_text" text="Appuyez sur Maj Droit + K dans une moissonneuse-batteuse pour ouvrir le Terminal de calibration OEM à 4 onglets (Récolte / Réglages / Systèmes / Profils).&#10;&#10;Les machines Tier 1 sont purement mécaniques : les cartes de capteurs en direct, les profils enregistrés et les boutons IA sont verrouillés ; vous calibrez donc manuellement en tr/min (RPM) et en mm. Les commandes principales peuvent aussi être assignées au clavier ou au volant dans les Commandes de FS25." />
-        <text name="rhm_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
-        <text name="rhm_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
-        <text name="rhm_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
-        <text name="rhm_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
-        <text name="rhm_help_calibration_nav_sub" text="Déplacement, ancrage &amp; fermeture propre via Esc" />
-        <text name="rhm_help_calibration_nav_text" text="Comme le HUD, le Terminal de calibration peut être déplacé par sa barre supérieure et aimanté sous l'horloge en haut à droite.&#10;&#10;Appuyez de nouveau sur RShift+K ou sur Esc pour fermer la tablette proprement — Esc ferme uniquement la fenêtre de sauvegarde ou la tablette elle-même sans ouvrir le menu pause FS25 derrière." />
-        <text name="rhm_help_presets_title" text="4. Guide de réglage des cultures (RPM &amp; mm)" />
-        <text name="rhm_help_presets_sub1" text="Réglages universels : Pourquoi RPM et mm sont identiques sur toutes les machines" />
-        <text name="rhm_help_presets_1" text="Sur la tablette en cabine (Maj Droite + K), tous les paramètres sont affichés en unités physiques réelles : tours par minute (RPM ou tr/min) et écartements (mm). Règle agronomique fondamentale : les réglages optimaux de base sont IDENTIQUES quelle que soit la moissonneuse, sa puissance (de 300 à 800 ch) ou sa largeur de coupe ! La biologie du blé ou du maïs ne varie pas : le blé requiert toujours ~800 RPM au batteur/rotor et ~960 RPM au ventilateur, sinon le grain reste non battu ou est soufflé avec les menues pailles. La puissance moteur et la largeur de coupe définissent seulement le débit (t/h) et la vitesse d'avancement (km/h), régulés automatiquement par RHM pour éviter tout bourrage." />
-        <text name="rhm_help_presets_sub2" text="Céréales, maïs, oléagineux et protéagineux" />
-        <text name="rhm_help_presets_2" text="Pour les batteuses standard (Tier 1) sans affichage des zones vertes, appliquez ces valeurs d'usine :&#10;&#10;- Blé : Vitesse Rotor 780–820 RPM | Écartement du contre-batteur 5–7 mm | Vitesse Ventilateur 940–980 RPM | Grille Supérieure 14–15 mm | Grille Inférieure 6–8 mm.&#10;&#10;- Orge : Rotor 780–820 RPM | Contre-batteur 6–8 mm | Ventilateur 980–1020 RPM | Grille Sup. 14–15 mm | Grille Inf. 7–9 mm (barbes dures nécessitant un fort flux).&#10;&#10;- Avoine : Rotor 680–720 RPM | Contre-batteur 5–7 mm | Ventilateur 730–770 RPM | Grille Sup. 14–16 mm | Grille Inf. 6–8 mm (balles légères ; vent &gt;850 RPM souffle les grains).&#10;&#10;- Maïs grain : Rotor 310–350 RPM | Contre-batteur 28–32 mm | Ventilateur 930–970 RPM | Grille Sup. 19–21 mm | Grille Inf. 11–13 mm (ATTENTION : vitesse rotor minimale pour ne pas briser les rafles !).&#10;&#10;- Tournesol : Rotor 340–380 RPM | Contre-batteur 23–27 mm | Ventilateur 730–770 RPM | Grille Sup. 17–19 mm | Grille Inf. 9–11 mm (battage doux préservant les capitules).&#10;&#10;- Colza : Rotor 480–520 RPM | Contre-batteur 16–19 mm | Ventilateur 680–720 RPM | Grille Sup. 8–10 mm | Grille Inf. 3–5 mm (graines fines ; vent &gt;750 RPM éjecte la récolte).&#10;&#10;- Soja : Rotor 540–580 RPM | Contre-batteur 17–19 mm | Ventilateur 960–1000 RPM | Grille Sup. 15–17 mm | Grille Inf. 8–10 mm.&#10;&#10;- Pois, Féveroles : Rotor 410–450 RPM | Contre- Riz &amp; Riz long grain: Rotor 700–740 RPM | Contre-batteur 6–8 mm | Ventilateur 1030–1070 RPM | Grille supérieure 15–17 mm | Grille inférieure 6–8 mm (paille abrasive et humide).&#10;&#10;- Sorgho: Rotor 580–620 RPM | Contre-batteur 17–19 mm | Ventilateur 1080–1120 RPM | Grille supérieure 14–16 mm | Grille inférieure 7–8 mm (les panicules denses exigent un débit d'air puissant).&#10;&#10;- Semences d'herbe (Trèfle, Pavot) : Rotor 780–820 RPM | Contre-batteur 4–6 mm | Ventilateur 430–470 RPM | Grille Sup. 6–8 mm | Grille Inf. 2–4 mm (vent minimal !)." />
-        <text name="rhm_help_presets_sub3" text="Ensileuses, récolteuses de racines et machines spéciales" />
-        <text name="rhm_help_presets_3" text="Pour le matériel spécialisé, Shift+K adapte les organes de travail :&#10;&#10;- Ensileuses : Aucune perte de grain (0%). Ensilage de maïs — Soufflerie 1300–1350 RPM, Tambour hacheur 1150–1170 RPM, Rouleaux d'alimentation 470–500 RPM. Pick-up d'andains (foin/paille) — Soufflerie 1150–1200 RPM, Tambour 1070–1100 RPM, Rouleaux 450–470 RPM. Coupe directe d'herbe — Soufflerie 1230–1270 RPM, Tambour 1120–1140 RPM, Rouleaux 410–430 RPM. Peuplier (copeaux) — Soufflerie 1350–1400 RPM, Rotor hacheur 1180–1200 RPM, Rouleaux d'alimentation 380–400 RPM.&#10;&#10;- Récolteuses de racines : Pommes de terre — Turbine 600–620 RPM, Rouleaux nettoyeurs 190–210 RPM, Tapis 300–320 RPM (préserve les tubercules). Betterave sucrière, Betterave rouge — Soufflerie 630–650 RPM, Rouleaux 230–250 RPM, Convoyeur 290–310 RPM. Carottes — Turbine 620–640 RPM, Rouleaux 200–220 RPM, Tapis 300–310 RPM. Oignons — Turbine 840–860 RPM, Rouleaux 200–220 RPM, Tapis 260–270 RPM.&#10;&#10;- Récolteuses de légumes: Haricots verts (Green Beans) — Ventilateur de nettoyage 700–720 RPM, Rotor cueilleur 170–190 RPM, Élévateur 280–300 RPM. Épinards (Spinach) — Ventilateur 550–580 RPM, Rotor de coupe 140–160 RPM, Élévateur 270–290 RPM (récolte douce des feuilles délicates).&#10;&#10;- Coton : Soufflerie 3600–3800 RPM, Broches 210–230 RPM, Tambours 210–230 RPM.&#10;&#10;- Canne à sucre (Sugar Cane): Extracteur primaire 1150–1200 RPM, Rouleaux tronçonneurs 180–200 RPM, Convoyeur élévateur 280–300 RPM.&#10;&#10;- Raisin : Secoueurs 450–470 RPM, Convoyeur 110–120 RPM, Extracteurs 1250–1300 RPM.&#10;&#10;- Olives : Secoueurs 540–560 RPM, Convoyeur 105–115 RPM, Extracteurs 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
-        <text name="rhm_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
-        <text name="rhm_help_presets_sub5" text="Cultures moddées et cartes personnalisées : Profils &amp; Auto-détection" />
-        <text name="rhm_help_presets_5" text="1. Cultures moddées intégrées à RHM :&#10;&#10;- Seigle, Triticale, Épeautre : régler comme le blé (Rotor 780–820 RPM, Contre-batteur 5–7 mm, Ventilateur 940–980 RPM, Grilles 14/7 mm).&#10;&#10;- Sarrasin : Rotor 530–570 RPM, Contre-batteur 12–14 mm, Ventilateur 730–770 RPM, Grilles 12/6 mm.&#10;&#10;- Millet : Rotor 780–820 RPM, Contre-batteur 5–7 mm, Ventilateur 850–890 RPM, Grilles 14/7 mm.&#10;&#10;- Lin, Moutarde : Rotor 830–870 RPM, Contre-batteur 14–16 mm, Ventilateur 780–820 RPM, Grilles 9/4 mm.&#10;&#10;- Pavot : Rotor 430–470 RPM, Contre-batteur 12–14 mm, Ventilateur 430–470 RPM, Grilles 7/3 mm (micro-graines !).&#10;&#10;- Chanvre : Rotor 630–670 RPM, Contre-batteur 12–14 mm, Ventilateur 830–870 RPM, Grilles 14/7 mm.&#10;&#10;- Carthame : comme le tournesol (Rotor 340–380 RPM, Ventilateur 730–770 RPM, Grilles 18/10 mm).&#10;&#10;- Trèfle / Graminées : Rotor 780–820 RPM, Contre-batteur 4–6 mm, Ventilateur 430–470 RPM, Grilles 7/3 mm.&#10;&#10;- Luzerne (fourrage) : Ensileuse — Soufflerie ~1250, Tambour ~1130, Rouleaux ~420 RPM.&#10;&#10;2. Détection physique des cultures inconnues : RHM lit la masse volumique du grain et la présence de paille sur la carte. Règle des 4 familles (Tier 1) : céréales paillées = comme le blé ; oléagineux fins = comme le colza ; grosses légumineuses = comme les pois ; petites graines d'herbe = vent au minimum. Sur Tier 2–4, la zone verte s'ajuste automatiquement." />
-        <text name="rhm_help_trip_title" text="5. Dossier de champ, Trajet &amp; Flotte (RShift+J)" />
-        <text name="rhm_help_trip_sub1" text="Centre analytique à 5 onglets (en cabine &amp; à pied)" />
-        <text name="rhm_help_trip_1" text="Appuyez sur RShift+J à tout moment — en cabine comme à pied — pour ouvrir le Centre analytique (appuyez encore sur RShift+J ou Esc pour fermer). Dans une moissonneuse, 5 onglets s'affichent (4 onglets d'exploitation à pied) :&#10;1. Champ actuel / Trajet (odomètre en moissonneuse)&#10;2. Champs de la ferme &amp; Dossier de champ&#10;3. Parc de batteuses (télémétrie en direct de toutes les machines)&#10;4. Analyse saisonnière (bilans annuels &amp; par culture)&#10;5. 'RH Map' (carte interactive d'humidité &amp; limites de champs scannées)." />
-        <text name="rhm_help_trip_sub2" text="Trajet actuel, 5 causes de pertes &amp; réinitialisation rapide (RShift+R)" />
-        <text name="rhm_help_trip_2" text="En cabine, Trajet actuel suit en direct la surface récoltée (ha), le poids net (t), le carburant (L), le temps de travail, le rendement (t/ha), les pertes financières et la note d'efficacité de [A] (meilleur) à [D]. Cinq barres diagnostiquent les causes exactes de pertes : Vitesse/Surcharge, Calibration, Humidité, Usure de coupe et Pente.&#10;&#10;Maintenez RShift+R pendant 1 seconde en cabine pour réinitialiser le compteur et archiver la passe, ou configurez 'Réinit. auto du trajet' (Intelligent / Changement de culture / Manuel) dans ESC." />
-        <text name="rhm_help_trip_sub3" text="Champs de la ferme repensés &amp; Dossier de champ intégré" />
-        <text name="rhm_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
-        <text name="rhm_help_trip_sub4" text="Parc de batteuses &amp; Analyse saisonnière pluriannuelle" />
-        <text name="rhm_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
-        <text name="rhm_help_croploss_title" text="6. Pertes de récolte &amp; Diagnostic des causes" />
-        <text name="rhm_help_croploss_sub1" text="Déductions physiques en trémie &amp; comportement en andain" />
-        <text name="rhm_help_croploss_1" text="Les pertes dans Realistic Harvesting sont entièrement physiques : le grain non battu ou soufflé hors des grilles est directement déduit du rendement entrant dans la trémie au lieu d'être purement décoratif. Dépasser la charge optimale ou mal régler la machine réduit réellement le tonnage récolté.&#10;&#10;En mode andain, le grain non séparé sort à l'arrière dans l'andain ; sur les ensileuses et cueilleurs à coton, la perte de battage est de 0% car toute la biomasse est récoltée." />
-        <text name="rhm_help_croploss_sub2" text="Cinq causes majeures de pertes &amp; comment les réduire" />
-        <text name="rhm_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
-        <text name="rhm_help_croploss_sub3" text="Alarme de surcharge en cabine &amp; diagnostic à l'écran" />
-        <text name="rhm_help_croploss_3" text="Quand la charge moteur dépasse 95% ou que les pertes grimpent brusquement, le terminal en cabine déclenche une alarme de surcharge. En mode recommandé 'Smart Buzzer', elle émet trois bips brefs suivis d'un délai de 18 secondes pour alerter sans bruit continu.&#10;&#10;À l'alarme, réduisez la vitesse, vérifiez vos zones RShift+K (surtout SEP/CLN), surveillez le bourrage % ou coupez le broyeur de paille pour retrouver de la réserve de puissance." />
-        <text name="rhm_help_upgrades_title" text="7. Packs électroniques (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Quatre niveaux électroniques en concession &amp; à l'atelier" />
-        <text name="rhm_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
-        <text name="rhm_help_upgrades_sub2" text="Niveau 1 (Mécanique) vs Niveau 2 (Capteurs de pertes)" />
-        <text name="rhm_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
-        <text name="rhm_help_upgrades_sub3" text="Niveau 3 (Télémétrie) &amp; Niveau 4 (Auto-Optimisation Pro)" />
-        <text name="rhm_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
-        <text name="rhm_help_ai_workers_title" text="8. Ouvriers agricoles &amp; Pilotes automatiques" />
-        <text name="rhm_help_ai_workers_sub1" text="Régulation de vitesse moteur &amp; immunité IA au bourrage" />
-        <text name="rhm_help_ai_workers_1" text="Les ouvriers IA et pilotes automatiques sont automatiquement régulés par le contrôleur de charge moteur de la moissonneuse afin qu'ils ne traversent plus les champs à des vitesses irréalistes avec d'énormes pertes. Le régulateur maintient les ouvriers dans une plage productive de 85–95% de charge et ralentit automatiquement si les pertes dépassent la limite cible de votre ferme.&#10;&#10;Pour rester fiables sans surveillance, les ouvriers IA sont immunisés contre le bourrage du convoyeur." />
-        <text name="rhm_help_ai_workers_sub2" text="Compétence des ouvriers : impact du niveau d'équipement" />
-        <text name="rhm_help_ai_workers_2" text="La précision de réglage des ouvriers dépend du niveau : Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimisation Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Maintien des réglages joueur &amp; Vidange en marche" />
-        <text name="rhm_help_ai_workers_3" text="Si vous avez étalonné vous-même la batteuse dans Shift+K ou sauvegardé un profil, vérifiez les paramètres : l'option « Réglages ouvriers » est réglée par défaut sur « Garder les miens ». Dans ce mode, l'ouvrier ne touche jamais à vos réglages. Le mode « Auto-ajustement » l'autorise à recalculer selon la machine, et « Désactivé » interdit toute modification. La vidange en marche dans les bennes de transbordement est parfaitement assurée sans stopper la récolte." />
-        <text name="rhm_help_moisture_title" text="9. Système d'humidité à 3 couches &amp; météo" />
-        <text name="rhm_help_moisture_sub1" text="Trois couches physiques d'humidité indépendantes" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting simule simultanément trois canaux d'humidité distincts :&#10;1. Humidité interne du grain / de la culture (%) : humidité interne des graines évoluant lentement au fil du jour et de la météo, déterminant le stockage sûr et l'énergie de battage.&#10;2. Humidité de surface (Rosée, Paille &amp; Andains) : réagit vite à la rosée du matin/soir et à la pluie — la paille humide s'enroule facilement et réduit la séparation même quand le grain est presque sec.&#10;3. Humidité du sous-sol (Sec / Optimal / Collant / Boueux) : régit la résistance au tirage des arracheuses de racines et suit la vitesse de séchage du champ." />
-        <text name="rhm_help_moisture_sub2" text="Cycle diurne de séchage, pluie &amp; microclimat des champs" />
-        <text name="rhm_help_moisture_2" text="L'humidité évolue progressivement sur 24 heures et selon le relief :&#10;- Nuit &amp; petit matin (03:00–08:30) : la rosée augmente l'humidité de surface et des cultures.&#10;- Fenêtre ensoleillée de jour (11:30–18:30) : vent et soleil sèchent grain et paille jusqu'à la Zone Verte optimale.&#10;- Relief &amp; type de sol : versants nord ombragés, cuvettes basses et sols argileux lourds retiennent l'humidité plus longtemps que les crêtes ensoleillées ou sols sableux.&#10;- Pluie : l'humidité grimpe au-dessus de 22%, rendant la moisson lourde, coûteuse en pertes et sujette aux bourrages." />
-        <text name="rhm_help_moisture_sub3" text="Physique des zones Verte, Jaune &amp; Rouge" />
-        <text name="rhm_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
-        <text name="rhm_help_moisture_sub4" text="Simulation intégrée vs synchronisation externe d'humidité" />
-        <text name="rhm_help_moisture_4" text="Dans ESC → Paramètres du jeu → Source d'humidité, l'administrateur serveur peut choisir :&#10;- Intégré (RHM) : utilise le moteur natif à 3 couches partout (champs, HUD, carte, sondes et physique).&#10;- Synchro externe : importe les relevés d'humidité du grain/des andains d'un fournisseur externe compatible vers la physique, RShift+K, les sondes et le HUD tout en conservant les couches natives de sol et fourrage.&#10;&#10;Vous pouvez aussi désactiver complètement la Simulation d'humidité dans les paramètres ESC si vous souhaitez ignorer ces pénalités." />
-        <text name="rhm_help_probes_title" text="10. Sondes d'humidité &amp; Carte d'humidité des champs" />
-        <text name="rhm_help_probes_sub1" text="Testeur d'humidité du grain (450 € — Magasin → Outils à main)" />
-        <text name="rhm_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
-        <text name="rhm_help_probes_sub2" text="Sonde d'humidité du sol &amp; des andains (320 € — Magasin → Outils à main)" />
-        <text name="rhm_help_probes_2" text="Achetez la Sonde d'humidité du sol &amp; des andains sous Outils à main pour contrôler le sol et les andains :&#10;- Sur sol nu ou champs de racines : réalise un sondage de 1.35 s affichant l'Humidité du sous-sol % et l'État du sol (Sec / Optimal / Collant / Boueux) — indispensable avant d'arracher pommes de terre ou betteraves.&#10;- Sur andains et balles de paille, foin ou herbe : mesure l'Humidité d'andain / de surface % et la tendance de séchage sur l'écran LCD pour savoir quand presser ou ramasser." />
-        <text name="rhm_help_probes_sub3" text="Carte interactive d'humidité &amp; champs scannés (RShift+J → Onglet 5)" />
-        <text name="rhm_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
-        <text name="rhm_help_clog_title" text="11. Système de bourrage du convoyeur &amp; du batteur" />
-        <text name="rhm_help_clog_sub1" text="Trois stades de gravité &amp; auto-dégagement à l'équilibre" />
-        <text name="rhm_help_clog_1" text="Forcer une moissonneuse dans des récoltes humides, sales ou mal calibrées accumule de la matière dans le convoyeur et le batteur :&#10;- 0–34% (Normal) : flux fluide.&#10;- 35–64% (Avertissement) : bruit de contrainte en cabine et barre d'alerte sur le HUD.&#10;- 65–99% (Embrayage à friction) : l'embrayage de sécurité patine avec ralentissement auto optionnel et coupures d'alimentation.&#10;- 100% (Blocage complet) : le batteur s'arrête et l'avancement en récolte est stoppé.&#10;&#10;Le bourrage repose sur un équilibre et non sur un compte à rebours figé : ralentir (baisser la charge) permet au tambour de se dégager, et faire tourner machine et coupe à vide en bout de champ évacue vite l'accumulation." />
-        <text name="rhm_help_clog_sub2" text="Débourrage : Inversion du convoyeur (RShift+B) &amp; Manuel (RShift+C)" />
-        <text name="rhm_help_clog_2" text="Deux méthodes authentiques de débourrage existent selon le mode de bourrage du serveur :&#10;1. Inversion du convoyeur en cabine (Maintenir RShift+B) : immobilisez la machine (&lt; 1.2 km/h) et maintenez RShift+B pour faire tourner le convoyeur à l'envers et expulser le bouchon. Débloque 35–99% dans tous les modes, et 100% en mode 'Inversion uniquement'.&#10;2. Débourrage manuel à pied (Maintenir RShift+C) : en mode 'Réaliste', un blocage à 100% verrouille l'entraînement — descendez de cabine, approchez-vous de la coupe/du convoyeur et maintenez RShift+C pendant 10 secondes pour retirer le bouchon à la main." />
-        <text name="rhm_help_clog_sub3" text="Causes, machines compatibles &amp; compatibilité" />
-        <text name="rhm_help_clog_3" text="Le bourrage résulte d'une surcharge moteur aiguë (&gt;=95%), de pics soudains de masse (paquets/gros andains à forte charge), d'un excès d'humidité/rosée, d'adventices vertes et d'une mauvaise calibration RShift+K.&#10;- Machines compatibles : moissonneuses-batteuses, ensileuses et arracheuses de racines (coton, canne à sucre, raisins et olives exclus).&#10;- Ouvriers IA : immunisés contre le bourrage afin de ne pas bloquer sans surveillance.&#10;- Compatibilité : si un système externe de bourrage est détecté, RHM lui cède automatiquement le contrôle pour éviter tout double blocage." />
-        <text name="rhm_help_special_title" text="12. Ensileuses, plantes racines &amp; machines spéciales" />
-        <text name="rhm_help_special_sub1" text="Ensileuses automotrices : répartition de puissance &amp; andains" />
-        <text name="rhm_help_special_1" text="Les ensileuses hachent la plante entière en ensilage : la perte de battage du grain est donc toujours de 0%. La puissance moteur disponible se répartit entre rouleaux d'alimentation (18%), tambour hacheur (62%) et accélérateur d'éjection (20%).&#10;&#10;Lors du ramassage d'andains de foin, paille ou herbe avec un pick-up, les andains denses ou humides augmentent la résistance d'alimentation et le risque de bourrage — vérifiez d'abord leur humidité avec la Sonde sol &amp; andains." />
-        <text name="rhm_help_special_sub2" text="Arracheuses de racines : humidité du sol &amp; effort d'arrachage" />
-        <text name="rhm_help_special_2" text="Les arracheuses de racines (pommes de terre, betteraves sucrières, carottes, panais, oignons) tirent des socs souterrains nécessitant une forte puissance de traction (~7 ch par mètre de largeur de travail plus 10% de traînée châssis), limitant naturellement la vitesse à 5–8 km/h.&#10;&#10;L'humidité du sous-sol (vérifiable avec la Sonde sol ou 'RH Map') influence fortement la résistance : un sol Optimal s'arrache aisément, tandis qu'un sol Collant ou Boueux accroît la résistance au roulement et le risque de bourrage." />
-        <text name="rhm_help_special_sub3" text="Coton, vigne, olives &amp; Porteurs modulaires (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="Les récolteuses de coton consomment jusqu'à 55 ch par tonne de coton graine pour animer les broches et presser les balles rondes. Les machines à vendanger et secoueurs d'olives simulent la traînée des batteurs et des aspirateurs. Si vous utilisez le porteur grand gabarit NEXAT de 1 100 ch avec son module de récolte NEXCO, RHM transmet fidèlement la puissance motrice à travers toutes les liaisons articulées sans perte de rendement." />
-        <text name="rhm_help_difficulty_title" text="13. Modes de difficulté &amp; paramètres" />
-        <text name="rhm_help_difficulty_sub1" text="Préréglages de difficulté &amp; options physiques (ESC → Paramètres du jeu)" />
-        <text name="rhm_help_difficulty_1" text="Personnalisez le réalisme dans Échap -&gt; Paramètres de jeu -&gt; Realistic Harvesting :&#10;- Limite moteur et pénalité de pertes : Arcade, Normal (par défaut) ou Réaliste.&#10;- Mode du régulateur de vitesse : Adaptatif (Anticipation) ou Selon le niveau.&#10;- Mode de qualité du grain : Désactivé, Info uniquement ou Complet (avec bonus et pénalités du silo).&#10;- Options de physique : Limiteur de vitesse, Humidité (+ Intégré / Synchro externe), Pertes de récolte, Résistance des mauvaises herbes, Pertes en pente, Pertes d'usure, Démarrage indépendant de la barre de coupe et Boost de puissance." />
-        <text name="rhm_help_difficulty_sub2" text="Bourrage, réglage IA &amp; options de réinitialisation de trajet" />
-        <text name="rhm_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
-        <text name="rhm_help_difficulty_sub3" text="Affichage HUD, alertes sonores, unités &amp; règles multijoueur" />
-        <text name="rhm_help_difficulty_3" text="Personnalisez votre interface dans les Paramètres généraux (enregistrés par joueur) :&#10;- Visibilité du HUD, style du HUD (Compact 4 cases vs Moniteur de rendement 8 cases), disposition du HUD (OEM Moderne vs Carte de précision), cases individuelles et fenêtres de tutoriel.&#10;- Unités de mesure : Métrique (t/ha, t/h), Impérial ou Boisseaux.&#10;- Alarme de surcharge : Intelligent (3 bips), Continu ou Désactivé, plus Volume (0–100%).&#10;&#10;En multijoueur, tous les paramètres de physique sont contrôlés exclusivement par l'administrateur du serveur." />
-        <text name="rhm_help_quality_title" text="14. Qualité du grain et notation silo" />
-        <text name="rhm_help_quality_sub1" text="Quatre classes de qualité et indicateurs" />
-        <text name="rhm_help_quality_1" text="Les céréales, racines, raisins et olives sont notés en 4 classes :&#10;- Classe 1 (+5%) : impuretés &lt;=1.8%, casse &lt;=2.2%, excès d'eau &lt;=0.5%.&#10;- Classe 2 (0%) : impuretés &lt;=3.8%, casse &lt;=4.8%, excès &lt;=2.5%.&#10;- Classe 3 (-8%) : impuretés &lt;=7.0%, casse &lt;=9.0%, excès &lt;=5.5%.&#10;- Classe 4 (-16%) : lot très sale, abîmé ou humide.&#10;&#10;Mode Qualité réglable dans les paramètres ESC (Désactivé / Info / Complet)." />
-        <text name="rhm_help_quality_sub2" text="Mélange pondéré des lots et reçus" />
-        <text name="rhm_help_quality_2" text="La qualité suit le volume de la moissonneuse -&gt; benne -&gt; silo -&gt; train -&gt; vente. La sonde ProGrain M1 lit chaque lot. En mode Complet, les bonus/pénalités s'appliquent automatiquement avec reçu et suivi dans Shift+J." />
-        <text name="rhm_help_quality_sub3" text="Protection des contrats et produits transformés" />
-        <text name="rhm_help_quality_3" text="Les livraisons de contrats sont protégées des bonus/malus de qualité. Les produits transformés en usine (grain nettoyé, farine, betteraves coupées, granulés, déchets) sont ignorés." />
-        <text name="rhm_ui_card_engine_load" text="CHARGE MOTEUR" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-RÉGLAGE" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (VERR.)" />
-        <text name="rhm_ui_btn_save_profile" text="SAUVEGARDER" />
-        <text name="rhm_ui_btn_save_locked" text="SAUV. (VERR.)" />
-        <text name="rhm_msg_profile_saved" text="Profil enregistré : %s" />
-        <text name="rhm_msg_profile_loaded" text="Profil chargé : %s" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="Réglage des ouvriers IA" />
-        <text name="rhm_setting_ai_tuning_long" text="Définit la gestion des réglages par les ouvriers et Courseplay. 'Conserver mes réglages' garde vos valeurs et profils. 'Auto-réglage permanent' recalcule selon le niveau. 'Désactivé' interdit toute modification." />
-        <text name="rhm_setting_ai_tuning_keep" text="Garder mes réglages" />
-        <text name="rhm_setting_ai_tuning_auto" text="Toujours auto-ajuster" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Désactivé" />
-        <text name="rhm_crop_straw_windrow" text="Andain de paille" />
-        <text name="rhm_crop_grass_windrow" text="Andain d'herbe" />
-        <text name="rhm_crop_drygrass_windrow" text="Andain de foin" />
-        <text name="rhm_crop_alfalfa_windrow" text="Andain de luzerne" />
-        <text name="rhm_crop_clover_windrow" text="Andain de trèfle" />
-        <text name="rhm_crop_maize_forage" text="Ensilage de maïs" />
-        <text name="rhm_windrow_format" text="Andain : %s" />
-        <text name="rhm_setting_enableTutorials" text="Astuces et didacticiel" />
-        <text name="rhm_setting_enableTutorials_long" text="Affiche des astuces interactives et des conseils lors de la récolte." />
-        <text name="rhm_tut_welcome_msg" text="Bienvenue dans Realistic Harvesting ! La vitesse s'ajuste selon la charge moteur, la densité et la barre de coupe. Consultez votre HUD et ouvrez le terminal avec (Maj droite + K)." />
-        <text name="rhm_tut_overload_title" text="Surcharge Moteur" />
-        <text name="rhm_tut_overload_msg" text="Le moteur est sous forte contrainte ! La transmission hydrostatique ralentit pour éviter le bourrage du batteur. Relevez la coupe ou réduisez la largeur travaillée." />
-        <text name="rhm_tut_loss_title" text="Pertes Excessives" />
-        <text name="rhm_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
-        <text name="rhm_tut_moisture_title" text="Humidité Élevée" />
-        <text name="rhm_tut_moisture_msg" text="L'humidité de la culture est élevée ou la pluie commence ! La paille humide augmente la résistance et la charge moteur. Récoltez de préférence par temps sec." />
-        <text name="rhm_tut_headland_title" text="Mémoire de Vitesse" />
-        <text name="rhm_tut_headland_msg" text="En relevant la barre de coupe en bout de champ, la vitesse de récolte est mémorisée. Vous reprendrez la ligne suivante de façon fluide sans à-coups." />
-        <text name="rhm_tut_upgrade_title" text="Améliorations Batteuse" />
-        <text name="rhm_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
-        <text name="rhm_tut_hud_drag_title" text="HUD Interactif" />
-        <text name="rhm_tut_hud_drag_msg" text="Appuyez sur le bouton central de la souris pour libérer le curseur, puis maintenez le clic gauche pour déplacer ou ancrer le HUD." />
-        <text name="rhm_tut_trip_title" text="Compteur de Champ &amp; Journal" />
-        <text name="rhm_tut_trip_msg" text="Appuyez sur Maj Droit + J pour voir vos rendements, pertes et flotte. Maintenez Maj Droit + R 1 seconde pour réinitialiser le compteur !" />
-        <text name="rhm_tut_chopper_title" text="Charge du Broyeur de Paille" />
-        <text name="rhm_tut_chopper_msg" text="Le broyage de la paille consomme 15 à 20% de puissance moteur supplémentaire par rapport à la dépose en andain. Si vous avez besoin de plus de vitesse dans les cultures denses, passez en mode andain." />
-        <text name="rhm_setting_wear_loss_short" text="Pertes dues à l'usure" />
-        <text name="rhm_setting_wear_loss_long" text="Simule les pertes de grains causées par l'usure du matériel. Des lames émoussées égrènent les cultures (jusqu'à +3% de perte et +15% de traînée). Un batteur et des grilles usés laissent échapper du grain (jusqu'à +3% de perte)." />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH : Registre de récolte &amp; carte" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH : Réinitialiser compteur (maint.)" />
-        <text name="rhm_trip_reset_done" text="Compteur de champ réinitialisé !" />
-        <text name="rhm_tab_trip" text="Champ actuel / Compteur" />
-        <text name="rhm_tab_trip_desc" text="Télémétrie en direct du volume récolté, de la surface travaillée, du rendement moyen et des pertes de l'opération." />
-        <text name="rhm_tab_analytics" text="Causes de pertes &amp; Évaluation" />
-        <text name="rhm_tab_analytics_desc" text="Répartition des pertes, note d'efficacité de l'opérateur et recommandations de l'ordinateur de bord." />
-        <text name="rhm_tab_fleet" text="Batteuses au champ" />
-        <text name="rhm_tab_fleet_desc" text="Télémétrie en temps réel, débit et statut de toutes les moissonneuses-batteuses de l'exploitation." />
-        <text name="rhm_driver_parked" text="Sans conducteur" />
-        <text name="rhm_driver_cp_ai" text="IA (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="Ouvrier IA" />
-        <text name="rhm_driver_player" text="Joueur" />
-        <text name="rhm_driver_idle_on" text="Ralenti" />
-        <text name="rhm_field_yard" text="Ferme / Dépôt" />
-        <text name="rhm_field_format" text="Champ %d" />
-        <text name="rhm_fleet_throughput" text="Débit" />
-        <text name="rhm_fleet_wear_state" text="Usure machine" />
-        <text name="rhm_fleet_total_count" text="Total batteuses" />
-        <text name="rhm_season_all_time" text="Toutes les campagnes (Historique)" />
-        <text name="rhm_season_format" text="Campagne %d (Année %d)" />
-        <text name="rhm_season_current_suffix" text="[Actuelle]" />
-        <text name="rhm_col_status" text="Statut" />
-        <text name="rhm_status_harvesting" text="En récolte (actif)" />
-        <text name="rhm_status_on_field_idle" text="Au champ (au ralenti)" />
-        <text name="rhm_status_on_field_stopped" text="Au champ (arrêté)" />
-        <text name="rhm_status_in_transit" text="Sur route / Déplacement" />
-        <text name="rhm_status_in_cab" text="Occupé (Joueur)" />
-        <text name="rhm_status_parked_yard" text="Stationné à la ferme" />
-        <text name="rhm_card_field_harvest" text="CHAMP ET CULTURE ACTUELS" />
-        <text name="rhm_field_number" text="Numéro de champ" />
-        <text name="rhm_trip_no_field" text="Hors champ" />
-        <text name="rhm_crop_type" text="Culture" />
-        <text name="rhm_harvested_area" text="Surface récoltée" />
-        <text name="rhm_clean_harvest" text="Récolte propre" />
-        <text name="rhm_average_yield" text="Rendement moyen" />
-        <text name="rhm_card_loss_finances" text="PERTES &amp; FINANCES" />
-        <text name="rhm_loss_volume" text="Volume perdu" />
-        <text name="rhm_loss_share" text="Taux de pertes" />
-        <text name="rhm_financial_loss" text="Impact financier" />
-        <text name="rhm_card_performance" text="PERFORMANCE &amp; TEMPS" />
-        <text name="rhm_avg_working_speed" text="Vitesse moyenne de travail" />
-        <text name="rhm_avg_engine_load" text="Charge moyenne moteur" />
-        <text name="rhm_session_duration" text="Durée de session" />
-        <text name="rhm_btn_reset_trip" text="Réinitialiser le compteur de champ" />
-        <text name="rhm_causes_title" text="CAUSES PRINCIPALES DE PERTES" />
-        <text name="rhm_cause_speed" text="Vitesse &amp; Surcharge du batteur" />
-        <text name="rhm_cause_moisture" text="Humidité de la récolte &amp; Rosée" />
-        <text name="rhm_cause_wear" text="Usure barre de coupe &amp; Batteur" />
-        <text name="rhm_cause_slope" text="Pente du champ &amp; Inclinaison" />
-        <text name="rhm_scorecard_title" text="TABLEAU D'EFFICACITÉ DE L'OPÉRATEUR" />
-        <text name="rhm_rank_title_a" text="Rang A : Optimal" />
-        <text name="rhm_rank_desc_a" text="Taux de perte inférieur à 1,5%. Réglage de la machine et vitesse parfaitement équilibrés." />
-        <text name="rhm_rank_title_b" text="Rang B : Acceptable" />
-        <text name="rhm_rank_desc_b" text="Taux de perte entre 1,5% et 3,0%. Légers ajustements de vitesse ou de contre-batteur recommandés." />
-        <text name="rhm_rank_title_c" text="Rang C : Pertes élevées" />
-        <text name="rhm_rank_desc_c" text="Taux de perte entre 3,0% et 4,5%. Réduisez la vitesse ou vérifiez l'affûtage des couteaux." />
-        <text name="rhm_rank_title_d" text="Rang D : Pertes critiques" />
-        <text name="rhm_rank_desc_d" text="Taux de perte supérieur à 4,5% ! Surcharge sévère des grilles ou calibrage inadapté." />
-        <text name="rhm_guidance_title" text="CONSEILS DE L'ORDINATEUR DE BORD" />
-        <text name="rhm_advice_perfect" text="Efficacité optimale. Tous les paramètres de séparation et la vitesse sont équilibrés." />
-        <text name="rhm_advice_speed" text="Pertes principalement causées par une vitesse excessive. Ralentissez pour décharger les grilles." />
-        <text name="rhm_advice_moisture" text="Pertes causées par une forte humidité ou rosée. Attendez le séchage ou réduisez la vitesse." />
-        <text name="rhm_advice_wear" text="Pertes accrues dues à l'usure des couteaux ou des batteurs. Effectuez un entretien en atelier." />
-        <text name="rhm_advice_slope" text="Le dévers en pente entraîne une charge asymétrique du caisson. Ralentissez sur les pentes." />
-        <text name="rhm_col_machine" text="Machine" />
-        <text name="rhm_col_hours" text="Temps de récolte actif" />
-        <text name="rhm_col_harvested" text="Récolté" />
-        <text name="rhm_col_lost" text="Pertes" />
-        <text name="rhm_col_rank" text="Rang" />
-        <text name="rhm_fleet_no_combines" text="Aucune moissonneuse trouvée" />
-        <text name="rhm_setting_autoreset_title" text="RÉINITIALISATION AUTO AU CHANGEMENT DE CHAMP" />
-        <text name="rhm_setting_autoreset_desc" text="Archive et réinitialise automatiquement le compteur de champ en passant à un autre champ." />
-        <text name="rhm_setting_autoreset_smart" text="Intelligent (Champ / Culture)" />
-        <text name="rhm_setting_autoreset_crop" text="Changement de culture uniquement" />
-        <text name="rhm_setting_autoreset_disabled" text="Désactivé (Manuel)" />
-        <text name="rhm_col_field" text="Champ" />
-        <text name="rhm_col_speed" text="Vitesse" />
-        <text name="rhm_col_load" text="Charge" />
-        <text name="rhm_col_loss" text="Perte" />
-        <text name="rhm_col_tank" text="Trémie" />
-        <text name="rhm_col_area" text="Superficie" />
-        <text name="rhm_col_driver" text="Conducteur" />
-        <text name="rhm_col_cutter" text="Barre de coupe" />
-        <text name="rhm_col_throughput" text="Débit" />
-        <text name="rhm_col_yield" text="Rendement" />
-        <text name="rhm_col_wear" text="Usure" />
-        <text name="rhm_efficiency_index" text="Indice d'efficacité" />
-        <text name="rhm_trip_footer_hint" text="Le compteur de parcelle enregistre la superficie récoltée et le grain propre pour le champ actif. Réinitialisable à tout moment." />
-        <text name="rhm_detail_area" text="Superficie totale récoltée du champ" />
-        <text name="rhm_detail_clean_grain" text="de grain propre" />
-        <text name="rhm_detail_yield" text="Rendement moyen sur la surface récoltée" />
-        <text name="rhm_detail_throughput" text="Débit de battage actuel" />
-        <text name="rhm_detail_lost_grain" text="de grain perdu" />
-        <text name="rhm_detail_financial_loss" text="Impact financier des pertes de récolte" />
-        <text name="rhm_detail_speed" text="Vitesse d'avancement moyenne de la batteuse" />
-        <text name="rhm_tab_fields" text="Champs de la ferme" />
-        <text name="rhm_tab_fields_desc" text="Vue détaillée de la production, des rendements, des pertes et des contrats pour chaque champ." />
-        <text name="rhm_card_field_yield" text="PRODUCTION &amp; RENDEMENT" />
-        <text name="rhm_card_field_losses" text="PERTES &amp; QUALITÉ" />
-        <text name="rhm_fields_owned" text="Possédé" />
-        <text name="rhm_fields_contract" text="Contrat" />
-        <text name="rhm_fields_no_data" text="Aucun champ enregistré" />
-        <text name="rhm_contract_tag" text="(Contrat)" />
-        <text name="rhm_status_completed" text="Récolté" />
-        <text name="rhm_status_idle_yard" text="À la ferme (en attente)" />
-        <text name="rhm_field_transit" text="En transit / Route" />
-        <text name="rhm_cause_none" text="Fonctionnement optimal (aucune perte)" />
-        <text name="rhm_field_operations" text="Opérations de récolte" />
-        <text name="rhm_fields_nominal_area" text="Surface nominale" />
-        <text name="rhm_status_in_progress" text="En cours" />
-        <text name="rhm_fields_harvested_area" text="Surface récoltée" />
-        <text name="rhm_ops_many" text="récoltes" />
-        <text name="rhm_loss_disabled" text="Simulation désactivée" />
-        <text name="rhm_loss_disabled_desc" text="La simulation des pertes de récolte est désactivée dans les paramètres du mod." />
-        <text name="rhm_filter_active" text="En service" />
-        <text name="rhm_filter_all" text="Toutes" />
-        <text name="rhm_filter_sold" text="Vendues" />
-        <text name="rhm_status_sold" text="Vendu (Archivé)" />
-        <text name="rhm_field_sold" text="[Vendu]" />
-        <text name="rhm_driver_sold" text="Déclassé" />
-        <text name="rhm_fleet_no_sold_combines" text="Aucune moissonneuse vendue dans les archives" />
-        <text name="rhm_fleet_total_count_active" text="Batteuses actives" />
-        <text name="rhm_fleet_total_count_sold" text="Batteuses vendues" />
-        <text name="rhm_slopeloss_short" text="Pertes en dévers" />
-        <text name="rhm_slopeloss_long" text="Simule l'accumulation du grain d'un côté des grilles sur les pentes et coteaux de plus de 4° (jusqu'à 5% de pertes). Désactiver pour ignorer l'inclinaison du terrain." />
-        <text name="rhm_weedload_short" text="Résistance des adventices" />
-        <text name="rhm_weedload_long" text="Les adventices fibreuses et humides s'enroulent autour du rotor et augmentent la charge moteur et la résistance mécanique (jusqu'à +25%). Désactiver pour annuler l'impact des mauvaises herbes." />
-        <text name="rhm_unloading_load_short" text="Charge de la vis de vidange" />
-        <text name="rhm_unloading_load_long" text="Simule la puissance mécanique absorbée par la vis ou le convoyeur de vidange (env. 7–10 % de charge moteur), réduisant légèrement la vitesse de travail lors de la vidange en marche. Désactivez pour supprimer cette charge." />
-        <text name="rhm_grain_quality_mode_short" text="Qualité et classes" />
-        <text name="rhm_grain_quality_mode_long" text="Suit les impuretés, grains cassés, ôtons/retours et classes de qualité (1–4) pour céréales, tubercules, raisins et olives. Le mode complet ajuste le prix (+5 % / 0 % / -8 % / -16 %)." />
-        <text name="rhm_grain_quality_off" text="Désactivé" />
-        <text name="rhm_grain_quality_analytics" text="Analyse seule" />
-        <text name="rhm_grain_quality_full" text="Complet (prix)" />
-        <text name="rhm_strategy_label" text="Stratégie" />
-        <text name="rhm_strategy_balanced" text="Équilibré" />
-        <text name="rhm_strategy_purity" text="Qualité" />
-        <text name="rhm_strategy_throughput" text="Débit max" />
-        <text name="rhm_quality_grade_title" text="Classe qualité" />
-        <text name="rhm_quality_class_1" text="Classe 1" />
-        <text name="rhm_quality_class_2" text="Classe 2" />
-        <text name="rhm_quality_class_3" text="Classe 3" />
-        <text name="rhm_quality_class_4" text="Classe 4" />
-        <text name="rhm_quality_impurity_short" text="Impuretés" />
-        <text name="rhm_quality_cracked_short" text="Cassés" />
-        <text name="rhm_quality_tailings_short" text="Ôtons" />
-        <text name="rhm_quality_dirt_short" text="Terre" />
-        <text name="rhm_quality_bruise_short" text="Abîmés" />
-        <text name="rhm_quality_leaves_short" text="Feuilles" />
-        <text name="rhm_fleet_badge_mission" text="[Contrat]" />
-        <text name="rhm_fleet_badge_leased" text="[Loué]" />
-        <text name="rhm_cause_settings" text="Réglages &amp; Étalonnage de la machine" />
-        <text name="rhm_advice_settings" text="Pertes dominantes dues à des réglages non optimisés. Ajustez l'écartement du contre-batteur, la vitesse du batteur et les grilles pour la culture en cours." />
-        <text name="rhm_fuel_consumption" text="Consommation de carburant" />
-        <text name="rhm_fuel_used" text="Carburant consommé" />
-        <text name="rhm_net_margin" text="Marge opérationnelle nette" />
-        <text name="rhm_tut_calib_warn_title" text="RÉGLAGE DE LA MOISSONNEUSE" />
-        <text name="rhm_tut_calib_warn_msg" text="La moissonneuse n'est pas calibrée pour %s ! Des réglages inadaptés augmentent la charge et les pertes. Appuyez sur Maj Droit + K." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Réglages sous-optimaux détectés pour %s (%s hors tolérance) ! Cela réduit le débit et augmente les pertes. Appuyez sur Maj+K pour calibrer." />
-        <text name="rhm_tut_calib_ok_title" text="RÉGLAGES OPTIMAUX CONFIRMÉS" />
-        <text name="rhm_tut_calib_ok_msg" text="Tous les organes de battage et de nettoyage sont parfaitement réglés pour %s. La machine fonctionne à son rendement maximal !" />
-        <text name="rhm_tut_weed_title" text="RÉSISTANCE DES ADVENTICES" />
-        <text name="rhm_tut_weed_msg" text="Les zones denses de mauvaises herbes augmentent considérablement la résistance à la coupe et au batteur (+15–25% de charge). La vitesse est automatiquement réduite pour éviter le bourrage." />
-        <text name="rhm_tut_slope_title" text="PERTES EN DÉVERS" />
-        <text name="rhm_tut_slope_msg" text="Le travail en pente incline les grilles, accumulant la récolte d'un côté et expulsant le grain avec la paille. Ralentissez dans les pentes pour limiter les pertes." />
-        <text name="rhm_tut_wear_title" text="USURE DES SECTIONS ET DU BATTEUR" />
-        <text name="rhm_tut_wear_msg" text="Des sections de barre de coupe émoussées et des organes de battage usés augmentent la résistance et causent l'égrenage avant la coupe. Entretenez votre matériel à l'atelier." />
-        <text name="rhm_field_progress" text="Progression de récolte" />
-        <text name="rhm_filter_owned" text="Propriété" />
-        <text name="rhm_filter_contracts" text="Contrats" />
-        <text name="rhm_hud_style_title" text="Mode d'affichage du HUD" />
-        <text name="rhm_hud_style_desc" text="Choisissez entre la barre de télémétrie compacte à ligne unique (4 cases) et le moniteur de rendement étendu (8 cases avec débit massique, rendement moyen, avancement de surface et odomètre)." />
-        <text name="rhm_hud_style_compact" text="Compact (4 cases)" />
-        <text name="rhm_hud_style_expanded" text="Moniteur de rendement (8 cases)" />
-        <text name="rhm_hud_layout_title" text="Variante de disposition du HUD" />
-        <text name="rhm_hud_layout_desc" text="Choisissez l'agencement visuel des cases du HUD : OEM Moderne (unités en ligne sur une ligne de base fixe) ou Carte de précision (micro-en-têtes au-dessus de chaque valeur)." />
-        <text name="rhm_hud_layout_oem" text="OEM Moderne (En ligne)" />
-        <text name="rhm_hud_layout_card" text="Carte de précision (En-tête en haut)" />
-        <text name="rhm_hud_hdr_load" text="CHARGE" />
-        <text name="rhm_hud_hdr_loss" text="PERTES" />
-        <text name="rhm_hud_hdr_speed" text="VITESSE" />
-        <text name="rhm_hud_hdr_moisture" text="HUMIDITÉ" />
-        <text name="rhm_hud_hdr_weed" text="ADVENTICES" />
-        <text name="rhm_hud_hdr_productivity" text="DÉBIT" />
-        <text name="rhm_hud_hdr_yield" text="RENDEMENT" />
-        <text name="rhm_hud_hdr_area_rate" text="CADENCE" />
-        <text name="rhm_hud_hdr_field" text="SURFACE" />
-        <text name="rhm_hud_hdr_trip" text="MASSE TOTALE" />
-        <text name="rhm_hud_hdr_history" text="TEMPS" />
-        <text name="rhm_hud_hdr_power" text="PUISSANCE" />
-        <text name="rhm_hud_hdr_weed_drag" text="RÉSISTANCE" />
-        <text name="rhm_hud_hdr_throughput" text="DÉBIT MASSIQUE" />
-        <text name="rhm_hud_hdr_avg_yield" text="RENDEMENT MOYEN" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_ui_sub_forage_drum" text="Régime tambour hacheur" />
-        <text name="rhm_ui_sub_forage_feeder" text="Vitesse rouleaux d'alimentation" />
-        <text name="rhm_ui_sub_forage_blower" text="Régime accélérateur d'éjection" />
-        <text name="rhm_ui_sub_root_roller" text="Régime rouleaux nettoyeurs" />
-        <text name="rhm_ui_sub_root_feeder" text="Vitesse tapis d'arrachage" />
-        <text name="rhm_ui_sub_root_blower" text="Vitesse soufflerie de nettoyage" />
-        <text name="rhm_ui_sub_cotton_spindle" text="Régime tambour broches" />
-        <text name="rhm_ui_sub_cotton_doffer" text="Régime débourreur" />
-        <text name="rhm_ui_sub_cotton_fan" text="Régime soufflerie air" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Calibrage mécanique" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH : Appliquer auto-réglage (Niv. 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH : Vitesse rotor (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH : Vitesse rotor (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH : Contre-batteur / alim. (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH : Contre-batteur / alim. (-)" />
-        <text name="input_RHM_FAN_INC" text="RH : Vitesse ventilateur (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH : Vitesse ventilateur (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH : Grille supérieure (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH : Grille supérieure (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH : Grille inférieure (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH : Grille inférieure (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH : Charge moteur cible (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH : Charge moteur cible (-)" />
-        <text name="rhm_warn_external_physics_override" text="Avertissement : un mod externe a modifié des fonctions physiques internes de Realistic Harvesting en dehors de l'API officielle. Cela peut provoquer une charge moteur inexacte, un blocage du limiteur de vitesse ou des pertes erronées. Veuillez désactiver les extensions non officielles." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Avertissement : un autre mod de réalisme ou de régulation de vitesse et de charge de moissonneuse-batteuse est activé en parallèle de Realistic Harvesting. Utiliser deux contrôleurs de physique de moissonneuse simultanément peut provoquer des conflits de vitesse limite, de charge moteur et de pertes de récolte. Veuillez n'en garder qu'un seul activé dans cette partie." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH : Inverser convoyeur (maint.)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH : Débourrer à pied" />
-        <text name="rhm_setting_clog_mode_title" text="Bourrage de la moissonneuse" />
-        <text name="rhm_setting_clog_mode_desc" text="Simule le bourrage par surcharge, humidité ou mauvaises herbes. Inversion : en cabine ; Réaliste : à pied pour blocage total." />
-        <text name="rhm_clog_mode_off" text="Désactivé" />
-        <text name="rhm_clog_mode_reverse" text="Inversion uniquement" />
-        <text name="rhm_clog_mode_realistic" text="Réaliste (Inversion + À pied)" />
-        <text name="rhm_setting_clog_sens_title" text="Sensibilité au bourrage" />
-        <text name="rhm_setting_clog_sens_desc" text="Règle la vitesse d'accumulation du bourrage en surcharge ou conditions difficiles." />
-        <text name="rhm_clog_sens_low" text="Faible (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Standard (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Élevée (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Facteurs de bourrage" />
-        <text name="rhm_setting_clog_factors_desc" text="Choisir entre surcharge moteur seule ou inclure humidité élevée, mauvaises herbes et mauvais réglages." />
-        <text name="rhm_clog_factors_overload" text="Surcharge uniquement" />
-        <text name="rhm_clog_factors_all" text="Tous (Charge + Humidité &amp; Herbes)" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Convoyeur bloqué ! Arrêtez-vous et maintenez RShift+B pour débourrer !" />
-        <text name="rhm_clog_warn_blocked_foot" text="Convoyeur bloqué ! Descendez et débourrez devant la coupe (RShift+C) !" />
-        <text name="rhm_clog_warn_need_onfoot" text="Bourrage sévère ! Sortez de la cabine et débourrez manuellement devant la barre de coupe !" />
-        <text name="rhm_clog_warn_stop_first" text="Arrêtez complètement la moissonneuse avant d'inverser !" />
-        <text name="rhm_clog_cleared_msg" text="Bourrage dégagé !" />
-        <text name="rhm_clog_onfoot_prompt" text="Maintenir RShift+C pour débourrer" />
-        <text name="rhm_clog_cause_overload" text="Surcharge" />
-        <text name="rhm_clog_cause_moisture" text="Humidité élevée" />
-        <text name="rhm_clog_cause_weeds" text="Mauvaises herbes" />
-        <text name="rhm_clog_cause_settings" text="Réglages" />
-        <text name="rhm_clog_cause_surge" text="Afflux massif" />
-        <text name="rhm_hud_clog_slug" text="BOURR." />
-        <text name="rhm_hud_clog_slip" text="PATIN" />
-        <text name="rhm_hud_clog_jam" text="BLOQUÉ" />
-        <text name="rhm_hud_clog_clear" text="DÉGAG" />
-        <text name="rhm_tut_clog_title" text="BOURRAGE CONVOYEUR" />
-        <text name="rhm_tut_clog_msg" text="Une surcharge prolongée ou une récolte humide peut bloquer le convoyeur. Arrêtez-vous et maintenez Maj Droit + B pour inverser (en mode Réaliste, débourrez à pied avec Maj Droit + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Ralentissement auto bourrage (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Réduit automatiquement la vitesse d'avancement lorsque le bourrage dépasse 65% afin d'éviter un blocage complet à 100%." />
-        <text name="rhm_speed_governor_mode_short" text="Mode du régulateur de vitesse" />
-        <text name="rhm_speed_governor_mode_long" text="Choisit comment le limiteur de vitesse contrôle votre moissonneuse-batteuse : Adaptatif (Anticipation) analyse jusqu'à 9 m devant pour une conduite fluide sur toutes les machines, ou Selon le niveau ajuste la réponse de réactif (T1-T2) jusqu'à Anticipation (T3-T4)." />
-        <text name="rhm_speed_governor_predictive" text="Adaptatif (Anticipation)" />
-        <text name="rhm_speed_governor_tier_based" text="Selon le niveau" />
-        <text name="rhm_setting_weed_slowdown_title" text="Protection vitesse (mauvaises herbes)" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Réduit légèrement la charge cible dans les mauvaises herbes denses et ralentit l'IA dès les alertes de bourrage (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Maintenez RShift+B pour inverser l'alimentation" />
-        <text name="rhm_clog_reversing_title" text="Inversion de l'alimentation..." />
-        <text name="rhm_warn_detected_mod" text="Mod(s) détecté(s) : %s" />
-        <text name="rhm_warn_modified_functions" text="Fonction(s) modifiée(s) : %s" />
-        <text name="rhm_moisture_source_title" text="Source d'humidité" />
-        <text name="rhm_moisture_source_desc" text="Choisit le moteur d'humidité pour la physique de récolte. Intégré (RHM) utilise le modèle à 3 couches (grain, tige/rosée, sol) avec microclimat. Synchro externe lit l'humidité du grain depuis un fournisseur compatible." />
-        <text name="rhm_moisture_source_native" text="Intégré (RHM)" />
-        <text name="rhm_moisture_source_external" text="Synchro externe" />
-        <text name="rhm_probe_action_grain" text="Mesurer l humidité du grain" />
-        <text name="rhm_probe_action_soil" text="Sonder l humidité du sol" />
-        <text name="rhm_probe_adv_dew" text="Forte rosée - éviter le broyeur" />
-        <text name="rhm_probe_adv_optimal" text="Humidité optimale de récolte" />
-        <text name="rhm_probe_adv_tune" text="Humide - ajustez rotor et grilles" />
-        <text name="rhm_probe_adv_wait" text="Trop humide - attendre le séchage" />
-        <text name="rhm_probe_aim_crop" text="Visez une culture, une moissonneuse ou une benne" />
-        <text name="rhm_probe_fc_dry_at" text="Sec" />
-        <text name="rhm_probe_fc_rain_soon" text="Pluie proche" />
-        <text name="rhm_probe_fc_raining" text="Pluie" />
-        <text name="rhm_probe_fc_ready" text="Prêt à récolter" />
-        <text name="rhm_probe_fc_slow_dry" text="Séchage &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Humidité en hausse" />
-        <text name="rhm_probe_field_prefix" text="Champ" />
-        <text name="rhm_probe_forecast_na" text="N/D" />
-        <text name="rhm_probe_grain_function" text="Humidimètre à grain numérique pour cultures sur pied, moissonneuses et remorques." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Humidimètre à grains)" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOL / ANDAIN)" />
-        <text name="rhm_probe_lbl_dew" text="Paille / Rosée" />
-        <text name="rhm_probe_lbl_drag" text="Résistance socs" />
-        <text name="rhm_probe_lbl_limit" text="Seuil &lt;=" />
-        <text name="rhm_probe_lbl_range" text="Plage sûre" />
-        <text name="rhm_probe_lbl_micro" text="Microclimat" />
-        <text name="rhm_probe_lbl_window" text="Fenêtre" />
-        <text name="rhm_probe_micro_edge" text="Bordure" />
-        <text name="rhm_probe_micro_hollow" text="Cuvette (humide)" />
-        <text name="rhm_probe_micro_north" text="Versant nord" />
-        <text name="rhm_probe_micro_open" text="Plein champ" />
-        <text name="rhm_probe_micro_ridge" text="Crête (sèche)" />
-        <text name="rhm_probe_micro_south" text="Versant sud" />
-        <text name="rhm_probe_no_crop" text="Aucune culture détectée" />
-        <text name="rhm_probe_soil_dry" text="Sol sec et ferme - arrachage facile" />
-        <text name="rhm_probe_soil_function" text="Sonde portable pour l'humidité du sol (tubercules) ainsi que des andains et balles." />
-        <text name="rhm_probe_soil_muddy" text="Boueux ! Forte résistance et risque de bourrage" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonde sol &amp; andains)" />
-        <text name="rhm_probe_soil_optimal" text="Humidité du sol optimale pour racines" />
-        <text name="rhm_probe_soil_sticky" text="Sol collant - accélérer les turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Limon" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Sable limoneux" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Limon sableux" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Argile limoneuse" />
-        <text name="rhm_probe_topsoil" text="Sol superficiel" />
-        <text name="rhm_probe_use_soil_probe" text="Racine : utiliser la sonde TerraProbe S1" />
-        <text name="rhm_probe_dew_damp" text="Humide" />
-        <text name="rhm_probe_dew_dry" text="Sec" />
-        <text name="rhm_probe_dew_heavy" text="Forte rosée" />
-        <text name="rhm_probe_lbl_crop" text="Culture" />
-        <text name="rhm_probe_lbl_limit_trend" text="Seuil / Tend." />
-        <text name="rhm_probe_lbl_location" text="Emplacement" />
-        <text name="rhm_probe_unit_grain" text="HUMIDITÉ GRAIN" />
-        <text name="rhm_probe_unit_soil" text="HUMIDITÉ SOL" />
-        <text name="rhm_diag_cln_high_air" text="VENT FORT / PERTES SOUFFLAGE" />
-        <text name="rhm_diag_cln_low_air" text="VENT FAIBLE / TAPIS DE MENUE PAILLE" />
-        <text name="rhm_diag_cln_tight" text="GRILLES SERRÉES / RETOUR ÉLEVÉ" />
-        <text name="rhm_diag_cln_wide" text="GRILLES LARGES / IMPURETÉS" />
-        <text name="rhm_diag_optimal" text="OPTIMAL" />
-        <text name="rhm_diag_sep_over" text="SURVITESSE / GRAINS CASSÉS" />
-        <text name="rhm_diag_sep_under" text="BATTAGE FAIBLE / BOURRAGE" />
-        <text name="rhm_diag_sep_wide" text="ÉCARTEMENT LARGE / IMPARTIAL" />
-        <text name="rhm_probe_badge_damp" text="HUMIDE" />
-        <text name="rhm_probe_badge_dry" text="SEC" />
-        <text name="rhm_probe_badge_grain" text="GRAIN" />
-        <text name="rhm_probe_badge_heavy_dew" text="FORTE ROSÉE" />
-        <text name="rhm_probe_badge_muddy" text="BOUEUX" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
-        <text name="rhm_probe_badge_soil" text="SOL" />
-        <text name="rhm_probe_badge_soil_only" text="SOL UNIQUEMENT" />
-        <text name="rhm_probe_badge_sticky" text="COLLANT" />
-        <text name="rhm_probe_badge_too_wet" text="TROP HUMIDE" />
-        <text name="rhm_probe_src_bale" text="Balle" />
-        <text name="rhm_probe_src_combine" text="MOISSONNEUSE" />
-        <text name="rhm_probe_src_trailer" text="REMORQUE" />
-        <text name="rhm_probe_src_windrow" text="Andain" />
-        <text name="rhm_probe_unit_crop" text="HUMIDITÉ CULTURE" />
-        <text name="rhm_probe_unit_forage" text="HUMIDITÉ FOURRAGE" />
-        <text name="rhm_probe_unit_windrow" text="HUMIDITÉ ANDAIN" />
-        <text name="rhm_probe_unit_bale" text="HUMIDITÉ BALLE" />
-        <text name="rhm_probe_empty_container" text="Le réservoir est vide" />
-        <text name="rhm_probe_empty_hint" text="Aucun grain récolté à échantillonner à l'intérieur" />
-        <text name="rhm_probe_no_stored_data" text="Aucune donnée d'humidité pour ce chargement" />
-        <text name="rhm_tut_ext_moisture_title" text="MOD D'HUMIDITÉ EXTERNE DÉTECTÉ" />
-        <text name="rhm_tut_ext_moisture_msg" text="Un mod d'humidité externe est actif dans cette partie. Realistic Harvesting utilise son propre moteur d'humidité par défaut ; pour synchroniser l'humidité du grain avec ce mod, réglez Source d'humidité sur 'Synchro externe' dans les paramètres du jeu." />
-        <text name="rhm_tut_quality_title" text="QUALITÉ DU GRAIN &amp; CLASSES" />
-        <text name="rhm_tut_quality_msg" text="Les céréales, racines, raisins et olives récoltés sont classés 1–4 (+5% / 0% / -8% / -16% à la vente) et mélangés dans les bennes et silos." />
-        <text name="rhm_tut_strategies_title" text="CALIBRAGE COUPLÉ &amp; STRATÉGIES" />
-        <text name="rhm_tut_strategies_msg" text="Rotor/contre-batteur et ventilateur/grilles interagissent : un battage serré réduit les pertes mais casse le grain ; plus d'air nettoie mieux mais souffle le grain. Tier 3 affiche +/- ; Tier 4 ajoute Équilibre, Qualité et Débit max avec Auto-Trim." />
-        <text name="rhm_tut_probe_title" text="SONDE HUMIDITÉ &amp; QUALITÉ" />
-        <text name="rhm_tut_probe_msg" text="Maintenez le clic gauche pour sonder cultures, trémies, bennes, silos, sol ou andains. La sonde à grains lit aussi la Classe, les Impuretés % et la Casse %." />
-        <text name="rhm_tut_overdry_title" text="RISQUE DE SUR-SÉCHAGE" />
-        <text name="rhm_tut_overdry_msg" text="L'humidité est sous le seuil minimal ! Le grain trop sec casse et s'égrène plus vite. Réduisez le rotor ou ouvrez légèrement le contre-batteur (Shift+K)." />
-        <text name="rhm_tut_sticky_soil_title" text="SOL HUMIDE ET COLLANT" />
-        <text name="rhm_tut_sticky_soil_msg" text="La terre humide colle aux racines, augmentant la tare et abaissant la classe. Attendez un sol plus sec ou augmentez la soufflerie et les rouleaux." />
-        <text name="rhm_tut_contract_tier_title" text="MOISSONNEUSE DE CONTRAT" />
-        <text name="rhm_tut_contract_tier_msg" text="Les machines louées en contrat disposent de leur propre pack électronique (Tier 1–4). Le grain de contrat est protégé des bonus/pénalités de qualité." />
-        <text name="rhm_indep_launch_short" text="Démarrage indépendant de la barre" />
-        <text name="rhm_indep_launch_long" text="Sépare l'activation de la barre de coupe de celle du batteur de la moissonneuse pour un contrôle indépendant." />
-        <text name="rhm_probe_disabled_title" text="Système d'humidité désactivé" />
-        <text name="rhm_probe_disabled_badge" text="DÉSACT." />
-        <text name="rhm_probe_disabled_hint" text="Activez la simulation d'humidité dans les paramètres du jeu" />
-        <text name="rhm_map_layer_crop" text="Humidité de surface" />
-        <text name="rhm_map_layer_soil" text="Humidité du sol" />
-        <text name="rhm_map_crop_tier_1" text="Sec / Favorable" />
-        <text name="rhm_map_crop_tier_2" text="Modéré" />
-        <text name="rhm_map_crop_tier_3" text="Humide / Rosée" />
-        <text name="rhm_map_crop_tier_4" text="Mouillé" />
-        <text name="rhm_map_crop_tier_5" text="Saturé" />
-        <text name="rhm_map_soil_tier_1" text="Sol sec" />
-        <text name="rhm_map_soil_tier_2" text="Sol optimal" />
-        <text name="rhm_map_soil_tier_3" text="Sol humide" />
-        <text name="rhm_map_soil_tier_4" text="Sol collant" />
-        <text name="rhm_map_soil_tier_5" text="Boueux / Saturé" />
-        <text name="rhm_map_crop_hint" text="Affiche l'humidité de surface des champs due à la rosée, à la pluie, au relief et aux pentes." />
-        <text name="rhm_map_soil_hint" text="Affiche l'humidité du sol selon le relief, les pentes et les types de sol." />
-        <text name="rhm_map_status_ready" text="Carte à jour" />
-        <text name="rhm_map_status_updating" text="Mise à jour de la carte... %d%%" />
-        <text name="rhm_map_status_disabled" text="La simulation d'humidité est désactivée dans les paramètres." />
-        <text name="rhm_map_status_external" text="Source externe active pour le grain ; la carte affiche l'aperçu météo natif." />
-        <text name="rhm_map_btn_refresh" text="Actualiser la carte" />
-        <text name="rhm_map_probe_tip" text="Utilisez les sondes portatives sur place pour obtenir des pourcentages exacts." />
-        <text name="rhm_map_cond_dry" text="Conditions : Sec &amp; Favorable" />
-        <text name="rhm_map_cond_drying" text="Conditions : Séchage actif" />
-        <text name="rhm_map_cond_dew" text="Conditions : Rosée en surface" />
-        <text name="rhm_map_cond_rain" text="Conditions : Pluie / Humidification" />
-        <text name="rhm_map_status_no_fields" text="Aucune donnée de champ détectée" />
-        <text name="rhm_map_layer_fields" text="Mes champs" />
-        <text name="rhm_map_fields_hint" text="Affiche les limites labourées réelles, les champs fusionnés, les parcelles créées et les contrats actifs." />
-        <text name="rhm_map_fields_tip" text="Survolez un champ pour voir sa surface réelle, ses numéros et les cultures semées." />
-        <text name="rhm_map_field_cat_single" text="Champ possédé" />
-        <text name="rhm_map_field_cat_merged" text="Champs fusionnés" />
-        <text name="rhm_map_field_cat_custom" text="Champ labouré" />
-        <text name="rhm_map_field_cat_contract" text="Contrat actif" />
-        <text name="rhm_map_inspector_title" text="INSPECTEUR DE CHAMP" />
-        <text name="rhm_map_field_summary_title" text="Aperçu de la ferme" />
-        <text name="rhm_map_fields_scanning" text="Analyse des champs... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d champs (%d fusionnés) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Survolez un champ en surbrillance pour inspecter surface et cultures." />
-        <text name="rhm_map_field_custom_fmt" text="Champ créé #%d" />
-        <text name="rhm_map_crop_state_ready" text="Mûr" />
-        <text name="rhm_map_crop_state_growing" text="En croissance" />
-        <text name="rhm_map_crop_state_cut" text="Récolté" />
-        <text name="rhm_map_crop_state_withered" text="Fané" />
-        <text name="rhm_map_crop_state_bare" text="Travaillé / Nu" />
-        <text name="rhm_map_status_initializing" text="Initialisation de la carte..." />
-        <text name="rhm_fields_contract_past" text="Contrat passé" />
-        <text name="rhm_status_ended" text="Terminé" />
-        <text name="rhm_col_type" text="Type" />
-        <text name="rhm_fields_open_details" text="Ouvrir détails" />
-        <text name="rhm_fields_back_to_list" text="Retour à la liste" />
-        <text name="rhm_fields_crops_switcher" text="Cultures:" />
-        <text name="rhm_fields_card_straw" text="PAILLE &amp; SOUS-PRODUITS" />
-        <text name="rhm_fields_straw_status" text="État de la paille" />
-        <text name="rhm_fields_straw_revenue" text="Marge paille" />
-        <text name="rhm_fields_straw_collected" text="Masse récoltée" />
-        <text name="rhm_fields_straw_pickup_area" text="Surface ramassée" />
-        <text name="rhm_fields_straw_pickup_loss" text="Pertes ramassage" />
-        <text name="rhm_fields_straw_state_collecting" text="En cours" />
-        <text name="rhm_fields_straw_state_collected" text="Ramassée" />
-        <text name="rhm_fields_straw_state_not_collected" text="Non ramassée" />
-        <text name="rhm_fields_straw_state_expected" text="Attendue" />
-        <text name="rhm_fields_straw_state_none" text="Sans paille" />
-        <text name="rhm_fields_straw_inline" text="+Paille %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Paille" />
-        <text name="rhm_fields_card_composition" text="COMPOSITION DU CHAMP" />
-        <text name="rhm_fields_comp_type" text="Type de parcelle" />
-        <text name="rhm_fields_comp_merged" text="Ensemble fusionné (%d champs)" />
-        <text name="rhm_fields_comp_single" text="Parcelle unique" />
-        <text name="rhm_fields_comp_custom" text="Parcelle labourée" />
-        <text name="rhm_fields_comp_members" text="Champs inclus" />
-        <text name="rhm_fields_comp_owner" text="Propriété" />
-        <text name="rhm_fields_ops_log_title" text="JOURNAL DES OPÉRATIONS" />
-        <text name="rhm_fields_op_harvest" text="Récolte" />
-        <text name="rhm_fields_op_straw" text="Paille" />
-        <text name="rhm_fields_no_ops" text="Aucune opération enregistrée pour cette culture" />
-        <text name="rhm_fields_margin_split" text="Récolte : %s  |  Paille : %s" />
-        <text name="rhm_fields_loss_short_speed" text="Vitesse" />
-        <text name="rhm_fields_loss_short_settings" text="Réglages" />
-        <text name="rhm_fields_loss_short_moisture" text="Humidité" />
-        <text name="rhm_fields_loss_short_wear" text="Usure" />
-        <text name="rhm_fields_loss_short_slope" text="Pente" />
-        <text name="rhm_fields_all_crops" text="Toutes cultures" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archivé" />
-        <text name="rhm_fields_no_season_data" text="Aucune donnée pour cette saison" />
-        <text name="rhm_hud_clog_rev" text="REV" />
-        <text name="rhm_status_parked_offbase" text="Garé" />
-        <text name="rhm_status_idle_offbase" text="Au ralenti" />
-        <text name="rhm_probe_badge_overdry" text="TROP SEC" />
-        <text name="rhm_probe_badge_frozen" text="GELÉ" />
-        <text name="rhm_probe_adv_overdry" text="Trop sec! Risque d'égrenage et de casse - réduire rotor/ventilo ou attendre la rosée" />
-        <text name="rhm_probe_soil_overdry" text="Sol très sec - mottes dures, traction accrue et casse des racines" />
-        <text name="rhm_probe_soil_frozen" text="Sol gelé! Forte résistance des socs et risque élevé d'abîmer la récolte" />
-        <text name="rhm_probe_fc_overdry" text="Trop sec - attendre la rosée" />
-        <text name="rhm_probe_fc_frozen" text="Sol gelé - attendre le dégel" />
-        <text name="rhm_probe_fc_safe_at" text="Optimal à" />
-        <text name="rhm_map_cond_overdry" text="Conditions: Sécheresse / Trop sec" />
-        <text name="rhm_map_cond_frozen" text="Conditions: Gel / Sol gelé" />
-        <text name="rhm_setting_tier_prog_title" text="Progression des capteurs" />
-        <text name="rhm_setting_tier_prog_desc" text="Détermine si les paliers électroniques débloquent les capteurs du HUD (Réaliste : T2 pertes &amp; pré-alerte, T3 humidité, rendement, débit &amp; mauvaises herbes) ou restent toujours visibles (Télémétrie libre)." />
-        <text name="rhm_setting_tier_prog_realistic" text="Progression réaliste" />
-        <text name="rhm_setting_tier_prog_free" text="Télémétrie libre" />
-        <text name="rhm_ui_auto_trim_label" text="Auto-Trim" />
-        <text name="rhm_ui_anti_slug_label" text="Anti-Slug" />
-        <text name="rhm_oem_tab_run" text="Récolte" />
-        <text name="rhm_oem_tab_settings" text="Réglages" />
-        <text name="rhm_oem_tab_systems" text="Systèmes" />
-        <text name="rhm_oem_tab_profiles" text="Profils" />
-        <text name="rhm_oem_field" text="Champ" />
-        <text name="rhm_oem_no_field" text="Champ --" />
-        <text name="rhm_oem_crop" text="Culture" />
-        <text name="rhm_oem_quick_settings" text="Réglages actuels" />
-        <text name="rhm_oem_edit" text="Modifier &gt;" />
-        <text name="rhm_oem_straw" text="Résidus" />
-        <text name="rhm_oem_chopper" text="Broyeur" />
-        <text name="rhm_oem_windrow" text="Andain (0 HP)" />
-        <text name="rhm_oem_speed_limit" text="Vitesse / Max" />
-        <text name="rhm_oem_speed_eff" text="Eff. vitesse" />
-        <text name="rhm_oem_clogging" text="Bourrage" />
-        <text name="rhm_oem_reversing" text="Inversion..." />
-        <text name="rhm_oem_reverse_btn" text="Inverser convoyeur (RShift+B)" />
-        <text name="rhm_oem_trailer_direct" text="Déchargement direct" />
-        <text name="rhm_oem_bale" text="Balle" />
-        <text name="rhm_oem_tank" text="Trémie" />
-        <text name="rhm_oem_tank_na" text="Sans trémie" />
-        <text name="rhm_oem_preset_custom" text="Manuel" />
-        <text name="rhm_oem_preset_factory" text="Usine" />
-        <text name="rhm_oem_change" text="Liste" />
-        <text name="rhm_oem_dew" text="Rosée" />
-        <text name="rhm_oem_soil" text="Sol" />
-        <text name="rhm_oem_air" text="Air" />
-        <text name="rhm_oem_dry_idx" text="Sécheresse" />
-        <text name="rhm_oem_frost" text="Gel" />
-        <text name="rhm_oem_monitor_work" text="Moniteur travail" />
-        <text name="rhm_oem_monitor_loss" text="Moniteur pertes" />
-        <text name="rhm_oem_req_t2" text="Niveau 2 requis" />
-        <text name="rhm_oem_lbl_cal" text="Cal" />
-        <text name="rhm_oem_lbl_env" text="Env" />
-        <text name="rhm_oem_lbl_wear" text="Usure" />
-        <text name="rhm_oem_lbl_load" text="Chg" />
-        <text name="rhm_oem_sep_label" text="Séparation" />
-        <text name="rhm_oem_cln_label" text="Nettoyage" />
-        <text name="rhm_oem_wet_cap" text="Humide!" />
-        <text name="rhm_oem_manual" text="MANUEL" />
-        <text name="rhm_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />
-        <text name="rhm_oem_window" text="Échelle humidité" />
-        <text name="rhm_oem_opt_short" text="Opt." />
-        <text name="rhm_oem_forecast_18h" text="Prévision 18 h" />
-        <text name="rhm_oem_fc_unavailable" text="Aucune prévision" />
-        <text name="rhm_oem_fc_optimal" text="Prêt à récolter" />
-        <text name="rhm_oem_fc_raining" text="Pluie en cours" />
-        <text name="rhm_oem_fc_rain_in" text="Pluie dans" />
-        <text name="rhm_oem_power_balance" text="Bilan puissance" />
-        <text name="rhm_oem_p_base" text="Base" />
-        <text name="rhm_oem_p_hdr" text="Barre" />
-        <text name="rhm_oem_field_mech" text="Pente, herbes &amp; usure" />
-        <text name="rhm_oem_roll_pitch" text="Roulis / Tang." />
-        <text name="rhm_oem_wear_cutter" text="Usure barre" />
-        <text name="rhm_oem_wear_thresher" text="Usure batteur" />
-        <text name="rhm_oem_wear_unit" text="Usure unité" />
-        <text name="rhm_oem_filter_all" text="Tous les profils" />
-        <text name="rhm_oem_filter_crop" text="Culture active" />
-        <text name="rhm_oem_no_profiles" text="Aucun profil enregistré." />
-        <text name="rhm_oem_load" text="Charger" />
-        <text name="rhm_oem_update" text="Maj" />
-        <text name="rhm_oem_lock_t3_title" text="Pack Télémétrie requis (Niveau 3)" />
-        <text name="rhm_oem_lock_t3_desc" text="Améliorez à l'atelier pour humidité 3 couches, prévision 18 h et bilan HP." />
-        <text name="rhm_oem_proc_grain" text="Battage" />
-        <text name="rhm_oem_proc_forage" text="Hachage" />
-        <text name="rhm_oem_proc_root" text="Séparation" />
-        <text name="rhm_oem_proc_cotton" text="Broches" />
-        <text name="rhm_oem_proc_grape" text="Secouage" />
-        <text name="rhm_oem_proc_olive" text="Batteurs" />
-        <text name="rhm_oem_status_opt" text="OPTIMAL" />
-        <text name="rhm_oem_status_frozen" text="GELÉ" />
-        <text name="rhm_oem_status_mud" text="BOUE" />
-        <text name="rhm_oem_status_wet" text="MOUILLE" />
-        <text name="rhm_oem_status_sticky" text="COLLANT" />
-        <text name="rhm_oem_status_damp" text="HUMIDE" />
-        <text name="rhm_oem_status_clods" text="MOTTES" />
-        <text name="rhm_oem_status_dry" text="TROP SEC" />
-        <text name="rhm_finance_quality_bonus" text="Prime de qualité du grain" />
-        <text name="rhm_finance_quality_penalty" text="Réfaction de qualité du grain" />
-        <text name="rhm_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
-        <text name="rhm_probe_lbl_grade" text="Classe de qualité" />
-        <text name="rhm_quality_analytics_title" text="Qualité saisonnière et impact silo" />
-        <text name="rhm_quality_elevator_impact" text="Prime / réfaction qualité (silo)" />
-        <text name="rhm_quality_graded_sales" text="%d livraisons classées" />
-        <text name="rhm_ui_btn_factory" text="Usine" />
-        <text name="rhm_oem_badge_factory" text="USINE" />
-        <text name="rhm_oem_base_tick" text="Base" />
-        <text name="rhm_oem_advisor_t3" text="Conseiller [T3]" />
-        <text name="rhm_adv_optimal" text="Réglages équilibrés pour cette parcelle" />
-        <text name="rhm_adv_fan_up" text="Menue paille élevée : monter le vent." />
-        <text name="rhm_adv_fan_dn" text="Perte soufflage : baisser le vent." />
-        <text name="rhm_adv_rot_up" text="Battage insuffisant : monter le rotor" />
-        <text name="rhm_adv_rot_dn" text="Grains cassés : baisser le rotor" />
-        <text name="rhm_adv_conc_up" text="Grains pincés : ouvrir le contre-batteur" />
-        <text name="rhm_adv_conc_dn" text="Épis non battus : resserrer le contre-b." />
-        <text name="rhm_adv_up_open" text="Perte grille : ouvrir grille sup." />
-        <text name="rhm_adv_up_close" text="Otons élevés : fermer grille sup." />
-        <text name="rhm_adv_lo_open" text="Otons élevés : ouvrir grille inf." />
-        <text name="rhm_adv_lo_close" text="Impuretés : fermer grille inf." />
-        <text name="rhm_adv_root_fan_up" text="Terre élevée : monter le flux d'air" />
-        <text name="rhm_adv_root_fan_dn" text="Perte excessive : réduire l'air" />
-        <text name="rhm_adv_root_rot_up" text="Tubercules sales : accélérer rouleaux" />
-        <text name="rhm_adv_root_rot_dn" text="Meurtrissures : ralentir rouleaux" />
-        <text name="rhm_adv_root_fdr_up" text="Augmenter le débit d'alimentation" />
-        <text name="rhm_adv_root_fdr_dn" text="Réduire la vitesse d'alimentation" />
-        <text name="rhm_adv_spec_rot_up" text="Fruits restants : monter secoueur" />
-        <text name="rhm_adv_spec_rot_dn" text="Fruits écrasés : baisser secoueur" />
-        <text name="rhm_adv_spec_fan_up" text="Feuilles élevées : monter extracteur" />
-        <text name="rhm_adv_spec_fan_dn" text="Expulsion fruits : baisser vent." />
-        <text name="rhm_adv_spec_fdr_up" text="Accélérer le convoyeur" />
-        <text name="rhm_adv_spec_fdr_dn" text="Ralentir le convoyeur" />
-        <text name="rhm_adv_forage_up" text="Augmenter vitesse pour la biomasse" />
-        <text name="rhm_adv_forage_dn" text="Réduire vitesse pour économiser CV" />
-        <text name="rhm_probe_err_use_soil_probe" text="Racines : utiliser TerraProbe S1" />
-        <text name="rhm_probe_adv_root_ok" text="Chargement propre dans les normes" />
-        <text name="rhm_probe_adv_root_dirt" text="Trop de terre : monter vent. / rouleaux" />
-        <text name="rhm_probe_adv_root_bruise" text="Meurtrissures élevées : réduire rouleaux" />
-        <text name="rhm_probe_adv_root_mixed" text="Vérifier le flux d'air et les rouleaux" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD &amp; Affichage" />
+        <text name="input_RH_OPEN_MENU" text="RH : Menu de calibration" />
+        <text name="input_RH_TOGGLE_HUD" text="RH : Afficher/masquer le HUD" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH : Activer/désactiver le curseur" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH : Fermer la notification" />
+        <text name="rh_ai_settings_retained" text="Réglages manuels conservés" />
+        <text name="rh_ai_auto_tuned" text="Auto-réglé" />
+        <text name="rh_difficulty" text="Difficulté" />
+        <text name="rh_difficulty_motor" text="Puissance moteur" />
+        <text name="rh_difficulty_motor_long" text="Détermine la physique de charge moteur. Arcade = Désactivé (sans surcharge), Normal = +18% de réserve, Réaliste = 100% physique authentique." />
+        <text name="rh_difficulty_loss" text="Perte de récolte" />
+        <text name="rh_difficulty_loss_long" text="Détermine les pertes de récolte. Arcade = 0% (aucune perte), Normal = pertes standard, Réaliste = pertes augmentées (200%)." />
+        <text name="rh_diff_1" text="Arcade" />
+        <text name="rh_diff_2" text="Normal" />
+        <text name="rh_diff_3" text="Réaliste" />
+        <text name="rh_show_yield" text="Afficher le moniteur de rendement" />
+        <text name="rh_show_yield_short" text="Afficher rendement" />
+        <text name="rh_show_yield_long" text="Afficher le rendement en temps réel dans le HUD (t/ha ou bu/ac)." />
+        <text name="rh_hud_short" text="Afficher HUD" />
+        <text name="rh_hud_long" text="Afficher les infos de récolte" />
+        <text name="rh_speedlimit_short" text="Limiteur de vitesse" />
+        <text name="rh_speedlimit_long" text="Régule automatiquement la vitesse de récolte selon la charge moteur, la densité et la largeur de barre." />
+        <text name="rh_croploss_short" text="Activer perte de récolte" />
+        <text name="rh_croploss_long" text="Calculer la perte de récolte en cas de surcharge" />
+        <text name="rh_show_speed_short" text="Afficher vitesse" />
+        <text name="rh_show_speed_long" text="Afficher la vitesse actuelle et recommandée dans le HUD" />
+        <text name="rh_show_load_short" text="Afficher charge moteur" />
+        <text name="rh_show_load_long" text="Afficher le pourcentage de charge moteur dans le HUD" />
+        <text name="rh_show_productivity_short" text="Afficher productivité" />
+        <text name="rh_show_productivity_long" text="Afficher le débit (t/h) dans le HUD" />
+        <text name="rh_show_croploss_short" text="Afficher perte" />
+        <text name="rh_show_moisture_short" text="Afficher l'humidité" />
+        <text name="rh_show_moisture_long" text="Afficher le pourcentage d'humidité dans le HUD" />
+        <text name="rh_moisture_enable_short" text="Impact d'humidité" />
+        <text name="rh_moisture_enable_long" text="Simule la résistance accrue au battage et les pertes de séparation par temps humide, rosée ou pluie. Désactiver pour récolter sans pénalités météo." />
+        <text name="rh_ui_fan_speed" text="Vitesse Ventilateur" />
+        <text name="rh_ui_rotor_speed" text="Vitesse Rotor" />
+        <text name="rh_ui_upper_sieve" text="Grille Supérieure" />
+        <text name="rh_ui_lower_sieve" text="Grille Inférieure" />
+        <text name="rh_ui_feeder_speed" text="Écartement du contre-batteur" />
+        <text name="rh_ui_profile_delete" text="SUPPRIMER" />
+        <text name="rh_show_croploss_long" text="Afficher le pourcentage de perte dans le HUD" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Audio de cabine" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Physique &amp; Vitesse" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Environnement &amp; Champ" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Bourrage" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Commandes, IA &amp; Trajet" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Unités &amp; Conseils" />
+        <text name="rh_alarm_sounds_short" text="Avertisseur de surcharge" />
+        <text name="rh_alarm_sounds_long" text="Mode de l'avertisseur sonore en cabine en cas de surcharge sévère (105%+) ou de pertes élevées (&gt;5%)." />
+        <text name="rh_alarm_mode_smart" text="Intelligent (3 bips)" />
+        <text name="rh_alarm_mode_continuous" text="Continu" />
+        <text name="rh_alarm_mode_off" text="Désactivé" />
+        <text name="rh_sound_volume_short" text="Volume sonore" />
+        <text name="rh_sound_volume_long" text="Règle le volume de l'avertisseur sonore de surcharge en cabine." />
+        <text name="rh_target_load" text="Charge Cible" />
+        <text name="rh_ui_picker_speed" text="Vitesse du cueilleur" />
+        <text name="rh_ui_cotton_doffer" text="Tambours débourreurs" />
+        <text name="rh_ui_forage_fan" text="Accélérateur" />
+        <text name="rh_ui_forage_drum" text="Tambour hacheur" />
+        <text name="rh_ui_forage_feeder" text="Rouleaux d'alimentation" />
+        <text name="rh_ui_root_roller" text="Rouleaux de nettoyage" />
+        <text name="rh_ui_root_feeder" text="Tapis cribleur" />
+        <text name="rh_ui_grape_shaker" text="Vitesse secoueurs" />
+        <text name="rh_ui_olive_shaker" text="Vitesse batteurs" />
+        <text name="rh_ui_grape_conveyor" text="Vitesse convoyeur" />
+        <text name="rh_ui_grape_fan" text="Turbines d'aspiration" />
+        <text name="rh_units_short" text="Unités" />
+        <text name="rh_units_long" text="Choisissez le système de mesure (vitesse, masse, superficie)" />
+        <text name="rh_unit_metric" text="Métrique (km/h, t/h, ha)" />
+        <text name="rh_unit_imperial" text="Impérial (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Impérial avec boisseaux (mph, bu/h, ac)" />
+        <text name="rh_reset" text="Réinitialiser les paramètres RH" />
+        <text name="rh_warning_turn_on_combine" text="Allumez d'abord la moissonneuse !" />
+        <text name="rh_warning_turn_on_cutter" text="Allumez la barre de coupe !" />
+        <text name="rh_configuration_title" text="Systèmes Realistic Harvesting" />
+        <text name="rh_package_standard" text="Niveau 1 : Mécanique" />
+        <text name="rh_package_sensor" text="Niveau 2 : Capteurs de pertes" />
+        <text name="rh_package_yield" text="Niveau 3 : Télémétrie rendement &amp; humidité" />
+        <text name="rh_package_opti" text="Niveau 4 : Auto-Optimisation Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Optimisation : récoltez quelques mètres pour lancer le réglage automatique !" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Optimisation : réglages ajustés pour %s !" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Physique de charge moteur &amp; Vitesse" />
+        <text name="rh_help_overview_sub1" text="Bilan de puissance : résistance mécanique &amp; traitement des cultures" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting remplace les vitesses de récolte fixes d'arcade par un modèle physique de puissance moteur en temps réel. La puissance disponible est répartie dynamiquement entre quatre charges : pertes de transmission hydrostatique (8% pour les moissonneuses-batteuses à céréales, 10% pour les arracheuses de racines), entraînement mécanique de la coupe, énergie de battage ou de hachage (influencée par l'humidité et la densité) et résistance supplémentaire des adventices ou d'un sol humide. Le pourcentage de charge moteur sur le HUD indique la part exacte de puissance utilisée à cet instant." />
+        <text name="rh_help_overview_sub2" text="Régulateur intelligent &amp; trois modes de contrôle" />
+        <text name="rh_help_overview_2" text="En entrant dans la culture, la machine adopte une vitesse d'entrée sûre pour remplir le convoyeur en douceur. Ensuite, le régulateur ajuste l'avancement pour maintenir la charge moteur autour de la cible (généralement 85-90%), sans jamais dépasser la limite d'usine de la barre de coupe.&#10;&#10;Dans les paramètres Échap, vous pouvez choisir entre deux modes du régulateur :&#10;- Adaptatif (Anticipation) (Recommandé) : analyse jusqu'à 9 m devant et reste stable sur les jalonnages et courts vides.&#10;- Selon le niveau : baisse physique du moteur aux niveaux 1-2, contrôle Adaptatif aux niveaux 3-4 et pour l'IA." />
+        <text name="rh_help_overview_sub3" text="Broyeur de paille vs puissance en andain" />
+        <text name="rh_help_overview_3" text="Broyer et éparpiller la paille consomme une puissance moteur importante, surtout dans les céréales denses ou humides. Si la moissonneuse ralentit sous forte charge, coupez le broyeur de paille via la touche standard du jeu pour déposer un andain. Désengager le broyeur libère une puissance notable pour le battage et augmente généralement la vitesse de travail de 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Démarrage indépendant de la coupe &amp; résistance aux adventices" />
+        <text name="rh_help_overview_4" text="Lorsque 'Démarrage indépendant de la coupe' est activé, la mise en route de la moissonneuse ne lance que le batteur/rotor — la barre de coupe reste arrêtée jusqu'à son activation séparée (ou les deux démarrent ensemble avec un ouvrier IA). Cela permet de lancer le tambour proprement ou de vider les résidus sans couper accidentellement.&#10;&#10;Avec 'Charge des adventices' activée, les mauvaises herbes denses s'enroulent autour du lamier et du batteur, augmentant la traînée moteur et le risque de bourrage tant que le champ n'est pas traité." />
+        <text name="rh_help_hud_title" text="2. HUD interactif &amp; Commandes" />
+        <text name="rh_help_hud_sub1" text="Mode Compact (4 cases) vs Moniteur de rendement (8 cases)" />
+        <text name="rh_help_hud_1" text="Dans une moissonneuse, le panneau HUD propose deux affichages (modifiables dans ESC → Paramètres généraux → Mode d'affichage du HUD) :&#10;- Compact (4 cases) : Charge moteur %, Pertes % (ou vitesse conseillée), Humidité % (ou rythme ha/h) et Rendement (ou Débit).&#10;- Moniteur de rendement (8 cases) : affiche simultanément Charge moteur, Vitesse, Rendement, Débit, Humidité %, Pertes %, Débit de chantier (ha/h) et Densité / Résistance des adventices — plus les indicateurs en direct de Bourrage % et d'État du sol selon la machine." />
+        <text name="rh_help_hud_sub2" text="Déplacement, ancrage &amp; cases interactives (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="Vous pouvez repositionner et manipuler le HUD librement depuis la cabine :&#10;- Appuyez sur le bouton central de la souris (MMB) pour déverrouiller le curseur interactif sans mettre le jeu en pause (MMB ou Esc pour revenir à la caméra).&#10;- Faites glisser le HUD avec le bouton gauche (LMB) n'importe où à l'écran ; près de la fenêtre F1, de l'horloge en haut à droite ou des bords, il s'aimante automatiquement.&#10;- Cliquez sur les cases pour basculer les sous-vues (ex. t/h vs l/h, ou Adventices % vs Résistance %)." />
+        <text name="rh_help_hud_sub3" text="Télémétrie de bourrage, d'humidité &amp; de sol sur le HUD" />
+        <text name="rh_help_hud_3" text="Pendant le travail, le HUD vous avertit avant qu'un incident n'arrête la machine :&#10;- Une jauge de Bourrage apparaît dès que la matière s'accumule (jaune à 35% Avertissement, orange/rouge à 65% Embrayage à friction, alerte à 100% Blocage).&#10;- L'Humidité indique le % d'humidité du grain, l'humidité de surface des andains ou l'état du sous-sol (Sec / Optimal / Collant / Boueux) pour les arracheuses de racines.&#10;- Au relevage de la coupe en fourrière, la dernière lecture stable de rendement reste figée brièvement pour éviter le scintillement." />
+        <text name="rh_help_hud_sub4" text="Pourquoi d'anciennes machines affichent des tirets (--%)" />
+        <text name="rh_help_hud_4" text="Si une machine de base affiche '--%', c'est voulu :&#10;- Niveau 1 (Mécanique) : aucun capteur électronique.&#10;- Niveau 2 (Capteurs de pertes) : affiche les pertes %.&#10;- Niveau 3 (Télémétrie) et Niveau 4 (Auto-Optimisation Pro) : ajoutent le capteur d'humidité." />
+        <text name="rh_help_calibration_title" text="3. Console de calibrage en cabine (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Réglage des machines Tier 1 &amp; raccourcis matériels" />
+        <text name="rh_help_calibration_main_text" text="Appuyez sur Maj Droit + K dans une moissonneuse-batteuse pour ouvrir le Terminal de calibration OEM à 4 onglets (Récolte / Réglages / Systèmes / Profils).&#10;&#10;Les machines Tier 1 sont purement mécaniques : les cartes de capteurs en direct, les profils enregistrés et les boutons IA sont verrouillés ; vous calibrez donc manuellement en tr/min (RPM) et en mm. Les commandes principales peuvent aussi être assignées au clavier ou au volant dans les Commandes de FS25." />
+        <text name="rh_help_calibration_rotor_sub" text="Tier 2–3: Coupled Physics, Quality Card, Advisor &amp; Profiles" />
+        <text name="rh_help_calibration_rotor_text" text="Every adjustment drives coupled 2-stage physics instead of static green boxes:&#10;- Tier 2 unlocks the live Loss &amp; Quality monitor: Separation, Cleaning, Tailings %, Class 1–4 preview, Trash % &amp; Cracked %, plus custom Profile saving alongside built-in Factory presets.&#10;- Tier 3 adds Moisture telemetry, the live Systems tab (3-layer moisture, power split, slope/weeds/wear), and the +/- Advisor badge pointing directly at the best adjustment for your active field conditions." />
+        <text name="rh_help_calibration_presets_sub" text="Tier 4 Auto-Optimize Pro: Strategies, Auto-Trim &amp; Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Tier 4 combines unlock three target strategies right on the Harvest tab:&#10;- Balanced: optimal trade-off between throughput, grain loss, and quality.&#10;- Quality: gentler rotor and wider concave with stronger cleaning airflow to protect fragile grain for Class 1 (+5% price).&#10;- Max Throughput: aggressive threshing and open sieves for peak speed in dense fields.&#10;&#10;Enable optional Auto-Trim (off by default) to gently trim sliders every ~2.5 s as conditions shift, and Anti-Slug (off by default) to proactively throttle back before feeder clogging builds. One-click 'Auto-Tune' snaps all sliders to the active strategy instantly." />
+        <text name="rh_help_calibration_nav_sub" text="Déplacement, ancrage &amp; fermeture propre via Esc" />
+        <text name="rh_help_calibration_nav_text" text="Comme le HUD, le Terminal de calibration peut être déplacé par sa barre supérieure et aimanté sous l'horloge en haut à droite.&#10;&#10;Appuyez de nouveau sur RShift+K ou sur Esc pour fermer la tablette proprement — Esc ferme uniquement la fenêtre de sauvegarde ou la tablette elle-même sans ouvrir le menu pause FS25 derrière." />
+        <text name="rh_help_presets_title" text="4. Guide de réglage des cultures (RPM &amp; mm)" />
+        <text name="rh_help_presets_sub1" text="Réglages universels : Pourquoi RPM et mm sont identiques sur toutes les machines" />
+        <text name="rh_help_presets_1" text="Sur la tablette en cabine (Maj Droite + K), tous les paramètres sont affichés en unités physiques réelles : tours par minute (RPM ou tr/min) et écartements (mm). Règle agronomique fondamentale : les réglages optimaux de base sont IDENTIQUES quelle que soit la moissonneuse, sa puissance (de 300 à 800 ch) ou sa largeur de coupe ! La biologie du blé ou du maïs ne varie pas : le blé requiert toujours ~800 RPM au batteur/rotor et ~960 RPM au ventilateur, sinon le grain reste non battu ou est soufflé avec les menues pailles. La puissance moteur et la largeur de coupe définissent seulement le débit (t/h) et la vitesse d'avancement (km/h), régulés automatiquement par RH pour éviter tout bourrage." />
+        <text name="rh_help_presets_sub2" text="Céréales, maïs, oléagineux et protéagineux" />
+        <text name="rh_help_presets_2" text="Pour les batteuses standard (Tier 1) sans affichage des zones vertes, appliquez ces valeurs d'usine :&#10;&#10;- Blé : Vitesse Rotor 780–820 RPM | Écartement du contre-batteur 5–7 mm | Vitesse Ventilateur 940–980 RPM | Grille Supérieure 14–15 mm | Grille Inférieure 6–8 mm.&#10;&#10;- Orge : Rotor 780–820 RPM | Contre-batteur 6–8 mm | Ventilateur 980–1020 RPM | Grille Sup. 14–15 mm | Grille Inf. 7–9 mm (barbes dures nécessitant un fort flux).&#10;&#10;- Avoine : Rotor 680–720 RPM | Contre-batteur 5–7 mm | Ventilateur 730–770 RPM | Grille Sup. 14–16 mm | Grille Inf. 6–8 mm (balles légères ; vent &gt;850 RPM souffle les grains).&#10;&#10;- Maïs grain : Rotor 310–350 RPM | Contre-batteur 28–32 mm | Ventilateur 930–970 RPM | Grille Sup. 19–21 mm | Grille Inf. 11–13 mm (ATTENTION : vitesse rotor minimale pour ne pas briser les rafles !).&#10;&#10;- Tournesol : Rotor 340–380 RPM | Contre-batteur 23–27 mm | Ventilateur 730–770 RPM | Grille Sup. 17–19 mm | Grille Inf. 9–11 mm (battage doux préservant les capitules).&#10;&#10;- Colza : Rotor 480–520 RPM | Contre-batteur 16–19 mm | Ventilateur 680–720 RPM | Grille Sup. 8–10 mm | Grille Inf. 3–5 mm (graines fines ; vent &gt;750 RPM éjecte la récolte).&#10;&#10;- Soja : Rotor 540–580 RPM | Contre-batteur 17–19 mm | Ventilateur 960–1000 RPM | Grille Sup. 15–17 mm | Grille Inf. 8–10 mm.&#10;&#10;- Pois, Féveroles : Rotor 410–450 RPM | Contre- Riz &amp; Riz long grain: Rotor 700–740 RPM | Contre-batteur 6–8 mm | Ventilateur 1030–1070 RPM | Grille supérieure 15–17 mm | Grille inférieure 6–8 mm (paille abrasive et humide).&#10;&#10;- Sorgho: Rotor 580–620 RPM | Contre-batteur 17–19 mm | Ventilateur 1080–1120 RPM | Grille supérieure 14–16 mm | Grille inférieure 7–8 mm (les panicules denses exigent un débit d'air puissant).&#10;&#10;- Semences d'herbe (Trèfle, Pavot) : Rotor 780–820 RPM | Contre-batteur 4–6 mm | Ventilateur 430–470 RPM | Grille Sup. 6–8 mm | Grille Inf. 2–4 mm (vent minimal !)." />
+        <text name="rh_help_presets_sub3" text="Ensileuses, récolteuses de racines et machines spéciales" />
+        <text name="rh_help_presets_3" text="Pour le matériel spécialisé, Shift+K adapte les organes de travail :&#10;&#10;- Ensileuses : Aucune perte de grain (0%). Ensilage de maïs — Soufflerie 1300–1350 RPM, Tambour hacheur 1150–1170 RPM, Rouleaux d'alimentation 470–500 RPM. Pick-up d'andains (foin/paille) — Soufflerie 1150–1200 RPM, Tambour 1070–1100 RPM, Rouleaux 450–470 RPM. Coupe directe d'herbe — Soufflerie 1230–1270 RPM, Tambour 1120–1140 RPM, Rouleaux 410–430 RPM. Peuplier (copeaux) — Soufflerie 1350–1400 RPM, Rotor hacheur 1180–1200 RPM, Rouleaux d'alimentation 380–400 RPM.&#10;&#10;- Récolteuses de racines : Pommes de terre — Turbine 600–620 RPM, Rouleaux nettoyeurs 190–210 RPM, Tapis 300–320 RPM (préserve les tubercules). Betterave sucrière, Betterave rouge — Soufflerie 630–650 RPM, Rouleaux 230–250 RPM, Convoyeur 290–310 RPM. Carottes — Turbine 620–640 RPM, Rouleaux 200–220 RPM, Tapis 300–310 RPM. Oignons — Turbine 840–860 RPM, Rouleaux 200–220 RPM, Tapis 260–270 RPM.&#10;&#10;- Récolteuses de légumes: Haricots verts (Green Beans) — Ventilateur de nettoyage 700–720 RPM, Rotor cueilleur 170–190 RPM, Élévateur 280–300 RPM. Épinards (Spinach) — Ventilateur 550–580 RPM, Rotor de coupe 140–160 RPM, Élévateur 270–290 RPM (récolte douce des feuilles délicates).&#10;&#10;- Coton : Soufflerie 3600–3800 RPM, Broches 210–230 RPM, Tambours 210–230 RPM.&#10;&#10;- Canne à sucre (Sugar Cane): Extracteur primaire 1150–1200 RPM, Rouleaux tronçonneurs 180–200 RPM, Convoyeur élévateur 280–300 RPM.&#10;&#10;- Raisin : Secoueurs 450–470 RPM, Convoyeur 110–120 RPM, Extracteurs 1250–1300 RPM.&#10;&#10;- Olives : Secoueurs 540–560 RPM, Convoyeur 105–115 RPM, Extracteurs 1300–1350 RPM." />
+        <text name="rh_help_presets_sub4" text="Asymmetric Tuning, Over-Dry Risk &amp; Factory Presets" />
+        <text name="rh_help_presets_4" text="Sliders behave asymmetrically with real trade-offs:&#10;- Tighter concave or faster rotor reduces unthreshed loss, but raises cracked grain, chaff load, and horsepower draw.&#10;- Stronger fan removes trash/chaff, but pushes light seeds out the back; wider sieves boost capacity and lower tailings, but let more trash into the tank.&#10;&#10;Moisture matters on both ends: damp crop (above safe limit) adds friction and caps Quality Class ('Wet!'), while over-dry grain (below the minimum safe floor, e.g. &lt;10.5%) cracks and shatters more easily. Built-in read-only Factory presets are always available in the Profiles tab." />
+        <text name="rh_help_presets_sub5" text="Cultures moddées et cartes personnalisées : Profils &amp; Auto-détection" />
+        <text name="rh_help_presets_5" text="1. Cultures moddées intégrées à RH :&#10;&#10;- Seigle, Triticale, Épeautre : régler comme le blé (Rotor 780–820 RPM, Contre-batteur 5–7 mm, Ventilateur 940–980 RPM, Grilles 14/7 mm).&#10;&#10;- Sarrasin : Rotor 530–570 RPM, Contre-batteur 12–14 mm, Ventilateur 730–770 RPM, Grilles 12/6 mm.&#10;&#10;- Millet : Rotor 780–820 RPM, Contre-batteur 5–7 mm, Ventilateur 850–890 RPM, Grilles 14/7 mm.&#10;&#10;- Lin, Moutarde : Rotor 830–870 RPM, Contre-batteur 14–16 mm, Ventilateur 780–820 RPM, Grilles 9/4 mm.&#10;&#10;- Pavot : Rotor 430–470 RPM, Contre-batteur 12–14 mm, Ventilateur 430–470 RPM, Grilles 7/3 mm (micro-graines !).&#10;&#10;- Chanvre : Rotor 630–670 RPM, Contre-batteur 12–14 mm, Ventilateur 830–870 RPM, Grilles 14/7 mm.&#10;&#10;- Carthame : comme le tournesol (Rotor 340–380 RPM, Ventilateur 730–770 RPM, Grilles 18/10 mm).&#10;&#10;- Trèfle / Graminées : Rotor 780–820 RPM, Contre-batteur 4–6 mm, Ventilateur 430–470 RPM, Grilles 7/3 mm.&#10;&#10;- Luzerne (fourrage) : Ensileuse — Soufflerie ~1250, Tambour ~1130, Rouleaux ~420 RPM.&#10;&#10;2. Détection physique des cultures inconnues : RH lit la masse volumique du grain et la présence de paille sur la carte. Règle des 4 familles (Tier 1) : céréales paillées = comme le blé ; oléagineux fins = comme le colza ; grosses légumineuses = comme les pois ; petites graines d'herbe = vent au minimum. Sur Tier 2–4, la zone verte s'ajuste automatiquement." />
+        <text name="rh_help_trip_title" text="5. Dossier de champ, Trajet &amp; Flotte (RShift+J)" />
+        <text name="rh_help_trip_sub1" text="Centre analytique à 5 onglets (en cabine &amp; à pied)" />
+        <text name="rh_help_trip_1" text="Appuyez sur RShift+J à tout moment — en cabine comme à pied — pour ouvrir le Centre analytique (appuyez encore sur RShift+J ou Esc pour fermer). Dans une moissonneuse, 5 onglets s'affichent (4 onglets d'exploitation à pied) :&#10;1. Champ actuel / Trajet (odomètre en moissonneuse)&#10;2. Champs de la ferme &amp; Dossier de champ&#10;3. Parc de batteuses (télémétrie en direct de toutes les machines)&#10;4. Analyse saisonnière (bilans annuels &amp; par culture)&#10;5. 'RH Map' (carte interactive d'humidité &amp; limites de champs scannées)." />
+        <text name="rh_help_trip_sub2" text="Trajet actuel, 5 causes de pertes &amp; réinitialisation rapide (RShift+R)" />
+        <text name="rh_help_trip_2" text="En cabine, Trajet actuel suit en direct la surface récoltée (ha), le poids net (t), le carburant (L), le temps de travail, le rendement (t/ha), les pertes financières et la note d'efficacité de [A] (meilleur) à [D]. Cinq barres diagnostiquent les causes exactes de pertes : Vitesse/Surcharge, Calibration, Humidité, Usure de coupe et Pente.&#10;&#10;Maintenez RShift+R pendant 1 seconde en cabine pour réinitialiser le compteur et archiver la passe, ou configurez 'Réinit. auto du trajet' (Intelligent / Changement de culture / Manuel) dans ESC." />
+        <text name="rh_help_trip_sub3" text="Champs de la ferme repensés &amp; Dossier de champ intégré" />
+        <text name="rh_help_trip_3" text="The Farm Fields tab shows one clean summary row per field or merged cluster with real scanned area (ha), progress %, yield, straw nested once per field, and Quality Class. Clicking any row opens the in-place Field Dossier with per-combine operations and live moisture/crop state." />
+        <text name="rh_help_trip_sub4" text="Parc de batteuses &amp; Analyse saisonnière pluriannuelle" />
+        <text name="rh_help_trip_4" text="Combine Fleet tracks every farm harvester live from anywhere. Season Analytics stores multi-year yield, fuel, losses, dominant causes, and the Elevator Quality Balance (net bonuses vs. penalties). Active contracts automatically trigger a fresh field scan on the RH Map when accepted, completed, or cancelled." />
+        <text name="rh_help_croploss_title" text="6. Pertes de récolte &amp; Diagnostic des causes" />
+        <text name="rh_help_croploss_sub1" text="Déductions physiques en trémie &amp; comportement en andain" />
+        <text name="rh_help_croploss_1" text="Les pertes dans Realistic Harvesting sont entièrement physiques : le grain non battu ou soufflé hors des grilles est directement déduit du rendement entrant dans la trémie au lieu d'être purement décoratif. Dépasser la charge optimale ou mal régler la machine réduit réellement le tonnage récolté.&#10;&#10;En mode andain, le grain non séparé sort à l'arrière dans l'andain ; sur les ensileuses et cueilleurs à coton, la perte de battage est de 0% car toute la biomasse est récoltée." />
+        <text name="rh_help_croploss_sub2" text="Cinq causes majeures de pertes &amp; comment les réduire" />
+        <text name="rh_help_croploss_2" text="Losses are tracked across 5 causes in Shift+J:&#10;1. Speed &amp; Overload: pushing load above 85–95% overwhelms separation and cleaning.&#10;2. Coupled Settings &amp; Tailings: misaligned rotor/concave/fan/sieves raise separation, cleaning, or tailings return load.&#10;3. Moisture &amp; Over-Dryness: damp straw increases drag and wet loss, while over-dry kernels (&lt; minDry) shatter and crack more easily.&#10;4. Wear: dull knives and worn threshing elements increase shattering and drag.&#10;5. Slopes: lateral tilt pools grain to one side of the shoe." />
+        <text name="rh_help_croploss_sub3" text="Alarme de surcharge en cabine &amp; diagnostic à l'écran" />
+        <text name="rh_help_croploss_3" text="Quand la charge moteur dépasse 95% ou que les pertes grimpent brusquement, le terminal en cabine déclenche une alarme de surcharge. En mode recommandé 'Smart Buzzer', elle émet trois bips brefs suivis d'un délai de 18 secondes pour alerter sans bruit continu.&#10;&#10;À l'alarme, réduisez la vitesse, vérifiez vos zones RShift+K (surtout SEP/CLN), surveillez le bourrage % ou coupez le broyeur de paille pour retrouver de la réserve de puissance." />
+        <text name="rh_help_upgrades_title" text="7. Packs électroniques (Tiers 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Quatre niveaux électroniques en concession &amp; à l'atelier" />
+        <text name="rh_help_upgrades_1" text="Every combine supports 4 electronics packages in the shop or workshop:&#10;- Tier 1 'Mechanical' (€0): manual gauges, factory baseline tuning.&#10;- Tier 2 'Loss Sensors' (€3,200): live Loss Monitor, Separation/Cleaning/Tailings, Quality Class card, and saved Profiles.&#10;- Tier 3 'Telemetry' (€8,500): Moisture sensor, Systems tab, and live +/- Advisor hints.&#10;- Tier 4 'Auto-Optimize Pro' (€16,500): Balanced / Quality / Max Throughput strategies, Auto-Trim, Anti-Slug, and one-click Auto-Tune.&#10;&#10;Borrowed contract combines also spawn natively with a random electronics package (Tier 1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Niveau 1 (Mécanique) vs Niveau 2 (Capteurs de pertes)" />
+        <text name="rh_help_upgrades_2" text="Tier 1 combines have no electronic sensors: HUD shows '--%' for loss and moisture, and calibration uses physical RPM/mm targets. Upgrading to Tier 2 immediately unlocks real-time loss breakdown, Quality Class preview (Trash/Cracked), and Profile saving." />
+        <text name="rh_help_upgrades_sub3" text="Niveau 3 (Télémétrie) &amp; Niveau 4 (Auto-Optimisation Pro)" />
+        <text name="rh_help_upgrades_3" text="Tier 3 (€8,500) adds live optical Moisture telemetry, the Systems diagnostic view, and the strategy-aware +/- Advisor. Tier 4 (€16,500) adds selectable Balanced / Quality / Max Throughput strategies, optional Auto-Trim and Anti-Slug toggles (both OFF by default on the tablet), and instant Auto-Tune." />
+        <text name="rh_help_ai_workers_title" text="8. Ouvriers agricoles &amp; Pilotes automatiques" />
+        <text name="rh_help_ai_workers_sub1" text="Régulation de vitesse moteur &amp; immunité IA au bourrage" />
+        <text name="rh_help_ai_workers_1" text="Les ouvriers IA et pilotes automatiques sont automatiquement régulés par le contrôleur de charge moteur de la moissonneuse afin qu'ils ne traversent plus les champs à des vitesses irréalistes avec d'énormes pertes. Le régulateur maintient les ouvriers dans une plage productive de 85–95% de charge et ralentit automatiquement si les pertes dépassent la limite cible de votre ferme.&#10;&#10;Pour rester fiables sans surveillance, les ouvriers IA sont immunisés contre le bourrage du convoyeur." />
+        <text name="rh_help_ai_workers_sub2" text="Compétence des ouvriers : impact du niveau d'équipement" />
+        <text name="rh_help_ai_workers_2" text="La précision de réglage des ouvriers dépend du niveau : Niv. 1 ±18%, Niv. 2 ±10%, Niv. 3 ±4%, Niv. 4 (Auto-Optimisation Pro) 0%." />
+        <text name="rh_help_ai_workers_sub3" text="Maintien des réglages joueur &amp; Vidange en marche" />
+        <text name="rh_help_ai_workers_3" text="Si vous avez étalonné vous-même la batteuse dans Shift+K ou sauvegardé un profil, vérifiez les paramètres : l'option « Réglages ouvriers » est réglée par défaut sur « Garder les miens ». Dans ce mode, l'ouvrier ne touche jamais à vos réglages. Le mode « Auto-ajustement » l'autorise à recalculer selon la machine, et « Désactivé » interdit toute modification. La vidange en marche dans les bennes de transbordement est parfaitement assurée sans stopper la récolte." />
+        <text name="rh_help_moisture_title" text="9. Système d'humidité à 3 couches &amp; météo" />
+        <text name="rh_help_moisture_sub1" text="Trois couches physiques d'humidité indépendantes" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting simule simultanément trois canaux d'humidité distincts :&#10;1. Humidité interne du grain / de la culture (%) : humidité interne des graines évoluant lentement au fil du jour et de la météo, déterminant le stockage sûr et l'énergie de battage.&#10;2. Humidité de surface (Rosée, Paille &amp; Andains) : réagit vite à la rosée du matin/soir et à la pluie — la paille humide s'enroule facilement et réduit la séparation même quand le grain est presque sec.&#10;3. Humidité du sous-sol (Sec / Optimal / Collant / Boueux) : régit la résistance au tirage des arracheuses de racines et suit la vitesse de séchage du champ." />
+        <text name="rh_help_moisture_sub2" text="Cycle diurne de séchage, pluie &amp; microclimat des champs" />
+        <text name="rh_help_moisture_2" text="L'humidité évolue progressivement sur 24 heures et selon le relief :&#10;- Nuit &amp; petit matin (03:00–08:30) : la rosée augmente l'humidité de surface et des cultures.&#10;- Fenêtre ensoleillée de jour (11:30–18:30) : vent et soleil sèchent grain et paille jusqu'à la Zone Verte optimale.&#10;- Relief &amp; type de sol : versants nord ombragés, cuvettes basses et sols argileux lourds retiennent l'humidité plus longtemps que les crêtes ensoleillées ou sols sableux.&#10;- Pluie : l'humidité grimpe au-dessus de 22%, rendant la moisson lourde, coûteuse en pertes et sujette aux bourrages." />
+        <text name="rh_help_moisture_sub3" text="Physique des zones Verte, Jaune &amp; Rouge" />
+        <text name="rh_help_moisture_3" text="Moisture spans three operating zones relative to each crop's safe window (e.g. 10.5–14.5% for wheat):&#10;- Over-Dry (below minDry): lower power draw, but brittle kernels crack and shatter more easily — soften rotor RPM and open concave slightly.&#10;- Optimal Window (minDry to limit): normal power, full Quality Class 1 potential.&#10;- Damp / Wet (above limit): higher friction, lower speed, clogging risk, and Quality Class cap ('Wet!' warning — Class 2/3/4 depending on excess moisture)." />
+        <text name="rh_help_moisture_sub4" text="Simulation intégrée vs synchronisation externe d'humidité" />
+        <text name="rh_help_moisture_4" text="Dans ESC → Paramètres du jeu → Source d'humidité, l'administrateur serveur peut choisir :&#10;- Intégré (RH) : utilise le moteur natif à 3 couches partout (champs, HUD, carte, sondes et physique).&#10;- Synchro externe : importe les relevés d'humidité du grain/des andains d'un fournisseur externe compatible vers la physique, RShift+K, les sondes et le HUD tout en conservant les couches natives de sol et fourrage.&#10;&#10;Vous pouvez aussi désactiver complètement la Simulation d'humidité dans les paramètres ESC si vous souhaitez ignorer ces pénalités." />
+        <text name="rh_help_probes_title" text="10. Sondes d'humidité &amp; Carte d'humidité des champs" />
+        <text name="rh_help_probes_sub1" text="Testeur d'humidité du grain (450 € — Magasin → Outils à main)" />
+        <text name="rh_help_probes_1" text="Buy the handheld ProGrain M1 Meter in the FS25 Store under Hand Tools to inspect crops and stored batches on foot:&#10;- Scan standing harvestable crops, combine hoppers, loaded trailers, or farm silos (hold Left Mouse Button).&#10;- Read exact Grain Moisture %, safe range, drying forecast, plus Quality Class, Trash %, and Cracked % for harvested grain.&#10;- Cut stubble and empty ground are automatically ignored." />
+        <text name="rh_help_probes_sub2" text="Sonde d'humidité du sol &amp; des andains (320 € — Magasin → Outils à main)" />
+        <text name="rh_help_probes_2" text="Achetez la Sonde d'humidité du sol &amp; des andains sous Outils à main pour contrôler le sol et les andains :&#10;- Sur sol nu ou champs de racines : réalise un sondage de 1.35 s affichant l'Humidité du sous-sol % et l'État du sol (Sec / Optimal / Collant / Boueux) — indispensable avant d'arracher pommes de terre ou betteraves.&#10;- Sur andains et balles de paille, foin ou herbe : mesure l'Humidité d'andain / de surface % et la tendance de séchage sur l'écran LCD pour savoir quand presser ou ramasser." />
+        <text name="rh_help_probes_sub3" text="Carte interactive d'humidité &amp; champs scannés (RShift+J → Onglet 5)" />
+        <text name="rh_help_probes_3" text="Open Shift+J and switch to Tab 5 (RH Map) to inspect your entire farm from above:&#10;- Surface Wetness Layer: live crop moisture, dew pockets, shaded slopes, and drying windows.&#10;- Soil Moisture Layer: subsurface moisture for root crops and drying.&#10;- My Fields Layer: auto-scanned plowed geometry (merged clusters, custom plots, and active contracts). Contracts trigger an automatic background rescan when accepted, finished, or dismissed, and the Refresh button locks with live % progress while any scan runs." />
+        <text name="rh_help_clog_title" text="11. Système de bourrage du convoyeur &amp; du batteur" />
+        <text name="rh_help_clog_sub1" text="Trois stades de gravité &amp; auto-dégagement à l'équilibre" />
+        <text name="rh_help_clog_1" text="Forcer une moissonneuse dans des récoltes humides, sales ou mal calibrées accumule de la matière dans le convoyeur et le batteur :&#10;- 0–34% (Normal) : flux fluide.&#10;- 35–64% (Avertissement) : bruit de contrainte en cabine et barre d'alerte sur le HUD.&#10;- 65–99% (Embrayage à friction) : l'embrayage de sécurité patine avec ralentissement auto optionnel et coupures d'alimentation.&#10;- 100% (Blocage complet) : le batteur s'arrête et l'avancement en récolte est stoppé.&#10;&#10;Le bourrage repose sur un équilibre et non sur un compte à rebours figé : ralentir (baisser la charge) permet au tambour de se dégager, et faire tourner machine et coupe à vide en bout de champ évacue vite l'accumulation." />
+        <text name="rh_help_clog_sub2" text="Débourrage : Inversion du convoyeur (RShift+B) &amp; Manuel (RShift+C)" />
+        <text name="rh_help_clog_2" text="Deux méthodes authentiques de débourrage existent selon le mode de bourrage du serveur :&#10;1. Inversion du convoyeur en cabine (Maintenir RShift+B) : immobilisez la machine (&lt; 1.2 km/h) et maintenez RShift+B pour faire tourner le convoyeur à l'envers et expulser le bouchon. Débloque 35–99% dans tous les modes, et 100% en mode 'Inversion uniquement'.&#10;2. Débourrage manuel à pied (Maintenir RShift+C) : en mode 'Réaliste', un blocage à 100% verrouille l'entraînement — descendez de cabine, approchez-vous de la coupe/du convoyeur et maintenez RShift+C pendant 10 secondes pour retirer le bouchon à la main." />
+        <text name="rh_help_clog_sub3" text="Causes, machines compatibles &amp; compatibilité" />
+        <text name="rh_help_clog_3" text="Le bourrage résulte d'une surcharge moteur aiguë (&gt;=95%), de pics soudains de masse (paquets/gros andains à forte charge), d'un excès d'humidité/rosée, d'adventices vertes et d'une mauvaise calibration RShift+K.&#10;- Machines compatibles : moissonneuses-batteuses, ensileuses et arracheuses de racines (coton, canne à sucre, raisins et olives exclus).&#10;- Ouvriers IA : immunisés contre le bourrage afin de ne pas bloquer sans surveillance.&#10;- Compatibilité : si un système externe de bourrage est détecté, RH lui cède automatiquement le contrôle pour éviter tout double blocage." />
+        <text name="rh_help_special_title" text="12. Ensileuses, plantes racines &amp; machines spéciales" />
+        <text name="rh_help_special_sub1" text="Ensileuses automotrices : répartition de puissance &amp; andains" />
+        <text name="rh_help_special_1" text="Les ensileuses hachent la plante entière en ensilage : la perte de battage du grain est donc toujours de 0%. La puissance moteur disponible se répartit entre rouleaux d'alimentation (18%), tambour hacheur (62%) et accélérateur d'éjection (20%).&#10;&#10;Lors du ramassage d'andains de foin, paille ou herbe avec un pick-up, les andains denses ou humides augmentent la résistance d'alimentation et le risque de bourrage — vérifiez d'abord leur humidité avec la Sonde sol &amp; andains." />
+        <text name="rh_help_special_sub2" text="Arracheuses de racines : humidité du sol &amp; effort d'arrachage" />
+        <text name="rh_help_special_2" text="Les arracheuses de racines (pommes de terre, betteraves sucrières, carottes, panais, oignons) tirent des socs souterrains nécessitant une forte puissance de traction (~7 ch par mètre de largeur de travail plus 10% de traînée châssis), limitant naturellement la vitesse à 5–8 km/h.&#10;&#10;L'humidité du sous-sol (vérifiable avec la Sonde sol ou 'RH Map') influence fortement la résistance : un sol Optimal s'arrache aisément, tandis qu'un sol Collant ou Boueux accroît la résistance au roulement et le risque de bourrage." />
+        <text name="rh_help_special_sub3" text="Coton, vigne, olives &amp; Porteurs modulaires (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="Les récolteuses de coton consomment jusqu'à 55 ch par tonne de coton graine pour animer les broches et presser les balles rondes. Les machines à vendanger et secoueurs d'olives simulent la traînée des batteurs et des aspirateurs. Si vous utilisez le porteur grand gabarit NEXAT de 1 100 ch avec son module de récolte NEXCO, RH transmet fidèlement la puissance motrice à travers toutes les liaisons articulées sans perte de rendement." />
+        <text name="rh_help_difficulty_title" text="13. Modes de difficulté &amp; paramètres" />
+        <text name="rh_help_difficulty_sub1" text="Préréglages de difficulté &amp; options physiques (ESC → Paramètres du jeu)" />
+        <text name="rh_help_difficulty_1" text="Personnalisez le réalisme dans Échap -&gt; Paramètres de jeu -&gt; Realistic Harvesting :&#10;- Limite moteur et pénalité de pertes : Arcade, Normal (par défaut) ou Réaliste.&#10;- Mode du régulateur de vitesse : Adaptatif (Anticipation) ou Selon le niveau.&#10;- Mode de qualité du grain : Désactivé, Info uniquement ou Complet (avec bonus et pénalités du silo).&#10;- Options de physique : Limiteur de vitesse, Humidité (+ Intégré / Synchro externe), Pertes de récolte, Résistance des mauvaises herbes, Pertes en pente, Pertes d'usure, Démarrage indépendant de la barre de coupe et Boost de puissance." />
+        <text name="rh_help_difficulty_sub2" text="Bourrage, réglage IA &amp; options de réinitialisation de trajet" />
+        <text name="rh_help_difficulty_2" text="Fine-tune reliability and automation in Game Settings:&#10;- Feeder Clogging (6 options): Mode (Off / Reverse-Only / Realistic), Sensitivity (Low / Standard / High), Factors (Overload Only / All Factors), and Auto-Slowdown at Slip-Clutch (ON by default).&#10;- AI Worker Calibration: Keep Player Settings, Always Auto-Tune, or Disabled.&#10;- Auto-Reset Trip: Smart (Field/Crop change), Crop Change Only, or Manual (RShift+R).&#10;- Note: Tier 4 Auto-Trim and Anti-Slug default to OFF and are toggled directly inside Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="Affichage HUD, alertes sonores, unités &amp; règles multijoueur" />
+        <text name="rh_help_difficulty_3" text="Personnalisez votre interface dans les Paramètres généraux (enregistrés par joueur) :&#10;- Visibilité du HUD, style du HUD (Compact 4 cases vs Moniteur de rendement 8 cases), disposition du HUD (OEM Moderne vs Carte de précision), cases individuelles et fenêtres de tutoriel.&#10;- Unités de mesure : Métrique (t/ha, t/h), Impérial ou Boisseaux.&#10;- Alarme de surcharge : Intelligent (3 bips), Continu ou Désactivé, plus Volume (0–100%).&#10;&#10;En multijoueur, tous les paramètres de physique sont contrôlés exclusivement par l'administrateur du serveur." />
+        <text name="rh_help_quality_title" text="14. Qualité du grain et notation silo" />
+        <text name="rh_help_quality_sub1" text="Quatre classes de qualité et indicateurs" />
+        <text name="rh_help_quality_1" text="Les céréales, racines, raisins et olives sont notés en 4 classes :&#10;- Classe 1 (+5%) : impuretés &lt;=1.8%, casse &lt;=2.2%, excès d'eau &lt;=0.5%.&#10;- Classe 2 (0%) : impuretés &lt;=3.8%, casse &lt;=4.8%, excès &lt;=2.5%.&#10;- Classe 3 (-8%) : impuretés &lt;=7.0%, casse &lt;=9.0%, excès &lt;=5.5%.&#10;- Classe 4 (-16%) : lot très sale, abîmé ou humide.&#10;&#10;Mode Qualité réglable dans les paramètres ESC (Désactivé / Info / Complet)." />
+        <text name="rh_help_quality_sub2" text="Mélange pondéré des lots et reçus" />
+        <text name="rh_help_quality_2" text="La qualité suit le volume de la moissonneuse -&gt; benne -&gt; silo -&gt; train -&gt; vente. La sonde ProGrain M1 lit chaque lot. En mode Complet, les bonus/pénalités s'appliquent automatiquement avec reçu et suivi dans Shift+J." />
+        <text name="rh_help_quality_sub3" text="Protection des contrats et produits transformés" />
+        <text name="rh_help_quality_3" text="Les livraisons de contrats sont protégées des bonus/malus de qualité. Les produits transformés en usine (grain nettoyé, farine, betteraves coupées, granulés, déchets) sont ignorés." />
+        <text name="rh_ui_card_engine_load" text="CHARGE MOTEUR" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-RÉGLAGE" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (VERR.)" />
+        <text name="rh_ui_btn_save_profile" text="SAUVEGARDER" />
+        <text name="rh_ui_btn_save_locked" text="SAUV. (VERR.)" />
+        <text name="rh_msg_profile_saved" text="Profil enregistré : %s" />
+        <text name="rh_msg_profile_loaded" text="Profil chargé : %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="Réglage des ouvriers IA" />
+        <text name="rh_setting_ai_tuning_long" text="Définit la gestion des réglages par les ouvriers et Courseplay. 'Conserver mes réglages' garde vos valeurs et profils. 'Auto-réglage permanent' recalcule selon le niveau. 'Désactivé' interdit toute modification." />
+        <text name="rh_setting_ai_tuning_keep" text="Garder mes réglages" />
+        <text name="rh_setting_ai_tuning_auto" text="Toujours auto-ajuster" />
+        <text name="rh_setting_ai_tuning_disabled" text="Désactivé" />
+        <text name="rh_crop_straw_windrow" text="Andain de paille" />
+        <text name="rh_crop_grass_windrow" text="Andain d'herbe" />
+        <text name="rh_crop_drygrass_windrow" text="Andain de foin" />
+        <text name="rh_crop_alfalfa_windrow" text="Andain de luzerne" />
+        <text name="rh_crop_clover_windrow" text="Andain de trèfle" />
+        <text name="rh_crop_maize_forage" text="Ensilage de maïs" />
+        <text name="rh_windrow_format" text="Andain : %s" />
+        <text name="rh_setting_enableTutorials" text="Astuces et didacticiel" />
+        <text name="rh_setting_enableTutorials_long" text="Affiche des astuces interactives et des conseils lors de la récolte." />
+        <text name="rh_tut_welcome_msg" text="Bienvenue dans Realistic Harvesting ! La vitesse s'ajuste selon la charge moteur, la densité et la barre de coupe. Consultez votre HUD et ouvrez le terminal avec (Maj droite + K)." />
+        <text name="rh_tut_overload_title" text="Surcharge Moteur" />
+        <text name="rh_tut_overload_msg" text="Le moteur est sous forte contrainte ! La transmission hydrostatique ralentit pour éviter le bourrage du batteur. Relevez la coupe ou réduisez la largeur travaillée." />
+        <text name="rh_tut_loss_title" text="Pertes Excessives" />
+        <text name="rh_tut_loss_msg" text="Grain loss behind the combine is critically high! Open Right Shift + K to inspect Separation, Cleaning, and Tailings, follow Advisor hints (Tier 3+), and tune rotor, concave, fan, and sieves." />
+        <text name="rh_tut_moisture_title" text="Humidité Élevée" />
+        <text name="rh_tut_moisture_msg" text="L'humidité de la culture est élevée ou la pluie commence ! La paille humide augmente la résistance et la charge moteur. Récoltez de préférence par temps sec." />
+        <text name="rh_tut_headland_title" text="Mémoire de Vitesse" />
+        <text name="rh_tut_headland_msg" text="En relevant la barre de coupe en bout de champ, la vitesse de récolte est mémorisée. Vous reprendrez la ligne suivante de façon fluide sans à-coups." />
+        <text name="rh_tut_upgrade_title" text="Améliorations Batteuse" />
+        <text name="rh_tut_upgrade_msg" text="Basic combines run purely mechanically. Upgrade electronics at the shop or workshop: Tier 2 (Loss Sensors &amp; Quality Card), Tier 3 (Moisture Telemetry &amp; Live Advisor +/-), Tier 4 (Strategies, Auto-Trim &amp; Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="HUD Interactif" />
+        <text name="rh_tut_hud_drag_msg" text="Appuyez sur le bouton central de la souris pour libérer le curseur, puis maintenez le clic gauche pour déplacer ou ancrer le HUD." />
+        <text name="rh_tut_trip_title" text="Compteur de Champ &amp; Journal" />
+        <text name="rh_tut_trip_msg" text="Appuyez sur Maj Droit + J pour voir vos rendements, pertes et flotte. Maintenez Maj Droit + R 1 seconde pour réinitialiser le compteur !" />
+        <text name="rh_tut_chopper_title" text="Charge du Broyeur de Paille" />
+        <text name="rh_tut_chopper_msg" text="Le broyage de la paille consomme 15 à 20% de puissance moteur supplémentaire par rapport à la dépose en andain. Si vous avez besoin de plus de vitesse dans les cultures denses, passez en mode andain." />
+        <text name="rh_setting_wear_loss_short" text="Pertes dues à l'usure" />
+        <text name="rh_setting_wear_loss_long" text="Simule les pertes de grains causées par l'usure du matériel. Des lames émoussées égrènent les cultures (jusqu'à +3% de perte et +15% de traînée). Un batteur et des grilles usés laissent échapper du grain (jusqu'à +3% de perte)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH : Registre de récolte &amp; carte" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH : Réinitialiser compteur (maint.)" />
+        <text name="rh_trip_reset_done" text="Compteur de champ réinitialisé !" />
+        <text name="rh_tab_trip" text="Champ actuel / Compteur" />
+        <text name="rh_tab_trip_desc" text="Télémétrie en direct du volume récolté, de la surface travaillée, du rendement moyen et des pertes de l'opération." />
+        <text name="rh_tab_analytics" text="Causes de pertes &amp; Évaluation" />
+        <text name="rh_tab_analytics_desc" text="Répartition des pertes, note d'efficacité de l'opérateur et recommandations de l'ordinateur de bord." />
+        <text name="rh_tab_fleet" text="Batteuses au champ" />
+        <text name="rh_tab_fleet_desc" text="Télémétrie en temps réel, débit et statut de toutes les moissonneuses-batteuses de l'exploitation." />
+        <text name="rh_driver_parked" text="Sans conducteur" />
+        <text name="rh_driver_cp_ai" text="IA (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="Ouvrier IA" />
+        <text name="rh_driver_player" text="Joueur" />
+        <text name="rh_driver_idle_on" text="Ralenti" />
+        <text name="rh_field_yard" text="Ferme / Dépôt" />
+        <text name="rh_field_format" text="Champ %d" />
+        <text name="rh_fleet_throughput" text="Débit" />
+        <text name="rh_fleet_wear_state" text="Usure machine" />
+        <text name="rh_fleet_total_count" text="Total batteuses" />
+        <text name="rh_season_all_time" text="Toutes les campagnes (Historique)" />
+        <text name="rh_season_format" text="Campagne %d (Année %d)" />
+        <text name="rh_season_current_suffix" text="[Actuelle]" />
+        <text name="rh_col_status" text="Statut" />
+        <text name="rh_status_harvesting" text="En récolte (actif)" />
+        <text name="rh_status_on_field_idle" text="Au champ (au ralenti)" />
+        <text name="rh_status_on_field_stopped" text="Au champ (arrêté)" />
+        <text name="rh_status_in_transit" text="Sur route / Déplacement" />
+        <text name="rh_status_in_cab" text="Occupé (Joueur)" />
+        <text name="rh_status_parked_yard" text="Stationné à la ferme" />
+        <text name="rh_card_field_harvest" text="CHAMP ET CULTURE ACTUELS" />
+        <text name="rh_field_number" text="Numéro de champ" />
+        <text name="rh_trip_no_field" text="Hors champ" />
+        <text name="rh_crop_type" text="Culture" />
+        <text name="rh_harvested_area" text="Surface récoltée" />
+        <text name="rh_clean_harvest" text="Récolte propre" />
+        <text name="rh_average_yield" text="Rendement moyen" />
+        <text name="rh_card_loss_finances" text="PERTES &amp; FINANCES" />
+        <text name="rh_loss_volume" text="Volume perdu" />
+        <text name="rh_loss_share" text="Taux de pertes" />
+        <text name="rh_financial_loss" text="Impact financier" />
+        <text name="rh_card_performance" text="PERFORMANCE &amp; TEMPS" />
+        <text name="rh_avg_working_speed" text="Vitesse moyenne de travail" />
+        <text name="rh_avg_engine_load" text="Charge moyenne moteur" />
+        <text name="rh_session_duration" text="Durée de session" />
+        <text name="rh_btn_reset_trip" text="Réinitialiser le compteur de champ" />
+        <text name="rh_causes_title" text="CAUSES PRINCIPALES DE PERTES" />
+        <text name="rh_cause_speed" text="Vitesse &amp; Surcharge du batteur" />
+        <text name="rh_cause_moisture" text="Humidité de la récolte &amp; Rosée" />
+        <text name="rh_cause_wear" text="Usure barre de coupe &amp; Batteur" />
+        <text name="rh_cause_slope" text="Pente du champ &amp; Inclinaison" />
+        <text name="rh_scorecard_title" text="TABLEAU D'EFFICACITÉ DE L'OPÉRATEUR" />
+        <text name="rh_rank_title_a" text="Rang A : Optimal" />
+        <text name="rh_rank_desc_a" text="Taux de perte inférieur à 1,5%. Réglage de la machine et vitesse parfaitement équilibrés." />
+        <text name="rh_rank_title_b" text="Rang B : Acceptable" />
+        <text name="rh_rank_desc_b" text="Taux de perte entre 1,5% et 3,0%. Légers ajustements de vitesse ou de contre-batteur recommandés." />
+        <text name="rh_rank_title_c" text="Rang C : Pertes élevées" />
+        <text name="rh_rank_desc_c" text="Taux de perte entre 3,0% et 4,5%. Réduisez la vitesse ou vérifiez l'affûtage des couteaux." />
+        <text name="rh_rank_title_d" text="Rang D : Pertes critiques" />
+        <text name="rh_rank_desc_d" text="Taux de perte supérieur à 4,5% ! Surcharge sévère des grilles ou calibrage inadapté." />
+        <text name="rh_guidance_title" text="CONSEILS DE L'ORDINATEUR DE BORD" />
+        <text name="rh_advice_perfect" text="Efficacité optimale. Tous les paramètres de séparation et la vitesse sont équilibrés." />
+        <text name="rh_advice_speed" text="Pertes principalement causées par une vitesse excessive. Ralentissez pour décharger les grilles." />
+        <text name="rh_advice_moisture" text="Pertes causées par une forte humidité ou rosée. Attendez le séchage ou réduisez la vitesse." />
+        <text name="rh_advice_wear" text="Pertes accrues dues à l'usure des couteaux ou des batteurs. Effectuez un entretien en atelier." />
+        <text name="rh_advice_slope" text="Le dévers en pente entraîne une charge asymétrique du caisson. Ralentissez sur les pentes." />
+        <text name="rh_col_machine" text="Machine" />
+        <text name="rh_col_hours" text="Temps de récolte actif" />
+        <text name="rh_col_harvested" text="Récolté" />
+        <text name="rh_col_lost" text="Pertes" />
+        <text name="rh_col_rank" text="Rang" />
+        <text name="rh_fleet_no_combines" text="Aucune moissonneuse trouvée" />
+        <text name="rh_setting_autoreset_title" text="RÉINITIALISATION AUTO AU CHANGEMENT DE CHAMP" />
+        <text name="rh_setting_autoreset_desc" text="Archive et réinitialise automatiquement le compteur de champ en passant à un autre champ." />
+        <text name="rh_setting_autoreset_smart" text="Intelligent (Champ / Culture)" />
+        <text name="rh_setting_autoreset_crop" text="Changement de culture uniquement" />
+        <text name="rh_setting_autoreset_disabled" text="Désactivé (Manuel)" />
+        <text name="rh_col_field" text="Champ" />
+        <text name="rh_col_speed" text="Vitesse" />
+        <text name="rh_col_load" text="Charge" />
+        <text name="rh_col_loss" text="Perte" />
+        <text name="rh_col_tank" text="Trémie" />
+        <text name="rh_col_area" text="Superficie" />
+        <text name="rh_col_driver" text="Conducteur" />
+        <text name="rh_col_cutter" text="Barre de coupe" />
+        <text name="rh_col_throughput" text="Débit" />
+        <text name="rh_col_yield" text="Rendement" />
+        <text name="rh_col_wear" text="Usure" />
+        <text name="rh_efficiency_index" text="Indice d'efficacité" />
+        <text name="rh_trip_footer_hint" text="Le compteur de parcelle enregistre la superficie récoltée et le grain propre pour le champ actif. Réinitialisable à tout moment." />
+        <text name="rh_detail_area" text="Superficie totale récoltée du champ" />
+        <text name="rh_detail_clean_grain" text="de grain propre" />
+        <text name="rh_detail_yield" text="Rendement moyen sur la surface récoltée" />
+        <text name="rh_detail_throughput" text="Débit de battage actuel" />
+        <text name="rh_detail_lost_grain" text="de grain perdu" />
+        <text name="rh_detail_financial_loss" text="Impact financier des pertes de récolte" />
+        <text name="rh_detail_speed" text="Vitesse d'avancement moyenne de la batteuse" />
+        <text name="rh_tab_fields" text="Champs de la ferme" />
+        <text name="rh_tab_fields_desc" text="Vue détaillée de la production, des rendements, des pertes et des contrats pour chaque champ." />
+        <text name="rh_card_field_yield" text="PRODUCTION &amp; RENDEMENT" />
+        <text name="rh_card_field_losses" text="PERTES &amp; QUALITÉ" />
+        <text name="rh_fields_owned" text="Possédé" />
+        <text name="rh_fields_contract" text="Contrat" />
+        <text name="rh_fields_no_data" text="Aucun champ enregistré" />
+        <text name="rh_contract_tag" text="(Contrat)" />
+        <text name="rh_status_completed" text="Récolté" />
+        <text name="rh_status_idle_yard" text="À la ferme (en attente)" />
+        <text name="rh_field_transit" text="En transit / Route" />
+        <text name="rh_cause_none" text="Fonctionnement optimal (aucune perte)" />
+        <text name="rh_field_operations" text="Opérations de récolte" />
+        <text name="rh_fields_nominal_area" text="Surface nominale" />
+        <text name="rh_status_in_progress" text="En cours" />
+        <text name="rh_fields_harvested_area" text="Surface récoltée" />
+        <text name="rh_ops_many" text="récoltes" />
+        <text name="rh_loss_disabled" text="Simulation désactivée" />
+        <text name="rh_loss_disabled_desc" text="La simulation des pertes de récolte est désactivée dans les paramètres du mod." />
+        <text name="rh_filter_active" text="En service" />
+        <text name="rh_filter_all" text="Toutes" />
+        <text name="rh_filter_sold" text="Vendues" />
+        <text name="rh_status_sold" text="Vendu (Archivé)" />
+        <text name="rh_field_sold" text="[Vendu]" />
+        <text name="rh_driver_sold" text="Déclassé" />
+        <text name="rh_fleet_no_sold_combines" text="Aucune moissonneuse vendue dans les archives" />
+        <text name="rh_fleet_total_count_active" text="Batteuses actives" />
+        <text name="rh_fleet_total_count_sold" text="Batteuses vendues" />
+        <text name="rh_slopeloss_short" text="Pertes en dévers" />
+        <text name="rh_slopeloss_long" text="Simule l'accumulation du grain d'un côté des grilles sur les pentes et coteaux de plus de 4° (jusqu'à 5% de pertes). Désactiver pour ignorer l'inclinaison du terrain." />
+        <text name="rh_weedload_short" text="Résistance des adventices" />
+        <text name="rh_weedload_long" text="Les adventices fibreuses et humides s'enroulent autour du rotor et augmentent la charge moteur et la résistance mécanique (jusqu'à +25%). Désactiver pour annuler l'impact des mauvaises herbes." />
+        <text name="rh_unloading_load_short" text="Charge de la vis de vidange" />
+        <text name="rh_unloading_load_long" text="Simule la puissance mécanique absorbée par la vis ou le convoyeur de vidange (env. 7–10 % de charge moteur), réduisant légèrement la vitesse de travail lors de la vidange en marche. Désactivez pour supprimer cette charge." />
+        <text name="rh_grain_quality_mode_short" text="Qualité et classes" />
+        <text name="rh_grain_quality_mode_long" text="Suit les impuretés, grains cassés, ôtons/retours et classes de qualité (1–4) pour céréales, tubercules, raisins et olives. Le mode complet ajuste le prix (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rh_grain_quality_off" text="Désactivé" />
+        <text name="rh_grain_quality_analytics" text="Analyse seule" />
+        <text name="rh_grain_quality_full" text="Complet (prix)" />
+        <text name="rh_strategy_label" text="Stratégie" />
+        <text name="rh_strategy_balanced" text="Équilibré" />
+        <text name="rh_strategy_purity" text="Qualité" />
+        <text name="rh_strategy_throughput" text="Débit max" />
+        <text name="rh_quality_grade_title" text="Classe qualité" />
+        <text name="rh_quality_class_1" text="Classe 1" />
+        <text name="rh_quality_class_2" text="Classe 2" />
+        <text name="rh_quality_class_3" text="Classe 3" />
+        <text name="rh_quality_class_4" text="Classe 4" />
+        <text name="rh_quality_impurity_short" text="Impuretés" />
+        <text name="rh_quality_cracked_short" text="Cassés" />
+        <text name="rh_quality_tailings_short" text="Ôtons" />
+        <text name="rh_quality_dirt_short" text="Terre" />
+        <text name="rh_quality_bruise_short" text="Abîmés" />
+        <text name="rh_quality_leaves_short" text="Feuilles" />
+        <text name="rh_fleet_badge_mission" text="[Contrat]" />
+        <text name="rh_fleet_badge_leased" text="[Loué]" />
+        <text name="rh_cause_settings" text="Réglages &amp; Étalonnage de la machine" />
+        <text name="rh_advice_settings" text="Pertes dominantes dues à des réglages non optimisés. Ajustez l'écartement du contre-batteur, la vitesse du batteur et les grilles pour la culture en cours." />
+        <text name="rh_fuel_consumption" text="Consommation de carburant" />
+        <text name="rh_fuel_used" text="Carburant consommé" />
+        <text name="rh_net_margin" text="Marge opérationnelle nette" />
+        <text name="rh_tut_calib_warn_title" text="RÉGLAGE DE LA MOISSONNEUSE" />
+        <text name="rh_tut_calib_warn_msg" text="La moissonneuse n'est pas calibrée pour %s ! Des réglages inadaptés augmentent la charge et les pertes. Appuyez sur Maj Droit + K." />
+        <text name="rh_tut_calib_warn_params_msg" text="Réglages sous-optimaux détectés pour %s (%s hors tolérance) ! Cela réduit le débit et augmente les pertes. Appuyez sur Maj+K pour calibrer." />
+        <text name="rh_tut_calib_ok_title" text="RÉGLAGES OPTIMAUX CONFIRMÉS" />
+        <text name="rh_tut_calib_ok_msg" text="Tous les organes de battage et de nettoyage sont parfaitement réglés pour %s. La machine fonctionne à son rendement maximal !" />
+        <text name="rh_tut_weed_title" text="RÉSISTANCE DES ADVENTICES" />
+        <text name="rh_tut_weed_msg" text="Les zones denses de mauvaises herbes augmentent considérablement la résistance à la coupe et au batteur (+15–25% de charge). La vitesse est automatiquement réduite pour éviter le bourrage." />
+        <text name="rh_tut_slope_title" text="PERTES EN DÉVERS" />
+        <text name="rh_tut_slope_msg" text="Le travail en pente incline les grilles, accumulant la récolte d'un côté et expulsant le grain avec la paille. Ralentissez dans les pentes pour limiter les pertes." />
+        <text name="rh_tut_wear_title" text="USURE DES SECTIONS ET DU BATTEUR" />
+        <text name="rh_tut_wear_msg" text="Des sections de barre de coupe émoussées et des organes de battage usés augmentent la résistance et causent l'égrenage avant la coupe. Entretenez votre matériel à l'atelier." />
+        <text name="rh_field_progress" text="Progression de récolte" />
+        <text name="rh_filter_owned" text="Propriété" />
+        <text name="rh_filter_contracts" text="Contrats" />
+        <text name="rh_hud_style_title" text="Mode d'affichage du HUD" />
+        <text name="rh_hud_style_desc" text="Choisissez entre la barre de télémétrie compacte à ligne unique (4 cases) et le moniteur de rendement étendu (8 cases avec débit massique, rendement moyen, avancement de surface et odomètre)." />
+        <text name="rh_hud_style_compact" text="Compact (4 cases)" />
+        <text name="rh_hud_style_expanded" text="Moniteur de rendement (8 cases)" />
+        <text name="rh_hud_layout_title" text="Variante de disposition du HUD" />
+        <text name="rh_hud_layout_desc" text="Choisissez l'agencement visuel des cases du HUD : OEM Moderne (unités en ligne sur une ligne de base fixe) ou Carte de précision (micro-en-têtes au-dessus de chaque valeur)." />
+        <text name="rh_hud_layout_oem" text="OEM Moderne (En ligne)" />
+        <text name="rh_hud_layout_card" text="Carte de précision (En-tête en haut)" />
+        <text name="rh_hud_hdr_load" text="CHARGE" />
+        <text name="rh_hud_hdr_loss" text="PERTES" />
+        <text name="rh_hud_hdr_speed" text="VITESSE" />
+        <text name="rh_hud_hdr_moisture" text="HUMIDITÉ" />
+        <text name="rh_hud_hdr_weed" text="ADVENTICES" />
+        <text name="rh_hud_hdr_productivity" text="DÉBIT" />
+        <text name="rh_hud_hdr_yield" text="RENDEMENT" />
+        <text name="rh_hud_hdr_area_rate" text="CADENCE" />
+        <text name="rh_hud_hdr_field" text="SURFACE" />
+        <text name="rh_hud_hdr_trip" text="MASSE TOTALE" />
+        <text name="rh_hud_hdr_history" text="TEMPS" />
+        <text name="rh_hud_hdr_power" text="PUISSANCE" />
+        <text name="rh_hud_hdr_weed_drag" text="RÉSISTANCE" />
+        <text name="rh_hud_hdr_throughput" text="DÉBIT MASSIQUE" />
+        <text name="rh_hud_hdr_avg_yield" text="RENDEMENT MOYEN" />
+        <text name="rh_hud_hdr_volume" text="VOLUME" />
+        <text name="rh_ui_sub_forage_drum" text="Régime tambour hacheur" />
+        <text name="rh_ui_sub_forage_feeder" text="Vitesse rouleaux d'alimentation" />
+        <text name="rh_ui_sub_forage_blower" text="Régime accélérateur d'éjection" />
+        <text name="rh_ui_sub_root_roller" text="Régime rouleaux nettoyeurs" />
+        <text name="rh_ui_sub_root_feeder" text="Vitesse tapis d'arrachage" />
+        <text name="rh_ui_sub_root_blower" text="Vitesse soufflerie de nettoyage" />
+        <text name="rh_ui_sub_cotton_spindle" text="Régime tambour broches" />
+        <text name="rh_ui_sub_cotton_doffer" text="Régime débourreur" />
+        <text name="rh_ui_sub_cotton_fan" text="Régime soufflerie air" />
+        <text name="rh_ui_sub_mechanical_calib" text="Calibrage mécanique" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH : Appliquer auto-réglage (Niv. 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH : Vitesse rotor (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH : Vitesse rotor (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH : Contre-batteur / alim. (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH : Contre-batteur / alim. (-)" />
+        <text name="input_RH_FAN_INC" text="RH : Vitesse ventilateur (+)" />
+        <text name="input_RH_FAN_DEC" text="RH : Vitesse ventilateur (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH : Grille supérieure (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH : Grille supérieure (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH : Grille inférieure (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH : Grille inférieure (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH : Charge moteur cible (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH : Charge moteur cible (-)" />
+        <text name="rh_warn_external_physics_override" text="Avertissement : un mod externe a modifié des fonctions physiques internes de Realistic Harvesting en dehors de l'API officielle. Cela peut provoquer une charge moteur inexacte, un blocage du limiteur de vitesse ou des pertes erronées. Veuillez désactiver les extensions non officielles." />
+        <text name="rh_warn_conflicting_combine_mod" text="Avertissement : un autre mod de réalisme ou de régulation de vitesse et de charge de moissonneuse-batteuse est activé en parallèle de Realistic Harvesting. Utiliser deux contrôleurs de physique de moissonneuse simultanément peut provoquer des conflits de vitesse limite, de charge moteur et de pertes de récolte. Veuillez n'en garder qu'un seul activé dans cette partie." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH : Inverser convoyeur (maint.)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH : Débourrer à pied" />
+        <text name="rh_setting_clog_mode_title" text="Bourrage de la moissonneuse" />
+        <text name="rh_setting_clog_mode_desc" text="Simule le bourrage par surcharge, humidité ou mauvaises herbes. Inversion : en cabine ; Réaliste : à pied pour blocage total." />
+        <text name="rh_clog_mode_off" text="Désactivé" />
+        <text name="rh_clog_mode_reverse" text="Inversion uniquement" />
+        <text name="rh_clog_mode_realistic" text="Réaliste (Inversion + À pied)" />
+        <text name="rh_setting_clog_sens_title" text="Sensibilité au bourrage" />
+        <text name="rh_setting_clog_sens_desc" text="Règle la vitesse d'accumulation du bourrage en surcharge ou conditions difficiles." />
+        <text name="rh_clog_sens_low" text="Faible (0.6x)" />
+        <text name="rh_clog_sens_std" text="Standard (1.0x)" />
+        <text name="rh_clog_sens_high" text="Élevée (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Facteurs de bourrage" />
+        <text name="rh_setting_clog_factors_desc" text="Choisir entre surcharge moteur seule ou inclure humidité élevée, mauvaises herbes et mauvais réglages." />
+        <text name="rh_clog_factors_overload" text="Surcharge uniquement" />
+        <text name="rh_clog_factors_all" text="Tous (Charge + Humidité &amp; Herbes)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Convoyeur bloqué ! Arrêtez-vous et maintenez RShift+B pour débourrer !" />
+        <text name="rh_clog_warn_blocked_foot" text="Convoyeur bloqué ! Descendez et débourrez devant la coupe (RShift+C) !" />
+        <text name="rh_clog_warn_need_onfoot" text="Bourrage sévère ! Sortez de la cabine et débourrez manuellement devant la barre de coupe !" />
+        <text name="rh_clog_warn_stop_first" text="Arrêtez complètement la moissonneuse avant d'inverser !" />
+        <text name="rh_clog_cleared_msg" text="Bourrage dégagé !" />
+        <text name="rh_clog_onfoot_prompt" text="Maintenir RShift+C pour débourrer" />
+        <text name="rh_clog_cause_overload" text="Surcharge" />
+        <text name="rh_clog_cause_moisture" text="Humidité élevée" />
+        <text name="rh_clog_cause_weeds" text="Mauvaises herbes" />
+        <text name="rh_clog_cause_settings" text="Réglages" />
+        <text name="rh_clog_cause_surge" text="Afflux massif" />
+        <text name="rh_hud_clog_slug" text="BOURR." />
+        <text name="rh_hud_clog_slip" text="PATIN" />
+        <text name="rh_hud_clog_jam" text="BLOQUÉ" />
+        <text name="rh_hud_clog_clear" text="DÉGAG" />
+        <text name="rh_tut_clog_title" text="BOURRAGE CONVOYEUR" />
+        <text name="rh_tut_clog_msg" text="Une surcharge prolongée ou une récolte humide peut bloquer le convoyeur. Arrêtez-vous et maintenez Maj Droit + B pour inverser (en mode Réaliste, débourrez à pied avec Maj Droit + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Ralentissement auto bourrage (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Réduit automatiquement la vitesse d'avancement lorsque le bourrage dépasse 65% afin d'éviter un blocage complet à 100%." />
+        <text name="rh_speed_governor_mode_short" text="Mode du régulateur de vitesse" />
+        <text name="rh_speed_governor_mode_long" text="Choisit comment le limiteur de vitesse contrôle votre moissonneuse-batteuse : Adaptatif (Anticipation) analyse jusqu'à 9 m devant pour une conduite fluide sur toutes les machines, ou Selon le niveau ajuste la réponse de réactif (T1-T2) jusqu'à Anticipation (T3-T4)." />
+        <text name="rh_speed_governor_predictive" text="Adaptatif (Anticipation)" />
+        <text name="rh_speed_governor_tier_based" text="Selon le niveau" />
+        <text name="rh_setting_weed_slowdown_title" text="Protection vitesse (mauvaises herbes)" />
+        <text name="rh_setting_weed_slowdown_desc" text="Réduit légèrement la charge cible dans les mauvaises herbes denses et ralentit l'IA dès les alertes de bourrage (35-65%)." />
+        <text name="rh_clog_cab_prompt" text="Maintenez RShift+B pour inverser l'alimentation" />
+        <text name="rh_clog_reversing_title" text="Inversion de l'alimentation..." />
+        <text name="rh_warn_detected_mod" text="Mod(s) détecté(s) : %s" />
+        <text name="rh_warn_modified_functions" text="Fonction(s) modifiée(s) : %s" />
+        <text name="rh_moisture_source_title" text="Source d'humidité" />
+        <text name="rh_moisture_source_desc" text="Choisit le moteur d'humidité pour la physique de récolte. Intégré (RH) utilise le modèle à 3 couches (grain, tige/rosée, sol) avec microclimat. Synchro externe lit l'humidité du grain depuis un fournisseur compatible." />
+        <text name="rh_moisture_source_native" text="Intégré (RH)" />
+        <text name="rh_moisture_source_external" text="Synchro externe" />
+        <text name="rh_probe_action_grain" text="Mesurer l humidité du grain" />
+        <text name="rh_probe_action_soil" text="Sonder l humidité du sol" />
+        <text name="rh_probe_adv_dew" text="Forte rosée - éviter le broyeur" />
+        <text name="rh_probe_adv_optimal" text="Humidité optimale de récolte" />
+        <text name="rh_probe_adv_tune" text="Humide - ajustez rotor et grilles" />
+        <text name="rh_probe_adv_wait" text="Trop humide - attendre le séchage" />
+        <text name="rh_probe_aim_crop" text="Visez une culture, une moissonneuse ou une benne" />
+        <text name="rh_probe_fc_dry_at" text="Sec" />
+        <text name="rh_probe_fc_rain_soon" text="Pluie proche" />
+        <text name="rh_probe_fc_raining" text="Pluie" />
+        <text name="rh_probe_fc_ready" text="Prêt à récolter" />
+        <text name="rh_probe_fc_slow_dry" text="Séchage &gt; 18h" />
+        <text name="rh_probe_fc_wetting" text="Humidité en hausse" />
+        <text name="rh_probe_field_prefix" text="Champ" />
+        <text name="rh_probe_forecast_na" text="N/D" />
+        <text name="rh_probe_grain_function" text="Humidimètre à grain numérique pour cultures sur pied, moissonneuses et remorques." />
+        <text name="rh_probe_grain_name" text="RH ProGrain M1 (Humidimètre à grains)" />
+        <text name="rh_probe_hud_grain_title" text="RH PROGRAIN M1 (GRAIN)" />
+        <text name="rh_probe_hud_soil_title" text="RH TERRAPROBE S1 (SOL / ANDAIN)" />
+        <text name="rh_probe_lbl_dew" text="Paille / Rosée" />
+        <text name="rh_probe_lbl_drag" text="Résistance socs" />
+        <text name="rh_probe_lbl_limit" text="Seuil &lt;=" />
+        <text name="rh_probe_lbl_range" text="Plage sûre" />
+        <text name="rh_probe_lbl_micro" text="Microclimat" />
+        <text name="rh_probe_lbl_window" text="Fenêtre" />
+        <text name="rh_probe_micro_edge" text="Bordure" />
+        <text name="rh_probe_micro_hollow" text="Cuvette (humide)" />
+        <text name="rh_probe_micro_north" text="Versant nord" />
+        <text name="rh_probe_micro_open" text="Plein champ" />
+        <text name="rh_probe_micro_ridge" text="Crête (sèche)" />
+        <text name="rh_probe_micro_south" text="Versant sud" />
+        <text name="rh_probe_no_crop" text="Aucune culture détectée" />
+        <text name="rh_probe_soil_dry" text="Sol sec et ferme - arrachage facile" />
+        <text name="rh_probe_soil_function" text="Sonde portable pour l'humidité du sol (tubercules) ainsi que des andains et balles." />
+        <text name="rh_probe_soil_muddy" text="Boueux ! Forte résistance et risque de bourrage" />
+        <text name="rh_probe_soil_name" text="RH TerraProbe S1 (Sonde sol &amp; andains)" />
+        <text name="rh_probe_soil_optimal" text="Humidité du sol optimale pour racines" />
+        <text name="rh_probe_soil_sticky" text="Sol collant - accélérer les turbines" />
+        <text name="rh_probe_soiltype_loam" text="Limon" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Sable limoneux" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Limon sableux" />
+        <text name="rh_probe_soiltype_silty_clay" text="Argile limoneuse" />
+        <text name="rh_probe_topsoil" text="Sol superficiel" />
+        <text name="rh_probe_use_soil_probe" text="Racine : utiliser la sonde TerraProbe S1" />
+        <text name="rh_probe_dew_damp" text="Humide" />
+        <text name="rh_probe_dew_dry" text="Sec" />
+        <text name="rh_probe_dew_heavy" text="Forte rosée" />
+        <text name="rh_probe_lbl_crop" text="Culture" />
+        <text name="rh_probe_lbl_limit_trend" text="Seuil / Tend." />
+        <text name="rh_probe_lbl_location" text="Emplacement" />
+        <text name="rh_probe_unit_grain" text="HUMIDITÉ GRAIN" />
+        <text name="rh_probe_unit_soil" text="HUMIDITÉ SOL" />
+        <text name="rh_diag_cln_high_air" text="VENT FORT / PERTES SOUFFLAGE" />
+        <text name="rh_diag_cln_low_air" text="VENT FAIBLE / TAPIS DE MENUE PAILLE" />
+        <text name="rh_diag_cln_tight" text="GRILLES SERRÉES / RETOUR ÉLEVÉ" />
+        <text name="rh_diag_cln_wide" text="GRILLES LARGES / IMPURETÉS" />
+        <text name="rh_diag_optimal" text="OPTIMAL" />
+        <text name="rh_diag_sep_over" text="SURVITESSE / GRAINS CASSÉS" />
+        <text name="rh_diag_sep_under" text="BATTAGE FAIBLE / BOURRAGE" />
+        <text name="rh_diag_sep_wide" text="ÉCARTEMENT LARGE / IMPARTIAL" />
+        <text name="rh_probe_badge_damp" text="HUMIDE" />
+        <text name="rh_probe_badge_dry" text="SEC" />
+        <text name="rh_probe_badge_grain" text="GRAIN" />
+        <text name="rh_probe_badge_heavy_dew" text="FORTE ROSÉE" />
+        <text name="rh_probe_badge_muddy" text="BOUEUX" />
+        <text name="rh_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rh_probe_badge_soil" text="SOL" />
+        <text name="rh_probe_badge_soil_only" text="SOL UNIQUEMENT" />
+        <text name="rh_probe_badge_sticky" text="COLLANT" />
+        <text name="rh_probe_badge_too_wet" text="TROP HUMIDE" />
+        <text name="rh_probe_src_bale" text="Balle" />
+        <text name="rh_probe_src_combine" text="MOISSONNEUSE" />
+        <text name="rh_probe_src_trailer" text="REMORQUE" />
+        <text name="rh_probe_src_windrow" text="Andain" />
+        <text name="rh_probe_unit_crop" text="HUMIDITÉ CULTURE" />
+        <text name="rh_probe_unit_forage" text="HUMIDITÉ FOURRAGE" />
+        <text name="rh_probe_unit_windrow" text="HUMIDITÉ ANDAIN" />
+        <text name="rh_probe_unit_bale" text="HUMIDITÉ BALLE" />
+        <text name="rh_probe_empty_container" text="Le réservoir est vide" />
+        <text name="rh_probe_empty_hint" text="Aucun grain récolté à échantillonner à l'intérieur" />
+        <text name="rh_probe_no_stored_data" text="Aucune donnée d'humidité pour ce chargement" />
+        <text name="rh_tut_ext_moisture_title" text="MOD D'HUMIDITÉ EXTERNE DÉTECTÉ" />
+        <text name="rh_tut_ext_moisture_msg" text="Un mod d'humidité externe est actif dans cette partie. Realistic Harvesting utilise son propre moteur d'humidité par défaut ; pour synchroniser l'humidité du grain avec ce mod, réglez Source d'humidité sur 'Synchro externe' dans les paramètres du jeu." />
+        <text name="rh_tut_quality_title" text="QUALITÉ DU GRAIN &amp; CLASSES" />
+        <text name="rh_tut_quality_msg" text="Les céréales, racines, raisins et olives récoltés sont classés 1–4 (+5% / 0% / -8% / -16% à la vente) et mélangés dans les bennes et silos." />
+        <text name="rh_tut_strategies_title" text="CALIBRAGE COUPLÉ &amp; STRATÉGIES" />
+        <text name="rh_tut_strategies_msg" text="Rotor/contre-batteur et ventilateur/grilles interagissent : un battage serré réduit les pertes mais casse le grain ; plus d'air nettoie mieux mais souffle le grain. Tier 3 affiche +/- ; Tier 4 ajoute Équilibre, Qualité et Débit max avec Auto-Trim." />
+        <text name="rh_tut_probe_title" text="SONDE HUMIDITÉ &amp; QUALITÉ" />
+        <text name="rh_tut_probe_msg" text="Maintenez le clic gauche pour sonder cultures, trémies, bennes, silos, sol ou andains. La sonde à grains lit aussi la Classe, les Impuretés % et la Casse %." />
+        <text name="rh_tut_overdry_title" text="RISQUE DE SUR-SÉCHAGE" />
+        <text name="rh_tut_overdry_msg" text="L'humidité est sous le seuil minimal ! Le grain trop sec casse et s'égrène plus vite. Réduisez le rotor ou ouvrez légèrement le contre-batteur (Shift+K)." />
+        <text name="rh_tut_sticky_soil_title" text="SOL HUMIDE ET COLLANT" />
+        <text name="rh_tut_sticky_soil_msg" text="La terre humide colle aux racines, augmentant la tare et abaissant la classe. Attendez un sol plus sec ou augmentez la soufflerie et les rouleaux." />
+        <text name="rh_tut_contract_tier_title" text="MOISSONNEUSE DE CONTRAT" />
+        <text name="rh_tut_contract_tier_msg" text="Les machines louées en contrat disposent de leur propre pack électronique (Tier 1–4). Le grain de contrat est protégé des bonus/pénalités de qualité." />
+        <text name="rh_indep_launch_short" text="Démarrage indépendant de la barre" />
+        <text name="rh_indep_launch_long" text="Sépare l'activation de la barre de coupe de celle du batteur de la moissonneuse pour un contrôle indépendant." />
+        <text name="rh_probe_disabled_title" text="Système d'humidité désactivé" />
+        <text name="rh_probe_disabled_badge" text="DÉSACT." />
+        <text name="rh_probe_disabled_hint" text="Activez la simulation d'humidité dans les paramètres du jeu" />
+        <text name="rh_map_layer_crop" text="Humidité de surface" />
+        <text name="rh_map_layer_soil" text="Humidité du sol" />
+        <text name="rh_map_crop_tier_1" text="Sec / Favorable" />
+        <text name="rh_map_crop_tier_2" text="Modéré" />
+        <text name="rh_map_crop_tier_3" text="Humide / Rosée" />
+        <text name="rh_map_crop_tier_4" text="Mouillé" />
+        <text name="rh_map_crop_tier_5" text="Saturé" />
+        <text name="rh_map_soil_tier_1" text="Sol sec" />
+        <text name="rh_map_soil_tier_2" text="Sol optimal" />
+        <text name="rh_map_soil_tier_3" text="Sol humide" />
+        <text name="rh_map_soil_tier_4" text="Sol collant" />
+        <text name="rh_map_soil_tier_5" text="Boueux / Saturé" />
+        <text name="rh_map_crop_hint" text="Affiche l'humidité de surface des champs due à la rosée, à la pluie, au relief et aux pentes." />
+        <text name="rh_map_soil_hint" text="Affiche l'humidité du sol selon le relief, les pentes et les types de sol." />
+        <text name="rh_map_status_ready" text="Carte à jour" />
+        <text name="rh_map_status_updating" text="Mise à jour de la carte... %d%%" />
+        <text name="rh_map_status_disabled" text="La simulation d'humidité est désactivée dans les paramètres." />
+        <text name="rh_map_status_external" text="Source externe active pour le grain ; la carte affiche l'aperçu météo natif." />
+        <text name="rh_map_btn_refresh" text="Actualiser la carte" />
+        <text name="rh_map_probe_tip" text="Utilisez les sondes portatives sur place pour obtenir des pourcentages exacts." />
+        <text name="rh_map_cond_dry" text="Conditions : Sec &amp; Favorable" />
+        <text name="rh_map_cond_drying" text="Conditions : Séchage actif" />
+        <text name="rh_map_cond_dew" text="Conditions : Rosée en surface" />
+        <text name="rh_map_cond_rain" text="Conditions : Pluie / Humidification" />
+        <text name="rh_map_status_no_fields" text="Aucune donnée de champ détectée" />
+        <text name="rh_map_layer_fields" text="Mes champs" />
+        <text name="rh_map_fields_hint" text="Affiche les limites labourées réelles, les champs fusionnés, les parcelles créées et les contrats actifs." />
+        <text name="rh_map_fields_tip" text="Survolez un champ pour voir sa surface réelle, ses numéros et les cultures semées." />
+        <text name="rh_map_field_cat_single" text="Champ possédé" />
+        <text name="rh_map_field_cat_merged" text="Champs fusionnés" />
+        <text name="rh_map_field_cat_custom" text="Champ labouré" />
+        <text name="rh_map_field_cat_contract" text="Contrat actif" />
+        <text name="rh_map_inspector_title" text="INSPECTEUR DE CHAMP" />
+        <text name="rh_map_field_summary_title" text="Aperçu de la ferme" />
+        <text name="rh_map_fields_scanning" text="Analyse des champs... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d champs (%d fusionnés) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Survolez un champ en surbrillance pour inspecter surface et cultures." />
+        <text name="rh_map_field_custom_fmt" text="Champ créé #%d" />
+        <text name="rh_map_crop_state_ready" text="Mûr" />
+        <text name="rh_map_crop_state_growing" text="En croissance" />
+        <text name="rh_map_crop_state_cut" text="Récolté" />
+        <text name="rh_map_crop_state_withered" text="Fané" />
+        <text name="rh_map_crop_state_bare" text="Travaillé / Nu" />
+        <text name="rh_map_status_initializing" text="Initialisation de la carte..." />
+        <text name="rh_fields_contract_past" text="Contrat passé" />
+        <text name="rh_status_ended" text="Terminé" />
+        <text name="rh_col_type" text="Type" />
+        <text name="rh_fields_open_details" text="Ouvrir détails" />
+        <text name="rh_fields_back_to_list" text="Retour à la liste" />
+        <text name="rh_fields_crops_switcher" text="Cultures:" />
+        <text name="rh_fields_card_straw" text="PAILLE &amp; SOUS-PRODUITS" />
+        <text name="rh_fields_straw_status" text="État de la paille" />
+        <text name="rh_fields_straw_revenue" text="Marge paille" />
+        <text name="rh_fields_straw_collected" text="Masse récoltée" />
+        <text name="rh_fields_straw_pickup_area" text="Surface ramassée" />
+        <text name="rh_fields_straw_pickup_loss" text="Pertes ramassage" />
+        <text name="rh_fields_straw_state_collecting" text="En cours" />
+        <text name="rh_fields_straw_state_collected" text="Ramassée" />
+        <text name="rh_fields_straw_state_not_collected" text="Non ramassée" />
+        <text name="rh_fields_straw_state_expected" text="Attendue" />
+        <text name="rh_fields_straw_state_none" text="Sans paille" />
+        <text name="rh_fields_straw_inline" text="+Paille %s" />
+        <text name="rh_fields_straw_badge_collected" text="Paille" />
+        <text name="rh_fields_card_composition" text="COMPOSITION DU CHAMP" />
+        <text name="rh_fields_comp_type" text="Type de parcelle" />
+        <text name="rh_fields_comp_merged" text="Ensemble fusionné (%d champs)" />
+        <text name="rh_fields_comp_single" text="Parcelle unique" />
+        <text name="rh_fields_comp_custom" text="Parcelle labourée" />
+        <text name="rh_fields_comp_members" text="Champs inclus" />
+        <text name="rh_fields_comp_owner" text="Propriété" />
+        <text name="rh_fields_ops_log_title" text="JOURNAL DES OPÉRATIONS" />
+        <text name="rh_fields_op_harvest" text="Récolte" />
+        <text name="rh_fields_op_straw" text="Paille" />
+        <text name="rh_fields_no_ops" text="Aucune opération enregistrée pour cette culture" />
+        <text name="rh_fields_margin_split" text="Récolte : %s  |  Paille : %s" />
+        <text name="rh_fields_loss_short_speed" text="Vitesse" />
+        <text name="rh_fields_loss_short_settings" text="Réglages" />
+        <text name="rh_fields_loss_short_moisture" text="Humidité" />
+        <text name="rh_fields_loss_short_wear" text="Usure" />
+        <text name="rh_fields_loss_short_slope" text="Pente" />
+        <text name="rh_fields_all_crops" text="Toutes cultures" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Archivé" />
+        <text name="rh_fields_no_season_data" text="Aucune donnée pour cette saison" />
+        <text name="rh_hud_clog_rev" text="REV" />
+        <text name="rh_status_parked_offbase" text="Garé" />
+        <text name="rh_status_idle_offbase" text="Au ralenti" />
+        <text name="rh_probe_badge_overdry" text="TROP SEC" />
+        <text name="rh_probe_badge_frozen" text="GELÉ" />
+        <text name="rh_probe_adv_overdry" text="Trop sec! Risque d'égrenage et de casse - réduire rotor/ventilo ou attendre la rosée" />
+        <text name="rh_probe_soil_overdry" text="Sol très sec - mottes dures, traction accrue et casse des racines" />
+        <text name="rh_probe_soil_frozen" text="Sol gelé! Forte résistance des socs et risque élevé d'abîmer la récolte" />
+        <text name="rh_probe_fc_overdry" text="Trop sec - attendre la rosée" />
+        <text name="rh_probe_fc_frozen" text="Sol gelé - attendre le dégel" />
+        <text name="rh_probe_fc_safe_at" text="Optimal à" />
+        <text name="rh_map_cond_overdry" text="Conditions: Sécheresse / Trop sec" />
+        <text name="rh_map_cond_frozen" text="Conditions: Gel / Sol gelé" />
+        <text name="rh_setting_tier_prog_title" text="Progression des capteurs" />
+        <text name="rh_setting_tier_prog_desc" text="Détermine si les paliers électroniques débloquent les capteurs du HUD (Réaliste : T2 pertes &amp; pré-alerte, T3 humidité, rendement, débit &amp; mauvaises herbes) ou restent toujours visibles (Télémétrie libre)." />
+        <text name="rh_setting_tier_prog_realistic" text="Progression réaliste" />
+        <text name="rh_setting_tier_prog_free" text="Télémétrie libre" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Récolte" />
+        <text name="rh_oem_tab_settings" text="Réglages" />
+        <text name="rh_oem_tab_systems" text="Systèmes" />
+        <text name="rh_oem_tab_profiles" text="Profils" />
+        <text name="rh_oem_field" text="Champ" />
+        <text name="rh_oem_no_field" text="Champ --" />
+        <text name="rh_oem_crop" text="Culture" />
+        <text name="rh_oem_quick_settings" text="Réglages actuels" />
+        <text name="rh_oem_edit" text="Modifier &gt;" />
+        <text name="rh_oem_straw" text="Résidus" />
+        <text name="rh_oem_chopper" text="Broyeur" />
+        <text name="rh_oem_windrow" text="Andain (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Vitesse / Max" />
+        <text name="rh_oem_speed_eff" text="Eff. vitesse" />
+        <text name="rh_oem_clogging" text="Bourrage" />
+        <text name="rh_oem_reversing" text="Inversion..." />
+        <text name="rh_oem_reverse_btn" text="Inverser convoyeur (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Déchargement direct" />
+        <text name="rh_oem_bale" text="Balle" />
+        <text name="rh_oem_tank" text="Trémie" />
+        <text name="rh_oem_tank_na" text="Sans trémie" />
+        <text name="rh_oem_preset_custom" text="Manuel" />
+        <text name="rh_oem_preset_factory" text="Usine" />
+        <text name="rh_oem_change" text="Liste" />
+        <text name="rh_oem_dew" text="Rosée" />
+        <text name="rh_oem_soil" text="Sol" />
+        <text name="rh_oem_air" text="Air" />
+        <text name="rh_oem_dry_idx" text="Sécheresse" />
+        <text name="rh_oem_frost" text="Gel" />
+        <text name="rh_oem_monitor_work" text="Moniteur travail" />
+        <text name="rh_oem_monitor_loss" text="Moniteur pertes" />
+        <text name="rh_oem_req_t2" text="Niveau 2 requis" />
+        <text name="rh_oem_lbl_cal" text="Cal" />
+        <text name="rh_oem_lbl_env" text="Env" />
+        <text name="rh_oem_lbl_wear" text="Usure" />
+        <text name="rh_oem_lbl_load" text="Chg" />
+        <text name="rh_oem_sep_label" text="Séparation" />
+        <text name="rh_oem_cln_label" text="Nettoyage" />
+        <text name="rh_oem_wet_cap" text="Humide!" />
+        <text name="rh_oem_manual" text="MANUEL" />
+        <text name="rh_oem_moisture_3layer" text="Humidité &amp; météo (3 couches)" />
+        <text name="rh_oem_window" text="Échelle humidité" />
+        <text name="rh_oem_opt_short" text="Opt." />
+        <text name="rh_oem_forecast_18h" text="Prévision 18 h" />
+        <text name="rh_oem_fc_unavailable" text="Aucune prévision" />
+        <text name="rh_oem_fc_optimal" text="Prêt à récolter" />
+        <text name="rh_oem_fc_raining" text="Pluie en cours" />
+        <text name="rh_oem_fc_rain_in" text="Pluie dans" />
+        <text name="rh_oem_power_balance" text="Bilan puissance" />
+        <text name="rh_oem_p_base" text="Base" />
+        <text name="rh_oem_p_hdr" text="Barre" />
+        <text name="rh_oem_field_mech" text="Pente, herbes &amp; usure" />
+        <text name="rh_oem_roll_pitch" text="Roulis / Tang." />
+        <text name="rh_oem_wear_cutter" text="Usure barre" />
+        <text name="rh_oem_wear_thresher" text="Usure batteur" />
+        <text name="rh_oem_wear_unit" text="Usure unité" />
+        <text name="rh_oem_filter_all" text="Tous les profils" />
+        <text name="rh_oem_filter_crop" text="Culture active" />
+        <text name="rh_oem_no_profiles" text="Aucun profil enregistré." />
+        <text name="rh_oem_load" text="Charger" />
+        <text name="rh_oem_update" text="Maj" />
+        <text name="rh_oem_lock_t3_title" text="Pack Télémétrie requis (Niveau 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Améliorez à l'atelier pour humidité 3 couches, prévision 18 h et bilan HP." />
+        <text name="rh_oem_proc_grain" text="Battage" />
+        <text name="rh_oem_proc_forage" text="Hachage" />
+        <text name="rh_oem_proc_root" text="Séparation" />
+        <text name="rh_oem_proc_cotton" text="Broches" />
+        <text name="rh_oem_proc_grape" text="Secouage" />
+        <text name="rh_oem_proc_olive" text="Batteurs" />
+        <text name="rh_oem_status_opt" text="OPTIMAL" />
+        <text name="rh_oem_status_frozen" text="GELÉ" />
+        <text name="rh_oem_status_mud" text="BOUE" />
+        <text name="rh_oem_status_wet" text="MOUILLE" />
+        <text name="rh_oem_status_sticky" text="COLLANT" />
+        <text name="rh_oem_status_damp" text="HUMIDE" />
+        <text name="rh_oem_status_clods" text="MOTTES" />
+        <text name="rh_oem_status_dry" text="TROP SEC" />
+        <text name="rh_finance_quality_bonus" text="Prime de qualité du grain" />
+        <text name="rh_finance_quality_penalty" text="Réfaction de qualité du grain" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Classe de qualité" />
+        <text name="rh_quality_analytics_title" text="Qualité saisonnière et impact silo" />
+        <text name="rh_quality_elevator_impact" text="Prime / réfaction qualité (silo)" />
+        <text name="rh_quality_graded_sales" text="%d livraisons classées" />
+        <text name="rh_ui_btn_factory" text="Usine" />
+        <text name="rh_oem_badge_factory" text="USINE" />
+        <text name="rh_oem_base_tick" text="Base" />
+        <text name="rh_oem_advisor_t3" text="Conseiller [T3]" />
+        <text name="rh_adv_optimal" text="Réglages équilibrés pour cette parcelle" />
+        <text name="rh_adv_fan_up" text="Menue paille élevée : monter le vent." />
+        <text name="rh_adv_fan_dn" text="Perte soufflage : baisser le vent." />
+        <text name="rh_adv_rot_up" text="Battage insuffisant : monter le rotor" />
+        <text name="rh_adv_rot_dn" text="Grains cassés : baisser le rotor" />
+        <text name="rh_adv_conc_up" text="Grains pincés : ouvrir le contre-batteur" />
+        <text name="rh_adv_conc_dn" text="Épis non battus : resserrer le contre-b." />
+        <text name="rh_adv_up_open" text="Perte grille : ouvrir grille sup." />
+        <text name="rh_adv_up_close" text="Otons élevés : fermer grille sup." />
+        <text name="rh_adv_lo_open" text="Otons élevés : ouvrir grille inf." />
+        <text name="rh_adv_lo_close" text="Impuretés : fermer grille inf." />
+        <text name="rh_adv_root_fan_up" text="Terre élevée : monter le flux d'air" />
+        <text name="rh_adv_root_fan_dn" text="Perte excessive : réduire l'air" />
+        <text name="rh_adv_root_rot_up" text="Tubercules sales : accélérer rouleaux" />
+        <text name="rh_adv_root_rot_dn" text="Meurtrissures : ralentir rouleaux" />
+        <text name="rh_adv_root_fdr_up" text="Augmenter le débit d'alimentation" />
+        <text name="rh_adv_root_fdr_dn" text="Réduire la vitesse d'alimentation" />
+        <text name="rh_adv_spec_rot_up" text="Fruits restants : monter secoueur" />
+        <text name="rh_adv_spec_rot_dn" text="Fruits écrasés : baisser secoueur" />
+        <text name="rh_adv_spec_fan_up" text="Feuilles élevées : monter extracteur" />
+        <text name="rh_adv_spec_fan_dn" text="Expulsion fruits : baisser vent." />
+        <text name="rh_adv_spec_fdr_up" text="Accélérer le convoyeur" />
+        <text name="rh_adv_spec_fdr_dn" text="Ralentir le convoyeur" />
+        <text name="rh_adv_forage_up" text="Augmenter vitesse pour la biomasse" />
+        <text name="rh_adv_forage_dn" text="Réduire vitesse pour économiser CV" />
+        <text name="rh_probe_err_use_soil_probe" text="Racines : utiliser TerraProbe S1" />
+        <text name="rh_probe_adv_root_ok" text="Chargement propre dans les normes" />
+        <text name="rh_probe_adv_root_dirt" text="Trop de terre : monter vent. / rouleaux" />
+        <text name="rh_probe_adv_root_bruise" text="Meurtrissures élevées : réduire rouleaux" />
+        <text name="rh_probe_adv_root_mixed" text="Vérifier le flux d'air et les rouleaux" />
     </texts>
 </l10n>

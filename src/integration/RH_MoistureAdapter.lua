@@ -1,32 +1,32 @@
 -- ============================================================================
--- RHM_MoistureAdapter.lua
+-- RH_MoistureAdapter.lua
 -- Realistic Harvesting Mod - Moisture Facade & Optional External Provider Bridge
 -- ============================================================================
--- EN: Unified facade prioritizing the native 3-layer RHM_MoistureSystem engine
+-- EN: Unified facade prioritizing the native 3-layer RH_MoistureSystem engine
 --     (grain, stalk/dew, subsurface soil + spatial microclimate).
 --     When server setting `moistureSource == 2` (External Sync), safely synchronizes
 --     grain moisture readings from a detected external environmental moisture provider
 --     while preserving native soil and forage moisture channels.
--- UA: Єдиний фасад, що надає пріоритет власній 3-шаровій системі RHM_MoistureSystem
+-- UA: Єдиний фасад, що надає пріоритет власній 3-шаровій системі RH_MoistureSystem
 --     (зерно, стебло/роса, ґрунт + просторова мікрокліматика).
 --     При серверній опції `moistureSource == 2` (Зовнішня синхронізація) безпечно
 --     підтягує вологість зерна від зовнішнього провайдера, зберігаючи нативні канали
 --     вологості ґрунту та кормозбирачів.
 -- ============================================================================
 
-RHM_MoistureAdapter = {}
-RHM_MoistureAdapter.isActive = false
-RHM_MoistureAdapter.registeredProviders = {}
-RHM_MoistureAdapter._registrationCounter = 0
-RHM_MoistureAdapter._scratchSample = {}
-RHM_MoistureAdapter._providerCtx = {}
+RH_MoistureAdapter = {}
+RH_MoistureAdapter.isActive = false
+RH_MoistureAdapter.registeredProviders = {}
+RH_MoistureAdapter._registrationCounter = 0
+RH_MoistureAdapter._scratchSample = {}
+RH_MoistureAdapter._providerCtx = {}
 
 local function isFiniteNumber(val)
     return type(val) == "number" and val == val and val ~= math.huge and val ~= -math.huge
 end
 
 local function fillProviderCtx(x, z, preferFieldPosition, machineType, isPickup, vehicle, cropName, moistureMode)
-    local ctx = RHM_MoistureAdapter._providerCtx
+    local ctx = RH_MoistureAdapter._providerCtx
     ctx.x = x
     ctx.z = z
     ctx.preferFieldPosition = (preferFieldPosition == true)
@@ -53,10 +53,10 @@ local function providerSupportsChannel(provider, kind, mode)
     if provider == nil then
         return false
     end
-    if RHM_MoistureSystem ~= nil then
-        if mode == RHM_MoistureSystem.MODE_SOIL then
+    if RH_MoistureSystem ~= nil then
+        if mode == RH_MoistureSystem.MODE_SOIL then
             return kind == "api" and provider.supportsSoil == true
-        elseif mode == RHM_MoistureSystem.MODE_FORAGE then
+        elseif mode == RH_MoistureSystem.MODE_FORAGE then
             return kind == "api" and provider.supportsForage == true
         end
     end
@@ -64,10 +64,10 @@ local function providerSupportsChannel(provider, kind, mode)
 end
 
 local function notifyProviderChanged()
-    RHM_MoistureAdapter.getProvider()
+    RH_MoistureAdapter.getProvider()
     if g_currentMission ~= nil then
-        if RHMSettings ~= nil and RHMSettings.refreshAllCombineMoistureTelemetry ~= nil then
-            RHMSettings.refreshAllCombineMoistureTelemetry()
+        if RH_Settings ~= nil and RH_Settings.refreshAllCombineMoistureTelemetry ~= nil then
+            RH_Settings.refreshAllCombineMoistureTelemetry()
         end
     end
 end
@@ -98,9 +98,9 @@ local function sanitizeExternalLimit(val)
     return pct
 end
 
----Returns active server moisture source setting (1 = Built-in RHM, 2 = External Sync).
+---Returns active server moisture source setting (1 = Built-in RH, 2 = External Sync).
 ---@return number
-function RHM_MoistureAdapter.getMoistureSourceMode()
+function RH_MoistureAdapter.getMoistureSourceMode()
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     if settings and settings.moistureSource == 2 then
         return 2
@@ -108,9 +108,9 @@ function RHM_MoistureAdapter.getMoistureSourceMode()
     return 1
 end
 
----Returns the active native RHM_MoistureSystem instance if initialized.
+---Returns the active native RH_MoistureSystem instance if initialized.
 ---@return table|nil
-function RHM_MoistureAdapter.getNativeSystem()
+function RH_MoistureAdapter.getNativeSystem()
     return g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem or nil
 end
 
@@ -120,7 +120,7 @@ end
 ---@param providerOrNil table|nil
 ---@return boolean ok
 ---@return string|nil providerId
-function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
+function RH_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
     local id = nil
     local provider = nil
     if type(idOrProvider) == "string" then
@@ -135,13 +135,13 @@ function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
 
     if not hasSupportedProviderCallback(provider) then
         local msg = string.format(
-            "[RHM_MoistureAdapter] Ignoring invalid moisture provider '%s': expected a table with at least one supported callback.",
+            "[RH_MoistureAdapter] Ignoring invalid moisture provider '%s': expected a table with at least one supported callback.",
             tostring(id or "custom")
         )
         if Logging ~= nil and Logging.warning ~= nil then
             Logging.warning("%s", msg)
-        elseif rhm_log ~= nil then
-            rhm_log(msg)
+        elseif rh_log ~= nil then
+            rh_log(msg)
         end
         return false, nil
     end
@@ -155,11 +155,11 @@ function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
     end
 
     local priority = (type(provider.priority) == "number") and provider.priority or 100
-    RHM_MoistureAdapter._registrationCounter = RHM_MoistureAdapter._registrationCounter + 1
-    local counter = RHM_MoistureAdapter._registrationCounter
+    RH_MoistureAdapter._registrationCounter = RH_MoistureAdapter._registrationCounter + 1
+    local counter = RH_MoistureAdapter._registrationCounter
 
     local entry = nil
-    for _, existing in ipairs(RHM_MoistureAdapter.registeredProviders) do
+    for _, existing in ipairs(RH_MoistureAdapter.registeredProviders) do
         if existing.id == id then
             entry = existing
             break
@@ -170,7 +170,7 @@ function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
         entry.provider = provider
         entry.order = counter
     else
-        table.insert(RHM_MoistureAdapter.registeredProviders, {
+        table.insert(RH_MoistureAdapter.registeredProviders, {
             id = id,
             priority = priority,
             provider = provider,
@@ -178,7 +178,7 @@ function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
         })
     end
 
-    table.sort(RHM_MoistureAdapter.registeredProviders, function(a, b)
+    table.sort(RH_MoistureAdapter.registeredProviders, function(a, b)
         if a.priority ~= b.priority then
             return a.priority > b.priority
         end
@@ -186,19 +186,19 @@ function RHM_MoistureAdapter.registerProvider(idOrProvider, providerOrNil)
     end)
 
     notifyProviderChanged()
-    rhm_log(string.format("[OK] RHM_MoistureAdapter: Registered API moisture provider '%s' (priority=%d).", id, priority))
+    rh_log(string.format("[OK] RH_MoistureAdapter: Registered API moisture provider '%s' (priority=%d).", id, priority))
     return true, id
 end
 
 ---Unregisters a previously registered API moisture provider by ID or table reference.
 ---@param idOrProvider string|table
 ---@return boolean removed
-function RHM_MoistureAdapter.unregisterProvider(idOrProvider)
+function RH_MoistureAdapter.unregisterProvider(idOrProvider)
     if idOrProvider == nil then
         return false
     end
     local removed = false
-    local list = RHM_MoistureAdapter.registeredProviders
+    local list = RH_MoistureAdapter.registeredProviders
     for i = #list, 1, -1 do
         local entry = list[i]
         if entry.id == idOrProvider or entry.provider == idOrProvider then
@@ -208,7 +208,7 @@ function RHM_MoistureAdapter.unregisterProvider(idOrProvider)
     end
     if removed then
         notifyProviderChanged()
-        rhm_log(string.format("[OK] RHM_MoistureAdapter: Unregistered API moisture provider '%s'.", tostring(idOrProvider)))
+        rh_log(string.format("[OK] RH_MoistureAdapter: Unregistered API moisture provider '%s'.", tostring(idOrProvider)))
     end
     return removed
 end
@@ -216,8 +216,8 @@ end
 ---Returns the highest-priority registered API moisture provider and its ID, if any.
 ---@return table|nil provider
 ---@return string|nil providerId
-function RHM_MoistureAdapter.getRegisteredProvider()
-    local top = RHM_MoistureAdapter.registeredProviders[1]
+function RH_MoistureAdapter.getRegisteredProvider()
+    local top = RH_MoistureAdapter.registeredProviders[1]
     if top ~= nil then
         return top.provider, top.id
     end
@@ -226,9 +226,9 @@ end
 
 ---Returns a shallow list of all registered API moisture providers.
 ---@return table list
-function RHM_MoistureAdapter.getRegisteredProviders()
+function RH_MoistureAdapter.getRegisteredProviders()
     local result = {}
-    for _, entry in ipairs(RHM_MoistureAdapter.registeredProviders) do
+    for _, entry in ipairs(RH_MoistureAdapter.registeredProviders) do
         table.insert(result, {
             id = entry.id,
             priority = entry.priority,
@@ -242,55 +242,55 @@ end
 ---@return table|nil provider
 ---@return string|nil providerKind
 ---@return string|nil providerId
-function RHM_MoistureAdapter.getProvider()
-    local top = RHM_MoistureAdapter.registeredProviders[1]
+function RH_MoistureAdapter.getProvider()
+    local top = RH_MoistureAdapter.registeredProviders[1]
     if top ~= nil and top.provider ~= nil then
-        RHM_MoistureAdapter.isActive = true
+        RH_MoistureAdapter.isActive = true
         return top.provider, "api", top.id
     end
     local globalProvider = g_currentMission and g_currentMission.MoistureSystem
     if globalProvider ~= nil then
-        RHM_MoistureAdapter.isActive = true
+        RH_MoistureAdapter.isActive = true
         return globalProvider, "global", "MoistureSystem"
     end
     local grainProvider = g_currentMission and g_currentMission.gsaGrainMoisture
     if grainProvider ~= nil then
-        RHM_MoistureAdapter.isActive = true
+        RH_MoistureAdapter.isActive = true
         return grainProvider, "grain", "gsaGrainMoisture"
     end
-    RHM_MoistureAdapter.isActive = false
+    RH_MoistureAdapter.isActive = false
     return nil, nil, nil
 end
 
 ---Returns the currently effective moisture source kind, provider ID, and whether external sync is active.
----@return string sourceKind ("rhm", "api", "global", or "grain")
+---@return string sourceKind ("rh", "api", "global", or "grain")
 ---@return string providerId
 ---@return boolean isExternalActive
-function RHM_MoistureAdapter.getActiveSourceInfo()
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
-        local provider, kind, provId = RHM_MoistureAdapter.getProvider()
+function RH_MoistureAdapter.getActiveSourceInfo()
+    if RH_MoistureAdapter.getMoistureSourceMode() == 2 then
+        local provider, kind, provId = RH_MoistureAdapter.getProvider()
         if provider ~= nil then
             return kind, provId or kind, true
         end
     end
-    return "rhm", "rhm", false
+    return "rh", "rh", false
 end
 
 ---Returns true only when External Sync mode is explicitly selected AND an external provider is loaded.
 ---@return boolean
-function RHM_MoistureAdapter.isUsingExternalProvider()
-    if RHM_MoistureAdapter.getMoistureSourceMode() ~= 2 then
+function RH_MoistureAdapter.isUsingExternalProvider()
+    if RH_MoistureAdapter.getMoistureSourceMode() ~= 2 then
         return false
     end
-    local provider = RHM_MoistureAdapter.getProvider()
+    local provider = RH_MoistureAdapter.getProvider()
     return provider ~= nil
 end
 
 ---Returns true when an external moisture provider is responsible for moisture pricing/grading.
----API providers only suppress RHM moisture grading when External Sync (moistureSource == 2) is active.
+---API providers only suppress RH moisture grading when External Sync (moistureSource == 2) is active.
 ---@return boolean
-function RHM_MoistureAdapter.hasExternalPricingProvider()
-    local provider, kind = RHM_MoistureAdapter.getProvider()
+function RH_MoistureAdapter.hasExternalPricingProvider()
+    local provider, kind = RH_MoistureAdapter.getProvider()
     if provider == nil then
         return false
     end
@@ -298,7 +298,7 @@ function RHM_MoistureAdapter.hasExternalPricingProvider()
         return true
     end
     if kind == "api" then
-        return RHM_MoistureAdapter.getMoistureSourceMode() == 2
+        return RH_MoistureAdapter.getMoistureSourceMode() == 2
     end
     return false
 end
@@ -306,7 +306,7 @@ end
 ---Resolves crop value / moisture range table from active global external provider without hardcoding mod names.
 ---@param provider table
 ---@return table|nil cropValueMap
-function RHM_MoistureAdapter.getProviderCropValueMap(provider)
+function RH_MoistureAdapter.getProviderCropValueMap(provider)
     if provider == nil then
         return nil
     end
@@ -324,8 +324,8 @@ local function resolveFillTypeIndex(cropOrFillType)
         and g_fillTypeManager and g_fillTypeManager.getFillTypeIndexByName then
         local upper = cropOrFillType:upper()
         local idx = g_fillTypeManager:getFillTypeIndexByName(upper)
-        if not idx and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName then
-            local canonical = RHM_CombineSettingsDatabase:getCanonicalCropName(upper)
+        if not idx and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName then
+            local canonical = RH_CombineSettingsDatabase:getCanonicalCropName(upper)
             if canonical and canonical ~= upper then
                 idx = g_fillTypeManager:getFillTypeIndexByName(canonical)
             end
@@ -341,15 +341,15 @@ local function resolveCropContextFromVehicle(vehicle, fillType)
     local machineType = "grain"
     local isPickup = false
 
-    if vehicle and vehicle.spec_rhm_Combine then
-        local rhmSpec = vehicle.spec_rhm_Combine
-        machineType = rhmSpec.machineType or "grain"
-        isPickup = (rhmSpec.data and rhmSpec.data.isPickup == true) or false
-        if not fillTypeIdx and rhmSpec.lastFillType and rhmSpec.lastFillType ~= FillType.UNKNOWN and rhmSpec.lastFillType > 0 then
-            fillTypeIdx = rhmSpec.lastFillType
+    if vehicle and vehicle.spec_rh_Combine then
+        local rhSpec = vehicle.spec_rh_Combine
+        machineType = rhSpec.machineType or "grain"
+        isPickup = (rhSpec.data and rhSpec.data.isPickup == true) or false
+        if not fillTypeIdx and rhSpec.lastFillType and rhSpec.lastFillType ~= FillType.UNKNOWN and rhSpec.lastFillType > 0 then
+            fillTypeIdx = rhSpec.lastFillType
         end
-        if (not cropName or cropName == "" or cropName == "--") and rhmSpec.combineMemory then
-            cropName = rhmSpec.combineMemory.currentCrop
+        if (not cropName or cropName == "" or cropName == "--") and rhSpec.combineMemory then
+            cropName = rhSpec.combineMemory.currentCrop
         end
     end
 
@@ -362,13 +362,13 @@ local function resolveCropContextFromVehicle(vehicle, fillType)
 end
 
 ---Resolves upper acceptable harvest moisture limit (%) for a crop.
----Prioritizes native RHM_MoistureSystem profile; queries external provider only when External Sync is active.
+---Prioritizes native RH_MoistureSystem profile; queries external provider only when External Sync is active.
 ---@param cropName string|nil
 ---@param fillTypeIndex number|nil
 ---@param machineType string|nil
 ---@param isPickup boolean|nil
 ---@return number limitPct
-function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machineType, isPickup)
+function RH_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machineType, isPickup)
     local fillTypeIdx = resolveFillTypeIndex(fillTypeIndex) or resolveFillTypeIndex(cropName)
 
     local resolvedCrop = cropName
@@ -377,19 +377,19 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
         resolvedCrop = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIdx)
     end
 
-    local isExtMode = (RHM_MoistureAdapter.getMoistureSourceMode() == 2)
+    local isExtMode = (RH_MoistureAdapter.getMoistureSourceMode() == 2)
     local extProvider, extKind, extId = nil, nil, nil
     if isExtMode then
-        extProvider, extKind, extId = RHM_MoistureAdapter.getProvider()
+        extProvider, extKind, extId = RH_MoistureAdapter.getProvider()
     end
 
     -- Protect subterranean root crops and whole-crop forage choppers from grain-style external overrides
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
     local profile = nil
     if nativeSys ~= nil and nativeSys.resolveCropProfile ~= nil then
         profile = nativeSys:resolveCropProfile(resolvedCrop, machineType, isPickup)
         if profile ~= nil and profile.limit ~= nil
-            and (profile.mode == RHM_MoistureSystem.MODE_SOIL or profile.mode == RHM_MoistureSystem.MODE_FORAGE)
+            and (profile.mode == RH_MoistureSystem.MODE_SOIL or profile.mode == RH_MoistureSystem.MODE_FORAGE)
             and not (isExtMode and providerSupportsChannel(extProvider, extKind, profile.mode)) then
             return profile.limit
         end
@@ -406,7 +406,7 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
                 return safeLim
             end
         elseif extKind == "global" and fillTypeIdx ~= nil then
-            local cvm = RHM_MoistureAdapter.getProviderCropValueMap(extProvider)
+            local cvm = RH_MoistureAdapter.getProviderCropValueMap(extProvider)
             if cvm ~= nil and type(cvm.getIdealRange) == "function" then
                 local _, idealMax = cvm.getIdealRange(fillTypeIdx)
                 if idealMax == nil and type(extProvider.getBaseCropFillType) == "function" then
@@ -439,8 +439,8 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
     end
 
     if type(resolvedCrop) == "string" and resolvedCrop ~= "" and resolvedCrop ~= "--" and resolvedCrop ~= "UNKNOWN"
-        and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getSettingsForCrop then
-        local settings = RHM_CombineSettingsDatabase:getSettingsForCrop(resolvedCrop, nil)
+        and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getSettingsForCrop then
+        local settings = RH_CombineSettingsDatabase:getSettingsForCrop(resolvedCrop, nil)
         if settings and settings.moistureLimit then
             return settings.moistureLimit
         end
@@ -450,18 +450,18 @@ function RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIndex, machi
 end
 
 ---Logs moisture engine mode and any detected external moisture provider on mission load.
-function RHM_MoistureAdapter.initialize()
-    local provider, kind, provId = RHM_MoistureAdapter.getProvider()
-    local modeStr = (RHM_MoistureAdapter.getMoistureSourceMode() == 2) and "External Sync" or "Built-in (RHM)"
+function RH_MoistureAdapter.initialize()
+    local provider, kind, provId = RH_MoistureAdapter.getProvider()
+    local modeStr = (RH_MoistureAdapter.getMoistureSourceMode() == 2) and "External Sync" or "Built-in (RH)"
     if provider ~= nil then
-        rhm_log(string.format(
-            "[OK] RHM_MoistureAdapter: Mode=%s | External environmental moisture provider detected (%s:%s).",
+        rh_log(string.format(
+            "[OK] RH_MoistureAdapter: Mode=%s | External environmental moisture provider detected (%s:%s).",
             modeStr,
             tostring(kind),
             tostring(provId)
         ))
     else
-        rhm_log(string.format("[OK] RHM_MoistureAdapter: Mode=%s | Native 3-layer RHM_MoistureSystem active.", modeStr))
+        rh_log(string.format("[OK] RH_MoistureAdapter: Mode=%s | Native 3-layer RH_MoistureSystem active.", modeStr))
     end
 end
 
@@ -470,8 +470,8 @@ end
 ---@param fillType number|string The FS25 fill type enum or name
 ---@param fillUnitIndex number|nil Optional fill unit index
 ---@return number|nil Moisture percentage (0.0 to 100.0) or nil if unavailable
-function RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType, fillUnitIndex)
-    local provider, kind = RHM_MoistureAdapter.getProvider()
+function RH_MoistureAdapter.getObjectMoisture(vehicle, fillType, fillUnitIndex)
+    local provider, kind = RH_MoistureAdapter.getProvider()
     if provider == nil or not vehicle then return nil end
 
     if kind == "api" then
@@ -580,10 +580,10 @@ end
 
 -- Queries ONLY an active external moisture provider at world (x, z); returns nil if none or unavailable.
 local function queryExternalPositionMoisture(x, z, cropName, fillTypeIdx, machineType, isPickup, vehicle, moistureMode)
-    if type(x) ~= "number" or type(z) ~= "number" or RHM_MoistureAdapter.getMoistureSourceMode() ~= 2 then
+    if type(x) ~= "number" or type(z) ~= "number" or RH_MoistureAdapter.getMoistureSourceMode() ~= 2 then
         return nil
     end
-    local provider, kind = RHM_MoistureAdapter.getProvider()
+    local provider, kind = RH_MoistureAdapter.getProvider()
     if provider ~= nil and kind == "api" and type(provider.getMoistureAtPosition) == "function" then
         local ftIdx = resolveFillTypeIndex(fillTypeIdx) or resolveFillTypeIndex(cropName)
         local ctx = fillProviderCtx(x, z, true, machineType, isPickup == true, vehicle, cropName, moistureMode or "grain")
@@ -616,12 +616,12 @@ local function queryExternalPositionMoisture(x, z, cropName, fillTypeIdx, machin
 end
 
 ---Fetches moisture level at a specific world coordinate from an external provider (when External Sync is enabled)
----or from the native RHM_MoistureSystem.
+---or from the native RH_MoistureSystem.
 ---@param x number X coordinate
 ---@param z number Z coordinate
 ---@param cropName string|nil Optional crop name for native sampling
 ---@return number|nil Moisture percentage (0.0 to 100.0)
-function RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
+function RH_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
     if not x or not z then return nil end
 
     local extM = queryExternalPositionMoisture(x, z, cropName)
@@ -629,7 +629,7 @@ function RHM_MoistureAdapter.getMoistureAtPosition(x, z, cropName)
         return extM
     end
 
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
     if nativeSys ~= nil then
         local sample = nativeSys:sampleAt(x, z, cropName or "WHEAT", "grain", false)
         return sample and sample.primaryMoisturePct or nil
@@ -642,7 +642,7 @@ end
 ---UA: Отримує поточний час доби в годинах (0.0 - 24.0) та статус опадів (чи йде дощ).
 ---@return number dayTimeHours Current hour in mission time (default 12.0)
 ---@return boolean isRaining True if precipitation is currently active
-function RHM_MoistureAdapter.getEnvironmentContext()
+function RH_MoistureAdapter.getEnvironmentContext()
     local dayTimeHours = 12.0
     local isRaining = false
     if g_currentMission and g_currentMission.environment then
@@ -653,22 +653,22 @@ function RHM_MoistureAdapter.getEnvironmentContext()
         end
         local weather = g_currentMission.environment.weather
         if weather and weather.getIsRaining
-            and (not RHM_MoistureSystem or not RHM_MoistureSystem.isNativeWeatherReady or RHM_MoistureSystem.isNativeWeatherReady(weather)) then
+            and (not RH_MoistureSystem or not RH_MoistureSystem.isNativeWeatherReady or RH_MoistureSystem.isNativeWeatherReady(weather)) then
             isRaining = weather:getIsRaining()
         end
     end
     return dayTimeHours, isRaining
 end
 
----EN: Fallback diurnal moisture estimator (used only if RHM_MoistureSystem is not yet instantiated).
----UA: Резервний розрахунок добової вологості (лише якщо RHM_MoistureSystem ще не створено).
+---EN: Fallback diurnal moisture estimator (used only if RH_MoistureSystem is not yet instantiated).
+---UA: Резервний розрахунок добової вологості (лише якщо RH_MoistureSystem ще не створено).
 ---@param dayTimeHours number|nil
 ---@param isRaining boolean|nil
 ---@param cropMoistureLimit number|nil
 ---@return number moisturePct
-function RHM_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, cropMoistureLimit)
+function RH_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, cropMoistureLimit)
     if dayTimeHours == nil or isRaining == nil then
-        local envHours, envRain = RHM_MoistureAdapter.getEnvironmentContext()
+        local envHours, envRain = RH_MoistureAdapter.getEnvironmentContext()
         dayTimeHours = dayTimeHours or envHours
         if isRaining == nil then
             isRaining = envRain
@@ -699,15 +699,15 @@ end
 ---@return number|nil x
 ---@return number|nil z
 ---@return table|nil activeCutter
-function RHM_MoistureAdapter.resolveSamplingPosition(vehicle)
+function RH_MoistureAdapter.resolveSamplingPosition(vehicle)
     if not vehicle then
         return nil, nil, nil
     end
 
     local activeCutter = nil
-    if rhm_Combine and rhm_Combine.getAllAttachedCutters then
-        local spec = vehicle.spec_rhm_Combine
-        local cutters = rhm_Combine.getAllAttachedCutters(vehicle, spec and spec._attachedCuttersBuffer)
+    if RH_Combine and RH_Combine.getAllAttachedCutters then
+        local spec = vehicle.spec_rh_Combine
+        local cutters = RH_Combine.getAllAttachedCutters(vehicle, spec and spec._attachedCuttersBuffer)
         local fallbackCutter = nil
         for cutter, _ in pairs(cutters) do
             if cutter then
@@ -761,7 +761,7 @@ end
 local function queryExternalVehicleMoisture(
     vehicle, fillType, cropName, preferFieldPosition, cx, cz, activeCutter, machineType, isPickup, moistureMode
 )
-    local provider, kind = RHM_MoistureAdapter.getProvider()
+    local provider, kind = RH_MoistureAdapter.getProvider()
     if provider == nil or vehicle == nil then
         return nil
     end
@@ -787,7 +787,7 @@ local function queryExternalVehicleMoisture(
             end
         end
         if type(provider.getObjectMoisture) == "function" then
-            local objM = RHM_MoistureAdapter.getObjectMoisture(vehicle, ftIdx, nil)
+            local objM = RH_MoistureAdapter.getObjectMoisture(vehicle, ftIdx, nil)
             if objM ~= nil then
                 return objM
             end
@@ -829,7 +829,7 @@ local function queryExternalVehicleMoisture(
         end
 
         if fillType and fillType ~= FillType.UNKNOWN then
-            local objM = RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
+            local objM = RH_MoistureAdapter.getObjectMoisture(vehicle, fillType)
             if objM ~= nil then
                 return objM
             end
@@ -858,7 +858,7 @@ local function queryExternalVehicleMoisture(
                 end
             end
         end
-        local objM = RHM_MoistureAdapter.getObjectMoisture(vehicle, fillType)
+        local objM = RH_MoistureAdapter.getObjectMoisture(vehicle, fillType)
         if objM and objM > 0 then
             return objM
         end
@@ -875,26 +875,26 @@ end
 ---@param fillType number|string|nil
 ---@param preferFieldPosition boolean|nil
 ---@return table sample
-function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, preferFieldPosition)
-    local target = out or RHM_MoistureAdapter._scratchSample
+function RH_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, preferFieldPosition)
+    local target = out or RH_MoistureAdapter._scratchSample
     local cropName, fillTypeIdx, machineType, isPickup = resolveCropContextFromVehicle(vehicle, fillType)
-    local cx, cz, activeCutter = RHM_MoistureAdapter.resolveSamplingPosition(vehicle)
+    local cx, cz, activeCutter = RH_MoistureAdapter.resolveSamplingPosition(vehicle)
 
     if activeCutter ~= nil and ((activeCutter.spec_cutter and activeCutter.spec_cutter.useWindrow) or activeCutter.spec_pickup ~= nil) then
         isPickup = true
     end
 
-    if preferFieldPosition == nil and vehicle ~= nil and rhm_Combine ~= nil and rhm_Combine.getIsCutterWorking ~= nil then
-        preferFieldPosition = (rhm_Combine.getIsCutterWorking(vehicle) == true)
+    if preferFieldPosition == nil and vehicle ~= nil and RH_Combine ~= nil and RH_Combine.getIsCutterWorking ~= nil then
+        preferFieldPosition = (RH_Combine.getIsCutterWorking(vehicle) == true)
     end
 
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
     if nativeSys ~= nil then
         nativeSys:sampleInto(target, cx, cz, cropName, machineType, isPickup)
     else
-        local dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
-        local limit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
-        local fallbackM = RHM_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, limit)
+        local dayTimeHours, isRaining = RH_MoistureAdapter.getEnvironmentContext()
+        local limit = RH_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
+        local fallbackM = RH_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, limit)
         target.primaryMoisturePct = fallbackM
         target.moistureMode = (machineType == "root") and "soil" or "grain"
         target.moistureLimitPct = limit
@@ -914,13 +914,13 @@ function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, p
         target.trendPerHour = 0.0
         target.microTag = "flat"
         target.isRaining = isRaining
-        target.source = "rhm"
+        target.source = "rh"
     end
 
     -- Optional External Sync: apply external provider readings ONLY when explicitly enabled in server settings.
-    -- Native RHM soil & forage layers remain protected unless an API provider opts in via supportsSoil/supportsForage.
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
-        local provider, kind = RHM_MoistureAdapter.getProvider()
+    -- Native RH soil & forage layers remain protected unless an API provider opts in via supportsSoil/supportsForage.
+    if RH_MoistureAdapter.getMoistureSourceMode() == 2 then
+        local provider, kind = RH_MoistureAdapter.getProvider()
         if provider ~= nil and providerSupportsChannel(provider, kind, target.moistureMode) then
             local extM = queryExternalVehicleMoisture(
                 vehicle,
@@ -936,15 +936,15 @@ function RHM_MoistureAdapter.sampleVehicleMoistureInto(out, vehicle, fillType, p
             )
             if extM ~= nil and extM > 0.1 then
                 target.primaryMoisturePct = extM
-                if RHM_MoistureSystem ~= nil and target.moistureMode == RHM_MoistureSystem.MODE_SOIL then
+                if RH_MoistureSystem ~= nil and target.moistureMode == RH_MoistureSystem.MODE_SOIL then
                     target.soilMoisturePct = extM
                 else
                     target.grainMoisturePct = extM
                 end
-                local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
+                local extLim = RH_MoistureAdapter.getCropMoistureLimit(cropName, fillTypeIdx, machineType, isPickup)
                 target.moistureLimitPct = extLim
                 if (kind == "api" and type(provider.getCropMoistureMinDry) == "function") or kind == "global" then
-                    target.moistureMinDryPct = RHM_MoistureAdapter.getCropMoistureMinDry(cropName, fillTypeIdx, machineType, isPickup)
+                    target.moistureMinDryPct = RH_MoistureAdapter.getCropMoistureMinDry(cropName, fillTypeIdx, machineType, isPickup)
                 end
                 if (target.moistureMinDryPct or 0) > 0 and extLim and target.moistureMinDryPct >= (extLim - 1.5) then
                     target.moistureMinDryPct = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
@@ -959,17 +959,17 @@ end
 
 ---EN: Samples complete 3-layer moisture & microclimate state at world (x, z) into `out` (zero allocations when reused).
 ---    Respects Moisture Source setting: applies external grain moisture & limit when External Sync is active.
-function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType, isPickup, fillTypeIdx)
-    local target = out or RHM_MoistureAdapter._scratchSample
+function RH_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType, isPickup, fillTypeIdx)
+    local target = out or RH_MoistureAdapter._scratchSample
     local resolvedIdx = resolveFillTypeIndex(fillTypeIdx) or resolveFillTypeIndex(cropName)
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
 
     if nativeSys ~= nil then
         nativeSys:sampleInto(target, x, z, cropName, machineType, isPickup)
     else
-        local dayTimeHours, isRaining = RHM_MoistureAdapter.getEnvironmentContext()
-        local limit = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
-        local fallbackM = RHM_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, limit)
+        local dayTimeHours, isRaining = RH_MoistureAdapter.getEnvironmentContext()
+        local limit = RH_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+        local fallbackM = RH_MoistureAdapter.calculateAmbientMoisture(dayTimeHours, isRaining, limit)
         target.primaryMoisturePct = fallbackM
         target.moistureMode = (machineType == "root") and "soil" or "grain"
         target.moistureLimitPct = limit
@@ -989,11 +989,11 @@ function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType
         target.trendPerHour = 0.0
         target.microTag = "flat"
         target.isRaining = isRaining
-        target.source = "rhm"
+        target.source = "rh"
     end
 
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 and x ~= nil and z ~= nil then
-        local provider, kind = RHM_MoistureAdapter.getProvider()
+    if RH_MoistureAdapter.getMoistureSourceMode() == 2 and x ~= nil and z ~= nil then
+        local provider, kind = RH_MoistureAdapter.getProvider()
         if provider ~= nil and providerSupportsChannel(provider, kind, target.moistureMode) then
             local extM = nil
             if isPickup == true and kind == "global" and resolvedIdx ~= nil then
@@ -1008,15 +1008,15 @@ function RHM_MoistureAdapter.samplePositionInto(out, x, z, cropName, machineType
             end
             if extM ~= nil then
                 target.primaryMoisturePct = extM
-                if RHM_MoistureSystem ~= nil and target.moistureMode == RHM_MoistureSystem.MODE_SOIL then
+                if RH_MoistureSystem ~= nil and target.moistureMode == RH_MoistureSystem.MODE_SOIL then
                     target.soilMoisturePct = extM
                 else
                     target.grainMoisturePct = extM
                 end
-                local extLim = RHM_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
+                local extLim = RH_MoistureAdapter.getCropMoistureLimit(cropName, resolvedIdx, machineType, isPickup)
                 target.moistureLimitPct = extLim
                 if (kind == "api" and type(provider.getCropMoistureMinDry) == "function") or kind == "global" then
-                    target.moistureMinDryPct = RHM_MoistureAdapter.getCropMoistureMinDry(cropName, resolvedIdx, machineType, isPickup)
+                    target.moistureMinDryPct = RH_MoistureAdapter.getCropMoistureMinDry(cropName, resolvedIdx, machineType, isPickup)
                 end
                 if (target.moistureMinDryPct or 0) > 0 and extLim and target.moistureMinDryPct >= (extLim - 1.5) then
                     target.moistureMinDryPct = (extLim >= 6.5) and math.max(0.0, extLim - 2.5) or 0.0
@@ -1034,11 +1034,11 @@ end
 ---@param vehicle table|nil
 ---@param fillType number|string|nil
 ---@return number|nil moisturePct
-function RHM_MoistureAdapter.getLiveFieldMoisture(vehicle, fillType)
+function RH_MoistureAdapter.getLiveFieldMoisture(vehicle, fillType)
     if vehicle == nil then
         return nil
     end
-    local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(RHM_MoistureAdapter._scratchSample, vehicle, fillType, true)
+    local sample = RH_MoistureAdapter.sampleVehicleMoistureInto(RH_MoistureAdapter._scratchSample, vehicle, fillType, true)
     return sample and sample.primaryMoisturePct or nil
 end
 
@@ -1048,8 +1048,8 @@ end
 ---@param fillType number|string|nil
 ---@param preferFieldPosition boolean|nil
 ---@return number moisturePct
-function RHM_MoistureAdapter.getStandingCropMoisture(vehicle, fillType, preferFieldPosition)
-    local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(RHM_MoistureAdapter._scratchSample, vehicle, fillType, preferFieldPosition)
+function RH_MoistureAdapter.getStandingCropMoisture(vehicle, fillType, preferFieldPosition)
+    local sample = RH_MoistureAdapter.sampleVehicleMoistureInto(RH_MoistureAdapter._scratchSample, vehicle, fillType, preferFieldPosition)
     return (sample and sample.primaryMoisturePct) or 14.0
 end
 
@@ -1058,19 +1058,19 @@ end
 ---@param vehicle table|nil
 ---@param fillType number|string|nil
 ---@return table|nil forecast
-function RHM_MoistureAdapter.getHarvestWindowForecast(vehicle, fillType)
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+function RH_MoistureAdapter.getHarvestWindowForecast(vehicle, fillType)
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
     if nativeSys == nil or vehicle == nil then
         return nil
     end
     local cropName, _, machineType, isPickup = resolveCropContextFromVehicle(vehicle, fillType)
-    local cx, cz, activeCutter = RHM_MoistureAdapter.resolveSamplingPosition(vehicle)
+    local cx, cz, activeCutter = RH_MoistureAdapter.resolveSamplingPosition(vehicle)
     if activeCutter ~= nil and ((activeCutter.spec_cutter and activeCutter.spec_cutter.useWindrow) or activeCutter.spec_pickup ~= nil) then
         isPickup = true
     end
     local overridePct, overrideLimit = nil, nil
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
-        local sample = RHM_MoistureAdapter.sampleVehicleMoistureInto(RHM_MoistureAdapter._scratchSample, vehicle, fillType, nil)
+    if RH_MoistureAdapter.getMoistureSourceMode() == 2 then
+        local sample = RH_MoistureAdapter.sampleVehicleMoistureInto(RH_MoistureAdapter._scratchSample, vehicle, fillType, nil)
         if sample ~= nil and sample.source == "external" then
             overridePct = sample.primaryMoisturePct
             overrideLimit = sample.moistureLimitPct
@@ -1086,7 +1086,7 @@ end
 ---@param machineType string|nil
 ---@param isPickup boolean|nil
 ---@return number minDryPct
-function RHM_MoistureAdapter.getCropMoistureMinDry(cropName, fillType, machineType, isPickup)
+function RH_MoistureAdapter.getCropMoistureMinDry(cropName, fillType, machineType, isPickup)
     local resolvedName = cropName
     local resolvedIdx = resolveFillTypeIndex(fillType) or resolveFillTypeIndex(cropName)
     if (resolvedName == nil or resolvedName == "") and resolvedIdx ~= nil and g_fillTypeManager ~= nil then
@@ -1094,14 +1094,14 @@ function RHM_MoistureAdapter.getCropMoistureMinDry(cropName, fillType, machineTy
         resolvedName = ft and ft.name or nil
     end
 
-    local nativeSys = RHM_MoistureAdapter.getNativeSystem()
+    local nativeSys = RH_MoistureAdapter.getNativeSystem()
     local profile = nil
     if nativeSys ~= nil and nativeSys.resolveCropProfile ~= nil then
         profile = nativeSys:resolveCropProfile(resolvedName, machineType, isPickup)
     end
 
-    if RHM_MoistureAdapter.getMoistureSourceMode() == 2 then
-        local provider, kind = RHM_MoistureAdapter.getProvider()
+    if RH_MoistureAdapter.getMoistureSourceMode() == 2 then
+        local provider, kind = RH_MoistureAdapter.getProvider()
         local mode = (profile ~= nil and profile.mode) or "grain"
         if provider ~= nil and kind == "api"
             and type(provider.getCropMoistureMinDry) == "function"
@@ -1115,7 +1115,7 @@ function RHM_MoistureAdapter.getCropMoistureMinDry(cropName, fillType, machineTy
         elseif provider ~= nil and kind == "global"
             and resolvedIdx ~= nil
             and providerSupportsChannel(provider, kind, mode) then
-            local cvm = RHM_MoistureAdapter.getProviderCropValueMap(provider)
+            local cvm = RH_MoistureAdapter.getProviderCropValueMap(provider)
             if cvm ~= nil and type(cvm.getIdealRange) == "function" then
                 local idealMin = cvm.getIdealRange(resolvedIdx)
                 if idealMin == nil and type(provider.getBaseCropFillType) == "function" then

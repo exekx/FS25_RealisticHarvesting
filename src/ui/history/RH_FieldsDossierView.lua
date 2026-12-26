@@ -1,12 +1,12 @@
--- EN: In-place Field Dossier drill-down view, crop cluster pills, and operations log for RHM_HarvestHistoryFields.
--- UA: Вбудоване досьє поля, перемикання культур кластера та журнал операцій для RHM_HarvestHistoryFields.
+-- EN: In-place Field Dossier drill-down view, crop cluster pills, and operations log for RH_HarvestHistoryFields.
+-- UA: Вбудоване досьє поля, перемикання культур кластера та журнал операцій для RH_HarvestHistoryFields.
 
-local COLOR_PROFIT  = RHM_UIColors.GREEN
-local COLOR_WARN    = RHM_UIColors.ORANGE
-local COLOR_NEUTRAL = RHM_UIColors.WHITE
-local COLOR_DIM     = RHM_UIColors.GRAY
-local COLOR_YELLOW  = RHM_UIColors.YELLOW
-local COLOR_CYAN    = RHM_UIColors.CYAN
+local COLOR_PROFIT  = RH_UIColors.GREEN
+local COLOR_WARN    = RH_UIColors.ORANGE
+local COLOR_NEUTRAL = RH_UIColors.WHITE
+local COLOR_DIM     = RH_UIColors.GRAY
+local COLOR_YELLOW  = RH_UIColors.YELLOW
+local COLOR_CYAN    = RH_UIColors.CYAN
 
 local FALLBACK_STRAW_CROPS = {
     WHEAT = true,
@@ -18,8 +18,8 @@ local FALLBACK_STRAW_CROPS = {
 }
 
 local safeL10n = RH_UIWidgets.tr
-local formatMoneySigned = RHM_UnitConverter.formatMoneySigned
-local formatDurationStr = RHM_UnitConverter.formatDurationStr
+local formatMoneySigned = RH_UnitConverter.formatMoneySigned
+local formatDurationStr = RH_UnitConverter.formatDurationStr
 
 local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     if not btn then return end
@@ -39,20 +39,20 @@ local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     end
 end
 
-local formatCropDisplayName = RHM_HarvestHistoryFields._formatCropDisplayName
-local resolveCropPricePerLiter = RHM_HarvestHistoryFields._resolveCropPricePerLiter
-local resolveCropDensity = RHM_HarvestHistoryFields._resolveCropDensity
-local isStrawRecordCrop = RHM_HarvestHistoryFields._isStrawRecordCrop
-local isStrawProducingCrop = RHM_HarvestHistoryFields._isStrawProducingCrop
-local buildFieldBaseLabel = RHM_HarvestHistoryFields._buildFieldBaseLabel
-local buildTypeBadge = RHM_HarvestHistoryFields._buildTypeBadge
-local buildCombineDisplayNames = RHM_HarvestHistoryFields._buildCombineDisplayNames
+local formatCropDisplayName = RH_HarvestHistoryFields._formatCropDisplayName
+local resolveCropPricePerLiter = RH_HarvestHistoryFields._resolveCropPricePerLiter
+local resolveCropDensity = RH_HarvestHistoryFields._resolveCropDensity
+local isStrawRecordCrop = RH_HarvestHistoryFields._isStrawRecordCrop
+local isStrawProducingCrop = RH_HarvestHistoryFields._isStrawProducingCrop
+local buildFieldBaseLabel = RH_HarvestHistoryFields._buildFieldBaseLabel
+local buildTypeBadge = RH_HarvestHistoryFields._buildTypeBadge
+local buildCombineDisplayNames = RH_HarvestHistoryFields._buildCombineDisplayNames
 
-function RHM_HarvestHistoryFields:isDetailOpen()
+function RH_HarvestHistoryFields:isDetailOpen()
     return self.isDetailMode == true
 end
 
-function RHM_HarvestHistoryFields:applyViewVisibility()
+function RH_HarvestHistoryFields:applyViewVisibility()
     if self.fieldsListPanel and self.fieldsListPanel.setVisible then
         self.fieldsListPanel:setVisible(not self.isDetailMode)
     end
@@ -65,7 +65,7 @@ function RHM_HarvestHistoryFields:applyViewVisibility()
     end
 end
 
-function RHM_HarvestHistoryFields:closeDetail()
+function RH_HarvestHistoryFields:closeDetail()
     if not self.isDetailMode then
         return
     end
@@ -83,7 +83,7 @@ end
 
 
 
-function RHM_HarvestHistoryFields:updateOpenDetailsButtonState()
+function RH_HarvestHistoryFields:updateOpenDetailsButtonState()
     if self.btnOpenDetails and self.btnOpenDetails.setDisabled then
         local entry = self.fieldsData[self.selectedIndex]
         local canOpen = (entry ~= nil) and (not entry.isEmpty)
@@ -92,7 +92,7 @@ function RHM_HarvestHistoryFields:updateOpenDetailsButtonState()
 end
 
 
-function RHM_HarvestHistoryFields:openDetailForItem(item, preserveScope)
+function RH_HarvestHistoryFields:openDetailForItem(item, preserveScope)
     if not item or item.isEmpty then
         return
     end
@@ -133,16 +133,16 @@ function RHM_HarvestHistoryFields:openDetailForItem(item, preserveScope)
     self:populateDetailView()
 end
 
-function RHM_HarvestHistoryFields:populateEmptySeasonDetail(sys, isLossEnabled)
+function RH_HarvestHistoryFields:populateEmptySeasonDetail(sys, isLossEnabled)
     local placeholder = {
         fieldId = self.detailFieldId or 0,
         field = self.detailFieldLabel or buildFieldBaseLabel(self.detailFieldId or 0, (self.detailFieldId or 0) < 0),
         typeLabel = select(1, buildTypeBadge(self.detailIsContract == true, false)),
         typeColor = select(2, buildTypeBadge(self.detailIsContract == true, false)),
-        status = safeL10n("rhm_fields_no_season_data", "No data in this season"),
+        status = safeL10n("rh_fields_no_season_data", "No data in this season"),
         statusCode = "BARE",
-        crop = safeL10n("rhm_fields_no_season_data", "No data in this season"),
-        cropCellText = safeL10n("rhm_fields_no_season_data", "No data in this season"),
+        crop = safeL10n("rh_fields_no_season_data", "No data in this season"),
+        cropCellText = safeL10n("rh_fields_no_season_data", "No data in this season"),
         nominalAreaHa = 0,
         realFieldAreaHa = 0,
         progressPct = 0,
@@ -174,7 +174,7 @@ function RHM_HarvestHistoryFields:populateEmptySeasonDetail(sys, isLossEnabled)
 end
 
 
-function RHM_HarvestHistoryFields:selectDetailCrop(idx)
+function RH_HarvestHistoryFields:selectDetailCrop(idx)
     if not self.detailClusterCrops then
         return
     end
@@ -210,7 +210,7 @@ local function setBarWidthAndColor(fillElem, bgElem, ratio, color)
     end
 end
 
-function RHM_HarvestHistoryFields:populateDetailView()
+function RH_HarvestHistoryFields:populateDetailView()
     local crops = self.detailClusterCrops or {}
     local item
     if self.detailActiveCropIdx == 0 and #crops > 1 and self.detailFieldRow then
@@ -220,7 +220,7 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
     if not item then return end
 
-    local sys = (RHM_UnitConverter and RHM_UnitConverter.getActiveSystem and RHM_UnitConverter.getActiveSystem()) or 1
+    local sys = (RH_UnitConverter and RH_UnitConverter.getActiveSystem and RH_UnitConverter.getActiveSystem()) or 1
     local isLossEnabled = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableCropLoss)
 
     -- Header Band
@@ -229,15 +229,15 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
     if self.detailTypeBadge then
         self.detailTypeBadge:setText(item.typeLabel or "--")
-        RHM_UIColors.applyTextColor(self.detailTypeBadge, item.typeColor or COLOR_NEUTRAL)
+        RH_UIColors.applyTextColor(self.detailTypeBadge, item.typeColor or COLOR_NEUTRAL)
     end
     if self.detailStatusBadge then
         self.detailStatusBadge:setText(item.status or "--")
-        RHM_UIColors.applyTextColor(self.detailStatusBadge, RHM_UIColors.getStatusColor(item.statusCode))
+        RH_UIColors.applyTextColor(self.detailStatusBadge, RH_UIColors.getStatusColor(item.statusCode))
     end
     if self.detailAreaBadge then
         local totalArea = (item.realFieldAreaHa and item.realFieldAreaHa > 0) and item.realFieldAreaHa or (item.nominalAreaHa or 0)
-        self.detailAreaBadge:setText(RHM_UnitConverter.formatArea(totalArea, sys))
+        self.detailAreaBadge:setText(RH_UnitConverter.formatArea(totalArea, sys))
     end
     if self.detailSeasonText then
         self.detailSeasonText:setText(self.currentTitleStr or "--")
@@ -252,15 +252,15 @@ function RHM_HarvestHistoryFields:populateDetailView()
         end
         if self.btnDetailAllCrops then
             if self.btnDetailAllCrops.setVisible then self.btnDetailAllCrops:setVisible(true) end
-            applyPillStyle(self.btnDetailAllCrops, self.detailActiveCropIdx == 0, "rhmPillFilterActive", "rhmPillFilter",
-                string.format("%s (%s)", safeL10n("rhm_fields_all_crops", "All Crops"), (self.detailFieldRow and self.detailFieldRow.area) or item.area or "--"))
+            applyPillStyle(self.btnDetailAllCrops, self.detailActiveCropIdx == 0, "rhPillFilterActive", "rhPillFilter",
+                string.format("%s (%s)", safeL10n("rh_fields_all_crops", "All Crops"), (self.detailFieldRow and self.detailFieldRow.area) or item.area or "--"))
         end
         for i, btn in ipairs(cropBtns) do
             if btn then
                 local cItem = crops[i]
                 if cItem then
                     if btn.setVisible then btn:setVisible(true) end
-                    applyPillStyle(btn, i == self.detailActiveCropIdx, "rhmPillFilterActive", "rhmPillFilter",
+                    applyPillStyle(btn, i == self.detailActiveCropIdx, "rhPillFilterActive", "rhPillFilter",
                         string.format("%s (%s)", cItem.crop or "--", cItem.area or "--"))
                 elseif btn.setVisible then
                     btn:setVisible(false)
@@ -287,19 +287,19 @@ function RHM_HarvestHistoryFields:populateDetailView()
     local harvHa = item.harvestedAreaHa or 0
     local covPct = math.max(0, math.min(100.0, item.progressPct or 0))
     if self.detailHarvCardTitle then
-        self.detailHarvCardTitle:setText(string.format("%s  —  %s", safeL10n("rhm_card_field_yield", "PRODUCTION"), item.crop or "--"))
+        self.detailHarvCardTitle:setText(string.format("%s  —  %s", safeL10n("rh_card_field_yield", "PRODUCTION"), item.crop or "--"))
     end
     if self.detailHarvAreaVal then
         self.detailHarvAreaVal:setText(string.format("%s / %s",
-            RHM_UnitConverter.formatArea(harvHa, sys), RHM_UnitConverter.formatArea(nomHa, sys)))
+            RH_UnitConverter.formatArea(harvHa, sys), RH_UnitConverter.formatArea(nomHa, sys)))
     end
     if self.detailHarvProgressVal then
         self.detailHarvProgressVal:setText(string.format("%.1f%%", covPct))
-        RHM_UIColors.applyTextColor(self.detailHarvProgressVal, RHM_UIColors.getStatusColor(item.statusCode))
+        RH_UIColors.applyTextColor(self.detailHarvProgressVal, RH_UIColors.getStatusColor(item.statusCode))
     end
-    setBarWidthAndColor(self.detailHarvBarFill, self.detailHarvBarBg, covPct / 100.0, RHM_UIColors.getStatusColor(item.statusCode))
+    setBarWidthAndColor(self.detailHarvBarFill, self.detailHarvBarBg, covPct / 100.0, RH_UIColors.getStatusColor(item.statusCode))
     if self.detailHarvMassVal then
-        self.detailHarvMassVal:setText((item.harvestedTons and item.harvestedTons > 0) and RHM_UnitConverter.formatMass(item.harvestedTons, sys) or "--")
+        self.detailHarvMassVal:setText((item.harvestedTons and item.harvestedTons > 0) and RH_UnitConverter.formatMass(item.harvestedTons, sys) or "--")
     end
     if self.detailHarvLitersVal then
         self.detailHarvLitersVal:setText((item.harvestedLiters and item.harvestedLiters > 0) and string.format("%.0f L", item.harvestedLiters) or "--")
@@ -308,29 +308,29 @@ function RHM_HarvestHistoryFields:populateDetailView()
         self.detailHarvYieldVal:setText(item.yield or "--")
     end
     if self.detailHarvQualityVal then
-        local rhmSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
-        local qMode = (rhmSettings and rhmSettings.grainQualityMode) or 3
+        local rhSettings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+        local qMode = (rhSettings and rhSettings.grainQualityMode) or 3
         local qVol = item.qualityVolL or 0
         if qMode <= 1 or qVol <= 0.1 then
             self.detailHarvQualityVal:setText("--")
-            RHM_UIColors.applyTextColor(self.detailHarvQualityVal, COLOR_DIM)
+            RH_UIColors.applyTextColor(self.detailHarvQualityVal, COLOR_DIM)
         else
             local avgImp = (item.qualityImpSum or 0) / qVol
             local avgCrk = (item.qualityCrkSum or 0) / qVol
             local avgWetEx = (item.qualityWetExSum or 0) / qVol
             local grade = 2
-            if RHM_CombineMemory and RHM_CombineMemory.computeCropQualityGrade then
+            if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
                 local ignoreMoist = (avgWetEx <= 0.001)
-                grade = RHM_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
+                grade = RH_CombineMemory.computeCropQualityGrade(avgImp, avgCrk, 14.5 + avgWetEx, 14.5, ignoreMoist)
             end
-            local clsLbl = safeL10n("rhm_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
+            local clsLbl = safeL10n("rh_quality_class_" .. tostring(grade), "Class " .. tostring(grade))
             self.detailHarvQualityVal:setText(string.format("%s · %.1f%% / %.1f%%", clsLbl, avgImp, avgCrk))
-            local qCol = RHM_UIColors.WHITE
+            local qCol = RH_UIColors.WHITE
             if grade == 1 then qCol = COLOR_PROFIT
             elseif grade == 3 then qCol = COLOR_YELLOW
             elseif grade == 4 then qCol = COLOR_WARN
             end
-            RHM_UIColors.applyTextColor(self.detailHarvQualityVal, qCol)
+            RH_UIColors.applyTextColor(self.detailHarvQualityVal, qCol)
         end
     end
     if self.detailHarvDurVal then
@@ -342,7 +342,7 @@ function RHM_HarvestHistoryFields:populateDetailView()
 
     -- ROW 1 CARD B: Straw & Byproducts
     local sStateKey = item.strawStateKey or "none"
-    local sLblKey = "rhm_fields_straw_state_" .. sStateKey
+    local sLblKey = "rh_fields_straw_state_" .. sStateKey
     local sStatusTxt = safeL10n(sLblKey, sStateKey)
     local sCol = COLOR_DIM
     if sStateKey == "collected" then
@@ -356,30 +356,30 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
     if self.detailStrawStatusVal then
         self.detailStrawStatusVal:setText(sStatusTxt)
-        RHM_UIColors.applyTextColor(self.detailStrawStatusVal, sCol)
+        RH_UIColors.applyTextColor(self.detailStrawStatusVal, sCol)
     end
     if self.detailStrawRevVal then
         local rev = item.strawNetMargin or 0
         self.detailStrawRevVal:setText(item.hasStrawData and formatMoneySigned(rev) or "--")
-        RHM_UIColors.applyTextColor(self.detailStrawRevVal, item.hasStrawData and RHM_UIColors.getMoneyColor(rev) or COLOR_DIM)
+        RH_UIColors.applyTextColor(self.detailStrawRevVal, item.hasStrawData and RH_UIColors.getMoneyColor(rev) or COLOR_DIM)
     end
     setBarWidthAndColor(self.detailStrawBarFill, self.detailStrawBarBg, (item.strawProgressPct or 0) / 100.0, sCol)
     if self.detailStrawMassVal then
-        self.detailStrawMassVal:setText((item.hasStrawData and (item.strawMassT or 0) > 0) and RHM_UnitConverter.formatMass(item.strawMassT, sys) or "--")
+        self.detailStrawMassVal:setText((item.hasStrawData and (item.strawMassT or 0) > 0) and RH_UnitConverter.formatMass(item.strawMassT, sys) or "--")
     end
     if self.detailStrawLitersVal then
         self.detailStrawLitersVal:setText((item.hasStrawData and (item.strawLiters or 0) > 0) and string.format("%.0f L", item.strawLiters) or "--")
     end
     if self.detailStrawAreaVal then
-        self.detailStrawAreaVal:setText((item.hasStrawData and (item.strawAreaHa or 0) > 0) and RHM_UnitConverter.formatArea(item.strawAreaHa, sys) or "--")
+        self.detailStrawAreaVal:setText((item.hasStrawData and (item.strawAreaHa or 0) > 0) and RH_UnitConverter.formatArea(item.strawAreaHa, sys) or "--")
     end
     if self.detailStrawLossVal then
         if item.hasStrawData and isLossEnabled then
             self.detailStrawLossVal:setText(string.format("%.2f%%", item.strawLossPct or 0))
-            RHM_UIColors.applyTextColor(self.detailStrawLossVal, RHM_UIColors.getLossColor(item.strawLossPct))
+            RH_UIColors.applyTextColor(self.detailStrawLossVal, RH_UIColors.getLossColor(item.strawLossPct))
         else
             self.detailStrawLossVal:setText("--")
-            RHM_UIColors.applyTextColor(self.detailStrawLossVal, COLOR_DIM)
+            RH_UIColors.applyTextColor(self.detailStrawLossVal, COLOR_DIM)
         end
     end
     if self.detailStrawOpsVal then
@@ -390,27 +390,27 @@ function RHM_HarvestHistoryFields:populateDetailView()
     if self.detailLossRateVal then
         if isLossEnabled then
             self.detailLossRateVal:setText(item.loss or "0.00%")
-            RHM_UIColors.applyTextColor(self.detailLossRateVal, RHM_UIColors.getLossColor(item.lossPct))
+            RH_UIColors.applyTextColor(self.detailLossRateVal, RH_UIColors.getLossColor(item.lossPct))
         else
             self.detailLossRateVal:setText("OFF")
-            RHM_UIColors.applyTextColor(self.detailLossRateVal, COLOR_DIM)
+            RH_UIColors.applyTextColor(self.detailLossRateVal, COLOR_DIM)
         end
     end
     if self.detailLossMassSub then
-        self.detailLossMassSub:setText(isLossEnabled and RHM_UnitConverter.formatMass(item.lostTons or 0, sys) or "--")
+        self.detailLossMassSub:setText(isLossEnabled and RH_UnitConverter.formatMass(item.lostTons or 0, sys) or "--")
     end
     if self.detailNetMarginVal then
         self.detailNetMarginVal:setText(item.money or "$0")
-        RHM_UIColors.applyTextColor(self.detailNetMarginVal, RHM_UIColors.getMoneyColor(item.rawMoney))
+        RH_UIColors.applyTextColor(self.detailNetMarginVal, RH_UIColors.getMoneyColor(item.rawMoney))
     end
     if self.detailMarginSplitSub then
         self.detailMarginSplitSub:setText(string.format(
-            safeL10n("rhm_fields_margin_split", "Crop: %s  |  Straw: %s"),
+            safeL10n("rh_fields_margin_split", "Crop: %s  |  Straw: %s"),
             formatMoneySigned(item.cropNetMargin or 0), formatMoneySigned(item.strawNetMargin or 0)))
     end
     if self.detailRankVal then
         self.detailRankVal:setText(item.rankDisplay or "[A]")
-        RHM_UIColors.applyTextColor(self.detailRankVal, RHM_UIColors.getRankColor(item.rank))
+        RH_UIColors.applyTextColor(self.detailRankVal, RH_UIColors.getRankColor(item.rank))
     end
 
     local r = item.reasons or {}
@@ -424,7 +424,7 @@ function RHM_HarvestHistoryFields:populateDetailView()
         local pct = (rTotal > 0.001) and ((val / rTotal) * 100.0) or 0
         if pctElem then pctElem:setText(string.format("%.0f%%", pct)) end
         local barRatio = (pct >= 0.5) and (pct / 100.0) or 0
-        local barColor = (pct >= 0.5) and RHM_UIColors.getLossColor(pct * 0.04) or COLOR_DIM
+        local barColor = (pct >= 0.5) and RH_UIColors.getLossColor(pct * 0.04) or COLOR_DIM
         setBarWidthAndColor(fillElem, bgElem, barRatio, barColor)
     end
     setCause(self.detailCauseSpeedBg, self.detailCauseSpeedFill, self.detailCauseSpeedPct, sp)
@@ -437,11 +437,11 @@ function RHM_HarvestHistoryFields:populateDetailView()
     local mems = item.clusterMembers
     if self.detailCompTypeVal then
         if item.isCustom then
-            self.detailCompTypeVal:setText(safeL10n("rhm_fields_comp_custom", "Player-Plowed Plot"))
+            self.detailCompTypeVal:setText(safeL10n("rh_fields_comp_custom", "Player-Plowed Plot"))
         elseif mems and #mems > 1 then
-            self.detailCompTypeVal:setText(string.format(safeL10n("rhm_fields_comp_merged", "Merged Cluster (%d fields)"), #mems))
+            self.detailCompTypeVal:setText(string.format(safeL10n("rh_fields_comp_merged", "Merged Cluster (%d fields)"), #mems))
         else
-            self.detailCompTypeVal:setText(safeL10n("rhm_fields_comp_single", "Single Parcel"))
+            self.detailCompTypeVal:setText(safeL10n("rh_fields_comp_single", "Single Parcel"))
         end
     end
     if self.detailCompMembersVal then
@@ -459,18 +459,18 @@ function RHM_HarvestHistoryFields:populateDetailView()
     end
     if self.detailCompAreaVal then
         local rArea = (item.realFieldAreaHa and item.realFieldAreaHa > 0) and item.realFieldAreaHa or (item.nominalAreaHa or 0)
-        self.detailCompAreaVal:setText(RHM_UnitConverter.formatArea(rArea, sys))
+        self.detailCompAreaVal:setText(RH_UnitConverter.formatArea(rArea, sys))
     end
     if self.detailCompOwnerVal then
         self.detailCompOwnerVal:setText(item.typeLabel or "--")
-        RHM_UIColors.applyTextColor(self.detailCompOwnerVal, item.typeColor or COLOR_NEUTRAL)
+        RH_UIColors.applyTextColor(self.detailCompOwnerVal, item.typeColor or COLOR_NEUTRAL)
     end
 
     -- ROW 2 RIGHT: Operations Log with In-Dossier Type Filter
     local opsMode = self.detailOpsFilterMode or "all"
-    applyPillStyle(self.btnOpsFilterAll, opsMode == "all", "rhmPillSmallActive", "rhmPillSmall")
-    applyPillStyle(self.btnOpsFilterHarvest, opsMode == "harvest", "rhmPillSmallActive", "rhmPillSmall")
-    applyPillStyle(self.btnOpsFilterStraw, opsMode == "straw", "rhmPillSmallActive", "rhmPillSmall")
+    applyPillStyle(self.btnOpsFilterAll, opsMode == "all", "rhPillSmallActive", "rhPillSmall")
+    applyPillStyle(self.btnOpsFilterHarvest, opsMode == "harvest", "rhPillSmallActive", "rhPillSmall")
+    applyPillStyle(self.btnOpsFilterStraw, opsMode == "straw", "rhPillSmallActive", "rhPillSmall")
 
     -- Deduplicate & merge repeated passes of the same combine per field+crop,
     -- stripping AI helper suffixes and hiding redundant unnamed archives when named passes exist.
@@ -496,8 +496,8 @@ function RHM_HarvestHistoryFields:populateDetailView()
         if isNamed or not bucketHasNamed[bKey] then
             local mKey = op.machineKey
             local rawMachine = op.machine or "--"
-            local cleanMachine = (RHM_HarvestTracker and RHM_HarvestTracker.stripHelperSuffix)
-                and RHM_HarvestTracker.stripHelperSuffix(rawMachine) or rawMachine
+            local cleanMachine = (RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix)
+                and RH_HarvestTracker.stripHelperSuffix(rawMachine) or rawMachine
             local displayMachine = (mKey and mKey ~= "" and combineDisplayNames[mKey]) or cleanMachine
             local gKey
             if isNamed then
@@ -538,7 +538,7 @@ function RHM_HarvestHistoryFields:populateDetailView()
                 ex.lostL = ex.lostL + (op.lostL or 0)
                 ex.bioVol = ex.bioVol + (op.bioVol or ((op.harvL or 0) + (op.lostL or 0)))
                 local lp = (isLossEnabled and ex.bioVol > 0) and ((ex.lostL / ex.bioVol) * 100.0) or 0
-                ex.rank = isLossEnabled and RHM_HarvestTracker.calculateEfficiencyRank(lp) or "A"
+                ex.rank = isLossEnabled and RH_HarvestTracker.calculateEfficiencyRank(lp) or "A"
             end
         end
     end
@@ -571,8 +571,8 @@ function RHM_HarvestHistoryFields:populateDetailView()
                 isLive = op.isLive == true,
                 typeLabel = typeLbl,
                 machine = op.machine or "--",
-                area = RHM_UnitConverter.formatArea(op.areaHa or 0, sys),
-                harvest = ((op.harvL or 0) > 0) and string.format("%s (%.0f L)", RHM_UnitConverter.formatMass(op.harvT or 0, sys), op.harvL) or "--",
+                area = RH_UnitConverter.formatArea(op.areaHa or 0, sys),
+                harvest = ((op.harvL or 0) > 0) and string.format("%s (%.0f L)", RH_UnitConverter.formatMass(op.harvT or 0, sys), op.harvL) or "--",
                 loss = isLossEnabled and string.format("%.2f%%", lPct) or "OFF",
                 lossPct = lPct,
                 rank = string.format("[%s]", op.rank or "A"),
@@ -583,14 +583,14 @@ function RHM_HarvestHistoryFields:populateDetailView()
 
     if self.detailOpsCountText then
         if opsMode ~= "all" and #compactOps > 0 then
-            self.detailOpsCountText:setText(string.format("%d / %d %s", #self.detailOpsData, #compactOps, safeL10n("rhm_field_operations", "Operations")))
+            self.detailOpsCountText:setText(string.format("%d / %d %s", #self.detailOpsData, #compactOps, safeL10n("rh_field_operations", "Operations")))
         else
-            self.detailOpsCountText:setText(string.format("%d %s", #self.detailOpsData, safeL10n("rhm_field_operations", "Operations")))
+            self.detailOpsCountText:setText(string.format("%d %s", #self.detailOpsData, safeL10n("rh_field_operations", "Operations")))
         end
     end
     if self.detailOpsEmptyText then
         if #self.detailOpsData == 0 then
-            self.detailOpsEmptyText:setText(safeL10n("rhm_fields_no_ops", "No recorded operations for this crop yet"))
+            self.detailOpsEmptyText:setText(safeL10n("rh_fields_no_ops", "No recorded operations for this crop yet"))
             if self.detailOpsEmptyText.setVisible then self.detailOpsEmptyText:setVisible(true) end
         elseif self.detailOpsEmptyText.setVisible then
             self.detailOpsEmptyText:setVisible(false)

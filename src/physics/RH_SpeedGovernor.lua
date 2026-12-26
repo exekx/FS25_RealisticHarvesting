@@ -10,7 +10,7 @@ local resolveGrainChopperSpecHp = RH_MachineSpecResolver.resolveGrainChopperSpec
 local resolveMachineNominalHpPerTph = RH_MachineSpecResolver.resolveMachineNominalHpPerTph
 local computeMoistureDragFactor = RH_PowerBalance.computeMoistureDragFactor
 
-function RHM_LoadCalculator:pushGovTrace(tag, speedKmh, speedLim, loadPct, vTarget, note)
+function RH_LoadCalculator:pushGovTrace(tag, speedKmh, speedLim, loadPct, vTarget, note)
     if not self.govTrace then
         return
     end
@@ -28,7 +28,7 @@ end
 
 ---EN: Writes chronological governor trace lines into outList (newest last).
 ---UA: Записує хронологічний список подій регулятора у outList (найновіші в кінці).
-function RHM_LoadCalculator:getGovTraceLines(outList, maxLines)
+function RH_LoadCalculator:getGovTraceLines(outList, maxLines)
     local count = self.govTraceCount or 0
     if count == 0 or not self.govTrace then
         return outList
@@ -50,23 +50,23 @@ end
 ---EN: Zero-allocation Tier 4 Active Anti-Slug relief calculator.
 ---    Returns (isActive, targetLoadDrop, speedMult, reliefPct) across 20%..99.9% clog buildup.
 ---UA: Розрахунок активного захисту Anti-Slug для Tier 4 без алокацій таблиць.
-function RHM_LoadCalculator:getAntiSlugRelief(vehicle)
-    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
-    if not (rhmSpec and rhmSpec.cloggingSystem) then
+function RH_LoadCalculator:getAntiSlugRelief(vehicle)
+    local rhSpec = vehicle and vehicle.spec_rh_Combine
+    if not (rhSpec and rhSpec.cloggingSystem) then
         return false, 0.0, 1.0, 0
     end
-    local pkgLvl = rhmSpec.packageLevel or 1
+    local pkgLvl = rhSpec.packageLevel or 1
     if pkgLvl < 4 then
         return false, 0.0, 1.0, 0
     end
-    if rhmSpec.combineMemory == nil or rhmSpec.combineMemory.antiSlugEnabled ~= true then
+    if rhSpec.combineMemory == nil or rhSpec.combineMemory.antiSlugEnabled ~= true then
         return false, 0.0, 1.0, 0
     end
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     if settings ~= nil and (settings.cloggingMode or 2) <= 1 then
         return false, 0.0, 1.0, 0
     end
-    local clogLvl = rhmSpec.cloggingSystem.clogLevel or 0.0
+    local clogLvl = rhSpec.cloggingSystem.clogLevel or 0.0
     if clogLvl < 20.0 or clogLvl >= 100.0 then
         return false, 0.0, 1.0, 0
     end
@@ -86,7 +86,7 @@ end
 
 ---EN: Computes target engine load fraction, applying preventive relief in dense weeds and Tier 4 Anti-Slug.
 ---UA: Обчислює цільове навантаження двигуна з профілактичним зниженням у густих бур'янах та при Anti-Slug.
-function RHM_LoadCalculator:getEffectiveTargetLoad(vehicle)
+function RH_LoadCalculator:getEffectiveTargetLoad(vehicle)
     local baseTargetLoad = 0.90
     if self.combineMemory and self.combineMemory.currentSettings and self.combineMemory.currentSettings.targetEngineLoad then
         baseTargetLoad = self.combineMemory.currentSettings.targetEngineLoad / 100.0
@@ -100,8 +100,8 @@ function RHM_LoadCalculator:getEffectiveTargetLoad(vehicle)
         baseTargetLoad = math.max(0.58, baseTargetLoad - (wFactor * 0.14))
     end
     local veh = vehicle or (self.combineMemory and self.combineMemory.combine)
-    local rhmSpecT = veh and veh.spec_rhm_Combine
-    if rhmSpecT and (rhmSpecT.packageLevel or 1) >= 4 and self.combineMemory then
+    local rhSpecT = veh and veh.spec_rh_Combine
+    if rhSpecT and (rhSpecT.packageLevel or 1) >= 4 and self.combineMemory then
         local strat = self.combineMemory.harvestStrategy or 1
         if strat == 2 then
             baseTargetLoad = math.max(0.70, baseTargetLoad - 0.04)
@@ -119,19 +119,19 @@ end
 ---EN: Applies clogging speed multiplier cap or full stop to self.speedLimit.
 ---    Returns true when a hard stop (<= 0.01) or active slowdown (< 0.99) was applied.
 ---UA: Застосовує обмеження швидкості або зупинку від системи забивання до self.speedLimit.
-function RHM_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
+function RH_LoadCalculator:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAiWorker)
     self.lastAntiSlugActive = false
     self.lastAntiSlugReliefPct = 0
     if isAiWorker then
         return false
     end
-    local rhmSpec = vehicle and vehicle.spec_rhm_Combine
-    if not (rhmSpec and rhmSpec.cloggingSystem) then
+    local rhSpec = vehicle and vehicle.spec_rh_Combine
+    if not (rhSpec and rhSpec.cloggingSystem) then
         return false
     end
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
     local clogAutoSlow = (not settings) or (settings.clogAutoSlowdown ~= false)
-    local clogMult = rhmSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
+    local clogMult = rhSpec.cloggingSystem:getSpeedMultiplier(false, clogAutoSlow)
     if clogMult <= 0.01 then
         self.speedLimit = 0.001
         return true
@@ -172,7 +172,7 @@ end
 ---    and analytically solves the expected harvesting speed before contact (zero runtime table allocations).
 ---UA: Сканує простір за 2.5 м перед жаткою на наявність зрілого врожаю через FS25 FSDensityMapUtil
 ---    та аналітично обчислює очікувану швидкість збирання ще до заходу в культуру (без алокацій таблиць).
-function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoad, effectiveHp, demandScale)
+function RH_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoad, effectiveHp, demandScale)
     local now = (g_currentMission and g_currentMission.time) or 0
     if self._lookAheadNextScanTime and now < self._lookAheadNextScanTime then
         return self._lookAheadVPred, self._lookAheadHasCrop == true
@@ -187,8 +187,8 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
         return nil, false
     end
 
-    local rhmSpec = vehicle.spec_rhm_Combine
-    local machineType = (self.combineMemory and self.combineMemory.machineType) or (rhmSpec and rhmSpec.machineType) or "grain"
+    local rhSpec = vehicle.spec_rh_Combine
+    local machineType = (self.combineMemory and self.combineMemory.machineType) or (rhSpec and rhSpec.machineType) or "grain"
     local isPickup = self.isPickup == true
     local isForageCutter = self.isForageCutter == true
 
@@ -196,8 +196,8 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     -- reuse remembered working speed if available without imposing a low artificial entry wall.
     if isPickup then
         local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
-        local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
-            and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+        local canonical = activeCrop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName
+            and RH_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
         local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop])) or self.lastHarvestingSpeed
         if remembered and remembered > minSpeed then
             remembered = math.max(minSpeed, math.min(maxAllowedSpeed, remembered))
@@ -220,12 +220,12 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local fx, fz = 0, 1
     local width = self.lastHeaderWidth or 3.0
 
-    local cutters = rhm_Combine and rhm_Combine.getAllAttachedCutters and rhm_Combine.getAllAttachedCutters(vehicle, rhmSpec and rhmSpec._attachedCuttersBuffer)
+    local cutters = RH_Combine and RH_Combine.getAllAttachedCutters and RH_Combine.getAllAttachedCutters(vehicle, rhSpec and rhSpec._attachedCuttersBuffer)
     local activeCutter = nil
     if cutters then
         for cutter, _ in pairs(cutters) do
             if type(cutter) == "table" then
-                local lowered = not (rhm_Combine and rhm_Combine.getIsCutterLowered) or rhm_Combine.getIsCutterLowered(vehicle, cutter)
+                local lowered = not (RH_Combine and RH_Combine.getIsCutterLowered) or RH_Combine.getIsCutterLowered(vehicle, cutter)
                 local turned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true) or (vehicle.getIsTurnedOn and vehicle:getIsTurnedOn() == true)
                 if lowered and turned then
                     activeCutter = cutter
@@ -368,8 +368,8 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     if machineType == "forage" and (activeCrop == "MAIZE" or activeCrop == "CORN") then
         activeCrop = "MAIZE_FORAGE"
     end
-    local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName
-        and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+    local canonical = activeCrop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName
+        and RH_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
 
     -- Scale reference yield toward real field yield measured earlier for this crop (fertilizer / PF calibration)
     local observedYield = activeCrop and self.cropObservedYields and (self.cropObservedYields[canonical] or self.cropObservedYields[activeCrop])
@@ -390,7 +390,7 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
 
     local baseFrac = (machineType == "root") and 0.10 or ((machineType == "forage") and 0.09 or 0.08)
     local pBase = effectiveHp * baseFrac
-    local isSurfaceCrop = (rhmSpec and rhmSpec.data and rhmSpec.data.moistureMode == "surface")
+    local isSurfaceCrop = (rhSpec and rhSpec.data and rhSpec.data.moistureMode == "surface")
         or isSurfaceVegetableOrCane(cropUpper)
 
     -- Factor live 3-layer moisture, straw dew, wet soil drag, and calibration efficiency into look-ahead prediction
@@ -399,15 +399,15 @@ function RHM_LoadCalculator:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minS
     local predMoistureFactor = 1.0
     local predChopperMult = 1.0
     local predWetSoilMult = 1.0
-    local rhmData = rhmSpec and rhmSpec.data
-    if isMoistureEnabled and rhmData ~= nil then
-        local mMode = rhmData.moistureMode or self.currentMoistureMode or ((machineType == "root") and "soil" or ((machineType == "forage") and (isPickup and "windrow" or "forage") or "grain"))
-        local strawRatio = rhmData.strawWetnessRatio or self.currentStrawWetnessRatio or 0.0
-        local soilPct = rhmData.soilMoisturePct or self.currentSoilMoisturePct or 18.0
-        local curM = rhmData.moisture or self.currentMoisture or 0.0
-        local mLim = rhmData.moistureLimit or self.currentMoistureLimit
-            or (RHM_MoistureAdapter and RHM_MoistureAdapter.getCropMoistureLimit
-                and RHM_MoistureAdapter.getCropMoistureLimit(activeCrop, fillIdx, machineType, isPickup))
+    local rhData = rhSpec and rhSpec.data
+    if isMoistureEnabled and rhData ~= nil then
+        local mMode = rhData.moistureMode or self.currentMoistureMode or ((machineType == "root") and "soil" or ((machineType == "forage") and (isPickup and "windrow" or "forage") or "grain"))
+        local strawRatio = rhData.strawWetnessRatio or self.currentStrawWetnessRatio or 0.0
+        local soilPct = rhData.soilMoisturePct or self.currentSoilMoisturePct or 18.0
+        local curM = rhData.moisture or self.currentMoisture or 0.0
+        local mLim = rhData.moistureLimit or self.currentMoistureLimit
+            or (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit
+                and RH_MoistureAdapter.getCropMoistureLimit(activeCrop, fillIdx, machineType, isPickup))
             or 14.5
         if (self.lastMoistureFactor or 1.0) > 1.0 and (self.currentCrop == activeCrop or self.currentCrop == canonical) then
             predMoistureFactor = self.lastMoistureFactor
@@ -472,7 +472,7 @@ end
 
 ---EN: Calculates Vehicle Speed Limit based on physical power load and target load.
 ---UA: Розраховує обмеження швидкості на основі навантаження двигуна та цільового навантаження.
-function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
+function RH_LoadCalculator:calculateSpeedLimit(vehicle)
     -- EN: Never calculate harvesting speed limit if vehicle is reversing
     -- UA: Ніколи не розраховуємо ліміт швидкості якщо техніка рухається назад
     if vehicle and (
@@ -489,7 +489,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     end
     if isArcade then
         self.lastGovAction = "ARCADE"
-        local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
+        local isAi = RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(vehicle)
         if self:applyClogSpeedLimit(vehicle, self.genuineSpeedLimit or self.maxWorkingSpeed or 10.0, isAi) then
             return
         end
@@ -526,8 +526,8 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
 
     local dtSec = math.min(1.0, math.max(0.05, (self.lastUpdateInterval or 300) / 1000.0))
     local govMode = (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
-    local isAiWorker = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
-    local packageTier = (vehicle and vehicle.spec_rhm_Combine and vehicle.spec_rhm_Combine.packageLevel) or 1
+    local isAiWorker = RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(vehicle)
+    local packageTier = (vehicle and vehicle.spec_rh_Combine and vehicle.spec_rh_Combine.packageLevel) or 1
     local demandScale = self.lastDemandScale or 1.0
     local currentSpeed = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or self.speedLimit or 7.0
 
@@ -577,8 +577,8 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- If not harvesting, smoothly maintain approach speed with predictive look-ahead / reactive release.
     if (self.currentAvgMass or 0) <= 0.01 and (self.tonPerHour or 0) <= 0.05 then
         local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
-        local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and
-            RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+        local canonical = activeCrop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName and
+            RH_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
         local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop])) or self.lastHarvestingSpeed
 
         -- EN: If the machine was actively harvesting in this pass (< 3.5s idle), hold working speed steady across gaps!
@@ -611,7 +611,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
             return
         end
         local targetLoadPred = self:getEffectiveTargetLoad(vehicle)
-        local _perfDiag = RHM_DiagnosticTool
+        local _perfDiag = RH_DiagnosticTool
         local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
         local vPred, hasCropAhead = self:predictLookAheadSpeed(vehicle, maxAllowedSpeed, minSpeed, headerHp, maxWorkingSpeed, targetLoadPred, effectiveHp, demandScale)
         if _perfT0 ~= nil then
@@ -894,9 +894,9 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- Strict guards: requires active harvesting time >= 2.8s, real crop flow (mass >= 0.25 kg/s, tph >= 0.5),
     -- and working engine load near target (>= max(0.60, targetLoad - 0.15)).
     -- This guarantees that underloaded crawl speeds (< 60% load) never pollute the remembered working speed!
-    local clogLvlSteady = (vehicle and vehicle.spec_rhm_Combine and (
-        (vehicle.spec_rhm_Combine.cloggingSystem and vehicle.spec_rhm_Combine.cloggingSystem.clogLevel)
-        or (vehicle.spec_rhm_Combine.data and vehicle.spec_rhm_Combine.data.clogLevel)
+    local clogLvlSteady = (vehicle and vehicle.spec_rh_Combine and (
+        (vehicle.spec_rh_Combine.cloggingSystem and vehicle.spec_rh_Combine.cloggingSystem.clogLevel)
+        or (vehicle.spec_rh_Combine.data and vehicle.spec_rh_Combine.data.clogLevel)
     )) or 0
     local isSteadyHarvesting = self.isActivelyHarvesting
         and not isEntry
@@ -913,7 +913,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
         if actualSpeed >= minSpeed and actualSpeed <= maxAllowedSpeed then
             local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
             if activeCrop then
-                local canonical = RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+                local canonical = RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName and RH_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
                 self.cropHarvestingSpeeds = self.cropHarvestingSpeeds or {}
                 local prevAvg = self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop] or self.lastHarvestingSpeed
                 if not prevAvg or prevAvg < minSpeed then
@@ -951,7 +951,7 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- AI SPEED LIMITER: Automatically cap hired AI workers when speed-controllable loss exceeds farm limit.
     -- Uncontrollable losses (environmental moisture/dew and mechanical blade wear) cannot be reduced by driving slower.
     -- Features hysteresis: preserves brake damping across tramlines and gaps for 1.5s after loss clears to 0.
-    if vehicle and rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle) then
+    if vehicle and RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(vehicle) then
         local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
         if tracker then
             local farmId = vehicle.getOwnerFarmId and vehicle:getOwnerFarmId() or 1
@@ -992,13 +992,13 @@ function RHM_LoadCalculator:calculateSpeedLimit(vehicle)
     -- CLOGGING PREVENTION & AUTO-RECOVER HOLD:
     -- Proactively slows AI workers (and player when clogAutoSlowdown is enabled) as clog buildup builds up,
     -- and halts forward feed during active blockage/auto-recover.
-    local isAi = rhm_Combine and rhm_Combine.isAiWorkerActive and rhm_Combine.isAiWorkerActive(vehicle)
+    local isAi = RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(vehicle)
     self:applyClogSpeedLimit(vehicle, maxAllowedSpeed, isAi)
 end
 
 ---EN: Returns current engine load factor / UA: Повертає поточне навантаження двигуна
 
-function RHM_LoadCalculator:getSpeedLimit()
+function RH_LoadCalculator:getSpeedLimit()
     local isArcade = false
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         isArcade = (g_realisticHarvestManager.settings.difficultyMotor == 1)
@@ -1013,7 +1013,7 @@ function RHM_LoadCalculator:getSpeedLimit()
 end
 
 ---EN: Caches base limit speed boundary / UA: Встановлює оригінальні межі ліміту
-function RHM_LoadCalculator:setGenuineSpeedLimit(limit, maxCap)
+function RH_LoadCalculator:setGenuineSpeedLimit(limit, maxCap)
     -- EN: Cache vanilla speed boundaries for the hydrostatic controller.
     -- UA: Кешуємо межі ванільної швидкості для гідростатичного контролера.
     self.vanillaWorkingSpeed = limit
@@ -1023,7 +1023,7 @@ function RHM_LoadCalculator:setGenuineSpeedLimit(limit, maxCap)
     local defaultEntry = maxLimit
 
     local activeCrop = self.currentCrop or (self.combineMemory and self.combineMemory.currentCrop)
-    local canonical = activeCrop and RHM_CombineSettingsDatabase and RHM_CombineSettingsDatabase.getCanonicalCropName and RHM_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
+    local canonical = activeCrop and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName and RH_CombineSettingsDatabase:getCanonicalCropName(activeCrop) or activeCrop
     local remembered = (activeCrop and self.cropHarvestingSpeeds and (self.cropHarvestingSpeeds[canonical] or self.cropHarvestingSpeeds[activeCrop])) or self.lastHarvestingSpeed
 
     if remembered and remembered > 0 then
