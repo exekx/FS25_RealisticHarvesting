@@ -84,32 +84,8 @@ local function makeNetKey(netObjId, subIdx)
     return tostring(netObjId) .. "#" .. tostring(subIdx or 1)
 end
 
-local function getNetObjId(obj)
-    if obj ~= nil and NetworkUtil ~= nil and NetworkUtil.getObjectId ~= nil then
-        local nid = NetworkUtil.getObjectId(obj)
-        if nid ~= nil and nid > 0 then
-            return nid
-        end
-    end
-    return nil
-end
-
-local function findVehicleByUniqueId(uniqueId)
-    if type(uniqueId) ~= "string" or uniqueId == "" then
-        return nil
-    end
-    local vehicles = (g_currentMission and g_currentMission.vehicleSystem and g_currentMission.vehicleSystem.vehicles)
-        or (g_currentMission and g_currentMission.vehicles)
-    if vehicles == nil then
-        return nil
-    end
-    for _, v in ipairs(vehicles) do
-        if v ~= nil and v.uniqueId == uniqueId then
-            return v
-        end
-    end
-    return nil
-end
+local getNetObjId = RH_VehicleUtil.getNetObjId
+local findVehicleByUniqueId = RH_VehicleUtil.findVehicleByUniqueId
 
 local function hasExternalMoistureProvider()
     if RHM_MoistureAdapter ~= nil and RHM_MoistureAdapter.hasExternalPricingProvider ~= nil then

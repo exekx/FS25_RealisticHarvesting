@@ -121,38 +121,7 @@ end
 --     After applying, the server broadcasts the change to all other clients.
 -- UA: Застосовує дані події до RHM_CombineMemory цільового комбайна на сервері.
 --     Після застосування сервер транслює зміну всім іншим клієнтам.
-local function canConnectionModifyVehicle(connection, vehicle)
-    if connection == nil or connection:getIsServer() then
-        return true
-    end
-    local user, userId = nil, nil
-    if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-        user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
-    elseif g_currentMission and g_currentMission.userManager and g_currentMission.userManager.getUserIdByConnection then
-        userId = g_currentMission.userManager:getUserIdByConnection(connection)
-    end
-    if user == nil and userId == nil then
-        return false
-    end
-    local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
-        or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
-    local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
-    if farm == nil or farm.farmId == nil or farm.farmId == 0 or (spectatorId ~= nil and farm.farmId == spectatorId) then
-        return false
-    end
-    local ah = g_currentMission and g_currentMission.accessHandler
-    if ah and ah.canFarmAccess then
-        return ah:canFarmAccess(farm.farmId, vehicle) == true
-    end
-    local vehicleFarmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or AccessHandler.EVERYONE
-    if vehicleFarmId == AccessHandler.EVERYONE or vehicleFarmId == 0 or farm.farmId == vehicleFarmId then
-        return true
-    end
-    if ah and ah.canFarmAccessOtherId then
-        return ah:canFarmAccessOtherId(farm.farmId, vehicleFarmId) == true
-    end
-    return false
-end
+local canConnectionModifyVehicle = RH_NetworkAuth.canConnectionModifyVehicle
 
 function RHM_CombineSettingsEvent:run(connection)
     -- EN: Safety checks for vehicle and components

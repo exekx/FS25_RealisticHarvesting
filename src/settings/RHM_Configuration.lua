@@ -1,61 +1,12 @@
 -- EN: Dynamically injects the RHM Package configuration into all combines.
 -- UA: Динамічно ін'єктує конфігурацію RHM Пакетів у всі комбайни.
 
-local modDirectory = g_currentModDirectory
-
 -- EN: Helper to add store configurations from our custom XML
 local function addNewStoreConfig(manager, superFunc, xmlFile, key, baseDir, customEnvironment, isMod, storeItem)
     local configurations, defaultConfigurationIds = superFunc(manager, xmlFile, key, baseDir, customEnvironment, isMod, storeItem)
 
-    -- 1. Check if the vehicle is a genuine combine by inspecting its XML root nodes
-    local isCombine = false
-    if xmlFile ~= nil then
-        local vType = xmlFile:getString("vehicle#type") or ""
-        local vTypeLower = vType:lower()
-        local storeCat = (storeItem ~= nil and storeItem.categoryName ~= nil) and tostring(storeItem.categoryName):lower() or ""
-
-        local isCotton = (vTypeLower == "cottonharvester" or vTypeLower:find("cottonharvester", 1, true) ~= nil)
-            or xmlFile:hasProperty("vehicle.cottonHarvester")
-            or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
-
-        local isNonCombine = false
-
-        if not isCotton then
-            if xmlFile:hasProperty("vehicle.baler") or
-               xmlFile:hasProperty("vehicle.pelletizer") or
-               xmlFile:hasProperty("vehicle.baleShredder") or
-               xmlFile:hasProperty("vehicle.baleWrapper") or
-               xmlFile:hasProperty("vehicle.baleLoader") or
-               xmlFile:hasProperty("vehicle.forageWagon") or
-               xmlFile:hasProperty("vehicle.loaderWagon") then
-                isNonCombine = true
-            end
-
-            if vTypeLower:find("baler") or vTypeLower:find("pellet") or vTypeLower:find("premos")
-                or vTypeLower:find("baleshredder") or vTypeLower:find("biobaler") or vTypeLower:find("balegrab") then
-                isNonCombine = true
-            end
-
-            if storeCat == "balers" or storeCat == "balersround" or storeCat == "balerssquare"
-                or storeCat == "balewrappers" or storeCat == "baleloaders" or storeCat == "loaderwagons"
-                or storeCat == "cottontransport" or storeCat == "round_balers" or storeCat == "square_balers"
-                or storeCat == "bale_wrappers" or storeCat == "bale_loaders" or storeCat == "forage_wagons"
-                or storeCat == "forage_wagon_vehicles" then
-                isNonCombine = true
-            end
-        end
-
-        if not isNonCombine then
-            if isCotton or
-               xmlFile:hasProperty("vehicle.combine") or
-               xmlFile:hasProperty("vehicle.forageHarvester") or
-               xmlFile:hasProperty("vehicle.rootCropHarvester") or
-               xmlFile:hasProperty("vehicle.rootCropHaarvester") or
-               xmlFile:hasProperty("vehicle.sugarCaneHarvester") then
-                isCombine = true
-            end
-        end
-    end
+    -- 1. Check if the vehicle is a genuine combine via canonical RH_CombineClassifier
+    local isCombine = RH_CombineClassifier.isCombineXML(xmlFile, storeItem)
 
     -- 2. If it's a combine, inject our custom RHM Packages
     if isCombine then

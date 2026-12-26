@@ -1,37 +1,43 @@
--- EN: Provides in-game console commands for controlling the Realistic Harvesting mod settings.
---     Includes commands for difficulty, feature toggles, HUD positioning, and combine settings.
---     Server-side (admin-only) settings are protected with permission checks.
--- UA: Надає консольні команди в грі для керування налаштуваннями мода Realistic Harvesting.
---     Включає команди для складності, перемикачів функцій, позиціонування HUD і налаштувань комбайна.
---     Серверні (тільки адмін) налаштування захищені перевіркою прав доступу.
-RHMSettingsGUI = {}
-local SettingsGUI_mt = Class(RHMSettingsGUI)
+-- EN: Console command registry for Realistic Harvesting settings, combine calibration, and moisture.
+--     Cleanly registers and unregisters all 16 commands across mission load/unload cycles.
+-- UA: Реєстр консольних команд для налаштувань, калібрування комбайнів та вологості.
+--     Коректно реєструє та видаляє всі 16 команд при завантаженні/вивантаженні місії.
 
-function RHMSettingsGUI.new()
-    local self = setmetatable({}, SettingsGUI_mt)
-    return self
+RH_ConsoleCommands = {}
+local ConsoleCommands_mt = Class(RH_ConsoleCommands)
+
+local REGISTERED_COMMANDS = {
+    "rhmSetDifficultyMotor",
+    "rhmSetDifficultyLoss",
+    "rhmToggleSpeedLimit",
+    "rhmToggleCropLoss",
+    "rhmToggleHUD",
+    "rhmShowSettings",
+    "rhmResetSettings",
+    "rhmResetHUD",
+    "rhm_status",
+    "rhm_auto",
+    "rhm_set",
+    "rhm_load",
+    "rhm_save",
+    "rhm_profiles",
+    "rhmMoisture",
+    "rhmSetMoisture",
+}
+
+function RH_ConsoleCommands.new()
+    return setmetatable({}, ConsoleCommands_mt)
 end
 
--- EN: Registers all console commands for mod settings and combine control.
---     Called once during initialization. Commands appear in the FS25 console.
--- UA: Реєструє всі консольні команди для налаштувань мода і керування комбайном.
---     Викликається один раз під час ініціалізації. Команди з'являються в консолі FS25.
-function RHMSettingsGUI:registerConsoleCommands()
-    -- EN: Separate difficulty commands for fine-grained control.
-    -- UA: Окремі команди складності для детального керування.
+function RH_ConsoleCommands:registerConsoleCommands()
     addConsoleCommand("rhmSetDifficultyMotor", "Set engine load difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyMotor", self)
     addConsoleCommand("rhmSetDifficultyLoss", "Set crop loss difficulty (1=Arcade, 2=Normal, 3=Realistic)", "consoleCommandSetDifficultyLoss", self)
-
     addConsoleCommand("rhmToggleSpeedLimit", "Toggle speed limiting on/off", "consoleCommandToggleSpeedLimit", self)
     addConsoleCommand("rhmToggleCropLoss", "Toggle crop loss on/off", "consoleCommandToggleCropLoss", self)
     addConsoleCommand("rhmToggleHUD", "Toggle HUD on/off", "consoleCommandToggleHUD", self)
     addConsoleCommand("rhmShowSettings", "Show current settings", "consoleCommandShowSettings", self)
-
     addConsoleCommand("rhmResetSettings", "Reset all settings to defaults", "consoleCommandResetSettings", self)
     addConsoleCommand("rhmResetHUD", "Reset HUD position to default", "consoleCommandResetHUD", self)
-
-    -- EN: Combine settings commands (require the player to be seated in a combine).
-    -- UA: Команди налаштувань комбайна (потребують щоб гравець сидів у комбайні).
     addConsoleCommand("rhm_status", "Show combine settings status", "consoleCommandCombineStatus", self)
     addConsoleCommand("rhm_auto", "Apply one-shot AI calibration (Tier 4)", "consoleCommandCombineAuto", self)
     addConsoleCommand("rhm_set", "Set combine parameter (usage: rhm_set <param> <value>)", "consoleCommandCombineSet", self)
@@ -42,9 +48,16 @@ function RHMSettingsGUI:registerConsoleCommands()
     addConsoleCommand("rhmSetMoisture", "Override 3-layer moisture (usage: rhmSetMoisture <straw 0-1> [grainRain 0-1] [soil 0-1])", "consoleCommandSetMoisture", self)
 end
 
--- EN: Sets engine load (motor) difficulty independently. Admin only.
--- UA: Встановлює складність навантаження двигуна незалежно. Тільки для адміністратора.
-function RHMSettingsGUI:consoleCommandSetDifficultyMotor(difficulty)
+function RH_ConsoleCommands:unregisterConsoleCommands()
+    if removeConsoleCommand == nil then
+        return
+    end
+    for _, cmd in ipairs(REGISTERED_COMMANDS) do
+        removeConsoleCommand(cmd)
+    end
+end
+
+function RH_ConsoleCommands:consoleCommandSetDifficultyMotor(difficulty)
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return "Error: RHM not initialized"
     end
@@ -58,13 +71,11 @@ function RHMSettingsGUI:consoleCommandSetDifficultyMotor(difficulty)
     end
     settings.difficultyMotor = diff
     settings:saveAndSync("difficultyMotor")
-    local names = {"Arcade", "Normal", "Realistic"}
+    local names = { "Arcade", "Normal", "Realistic" }
     return string.format("Difficulty Motor set to: %s", names[diff] or "?")
 end
 
--- EN: Sets crop loss difficulty independently. Admin only.
--- UA: Встановлює складність втрат врожаю незалежно. Тільки для адміністратора.
-function RHMSettingsGUI:consoleCommandSetDifficultyLoss(difficulty)
+function RH_ConsoleCommands:consoleCommandSetDifficultyLoss(difficulty)
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return "Error: RHM not initialized"
     end
@@ -78,75 +89,58 @@ function RHMSettingsGUI:consoleCommandSetDifficultyLoss(difficulty)
     end
     settings.difficultyLoss = diff
     settings:saveAndSync("difficultyLoss")
-    local names = {"Arcade", "Normal", "Realistic"}
+    local names = { "Arcade", "Normal", "Realistic" }
     return string.format("Difficulty Loss set to: %s", names[diff] or "?")
 end
 
--- EN: Toggles the speed limiting feature on/off. Admin only (server-side setting).
--- UA: Перемикає функцію обмеження швидкості вкл/викл. Тільки адмін (серверне налаштування).
-function RHMSettingsGUI:consoleCommandToggleSpeedLimit()
+function RH_ConsoleCommands:consoleCommandToggleSpeedLimit()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return "Error: RHM not initialized"
     end
-
     local settings = g_realisticHarvestManager.settings
-
     if not settings:canChangeServerSettings() then
         return "Error: Admin only - you cannot change server settings"
     end
-
     settings.enableSpeedLimit = not settings.enableSpeedLimit
     settings:saveAndSync("enableSpeedLimit")
     return string.format("Speed Limiting: %s", settings.enableSpeedLimit and "ON" or "OFF")
 end
 
--- EN: Toggles crop loss simulation on/off. Admin only (server-side setting).
--- UA: Перемикає симуляцію втрат врожаю вкл/викл. Тільки адмін (серверне налаштування).
-function RHMSettingsGUI:consoleCommandToggleCropLoss()
+function RH_ConsoleCommands:consoleCommandToggleCropLoss()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return "Error: RHM not initialized"
     end
-
     local settings = g_realisticHarvestManager.settings
-
     if not settings:canChangeServerSettings() then
         return "Error: Admin only - you cannot change server settings"
     end
-
     settings.enableCropLoss = not settings.enableCropLoss
     settings:saveAndSync("enableCropLoss")
     return string.format("Crop Loss: %s", settings.enableCropLoss and "ON" or "OFF")
 end
 
--- EN: Toggles HUD visibility on/off. Client-side setting, doesn't need admin.
--- UA: Перемикає видимість HUD вкл/викл. Клієнтське налаштування, не потребує прав адміна.
-function RHMSettingsGUI:consoleCommandToggleHUD()
+function RH_ConsoleCommands:consoleCommandToggleHUD()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         local settings = g_realisticHarvestManager.settings
         settings.showHUD = not settings.showHUD
         settings:save()
         return string.format("HUD: %s", settings.showHUD and "ON" or "OFF")
     end
-
     return "Error: RHM not initialized"
 end
 
--- EN: Prints a full summary of all current settings to the console.
--- UA: Виводить повний огляд всіх поточних налаштувань у консоль.
-function RHMSettingsGUI:consoleCommandShowSettings()
+function RH_ConsoleCommands:consoleCommandShowSettings()
     if not g_realisticHarvestManager or not g_realisticHarvestManager.settings then
         return "Error: RHM not initialized"
     end
-
     local settings = g_realisticHarvestManager.settings
     local userRole = settings:isAdmin() and "Administrator" or "User"
-
-    local diffNames = {"Arcade", "Normal", "Realistic"}
+    local diffNames = { "Arcade", "Normal", "Realistic" }
     local motorName = diffNames[settings.difficultyMotor] or tostring(settings.difficultyMotor)
     local lossName = diffNames[settings.difficultyLoss] or tostring(settings.difficultyLoss)
     local moistSourceName = (settings.moistureSource == 2) and "External Sync" or "Built-in (RHM)"
 
-    local info = string.format(
+    return string.format(
         "=== Realistic Harvesting Settings ===\n" ..
         "Role: %s\n" ..
         "\n[Server Settings]\n" ..
@@ -172,56 +166,38 @@ function RHMSettingsGUI:consoleCommandShowSettings()
         settings.showHUD and "ON" or "OFF",
         settings.unitSystem == 1 and "Metric" or (settings.unitSystem == 2 and "Imperial" or "Bushels")
     )
-    return info
 end
 
--- EN: Resets all settings to factory defaults and refreshes the UI and HUD position.
--- UA: Скидає всі налаштування до заводських значень та оновлює UI і позицію HUD.
-function RHMSettingsGUI:consoleCommandResetSettings()
+function RH_ConsoleCommands:consoleCommandResetSettings()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         g_realisticHarvestManager.settings:resetToDefaults()
-
         if RHMSettingsUI and RHMSettingsUI.refreshUI then
             RHMSettingsUI.refreshUI(g_realisticHarvestManager.settings)
         end
-
-        return "RHM: RHMSettings reset to defaults! UI refreshed. HUD position reset."
+        return "RHM: Settings reset to defaults! UI refreshed. HUD position reset."
     end
-
     return "Error: RHM not initialized"
 end
 
--- EN: Resets the HUD position to its default auto-calculated position.
--- UA: Скидає позицію HUD до її автоматично розрахованої позиції за замовчуванням.
-function RHMSettingsGUI:consoleCommandResetHUD()
+function RH_ConsoleCommands:consoleCommandResetHUD()
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then
         local settings = g_realisticHarvestManager.settings
-        settings.hudPosX = nil -- EN: nil = automatic placement / UA: nil = автоматичне позиціонування
+        settings.hudPosX = nil
         settings.hudPosY = nil
         settings:save()
-
         if g_realisticHarvestManager.hud then
             g_realisticHarvestManager.hud.isSnapped = true
             if g_realisticHarvestManager.hud.updateLayout then
                 g_realisticHarvestManager.hud:updateLayout()
             end
         end
-
         return "RHM: HUD position reset to default."
     end
     return "Error: RHM not initialized"
 end
 
--- ============================================================================
--- EN: COMBINE SETTINGS CONSOLE COMMANDS — require the player to be seated in a combine.
--- UA: КОНСОЛЬНІ КОМАНДИ НАЛАШТУВАНЬ КОМБАЙНА — потребують щоб гравець сидів у комбайні.
--- ============================================================================
-
--- EN: Returns the current combine vehicle the player is seated in, or nil.
--- UA: Повертає поточний комбайн, в якому сидить гравець, або nil.
-function RHMSettingsGUI:getCurrentCombine()
+function RH_ConsoleCommands:getCurrentCombine()
     local vehicle = nil
-
     if g_realisticHarvestManager and g_realisticHarvestManager.getControlledVehicle then
         vehicle = g_realisticHarvestManager:getControlledVehicle()
     elseif g_localPlayer and g_localPlayer.getCurrentVehicle then
@@ -233,34 +209,25 @@ function RHMSettingsGUI:getCurrentCombine()
             vehicle = g_currentMission.controlledVehicle
         end
     end
-
     if not vehicle then return nil end
-
-    local specName = "spec_FS25_RealisticHarvesting.rhm_Combine"
-    if vehicle[specName] or vehicle.spec_rhm_Combine then
+    if vehicle["spec_FS25_RealisticHarvesting.rhm_Combine"] or vehicle.spec_rhm_Combine then
         return vehicle
     end
-
     return nil
 end
 
--- EN: Prints combine settings status to the console without opening any GUI.
--- UA: Виводить стан налаштувань комбайна у консоль без відкриття GUI.
-function RHMSettingsGUI:consoleCommandCombineStatus()
+function RH_ConsoleCommands:consoleCommandCombineStatus()
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
     local mem = spec.combineMemory
     local settings = mem.currentSettings
-
-    local info = string.format(
+    return string.format(
         "=== RHM Combine Status ===\n" ..
         "Crop:   %s\n" ..
         "Fan:    %d%%\n" ..
@@ -277,127 +244,95 @@ function RHMSettingsGUI:consoleCommandCombineStatus()
         settings.feeder or 0,
         mem:getProfileCount()
     )
-
-    return info
 end
 
--- EN: Applies one-shot optimal calibration for the current combine (Tier 4).
--- UA: Застосовує разове оптимальне калібрування для поточного комбайна (Tier 4).
-function RHMSettingsGUI:consoleCommandCombineAuto()
+function RH_ConsoleCommands:consoleCommandCombineAuto()
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     if not g_realisticHarvestManager then
         return "[X] Realistic Harvest Manager not initialized"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
     if spec.combineMemory:requestAutoSettings() then return "[OK] AI calibration requested" end
     return "[X] AI calibration unavailable for the current machine or crop"
 end
 
--- EN: Sets a single combine parameter to the given value via console.
--- UA: Встановлює один параметр комбайна на задане значення через консоль.
-function RHMSettingsGUI:consoleCommandCombineSet(param, value)
+function RH_ConsoleCommands:consoleCommandCombineSet(param, value)
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     if not param or not value then
-        return "[X] Usage: rhm_set <param> <value>\\n   Valid params: fan, upperSieve, lowerSieve, rotor, feeder"
+        return "[X] Usage: rhm_set <param> <value>\n   Valid params: fan, upperSieve, lowerSieve, rotor, feeder"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
     local val = tonumber(value)
     if not val or val % 1 ~= 0 then
         return "[X] Value must be an integer"
     end
-
-    local success = spec.combineMemory:updateSetting(param, val)
-    if success then
+    if spec.combineMemory:updateSetting(param, val) then
         return string.format("[OK] %s set to %d%%", param, val)
-    else
-        return string.format("[X] Failed to set %s. Invalid parameter?", param)
     end
+    return string.format("[X] Failed to set %s. Invalid parameter?", param)
 end
 
--- EN: Loads a saved profile by name into the current combine memory.
--- UA: Завантажує збережений профіль за назвою до пам'яті поточного комбайна.
-function RHMSettingsGUI:consoleCommandCombineLoad(profileName)
+function RH_ConsoleCommands:consoleCommandCombineLoad(profileName)
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     if not profileName then
-        return "[X] Usage: rhm_load <profile>\\n   Use rhm_profiles to see available profiles"
+        return "[X] Usage: rhm_load <profile>\n   Use rhm_profiles to see available profiles"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
-    local success = spec.combineMemory:loadProfile(profileName)
-    if success then
+    if spec.combineMemory:loadProfile(profileName) then
         return string.format("[OK] Profile loaded: %s", profileName)
-    else
-        return string.format("[X] Profile not found: %s", profileName)
     end
+    return string.format("[X] Profile not found: %s", profileName)
 end
 
--- EN: Saves the current combine settings as a named profile for the active crop.
--- UA: Зберігає поточні налаштування комбайна як іменований профіль для активної культури.
-function RHMSettingsGUI:consoleCommandCombineSave(profileName)
+function RH_ConsoleCommands:consoleCommandCombineSave(profileName)
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     if not profileName then
         return "[X] Usage: rhm_save <name>"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
     local currentCrop = spec.combineMemory.currentCrop or "UNKNOWN"
-    local success = (spec.combineMemory.saveCurrentProfileNamed and spec.combineMemory:saveCurrentProfileNamed(profileName, currentCrop))
+    local success = (spec.combineMemory.saveCurrentProfileNamed
+        and spec.combineMemory:saveCurrentProfileNamed(profileName, currentCrop))
         or spec.combineMemory:saveCurrentProfile(currentCrop, profileName)
-
     if success then
         return string.format("[OK] Profile saved: %s", profileName)
-    else
-        return "[X] Failed to save profile"
     end
+    return "[X] Failed to save profile"
 end
 
--- EN: Lists all saved profiles for the current combine to the console.
--- UA: Виводить список всіх збережених профілів для поточного комбайна у консоль.
-function RHMSettingsGUI:consoleCommandCombineProfiles()
+function RH_ConsoleCommands:consoleCommandCombineProfiles()
     local vehicle = self:getCurrentCombine()
     if not vehicle then
         return "[X] You must be in a combine to use this command"
     end
-
     local spec = vehicle.spec_rhm_Combine
     if not spec or not spec.combineMemory then
         return "[X] Combine Memory not found"
     end
-
     local names = spec.combineMemory:getProfileNames()
     local info = "=== Saved Profiles ===\n"
     if #names == 0 then
@@ -407,19 +342,15 @@ function RHMSettingsGUI:consoleCommandCombineProfiles()
             info = info .. "- " .. name .. "\n"
         end
     end
-
     return info
 end
 
--- EN: Prints live 3-layer moisture state, spatial microclimate, and forecast at current vehicle or player position.
--- UA: Виводить стан 3-шарової вологості, мікрокліматику поля та прогноз у поточній позиції.
-function RHMSettingsGUI:consoleCommandMoistureStatus()
+function RH_ConsoleCommands:consoleCommandMoistureStatus()
     local manager = g_realisticHarvestManager
     local ms = manager and manager.moistureSystem
     if not ms then
         return "[X] RHM_MoistureSystem is not initialized"
     end
-
     local x, z = nil, nil
     local cropName = "WHEAT"
     local machineType = "grain"
@@ -447,7 +378,9 @@ function RHMSettingsGUI:consoleCommandMoistureStatus()
     local extOverride = (sample and sample.source == "external") and sample.primaryMoisturePct or nil
     local extLimit = (sample and sample.source == "external") and sample.moistureLimitPct or nil
     local forecast = ms:getHarvestWindowForecast(x, z, cropName, machineType, isPickup, extOverride, extLimit)
-    local dryStr = forecast.dryAtHour and string.format("%02d:%02d (+%.1fh)", math.floor(forecast.dryAtHour), math.floor((forecast.dryAtHour % 1) * 60), forecast.hoursUntilDry or 0) or "--"
+    local dryStr = forecast.dryAtHour
+        and string.format("%02d:%02d (+%.1fh)", math.floor(forecast.dryAtHour), math.floor((forecast.dryAtHour % 1) * 60), forecast.hoursUntilDry or 0)
+        or "--"
     local rainStr = forecast.nextRainInHours and string.format("in %.1fh", forecast.nextRainInHours) or "none (18h)"
 
     return string.format(
@@ -465,9 +398,7 @@ function RHMSettingsGUI:consoleCommandMoistureStatus()
     )
 end
 
--- EN: Admin/server testing command to set all three native moisture layers directly (0.0 to 1.0).
--- UA: Тестова команда адміна/сервера для прямого встановлення 3 шарів вологості (0.0 .. 1.0).
-function RHMSettingsGUI:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
+function RH_ConsoleCommands:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
     local manager = g_realisticHarvestManager
     local ms = manager and manager.moistureSystem
     if not ms or not manager.settings then
@@ -494,3 +425,6 @@ function RHMSettingsGUI:consoleCommandSetMoisture(strawStr, grainStr, soilStr)
     return string.format("[OK] Moisture layers set: straw=%.2f, grainRain=%.2f, soil=%.2f",
         ms.strawWetness, ms.cropRainRetention, ms.soilWetness)
 end
+
+-- Temporary compatibility alias (removed in Phase 7)
+RHMSettingsGUI = RH_ConsoleCommands

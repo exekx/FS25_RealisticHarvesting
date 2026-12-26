@@ -7,25 +7,10 @@ local SettingsSyncEvent_mt = Class(RHM_SettingsSyncEvent, Event)
 
 InitEventClass(RHM_SettingsSyncEvent, "RHM_SettingsSyncEvent")
 
-local integerSettings = {
-    difficultyMotor = 3,
-    difficultyLoss = 3,
-    grainQualityMode = 3,
-    aiHelperTuning = 3,
-    tierProgressionMode = 2,
-    autoResetTripMode = 3,
-    speedGovernorMode = 3,
-    moistureSource = 2,
-    cloggingMode = 3,
-    clogSensitivity = 3,
-    clogFactors = 2
-}
+local integerSettings = RH_SettingsSchema.SERVER_INT_MAX
 
 local function isServerSetting(name)
-    for _, key in ipairs(RHMSettingsManager.SERVER_SETTINGS) do
-        if key == name then return true end
-    end
-    return false
+    return RH_SettingsSchema.isServerSetting(name)
 end
 
 function RHM_SettingsSyncEvent.emptyNew()
@@ -79,7 +64,7 @@ function RHM_SettingsSyncEvent:run(connection)
     local isServer = g_currentMission:getIsServer()
     if isServer then
         if not connection or connection:getIsServer() then return end
-        if not (RHM_SettingsSync and RHM_SettingsSync.isConnectionMasterUser and RHM_SettingsSync.isConnectionMasterUser(connection)) then
+        if not RH_NetworkAuth.isConnectionMasterUser(connection) then
             rhm_log("RHM [Network]: RHM_SettingsSyncEvent rejected (connection is not master user)")
             return
         end

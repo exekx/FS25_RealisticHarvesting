@@ -24,38 +24,7 @@ RHM_Api.wearProvider = nil
 ---EN: Checks if a vehicle node is a genuine harvester, strictly excluding balers, cutting balers, mobile pelletizers, and bale shredders.
 ---UA: Перевіряє чи є транспортний засіб справжнім комбайном, суворо виключаючи преси, гранулятори та подрібнювачі тюків.
 local function isGenuineCombine(node)
-    if node == nil then return false end
-
-    local storeItem = node.configFileName and g_storeManager and g_storeManager:getItemByXMLFilename(node.configFileName)
-    local storeCat = (storeItem and storeItem.categoryName) and storeItem.categoryName:lower() or ""
-    local typeLow = (node.typeName and node.typeName:lower()) or ""
-    local isCotton = (node.spec_cottonHarvester ~= nil)
-        or (typeLow == "cottonharvester" or typeLow:find("cottonharvester", 1, true) ~= nil)
-        or (node.xmlFile and node.xmlFile:hasProperty("vehicle.cottonHarvester"))
-        or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
-
-    if not isCotton then
-        -- Filter out balers, cutting balers (BioBaler WB-55), mobile pelletizers, and bale shredders
-        if node.spec_baler ~= nil or node.spec_pelletizer ~= nil or node.spec_strawHarvestPelletizer ~= nil or node.spec_baleShredder ~= nil then
-            return false
-        end
-        if node.typeName then
-            local tLower = node.typeName:lower()
-            if tLower:find("baler") or tLower:find("pellet") or tLower:find("premos") or tLower:find("baleshredder") or tLower:find("biobaler") then
-                return false
-            end
-        end
-        if node.xmlFile and (node.xmlFile:hasProperty("vehicle.baler") or node.xmlFile:hasProperty("vehicle.pelletizer") or node.xmlFile:hasProperty("vehicle.baleShredder")) then
-            return false
-        end
-    end
-
-    -- Must have active RHM combine or authentic base harvester specialization
-    return (node.spec_rhm_Combine ~= nil and node.spec_rhm_Combine.isRhmCombine == true)
-        or node.spec_combine ~= nil
-        or node.spec_forageHarvester ~= nil
-        or node.spec_cottonHarvester ~= nil
-        or node.spec_sugarCaneHarvester ~= nil
+    return RH_CombineClassifier.isGenuineCombineVehicle(node, true)
 end
 
 ---EN: Recursively resolves a combine harvester instance from any passed vehicle,

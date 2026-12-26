@@ -10,24 +10,19 @@
 local modDirectory = g_currentModDirectory
 local modName = g_currentModName
 
--- EN: Custom logging function that respects FS25 development warnings setting.
--- UA: Кастомна функція логування, яка поважає налаштування development warnings FS25.
-function rhm_log(...)
-    -- EN: Only print if -devWarnings is passed to the game or the game is explicitly a development build.
-    -- UA: Логуємо тільки якщо грі передано -devWarnings або гра у режимі розробника.
-    if g_showDevelopmentWarnings or g_isDevelopmentVersion then
-        print(...)
-    end
-end
-
 -- EN: Load all subsystem scripts in dependency order.
 -- UA: Завантажуємо всі підсистемні скрипти у порядку залежностей.
-source(modDirectory .. "src/utils/RHM_Debug.lua")
+source(modDirectory .. "src/utils/RH_Log.lua")
+source(modDirectory .. "src/utils/RH_BitUtil.lua")
+source(modDirectory .. "src/utils/RH_VehicleUtil.lua")
 source(modDirectory .. "src/utils/RHM_DiagnosticTool.lua")
+source(modDirectory .. "src/combine/RH_CombineClassifier.lua")
 source(modDirectory .. "src/settings/RHM_Configuration.lua")
+source(modDirectory .. "src/settings/RH_SettingsSchema.lua")
 source(modDirectory .. "src/settings/RHM_SettingsManager.lua")
 source(modDirectory .. "src/settings/RHM_Settings.lua")
-source(modDirectory .. "src/settings/RHM_SettingsGUI.lua")
+source(modDirectory .. "src/core/RH_ConsoleCommands.lua")
+source(modDirectory .. "src/network/RH_NetworkAuth.lua")
 source(modDirectory .. "src/network/RHM_SettingsSyncEvent.lua")
 source(modDirectory .. "src/network/RHM_SettingsSync.lua")
 source(modDirectory .. "src/utils/RHM_InputUtil.lua")
@@ -275,63 +270,8 @@ local function validateTypes(manager)
         -- UA: Додаємо спеціалізацію лише до справжніх комбайнів (зернових, силосних, коренеплодів, спецтехніки),
         --     суворо виключаючи не-комбайни (тюкопреси, гранулятори, подрібнювачі тюків).
         for typeName, typeEntry in pairs(g_vehicleTypeManager:getTypes()) do
-            local hasCombine = SpecializationUtil.hasSpecialization(Combine, typeEntry.specializations)
-            local hasForage = (ForageHarvester ~= nil and SpecializationUtil.hasSpecialization(ForageHarvester, typeEntry.specializations))
-            local hasCotton = (CottonHarvester ~= nil and SpecializationUtil.hasSpecialization(CottonHarvester, typeEntry.specializations))
-                or (typeName and typeName:lower():find("cottonharvester", 1, true) ~= nil)
-                or (typeEntry.specializationsByName and (typeEntry.specializationsByName["cottonharvester"] ~= nil or typeEntry.specializationsByName["cottonHarvester"] ~= nil))
-
-            if hasCombine or hasForage or hasCotton then
-                local isExcludedNonCombine = false
-
-                if not hasCotton then
-                    -- 1. Check if vehicle has Baler specialization (e.g. cutting balers like BioBaler WB-55, round/square balers)
-                    if Baler ~= nil and SpecializationUtil.hasSpecialization(Baler, typeEntry.specializations) then
-                        isExcludedNonCombine = true
-                    end
-
-                    -- 2. Check typeName string for known non-combine processing equipment
-                    if not isExcludedNonCombine and typeName then
-                        local tLower = typeName:lower()
-                        if tLower:find("baler") or tLower:find("pellet") or tLower:find("premos") or tLower:find("baleshredder") or tLower:find("biobaler") then
-                            isExcludedNonCombine = true
-                        end
-                    end
-
-                    -- 3. Check specializationsByName / specializationNames using short spec names so auxiliary drivable helper specs never trigger false exclusion
-                    if not isExcludedNonCombine then
-                        local function isExcludedSpecName(sName)
-                            local sLower = tostring(sName):lower()
-                            local shortName = sLower:match("([^%.]+)$") or sLower
-                            return shortName == "baler"
-                                or shortName:sub(-5) == "baler"
-                                or shortName:find("pelletizer") ~= nil
-                                or shortName:find("baleshredder") ~= nil
-                        end
-
-                        if typeEntry.specializationsByName then
-                            for sName, _ in pairs(typeEntry.specializationsByName) do
-                                if isExcludedSpecName(sName) then
-                                    isExcludedNonCombine = true
-                                    break
-                                end
-                            end
-                        end
-
-                        if not isExcludedNonCombine and typeEntry.specializationNames then
-                            for _, sName in ipairs(typeEntry.specializationNames) do
-                                if isExcludedSpecName(sName) then
-                                    isExcludedNonCombine = true
-                                    break
-                                end
-                            end
-                        end
-                    end
-                end
-
-                if not isExcludedNonCombine then
-                    g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rhm_Combine")
-                end
+            if RH_CombineClassifier.isCombineTypeEntry(typeName, typeEntry) then
+                g_vehicleTypeManager:addSpecialization(typeName, modName .. ".rhm_Combine")
             end
 
             -- EN: Register rhm_Cutter specialization on all genuine cutters

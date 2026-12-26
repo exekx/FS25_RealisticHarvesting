@@ -318,7 +318,7 @@ function RHM_HarvestSyncInitialEvent:readStream(streamId, connection)
     self.isDelta = streamReadBool(streamId)
 
     local tracker = g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
-    local apply = connection:getIsServer() and tracker ~= nil
+    local apply = connection ~= nil and connection:getIsServer() and tracker ~= nil
     local farm = apply and tracker:getFarmData(self.farmId) or RHM_HarvestTracker:createDefaultFarmData()
 
     -- Current Trip

@@ -96,9 +96,6 @@ function RHM_RealisticHarvestManager.new(mission, modDirectory, modName)
         if not self.hud then
             Logging.error("RHM: Failed to create HUD instance!")
         end
-
-        self.debugLogTimer = 0
-        self.debugLogInterval = 10000  -- EN: 10s interval for debug info in logs / UA: 10сек інтервал для відладки в логах
     end
 
     -- EN: Create the visual calibration GUI (client only, for manual settings adjustment).
@@ -390,23 +387,14 @@ function RHM_RealisticHarvestManager:toggleHUD()
     end
 end
 
----EN: Sets up hooks for InGameMenu and SettingsFrame to inject RHM settings.
----    Uses a multi-layered hooking strategy (InGameMenu.onMenuOpened, class onFrameOpen,
----EN: Sets up hooks for InGameMenu and SettingsFrame to inject RHM settings.
----    Hooks InGameMenu.onMenuOpened (matching the resilient pattern of mods like AdditionalContracts)
----    and InGameMenuSettingsFrame.onFrameOpen (class-level).
----    Strictly avoids overriding pageSettings.onFrameOpen on the instance to prevent shadowing class methods
----    and breaking other mods like FS25_additionalGameSettings.
----UA: Налаштовує хуки для InGameMenu та SettingsFrame для ін'єкції налаштувань RHM.
----    Хукає InGameMenu.onMenuOpened (патерн як у AdditionalContracts) та InGameMenuSettingsFrame.onFrameOpen на рівні класу.
----    Суворо уникає перезапису pageSettings.onFrameOpen на рівні екземпляра, щоб не тінити методи класу
----    і не ламати сторонні моди, такі як FS25_additionalGameSettings.
+---EN: Sets up class-level hooks on InGameMenu and InGameMenuSettingsFrame to inject RHM settings.
+---    Avoids shadowing pageSettings.onFrameOpen on the instance so external settings UIs remain compatible.
+---UA: Налаштовує хуки рівня класу для InGameMenu та InGameMenuSettingsFrame для ін'єкції налаштувань RHM.
+---    Не перезаписує pageSettings.onFrameOpen на екземплярі, зберігаючи сумісність із зовнішніми меню налаштувань.
 function RHM_RealisticHarvestManager:setupSettingsHooks()
     if not (self.mission and self.mission:getIsClient() and g_gui) then
         return
     end
-
-    local settings = self.settings
 
     local function ensureAdditionalGameSettings()
         if g_additionalSettingsManager and g_additionalSettingsManager.settingsPage then
@@ -414,12 +402,6 @@ function RHM_RealisticHarvestManager:setupSettingsHooks()
                 g_additionalSettingsManager.settingsPage:updateAlternating()
             end
         end
-    end
-
-    local function onSettingsFrameOpen()
-        RHMSettingsUI.inject(settings)
-        RHMSettingsUI.refreshUI(settings)
-        ensureAdditionalGameSettings()
     end
 
     -- 1. Hook InGameMenu.onMenuOpened (Global class-level hook, completely immune to pageSettings shadowing & rejoin stacking)
@@ -1379,6 +1361,9 @@ function RHM_RealisticHarvestManager:delete()
         self.clearIndicatorOverlay = nil
     end
     self.clearIndicatorUVs = nil
+    if self.settingsGUI and self.settingsGUI.unregisterConsoleCommands then
+        self.settingsGUI:unregisterConsoleCommands()
+    end
     if self.calibrationGUI then
         self.calibrationGUI:delete()
         self.calibrationGUI = nil

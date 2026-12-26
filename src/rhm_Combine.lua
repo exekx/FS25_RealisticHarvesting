@@ -11,32 +11,8 @@
 rhm_Combine = {}
 rhm_Combine.debug = false
 
----EN: Universal bitwise AND helper compatible with GIANTS Engine 10 and all Lua environments
-local function rhm_bitAND(a, b)
-    if bitAND ~= nil then
-        return bitAND(a, b)
-    elseif bit32 and bit32.band then
-        return bit32.band(a, b)
-    elseif bit and bit.band then
-        return bit.band(a, b)
-    end
-    if b and b > 0 then
-        return ((math.floor(a / b) % 2) == 1) and b or 0
-    end
-    return 0
-end
-
----EN: Universal bitwise right shift helper compatible with GIANTS Engine 10 and all Lua environments
-local function rhm_bitShiftRight(val, count)
-    if bitShiftRight ~= nil then
-        return bitShiftRight(val, count)
-    elseif bit32 and bit32.rshift then
-        return bit32.rshift(val, count)
-    elseif bit and bit.rshift then
-        return bit.rshift(val, count)
-    end
-    return math.floor(val / (2 ^ count))
-end
+local rhm_bitAND = RH_BitUtil.band
+local rhm_bitShiftRight = RH_BitUtil.rshift
 
 -- Pre-allocated reusable table for zero-allocation cutter resolution in hot loops
 local _reusableCuttersList = {}
@@ -1038,26 +1014,9 @@ function rhm_Combine:onLoad(savegame)
         return
     end
 
-    local storeItem = g_storeManager:getItemByXMLFilename(self.configFileName)
-    local storeCat = (storeItem and storeItem.categoryName) and storeItem.categoryName:lower() or ""
-    local typeLow = (self.typeName and self.typeName:lower()) or ""
-    local isCottonHarvester = (self.spec_cottonHarvester ~= nil)
-        or (CottonHarvester ~= nil and SpecializationUtil.hasSpecialization(CottonHarvester, self.specializations))
-        or (typeLow == "cottonharvester" or typeLow:find("cottonharvester", 1, true) ~= nil)
-        or (self.xmlFile and self.xmlFile:hasProperty("vehicle.cottonHarvester"))
-        or (storeCat == "cottonharvesters" or storeCat == "cottonvehicles")
-
-    if not isCottonHarvester then
-        if self.spec_baler ~= nil
-            or self.spec_pelletizer ~= nil
-            or self.spec_strawHarvestPelletizer ~= nil
-            or self.spec_baleShredder ~= nil
-            or (self.typeName and (self.typeName:lower():find("baler") or self.typeName:lower():find("pellet") or self.typeName:lower():find("premos") or
-                self.typeName:lower():find("baleshredder") or self.typeName:lower():find("biobaler")))
-            or (self.xmlFile and (self.xmlFile:hasProperty("vehicle.baler") or self.xmlFile:hasProperty("vehicle.pelletizer") or self.xmlFile:hasProperty("vehicle.baleShredder"))) then
-            spec.isRhmCombine = false
-            return
-        end
+    if not RH_CombineClassifier.isGenuineCombineVehicle(self, false) then
+        spec.isRhmCombine = false
+        return
     end
 
     spec.isRhmCombine = true
@@ -1439,9 +1398,9 @@ function rhm_Combine:onLoad(savegame)
             if spec.samples.overloadAlarm == nil then
                 Logging.warning("RHM [Sounds]: Failed to load overload alarm audio sample for %s from %s",
                     tostring(self:getFullName()), tostring(soundXmlPath))
-            elseif RHM_Debug and RHM_Debug.enabled then
-                Logging.info("RHM [Sounds]: Initialized for %s (alarm=true, group=%s)",
-                    tostring(self:getFullName()), tostring(audioGroup))
+            else
+                rhm_log(string.format("RHM [Sounds]: Initialized for %s (alarm=true, group=%s)",
+                    tostring(self:getFullName()), tostring(audioGroup)))
             end
         else
             Logging.warning("RHM [Sounds]: Could not open sound XML at: %s", tostring(soundXmlPath))

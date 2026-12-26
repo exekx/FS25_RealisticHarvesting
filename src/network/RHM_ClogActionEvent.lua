@@ -61,35 +61,8 @@ function RHM_ClogActionEvent:run(connection)
     local clogSys = spec.cloggingSystem
 
     -- Fail-closed farm access verification for remote senders
-    if connection ~= nil and not connection:getIsServer() then
-        local user, userId = nil, nil
-        if RHM_SettingsSync and RHM_SettingsSync.resolveUserByConnection then
-            user, userId = RHM_SettingsSync.resolveUserByConnection(connection)
-        elseif g_currentMission and g_currentMission.userManager and g_currentMission.userManager.getUserIdByConnection then
-            userId = g_currentMission.userManager:getUserIdByConnection(connection)
-        end
-        if user == nil and userId == nil then
-            return
-        end
-        local farm = (userId ~= nil and g_farmManager and g_farmManager.getFarmByUserId and g_farmManager:getFarmByUserId(userId))
-            or (user and user.getUniqueUserId and g_farmManager and g_farmManager.getFarmForUniqueUserId and g_farmManager:getFarmForUniqueUserId(user:getUniqueUserId()))
-        local spectatorId = FarmManager and FarmManager.SPECTATOR_FARM_ID
-        if farm == nil or farm.farmId == nil or farm.farmId == 0 or (spectatorId ~= nil and farm.farmId == spectatorId) then
-            return
-        end
-        local ah = g_currentMission and g_currentMission.accessHandler
-        if ah and ah.canFarmAccess then
-            if not ah:canFarmAccess(farm.farmId, vehicle) then
-                return
-            end
-        else
-            local vehicleFarmId = (vehicle.getOwnerFarmId and vehicle:getOwnerFarmId()) or AccessHandler.EVERYONE
-            if vehicleFarmId ~= AccessHandler.EVERYONE and vehicleFarmId ~= 0 and farm.farmId ~= vehicleFarmId then
-                if not (ah and ah.canFarmAccessOtherId and ah:canFarmAccessOtherId(farm.farmId, vehicleFarmId)) then
-                    return
-                end
-            end
-        end
+    if not RH_NetworkAuth.canConnectionModifyVehicle(connection, vehicle) then
+        return
     end
 
     local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings

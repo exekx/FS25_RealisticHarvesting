@@ -336,7 +336,7 @@ function RHM_DiagnosticTool:getFarmId()
 end
 
 function RHM_DiagnosticTool:getTracker()
-    return (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker) or g_realisticHarvestTracker
+    return g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker
 end
 
 function RHM_DiagnosticTool:log(msg)

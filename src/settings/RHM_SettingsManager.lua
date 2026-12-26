@@ -10,98 +10,10 @@ RHMSettingsManager = {}
 local SettingsManager_mt = Class(RHMSettingsManager)
 
 RHMSettingsManager.MOD_NAME = g_currentModName
--- EN: XML root element tag used in both settings files.
--- UA: Назва кореневого тегу XML, що використовується у файлах налаштувань.
-RHMSettingsManager.XMLTAG = "realisticHarvestManager"
-
--- EN: List of server-side setting keys (shared globally, admin-only write).
--- UA: Список ключів серверних налаштувань (глобальні, тільки адмін може змінювати).
-RHMSettingsManager.SERVER_SETTINGS = {
-    "difficultyMotor",
-    "difficultyLoss",
-    "aiHelperTuning",
-    "tierProgressionMode",
-    "autoResetTripMode",
-    "enableSpeedLimit",
-    "speedGovernorMode",
-    "enableUnloadingLoad",
-    "enableCropLoss",
-    "grainQualityMode",
-    "enableWearLoss",
-    "enableSlopeLoss",
-    "enableWeedLoad",
-    "enableWeedSlowdown",
-    "enableIndependentLaunch",
-    "enableMoisture",
-    "moistureSource",
-    "cloggingMode",
-    "clogSensitivity",
-    "clogFactors",
-    "clogAutoSlowdown"
-}
-
--- EN: List of client-side setting keys (personal, per-player, HUD-related).
--- UA: Список ключів клієнтських налаштувань (персональні, для кожного гравця, пов'язані з HUD).
-RHMSettingsManager.CLIENT_SETTINGS = {
-    "showHUD",
-    "showYield",
-    "showLoad",
-    "showProductivity",
-    "showCropLoss",
-    "showSpeed",
-    "showMoisture",
-    "hudPosX",
-    "hudPosY",
-    "hudDocked",
-    "unitSystem",
-    "hudStyle",
-    "hudLayout",
-    "enableAlarmSound",
-    "alarmMode",
-    "soundVolume",
-    "enableTutorials"
-}
-
--- EN: Default configuration values used as fallback when no saved file exists.
--- UA: Значення конфігурації за замовчуванням, що використовуються якщо збережений файл відсутній.
-RHMSettingsManager.defaultConfig = {
-    difficultyMotor = 2,
-    difficultyLoss = 2,
-    aiHelperTuning = 1,
-    tierProgressionMode = 1,
-    autoResetTripMode = 1,
-    showHUD = true,
-    showYield = true,
-    showLoad = true,
-    showProductivity = true,
-    showCropLoss = true,
-    showSpeed = true,
-    hudDocked = true,
-    enableSpeedLimit = true,
-    speedGovernorMode = 1,
-    enableUnloadingLoad = true,
-    enableCropLoss = true,
-    grainQualityMode = 3,
-    enableWearLoss = true,
-    enableSlopeLoss = true,
-    enableWeedLoad = true,
-    enableWeedSlowdown = true,
-    enableIndependentLaunch = true,
-    enableMoisture = true,
-    moistureSource = 1,
-    cloggingMode = 2,
-    clogSensitivity = 2,
-    clogFactors = 2,
-    clogAutoSlowdown = true,
-    showMoisture = true,
-    enableAlarmSound = true,
-    alarmMode = 1,
-    soundVolume = 1.0,
-    enableTutorials = true,
-    unitSystem = 1,
-    hudStyle = 2,
-    hudLayout = 1
-}
+RHMSettingsManager.XMLTAG = RH_SettingsSchema.XMLTAG
+RHMSettingsManager.SERVER_SETTINGS = RH_SettingsSchema.SERVER_SETTINGS
+RHMSettingsManager.CLIENT_SETTINGS = RH_SettingsSchema.CLIENT_SETTINGS
+RHMSettingsManager.defaultConfig = RH_SettingsSchema.DEFAULTS
 
 -- EN: Creates a new RHMSettingsManager instance.
 -- UA: Створює новий екземпляр RHMSettingsManager.
@@ -146,12 +58,6 @@ function RHMSettingsManager:getClientXmlFilePath()
     return serverPath:gsub("settings.xml$", "client.xml")
 end
 
--- EN: Legacy method kept for backward compatibility. Returns the server XML path.
--- UA: Застарілий метод для зворотньої сумісності. Повертає шлях до серверного XML.
-function RHMSettingsManager:getSavegameXmlFilePath()
-    return self:getServerXmlFilePath()
-end
-
 -- EN: Loads server-side settings from the XML file into the settings object.
 --     Falls back to defaults if the file doesn't exist or cannot be parsed.
 --     Handles migration from legacy single "difficulty" field to split fields.
@@ -169,9 +75,7 @@ function RHMSettingsManager:loadServerSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.SERVER_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "difficultyMotor" or key == "difficultyLoss" or key == "grainQualityMode" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
-                    or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
-                    or key == "speedGovernorMode" or key == "moistureSource" then
+                if RH_SettingsSchema.SERVER_INT_MAX[key] then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 else
                     settingsObject[key] = xml:getBool(xmlKey, self.defaultConfig[key])
@@ -206,7 +110,7 @@ function RHMSettingsManager:loadClientSettings(settingsObject)
         if xml then
             for _, key in ipairs(self.CLIENT_SETTINGS) do
                 local xmlKey = self.XMLTAG.."."..key
-                if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" then
+                if RH_SettingsSchema.CLIENT_INT_KEYS[key] then
                     settingsObject[key] = xml:getInt(xmlKey, self.defaultConfig[key] or 1)
                 elseif key == "hudPosX" or key == "hudPosY" then
                     -- EN: HUD position stored as float (nil if not set = auto positioning).
@@ -296,9 +200,7 @@ function RHMSettingsManager:saveServerSettings(settingsObject)
     if xml then
         for _, key in ipairs(self.SERVER_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
-            if key == "difficultyMotor" or key == "difficultyLoss" or key == "aiHelperTuning" or key == "tierProgressionMode" or key == "autoResetTripMode"
-                or key == "cloggingMode" or key == "clogSensitivity" or key == "clogFactors"
-                or key == "speedGovernorMode" or key == "moistureSource" or key == "grainQualityMode" then
+            if RH_SettingsSchema.SERVER_INT_MAX[key] then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             else
                 xml:setBool(xmlKey, settingsObject[key])
@@ -331,7 +233,7 @@ function RHMSettingsManager:saveClientSettings(settingsObject)
     if xml then
         for _, key in ipairs(self.CLIENT_SETTINGS) do
             local xmlKey = self.XMLTAG.."."..key
-            if key == "unitSystem" or key == "alarmMode" or key == "hudStyle" or key == "hudLayout" then
+            if RH_SettingsSchema.CLIENT_INT_KEYS[key] then
                 xml:setInt(xmlKey, settingsObject[key] or 1)
             elseif key == "hudPosX" or key == "hudPosY" then
                 -- EN: Only save position if it has been explicitly set (not nil = auto).
