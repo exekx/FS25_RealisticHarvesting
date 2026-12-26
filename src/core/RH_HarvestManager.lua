@@ -5,6 +5,7 @@
 --     як глобальний g_realisticHarvestManager. Координує всі підсистеми мода:
 --     налаштування, HUD, GUI калібрування, консольні команди та події вводу.
 RHM_RealisticHarvestManager = {}
+RH_HarvestManager = RHM_RealisticHarvestManager
 local RealisticHarvestManager_mt = Class(RHM_RealisticHarvestManager)
 
 -- EN: Initializes all mod subsystems: settings, UI, HUD, calibration GUI, and console commands.
@@ -331,25 +332,25 @@ end
 function RHM_RealisticHarvestManager:loadHarvestHistoryGUI()
     if not (g_gui and self.mission and self.mission:getIsClient()) then return end
 
-    g_gui:loadProfiles(self.modDirectory .. "src/gui/guiProfiles.xml")
+    g_gui:loadProfiles(self.modDirectory .. "src/ui/history/guiProfiles.xml")
 
     local tripFrame = RHM_HarvestHistoryTrip.new(g_i18n)
-    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryTrip.xml", "RHM_HarvestHistoryTrip", tripFrame, true)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/frames/RH_HarvestHistoryTrip.xml", "RHM_HarvestHistoryTrip", tripFrame, true)
 
     local fieldsFrame = RHM_HarvestHistoryFields.new(g_i18n)
-    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryFields.xml", "RHM_HarvestHistoryFields", fieldsFrame, true)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/frames/RH_HarvestHistoryFields.xml", "RHM_HarvestHistoryFields", fieldsFrame, true)
 
     local fleetFrame = RHM_HarvestHistoryFleet.new(g_i18n)
-    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryFleet.xml", "RHM_HarvestHistoryFleet", fleetFrame, true)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/frames/RH_HarvestHistoryFleet.xml", "RHM_HarvestHistoryFleet", fleetFrame, true)
 
     local analyticsFrame = RHM_HarvestHistoryAnalytics.new(g_i18n)
-    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryAnalytics.xml", "RHM_HarvestHistoryAnalytics", analyticsFrame, true)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/frames/RH_HarvestHistoryAnalytics.xml", "RHM_HarvestHistoryAnalytics", analyticsFrame, true)
 
     local moistureMapFrame = RHM_HarvestHistoryMoistureMap.new(g_i18n)
-    g_gui:loadGui(self.modDirectory .. "src/gui/frames/RHM_HarvestHistoryMoistureMap.xml", "RHM_HarvestHistoryMoistureMap", moistureMapFrame, true)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/frames/RH_HarvestHistoryMoistureMap.xml", "RHM_HarvestHistoryMoistureMap", moistureMapFrame, true)
 
     self.harvestHistoryGUI = RHM_HarvestHistoryGUI.new(g_messageCenter, g_i18n, g_inputBinding)
-    g_gui:loadGui(self.modDirectory .. "src/gui/RHM_HarvestHistoryGUI.xml", "RHM_HarvestHistoryGUI", self.harvestHistoryGUI)
+    g_gui:loadGui(self.modDirectory .. "src/ui/history/RH_HarvestHistoryGUI.xml", "RHM_HarvestHistoryGUI", self.harvestHistoryGUI)
 end
 
 -- EN: Toggles the small telemetry HUD overlay visibility and saves setting.

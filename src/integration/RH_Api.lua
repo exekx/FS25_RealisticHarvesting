@@ -13,6 +13,7 @@
 -- ============================================================================
 
 RHM_Api = {}
+RH_Api = RHM_Api
 RHM_Api.VERSION = "1.6.6.0-beta-4"
 RHM_Api.listeners = {}
 RHM_Api.wearProvider = nil
@@ -147,6 +148,9 @@ end
 ---@return table|nil combine
 function RHM_Api.findActiveCombine(farmId)
     local targetFarmId = farmId or RHM_Api.getActiveFarmId()
+    if targetFarmId == nil or targetFarmId <= 0 or (FarmManager ~= nil and targetFarmId == FarmManager.SPECTATOR_FARM_ID) then
+        return nil
+    end
     if g_currentMission and g_currentMission.vehicleSystem then
         local vehicles = (g_currentMission.vehicleSystem.getVehicles and g_currentMission.vehicleSystem:getVehicles())
             or g_currentMission.vehicleSystem.vehicles
@@ -1521,19 +1525,6 @@ function RHM_Api.resetFarmTrip(farmId)
     return false
 end
 
----EN: Returns recorded precision GPS telemetry points for field yield & loss heatmap.
----UA: Повертає записані GPS-точки для теплової карти врожайності та втрат поля.
-function RHM_Api.getFieldHeatmap(farmId, fieldId)
-    local tracker = RHM_Api.getHarvestTracker()
-    if tracker and fieldId and fieldId > 0 then
-        local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
-        if farm and farm.fieldHeatmaps and farm.fieldHeatmaps[fieldId] then
-            return farm.fieldHeatmaps[fieldId].points
-        end
-    end
-    return nil
-end
-
 ---EN: Returns list of recorded season years plus 'ALL' for a given farm.
 ---UA: Повертає список доступних сезонів та 'ALL' для заданої ферми.
 function RHM_Api.getAvailableSeasons(farmId)
@@ -1596,7 +1587,7 @@ end
 function RHM_Api.getFieldStats(fieldId, farmId)
     local tracker = RHM_Api.getHarvestTracker()
     local resolvedFarmId = farmId or RHM_Api.getActiveFarmId()
-    if tracker and fieldId and fieldId > 0 then
+    if tracker and fieldId and fieldId ~= 0 then
         local farm = tracker:getFarmData(resolvedFarmId)
         if farm and farm.fieldStats and farm.fieldStats[fieldId] then
             return farm.fieldStats[fieldId]
@@ -1686,7 +1677,7 @@ end
 ---@return table members
 function RHM_Api.getFieldCluster(fieldId, farmId)
     local tracker = RHM_Api.getHarvestTracker()
-    if tracker and fieldId and fieldId > 0 then
+    if tracker and fieldId and fieldId ~= 0 then
         local farm = tracker:getFarmData(farmId or RHM_Api.getActiveFarmId())
         if farm then
             local masterId = (farm.fieldClusterMembers and farm.fieldClusterMembers[fieldId]) or fieldId

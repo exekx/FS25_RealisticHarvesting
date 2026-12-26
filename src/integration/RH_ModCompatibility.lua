@@ -361,11 +361,6 @@ function RHM_ModCompatibility.onCalibrationGUIOpened()
     end
 end
 
---- Called immediately when RHM Calibration GUI closes
-function RHM_ModCompatibility.onCalibrationGUIClosed()
-    -- State resumes automatically on the next frame as calibrationGUI.isOpen is now false.
-end
-
 local function getExternalNamespace(modName, globalSymbol, fallbackFn)
     -- Index mod env directly (via __index metatable), avoiding rawget which bypasses parent engine globals in FS25
     if _G ~= nil then
