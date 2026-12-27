@@ -3,6 +3,63 @@
 
 RH_Combine = RH_Combine or {}
 
+function RH_Combine.updateFeederReverseAnimations(vehicle, spec)
+    if vehicle == nil or spec == nil or RH_Cutter == nil or RH_Cutter.applyAnimationNodesMode == nil then
+        return
+    end
+    local combineSpec = vehicle.spec_combine
+    if combineSpec == nil or type(combineSpec.animationNodes) ~= "table" then
+        return
+    end
+
+    local feederNodes = spec._rhFeederAnimNodes
+    if feederNodes == nil then
+        feederNodes = {}
+        local animNodes = combineSpec.animationNodes
+        for i = 1, #animNodes do
+            local anim = animNodes[i]
+            local nodeName = (anim ~= nil and anim.rootNode ~= nil and getName ~= nil) and getName(anim.rootNode) or nil
+            if type(nodeName) == "string" then
+                local lower = string.lower(nodeName)
+                if string.find(lower, "feeder", 1, true) ~= nil or string.find(lower, "intake", 1, true) ~= nil then
+                    feederNodes[#feederNodes + 1] = anim
+                end
+            end
+        end
+        spec._rhFeederAnimNodes = feederNodes
+    end
+    if #feederNodes == 0 then
+        return
+    end
+
+    local sys = spec.cloggingSystem
+    local cState = (sys and sys:getState()) or (spec.data and spec.data.clogState) or 0
+    local cLevel = (sys and sys:getLevel()) or (spec.data and spec.data.clogLevel) or 0
+    local spd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
+    local isClogged = (cState == 3) or (cLevel >= 100.0)
+    local reverseLocked = isClogged and not RH_Cutter.canReverseHardBlockage()
+    local isReversing = (not reverseLocked) and (cLevel > 0) and (
+        (spec.data and spec.data.isClogReversing == true)
+        or (sys and sys.isActivelyReversing == true)
+        or (spec.isHoldingReverseFeeder == true and spd < 1.2)
+    )
+
+    local desiredMode = nil
+    if isReversing then
+        desiredMode = "reverse"
+    elseif isClogged then
+        desiredMode = "stopped"
+    end
+    local needReapplyReverse = (desiredMode == "reverse")
+        and (g_animationManager ~= nil and g_animationManager.areAnimationsRunning ~= nil)
+        and (not g_animationManager:areAnimationsRunning(feederNodes))
+    if desiredMode ~= spec._rhFeederAnimMode or needReapplyReverse then
+        local isTurnedOn = (vehicle.getIsTurnedOn ~= nil and vehicle:getIsTurnedOn() == true)
+        RH_Cutter.applyAnimationNodesMode(feederNodes, desiredMode or "normal", isTurnedOn)
+        spec._rhFeederAnimMode = desiredMode
+    end
+end
+
 -- EN: Called on every game tick. Runs warning checks on client, load/yield/speed calculations on server.
 --     Server side: detects if thresher or cutter is off and resets HUD data accordingly.
 --     Passes harvested mass and area to RH_LoadCalculator for physics-based engine load calculation.
@@ -31,6 +88,7 @@ function RH_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
         RH_Combine.updateWarnings(self, dt)
         RH_Combine.updateSounds(self, dt)
         RH_Combine.updateClogSounds(self, spec, dt)
+        RH_Combine.updateFeederReverseAnimations(self, spec)
 
         -- Dynamically show/hide feeder reverse F1 action prompt when strain/clog is active
         if spec.actionEvents and InputAction.RH_REVERSE_FEEDER and spec.actionEvents[InputAction.RH_REVERSE_FEEDER] then

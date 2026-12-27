@@ -277,10 +277,10 @@ function RH_CloggingSystem:update(
     local rateSevereCalib = 0.0
 
     if isThreshing and isMovingForward and self.reingestCooldownTimer <= 0.0 then
-        -- 1. Acute Engine Overload (deadband: load < 95% never triggers pure overload jam)
-        if load >= 95.0 then
-            local excessLoad = (load - 91.0) / 16.0
-            rateOverload = (excessLoad ^ 1.25) * 4.5
+        -- 1. Acute Engine Overload (deadband: load < 103% never triggers pure overload jam)
+        if load >= 103.0 then
+            local excessLoad = (load - 102.0) / 15.0
+            rateOverload = (excessLoad ^ 1.30) * 3.2
         end
 
         -- 2. Environmental & Calibration factors (only when clogFactors == 2 and actively cutting crop)
@@ -298,8 +298,8 @@ function RH_CloggingSystem:update(
             end
             if load >= 25.0 and calibRisk > 0.03 then
                 eqSettings = calibRisk * 120.0 * loadEqFactor
-                if calibRisk > 0.35 and load >= 45.0 then
-                    rateSevereCalib = (calibRisk - 0.35) * 2.2 * loadEqFactor
+                if calibRisk > 0.50 and load >= 45.0 then
+                    rateSevereCalib = (calibRisk - 0.50) * 0.65 * math.min(1.35, loadEqFactor)
                 end
             end
 
@@ -357,9 +357,9 @@ function RH_CloggingSystem:update(
     local eqTarget = (eqMoisture + eqWeeds + eqSettings) * sensEqScale * typeMult
     local acuteRate = (rateOverload + rateSurge + rateSevereCalib) * sensMult * typeMult
 
-    if self.clogLevel >= 65.0 and isActivelyFeeding and (eqTarget >= 65.0 or acuteRate > 0.05 or load >= 86.0) then
+    if self.clogLevel >= 70.0 and isActivelyFeeding and (eqTarget >= 65.0 or acuteRate > 0.05 or load >= 86.0) then
         -- Active slip-clutch friction runaway only when underlying cause remains unresolved
-        acuteRate = acuteRate + (0.75 * sensMult)
+        acuteRate = acuteRate + (0.35 * sensMult)
     end
 
     if isActivelyFeeding then
@@ -367,7 +367,7 @@ function RH_CloggingSystem:update(
         if acuteRate > 0.05 or self.clogLevel < eqTarget then
             local approachRate = 0.0
             if self.clogLevel < eqTarget then
-                approachRate = math.min(2.6 * sensMult, ((eqTarget - self.clogLevel) / 24.0) * sensMult)
+                approachRate = math.min(1.85 * sensMult, ((eqTarget - self.clogLevel) / 32.0) * sensMult)
             end
             local netPos = (approachRate + acuteRate) * highLevelDamper
             if acuteRate <= 0.05 then

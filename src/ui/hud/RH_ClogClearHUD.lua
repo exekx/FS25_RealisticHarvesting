@@ -24,6 +24,7 @@ function RH_ClogClearHUD.new(manager)
     self._cabReverseStartLevel = 0
     self._cabReverseVeh = nil
     self.clearIndicatorOverlay = nil
+    self.pixelOverlay = nil
     self.clearIndicatorUVs = nil
     return self
 end
@@ -36,7 +37,15 @@ function RH_ClogClearHUD:delete()
         self.clearIndicatorOverlay:delete()
         self.clearIndicatorOverlay = nil
     end
+    if self.pixelOverlay then
+        self.pixelOverlay:delete()
+        self.pixelOverlay = nil
+    end
     self.clearIndicatorUVs = nil
+end
+
+function RH_ClogClearHUD:drawRect(x, y, w, h, color)
+    RH_UIWidgets.drawRect(self.pixelOverlay, x, y, w, h, color)
 end
 
 function RH_ClogClearHUD:setClearClogEventId(eventId)
@@ -227,6 +236,7 @@ function RH_ClogClearHUD:initOverlay()
 
     local atlasPath = Utils.getFilename("textures/rh_atlas.png", modDir)
     self.clearIndicatorOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
+    self.pixelOverlay = Overlay.new("dataS/menu/base/graph_pixel.png", 0, 0, 1, 1)
     local uvs = RH_UIWidgets.createChassisUVs()
     uvs.iconSlot        = GuiUtils.getUVs({860, 784,  44,  44}, ATLAS_SIZE)
     uvs.iconRotor       = GuiUtils.getUVs({  0, 128, 128, 128}, ATLAS_SIZE)
@@ -234,13 +244,11 @@ function RH_ClogClearHUD:initOverlay()
     uvs.pillStatusOpt   = GuiUtils.getUVs({  4, 668,  79,  21}, ATLAS_SIZE)
     uvs.pillValue       = GuiUtils.getUVs({268, 668, 110,  21}, ATLAS_SIZE)
     uvs.sliderTrackWide = GuiUtils.getUVs({292, 624, 361,  10}, ATLAS_SIZE)
-    uvs.sliderFillCap   = GuiUtils.getUVs({904, 624,   4,   8}, ATLAS_SIZE)
-    uvs.sliderFillBody  = GuiUtils.getUVs({916, 624,   8,   8}, ATLAS_SIZE)
     self.clearIndicatorUVs = uvs
 end
 
 function RH_ClogClearHUD:renderClearIndicatorBox(boxYNorm, promptText, subLine, statusLbl, isClearing, prog)
-    if self.clearIndicatorOverlay == nil then
+    if self.clearIndicatorOverlay == nil or self.pixelOverlay == nil then
         self:initOverlay()
     end
     local overlay = self.clearIndicatorOverlay
@@ -356,12 +364,9 @@ function RH_ClogClearHUD:renderClearIndicatorBox(boxYNorm, promptText, subLine, 
         local fillW = maxFillW * prog
         if fillW >= 1.0 * pxW then
             local fillH = math.max(2 * pxH, trackH - fillPadY * 2.0)
-            local capW = math.min(math.floor(4.0 * refScale + 0.5) * pxW, fillW)
             local fillY = trackY + fillPadY
-            renderSlice(overlay, contentLeft + fillPadX, fillY, capW, fillH, uvs.sliderFillCap, 1.0, 1.0, 1.0, 1.0)
-            if fillW > capW then
-                renderSlice(overlay, contentLeft + fillPadX + capW, fillY, fillW - capW, fillH, uvs.sliderFillBody, 1.0, 1.0, 1.0, 1.0)
-            end
+            local fillCol = isClearing and RH_UITheme.FILL.lime or RH_UITheme.FILL.amber
+            RH_UIWidgets.drawCapsuleBar(self, contentLeft + fillPadX, fillY, fillW, fillH, fillCol, true, true)
         end
     end
 

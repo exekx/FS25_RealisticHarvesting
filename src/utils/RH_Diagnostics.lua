@@ -130,7 +130,7 @@ function RH_DiagnosticTool:flushSessionFile()
     local header = string.format(
         "=== FS25_RealisticHarvesting Diagnostic Session (v%s) | Snapshots: %d ===\n" ..
         "File: %s\n\n",
-        tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"),
+        tostring(RH_Api and RH_Api.VERSION or "dev"),
         #self.sessionSnapshots,
         path
     )
@@ -809,10 +809,10 @@ function RH_DiagnosticTool:printSnapshot(includeAllYard, saveToSessionFile, focu
     if focusedOnly and not includeAllYard then
         local focusedIdx = activeList[1] and activeList[1].idx or 1
         table.insert(lines, string.format("Info: RH_Diag: [FOCUSED SNAPSHOT v%s | Season %d | Farm %d | Vehicle=%d/%d]",
-            tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
+            tostring(RH_Api and RH_Api.VERSION or "dev"), tonumber(currentYear) or 1, tonumber(farmId) or 1, focusedIdx, #harvesters))
     else
         table.insert(lines, string.format("Info: RH_Diag: [TELEMETRY SNAPSHOT v%s | Season %d | Farm %d | Active=%d | Total=%d]",
-            tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
+            tostring(RH_Api and RH_Api.VERSION or "dev"), tonumber(currentYear) or 1, tonumber(farmId) or 1, #activeList, #harvesters))
     end
     table.insert(lines, "================================================================================")
 

@@ -149,7 +149,7 @@ function RH_DiagnosticTool:draw()
     setTextAlignment(RenderText.ALIGN_LEFT)
     setTextBold(true)
     setTextColor(COL.textWhite[1], COL.textWhite[2], COL.textWhite[3], 1)
-    local titleStr = string.format("RH DIAGNOSTICS v%s", tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"))
+    local titleStr = string.format("RH DIAGNOSTICS v%s", tostring(RH_Api and RH_Api.VERSION or "dev"))
     local titleX = x + padX
     local titleW = getTextWidth ~= nil and getTextWidth(titleSize, titleStr) or (#titleStr * titleSize * 0.55)
     renderText(titleX, hdrY + (headerH - titleSize * 0.72) * 0.5, titleSize, titleStr)

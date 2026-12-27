@@ -128,6 +128,7 @@ source(modDirectory .. "src/combine/RH_CombineNetwork.lua")
 source(modDirectory .. "src/combine/RH_CombineInput.lua")
 -- EN: CRITICAL: RH_Cutter must be loaded AFTER RH_Combine for independent header launch to work.
 -- UA: КРИТИЧНО: RH_Cutter має бути завантажений ПІСЛЯ RH_Combine, щоб роздільний запуск жатки працював.
+source(modDirectory .. "src/combine/RH_CutterReverseEffect.lua")
 source(modDirectory .. "src/combine/RH_Cutter.lua")
 source(modDirectory .. "src/core/RH_HarvestManager.lua")
 

@@ -39,7 +39,7 @@ end
 function RH_HarvestHistoryGUI:updateBrandVersion()
     local verEl = self.rhBrandVersionText or (self.getDescendantById and self:getDescendantById("rhBrandVersionText"))
     if verEl and verEl.setText then
-        verEl:setText("v" .. tostring(RH_Api and RH_Api.VERSION or "1.6.6.0-beta-4"))
+        verEl:setText("v" .. tostring(RH_Api and RH_Api.VERSION or "dev"))
     end
 end
 

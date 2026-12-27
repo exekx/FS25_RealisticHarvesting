@@ -1,5 +1,12 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.6.0-beta-5:
+- IMPROVED: Reworked `RH Map` (`Surface Moisture` / `Soil Moisture`) onto an 8-bit (`255`-bin) adaptive static `BitVectorMap` with instant GPU LUT recoloring (`0` Lua cell loops on weather/hour shifts, `0` idle background cost while menu is closed, live `500 ms` updates while open), refreshed linear-RGB palettes, and 1-pass 8-neighbor grid-topology `My Fields` borders (exact uniform `2 m` border width on all sides).
+- ADDED: Reverse header and feeder animations during hydraulic clog reversal (`Right Shift + B`) across FS25 `AnimationManager` nodes, `TurnOnVehicle` reels, `SpeedRotatingParts` (`-baseDir`), and combine feeder intake chains/drums (excluding reciprocating knives/blades; locked during Realistic-mode 100% hard blockage and on-foot clearing).
+- ADDED: Native full-width cutter/pickup reverse visual controller (`RH_CutterReverseEffect`) covering `MotionPathEffect`, `TypedMotionPathEffect`, `CutterMotionPathEffect`, `VariableMotionPathEffect`, and `MorphPositionEffect`: preserves exact crop type, growth state (including green forage maize), and cut width on live jammed headers while emitting clean dust-only `ParticleEffect` visuals when reversing an already-emptied header at partial clog (`< 100%`).
+- IMPROVED: Rebalanced clogging buildup in `RH_CloggingSystem` for realistic time-to-jam pacing: raised pure overload deadband from `95%` to `103%` (clean `0%/s` operation at `100%` target load when calibrated), removed double-stacking on severe calibration risk (`calibRisk > 0.50`, capped `loadEqFactor`), softened slip-clutch runaway (`>= 70%`, `+0.35%/s`), and smoothed chronic approach rate (`1.85%/s`, `/ 32.0`).
+- FIXED: Replaced bilinear-bleeding 8×8 atlas slices in `RH_ClogClearHUD` progress fill with crisp `RH_UIWidgets.drawCapsuleBar`, and snapped all `RH_DraggableHUD` 1 px horizontal/vertical dividers strictly to integer pixel coordinates so lines never disappear on macOS Metal / Retina displays.
+
 Changelog 1.6.6.0-beta-4:
 - CHANGED: Unified the calibration interface on the 4-tab OEM Terminal (`Right Shift + K`) by removing the legacy Classic Tablet renderer and its ESC style selector (`terminalStyle`), keeping the existing controller/input wrapper intact.
 - IMPROVED: Added the live clogging root-cause label inside the OEM Terminal Run tab (`>= 35%`, UTF-8 width-fitted) and explicit text-state reset at the end of `draw()`.

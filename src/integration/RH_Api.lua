@@ -14,7 +14,20 @@
 
 RH_Api = {}
 RH_Api = RH_Api
-RH_Api.VERSION = "1.6.6.0-beta-4"
+local function resolveModDescVersion()
+    local modName = g_currentModName or "FS25_RealisticHarvesting"
+    if g_modManager ~= nil then
+        local modItem = (g_modManager.getModByName ~= nil and g_modManager:getModByName(modName))
+            or (g_modManager.nameToMod ~= nil and g_modManager.nameToMod[modName])
+            or nil
+        if modItem ~= nil and type(modItem.version) == "string" and modItem.version ~= "" then
+            return modItem.version
+        end
+    end
+    return "dev"
+end
+
+RH_Api.VERSION = resolveModDescVersion()
 RH_Api.listeners = {}
 RH_Api.wearProvider = nil
 

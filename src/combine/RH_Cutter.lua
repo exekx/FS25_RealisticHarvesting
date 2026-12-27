@@ -7,6 +7,94 @@
 
 RH_Cutter = {}
 RH_Cutter._globalHooksInstalled = false
+RH_Cutter.REVERSE_ANIM_SPEED_SCALE = -0.55
+
+local function reverseNodeSpeedFunc()
+    return RH_Cutter.REVERSE_ANIM_SPEED_SCALE
+end
+
+local function stoppedNodeSpeedFunc()
+    return 0.0
+end
+
+local function isExcludedKnifeName(name)
+    if type(name) ~= "string" then
+        return false
+    end
+    local lower = string.lower(name)
+    return string.find(lower, "knife", 1, true) ~= nil
+        or string.find(lower, "blade", 1, true) ~= nil
+        or string.find(lower, "sickle", 1, true) ~= nil
+end
+
+local function isHeaderFolded(combine, cutter)
+    if RH_Combine and RH_Combine.isCutterFoldedForTransit then
+        return RH_Combine.isCutterFoldedForTransit(combine, cutter) == true
+    end
+    return cutter ~= nil and cutter.spec_foldable ~= nil and cutter.getIsUnfolded ~= nil and not cutter:getIsUnfolded()
+end
+
+function RH_Cutter.canReverseHardBlockage()
+    local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+    if settings ~= nil and settings.cloggingMode ~= nil and RH_CloggingSystem ~= nil then
+        return settings.cloggingMode == RH_CloggingSystem.MODE_REVERSE
+    end
+    return true
+end
+
+function RH_Cutter.applyAnimationNodesMode(nodes, mode, isVehicleTurnedOn)
+    if type(nodes) ~= "table" or #nodes == 0 then
+        return
+    end
+    if mode == "reverse" then
+        for i = 1, #nodes do
+            local anim = nodes[i]
+            if anim ~= nil then
+                local nodeName = (anim.rootNode ~= nil and getName ~= nil) and getName(anim.rootNode) or nil
+                if not isExcludedKnifeName(nodeName) then
+                    if not anim._rhSpeedFuncSaved then
+                        anim._rhOrigSpeedFunc = anim.speedFunc
+                        anim._rhSpeedFuncSaved = true
+                    end
+                    anim.speedFunc = reverseNodeSpeedFunc
+                end
+            end
+        end
+        if g_animationManager ~= nil and g_animationManager.startAnimations ~= nil then
+            g_animationManager:startAnimations(nodes)
+        end
+    elseif mode == "stopped" then
+        for i = 1, #nodes do
+            local anim = nodes[i]
+            if anim ~= nil then
+                if not anim._rhSpeedFuncSaved then
+                    anim._rhOrigSpeedFunc = anim.speedFunc
+                    anim._rhSpeedFuncSaved = true
+                end
+                anim.speedFunc = stoppedNodeSpeedFunc
+            end
+        end
+        if g_animationManager ~= nil and g_animationManager.stopAnimations ~= nil then
+            g_animationManager:stopAnimations(nodes)
+        end
+    else
+        for i = 1, #nodes do
+            local anim = nodes[i]
+            if anim ~= nil and anim._rhSpeedFuncSaved then
+                anim.speedFunc = anim._rhOrigSpeedFunc
+                anim._rhOrigSpeedFunc = nil
+                anim._rhSpeedFuncSaved = nil
+            end
+        end
+        if g_animationManager ~= nil then
+            if isVehicleTurnedOn and g_animationManager.startAnimations ~= nil then
+                g_animationManager:startAnimations(nodes)
+            elseif g_animationManager.stopAnimations ~= nil then
+                g_animationManager:stopAnimations(nodes)
+            end
+        end
+    end
+end
 
 local function getAttachedCombineState(cutter)
     if cutter == nil then
@@ -49,9 +137,10 @@ local function getAttachedCombineState(cutter)
     local cLevel = (spec.cloggingSystem and spec.cloggingSystem:getLevel()) or (spec.data and spec.data.clogLevel) or 0
     local spd = (combine.getLastSpeed and combine:getLastSpeed()) or 0
     local isClogged = (cState == 3) or (cLevel >= 100.0)
-    local isReversing = (cLevel > 0) and (
+    local reverseLocked = isClogged and not RH_Cutter.canReverseHardBlockage()
+    local isReversing = (not reverseLocked) and (cLevel > 0) and (
         (spec.data and spec.data.isClogReversing == true)
-        or (spec.cloggingSystem and spec.cloggingSystem.isPlayerReversing == true)
+        or (spec.cloggingSystem and spec.cloggingSystem.isActivelyReversing == true)
         or (spec.isHoldingReverseFeeder == true and spd < 1.2)
     )
     return isClogged, isReversing, combine, spec
@@ -74,7 +163,7 @@ local function installGlobalCutterHooks()
                 if self ~= nil and self.spec_rh_Cutter ~= nil then
                     local isClogged, isReversing = getAttachedCombineState(self)
                     if isReversing then
-                        return -math.abs(baseDir)
+                        return -baseDir
                     elseif isClogged then
                         return 0
                     end
@@ -91,9 +180,10 @@ local function installGlobalCutterHooks()
                 if self == nil or self.spec_rh_Cutter == nil or self.spec_cutter == nil then
                     return
                 end
-                local isClogged, isReversing = getAttachedCombineState(self)
-                if isClogged or isReversing then
-                    RH_Cutter.applyTurnedOnReelPhase(self, isReversing)
+                local isClogged, isReversing, combine = getAttachedCombineState(self)
+                local allowReverse = isReversing and not isHeaderFolded(combine, self)
+                if isClogged or allowReverse then
+                    RH_Cutter.applyTurnedOnReelPhase(self, allowReverse)
                 elseif self.spec_rh_Cutter._wasReelControlled then
                     RH_Cutter.restoreTurnedOnReelPhase(self)
                 end
@@ -126,6 +216,7 @@ function RH_Cutter.registerEventListeners(vehicleType)
     SpecializationUtil.registerEventListener(vehicleType, "onUpdateTick", RH_Cutter)
     SpecializationUtil.registerEventListener(vehicleType, "onPostAttach", RH_Cutter)
     SpecializationUtil.registerEventListener(vehicleType, "onPreDetach", RH_Cutter)
+    SpecializationUtil.registerEventListener(vehicleType, "onDelete", RH_Cutter)
 end
 
 function RH_Cutter:getIsWorkAreaActive(superFunc, workArea)
@@ -148,13 +239,7 @@ end
 function RH_Cutter:getIsSpeedRotatingPartActive(superFunc, speedRotatingPart)
     local isClogged, isReversing, combine = getAttachedCombineState(self)
     if isReversing then
-        local isFolded = false
-        if RH_Combine and RH_Combine.isCutterFoldedForTransit then
-            isFolded = RH_Combine.isCutterFoldedForTransit(combine, self)
-        else
-            isFolded = self.spec_foldable ~= nil and self.getIsUnfolded ~= nil and not self:getIsUnfolded()
-        end
-        if not isFolded then
+        if not isHeaderFolded(combine, self) then
             return true
         end
     elseif isClogged then
@@ -185,18 +270,29 @@ function RH_Cutter.applyTurnedOnReelPhase(vehicle, isReversing)
 
     for _, anim in ipairs(turnOnSpec.turnedOnAnimations) do
         local name = anim ~= nil and anim.name or nil
-        if name ~= nil then
+        if name ~= nil and not isExcludedKnifeName(name) then
             local lower = string.lower(name)
-            if string.find(lower, "reel", 1, true) ~= nil or string.find(lower, "spike", 1, true) ~= nil or string.find(lower, "turn", 1, true) ~= nil then
+            if string.find(lower, "reel", 1, true) ~= nil
+                or string.find(lower, "spike", 1, true) ~= nil
+                or string.find(lower, "auger", 1, true) ~= nil
+                or string.find(lower, "drum", 1, true) ~= nil
+                or string.find(lower, "belt", 1, true) ~= nil
+                or string.find(lower, "feeder", 1, true) ~= nil
+                or string.find(lower, "chain", 1, true) ~= nil
+                or string.find(lower, "turn", 1, true) ~= nil then
                 if anim._rhOrigSpeed == nil then
                     anim._rhOrigSpeed = anim.speedScale or anim.turnedOnSpeedScale or 1.0
                 end
                 if isReversing then
-                    local revSpd = -math.max(0.25, math.abs(anim._rhOrigSpeed) * 0.65)
+                    local revSpd = -math.max(0.25, math.abs(anim._rhOrigSpeed) * math.abs(RH_Cutter.REVERSE_ANIM_SPEED_SCALE))
                     local needsStart = (prevMode ~= "reverse")
                         or (vehicle.getIsAnimationPlaying ~= nil and not vehicle:getIsAnimationPlaying(name))
                     if needsStart and vehicle.playAnimation ~= nil and vehicle.getAnimationTime ~= nil then
-                        vehicle:playAnimation(name, revSpd, vehicle:getAnimationTime(name), true, false)
+                        local curT = vehicle:getAnimationTime(name) or 0.0
+                        if curT <= 0.001 then
+                            curT = 1.0
+                        end
+                        vehicle:playAnimation(name, revSpd, curT, true, false)
                     end
                     vehicle:setAnimationSpeed(name, revSpd)
                 else
@@ -235,30 +331,6 @@ function RH_Cutter.restoreTurnedOnReelPhase(vehicle)
     rhCutterSpec._reelPhaseMode = nil
 end
 
-local function freezeCutterEffectsTable(effectTable, shouldFreeze)
-    if type(effectTable) ~= "table" then
-        return
-    end
-    for _, effect in pairs(effectTable) do
-        if type(effect) == "table" and (effect.effectSpeedScale ~= nil or effect.effectSpeedScaleOrig ~= nil) then
-            if shouldFreeze then
-                if not effect._rhWasFrozen then
-                    local orig = effect.effectSpeedScaleOrig or effect.effectSpeedScale
-                    if type(orig) == "number" and orig > 0.0001 then
-                        effect._rhOrigEffectSpeed = orig
-                    end
-                    effect._rhWasFrozen = true
-                end
-                effect.effectSpeedScale = 0
-            elseif effect._rhWasFrozen then
-                effect.effectSpeedScale = effect._rhOrigEffectSpeed or effect.effectSpeedScaleOrig or 0.5
-                effect._rhOrigEffectSpeed = nil
-                effect._rhWasFrozen = false
-            end
-        end
-    end
-end
-
 function RH_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
     if not self.isClient then
         return
@@ -268,22 +340,44 @@ function RH_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSele
     if cutterSpec == nil or rhCutterSpec == nil then
         return
     end
-    -- Skip parked/unattached idle headers with no active reel/effect overrides
+    -- Skip parked/unattached idle headers with no active reel/effect/animation overrides
     if self.getAttacherVehicle ~= nil and self:getAttacherVehicle() == nil
         and not rhCutterSpec._nativeReelStopped
-        and not rhCutterSpec._effectsSuppressedForClog
-        and not rhCutterSpec._effectsStoppedForReverse then
+        and not rhCutterSpec._animNodesMode
+        and not rhCutterSpec._rhEffectOverrideActive then
         return
     end
     local _perfDiag = RH_DiagnosticTool
     local _perfT0 = (_perfDiag and _perfDiag.isPerfEnabled == true and getTimeSec ~= nil) and getTimeSec() or nil
 
-    local isClogged, isReversing, _, combineSpec = getAttachedCombineState(self)
+    local isClogged, isReversing, combine, combineSpec = getAttachedCombineState(self)
     local machineType = (combineSpec and combineSpec.machineType) or "grain"
+    local allowReverse = isReversing and not isHeaderFolded(combine, self)
+
+    -- Reverse/stop/restore FS25 AnimationManager nodes (drums, augers, conveyor belts, corn rollers)
+    local desiredAnimMode = nil
+    if allowReverse then
+        desiredAnimMode = "reverse"
+    elseif isClogged then
+        desiredAnimMode = "stopped"
+    end
+    local turnOnSpec = self.spec_turnOnVehicle
+    local cutterNodes = cutterSpec.animationNodes
+    local turnOnNodes = turnOnSpec and turnOnSpec.animationNodes or nil
+    local needReapplyReverse = (desiredAnimMode == "reverse")
+        and (g_animationManager ~= nil and g_animationManager.areAnimationsRunning ~= nil)
+        and (cutterNodes ~= nil and #cutterNodes > 0 and not g_animationManager:areAnimationsRunning(cutterNodes))
+    if desiredAnimMode ~= rhCutterSpec._animNodesMode or needReapplyReverse then
+        local modeToApply = desiredAnimMode or "normal"
+        local isTurnedOn = (self.getIsTurnedOn ~= nil and self:getIsTurnedOn() == true)
+        RH_Cutter.applyAnimationNodesMode(cutterNodes, modeToApply, isTurnedOn)
+        RH_Cutter.applyAnimationNodesMode(turnOnNodes, modeToApply, isTurnedOn)
+        rhCutterSpec._animNodesMode = desiredAnimMode
+    end
 
     -- Native grain reel lifecycle control when clogged or clearing
     if machineType == "grain" then
-        if isClogged and not isReversing then
+        if isClogged and not allowReverse then
             if not rhCutterSpec._nativeReelStopped then
                 if self.onStopReel ~= nil then
                     self:onStopReel()
@@ -292,23 +386,6 @@ function RH_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSele
             end
             if self.reelStarted ~= nil then self.reelStarted = false end
             if cutterSpec.reelStarted ~= nil then cutterSpec.reelStarted = false end
-
-            if Utils ~= nil and Utils.updateRotationNodes ~= nil then
-                if self.cutterTurnedOnRotationNodes ~= nil then
-                    Utils.updateRotationNodes(self.cutterTurnedOnRotationNodes, dt or 0, false)
-                end
-                if cutterSpec.cutterTurnedOnRotationNodes ~= nil and cutterSpec.cutterTurnedOnRotationNodes ~= self.cutterTurnedOnRotationNodes then
-                    Utils.updateRotationNodes(cutterSpec.cutterTurnedOnRotationNodes, dt or 0, false)
-                end
-            end
-            if Utils ~= nil and Utils.updateScrollers ~= nil then
-                if self.cutterTurnedOnScrollers ~= nil then
-                    Utils.updateScrollers(self.cutterTurnedOnScrollers, dt or 0, false)
-                end
-                if cutterSpec.cutterTurnedOnScrollers ~= nil and cutterSpec.cutterTurnedOnScrollers ~= self.cutterTurnedOnScrollers then
-                    Utils.updateScrollers(cutterSpec.cutterTurnedOnScrollers, dt or 0, false)
-                end
-            end
         elseif rhCutterSpec._nativeReelStopped and not isClogged then
             local shouldRestart = self.getIsTurnedOn ~= nil and self:getIsTurnedOn()
             if shouldRestart then
@@ -328,48 +405,15 @@ function RH_Cutter:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSele
         end
     end
 
-    -- Freeze crop ears/stalks inside the header at 0 speed while jammed, smoothly clear
-    -- at positive speed during feeder reverse (no negative speed or startEffects spam),
-    -- and reset shader state once when clearing completes so forage corn never glitches.
-    if isClogged and not isReversing then
-        freezeCutterEffectsTable(cutterSpec.cutterEffects, true)
-        freezeCutterEffectsTable(cutterSpec.fillEffects, true)
-        if cutterSpec.samples ~= nil and cutterSpec.samples.cut ~= nil and g_soundManager ~= nil and g_soundManager:getIsSamplePlaying(cutterSpec.samples.cut) then
-            g_soundManager:stopSample(cutterSpec.samples.cut)
-        end
-        rhCutterSpec._effectsSuppressedForClog = true
-    elseif isReversing then
-        freezeCutterEffectsTable(cutterSpec.cutterEffects, false)
-        freezeCutterEffectsTable(cutterSpec.fillEffects, false)
-        if g_effectManager ~= nil then
-            local recentCutActive = (cutterSpec.lastAreaBiggerZeroTime ~= nil and g_currentMission ~= nil and (cutterSpec.lastAreaBiggerZeroTime + 350 >= g_currentMission.time))
-            if (not rhCutterSpec._effectsStoppedForReverse) or recentCutActive then
-                if cutterSpec.cutterEffects ~= nil then
-                    g_effectManager:stopEffects(cutterSpec.cutterEffects)
-                end
-                if cutterSpec.fillEffects ~= nil then
-                    g_effectManager:stopEffects(cutterSpec.fillEffects)
-                end
-                rhCutterSpec._effectsStoppedForReverse = true
-            end
-        end
-        if cutterSpec.samples ~= nil and cutterSpec.samples.cut ~= nil and g_soundManager ~= nil and g_soundManager:getIsSamplePlaying(cutterSpec.samples.cut) then
-            g_soundManager:stopSample(cutterSpec.samples.cut)
-        end
-        rhCutterSpec._effectsSuppressedForClog = true
-    elseif rhCutterSpec._effectsSuppressedForClog then
-        rhCutterSpec._effectsSuppressedForClog = false
-        rhCutterSpec._effectsStoppedForReverse = false
-        freezeCutterEffectsTable(cutterSpec.cutterEffects, false)
-        freezeCutterEffectsTable(cutterSpec.fillEffects, false)
-        if g_effectManager ~= nil and g_effectManager.resetEffects ~= nil then
-            if cutterSpec.cutterEffects ~= nil then
-                g_effectManager:resetEffects(cutterSpec.cutterEffects)
-            end
-            if cutterSpec.fillEffects ~= nil then
-                g_effectManager:resetEffects(cutterSpec.fillEffects)
-            end
-        end
+    -- Control native full-width cutter/pickup motion-path effects (freeze when jammed,
+    -- reverse captured direction & growth state when clearing, restore cleanly once free).
+    if RH_CutterReverseEffect ~= nil then
+        RH_CutterReverseEffect.update(self, combine, combineSpec, isClogged, allowReverse)
+    end
+    if (isClogged or allowReverse)
+        and cutterSpec.samples ~= nil and cutterSpec.samples.cut ~= nil
+        and g_soundManager ~= nil and g_soundManager:getIsSamplePlaying(cutterSpec.samples.cut) then
+        g_soundManager:stopSample(cutterSpec.samples.cut)
     end
     if _perfT0 ~= nil then
         _perfDiag.perfSample("cutterTick", (getTimeSec() - _perfT0) * 1000.0)
@@ -402,10 +446,47 @@ function RH_Cutter:onPostAttach(attacherVehicle, inputJointDescIndex, jointDescI
     self:updateIndependentLaunchState(attacherVehicle)
 end
 
+local function resetCutterAnimOverrides(self)
+    local spec = self.spec_rh_Cutter
+    if spec == nil then
+        return
+    end
+    if spec._animNodesMode ~= nil then
+        local isTurnedOn = (self.getIsTurnedOn ~= nil and self:getIsTurnedOn() == true)
+        if self.spec_cutter ~= nil then
+            RH_Cutter.applyAnimationNodesMode(self.spec_cutter.animationNodes, "normal", isTurnedOn)
+        end
+        if self.spec_turnOnVehicle ~= nil then
+            RH_Cutter.applyAnimationNodesMode(self.spec_turnOnVehicle.animationNodes, "normal", isTurnedOn)
+        end
+        spec._animNodesMode = nil
+    end
+    if spec._wasReelControlled then
+        RH_Cutter.restoreTurnedOnReelPhase(self)
+    end
+end
+
 function RH_Cutter:onPreDetach(attacherVehicle, implement)
+    resetCutterAnimOverrides(self)
+    if RH_CutterReverseEffect ~= nil then
+        RH_CutterReverseEffect.restore(self, true)
+    end
+    if self.spec_rh_Cutter ~= nil then
+        self.spec_rh_Cutter._rhVisual = nil
+    end
     local spec = self.spec_rh_Cutter
     if spec and self.spec_turnOnVehicle and spec.originalTurnedOnByAttacherVehicle ~= nil then
         self.spec_turnOnVehicle.turnedOnByAttacherVehicle = spec.originalTurnedOnByAttacherVehicle
+    end
+end
+
+function RH_Cutter:onDelete()
+    resetCutterAnimOverrides(self)
+    if RH_CutterReverseEffect ~= nil then
+        RH_CutterReverseEffect.restore(self, true)
+    end
+    if self.spec_rh_Cutter ~= nil then
+        self.spec_rh_Cutter._rhVisual = nil
     end
 end
 

@@ -29,7 +29,7 @@ local function getHudVersionText()
     if cachedHudVersionText == nil and RH_Api ~= nil and RH_Api.VERSION ~= nil then
         cachedHudVersionText = "v" .. tostring(RH_Api.VERSION)
     end
-    return cachedHudVersionText or "v1.6.6.0-beta-4"
+    return cachedHudVersionText or "vdev"
 end
 
 RH_DraggableHUD = {}
@@ -507,6 +507,14 @@ function RH_DraggableHUD:draw()
     local w = self.width
     local h = self.height
 
+    -- Snap 1px dividers strictly to integer pixel boundaries so Metal never drops half-pixel lines
+    local screenW = g_screenWidth or 1920
+    local screenH = g_screenHeight or 1080
+    local pxW = 1.0 / screenW
+    local pxH = 1.0 / screenH
+    local divW = math.max(pxW, g_pixelSizeX or pxW)
+    local divH = math.max(pxH, g_pixelSizeY or pxH)
+
     -- 2. Authentic FS25 Translucent Rounded Background for HUD
     self:drawPanelBackground(x, y, w, h, HUD_BG_COLOR)
 
@@ -514,8 +522,8 @@ function RH_DraggableHUD:draw()
     local hdrH = self:getHeaderHeight()
     local bodyH = h - hdrH
     local hdrY = y + bodyH
-    local hdrLineY = math.floor(hdrY / g_pixelSizeY + 0.5) * g_pixelSizeY
-    self:drawRect(x + 0.006 * self.uiScale, hdrLineY, w - 0.012 * self.uiScale, g_pixelSizeY, 1.0, 1.0, 1.0, 0.25)
+    local hdrLineY = math.floor(hdrY * screenH + 0.5) * pxH
+    self:drawRect(x + 0.006 * self.uiScale, hdrLineY, w - 0.012 * self.uiScale, divH, 1.0, 1.0, 1.0, 0.25)
     self:drawRect(x + 0.0060 * self.uiScale, hdrY + hdrH * 0.22, 0.0022 * self.uiScale, hdrH * 0.56, 0.525, 0.710, 0.0, 1.0)
 
     local brandFontSize = 0.0114 * self.uiScale
@@ -571,7 +579,8 @@ function RH_DraggableHUD:draw()
         for i, cell in ipairs(cells) do
             local cellEndX = currentX + cellW
             if i < numCells then
-                self:drawRect(cellEndX - g_pixelSizeX, y + 0.007 * self.uiScale, g_pixelSizeX, bodyH - 0.014 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
+                local divX = math.floor(cellEndX * screenW + 0.5) * pxW
+                self:drawRect(divX, y + 0.007 * self.uiScale, divW, bodyH - 0.014 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
             end
             self:renderCell(cell, currentX, y, cellW, bodyH, iconW, iconH, numTextSize, unitTextSize)
             currentX = cellEndX
@@ -587,10 +596,9 @@ function RH_DraggableHUD:draw()
         local unitTextSize = 0.0075 * self.uiScale
 
         -- Horizontal divider between Row 1 and Row 2
-        -- EN: One pixel thick like the game HUD separators, so it never falls between two pixel rows
-        -- UA: Товщина один піксель, як у роздільників HUD гри, тому лінія не губиться між рядками пікселів
         local midY = y + rowH
-        self:drawRect(x + 0.006 * self.uiScale, midY - g_pixelSizeY * 0.5, w - 0.012 * self.uiScale, g_pixelSizeY, 1.0, 1.0, 1.0, 0.25)
+        local midLineY = math.floor(midY * screenH + 0.5) * pxH
+        self:drawRect(x + 0.006 * self.uiScale, midLineY, w - 0.012 * self.uiScale, divH, 1.0, 1.0, 1.0, 0.25)
 
         -- Row 1: Machine & Field Conditions (cells 1 to 4)
         local row1Y = midY
@@ -599,7 +607,8 @@ function RH_DraggableHUD:draw()
             local cell = cells[c]
             local cellEndX = curX + cellW
             if c < cols then
-                self:drawRect(cellEndX - g_pixelSizeX, row1Y + 0.004 * self.uiScale, g_pixelSizeX, rowH - 0.008 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
+                local divX = math.floor(cellEndX * screenW + 0.5) * pxW
+                self:drawRect(divX, row1Y + 0.004 * self.uiScale, divW, rowH - 0.008 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
             end
             if cell then
                 self:renderCell(cell, curX, row1Y, cellW, rowH, iconW, iconH, numTextSize, unitTextSize)
@@ -614,7 +623,8 @@ function RH_DraggableHUD:draw()
             local cell = cells[4 + c]
             local cellEndX = curX + cellW
             if c < cols then
-                self:drawRect(cellEndX - g_pixelSizeX, row2Y + 0.004 * self.uiScale, g_pixelSizeX, rowH - 0.008 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
+                local divX = math.floor(cellEndX * screenW + 0.5) * pxW
+                self:drawRect(divX, row2Y + 0.004 * self.uiScale, divW, rowH - 0.008 * self.uiScale, 1.0, 1.0, 1.0, 0.25)
             end
             if cell then
                 self:renderCell(cell, curX, row2Y, cellW, rowH, iconW, iconH, numTextSize, unitTextSize)
