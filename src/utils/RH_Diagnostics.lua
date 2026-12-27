@@ -78,10 +78,6 @@ function RH_DiagnosticTool:log(msg)
     print(string.format("Info: RH_Diag: %s", tostring(msg)))
 end
 
-function RH_DiagnosticTool:logWarning(msg)
-    print(string.format("Warning: RH_Diag: %s", tostring(msg)))
-end
-
 function RH_DiagnosticTool:getSessionFilePath()
     if not getUserProfileAppPath then
         return nil

@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="収穫物理を駆動する水分エンジンを選択します。内蔵(RH)は穀物・茎/露・土壌の3層モデルと微気候を使用します。外部同期は対応する外部プロバイダーから穀物水分を取得します。" />
         <text name="rh_moisture_source_native" text="内蔵 (RH)" />
         <text name="rh_moisture_source_external" text="外部同期" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="穀物水分を測定（長押し）" />
+        <text name="rh_probe_action_soil" text="土壌水分を測定（長押し）" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="やや湿潤 - ローターとシーブを調整" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="土付着多：ファン/ローラーを上げる" />
         <text name="rh_probe_adv_root_bruise" text="傷過多：ローラー速度を下げる" />
         <text name="rh_probe_adv_root_mixed" text="風量とローラー速度を確認" />
+        <text name="rh_probe_lbl_temp" text="温度" />
+        <text name="rh_probe_lbl_soil_type" text="土壌タイプ" />
+        <text name="rh_probe_scanning" text="測定中..." />
     </texts>
 </l10n>

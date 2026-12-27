@@ -145,11 +145,6 @@ function RH_MoistureMap.getTierColor(layer, tier)
     return palette[tier] or palette[1]
 end
 
-function RH_MoistureMap.getGradientColor(layer, level)
-    local grad = (layer == RH_MoistureMap.LAYER_SOIL) and RH_MoistureMap.SOIL_GRADIENT or RH_MoistureMap.CROP_GRADIENT
-    return grad[level] or grad[1]
-end
-
 function RH_MoistureMap.new()
     local self = setmetatable({}, RH_MoistureMap_mt)
 

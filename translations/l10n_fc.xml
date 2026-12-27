@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Choisit le moteur d'humidité pour la physique de récolte. Intégré (RH) utilise le modèle à 3 couches (grain, tige/rosée, sol) avec microclimat. Synchro externe lit l'humidité du grain depuis un fournisseur compatible." />
         <text name="rh_moisture_source_native" text="Intégré (RH)" />
         <text name="rh_moisture_source_external" text="Synchro externe" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Mesurer l'humidité du grain (Maintenir)" />
+        <text name="rh_probe_action_soil" text="Sonder l'humidité du sol (Maintenir)" />
         <text name="rh_probe_adv_dew" text="Forte rosée - éviter le broyeur" />
         <text name="rh_probe_adv_optimal" text="Humidité optimale de récolte" />
         <text name="rh_probe_adv_tune" text="Humide - ajustez rotor et tamis" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Trop de terre : monter vent. / rouleaux" />
         <text name="rh_probe_adv_root_bruise" text="Meurtrissures élevées : réduire rouleaux" />
         <text name="rh_probe_adv_root_mixed" text="Vérifier le flux d'air et les rouleaux" />
+        <text name="rh_probe_lbl_temp" text="Température" />
+        <text name="rh_probe_lbl_soil_type" text="Type de sol" />
+        <text name="rh_probe_scanning" text="MESURE..." />
     </texts>
 </l10n>

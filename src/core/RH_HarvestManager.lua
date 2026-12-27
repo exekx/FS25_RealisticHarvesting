@@ -33,7 +33,9 @@ function RH_RealisticHarvestManager.new(mission, modDirectory, modName)
 
     -- EN: Multi-layer settings hooking to guarantee reliable injection into the game settings menu.
     -- UA: Багаторівневе підключення до налаштувань для надійної ін'єкції в меню гри.
-    self:setupSettingsHooks()
+    if mission:getIsClient() and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
+        RH_SettingsUI.installMenuHooks()
+    end
 
     -- EN: Console commands are always registered (server and client need them).
     -- UA: Консольні команди реєструються завжди (і сервер, і клієнт їх потребують).
@@ -78,6 +80,11 @@ function RH_RealisticHarvestManager.new(mission, modDirectory, modName)
         if RH_NotificationManager then
             self.notificationManager = RH_NotificationManager.new(modDirectory, self.settings)
             RH_NotificationManager.INSTANCE = self.notificationManager
+        end
+
+        if RH_ProbeReportOverlay then
+            self.probeOverlay = RH_ProbeReportOverlay.new(modDirectory)
+            RH_ProbeReportOverlay.INSTANCE = self.probeOverlay
         end
 
         self.hud = RH_DraggableHUD.new(self.modDirectory, self.settings)
@@ -375,60 +382,12 @@ function RH_RealisticHarvestManager:toggleHUD()
     end
 end
 
----EN: Sets up class-level hooks on InGameMenu and InGameMenuSettingsFrame to inject RH settings.
----    Avoids shadowing pageSettings.onFrameOpen on the instance so external settings UIs remain compatible.
----UA: Налаштовує хуки рівня класу для InGameMenu та InGameMenuSettingsFrame для ін'єкції налаштувань RH.
----    Не перезаписує pageSettings.onFrameOpen на екземплярі, зберігаючи сумісність із зовнішніми меню налаштувань.
-function RH_RealisticHarvestManager:setupSettingsHooks()
-    if not (self.mission and self.mission:getIsClient() and g_gui) then
-        return
-    end
-
-    local function ensureAdditionalGameSettings()
-        if g_additionalSettingsManager and g_additionalSettingsManager.settingsPage then
-            if g_additionalSettingsManager.settingsPage.updateAlternating then
-                g_additionalSettingsManager.settingsPage:updateAlternating()
-            end
-        end
-    end
-
-    -- 1. Hook InGameMenu.onMenuOpened (Global class-level hook, completely immune to pageSettings shadowing & rejoin stacking)
-    if InGameMenu and InGameMenu.onMenuOpened and not RH_RealisticHarvestManager._inGameMenuOpenedHooked then
-        InGameMenu.onMenuOpened = Utils.appendedFunction(
-            InGameMenu.onMenuOpened,
-            function()
-                local mgr = g_realisticHarvestManager
-                if mgr and mgr.settings then
-                    RH_SettingsUI.inject(mgr.settings)
-                    RH_SettingsUI.refreshUI(mgr.settings)
-                    ensureAdditionalGameSettings()
-                end
-            end
-        )
-        RH_RealisticHarvestManager._inGameMenuOpenedHooked = true
-    end
-
-    -- 2. Hook InGameMenuSettingsFrame.onFrameOpen (Class-level hook)
-    if InGameMenuSettingsFrame and InGameMenuSettingsFrame.onFrameOpen and not RH_RealisticHarvestManager._settingsFrameClassHooked then
-        InGameMenuSettingsFrame.onFrameOpen = Utils.prependedFunction(
-            InGameMenuSettingsFrame.onFrameOpen,
-            function()
-                local mgr = g_realisticHarvestManager
-                if mgr and mgr.settings then
-                    RH_SettingsUI.inject(mgr.settings)
-                    RH_SettingsUI.refreshUI(mgr.settings)
-                    ensureAdditionalGameSettings()
-                end
-            end
-        )
-        RH_RealisticHarvestManager._settingsFrameClassHooked = true
-    end
-end
-
 -- EN: Called after the mission finishes loading. Initializes HUD overlay assets (textures, positions).
 -- UA: Викликається після завершення завантаження місії. Ініціалізує ресурси HUD (текстури, позиції).
 function RH_RealisticHarvestManager:onMissionLoaded()
-    self:setupSettingsHooks()
+    if self.mission and self.mission:getIsClient() and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
+        RH_SettingsUI.installMenuHooks()
+    end
     if self.mission:getIsServer() and self.harvestTracker then
         self.harvestTracker:onVehiclesChanged()
         g_messageCenter:subscribe(MessageType.VEHICLE_REMOVED, self.harvestTracker.onVehiclesChanged, self.harvestTracker)
@@ -441,6 +400,9 @@ function RH_RealisticHarvestManager:onMissionLoaded()
 
     if self.notificationManager then
         self.notificationManager:load()
+    end
+    if self.probeOverlay then
+        self.probeOverlay:load()
     end
     if self.hud then
         self.hud:load()
@@ -492,24 +454,6 @@ end
 -- UA: Викликається щоразу за кадр гри. Оновлює GUI калібрування і дані HUD.
 --     Шукає в ієрархії транспорту гравця специфікацію комбайна для відстеження живих даних.
 --     Оновлює HUD тільки коли знайдено і запущено комбайн.
-local function showWarningModal(l10nKey, fallbackText, extraDetails)
-    local warnText = (g_i18n and l10nKey and g_i18n:hasText(l10nKey))
-        and g_i18n:getText(l10nKey)
-        or fallbackText
-    if type(extraDetails) == "string" and extraDetails ~= "" then
-        warnText = warnText .. "\n\n" .. extraDetails
-    end
-    if InfoDialog ~= nil and type(InfoDialog.show) == "function" then
-        InfoDialog.show(warnText, nil, nil, DialogElement and DialogElement.TYPE_WARNING or nil)
-    elseif g_gui ~= nil and type(g_gui.showInfoDialog) == "function" then
-        g_gui:showInfoDialog({
-            text = warnText,
-            dialogType = DialogElement and DialogElement.TYPE_WARNING or nil,
-            isCloseAllowed = true
-        })
-    end
-end
-
 function RH_RealisticHarvestManager:update(dt)
     if self.moistureSystem and self.moistureSystem.update then
         local diag = RH_DiagnosticTool
@@ -531,114 +475,8 @@ function RH_RealisticHarvestManager:update(dt)
         self.moistureMap:update(dt)
     end
 
-    -- EN: Detect unofficial external runtime patches and mutually exclusive combine physics controllers
-    -- UA: Виявляємо сторонні модифікації внутрішніх функцій у рантаймі та конфліктуючі контролери фізики комбайна
-    if RH_ModCompatibility and (not self._integrityWarned or not self._conflictWarned) then
-        self._integrityCheckTimer = (self._integrityCheckTimer or 0) + (dt or 0)
-        self._integrityCheckStage = self._integrityCheckStage or 0
-        local shouldProbe = false
-        local isInitialStage = false
-        if self._integrityCheckStage == 0 and self._integrityCheckTimer >= 3500 then
-            self._integrityCheckStage = 1
-            shouldProbe = true
-            isInitialStage = true
-        elseif self._integrityCheckStage == 1 and self._integrityCheckTimer >= 12000 then
-            self._integrityCheckStage = 2
-            shouldProbe = true
-        end
-
-        if shouldProbe then
-            if not self._integrityWarned and RH_ModCompatibility.checkRuntimeIntegrity then
-                local isTampered, tamperedList, culpritList = RH_ModCompatibility.checkRuntimeIntegrity()
-                if isTampered and tamperedList then
-                    self._integrityTamperedList = tamperedList
-                    self._integrityCulprits = culpritList
-                    if not self._integrityLogged then
-                        self._integrityLogged = true
-                        local culpritSummary = (culpritList ~= nil and #culpritList > 0)
-                            and table.concat(culpritList, ", ")
-                            or "unresolved (wrapped override)"
-                        Logging.warning(
-                            "RH [Integrity]: External script modified internal RH function(s): %s | Detected mod(s): %s. "
-                                .. "Unofficial overrides may cause inaccurate load, speed limiting, or crop losses.",
-                            table.concat(tamperedList, ", "),
-                            culpritSummary
-                        )
-                    end
-                    if self.mission and self.mission:getIsClient() then
-                        self._integrityPendingModal = true
-                    else
-                        self._integrityWarned = true
-                    end
-                end
-            end
-
-            if isInitialStage and not self._conflictWarned and RH_ModCompatibility.checkConflictingCombineMods then
-                local hasConflict, conflictModName = RH_ModCompatibility.checkConflictingCombineMods()
-                if hasConflict then
-                    local conflictLabel = (RH_ModCompatibility.formatModLabel and RH_ModCompatibility.formatModLabel(conflictModName))
-                        or tostring(conflictModName)
-                    self._conflictModLabel = conflictLabel
-                    if not self._conflictLogged then
-                        self._conflictLogged = true
-                        Logging.warning(
-                            "RH [Compatibility]: Conflicting combine physics controller detected (%s). "
-                                .. "Running multiple combine load/speed controllers simultaneously may cause erratic speed limits or inaccurate telemetry. "
-                                .. "Please keep only one enabled in this savegame.",
-                            conflictLabel
-                        )
-                    end
-                    if self.mission and self.mission:getIsClient() then
-                        self._conflictPendingModal = true
-                    else
-                        self._conflictWarned = true
-                    end
-                end
-            end
-        end
-
-        if self.mission and self.mission:getIsClient() and (self._integrityPendingModal or self._conflictPendingModal) then
-            local isGuiVisible = g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible()
-            if not isGuiVisible then
-                if self._integrityPendingModal then
-                    self._integrityPendingModal = false
-                    self._integrityWarned = true
-                    local details = nil
-                    if self._integrityCulprits ~= nil and #self._integrityCulprits > 0 then
-                        local fmt = (g_i18n and g_i18n:hasText("rh_warn_detected_mod") and g_i18n:getText("rh_warn_detected_mod"))
-                            or "Detected mod(s): %s"
-                        details = string.format(fmt, table.concat(self._integrityCulprits, ", "))
-                    elseif self._integrityTamperedList ~= nil and #self._integrityTamperedList > 0 then
-                        local fmt = (g_i18n and g_i18n:hasText("rh_warn_modified_functions") and g_i18n:getText("rh_warn_modified_functions"))
-                            or "Modified function(s): %s"
-                        details = string.format(fmt, table.concat(self._integrityTamperedList, ", "))
-                    end
-                    showWarningModal(
-                        "rh_warn_external_physics_override",
-                        "Warning: An external mod has modified internal Realistic Harvesting physics functions outside the official API. "
-                            .. "This may cause inaccurate engine load, stuck speed limits, or incorrect crop losses. "
-                            .. "Please disable unofficial third-party addons that patch this mod.",
-                        details
-                    )
-                elseif self._conflictPendingModal then
-                    self._conflictPendingModal = false
-                    self._conflictWarned = true
-                    local conflictDetails = nil
-                    if self._conflictModLabel ~= nil and self._conflictModLabel ~= "" then
-                        local fmt = (g_i18n and g_i18n:hasText("rh_warn_detected_mod") and g_i18n:getText("rh_warn_detected_mod"))
-                            or "Detected mod(s): %s"
-                        conflictDetails = string.format(fmt, self._conflictModLabel)
-                    end
-                    showWarningModal(
-                        "rh_warn_conflicting_combine_mod",
-                        "Warning: Another combine realism or speed/load controller mod is loaded alongside Realistic Harvesting. "
-                            .. "Running two combine physics controllers at the same time may cause conflicting speed limits, engine loads, and crop losses. "
-                            .. "Please keep only one enabled in this savegame.",
-                        conflictDetails
-                    )
-                end
-            end
-        end
+    if RH_ModCompatibility and RH_ModCompatibility.updateRuntimeChecks then
+        RH_ModCompatibility.updateRuntimeChecks(self, dt, self.mission and self.mission:getIsClient())
     end
 
     -- EN: Server-side tracker ticks to broadcast stats to clients
@@ -663,6 +501,10 @@ function RH_RealisticHarvestManager:update(dt)
     -- EN: If any game GUI (ESC pause menu, shop, map) is open, cleanly close our calibration GUI
     -- UA: Якщо відкритий будь-який GUI гри (меню паузи ESC, магазин, карта), чисто закриваємо GUI калібрування
     if g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible() then
+        if self.probeOverlay and (self.probeOverlay:hasActiveReport() or self.probeOverlay:isCursorActive()) then
+            self.probeOverlay:clearScanProgress()
+            self.probeOverlay:dismiss()
+        end
         if self.calibrationGUI and self.calibrationGUI.isOpen then
             self.calibrationGUI:close()
         end
@@ -728,6 +570,9 @@ function RH_RealisticHarvestManager:update(dt)
 
     if self.notificationManager then
         self.notificationManager:update(dt, self.lastActiveCombine)
+    end
+    if self.probeOverlay then
+        self.probeOverlay:update(dt)
     end
 
     -- EN: On-foot proximity check & manual blockage clearing handler (Realistic Clogging Mode)
@@ -823,6 +668,9 @@ function RH_RealisticHarvestManager:draw()
     if self.notificationManager then
         self.notificationManager:draw()
     end
+    if self.probeOverlay then
+        self.probeOverlay:draw()
+    end
 
     -- EN: Render on-foot manual blockage clearing prompt & cab reverse indicator
     -- UA: Малюємо підказку та шкалу ручного прочищення та індикатор реверсу у кабіні
@@ -876,6 +724,11 @@ function RH_RealisticHarvestManager:delete()
         self.moistureSystem:delete()
         self.moistureSystem = nil
     end
+    if self.probeOverlay then
+        self.probeOverlay:delete()
+        self.probeOverlay = nil
+        RH_ProbeReportOverlay.INSTANCE = nil
+    end
     if self.notificationManager then
         self.notificationManager:delete()
         self.notificationManager = nil
@@ -905,6 +758,10 @@ function RH_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button)
 
     if g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible() then
         return false
+    end
+
+    if self.probeOverlay and self.probeOverlay:mouseEvent(posX, posY, isDown, isUp, button) then
+        return true
     end
 
     if self.notificationManager and self.notificationManager:mouseEvent(posX, posY, isDown, isUp, button) then
@@ -956,6 +813,9 @@ function RH_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button)
 end
 
 function RH_RealisticHarvestManager:shouldSuppressPauseMenu()
+    if not (self.mission and self.mission:getIsClient()) then
+        return false
+    end
     local now = g_time or 0
     if self._escBlockActive == true then
         if now <= (self._escConsumedUntilMs or 0) then
@@ -967,6 +827,18 @@ function RH_RealisticHarvestManager:shouldSuppressPauseMenu()
         return true
     end
     if g_gui == nil or not g_gui:getIsGuiVisible() then
+        if self.probeOverlay and self.probeOverlay:hasActiveReport() then
+            self.probeOverlay:dismiss()
+            self._escBlockActive = true
+            self._escConsumedUntilMs = now + 2000
+            return true
+        end
+        if self.notificationManager and self.notificationManager.activeNotification then
+            self.notificationManager:dismissNotification()
+            self._escBlockActive = true
+            self._escConsumedUntilMs = now + 2000
+            return true
+        end
         local calGui = self.calibrationGUI
         if calGui and calGui.isOpen then
             if calGui.isSaveModalOpen and calGui.closeSaveProfileModal then
@@ -989,6 +861,9 @@ end
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.
 function RH_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
+    if not (self.mission and self.mission:getIsClient()) then
+        return false
+    end
     if sym == Input.KEY_esc and not isDown and self._escBlockActive == true then
         self._escBlockActive = false
         self._escConsumedUntilMs = (g_time or 0) + 120
@@ -1005,7 +880,19 @@ function RH_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
         end
     end
 
+    if isDown and self.probeOverlay and self.probeOverlay:keyEvent(unicode, sym, modifier, isDown) then
+        if sym == Input.KEY_esc then
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
+        end
+        return true
+    end
+
     if isDown and self.notificationManager and self.notificationManager:keyEvent(unicode, sym, modifier, isDown) then
+        if sym == Input.KEY_esc then
+            self._escBlockActive = true
+            self._escConsumedUntilMs = (g_time or 0) + 2000
+        end
         return true
     end
 

@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Wählt das Feuchtigkeitssystem für die Erntephysik. Intern (RH) nutzt das 3-Schicht-Modell (Korn, Halm/Tau, Boden) mit Feld-Mikroklima. Extern liest Kornfeuchte von einem kompatiblen externen Anbieter." />
         <text name="rh_moisture_source_native" text="Intern (RH)" />
         <text name="rh_moisture_source_external" text="Externe Synchronisation" />
-        <text name="rh_probe_action_grain" text="Kornfeuchte messen" />
-        <text name="rh_probe_action_soil" text="Bodenfeuchte prüfen" />
+        <text name="rh_probe_action_grain" text="Kornfeuchte messen (Halten)" />
+        <text name="rh_probe_action_soil" text="Bodenfeuchte prüfen (Halten)" />
         <text name="rh_probe_adv_dew" text="Starker Tau - Häcksler vermeiden" />
         <text name="rh_probe_adv_optimal" text="Optimale Erntefeuchte" />
         <text name="rh_probe_adv_tune" text="Feucht - Rotor &amp; Siebe anpassen" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Hoher Erdanteil: Gebläse / Walzen erhöhen" />
         <text name="rh_probe_adv_root_bruise" text="Starke Beschädigung: Walzen senken" />
         <text name="rh_probe_adv_root_mixed" text="Reinigungsluft und Walzendrehzahl prüfen" />
+        <text name="rh_probe_lbl_temp" text="Temperatur" />
+        <text name="rh_probe_lbl_soil_type" text="Bodenart" />
+        <text name="rh_probe_scanning" text="MESSUNG..." />
     </texts>
 </l10n>

@@ -188,13 +188,6 @@ function RH_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, lite
     end
 end
 
--- EN: Formats instantaneous mass flow rate with unit suffix.
--- UA: Форматує миттєвий потік маси з позначенням одиниці.
-function RH_UnitConverter.formatFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
-    local val, suffix = RH_UnitConverter.convertFlowRate(tonnesPerHour, system, fruitType, litersPerHour)
-    return string.format("%.1f %s", val, suffix)
-end
-
 -- EN: Converts an area value from hectares to the active unit system.
 -- UA: Конвертує значення площі з гектарів у поточну систему одиниць.
 function RH_UnitConverter.convertArea(hectares, system)
@@ -274,21 +267,6 @@ end
 function RH_UnitConverter.formatArea(hectares, system)
     local value, suffix = RH_UnitConverter.convertArea(hectares, system)
     return string.format("%.2f %s", value, suffix)
-end
-
--- EN: Returns a human-readable name for the unit system.
--- UA: Повертає зрозумілу назву системи одиниць.
-function RH_UnitConverter.getSystemName(system)
-    system = system or RH_UnitConverter.getActiveSystem()
-    if system == RH_UnitConverter.SYSTEM_METRIC then
-        return "Metric"
-    elseif system == RH_UnitConverter.SYSTEM_IMPERIAL then
-        return "Imperial"
-    elseif system == RH_UnitConverter.SYSTEM_BUSHELS then
-        return "Imperial (Bushels)"
-    else
-        return "Unknown"
-    end
 end
 
 -- EN: Converts a yield value from t/ha to the active unit system.

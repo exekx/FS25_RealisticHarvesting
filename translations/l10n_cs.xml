@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="选择驱动收获物理的水分引擎。内置(RH)使用谷物、秸秆/露水与土壤三层模型及农田微气候。外部同步在安装兼容外部提供者时读取谷物水分。" />
         <text name="rh_moisture_source_native" text="内置 (RH)" />
         <text name="rh_moisture_source_external" text="外部同步" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="测量谷物水分（按住）" />
+        <text name="rh_probe_action_soil" text="采集土壤水分（按住）" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="偏湿 - 请调整转子与筛网" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="含土量高：提高风机/辊速" />
         <text name="rh_probe_adv_root_bruise" text="损伤过高：降低辊速" />
         <text name="rh_probe_adv_root_mixed" text="检查清选风量与辊速" />
+        <text name="rh_probe_lbl_temp" text="温度" />
+        <text name="rh_probe_lbl_soil_type" text="土壤类型" />
+        <text name="rh_probe_scanning" text="测量中..." />
     </texts>
 </l10n>

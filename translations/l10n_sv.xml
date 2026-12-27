@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Väljer vilken fuktmotor som styr skördefysiken. Inbyggd (RH) använder 3-skiktsmodellen (spannmål, halm/dagg, jord) med fältmikroklimat. Extern synk läser spannmålsfukt från en kompatibel extern källa." />
         <text name="rh_moisture_source_native" text="Inbyggd (RH)" />
         <text name="rh_moisture_source_external" text="Extern synk" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Mät spannmålsfukt (Håll)" />
+        <text name="rh_probe_action_soil" text="Mät markfuktighet (Håll)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Fuktigt - justera rotor och såll" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Mycket jord: höj fläkt / valsar" />
         <text name="rh_probe_adv_root_bruise" text="Höga skador: sänk valsar" />
         <text name="rh_probe_adv_root_mixed" text="Kontrollera luftflöde och valsar" />
+        <text name="rh_probe_lbl_temp" text="Temperatur" />
+        <text name="rh_probe_lbl_soil_type" text="Jordtyp" />
+        <text name="rh_probe_scanning" text="MÄTER..." />
     </texts>
 </l10n>

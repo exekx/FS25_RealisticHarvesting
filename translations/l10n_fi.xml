@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Valitsee sadonkorjuun fysiikkaa ohjaavan kosteusjärjestelmän. Sisäinen (RH) käyttää 3-kerrosmallia (jyvä, korsi/kaste, maa) peltomikroilmastolla. Ulkoinen synkronointi lukee jyväkosteuden yhteensopivasta lähteestä." />
         <text name="rh_moisture_source_native" text="Sisäinen (RH)" />
         <text name="rh_moisture_source_external" text="Ulkoinen synkronointi" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Mittaa viljan kosteus (Pidä)" />
+        <text name="rh_probe_action_soil" text="Mittaa maan kosteus (Pidä)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Kostea - säädä roottori ja seulat" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Paljon multaa: lisää puhallinta / teloja" />
         <text name="rh_probe_adv_root_bruise" text="Paljon kolhuja: hidasta teloja" />
         <text name="rh_probe_adv_root_mixed" text="Tarkista ilmavirta ja telat" />
+        <text name="rh_probe_lbl_temp" text="Lämpötila" />
+        <text name="rh_probe_lbl_soil_type" text="Maalaji" />
+        <text name="rh_probe_scanning" text="MITATAAN..." />
     </texts>
 </l10n>

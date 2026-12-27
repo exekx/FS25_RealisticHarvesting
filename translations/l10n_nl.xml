@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Kiest welke vochtmotor de oogstfysica aanstuurt. Ingebouwd (RH) gebruikt het 3-lagenmodel (graan, stengel/dauw, bodem) met veldmicroklimaat. Externe sync leest graanvocht van een compatibele externe bron." />
         <text name="rh_moisture_source_native" text="Ingebouwd (RH)" />
         <text name="rh_moisture_source_external" text="Externe sync" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Graanvocht meten (Vasthouden)" />
+        <text name="rh_probe_action_soil" text="Bodemvocht meten (Vasthouden)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Vochtig - rotor &amp; zeven bijstellen" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Veel grond: lucht / rollen hoger" />
         <text name="rh_probe_adv_root_bruise" text="Veel kneuzing: rollen verlagen" />
         <text name="rh_probe_adv_root_mixed" text="Controleer luchtstroom en rollen" />
+        <text name="rh_probe_lbl_temp" text="Temperatuur" />
+        <text name="rh_probe_lbl_soil_type" text="Grondsoort" />
+        <text name="rh_probe_scanning" text="METEN..." />
     </texts>
 </l10n>

@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Chọn hệ thống độ ẩm cho vật lý thu hoạch. Tích hợp (RH) dùng mô hình 3 lớp (hạt, thân/sương, đất) với vi khí hậu ruộng. Đồng bộ ngoài đọc độ ẩm hạt từ nguồn tương thích nếu có cài đặt." />
         <text name="rh_moisture_source_native" text="Tích hợp (RH)" />
         <text name="rh_moisture_source_external" text="Đồng bộ ngoài" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Đo độ ẩm hạt (Giữ)" />
+        <text name="rh_probe_action_soil" text="Lấy mẫu độ ẩm đất (Giữ)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Hơi ẩm - chỉnh rô-to &amp; sàng" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Nhiều đất: tăng quạt / trục lăn" />
         <text name="rh_probe_adv_root_bruise" text="Dập cao: giảm tốc trục lăn" />
         <text name="rh_probe_adv_root_mixed" text="Kiểm tra gió và tốc độ trục lăn" />
+        <text name="rh_probe_lbl_temp" text="Nhiệt độ" />
+        <text name="rh_probe_lbl_soil_type" text="Loại đất" />
+        <text name="rh_probe_scanning" text="ĐANG ĐO..." />
     </texts>
 </l10n>

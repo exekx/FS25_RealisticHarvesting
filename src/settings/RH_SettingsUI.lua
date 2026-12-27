@@ -13,9 +13,12 @@ end
 
 function RH_SettingsUI.onMissionUnload()
     RH_SettingsUI._settings = nil
-    if g_inGameMenu == nil then
+    local inGameMenu = (g_gui and g_gui.screenControllers and InGameMenu and g_gui.screenControllers[InGameMenu]) or g_inGameMenu
+    if inGameMenu == nil or inGameMenu.pageSettings ~= RH_SettingsUI._injectedSettingsPage then
         RH_SettingsUI.injected = false
         RH_SettingsUI._injectedSettingsPage = nil
+        RH_SettingsUI.controls = {}
+        RH_SettingsUI._onChangeFns = {}
     end
 end
 
@@ -692,31 +695,50 @@ function RH_SettingsUI.refreshUI(settings)
     setOpt(RH_SettingsUI.soundVolumeOption, volIdx, false)
 end
 
--- EN: Adds a "Reset" footer button to the settings page (called on updateButtons).
--- UA: Додає кнопку "Скинути" у футер сторінки налаштувань (викликається на updateButtons).
-function RH_SettingsUI.ensureResetButton(settingsFrame)
-    if not settingsFrame or not settingsFrame.menuButtonInfo then return end
+---EN: Installs global class-level hooks on InGameMenu and InGameMenuSettingsFrame to inject RH settings.
+---    Avoids shadowing pageSettings.onFrameOpen on the instance so external settings UIs remain compatible.
+---UA: Встановлює хуки рівня класу для InGameMenu та InGameMenuSettingsFrame для ін'єкції налаштувань RH.
+---    Не перезаписує pageSettings.onFrameOpen на екземплярі, зберігаючи сумісність із зовнішніми меню налаштувань.
+function RH_SettingsUI.installMenuHooks()
+    if not g_gui then
+        return
+    end
 
-    if not RH_SettingsUI._resetButton then
-        RH_SettingsUI._resetButton = {
-            inputAction = InputAction.MENU_EXTRA_1,
-            text = g_i18n:hasText("rh_reset") and g_i18n:getText("rh_reset") or "Reset RH",
-            callback = function()
-                rh_log("RH [UI]: RH: Reset button clicked!")
-                if g_realisticHarvestManager and g_realisticHarvestManager.settings then
-                    g_realisticHarvestManager.settings:resetToDefaults()
-                    RH_SettingsUI.refreshUI(g_realisticHarvestManager.settings)
+    local function ensureAdditionalGameSettings()
+        if g_additionalSettingsManager and g_additionalSettingsManager.settingsPage then
+            if g_additionalSettingsManager.settingsPage.updateAlternating then
+                g_additionalSettingsManager.settingsPage:updateAlternating()
+            end
+        end
+    end
+
+    if InGameMenu and InGameMenu.onMenuOpened and not RH_SettingsUI._inGameMenuOpenedHooked then
+        InGameMenu.onMenuOpened = Utils.appendedFunction(
+            InGameMenu.onMenuOpened,
+            function()
+                local mgr = g_realisticHarvestManager
+                if mgr and mgr.settings then
+                    RH_SettingsUI.inject(mgr.settings)
+                    RH_SettingsUI.refreshUI(mgr.settings)
+                    ensureAdditionalGameSettings()
                 end
-            end,
-            showWhenPaused = true
-        }
+            end
+        )
+        RH_SettingsUI._inGameMenuOpenedHooked = true
     end
 
-    for _, btn in ipairs(settingsFrame.menuButtonInfo) do
-        if btn == RH_SettingsUI._resetButton then return end
+    if InGameMenuSettingsFrame and InGameMenuSettingsFrame.onFrameOpen and not RH_SettingsUI._settingsFrameClassHooked then
+        InGameMenuSettingsFrame.onFrameOpen = Utils.prependedFunction(
+            InGameMenuSettingsFrame.onFrameOpen,
+            function()
+                local mgr = g_realisticHarvestManager
+                if mgr and mgr.settings then
+                    RH_SettingsUI.inject(mgr.settings)
+                    RH_SettingsUI.refreshUI(mgr.settings)
+                    ensureAdditionalGameSettings()
+                end
+            end
+        )
+        RH_SettingsUI._settingsFrameClassHooked = true
     end
-
-    table.insert(settingsFrame.menuButtonInfo, RH_SettingsUI._resetButton)
-    settingsFrame:setMenuButtonInfoDirty()
-    rh_log("RH [UI]: RH: Reset button added to footer! (X key)")
 end

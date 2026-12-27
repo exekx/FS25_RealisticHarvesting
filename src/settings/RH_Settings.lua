@@ -584,12 +584,3 @@ end
 function RH_Settings:getTerminalStyle()
     return RH_Settings.TERMINAL_STYLE_OEM
 end
-
----EN: Compatibility stub — Classic Tablet was removed; keeps OEM Terminal active
----UA: Заглушка сумісності — Classic Tablet видалено; завжди активний OEM-термінал
-function RH_Settings:setTerminalStyle(_style)
-    self.terminalStyle = RH_Settings.TERMINAL_STYLE_OEM
-    if self.save then
-        self:save()
-    end
-end

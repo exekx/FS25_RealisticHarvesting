@@ -5,12 +5,10 @@ RH_ProbeGrainSampler = {}
 
 local function _u() return RH_HandToolMoistureMeter.UTIL end
 local function getL10n(k, f) return _u().getL10n(k, f) end
-local function formatHourClock(h) return _u().formatHourClock(h) end
 local function isCutStubbleState(fd, gs) return _u().isCutStubbleState(fd, gs) end
 local function isProbeableWindrowOrBaleFillType(cn, ib) return _u().isProbeableWindrowOrBaleFillType(cn, ib) end
 local function resolveCropFillInfo(ft) return _u().resolveCropFillInfo(ft) end
 local function resolveMachineTypeForCrop(cn, ms, ip) return _u().resolveMachineTypeForCrop(cn, ms, ip) end
-local function formatForecastString(fc) return _u().formatForecastString(fc) end
 
 local SILO_EXCLUDED_FILLS = {
     DIESEL = true, DEF = true, AIR = true, ELECTRICCHARGE = true,
@@ -113,7 +111,9 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
     r.instrumentMode = "grain"
     r.valid = false
     r.isContainer = false
+    r.isSilo = false
     r.isPersistent = false
+    r.sampleTempC = nil
     r.siloPages = nil
     r.siloPageIdx = 1
     r.isExternalSource = false
@@ -363,6 +363,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                         local c0 = rootCandidates[1]
                         r.valid = false
                         r.isContainer = true
+                        r.isSilo = true
                         r.isPersistent = true
                         r.title = string.format("%s (%s)", c0.cropTitle, formatSiloVolume(c0.totalLiters))
                         r.sourceTag = sourceTag
@@ -379,6 +380,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                     end
                     r.valid = false
                     r.isContainer = true
+                    r.isSilo = false
                     r.isPersistent = false
                     r.title = getL10n("rh_probe_empty_container", "Container is empty")
                     r.sourceTag = sourceTag
@@ -443,6 +445,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                     else
                         r.valid = false
                         r.isContainer = true
+                        r.isSilo = true
                         r.title = dispTitle
                         r.sourceTag = sourceTag
                         r.statusBadge = "--"
@@ -455,6 +458,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                         r.adviceText = ""
                         r.severity = 1
                     end
+                    r.isSilo = true
                     table.insert(pages, cloneReadingShallow(r))
                 end
 
@@ -462,6 +466,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                 for k, v in pairs(firstPage) do
                     r[k] = v
                 end
+                r.isSilo = true
                 r.isPersistent = true
                 r.siloPages = pages
                 r.siloPageIdx = 1
@@ -557,7 +562,6 @@ function RH_ProbeGrainSampler.populateCropReading(
 
     local machineType = resolveMachineTypeForCrop(cropName, mSys, isPickup)
     local sample = nil
-    local forecast = nil
 
     if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.samplePositionInto ~= nil then
         sample = RH_MoistureAdapter.samplePositionInto(spec._sample, tx, tz, cropName, machineType, isPickup, cropFillTypeIdx)
@@ -599,16 +603,21 @@ function RH_ProbeGrainSampler.populateCropReading(
     local strawPct = (sample and sample.strawWetnessPct) or 0.0
     local strawRatio = (sample and sample.strawWetnessRatio) or 0.0
     local usedExternal = (sample ~= nil and sample.source == "external") or (isExtSync and validOverride)
-
-    if not isContainer and mSys ~= nil then
-        forecast = mSys:getHarvestWindowForecast(tx, tz, cropName, machineType, isPickup, primaryPct, limitPct)
-    end
+    local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
+    local weatherReady = weather ~= nil and weather.getCurrentTemperature ~= nil
+        and RH_MoistureSystem ~= nil and RH_MoistureSystem.isNativeWeatherReady ~= nil
+        and RH_MoistureSystem.isNativeWeatherReady(weather)
+    local tempC = (sample and sample.ambientTempC)
+        or (mSys and mSys.lastTempC)
+        or (weatherReady and weather:getCurrentTemperature())
+        or 18.0
 
     r.mode = "grain"
     r.instrumentMode = spec.mode
     r.valid = true
     r.isContainer = isContainer
     r.isExternalSource = usedExternal
+    r.sampleTempC = tempC
     r.title = cropTitle or cropName
     r.sourceTag = usedExternal and (sourceTag .. " | EXT") or sourceTag
     r.primaryPct = primaryPct
@@ -640,7 +649,7 @@ function RH_ProbeGrainSampler.populateCropReading(
 
     local mTag = (sample and sample.microTag) or "open"
     r.microText = getL10n(_u().MICRO_TAG_L10N[mTag] or "rh_probe_micro_open", mTag)
-    r.forecastText = isContainer and "--" or formatForecastString(forecast)
+    r.forecastText = ""
 
     local excess = primaryPct - limitPct
     if excess > 4.0 then

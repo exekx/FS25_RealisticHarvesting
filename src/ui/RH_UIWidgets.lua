@@ -44,11 +44,6 @@ function RH_UIWidgets.resetTextState()
     end
 end
 
-function RH_UIWidgets.safeSetTextColor(color, defAlpha)
-    local r, g, b, a = resolveColorRGBA(color, defAlpha or 1.0)
-    setTextColor(r, g, b, a)
-end
-
 function RH_UIWidgets.drawTextAt(x, y, size, str, color, align, bold)
     setTextAlignment(align or RenderText.ALIGN_LEFT)
     setTextBold(bold == true)

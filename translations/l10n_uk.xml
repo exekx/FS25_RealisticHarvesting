@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Обирає систему вологості для фізики жнив. Вбудована (RH) використовує 3-шарову модель зерна, стебла/роси та ґрунту з мікрокліматом поля. Зовнішня синхронізація читає вологість зерна із сумісного зовнішнього провайдера." />
         <text name="rh_moisture_source_native" text="Вбудована (RH)" />
         <text name="rh_moisture_source_external" text="Зовнішній провайдер" />
-        <text name="rh_probe_action_grain" text="Виміряти вологість зерна" />
-        <text name="rh_probe_action_soil" text="Виміряти вологість ґрунту" />
+        <text name="rh_probe_action_grain" text="Виміряти вологість зерна (Утримати)" />
+        <text name="rh_probe_action_soil" text="Проба вологості ґрунту (Утримати)" />
         <text name="rh_probe_adv_dew" text="Сильна роса на соломі - краще у валок" />
         <text name="rh_probe_adv_optimal" text="Оптимальна вологість для збору" />
         <text name="rh_probe_adv_tune" text="Вологувато — підлаштуйте ротор і решета" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Багато землі: додай обдув / вальці" />
         <text name="rh_probe_adv_root_bruise" text="Сильне травмування: зменш вальці" />
         <text name="rh_probe_adv_root_mixed" text="Перевір обдув та оберти вальців" />
+        <text name="rh_probe_lbl_temp" text="Температура" />
+        <text name="rh_probe_lbl_soil_type" text="Тип ґрунту" />
+        <text name="rh_probe_scanning" text="ВИМІРЮВАННЯ..." />
     </texts>
 </l10n>

@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Selects which moisture engine drives harvesting physics. Built-in (RH) uses the 3-layer crop, stalk/dew, and soil microclimate engine. External Sync reads grain moisture from a compatible external provider when installed." />
         <text name="rh_moisture_source_native" text="Built-in (RH)" />
         <text name="rh_moisture_source_external" text="External Sync" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Measure Grain Moisture (Hold)" />
+        <text name="rh_probe_action_soil" text="Sample Soil Moisture (Hold)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Damp - tune rotor &amp; sieves" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="High dirt tare: raise cleaner fan / rollers" />
         <text name="rh_probe_adv_root_bruise" text="High bruising: reduce roller speed" />
         <text name="rh_probe_adv_root_mixed" text="Check cleaner airflow and roller speed" />
+        <text name="rh_probe_lbl_temp" text="Temperature" />
+        <text name="rh_probe_lbl_soil_type" text="Soil Type" />
+        <text name="rh_probe_scanning" text="MEASURING..." />
     </texts>
 </l10n>

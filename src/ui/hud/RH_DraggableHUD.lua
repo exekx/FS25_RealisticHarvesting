@@ -663,45 +663,6 @@ function RH_DraggableHUD:getCellHeader(keyName)
     return string.upper(keyName)
 end
 
----EN: Splits a composite unit string into primary unit and secondary metadata.
----UA: Розділяє складений підпис одиниці на основну одиницю та вторинні метадані.
-function RH_DraggableHUD:splitUnitString(unitStr)
-    if not unitStr or unitStr == "" or unitStr == "OFF" then
-        return "", "", false, nil, nil
-    end
-
-    if unitStr:sub(1, 1) == "[" and unitStr:find("%]") then
-        local closeIdx = unitStr:find("%]")
-        local rankPart = unitStr:sub(1, closeIdx)
-        local restPart = unitStr:sub(closeIdx + 1):match("^%s*(.-)$") or ""
-        if rankPart == "[AVG]" then
-            return restPart, "AVG", false, nil, nil
-        end
-        return "", unitStr, true, rankPart, restPart
-    end
-
-    local pipeIdx = unitStr:find("|")
-    if pipeIdx then
-        local pUnit = unitStr:sub(1, pipeIdx - 1):match("^%s*(.-)%s*$") or ""
-        local sInfo = unitStr:sub(pipeIdx + 1):match("^%s*(.-)%s*$") or ""
-        return pUnit, sInfo, false, nil, nil
-    end
-
-    if unitStr:sub(1, 1) == "/" then
-        local tgt, pUnit = unitStr:match("^(/%s*[%d%.]+)%s*(.-)$")
-        if tgt then
-            return pUnit or "", tgt, false, nil, nil
-        end
-    end
-
-    local pUnit, pctPart = unitStr:match("^(.-)%s*(%b())$")
-    if pUnit and pctPart then
-        return pUnit, pctPart, false, nil, nil
-    end
-
-    return unitStr, "", false, nil, nil
-end
-
 local function rh_getTextWidth(size, text, defaultFallback)
     if not text or text == "" then return 0 end
     if getTextWidth then

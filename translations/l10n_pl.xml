@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Wybiera silnik wilgotności dla fizyki żniw. Wbudowany (RH) używa 3-warstwowego modelu (ziarno, słoma/rosa, gleba) z mikroklimatem pola. Zewnętrzna synchronizacja pobiera wilgotność ziarna z kompatybilnego źródła." />
         <text name="rh_moisture_source_native" text="Wbudowane (RH)" />
         <text name="rh_moisture_source_external" text="Zewnętrzna synchronizacja" />
-        <text name="rh_probe_action_grain" text="Zmierz wilgotność ziarna" />
-        <text name="rh_probe_action_soil" text="Zmierz wilgotność gleby" />
+        <text name="rh_probe_action_grain" text="Zmierz wilgotność ziarna (Przytrzymaj)" />
+        <text name="rh_probe_action_soil" text="Zmierz wilgotność gleby (Przytrzymaj)" />
         <text name="rh_probe_adv_dew" text="Silna rosa - wyłącz sieczkarnię" />
         <text name="rh_probe_adv_optimal" text="Optymalna wilgotność zbioru" />
         <text name="rh_probe_adv_tune" text="Wilgotno - dostrój rotor i sita" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Dużo ziemi: zwiększ nawiew / wałki" />
         <text name="rh_probe_adv_root_bruise" text="Duże obicia: zwolnij wałki" />
         <text name="rh_probe_adv_root_mixed" text="Sprawdź nawiew i obroty wałków" />
+        <text name="rh_probe_lbl_temp" text="Temperatura" />
+        <text name="rh_probe_lbl_soil_type" text="Rodzaj gleby" />
+        <text name="rh_probe_scanning" text="POMIAR..." />
     </texts>
 </l10n>

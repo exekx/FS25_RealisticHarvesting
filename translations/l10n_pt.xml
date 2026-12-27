@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Seleciona qual motor de humidade controla a física da colheita. Integrado (RH) usa o modelo de 3 camadas (grão, palha/orvalho, solo) com microclima. Sincronização externa lê a humidade de um fornecedor compatível." />
         <text name="rh_moisture_source_native" text="Integrado (RH)" />
         <text name="rh_moisture_source_external" text="Sincronização externa" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Medir humidade do grão (Manter)" />
+        <text name="rh_probe_action_soil" text="Amostrar humidade do solo (Manter)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Húmido - ajustar rotor e crivos" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Muita terra: aumentar ar / rolos" />
         <text name="rh_probe_adv_root_bruise" text="Danos elevados: reduzir rolos" />
         <text name="rh_probe_adv_root_mixed" text="Verificar ar e rotação dos rolos" />
+        <text name="rh_probe_lbl_temp" text="Temperatura" />
+        <text name="rh_probe_lbl_soil_type" text="Tipo de Solo" />
+        <text name="rh_probe_scanning" text="A MEDIR..." />
     </texts>
 </l10n>

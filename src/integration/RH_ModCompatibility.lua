@@ -442,4 +442,139 @@ function RH_ModCompatibility.isExternalHudBlockingMouse(posX, posY, vehicle)
     return false
 end
 
+local function showWarningModal(l10nKey, fallbackText, extraDetails)
+    local warnText = (g_i18n and l10nKey and g_i18n:hasText(l10nKey))
+        and g_i18n:getText(l10nKey)
+        or fallbackText
+    if type(extraDetails) == "string" and extraDetails ~= "" then
+        warnText = warnText .. "\n\n" .. extraDetails
+    end
+    if InfoDialog ~= nil and type(InfoDialog.show) == "function" then
+        InfoDialog.show(warnText, nil, nil, DialogElement and DialogElement.TYPE_WARNING or nil)
+    elseif g_gui ~= nil and type(g_gui.showInfoDialog) == "function" then
+        g_gui:showInfoDialog({
+            text = warnText,
+            dialogType = DialogElement and DialogElement.TYPE_WARNING or nil,
+            isCloseAllowed = true
+        })
+    end
+end
+
+---EN: Scheduled runtime integrity & conflicting-combine-mod detection (3.5s and 12s stages).
+---UA: Планова перевірка цілісності та конфліктних модів комбайна (етапи 3.5с і 12с).
+function RH_ModCompatibility.updateRuntimeChecks(mgr, dt, isClient)
+    if not mgr or (mgr._integrityWarned and mgr._conflictWarned) then
+        return
+    end
+    if (mgr._integrityCheckStage or 0) >= 2 and not mgr._integrityPendingModal and not mgr._conflictPendingModal then
+        return
+    end
+
+    mgr._integrityCheckTimer = (mgr._integrityCheckTimer or 0) + (dt or 0)
+    mgr._integrityCheckStage = mgr._integrityCheckStage or 0
+    local shouldProbe = false
+    local isInitialStage = false
+    if mgr._integrityCheckStage == 0 and mgr._integrityCheckTimer >= 3500 then
+        mgr._integrityCheckStage = 1
+        shouldProbe = true
+        isInitialStage = true
+    elseif mgr._integrityCheckStage == 1 and mgr._integrityCheckTimer >= 12000 then
+        mgr._integrityCheckStage = 2
+        shouldProbe = true
+    end
+
+    if shouldProbe then
+        if not mgr._integrityWarned and RH_ModCompatibility.checkRuntimeIntegrity then
+            local isTampered, tamperedList, culpritList = RH_ModCompatibility.checkRuntimeIntegrity()
+            if isTampered and tamperedList then
+                mgr._integrityTamperedList = tamperedList
+                mgr._integrityCulprits = culpritList
+                if not mgr._integrityLogged then
+                    mgr._integrityLogged = true
+                    local culpritSummary = (culpritList ~= nil and #culpritList > 0)
+                        and table.concat(culpritList, ", ")
+                        or "unresolved (wrapped override)"
+                    Logging.warning(
+                        "RH [Integrity]: External script modified internal RH function(s): %s | Detected mod(s): %s. "
+                            .. "Unofficial overrides may cause inaccurate load, speed limiting, or crop losses.",
+                        table.concat(tamperedList, ", "),
+                        culpritSummary
+                    )
+                end
+                if isClient then
+                    mgr._integrityPendingModal = true
+                else
+                    mgr._integrityWarned = true
+                end
+            end
+        end
+
+        if isInitialStage and not mgr._conflictWarned and RH_ModCompatibility.checkConflictingCombineMods then
+            local hasConflict, conflictModName = RH_ModCompatibility.checkConflictingCombineMods()
+            if hasConflict then
+                local conflictLabel = (RH_ModCompatibility.formatModLabel and RH_ModCompatibility.formatModLabel(conflictModName))
+                    or tostring(conflictModName)
+                mgr._conflictModLabel = conflictLabel
+                if not mgr._conflictLogged then
+                    mgr._conflictLogged = true
+                    Logging.warning(
+                        "RH [Compatibility]: Conflicting combine physics controller detected (%s). "
+                            .. "Running multiple combine load/speed controllers simultaneously may cause erratic speed limits or inaccurate telemetry. "
+                            .. "Please keep only one enabled in this savegame.",
+                        conflictLabel
+                    )
+                end
+                if isClient then
+                    mgr._conflictPendingModal = true
+                else
+                    mgr._conflictWarned = true
+                end
+            end
+        end
+    end
+
+    if isClient and (mgr._integrityPendingModal or mgr._conflictPendingModal) then
+        local isGuiVisible = g_gui and g_gui.getIsGuiVisible and g_gui:getIsGuiVisible()
+        if not isGuiVisible then
+            if mgr._integrityPendingModal then
+                mgr._integrityPendingModal = false
+                mgr._integrityWarned = true
+                local details = nil
+                if mgr._integrityCulprits ~= nil and #mgr._integrityCulprits > 0 then
+                    local fmt = (g_i18n and g_i18n:hasText("rh_warn_detected_mod") and g_i18n:getText("rh_warn_detected_mod"))
+                        or "Detected mod(s): %s"
+                    details = string.format(fmt, table.concat(mgr._integrityCulprits, ", "))
+                elseif mgr._integrityTamperedList ~= nil and #mgr._integrityTamperedList > 0 then
+                    local fmt = (g_i18n and g_i18n:hasText("rh_warn_modified_functions") and g_i18n:getText("rh_warn_modified_functions"))
+                        or "Modified function(s): %s"
+                    details = string.format(fmt, table.concat(mgr._integrityTamperedList, ", "))
+                end
+                showWarningModal(
+                    "rh_warn_external_physics_override",
+                    "Warning: An external mod has modified internal Realistic Harvesting physics functions outside the official API. "
+                        .. "This may cause inaccurate engine load, stuck speed limits, or incorrect crop losses. "
+                        .. "Please disable unofficial third-party addons that patch this mod.",
+                    details
+                )
+            elseif mgr._conflictPendingModal then
+                mgr._conflictPendingModal = false
+                mgr._conflictWarned = true
+                local conflictDetails = nil
+                if mgr._conflictModLabel ~= nil and mgr._conflictModLabel ~= "" then
+                    local fmt = (g_i18n and g_i18n:hasText("rh_warn_detected_mod") and g_i18n:getText("rh_warn_detected_mod"))
+                        or "Detected mod(s): %s"
+                    conflictDetails = string.format(fmt, mgr._conflictModLabel)
+                end
+                showWarningModal(
+                    "rh_warn_conflicting_combine_mod",
+                    "Warning: Another combine realism or speed/load controller mod is loaded alongside Realistic Harvesting. "
+                        .. "Running two combine physics controllers at the same time may cause conflicting speed limits, engine loads, and crop losses. "
+                        .. "Please keep only one enabled in this savegame.",
+                    conflictDetails
+                )
+            end
+        end
+    end
+end
+
 return RH_ModCompatibility

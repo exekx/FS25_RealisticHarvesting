@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Selectează motorul de umiditate pentru fizica recoltării. Integrat (RH) folosește modelul pe 3 straturi (boabe, paie/rouă, sol) cu microclimat. Sincronizarea externă citește umiditatea dintr-un furnizor compatibil." />
         <text name="rh_moisture_source_native" text="Integrat (RH)" />
         <text name="rh_moisture_source_external" text="Sincronizare externă" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Măsoară umiditatea boabelor (Ține)" />
+        <text name="rh_probe_action_soil" text="Măsoară umiditatea solului (Ține)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Umed - reglați rotorul și sitele" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Mult pământ: crește aer / role" />
         <text name="rh_probe_adv_root_bruise" text="Lovituri mari: redu rolele" />
         <text name="rh_probe_adv_root_mixed" text="Verifică aerul și turația rolelor" />
+        <text name="rh_probe_lbl_temp" text="Temperatură" />
+        <text name="rh_probe_lbl_soil_type" text="Tip sol" />
+        <text name="rh_probe_scanning" text="MĂSURARE..." />
     </texts>
 </l10n>

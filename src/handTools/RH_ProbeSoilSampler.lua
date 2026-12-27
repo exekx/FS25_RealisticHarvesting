@@ -11,17 +11,17 @@ local cloneReadingShallow = RH_ProbeGrainSampler.cloneReadingShallow
 
 local function _u() return RH_HandToolMoistureMeter.UTIL end
 local function getL10n(k, f) return _u().getL10n(k, f) end
-local function formatHourClock(h) return _u().formatHourClock(h) end
 local function isCutStubbleState(fd, gs) return _u().isCutStubbleState(fd, gs) end
 local function isProbeableWindrowOrBaleFillType(cn, ib) return _u().isProbeableWindrowOrBaleFillType(cn, ib) end
 local function resolveCropFillInfo(ft) return _u().resolveCropFillInfo(ft) end
 local function resolveMachineTypeForCrop(cn, ms, ip) return _u().resolveMachineTypeForCrop(cn, ms, ip) end
-local function formatForecastString(fc) return _u().formatForecastString(fc) end
 
 function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     local r = spec.reading
     r.instrumentMode = "soil"
+    r.isSilo = false
     r.isPersistent = false
+    r.sampleTempC = nil
     r.siloPages = nil
     r.siloPageIdx = 1
     r.hasQuality = false
@@ -252,12 +252,14 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
                             r.adviceText = ""
                             r.severity = 1
                         end
+                        r.isSilo = true
                         table.insert(pages, cloneReadingShallow(r))
                     end
                     local firstPage = pages[1]
                     for k, v in pairs(firstPage) do
                         r[k] = v
                     end
+                    r.isSilo = true
                     r.isPersistent = true
                     r.siloPages = pages
                     r.siloPageIdx = 1
@@ -334,17 +336,32 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
     end
 
     local sample = nil
-    local forecast = nil
     if mSys ~= nil then
         sample = mSys:sampleInto(spec._sample, tx, tz, soilRefCrop, "root", false)
-        forecast = mSys:getHarvestWindowForecast(tx, tz, soilRefCrop, "root", false)
     end
 
+    local weather = g_currentMission and g_currentMission.environment and g_currentMission.environment.weather
+    local weatherReady = weather ~= nil and weather.getCurrentTemperature ~= nil
+        and RH_MoistureSystem ~= nil and RH_MoistureSystem.isNativeWeatherReady ~= nil
+        and RH_MoistureSystem.isNativeWeatherReady(weather)
+    local ambientC = (sample and sample.ambientTempC)
+        or (mSys and mSys.lastTempC)
+        or (weatherReady and weather:getCurrentTemperature())
+        or 16.0
     local soilPct = (sample and sample.soilMoisturePct) or 19.0
     local limitPct = (sample and sample.moistureLimitPct) or 22.0
     local minDryPct = (sample and sample.moistureMinDryPct) or 14.0
     local soilFrost = (sample and sample.soilFrost) or 0.0
     local soilState = (sample and sample.soilState) or "optimal"
+    local soilTempC = ambientC
+    if soilState == "frozen" then
+        soilTempC = math.min(-0.5, ambientC)
+    elseif soilFrost >= 0.25 then
+        soilTempC = math.min(0.0, ambientC)
+    elseif ambientC > 12.0 then
+        soilTempC = ambientC - 2.5
+    end
+    r.sampleTempC = soilTempC
     local soilTypeIdx = (sample and sample.soilTypeIdx) or 0
     local clodFactor = (RH_MoistureSystem and RH_MoistureSystem.getSoilClodFactor and RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)) or 1.0
     local wetDragPct = math.min(35.0, math.max(0.0, soilPct - limitPct) * 2.5)
@@ -373,7 +390,7 @@ function RH_ProbeSoilSampler.sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
 
     local mTag = (sample and sample.microTag) or "open"
     r.microText = getL10n(_u().MICRO_TAG_L10N[mTag] or "rh_probe_micro_open", mTag)
-    r.forecastText = formatForecastString(forecast)
+    r.forecastText = ""
 
     if soilState == "frozen" then
         r.adviceText = getL10n("rh_probe_soil_frozen", "Frozen ground! High share drag & severe root damage risk")

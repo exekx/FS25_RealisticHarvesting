@@ -2,8 +2,6 @@
 --     Provides shared moisture-drag calculation used identically by calculateEngineLoad and look-ahead prediction.
 -- UA: Фізичний баланс потужностей комбайна та єдиний розрахунок вологого опору для навантаження й look-ahead.
 
-RH_PowerBalance = {}
-
 local MOISTURE_YELLOW_SPAN = 4.0
 local isSurfaceVegetableOrCane = RH_MachineSpecResolver.isSurfaceVegetableOrCane
 local resolveGrainChopperSpecHp = RH_MachineSpecResolver.resolveGrainChopperSpecHp
@@ -17,11 +15,10 @@ local function computeGrainMoistureDrag(excessPct)
     return math.min(0.32, (yellowPart * 0.012) + (redPart * 0.024))
 end
 
-
-RH_PowerBalance.computeGrainMoistureDrag = computeGrainMoistureDrag
+RH_LoadCalculator.computeGrainMoistureDrag = computeGrainMoistureDrag
 
 ---EN: Shared 3-layer moisture/soil drag multiplier used by both calculateEngineLoad and predictLookAheadSpeed.
-function RH_PowerBalance.computeMoistureDragFactor(
+function RH_LoadCalculator.computeMoistureDragFactor(
     calc, currentMoisture, moistureLimit, moistureMinDry,
     strawWetRatio, soilMoisturePct, moistureMode, machineType, cropUpper
 )
@@ -232,7 +229,7 @@ function RH_LoadCalculator:calculateEngineLoad(vehicle)
         end
 
         local cropUpperM = (self.currentCrop and string.upper(self.currentCrop)) or ""
-        moistureFactor = RH_PowerBalance.computeMoistureDragFactor(
+        moistureFactor = RH_LoadCalculator.computeMoistureDragFactor(
             self, currentMoisture, moistureLimit, moistureMinDry,
             strawWetRatio, soilMoisturePct, moistureMode, machineType, cropUpperM
         )

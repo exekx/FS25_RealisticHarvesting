@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Memilih mesin kelembapan untuk fisika panen. Bawaan (RH) menggunakan model 3 lapis (biji, batang/embun, tanah) dengan iklim mikro lahan. Sinkronisasi Eksternal membaca kelembapan biji dari penyedia kompatibel." />
         <text name="rh_moisture_source_native" text="Bawaan (RH)" />
         <text name="rh_moisture_source_external" text="Sinkronisasi Eksternal" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Ukur kadar air biji (Tahan)" />
+        <text name="rh_probe_action_soil" text="Ukur kadar air tanah (Tahan)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Lembap - atur rotor &amp; ayakan" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Tanah tinggi: naikkan kipas / rol" />
         <text name="rh_probe_adv_root_bruise" text="Memar tinggi: kurangi rol" />
         <text name="rh_probe_adv_root_mixed" text="Periksa udara dan kecepatan rol" />
+        <text name="rh_probe_lbl_temp" text="Suhu" />
+        <text name="rh_probe_lbl_soil_type" text="Jenis Tanah" />
+        <text name="rh_probe_scanning" text="MENGUKUR..." />
     </texts>
 </l10n>

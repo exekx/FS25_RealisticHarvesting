@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Volí systém vlhkosti pro fyziku sklizně. Vestavěný (RH) používá 3vrstvý model (zrno, stéblo/rosa, půda) s mikroklimatem pole. Externí synchronizace načítá vlhkost zrna z kompatibilního zdroje." />
         <text name="rh_moisture_source_native" text="Vestavěný (RH)" />
         <text name="rh_moisture_source_external" text="Externí synchronizace" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Změřit vlhkost zrna (Podržet)" />
+        <text name="rh_probe_action_soil" text="Vzorek vlhkosti půdy (Podržet)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Vlhko - upravte rotor a síta" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Hodně hlíny: zvýšit ofuk / válce" />
         <text name="rh_probe_adv_root_bruise" text="Velké otlaky: zpomalit válce" />
         <text name="rh_probe_adv_root_mixed" text="Zkontrolujte ofuk a otáčky válců" />
+        <text name="rh_probe_lbl_temp" text="Teplota" />
+        <text name="rh_probe_lbl_soil_type" text="Typ půdy" />
+        <text name="rh_probe_scanning" text="MĚŘENÍ..." />
     </texts>
 </l10n>

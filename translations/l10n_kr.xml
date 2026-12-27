@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="수확 물리를 제어하는 수분 엔진을 선택합니다. 내장(RH)은 곡물-줄기/이슬-토양 3계층 모델과 미기후를 사용합니다. 외부 동기화는 호환 외부 공급자에서 곡물 수분을 읽습니다." />
         <text name="rh_moisture_source_native" text="내장 (RH)" />
         <text name="rh_moisture_source_external" text="외부 동기화" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="곡물 수분 측정 (길게)" />
+        <text name="rh_probe_action_soil" text="토양 수분 측정 (길게)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="약간 습함 - 로터와 체 조정" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="흙 혼입 높음: 팬/롤러 올리기" />
         <text name="rh_probe_adv_root_bruise" text="손상 높음: 롤러 속도 줄이기" />
         <text name="rh_probe_adv_root_mixed" text="풍량과 롤러 속도를 확인하세요" />
+        <text name="rh_probe_lbl_temp" text="온도" />
+        <text name="rh_probe_lbl_soil_type" text="토양 유형" />
+        <text name="rh_probe_scanning" text="측정 중..." />
     </texts>
 </l10n>

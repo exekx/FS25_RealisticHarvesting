@@ -62,13 +62,6 @@ function RH_UIColors.applyTextColor(element, color)
     end
 end
 
----Apply color to a GuiElement image / overlay
-function RH_UIColors.applyImageColor(element, color)
-    if element and element.setImageColor and color then
-        element:setImageColor(nil, color[1], color[2], color[3], color[4] or 1.0)
-    end
-end
-
 ---Get semantic color for crop loss percentage
 function RH_UIColors.getLossColor(lossPct)
     if not lossPct or lossPct <= 0 then

@@ -13,33 +13,14 @@ RH_HarvestHistoryFields = {}
 local HarvestHistoryFields_mt = Class(RH_HarvestHistoryFields, TabbedMenuFrameElement)
 
 local COLOR_PROFIT  = RH_UIColors.GREEN
-local COLOR_WARN    = RH_UIColors.ORANGE
 local COLOR_NEUTRAL = RH_UIColors.WHITE
 local COLOR_DIM     = RH_UIColors.GRAY
-local COLOR_YELLOW  = RH_UIColors.YELLOW
 local COLOR_CYAN    = RH_UIColors.CYAN
-
-local FALLBACK_STRAW_CROPS = {
-    WHEAT = true,
-    BARLEY = true,
-    OAT = true,
-    RYE = true,
-    TRITICALE = true,
-    SPELT = true,
-}
 
 local safeL10n = RH_UIWidgets.tr
 local formatMoneySigned = RH_UnitConverter.formatMoneySigned
 local formatDurationStr = RH_UnitConverter.formatDurationStr
-
-local function getFieldsHelper(name) return RH_HarvestHistoryFields[name] end
-local function formatCropDisplayName(...) return RH_HarvestHistoryFields._formatCropDisplayName(...) end
-local function mapStatusToFilterKey(...) return RH_HarvestHistoryFields._mapStatusToFilterKey(...) end
-local function sortFieldItems(...) return RH_HarvestHistoryFields._sortFieldItems(...) end
-local function resolveCropPricePerLiter(...) return RH_HarvestHistoryFields._resolveCropPricePerLiter(...) end
-local function resolveCropDensity(...) return RH_HarvestHistoryFields._resolveCropDensity(...) end
-local function isStrawRecordCrop(...) return RH_HarvestHistoryFields._isStrawRecordCrop(...) end
-local function isStrawProducingCrop(...) return RH_HarvestHistoryFields._isStrawProducingCrop(...) end
+local sortFieldItems = RH_FieldsFormatters.sortFieldItems
 
 local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     if not btn then return end

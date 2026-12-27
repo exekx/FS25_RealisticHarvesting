@@ -8,7 +8,7 @@ RH_SpeedGovernor = {}
 local isSurfaceVegetableOrCane = RH_MachineSpecResolver.isSurfaceVegetableOrCane
 local resolveGrainChopperSpecHp = RH_MachineSpecResolver.resolveGrainChopperSpecHp
 local resolveMachineNominalHpPerTph = RH_MachineSpecResolver.resolveMachineNominalHpPerTph
-local computeMoistureDragFactor = RH_PowerBalance.computeMoistureDragFactor
+local computeMoistureDragFactor = RH_LoadCalculator.computeMoistureDragFactor
 
 function RH_LoadCalculator:pushGovTrace(tag, speedKmh, speedLim, loadPct, vTarget, note)
     if not self.govTrace then

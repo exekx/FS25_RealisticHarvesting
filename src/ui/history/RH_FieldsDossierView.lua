@@ -8,15 +8,6 @@ local COLOR_DIM     = RH_UIColors.GRAY
 local COLOR_YELLOW  = RH_UIColors.YELLOW
 local COLOR_CYAN    = RH_UIColors.CYAN
 
-local FALLBACK_STRAW_CROPS = {
-    WHEAT = true,
-    BARLEY = true,
-    OAT = true,
-    RYE = true,
-    TRITICALE = true,
-    SPELT = true,
-}
-
 local safeL10n = RH_UIWidgets.tr
 local formatMoneySigned = RH_UnitConverter.formatMoneySigned
 local formatDurationStr = RH_UnitConverter.formatDurationStr
@@ -39,14 +30,14 @@ local function applyPillStyle(btn, active, activeProf, inactiveProf, labelText)
     end
 end
 
-local formatCropDisplayName = RH_HarvestHistoryFields._formatCropDisplayName
-local resolveCropPricePerLiter = RH_HarvestHistoryFields._resolveCropPricePerLiter
-local resolveCropDensity = RH_HarvestHistoryFields._resolveCropDensity
-local isStrawRecordCrop = RH_HarvestHistoryFields._isStrawRecordCrop
-local isStrawProducingCrop = RH_HarvestHistoryFields._isStrawProducingCrop
-local buildFieldBaseLabel = RH_HarvestHistoryFields._buildFieldBaseLabel
-local buildTypeBadge = RH_HarvestHistoryFields._buildTypeBadge
-local buildCombineDisplayNames = RH_HarvestHistoryFields._buildCombineDisplayNames
+local formatCropDisplayName = RH_FieldsFormatters.formatCropDisplayName
+local resolveCropPricePerLiter = RH_FieldsFormatters.resolveCropPricePerLiter
+local resolveCropDensity = RH_FieldsFormatters.resolveCropDensity
+local isStrawRecordCrop = RH_FieldsFormatters.isStrawRecordCrop
+local isStrawProducingCrop = RH_FieldsFormatters.isStrawProducingCrop
+local buildFieldBaseLabel = RH_FieldsFormatters.buildFieldBaseLabel
+local buildTypeBadge = RH_FieldsFormatters.buildTypeBadge
+local buildCombineDisplayNames = RH_FieldsFormatters.buildCombineDisplayNames
 
 function RH_HarvestHistoryFields:isDetailOpen()
     return self.isDetailMode == true
@@ -600,6 +591,3 @@ function RH_HarvestHistoryFields:populateDetailView()
         self.detailOpsTable:reloadData()
     end
 end
-
--- ============================================================================
--- SmoothList DataSource & Delegate Callbacks (Handles BOTH fieldsTable & detailOpsTable)

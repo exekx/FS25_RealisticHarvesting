@@ -46,14 +46,6 @@ function RH_NotificationManager.new(modDirectory, settings)
     self.mouseButtonDownLast = false
     self.gamepadButtonDownLast = false
 
-    self._probeBgColor = { 0.0097, 0.0097, 0.0097, 0.84 }
-    self.probeGrainIconOverlay = nil
-    self.probeSoilIconOverlay = nil
-    self.probeCloseGlyph = nil
-    self.probeCloseGlyphWidth = nil
-    self.probeCloseGlyphHeight = nil
-    self.probeCloseGlyphInputMode = nil
-
     return self
 end
 
@@ -88,18 +80,6 @@ function RH_NotificationManager:load()
         end
     end
 
-    if not self.probeGrainIconOverlay then
-        local atlasPath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
-        self.probeGrainIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
-        self.probeGrainIconOverlay:setUVs(GuiUtils.getUVs({192, 256, 64, 64}, {1024, 1024}))
-    end
-
-    if not self.probeSoilIconOverlay then
-        local atlasPath = Utils.getFilename("textures/rh_atlas.dds", self.modDirectory)
-        self.probeSoilIconOverlay = Overlay.new(atlasPath, 0, 0, 1, 1)
-        self.probeSoilIconOverlay:setUVs(GuiUtils.getUVs({64, 320, 64, 64}, {1024, 1024}))
-    end
-
     addConsoleCommand("rh_hint",
         "Show a tutorial hint manually [welcome|overload|loss|moisture|headland|upgrade|hud|trip|chopper|"
         .. "calib_warn|calib_ok|weed|slope|wear|clog|quality|strategies|probe|overdry|sticky_soil|contract_tier]",
@@ -127,21 +107,6 @@ function RH_NotificationManager:delete()
         self.notificationCloseGlyphHeight = nil
         self.notificationCloseGlyphInputMode = nil
     end
-    if self.probeGrainIconOverlay then
-        self.probeGrainIconOverlay:delete()
-        self.probeGrainIconOverlay = nil
-    end
-    if self.probeSoilIconOverlay then
-        self.probeSoilIconOverlay:delete()
-        self.probeSoilIconOverlay = nil
-    end
-    if self.probeCloseGlyph then
-        self.probeCloseGlyph:delete()
-        self.probeCloseGlyph = nil
-        self.probeCloseGlyphWidth = nil
-        self.probeCloseGlyphHeight = nil
-        self.probeCloseGlyphInputMode = nil
-    end
 
     self.activeNotification = nil
 end
@@ -154,16 +119,6 @@ end
 function RH_NotificationManager:scalePixelToScreenHeight(pixel)
     local screenH = g_screenHeight or 1080
     return (pixel or 0) / screenH
-end
-
-function RH_NotificationManager:snapScreenRect(x, y, width, height)
-    local screenW = g_screenWidth or 1920
-    local screenH = g_screenHeight or 1080
-    local snappedX = math.floor(x * screenW + 0.5) / screenW
-    local snappedY = math.floor(y * screenH + 0.5) / screenH
-    local snappedWidth = math.max(math.floor(width * screenW + 0.5) / screenW, 1 / screenW)
-    local snappedHeight = math.max(math.floor(height * screenH + 0.5) / screenH, 1 / screenH)
-    return snappedX, snappedY, snappedWidth, snappedHeight
 end
 
 ---EN: Word-wrapper with fallback character estimation
@@ -352,7 +307,7 @@ function RH_NotificationManager:drawBorderedRect(x, y, w, h, bgR, bgG, bgB, bgA,
     self:drawRect(x + w - bw, y + bh, bw, h - bh * 2, borderR, borderG, borderB, borderA)
 end
 
----EN: Shared cached close-glyph factory for notifications and probe report popups.
+---EN: Cached close-glyph factory for notification popups.
 function RH_NotificationManager:getCloseGlyph(cachePrefix, closeAction, glyphWidth, glyphHeight)
     if g_inputDisplayManager == nil or InputGlyphElement == nil or InputAction == nil then
         return nil
@@ -385,11 +340,6 @@ end
 function RH_NotificationManager:getNotificationCloseGlyph(glyphWidth, glyphHeight)
     local closeAction = InputAction.RH_CLOSE_NOTIFICATION or InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
     return self:getCloseGlyph("notificationClose", closeAction, glyphWidth, glyphHeight)
-end
-
-function RH_NotificationManager:getProbeCloseGlyph(glyphWidth, glyphHeight)
-    local closeAction = InputAction.MENU_ACCEPT or InputAction.ACTIVATE_OBJECT
-    return self:getCloseGlyph("probeClose", closeAction, glyphWidth, glyphHeight)
 end
 
 function RH_NotificationManager:getNotificationGamepadState()
@@ -427,13 +377,8 @@ function RH_NotificationManager:draw()
     local notification = self.activeNotification
     if not notification then return end
 
-    if not self.roundedOverlay or not self.rectOverlay or not self.probeGrainIconOverlay or not self.probeSoilIconOverlay then
+    if not self.roundedOverlay or not self.rectOverlay then
         self:load()
-    end
-
-    if notification.isProbeReport == true then
-        self:drawProbeReport(notification)
-        return
     end
 
     if notification.text == nil then return end
@@ -560,27 +505,6 @@ end
 function RH_NotificationManager:mouseEvent(posX, posY, isDown, isUp, button)
     if not self.activeNotification then return false end
 
-    if self.activeNotification.isProbeReport == true then
-        if isDown and (self.activeNotification.pageCount or 1) > 1 then
-            if button == Input.MOUSE_BUTTON_WHEEL_UP then
-                self:stepProbePage(-1)
-                return true
-            elseif button == Input.MOUSE_BUTTON_WHEEL_DOWN then
-                self:stepProbePage(1)
-                return true
-            end
-        end
-        if isDown and button == Input.MOUSE_BUTTON_RIGHT then
-            self:dismissNotification()
-            return true
-        end
-        if isDown and button == Input.MOUSE_BUTTON_LEFT then
-            self:dismissNotification()
-            return false
-        end
-        return false
-    end
-
     -- Close on any left or right mouse click down
     if isDown and (button == Input.MOUSE_BUTTON_LEFT or button == Input.MOUSE_BUTTON_RIGHT) then
         self:dismissNotification()
@@ -592,16 +516,6 @@ end
 
 function RH_NotificationManager:keyEvent(unicode, sym, modifier, isDown)
     if not self.activeNotification then return false end
-
-    if isDown and self.activeNotification.isProbeReport == true and (self.activeNotification.pageCount or 1) > 1 then
-        if sym == Input.KEY_left or sym == Input.KEY_a or sym == Input.KEY_pageup then
-            self:stepProbePage(-1)
-            return true
-        elseif sym == Input.KEY_right or sym == Input.KEY_d or sym == Input.KEY_pagedown then
-            self:stepProbePage(1)
-            return true
-        end
-    end
 
     if isDown and (sym == Input.KEY_return or sym == Input.KEY_space or sym == Input.KEY_esc) then
         self:dismissNotification()

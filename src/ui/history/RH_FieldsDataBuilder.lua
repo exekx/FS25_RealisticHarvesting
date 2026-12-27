@@ -1,131 +1,21 @@
 -- EN: Field row aggregation, straw nesting, ownership/live-state classification for RH_HarvestHistoryFields.
 -- UA: Агрегація рядків полів, соломи, власності та статусу врожаю для RH_HarvestHistoryFields.
 
-local COLOR_PROFIT  = RH_UIColors.GREEN
-local COLOR_WARN    = RH_UIColors.ORANGE
-local COLOR_NEUTRAL = RH_UIColors.WHITE
-local COLOR_DIM     = RH_UIColors.GRAY
-local COLOR_YELLOW  = RH_UIColors.YELLOW
-local COLOR_CYAN    = RH_UIColors.CYAN
-
-local FALLBACK_STRAW_CROPS = {
-    WHEAT = true,
-    BARLEY = true,
-    OAT = true,
-    RYE = true,
-    TRITICALE = true,
-    SPELT = true,
-}
-
 local safeL10n = RH_UIWidgets.tr
 local formatMoneySigned = RH_UnitConverter.formatMoneySigned
 local formatDurationStr = RH_UnitConverter.formatDurationStr
 
-local function formatCropDisplayName(cName)
-    local disp = cName or "--"
-    if disp == "" or disp == "--" or disp == "UNKNOWN" then
-        return "--"
-    end
-    if g_fillTypeManager then
-        local ft = g_fillTypeManager:getFillTypeByName(cName)
-        if ft and ft.title and ft.title ~= "" then
-            disp = ft.title
-        end
-    end
-    if disp == cName and RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCropDisplayName then
-        disp = RH_CombineSettingsDatabase:getCropDisplayName(cName)
-    end
-    if RH_FieldScanner and RH_FieldScanner.sanitizeCropTitle then
-        disp = RH_FieldScanner.sanitizeCropTitle(disp, cName)
-    end
-    return disp
-end
-
-local function resolveCropPricePerLiter(cName, isStraw)
-    local fallback = isStraw and 0.055 or 0.35
-    if not cName or cName == "--" or cName == "UNKNOWN" then
-        return fallback
-    end
-    if g_currentMission and g_currentMission.economyManager and g_fillTypeManager then
-        local ftIdx = g_fillTypeManager:getFillTypeIndexByName(cName)
-        if (not ftIdx or ftIdx == FillType.UNKNOWN) and isStraw then
-            ftIdx = FillType.STRAW
-        end
-        if ftIdx and ftIdx ~= FillType.UNKNOWN and g_currentMission.economyManager.getPricePerLiter then
-            local p = g_currentMission.economyManager:getPricePerLiter(ftIdx)
-            if p and p > 0.001 then
-                return p
-            end
-        end
-    end
-    return fallback
-end
-
-local function resolveCropDensity(cName, isStraw)
-    if RH_UnitConverter and RH_UnitConverter.getCropDensityTonsPerLiter then
-        local d = RH_UnitConverter.getCropDensityTonsPerLiter(cName)
-        if d and d > 0 then
-            return d
-        end
-    end
-    return isStraw and 0.00018 or 0.00075
-end
-
-local function resolveSafeMassKg(liters, savedMassKg, densityTonsPerL, isStraw)
-    local l = liters or 0
-    local m = savedMassKg or 0
-    if isStraw and l > 0 and (m <= 0 or (m / l) > 0.25) then
-        local d = (densityTonsPerL and densityTonsPerL > 0 and densityTonsPerL <= 0.00025) and densityTonsPerL or 0.00006
-        return l * d * 1000.0
-    end
-    if m > 0 then
-        return m
-    end
-    return l * (densityTonsPerL or 0.00075) * 1000.0
-end
-
-local function isStrawRecordCrop(cropName)
-    if not cropName or cropName == "--" or cropName == "UNKNOWN" then
-        return false
-    end
-    local u = string.upper(tostring(cropName))
-    if u == "STRAW" or u == "STRAW_WINDROW" then
-        return true
-    end
-    if string.find(u, "STRAW", 1, true) ~= nil then
-        return true
-    end
-    return false
-end
-
-local function isStrawProducingCrop(cropName)
-    if not cropName or cropName == "--" or cropName == "UNKNOWN" then
-        return false
-    end
-    local u = string.upper(tostring(cropName))
-    if string.find(u, "GRASS", 1, true) or string.find(u, "HAY", 1, true)
-       or string.find(u, "ALFALFA", 1, true) or string.find(u, "CLOVER", 1, true)
-       or string.find(u, "MEADOW", 1, true) then
-        return false
-    end
-    if g_fruitTypeManager and g_fruitTypeManager.getFruitTypeByName then
-        local ft = g_fruitTypeManager:getFruitTypeByName(u) or g_fruitTypeManager:getFruitTypeByName(cropName)
-        if ft ~= nil and ft.index ~= nil and g_fruitTypeManager.getWindrowFillTypeIndexByFruitTypeIndex and FillType then
-            local windrowFtIdx = g_fruitTypeManager:getWindrowFillTypeIndexByFruitTypeIndex(ft.index)
-            if windrowFtIdx == FillType.STRAW then
-                return true
-            end
-            if windrowFtIdx ~= nil and windrowFtIdx ~= FillType.UNKNOWN and g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex then
-                local wName = g_fillTypeManager:getFillTypeNameByIndex(windrowFtIdx)
-                if type(wName) == "string" and string.find(string.upper(wName), "STRAW", 1, true) ~= nil then
-                    return true
-                end
-            end
-            return false
-        end
-    end
-    return FALLBACK_STRAW_CROPS[u] == true
-end
+local formatCropDisplayName = RH_FieldsFormatters.formatCropDisplayName
+local resolveCropPricePerLiter = RH_FieldsFormatters.resolveCropPricePerLiter
+local resolveCropDensity = RH_FieldsFormatters.resolveCropDensity
+local resolveSafeMassKg = RH_FieldsFormatters.resolveSafeMassKg
+local isStrawRecordCrop = RH_FieldsFormatters.isStrawRecordCrop
+local isStrawProducingCrop = RH_FieldsFormatters.isStrawProducingCrop
+local mapStatusToFilterKey = RH_FieldsFormatters.mapStatusToFilterKey
+local sortFieldItems = RH_FieldsFormatters.sortFieldItems
+local buildFieldBaseLabel = RH_FieldsFormatters.buildFieldBaseLabel
+local buildTypeBadge = RH_FieldsFormatters.buildTypeBadge
+local buildCombineDisplayNames = RH_FieldsFormatters.buildCombineDisplayNames
 
 local function resolveFieldOwnership(fieldId, farmId, savedIsContract)
     local isNowContract = false
@@ -211,71 +101,6 @@ local function classifyFieldRowStatus(hasNominal, displayCov, isScanned, remHa, 
     return 0, safeL10n("rh_map_crop_state_bare", "Tilled / Bare"), "BARE"
 end
 
-local function mapStatusToFilterKey(statusCode)
-    if statusCode == "IN_PROGRESS" then
-        return "active"
-    elseif statusCode == "READY" or statusCode == "CONTRACT" then
-        return "ready"
-    elseif statusCode == "GROWING" or statusCode == "WITHERED" or statusCode == "BARE" or statusCode == "UNKNOWN" then
-        return "growing"
-    elseif statusCode == "COMPLETED" or statusCode == "ENDED" then
-        return "harvested"
-    end
-    return "growing"
-end
-
-local STATUS_SORT_PRIORITY = {
-    IN_PROGRESS = 1,
-    READY       = 2,
-    CONTRACT    = 2,
-    GROWING     = 3,
-    BARE        = 4,
-    WITHERED    = 4,
-    OWNED       = 4,
-    COMPLETED   = 5,
-    ENDED       = 5,
-}
-
-local function sortFieldItems(items)
-    table.sort(items, function(a, b)
-        local pa = STATUS_SORT_PRIORITY[a.statusCode] or 4
-        local pb = STATUS_SORT_PRIORITY[b.statusCode] or 4
-        if pa ~= pb then
-            return pa < pb
-        end
-        local ca = (a.isActiveContract == true) and 0 or 1
-        local cb = (b.isActiveContract == true) and 0 or 1
-        if ca ~= cb then
-            return ca < cb
-        end
-        if (a.fieldId or 0) ~= (b.fieldId or 0) then
-            return (a.fieldId or 0) < (b.fieldId or 0)
-        end
-        return tostring(a.crop) < tostring(b.crop)
-    end)
-end
-
-local function buildFieldBaseLabel(fieldId, isCustom, customIndex, clusterMembers)
-    if isCustom then
-        return string.format(safeL10n("rh_map_field_custom_fmt", "Custom Field #%d"), customIndex or math.abs(fieldId or 1))
-    end
-    local lbl = string.format(safeL10n("rh_field_format", "Field %d"), fieldId or 0)
-    if clusterMembers and #clusterMembers > 1 then
-        lbl = string.format("%s (%s)", lbl, table.concat(clusterMembers, ", "))
-    end
-    return lbl
-end
-
-local function buildTypeBadge(isContract, isActiveContract)
-    if isContract then
-        if isActiveContract then
-            return safeL10n("rh_fields_contract", "Contract"), COLOR_CYAN
-        end
-        return safeL10n("rh_fields_contract_past", "Past Contract"), COLOR_DIM
-    end
-    return safeL10n("rh_fields_owned", "Owned"), COLOR_NEUTRAL
-end
-
 local function addEmptyBucketOp(opsMap, masterFid, cropName, opEntry)
     local key = string.format("%d_%s", masterFid or 0, string.upper(tostring(cropName or "--")))
     opsMap[key] = opsMap[key] or {}
@@ -353,32 +178,6 @@ local function accumulateStrawBucket(strawBuckets, masterFid, data)
             b.reasons.slope = (b.reasons.slope or 0) + (data.reasons.slope or 0)
         end
     end
-end
-
-local function buildCombineDisplayNames(farm)
-    local displayNames = {}
-    if not (farm and farm.combineTrips) then
-        return displayNames
-    end
-    local keys = {}
-    for k, _ in pairs(farm.combineTrips) do
-        table.insert(keys, k)
-    end
-    table.sort(keys)
-    local modelCount = {}
-    for _, k in ipairs(keys) do
-        local fInfo = farm.fleetStats and farm.fleetStats[k]
-        local rawBase = (fInfo and fInfo.name and fInfo.name ~= "" and fInfo.name) or k
-        local baseName = (RH_HarvestTracker and RH_HarvestTracker.stripHelperSuffix)
-            and RH_HarvestTracker.stripHelperSuffix(rawBase) or rawBase
-        modelCount[baseName] = (modelCount[baseName] or 0) + 1
-        if modelCount[baseName] > 1 then
-            displayNames[k] = string.format("%s #%d", baseName, modelCount[baseName])
-        else
-            displayNames[k] = baseName
-        end
-    end
-    return displayNames
 end
 
 function RH_HarvestHistoryFields:buildAllTimeItems(tracker, farmId, currentYear, sys, isLossEnabled)
@@ -1899,14 +1698,3 @@ function RH_HarvestHistoryFields:consolidateFieldRows(cropItems, sys, isLossEnab
     end
     return result
 end
-
-RH_HarvestHistoryFields._formatCropDisplayName = formatCropDisplayName
-RH_HarvestHistoryFields._resolveCropPricePerLiter = resolveCropPricePerLiter
-RH_HarvestHistoryFields._resolveCropDensity = resolveCropDensity
-RH_HarvestHistoryFields._isStrawRecordCrop = isStrawRecordCrop
-RH_HarvestHistoryFields._isStrawProducingCrop = isStrawProducingCrop
-RH_HarvestHistoryFields._sortFieldItems = sortFieldItems
-RH_HarvestHistoryFields._mapStatusToFilterKey = mapStatusToFilterKey
-RH_HarvestHistoryFields._buildFieldBaseLabel = buildFieldBaseLabel
-RH_HarvestHistoryFields._buildTypeBadge = buildTypeBadge
-RH_HarvestHistoryFields._buildCombineDisplayNames = buildCombineDisplayNames

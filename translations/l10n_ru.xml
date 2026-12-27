@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Выбирает систему влажности для физики уборки. Встроенная (RH) использует 3-слойную модель зерна, стебля/росы и почвы с микроклиматом поля. Внешняя синхронизация берёт влажность зерна из совместимого провайдера." />
         <text name="rh_moisture_source_native" text="Встроенная (RH)" />
         <text name="rh_moisture_source_external" text="Внешний провайдер" />
-        <text name="rh_probe_action_grain" text="Измерить влажность зерна" />
-        <text name="rh_probe_action_soil" text="Измерить влажность почвы" />
+        <text name="rh_probe_action_grain" text="Измерить влажность зерна (Удерживать)" />
+        <text name="rh_probe_action_soil" text="Проба влажности почвы (Удерживать)" />
         <text name="rh_probe_adv_dew" text="Сильная роса - отключите измельчитель" />
         <text name="rh_probe_adv_optimal" text="Оптимальная влажность уборки" />
         <text name="rh_probe_adv_tune" text="Влажновато — подстройте ротор и решета" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Много земли: добавь обдув / вальцы" />
         <text name="rh_probe_adv_root_bruise" text="Сильное травмирование: снизь вальцы" />
         <text name="rh_probe_adv_root_mixed" text="Проверь обдув и обороты вальцов" />
+        <text name="rh_probe_lbl_temp" text="Температура" />
+        <text name="rh_probe_lbl_soil_type" text="Тип почвы" />
+        <text name="rh_probe_scanning" text="ИЗМЕРЕНИЕ..." />
     </texts>
 </l10n>

@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Elige el motor de humedad para la física de cosecha. Integrado (RH) usa el modelo de 3 capas (grano, tallo/rocío, suelo) con microclima. Sincronización externa lee la humedad del grano de un proveedor compatible." />
         <text name="rh_moisture_source_native" text="Integrado (RH)" />
         <text name="rh_moisture_source_external" text="Sincronización externa" />
-        <text name="rh_probe_action_grain" text="Medir humedad del grano" />
-        <text name="rh_probe_action_soil" text="Medir humedad del suelo" />
+        <text name="rh_probe_action_grain" text="Medir humedad del grano (Mantener)" />
+        <text name="rh_probe_action_soil" text="Medir humedad del suelo (Mantener)" />
         <text name="rh_probe_adv_dew" text="Mucho rocío en paja - evitar picador" />
         <text name="rh_probe_adv_optimal" text="Humedad óptima de cosecha" />
         <text name="rh_probe_adv_tune" text="Húmedo - ajustar rotor y cribas" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Mucha tierra: subir aire / rodillos" />
         <text name="rh_probe_adv_root_bruise" text="Daño elevado: reducir rodillos" />
         <text name="rh_probe_adv_root_mixed" text="Revisar aire y velocidad de rodillos" />
+        <text name="rh_probe_lbl_temp" text="Temperatura" />
+        <text name="rh_probe_lbl_soil_type" text="Tipo de suelo" />
+        <text name="rh_probe_scanning" text="MIDIENDO..." />
     </texts>
 </l10n>

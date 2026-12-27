@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Hasat fiziğini yöneten nem motorunu seçer. Dahili (RH), tarla mikroiklimiyle 3 katmanlı (tane, sap/çiğ, toprak) modelini kullanır. Harici Senkronizasyon, uyumlu harici sağlayıcıdan tane nemini okur." />
         <text name="rh_moisture_source_native" text="Dahili (RH)" />
         <text name="rh_moisture_source_external" text="Harici Senkronizasyon" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Tahıl nemini ölç (Basılı tut)" />
+        <text name="rh_probe_action_soil" text="Toprak nemini ölç (Basılı tut)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Nemli - rotor ve elekleri ayarlayın" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Toprak yüksek: fan / merdane artır" />
         <text name="rh_probe_adv_root_bruise" text="Hasar yüksek: merdaneleri düşür" />
         <text name="rh_probe_adv_root_mixed" text="Hava akışı ve merdane hızını kontrol et" />
+        <text name="rh_probe_lbl_temp" text="Sıcaklık" />
+        <text name="rh_probe_lbl_soil_type" text="Toprak Türü" />
+        <text name="rh_probe_scanning" text="ÖLÇÜLÜYOR..." />
     </texts>
 </l10n>

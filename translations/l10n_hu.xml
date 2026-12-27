@@ -507,8 +507,8 @@
         <text name="rh_moisture_source_desc" text="Kiválasztja a betakarítási fizikát vezérlő nedvességrendszert. Beépített (RH) 3 rétegű modellt (szem, szár/harmat, talaj) használ mező-mikroklímával. Külső szinkron kompatibilis külső forrásból olvas." />
         <text name="rh_moisture_source_native" text="Beépített (RH)" />
         <text name="rh_moisture_source_external" text="Külső szinkron" />
-        <text name="rh_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rh_probe_action_soil" text="Sample Soil Moisture" />
+        <text name="rh_probe_action_grain" text="Gabonanedvesség mérése (Tartsd)" />
+        <text name="rh_probe_action_soil" text="Talajnedvesség mérése (Tartsd)" />
         <text name="rh_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
         <text name="rh_probe_adv_optimal" text="Optimal harvest moisture" />
         <text name="rh_probe_adv_tune" text="Nyirkos - állítsa be a rotort és rostát" />
@@ -830,5 +830,8 @@
         <text name="rh_probe_adv_root_dirt" text="Sok föld: légáram / görgők fel" />
         <text name="rh_probe_adv_root_bruise" text="Sok sérülés: görgők lassítása" />
         <text name="rh_probe_adv_root_mixed" text="Ellenőrizze a légáramot és görgőket" />
+        <text name="rh_probe_lbl_temp" text="Hőmérséklet" />
+        <text name="rh_probe_lbl_soil_type" text="Talajtípus" />
+        <text name="rh_probe_scanning" text="MÉRÉS..." />
     </texts>
 </l10n>

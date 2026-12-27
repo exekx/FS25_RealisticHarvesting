@@ -53,17 +53,6 @@ local function getL10n(key, fallback)
     return fallback or key
 end
 
-local function formatHourClock(hourFloat)
-    if hourFloat == nil then return "--:--" end
-    local h = math.floor(hourFloat) % 24
-    local m = math.floor((hourFloat - math.floor(hourFloat)) * 60 + 0.5)
-    if m >= 60 then
-        m = 0
-        h = (h + 1) % 24
-    end
-    return string.format("%02d:%02d", h, m)
-end
-
 local function isCutStubbleState(fruitDesc, growthState)
     if fruitDesc == nil or growthState == nil or growthState <= 0 then
         return true
@@ -151,40 +140,6 @@ local function resolveMachineTypeForCrop(cropName, mSys, isPickup)
     return "grain"
 end
 
-local function formatForecastString(forecast)
-    if forecast == nil then
-        return getL10n("rh_probe_forecast_na", "N/A")
-    end
-    if forecast.status == "FROZEN" then
-        if forecast.dryAtHour ~= nil then
-            local safePrefix = getL10n("rh_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
-            return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
-        end
-        return getL10n("rh_probe_fc_frozen", "Frozen ground — wait for thaw")
-    elseif forecast.status == "OVERDRY" then
-        if forecast.dryAtHour ~= nil then
-            local safePrefix = getL10n("rh_probe_fc_safe_at", "Optimal at"):gsub("[%s~]+$", "")
-            return string.format("%s (~%s)", safePrefix, formatHourClock(forecast.dryAtHour))
-        end
-        return getL10n("rh_probe_fc_overdry", "Over-dry — wait for dew")
-    elseif forecast.status == "RAINING" then
-        if forecast.dryAtHour ~= nil then
-            return string.format("%s (~%s)", getL10n("rh_probe_fc_raining", "Raining"), formatHourClock(forecast.dryAtHour))
-        end
-        return getL10n("rh_probe_fc_raining", "Raining")
-    elseif forecast.status == "RAIN_SOON" and forecast.nextRainInHours ~= nil then
-        return string.format("%s (%.1fh)", getL10n("rh_probe_fc_rain_soon", "Rain soon"), forecast.nextRainInHours)
-    elseif forecast.status == "OPTIMAL" then
-        return getL10n("rh_probe_fc_ready", "Ready to harvest")
-    elseif forecast.dryAtHour ~= nil and forecast.hoursUntilDry ~= nil then
-        local dryPrefix = getL10n("rh_probe_fc_dry_at", "Safe at"):gsub("[%s~]+$", "")
-        return string.format("%s ~%s (%.1fh)", dryPrefix, formatHourClock(forecast.dryAtHour), forecast.hoursUntilDry)
-    elseif forecast.status == "WETTING" then
-        return getL10n("rh_probe_fc_wetting", "Moisture rising")
-    end
-    return getL10n("rh_probe_fc_slow_dry", "Drying > 18h")
-end
-
 -- ----------------------------------------------------------------------------
 -- SPECIALIZATION REGISTRATION
 -- ----------------------------------------------------------------------------
@@ -208,6 +163,7 @@ end
 
 function RH_HandToolMoistureMeter.registerFunctions(handToolType)
     SpecializationUtil.registerFunction(handToolType, "startProbeScan", RH_HandToolMoistureMeter.startProbeScan)
+    SpecializationUtil.registerFunction(handToolType, "cancelProbeScan", RH_HandToolMoistureMeter.cancelProbeScan)
     SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RH_HandToolMoistureMeter.resolveSamplePoint)
     SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RH_HandToolMoistureMeter.performProbeMeasurement)
     SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RH_HandToolMoistureMeter.sampleGrainTarget)
@@ -263,47 +219,15 @@ function RH_HandToolMoistureMeter:onLoad(xmlFile)
 
     spec.isHeldLocal = false
     spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
     spec.scanElapsedMs = 0
     spec.hasReading = false
     spec.lastReadTimeMs = 0
     spec.activateActionEventId = nil
 
-    -- Resolve rigid 3D liquid-crystal mesh display child nodes (zero-allocation scenegraph visibility control, 0ms lag!)
-    spec.lcd3d = {
-        digits = { {}, {}, {} },
-        dot = nil,
-        pct = nil,
-        bars = {},
-        status = {},
-        lastKey = "",
-    }
-    if spec.lcdNode ~= nil and entityExists(spec.lcdNode) and getNumOfChildren(spec.lcdNode) >= 7 then
-        local l3 = spec.lcd3d
-        for dIdx = 1, 3 do
-            local dGrp = getChildAt(spec.lcdNode, dIdx - 1)
-            if dGrp ~= nil and dGrp ~= 0 and getNumOfChildren(dGrp) >= 7 then
-                for sIdx = 1, 7 do
-                    l3.digits[dIdx][sIdx] = getChildAt(dGrp, sIdx - 1)
-                end
-            end
-        end
-        l3.dot = getChildAt(spec.lcdNode, 3)
-        l3.pct = getChildAt(spec.lcdNode, 4)
-        local bGrp = getChildAt(spec.lcdNode, 5)
-        if bGrp ~= nil and bGrp ~= 0 then
-            local nb = math.min(8, getNumOfChildren(bGrp))
-            for i = 1, nb do
-                l3.bars[i] = getChildAt(bGrp, i - 1)
-            end
-        end
-        local sGrp = getChildAt(spec.lcdNode, 6)
-        if sGrp ~= nil and sGrp ~= 0 then
-            local ns = math.min(4, getNumOfChildren(sGrp))
-            for i = 1, ns do
-                l3.status[i] = getChildAt(sGrp, i - 1)
-            end
-        end
-    end
+    -- Resolve rigid 3D liquid-crystal mesh display child nodes via RH_ProbeLcd3D
+    spec.lcd3d = RH_ProbeLcd3D.initLcdNodes(spec.lcdNode)
 
     spec.origPosX, spec.origPosY, spec.origPosZ = 0, 0, 0
     spec.origRotX, spec.origRotY, spec.origRotZ = 0, 0, 0
@@ -352,6 +276,8 @@ function RH_HandToolMoistureMeter:onLoad(xmlFile)
         severity = 0, -- 0=green, 1=yellow, 2=orange, 3=red
         isRaining = false,
         isContainer = false,
+        isSilo = false,
+        sampleTempC = 18.0,
         isExternalSource = false,
         hasQuality = false,
         impurityPct = 0.0,
@@ -382,6 +308,18 @@ function RH_HandToolMoistureMeter:onDelete()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
+    local wasHeldLocal = (spec.isHeldLocal == true)
+    spec.isHeldLocal = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
+    if self.isClient and wasHeldLocal then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:clearScanProgress()
+            probeOv:dismiss()
+        end
+    end
+
     if g_soundManager ~= nil and spec.samples ~= nil then
         g_soundManager:deleteSamples(spec.samples)
         spec.samples = nil
@@ -398,6 +336,8 @@ function RH_HandToolMoistureMeter:onHeldStart()
 
     spec.isHeldLocal = true
     spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
     spec.scanElapsedMs = 0
     spec.lidReopenState = 0
     spec.lidReopenElapsedMs = 0
@@ -420,11 +360,22 @@ function RH_HandToolMoistureMeter:onHeldEnd()
     local spec = self[SPEC_NAME]
     if spec == nil then return end
 
+    local wasHeldLocal = (spec.isHeldLocal == true)
     spec.isHeldLocal = false
     spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
     spec.scanElapsedMs = 0
     spec.lidReopenState = 0
     spec.lidReopenElapsedMs = 0
+
+    if self.isClient and wasHeldLocal then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:clearScanProgress()
+            probeOv:dismiss()
+        end
+    end
 
     if g_soundManager ~= nil and spec.samples ~= nil then
         if spec.samples.scan ~= nil then
@@ -458,12 +409,12 @@ function RH_HandToolMoistureMeter:onRegisterActionEvents()
         InputAction.ACTIVATE_HANDTOOL,
         self,
         RH_HandToolMoistureMeter.onActivateAction,
-        false, true, false, true, nil
+        true, true, false, true, nil
     )
     spec.activateActionEventId = eventId
     if eventId ~= nil then
         local textKey = (spec.mode == "soil") and "rh_probe_action_soil" or "rh_probe_action_grain"
-        local fallback = (spec.mode == "soil") and "Sample Soil Moisture" or "Measure Grain Moisture"
+        local fallback = (spec.mode == "soil") and "Sample Soil Moisture (Hold)" or "Measure Grain Moisture (Hold)"
         g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_VERY_HIGH)
         g_inputBinding:setActionEventText(eventId, getL10n(textKey, fallback))
         g_inputBinding:setActionEventActive(eventId, true)
@@ -471,10 +422,27 @@ function RH_HandToolMoistureMeter:onRegisterActionEvents()
 end
 
 function RH_HandToolMoistureMeter:onActivateAction(actionName, inputValue)
-    if inputValue == nil or inputValue <= 0 then
-        return
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    if inputValue ~= nil and inputValue > 0 then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil and probeOv:isScanBlocked() then
+            spec.holdLockUntilRelease = true
+            return
+        end
+        if spec.holdLockUntilRelease or spec.isScanning then
+            return
+        end
+        spec.isHoldingActivate = true
+        self:startProbeScan()
+    else
+        spec.isHoldingActivate = false
+        spec.holdLockUntilRelease = false
+        if spec.isScanning then
+            self:cancelProbeScan()
+        end
     end
-    self:startProbeScan()
 end
 
 -- ----------------------------------------------------------------------------
@@ -531,9 +499,10 @@ function RH_HandToolMoistureMeter:startProbeScan()
     if spec == nil or spec.isScanning then
         return
     end
-    local notifMgr = RH_NotificationManager and RH_NotificationManager.INSTANCE
-    if notifMgr ~= nil and notifMgr.dismissProbeReport ~= nil then
-        notifMgr:dismissProbeReport()
+    local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+    if probeOv ~= nil then
+        probeOv:dismiss(0)
+        probeOv:setScanProgress(0.0, spec.mode == "soil")
     end
     spec.isScanning = true
     spec.scanElapsedMs = 0
@@ -542,38 +511,40 @@ function RH_HandToolMoistureMeter:startProbeScan()
     self:playProbeSound("scan")
 end
 
+function RH_HandToolMoistureMeter:cancelProbeScan()
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    spec.isScanning = false
+    spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
+
+    if g_soundManager ~= nil and spec.samples ~= nil and spec.samples.scan ~= nil then
+        g_soundManager:stopSample(spec.samples.scan)
+    end
+
+    if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+        setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
+        setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
+    end
+    if self.isClient then
+        self:updateLidPose(spec, 0.0)
+        self:updateProbeLcd3D(spec)
+    end
+
+    local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+    if probeOv ~= nil then
+        probeOv:clearScanProgress()
+    end
+end
+
 -- ----------------------------------------------------------------------------
 -- SCREW-DOWN GRINDING LID KINEMATICS (t: 0.0 = open poised, 1.0 = screwed tight)
 -- ----------------------------------------------------------------------------
 
 function RH_HandToolMoistureMeter:updateLidPose(spec, t)
-    if spec.lidNode == nil or not entityExists(spec.lidNode) then
-        return
-    end
-    local p = math.max(0.0, math.min(1.0, t or 0.0))
-    local engageZ = spec.lidClosedZ + 0.022 -- top of threaded chrome spindle
-
-    if p <= 0.25 then
-        -- Stage 1 (0..25%): Glide smoothly from open side pose onto top of center spindle
-        local s = p / 0.25
-        s = s * s * (3.0 - 2.0 * s) -- smoothstep
-        local lx = spec.lidOpenX + (spec.lidClosedX - spec.lidOpenX) * s
-        local ly = spec.lidOpenY + (spec.lidClosedY - spec.lidOpenY) * s
-        local lz = spec.lidOpenZ + (engageZ - spec.lidOpenZ) * s
-        local rx = spec.lidOpenRx * (1.0 - s)
-        local ry = spec.lidOpenRy * (1.0 - s)
-        local rz = spec.lidOpenRz * (1.0 - s)
-        setTranslation(spec.lidNode, lx, ly, lz)
-        setRotation(spec.lidNode, rx, ry, rz)
-    else
-        -- Stage 2 (25..100%): Spin 2 full clockwise rotations (720 deg) while threading down onto chamber!
-        local s = (p - 0.25) / 0.75
-        local smoothS = s * s * (3.0 - 2.0 * s)
-        local lz = engageZ + (spec.lidClosedZ - engageZ) * smoothS
-        local spinAngle = -math.pi * 4.0 * smoothS -- 2 full clockwise turns around +Z spindle
-        setTranslation(spec.lidNode, spec.lidClosedX, spec.lidClosedY, lz)
-        setRotation(spec.lidNode, 0.0, 0.0, spinAngle)
-    end
+    RH_ProbeLcd3D.updateLidPose(spec, t)
 end
 
 -- ----------------------------------------------------------------------------
@@ -587,8 +558,16 @@ function RH_HandToolMoistureMeter:onUpdate(dt)
     end
 
     if spec.isScanning then
+        if not spec.isHoldingActivate then
+            self:cancelProbeScan()
+            return
+        end
         spec.scanElapsedMs = spec.scanElapsedMs + dt
         local progress = math.min(1.0, spec.scanElapsedMs / spec.scanDurationMs)
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:setScanProgress(progress, spec.mode == "soil")
+        end
 
         if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
             local wave = math.sin(progress * math.pi)
@@ -616,16 +595,19 @@ function RH_HandToolMoistureMeter:onUpdate(dt)
         if spec.scanElapsedMs >= spec.scanDurationMs then
             spec.isScanning = false
             spec.scanElapsedMs = 0
+            spec.holdLockUntilRelease = true
+            if probeOv ~= nil then
+                probeOv:clearScanProgress()
+            end
             if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
                 setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
                 setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
             end
             self:performProbeMeasurement()
             self:playProbeSound(spec.reading.valid and "complete" or "invalid")
-            local notifMgr = RH_NotificationManager and RH_NotificationManager.INSTANCE
-            if notifMgr ~= nil and notifMgr.showProbeReport ~= nil then
+            if probeOv ~= nil then
                 local durMs = (spec.reading.isPersistent == true) and 0 or (spec.reading.valid and 8000 or 4500)
-                notifMgr:showProbeReport(spec.reading, durMs)
+                probeOv:showReport(spec.reading, durMs)
             end
             -- Hold lid closed briefly, then auto-unscrew back open to expose steel chamber
             if spec.lidNode ~= nil then
@@ -634,7 +616,15 @@ function RH_HandToolMoistureMeter:onUpdate(dt)
                 spec.lidReopenElapsedMs = 0
             end
         end
-    elseif spec.lidNode ~= nil and spec.lidReopenState > 0 then
+    elseif spec.holdLockUntilRelease then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil and probeOv:isCursorActive() then
+            -- Silo cursor locks player input and may swallow triggerUp; clear lock cleanly so next click works.
+            spec.holdLockUntilRelease = false
+            spec.isHoldingActivate = false
+        end
+    end
+    if not spec.isScanning and spec.lidNode ~= nil and spec.lidReopenState > 0 then
         spec.lidReopenElapsedMs = spec.lidReopenElapsedMs + dt
         if spec.lidReopenState == 1 then
             if spec.lidReopenElapsedMs >= spec.lidHoldDurationMs then
@@ -760,12 +750,10 @@ RH_HandToolMoistureMeter.UTIL = {
     SOIL_TYPE_LABELS = SOIL_TYPE_LABELS,
     MICRO_TAG_L10N = MICRO_TAG_L10N,
     getL10n = getL10n,
-    formatHourClock = formatHourClock,
     isCutStubbleState = isCutStubbleState,
     isProbeableWindrowOrBaleFillType = isProbeableWindrowOrBaleFillType,
     resolveCropFillInfo = resolveCropFillInfo,
     resolveMachineTypeForCrop = resolveMachineTypeForCrop,
-    formatForecastString = formatForecastString,
 }
 
 function RH_HandToolMoistureMeter:sampleGrainTarget(...)
@@ -780,163 +768,6 @@ function RH_HandToolMoistureMeter:sampleSoilTarget(...)
     return RH_ProbeSoilSampler.sampleSoilTarget(...)
 end
 
-local SEG_PATTERNS = {
-    [0]  = { true,  true,  true,  true,  true,  true,  false },
-    [1]  = { false, true,  true,  false, false, false, false },
-    [2]  = { true,  true,  false, true,  true,  false, true  },
-    [3]  = { true,  true,  true,  true,  false, false, true  },
-    [4]  = { false, true,  true,  false, false, true,  true  },
-    [5]  = { true,  false, true,  true,  false, true,  true  },
-    [6]  = { true,  false, true,  true,  true,  true,  true  },
-    [7]  = { true,  true,  true,  false, false, false, false },
-    [8]  = { true,  true,  true,  true,  true,  true,  true  },
-    [9]  = { true,  true,  true,  true,  false, true,  true  },
-    [-1] = { false, false, false, false, false, false, true  }, -- '-'
-    [-2] = { false, false, false, false, false, false, false }, -- blank
-}
-
--- 6-frame perimeter chase for active scan feedback
-local SCAN_CHASE = {
-    { true,  false, false, false, false, false, false },
-    { false, true,  false, false, false, false, false },
-    { false, false, true,  false, false, false, false },
-    { false, false, false, true,  false, false, false },
-    { false, false, false, false, true,  false, false },
-    { false, false, false, false, false, true,  false },
-}
-
-local function applyDigitPattern(segNodes, pattern)
-    if segNodes == nil then return end
-    for i = 1, 7 do
-        local node = segNodes[i]
-        if node ~= nil and entityExists(node) then
-            setVisibility(node, pattern[i] == true)
-        end
-    end
-end
-
 function RH_HandToolMoistureMeter:updateProbeLcd3D(spec)
-    local l3 = spec and spec.lcd3d
-    if l3 == nil or l3.digits[1][1] == nil then
-        return
-    end
-
-    local isSoil = (spec.mode == "soil")
-    local d0, d1, d2 = -1, -1, -1
-    local showDot = true
-    local showPct = true
-    local barCount = 0
-    local statusIdx = 0
-    local scanFrame = 0
-
-    if spec.isScanning then
-        local elapsed = spec.scanElapsedMs or 0
-        local prog = math.max(0.0, math.min(1.0, elapsed / math.max(1, spec.scanDurationMs)))
-        scanFrame = (math.floor(elapsed / 120) % 6) + 1
-        barCount = math.max(1, math.min(8, math.floor(prog * 8.0 + 0.99)))
-        showDot = false
-        showPct = false
-        local key = string.format("S:%d:%d", scanFrame, barCount)
-        if l3.lastKey == key then
-            return
-        end
-        l3.lastKey = key
-
-        applyDigitPattern(l3.digits[1], SCAN_CHASE[scanFrame])
-        applyDigitPattern(l3.digits[2], SCAN_CHASE[((scanFrame + 1) % 6) + 1])
-        applyDigitPattern(l3.digits[3], SCAN_CHASE[((scanFrame + 3) % 6) + 1])
-    elseif spec.hasReading then
-        local r = spec.reading
-        if r.valid then
-            local tenthsTotal = math.floor(math.max(0.0, math.min(99.9, r.primaryPct)) * 10.0 + 0.5)
-            local tens = math.floor(tenthsTotal / 100)
-            local ones = math.floor((tenthsTotal % 100) / 10)
-            local tenths = tenthsTotal % 10
-            d0 = (tens > 0) and tens or -2
-            d1 = ones
-            d2 = tenths
-            showDot = true
-            showPct = true
-
-            local readingIsSoil = (r.mode == "soil")
-            local minScale, maxScale = 5.0, 32.0
-            if r.limitPct > 45.0 then
-                minScale, maxScale = 30.0, 88.0
-            elseif readingIsSoil or r.limitPct > 25.0 then
-                minScale, maxScale = 10.0, 48.0
-            end
-            local frac = math.max(0.0, math.min(1.0, (r.primaryPct - minScale) / (maxScale - minScale)))
-            barCount = math.max(1, math.min(8, math.floor(frac * 8.0 + 0.5)))
-
-            if readingIsSoil then
-                if r.severity == 4 or r.severity == 3 then
-                    statusIdx = 4 -- FROZEN / MUD
-                elseif r.severity == 2 then
-                    statusIdx = 3 -- STKY
-                elseif r.soilState == "dry" then
-                    statusIdx = 1 -- DRY
-                else
-                    statusIdx = 2 -- OPT
-                end
-            else
-                if (r.minDryPct or 0) > 0 and r.primaryPct < r.minDryPct then
-                    statusIdx = 1 -- DRY (over-dry grain)
-                elseif r.severity == 3 then
-                    statusIdx = 4 -- WET
-                elseif r.severity >= 1 then
-                    statusIdx = 3 -- DAMP
-                elseif r.primaryPct < (r.limitPct - 2.0) then
-                    statusIdx = 1 -- DRY
-                else
-                    statusIdx = 2 -- OPT
-                end
-            end
-        else
-            d0, d1, d2 = -1, -1, -1
-            showDot = false
-            showPct = false
-        end
-
-        local key = string.format("R:%d:%d:%d:%d:%d:%d", d0, d1, d2, showDot and 1 or 0, barCount, statusIdx)
-        if l3.lastKey == key then
-            return
-        end
-        l3.lastKey = key
-
-        applyDigitPattern(l3.digits[1], SEG_PATTERNS[d0] or SEG_PATTERNS[-1])
-        applyDigitPattern(l3.digits[2], SEG_PATTERNS[d1] or SEG_PATTERNS[-1])
-        applyDigitPattern(l3.digits[3], SEG_PATTERNS[d2] or SEG_PATTERNS[-1])
-    else
-        local key = "IDLE"
-        if l3.lastKey == key then
-            return
-        end
-        l3.lastKey = key
-        applyDigitPattern(l3.digits[1], SEG_PATTERNS[-1])
-        applyDigitPattern(l3.digits[2], SEG_PATTERNS[-1])
-        applyDigitPattern(l3.digits[3], SEG_PATTERNS[-1])
-        showDot = true
-        showPct = true
-        barCount = 0
-        statusIdx = 0
-    end
-
-    if l3.dot ~= nil and entityExists(l3.dot) then
-        setVisibility(l3.dot, showDot)
-    end
-    if l3.pct ~= nil and entityExists(l3.pct) then
-        setVisibility(l3.pct, showPct)
-    end
-    for i = 1, 8 do
-        local bn = l3.bars[i]
-        if bn ~= nil and entityExists(bn) then
-            setVisibility(bn, i <= barCount)
-        end
-    end
-    for i = 1, 4 do
-        local sn = l3.status[i]
-        if sn ~= nil and entityExists(sn) then
-            setVisibility(sn, i == statusIdx)
-        end
-    end
+    RH_ProbeLcd3D.update(spec)
 end
