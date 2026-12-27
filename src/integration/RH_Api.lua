@@ -1170,7 +1170,7 @@ end
 -- ============================================================================
 
 ---EN: Returns table of current operator threshing settings:
----    { drumSpeed, concaveGap, fanSpeed, upperSieve, lowerSieve, targetEngineLoad }.
+---    { rotor, feeder, fan, upperSieve, lowerSieve, targetEngineLoad }.
 ---UA: Повертає поточні налаштування обмолоту.
 ---@param vehicle table|nil
 ---@return table
@@ -1838,8 +1838,8 @@ function RH_Api.isSpeedLimitEnabled()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.enableSpeedLimit ~= false) or false
 end
 
----EN: Returns the active speed governor mode (1=Predictive PI, 2=Tier-Based, 3=Classic).
----UA: Повертає активний режим регулятора швидкості (1=Predictive PI, 2=Tier-Based, 3=Classic).
+---EN: Returns the active speed governor mode (1=Adaptive Look-Ahead, 2=By Machine Tier).
+---UA: Повертає активний режим регулятора швидкості (1=Adaptive Look-Ahead, 2=By Machine Tier).
 ---@return number speedGovernorMode
 function RH_Api.getSpeedGovernorMode()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.speedGovernorMode) or 1
@@ -2039,15 +2039,15 @@ function RH_Api.setHudStyle(style)
     end
 end
 
----EN: Returns active HUD layout variant (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
----UA: Повертає активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
+---EN: Returns active HUD layout variant (1=OEM Modern, 2=Precision Card).
+---UA: Повертає активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card).
 ---@return number
 function RH_Api.getHudLayout()
     return (g_realisticHarvestManager and g_realisticHarvestManager.settings and g_realisticHarvestManager.settings.hudLayout) or 1
 end
 
----EN: Sets active HUD layout variant (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
----UA: Встановлює активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card, 3=Minimalist Clean, 4=Classic Stacked).
+---EN: Sets active HUD layout variant (1=OEM Modern, 2=Precision Card).
+---UA: Встановлює активний варіант розкладки HUD (1=OEM Modern, 2=Precision Card).
 ---@param layout number
 function RH_Api.setHudLayout(layout)
     if g_realisticHarvestManager and g_realisticHarvestManager.settings then

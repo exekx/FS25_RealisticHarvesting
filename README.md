@@ -67,7 +67,7 @@ When engine demand climbs toward capacity, the speed governor smoothly regulates
 4. **Watch the Engine Load indicator:**
    - 🟢 **Under 80% (Green):** Safe zone — **0.0% overload loss**.
    - 🟡 **80% – 95% (Yellow):** High throughput — minor operational losses (~0.5–2%).
-   - 🔴 **Above 95% (Red Alert):** Critical overload! Speed slows down (if limiter is active) and in-cabin terminal chimes sound; sustained overload **`>=103%`** begins accumulating feeder clogging.
+   - 🔴 **Above 95% (Red Alert):** Critical overload! Speed slows down (if limiter is active), sustained overload **`>=103%`** begins accumulating feeder clogging, and in-cabin terminal chimes sound at **`>=105%` load** (or **`>=5.0%` loss** with Tier 2+ sensors).
 5. **Key Controls:**
    - **Middle Mouse Button (`MMB`):** Toggle in-cab mouse cursor to drag the HUD or click-cycle HUD cells.
    - **`Right Shift + K`:** Open / close the **Combine Calibration Terminal** (4-tab OEM Terminal).
@@ -118,7 +118,7 @@ Under `ESC → Game Settings → Sensor Progression`, choose **`Realistic Progre
 1. **Overload Losses:** Safe under `80%` load (`0.0%`), progressive from `80–100%`, steep exponential spill above `100–110%+`.
 2. **Coupled 2-Stage Calibration Losses:** Misaligned rotor, concave/feeder, fan speed, or upper/lower sieves shift the real balance between **separation loss**, **cleaning loss**, **tailings recirculation**, **cracked/damaged grain**, and processing power draw ($P_{process}$). Well-balanced settings unlock speed/efficiency bonuses and cleaner bunker grades.
 3. **Environmental, Moisture & Mechanical Drag:** Heavy weeds add up to **+15% header** and **+25% drum** resistance; damp crops follow a unified **3-zone `+4.0%` Yellow -> Red** curve (`0.012 / 0.024` drag capped at `+32%`) — adapting rotor/concave/airflow/sieve tuning mitigates wet crop losses and clogging buildup; the **Universal 3D Body Gyroscope** splits hillside cascade losses into lateral **`Roll` (`4.0°`)** and longitudinal **`Pitch` (`6.5°`, `0.45x`)** while respecting active hillside leveling; knife & rotor wear degrade output and raise fuel draw.
-4. **In-Cabin Warning Buzzer:** Terminal chimes trigger inside the cab when **Engine Load > 95%** or **Crop Loss > 4.0%** (`Smart (3 Beeps)` with 18s grace or `Continuous`).
+4. **In-Cabin Warning Buzzer:** Terminal chimes trigger inside the cab when **Engine Load >= 105%** or **Crop Loss >= 5.0%** (with Tier 2+ loss sensors, or always under `Free Telemetry`), resetting below `100%` load and `< 4.0%` loss (`Smart (3 Beeps)` with 18s pause reminder or `Continuous` every 2.4s).
 
 ---
 
@@ -152,9 +152,9 @@ When buying or leasing harvesters, select a **Realistic Harvesting Systems** pac
 
 | Tier | Package Name | Dynamic Price | Player Capabilities & Telemetry | AI Worker Behavior |
 |:---:|:---|:---:|:---|:---|
-| **1** | **Tier 1: Mechanical** | Free | Purely mechanical gauges; manual RPM/mm calibration & built-in **`[FACTORY]`** presets. Under `Realistic Progression`, gated HUD sensors show `--%`. | **±18% setting variance** (inexperienced helper; higher losses and lower throughput). |
-| **2** | **Tier 2: Loss Sensors** | ~2.0% (`$3,000–$12,000`) | Unlocks live **Loss & Quality Monitor** (`SEP` / `CLN` / `TAILINGS`, Bunker Quality **Class 1–4**, Trash % & Cracked %), early clog telemetry, and **custom Profile saving**. | **±10% setting variance** (moderate competence). |
-| **3** | **Tier 3: Yield & Moisture Telemetry** | ~4.5% (`$7,500–$28,000`) | Adds live optical **Moisture**, **Yield**, **Flow** & **Weed** telemetry, OEM **Systems** diagnostic tab, and live directional **`▲`/`▼` Advisor** hints. | **±4% setting variance** (experienced operator; near zero loss). |
+| **1** | **Tier 1: Mechanical** | Free | Purely mechanical gauges; manual RPM/mm calibration & built-in **`[FACTORY]`** presets. Under `Realistic Progression`, gated HUD sensors show `--%`. | **±10% setting variance** (inexperienced helper; higher losses and lower throughput). |
+| **2** | **Tier 2: Loss Sensors** | ~2.0% (`$3,000–$12,000`) | Unlocks live **Loss & Quality Monitor** (`SEP` / `CLN` / `TAILINGS`, Bunker Quality **Class 1–4**, Trash % & Cracked %), early clog telemetry, and **custom Profile saving**. | **±6% setting variance** (moderate competence). |
+| **3** | **Tier 3: Yield & Moisture Telemetry** | ~4.5% (`$7,500–$28,000`) | Adds live optical **Moisture**, **Yield**, **Flow** & **Weed** telemetry, OEM **Systems** diagnostic tab, and live directional **`▲`/`▼` Advisor** hints. | **±2% setting variance** (experienced operator; near zero loss). |
 | **4** | **Tier 4: Auto-Optimize Pro** | ~8.0% (`$14,000–$55,000`) | Unlocks **`Balanced` / `Quality` / `Max Output`** strategies, optional **`Auto-Trim`** (`~2.5s` EMA micro-trimming, OFF by default), optional **`Anti-Slug`** (proactive clog throttling, OFF by default), and one-click **`AUTO-TUNE`**. | **0% flawless optimal settings** + live micro-trimming during harvest! |
 
 > 📌 **Contract Machinery:** Leased contract combines spawn natively with a realistic **price/class-weighted Tier 1–4 electronics package**.
@@ -363,11 +363,11 @@ Realistic Harvesting includes an interactive **14-chapter handbook** under `ESC 
 
 ### 4. 3-Layer Moisture, Microclimate & Handheld Field Probes
 ![Moisture Rules Handbook](docs/images/handbook_moisture_rules.png)
-- Built-in **3-layer moisture simulation** (`Grain`, `Straw/Dew`, `Soil`) anchored to each crop's equilibrium limit (e.g. **14.0%** cereals, **9.0%** canola) with elevation/slope/edge microclimate adjustments, or switchable to **`External Sync`**.
+- Built-in **3-layer moisture simulation** (`Grain`, `Straw/Dew`, `Soil`) anchored to each crop's equilibrium limit (e.g. **`14.5%`** cereals, **`9.5%`** canola, **`22.0%`** maize) with elevation/slope/edge microclimate adjustments, or switchable to **`External Sync`**.
 - **Two Custom 3D Handheld Probes** (hold **Left Mouse Button** to sample, **`Esc`** closes the popup without opening the pause menu, backlit 3D LCD readouts & custom 2D audio, available under `Store → Hand Tools`):
-  - **`RH ProGrain M1` (€450):** Grain & standing-crop analyzer (ignores harvested stubble and root crops). Reads **Moisture %, safe range, drying forecast, Quality Class (`1–4`), Trash %, Cracked %, and Price Modifier** inside combine hoppers, loaded trailers, and farm silos — with full `External Sync` support.
-  - **`RH TerraProbe S1` (€320):** Subsurface topsoil probe (`1.35 s` test) for root-crop fields and digging drag (`Dry / Optimal / Sticky / Muddy`), plus surface wetness and drying trend on straw, hay, or grass windrows and bales (filters out non-crop heaps).
-- **Persistent Interactive Multi-Crop Silo Scanner:** Scanning a farm silo opens a persistent readout popup with a **`×`** close button showing exact stored volume for each compatible crop and a **`< N / M >`** switcher (`Left` / `Right` arrows, `A` / `D`, or mouse wheel) to inspect every batch inside the silo.
+  - **`RH ProGrain M1` (€450):** Grain & standing-crop analyzer (`1.5 s` hold test; ignores harvested stubble and root crops). Reads **Moisture %, safe limit/range, ambient temperature, microclimate tag, harvest advice, plus Quality Class (`1–4`), Trash %, Cracked %, and Price Modifier** inside combine hoppers, loaded trailers, and farm silos — with full `External Sync` support.
+  - **`RH TerraProbe S1` (€320):** Subsurface topsoil probe (`1.35 s` hold test) for root-crop fields and digging drag (`Dry / Optimal / Sticky / Muddy / Frozen`), root-crop quality (**`Dirt Tare %`, `Bruised %`, `Class 1–4`**) inside harvesters, trailers, and silos, plus surface wetness on straw, hay, or grass windrows and bales (filters out non-crop heaps).
+- **Persistent Interactive Multi-Crop Silo Scanner:** Scanning a farm silo opens a persistent readout popup with a **`×`** close button showing exact stored volume for each compatible crop and clickable **`<` / `>`** arrow buttons (`< N / M >` switcher — also controllable via **`Left` / `Right`** arrow keys, **`A` / `D`**, or mouse wheel) to inspect every batch inside the silo.
 
 | RH ProGrain M1 (Grain & Silos) | RH TerraProbe S1 (Soil & Windrows) | Hand Tools Storefront |
 |:---:|:---:|:---:|
@@ -394,72 +394,189 @@ Realistic Harvesting exposes a global read/integration table (`RH_Api`, with bac
 
 #### Integrating a Custom External Moisture Provider
 
-Third-party moisture mods can plug directly into RH's **`ESC → Game Settings → Moisture Source`** switch via `RH_Api.registerMoistureProvider`:
+Third-party moisture mods can plug cleanly into Realistic Harvesting's **`ESC → Game Settings → Moisture Source`** switch via `RH_Api.registerMoistureProvider` — with **zero** changes needed inside RH itself.
 
-- **`Built-in (RH)`:** RH keeps using its native 3-layer moisture simulation and notifies the player that an external moisture provider is available.
-- **`External Sync`:** RH automatically queries the highest-priority registered provider across combines, HUD, calibration terminal, and handheld probes. **`RH Map` remains strictly RH's internal terrain/field map** (it shows an external-source status banner without querying external callbacks per pixel).
-- **Channel Protection & `ctx.moistureMode`:** Native RH `SOIL` (root crops / topsoil) and `FORAGE` moisture channels stay protected unless the provider explicitly sets `supportsSoil = true` / `supportsForage = true`. Use `ctx.moistureMode` (`"grain"`, `"soil"`, `"surface"`, `"forage"`, `"windrow"`) to selectively override only the channels/crops your mod models (and supply matching `getCropMoistureLimit` for overridden crops).
-- **Multiplayer (Server + Client):** Combine physics, engine load, losses, and clogging run on the server, while handheld probes and UI previews also query providers on clients. Register your provider on both sides (handled automatically by `addModEventListener`).
-- **Safe Fallback & Quality Pricing:** At least one supported callback is required; all others are optional. Returning `nil` (or any non-numeric, `NaN`, or infinite value) falls back cleanly to RH's built-in value for that query. When an external moisture provider is active, RH automatically suppresses duplicate wet-grain deductions in its elevator quality grading.
-- **Direct Errors (No Silent `pcall`):** Provider callbacks are called directly (matching `RH_Api.registerWearProvider` and `RH_Api.dispatch`), so any Lua error inside a provider surfaces directly in `log.txt` with the provider's exact file and line number. Invalid registrations are rejected with a warning.
+##### 1. Source Selection, Priority & Automatic Refresh
+- **`Built-in (RH)` (`moistureSource == 1`):** RH uses its own 3-layer moisture engine and shows a one-time in-game notification letting the player know an external moisture provider is detected and can be enabled via `External Sync`.
+- **`External Sync` (`moistureSource == 2`):** RH routes queries to the **highest-priority** registered API provider. Multiple providers are sorted by numeric `priority` descending (default: `100`); ties break in favor of the most recently registered entry.
+- Re-registering the same `id` replaces that entry in place. Calling `registerMoistureProvider` or `unregisterMoistureProvider` immediately refreshes active combine moisture telemetry.
+
+##### 2. Mod Load Order, Lifecycle & Multiplayer Rules
+- **Always look up `RH_Api` lazily** via `getfenv(0).RH_Api` (or `RHM_Api` legacy alias) inside `loadMap` / `FSBaseMission.loadMapFinished` — **never** at script top-level, because FS25 loads mods alphabetically.
+- **Unregister on exit** inside `deleteMap` using `rhApi.unregisterMoistureProvider(id)` so mission reloads stay clean.
+- **Register on BOTH server and client** (`addModEventListener` runs on both sides automatically):
+  - **Server:** drives combine physics, engine load, crop loss, clogging, and hopper/trailer moisture tracking.
+  - **Client:** drives handheld probes (`RH ProGrain M1` / `RH TerraProbe S1`), UI previews, and terminal readouts.
+
+##### 3. Exact Callback Resolution Order & Call Sites
+At least one of the 5 callbacks below is required; all others are optional. Returning `nil` from any callback falls back cleanly to RH's native value for that specific query.
+
+- **Combine / Harvester sampling (`sampleVehicleMoistureInto`):**
+  1. `getVehicleMoisture(vehicle, fillTypeIdx, ctx)`
+  2. `getMoistureAtPosition(x, z, cropName, fillTypeIdx, ctx)` *(only when actively harvesting / `ctx.preferFieldPosition == true`)*
+  3. `getObjectMoisture(vehicle, fillTypeIdx, nil)` *(stored hopper/tank fallback)*
+  4. `getMoistureAtPosition(x, z, cropName, fillTypeIdx, ctx)` *(idle/non-working fallback)*
+  5. Native RH 3-layer moisture value if all above return `nil`.
+- **Handheld Probes (`RH ProGrain M1` / `RH TerraProbe S1`):**
+  - Standing crops, soil, and windrows call `getMoistureAtPosition(x, z, cropName, fillTypeIdx, ctx)`.
+  - Combines, trailers, wagons, bales, and farm silos call `getObjectMoisture(object, fillTypeIdx, fillUnitIndex)`.
+  - **Important:** `fillUnitIndex` is a **numeric fill unit index** when querying a vehicle compartment, or **`nil`** when querying a bale, silo placeable, or generic object (including the combine fallback in step 3 above). Always guard `if fillUnitIndex ~= nil`.
+
+##### 4. Channel Protection & `ctx.moistureMode` Filtering
+`ctx` is passed as `{ x, z, preferFieldPosition, machineType, isPickup, vehicle, cropName, moistureMode }`:
+- **NEVER store a reference to `ctx` across calls** — RH reuses a single internal table to keep hot loops zero-allocation. Copy out any field you need immediately.
+- All 5 possible `ctx.moistureMode` values:
+  - `"grain"` — cereals, oilseeds, pulses, maize, rice.
+  - `"soil"` — subterranean root crops & topsoil (`protected` by default unless `supportsSoil = true`).
+  - `"forage"` — direct-cut silage/forage crops (`protected` by default unless `supportsForage = true`).
+  - `"surface"` — cotton, grapes, olives, spinach, green beans *(DOES invoke your provider)*.
+  - `"windrow"` — hay, straw, or grass windrows/swaths (`ctx.isPickup == true`; *DOES invoke your provider*).
+- **Best practice:** Because `"surface"` and `"windrow"` invoke your provider, explicitly filter `ctx.moistureMode` (and `cropName` / `fillTypeIdx`) and return `nil` for any channel or crop your mod does not simulate so RH keeps handling it natively.
+
+##### 5. Units, Normalization, Clamping & Safe Thresholds
+- **Automatic fraction-to-percent conversion:** Any finite numeric return value in `(0, 1]` is multiplied by `100` (e.g. `0.152` → `15.2%`). Returning `nil`, `<= 0.001`, `NaN`, or `±inf` falls back cleanly to RH.
+- **Clamping ranges:**
+  - Moisture readings (`getMoistureAtPosition`, `getVehicleMoisture`, `getObjectMoisture`): **`4.0` – `92.0%`**.
+  - Upper threshold (`getCropMoistureLimit`): **`5.0` – `85.0%`**.
+  - Lower dry floor (`getCropMoistureMinDry`): **`0.0` – `50.0%`** (`0` disables over-dry shatter loss; if `minDry >= limit - 1.5`, RH automatically lowers it to `max(0, limit - 2.5)` when `limit >= 6.5`, else `0`).
+- **Critical threshold rule:** `getCropMoistureLimit` must return the **field-harvesting upper threshold** (e.g. `14.5` wheat, `9.5` canola, `22.0` maize) where threshing drag and clogging penalties begin — **NOT** a dry-storage / grain-dryer target setpoint.
+
+##### 6. Quality Grading, `RH Map` & Error Handling
+- **No double-penalization:** When `External Sync` is active with a registered API provider, RH automatically suppresses its own wet-grain moisture deduction in Class 1–4 elevator grading while still grading `Impurity` (Trash/Dirt/Leaves) and `Cracked/Bruised %`.
+- **`RH Map` isolation:** The fullscreen `RH Map` remains strictly RH's internal terrain/field heatmap — it never invokes external provider callbacks per pixel, and displays an `"External moisture source active"` notice banner on the Surface layer when `External Sync` is active.
+- **Fail-fast errors (no silent `pcall`):** Provider callbacks are called directly (matching `RH_Api.registerWearProvider` and `RH_Api.dispatch`). Invalid provider registrations are rejected with a warning, and any Lua error inside a provider surfaces directly in `log.txt` with your exact file and line number.
+
+##### 7. Complete Production-Ready Example
 
 ```lua
+local PROVIDER_ID = "my_moisture_mod"
+
+-- Set of moistureMode channels your mod actually simulates.
+-- Return nil for everything else so RH uses its own calibrated curves.
+local SUPPORTED_MODES = {
+    grain = true,
+    -- surface = true,
+    -- windrow = true,
+}
+
+local function resolveMyCropKey(cropName, fillTypeIdx)
+    if type(cropName) == "string" and cropName ~= "" then
+        return string.upper(cropName)
+    end
+    if fillTypeIdx ~= nil and g_fillTypeManager ~= nil then
+        return g_fillTypeManager:getFillTypeNameByIndex(fillTypeIdx)
+    end
+    return nil
+end
+
 local myProvider = {
-    id = "my_moisture_mod",     -- unique string ID (re-registering same ID replaces it)
+    id = PROVIDER_ID,           -- unique string ID (re-registering same ID replaces it)
     priority = 100,             -- optional, higher wins (default: 100)
-    supportsSoil = false,       -- optional, opt in to override SOIL/root channel
-    supportsForage = false,     -- optional, opt in to override FORAGE channel
+    supportsSoil = false,       -- true only if your mod models subterranean soil/root moisture
+    supportsForage = false,     -- true only if your mod models direct-cut forage moisture
 
     -- Optional: moisture (%) at world coordinates (x, z).
-    -- Values in (0, 1] are treated as fractions (* 100); clamped to 4..92%. nil falls back to RH.
-    -- NOTE: ctx is a reused internal table — do NOT store a reference to ctx across calls!
-    -- ctx = { x, z, preferFieldPosition, machineType, isPickup, vehicle, cropName, moistureMode }
-    -- ctx.isPickup == true indicates windrow/swath pickup.
+    -- Called for combines (field sampling) and handheld probes (standing crop / windrow).
     getMoistureAtPosition = function(x, z, cropName, fillTypeIdx, ctx)
-        return 15.2 -- or nil
+        if ctx ~= nil and not SUPPORTED_MODES[ctx.moistureMode] then
+            return nil -- let RH handle soil / forage / surface / windrow natively
+        end
+        local key = resolveMyCropKey(cropName, fillTypeIdx)
+        if key == nil then
+            return nil
+        end
+        -- Replace with your mod's spatial moisture lookup (return % or (0,1] fraction, or nil):
+        return 15.2
     end,
 
-    -- Optional: moisture (%) for a combine/harvester (takes priority over position).
+    -- Optional: live moisture (%) for a combine/harvester (takes priority over position).
     getVehicleMoisture = function(vehicle, fillTypeIdx, ctx)
-        return 15.2 -- or nil
+        if ctx ~= nil and not SUPPORTED_MODES[ctx.moistureMode] then
+            return nil
+        end
+        -- Example: return your live sensor reading for this harvester, or nil to fall through
+        return nil
     end,
 
-    -- Optional: stored moisture (%) for a combine/trailer, bale, or silo placeable.
-    -- fillUnitIndex is a numeric unit index for vehicles, or nil for bales/silos/generic queries.
+    -- Optional: stored moisture (%) for a combine, trailer, bale, or silo placeable.
+    -- fillUnitIndex is numeric for vehicle compartments, or nil for bales / silos / fallback queries.
     getObjectMoisture = function(object, fillTypeIdx, fillUnitIndex)
-        return 14.8 -- or nil
+        if object == nil then
+            return nil
+        end
+        if fillUnitIndex ~= nil then
+            -- Vehicle fill unit (trailer / wagon / combine hopper compartment)
+            -- e.g. return myMod:getVehicleUnitMoisture(object, fillUnitIndex)
+            return nil
+        end
+        -- Bale, silo placeable, or generic combine fallback query
+        -- e.g. return myMod:getStoredObjectMoisture(object, fillTypeIdx)
+        return nil
     end,
 
-    -- Optional: upper safe HARVESTING moisture limit (%) for a crop (clamped to 5..85%).
-    -- Return the field-harvesting threshold (e.g. 14.5 wheat, 9.0 canola, 22-25 corn),
-    -- NOT the dry-storage threshold used for grain dryers.
+    -- Optional: upper safe HARVESTING moisture limit (%) for a crop (clamped 5..85%).
+    -- Return the field-harvesting threshold, NOT a dry-storage dryer setpoint.
     getCropMoistureLimit = function(cropName, fillTypeIdx, ctx)
-        return 14.5 -- or nil
+        if ctx ~= nil and not SUPPORTED_MODES[ctx.moistureMode] then
+            return nil
+        end
+        local key = resolveMyCropKey(cropName, fillTypeIdx)
+        if key == "WHEAT" or key == "BARLEY" or key == "OAT" then
+            return 14.5
+        elseif key == "CANOLA" then
+            return 9.5
+        elseif key == "MAIZE" or key == "CORN" then
+            return 22.0
+        end
+        return nil -- unknown crop -> RH built-in limit
     end,
 
-    -- Optional: lower optimal moisture floor (%) before over-dry shatter losses apply.
-    -- Clamped to 0..50% (0 disables over-dry loss).
+    -- Optional: lower optimal moisture floor (%) before over-dry shatter losses apply (0..50%).
+    -- Return 0 to disable over-dry losses for a crop, or nil to use RH's built-in floor.
     getCropMoistureMinDry = function(cropName, fillTypeIdx, ctx)
-        return 10.5 -- or nil
+        if ctx ~= nil and not SUPPORTED_MODES[ctx.moistureMode] then
+            return nil
+        end
+        local key = resolveMyCropKey(cropName, fillTypeIdx)
+        if key == "WHEAT" or key == "BARLEY" or key == "OAT" then
+            return 10.5
+        elseif key == "CANOLA" then
+            return 6.5
+        end
+        return nil
     end,
 }
 
--- Register safely inside loadMap (works regardless of alphabetical mod load order):
+-- Register inside loadMap (safe regardless of alphabetical mod load order):
 local myRhBridge = {}
 function myRhBridge:loadMap(name)
     local rhApi = getfenv(0).RH_Api or getfenv(0).RHM_Api
-    if rhApi and rhApi.registerMoistureProvider then
-        rhApi.registerMoistureProvider("my_moisture_mod", myProvider)
+    if rhApi ~= nil and rhApi.registerMoistureProvider ~= nil then
+        local ok, regId = rhApi.registerMoistureProvider(PROVIDER_ID, myProvider)
+        if ok and rhApi.getActiveMoistureSource ~= nil then
+            local srcKind, srcId, isExt = rhApi.getActiveMoistureSource()
+            Logging.info("[MyMod] RH moisture bridge registered (%s) | active=%s:%s ext=%s",
+                tostring(regId), tostring(srcKind), tostring(srcId), tostring(isExt))
+        end
     end
 end
+
 function myRhBridge:deleteMap()
     local rhApi = getfenv(0).RH_Api or getfenv(0).RHM_Api
-    if rhApi and rhApi.unregisterMoistureProvider then
-        rhApi.unregisterMoistureProvider("my_moisture_mod")
+    if rhApi ~= nil and rhApi.unregisterMoistureProvider ~= nil then
+        rhApi.unregisterMoistureProvider(PROVIDER_ID)
     end
 end
 addModEventListener(myRhBridge)
 ```
+
+##### 8. Quick Integration Verification Checklist
+1. **Registration check:** Confirm `log.txt` prints `[OK] RH_MoistureAdapter: Registered API moisture provider '<id>' (priority=...)` on both server and client.
+2. **Active source check:** Leave `Moisture Source = Built-in (RH)` → verify `RH_Api.getActiveMoistureSource()` returns `"rh", "rh", false` and the detection notice triggers once; switch to `External Sync` → verify it returns `"api", "<id>", true`.
+3. **Combine & console check:** Harvest a supported grain crop and run `rhDiag` in the console (`~`) to confirm `ExternalSync` source, expected moisture %, and expected crop limit.
+4. **Probe check:** Test `RH ProGrain M1` on standing grain, a combine hopper, a loaded trailer, and a farm silo (checking both numeric `fillUnitIndex` and `nil` silo paths).
+5. **Channel protection check:** Verify root crops (soil), forage choppers, and unsupported crops fall back seamlessly to RH's native limits/readings.
+6. **Reload / MP check:** Return to the main menu and load a savegame again — confirm `deleteMap` unregisters cleanly and `loadMap` re-registers without errors or duplicates, then repeat on a Dedicated Server / MP client.
 
 #### Key `RH_Api` Reference
 
@@ -468,10 +585,12 @@ addModEventListener(myRhBridge)
 | `registerMoistureProvider(idOrProvider, provider)` | Register (or replace by ID) an external moisture provider for `External Sync` mode. Returns `ok, providerId`. |
 | `unregisterMoistureProvider(idOrProvider)` | Remove a registered moisture provider by ID or table reference. Returns `removed`. |
 | `getMoistureProvider()` | Returns `provider, providerId` for the highest-priority API provider, or `nil, nil`. |
-| `getActiveMoistureSource()` | Returns `sourceKind` (`"rhm"`, `"api"`, `"global"`, `"grain"`), `providerId`, and `isExternalActive`. |
+| `getMoistureSource()` | Returns configured moisture source mode (`1` = `Built-in (RH)`, `2` = `External Sync`). |
+| `getActiveMoistureSource()` | Returns `sourceKind` (`"rh"`, `"api"`, `"global"`, `"grain"`), `providerId`, and `isExternalActive`. |
 | `getMoisture(vehicle)` / `getMoistureSnapshot(vehicle, fillType)` | Read active crop moisture (%) or full 3-layer moisture/microclimate snapshot. |
-| `getEngineLoad(vehicle)` / `getPowerBreakdown(vehicle)` | Read live engine load (%) and HP distribution (`pTotal`, `effectiveHp`, `pHeader`, `pProcess`, `pSoil`). |
-| `getGrainGrade(vehicle)` / `getContainerQuality(vehicle, fillUnitIdx)` | Read tracked crop quality class (`1–4`), trash %, cracked %, moisture %, and price modifier. |
+| `getEngineLoad(vehicle)` / `getPowerBreakdown(vehicle)` | Read live engine load (%) and 7-field HP distribution (`pTotal`, `effectiveHp`, `pBase`, `pHeader`, `pProcess`, `pChopper`, `pSoil`). |
+| `getGrainGrade(vehicle)` | Returns current crop quality class (`grade`, `0` = N/A, `1–4`) and elevator price modifier (`priceMod`). |
+| `getContainerQuality(vehicle, fillUnitIdx)` | Returns tracked batch quality table `{ fillType, moisture, impurity, cracked, grade, priceModifier, machineType }`, or `nil`. |
 | `registerWearProvider(provider)` | Replace mechanical wear inputs (`getWearLoss`, `getEnginePowerHp`, `getPowerDemandFactor`). |
 | `registerEventListener(eventName, callback)` | Subscribe to RH events (`"onOverload"`, `"onCropChanged"`, `"onSettingsChanged"`). |
 

@@ -279,9 +279,14 @@ end
 --     Створює головний екземпляр менеджера та ініціалізує RH_ProfileManager.
 local function loadMission(mission)
     if RH_Api ~= nil then
-        getfenv(0)["RH_API"] = RH_Api
-        getfenv(0)["RH_Api"] = RH_Api
-        getfenv(0)["RH_Api"] = RH_Api
+        getfenv(0)["RH_Api"]  = RH_Api
+        getfenv(0)["RH_API"]  = RH_Api
+        getfenv(0)["RHM_Api"] = RH_Api
+        getfenv(0)["RHM_API"] = RH_Api
+        RHM_Api = RH_Api
+    end
+    if RH_Settings ~= nil then
+        RHMSettings = RH_Settings
     end
     if rh == nil then
         rh = RH_RealisticHarvestManager.new(mission, modDirectory, modName)
