@@ -836,6 +836,18 @@ local function queryPrecisionFarmingSoilType(x, z)
     return 0
 end
 
+---EN: Returns true when an external soil-type map provider is active.
+function RH_MoistureSystem.hasExternalSoilMap()
+    return g_precisionFarming ~= nil
+        and g_precisionFarming.soilMap ~= nil
+        and type(g_precisionFarming.soilMap.getTypeIndexAtWorldPos) == "function"
+end
+
+---EN: Queries external soil-type index (1..4) at world position, or 0 if unavailable.
+function RH_MoistureSystem.queryExternalSoilTypeIndex(x, z)
+    return queryPrecisionFarmingSoilType(x, z)
+end
+
 local function computeSiteReliefAndAspect(cx, cz)
     local relief = 0.0
     local northSlope = 0.0
@@ -1070,9 +1082,9 @@ function RH_MoistureSystem.getSoilClodFactor(soilTypeIdx)
     return SOIL_CLOD_FACTOR[soilTypeIdx or 0] or 1.0
 end
 
----EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
----UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
-function RH_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
+---EN: Zero-allocation static spatial offset evaluator (time-invariant per terrain/soil cell).
+---UA: Без-алокаційна оцінка статичних просторових зсувів рельєфу й ґрунту для кешування карти.
+function RH_MoistureSystem.evaluateStaticLandscapeOffsets(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
     local r = relief or 0.0
     local ns = northSlope or 0.0
     local st = soilTypeIdx or 0
@@ -1085,24 +1097,33 @@ function RH_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTyp
     local elevNorm = elev * 0.24
     local soilTexPct = (soilTexOverride ~= nil) and soilTexOverride or (SOIL_TYPE_OFFSET_PCT[st] or 0.0)
 
-    -- Continuous landscape surface wetness (0..1): keeps midday ridge/valley microclimate visible while tracking dew & rain
-    local baseSurface = 0.15 + clamp((self.strawWetness * 0.56) + (self.cropRainRetention * 0.54), 0.0, 0.85)
-    local wetAmp = 0.78 + 0.42 * math.max(self.strawWetness, self.cropRainRetention)
-    local surfaceIndex = clamp(
-        baseSurface + (reliefNorm + slopeNorm + elevNorm + (soilTexPct * 0.018) + (noise * 0.09)) * wetAmp,
-        0.0, 1.0
-    )
+    local staticSurf = reliefNorm + slopeNorm + elevNorm + (soilTexPct * 0.018) + (noise * 0.09)
 
-    -- Continuous subsurface arable soil moisture (10..42%) with strong hollow/hilltop contrast
     local soilReliefPct = (dip > 0.0) and (dip * 3.0) or (dip * 1.8)
     local soilSlopePct = ns * 1.6
     local soilElevPct = elev * 3.8
-    local soilPct = clamp(
-        12.0 + (self.soilWetness * 26.0) + soilReliefPct + soilSlopePct + soilElevPct + soilTexPct + (noise * 1.5),
-        10.0, 42.0
-    )
+    local staticSoil = soilReliefPct + soilSlopePct + soilElevPct + soilTexPct + (noise * 1.5)
 
+    return staticSurf, staticSoil
+end
+
+---EN: Combines precomputed static spatial offsets with live global weather wetness scalars.
+---UA: Поєднує статичні просторові зсуви з поточними глобальними параметрами погоди.
+function RH_MoistureSystem:evaluateLandscapeFromStatic(staticSurf, staticSoil)
+    local baseSurface = 0.15 + clamp((self.strawWetness * 0.56) + (self.cropRainRetention * 0.54), 0.0, 0.85)
+    local wetAmp = 0.78 + 0.42 * math.max(self.strawWetness, self.cropRainRetention)
+    local surfaceIndex = clamp(baseSurface + (staticSurf or 0.0) * wetAmp, 0.0, 1.0)
+    local soilPct = clamp(12.0 + (self.soilWetness * 26.0) + (staticSoil or 0.0), 10.0, 42.0)
     return surfaceIndex, soilPct
+end
+
+---EN: Zero-allocation crop-independent landscape surface and soil moisture evaluator for the heatmap.
+---UA: Без-алокаційна оцінка загальної поверхневої та ґрунтової вологості для теплової карти без прив'язки до культури.
+function RH_MoistureSystem:evaluateLandscapeMoisture(relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride)
+    local staticSurf, staticSoil = RH_MoistureSystem.evaluateStaticLandscapeOffsets(
+        relief, northSlope, soilTypeIdx, spotNoise, elevDelta, soilTexOverride
+    )
+    return self:evaluateLandscapeFromStatic(staticSurf, staticSoil)
 end
 
 ---EN: Samples all 3 moisture layers & spatial microclimate at world (x, z) into `out` table.

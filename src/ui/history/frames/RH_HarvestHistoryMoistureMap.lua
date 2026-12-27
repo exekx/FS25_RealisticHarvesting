@@ -126,6 +126,7 @@ function RH_HarvestHistoryMoistureMap:onFrameOpen()
     self:updateRefreshButtonState()
     self.statusRefreshTimer = 0
     self._wasStatusBusy = nil
+    self._lastLutRecolorCount = mapMgr and mapMgr._lutRecolorCount or 0
     self.cursorRefreshTimer = 0
     self._lastInspectKey = nil
     self._lastInspectTimeMs = 0
@@ -191,6 +192,10 @@ function RH_HarvestHistoryMoistureMap:update(dt)
     local mapMgr = g_realisticHarvestManager and g_realisticHarvestManager.moistureMap
     if mapMgr ~= nil then
         mapMgr:update(dt)
+        if mapMgr._lutRecolorCount ~= self._lastLutRecolorCount then
+            self._lastLutRecolorCount = mapMgr._lutRecolorCount
+            self:refreshStatusText()
+        end
     end
 
     local isStatusBusy = self:isAnyScanBusy()
