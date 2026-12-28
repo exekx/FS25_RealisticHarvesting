@@ -1,5 +1,5 @@
--- EN: Soil/windrow/bale/root-crop digging-drag sampling logic for TerraProbe S1.
--- UA: Логіка проб ґрунту, валків, тюків та коренеплодів для TerraProbe S1.
+-- EN: Soil/windrow/bale/root-crop digging-drag sampling logic for Soil Moisture Probe.
+-- UA: Логіка проб ґрунту, валків, тюків та коренеплодів для Щупа вологості ґрунту.
 
 RH_ProbeSoilSampler = {}
 

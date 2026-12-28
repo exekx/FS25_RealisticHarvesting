@@ -422,6 +422,12 @@ end
 ---UA: Визначає сиру площу однієї окремої ділянки в гектарах
 
 function RH_HarvestTracker:getFarmFields(farmId)
+    if farmId == nil then
+        farmId = (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId()) or 0
+    end
+    if farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then
+        return {}
+    end
     local farm = self:getFarmData(farmId)
     local result = {}
     local seen = {}

@@ -218,7 +218,7 @@ function RH_Combine:getCanBeTurnedOn(superFunc)
     end
 
     -- EN: If Independent Launch is enabled, combine thresher can turn on freely without waiting for cutter.
-    -- UA: Якщо Незалежний Запуск увімкнений, комбайн може вільно запускати молотарку без блокування від жатки (Manual Attach).
+    -- UA: Якщо Незалежний Запуск увімкнений, комбайн може вільно запускати молотарку без блокування від жатки.
     if isIndependentLaunchEnabled then
         return superFunc(self)
     end

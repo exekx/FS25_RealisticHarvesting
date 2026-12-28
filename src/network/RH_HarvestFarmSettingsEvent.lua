@@ -66,6 +66,7 @@ function RH_HarvestFarmSettingsEvent:run(connection)
         local senderUser = user or (userId ~= nil and { userId = userId } or nil)
         tracker:updateFarmSettings(self.farmId, self.settings, senderUser)
     else
+        if not connection or not connection:getIsServer() then return end
         local farm = tracker:getFarmData(self.farmId)
         if farm and farm.farmSettings then
             farm.farmSettings.aiSpeedLimiter = self.settings.aiSpeedLimiter

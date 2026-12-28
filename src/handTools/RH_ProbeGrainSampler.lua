@@ -1,5 +1,5 @@
--- EN: Grain/container/silo/bale/standing-crop sampling logic for ProGrain M1.
--- UA: Логіка проб зерна, контейнерів, силосів, тюків та стоячої культури для ProGrain M1.
+-- EN: Grain/container/silo/bale/standing-crop sampling logic for Grain Moisture Meter.
+-- UA: Логіка проб зерна, контейнерів, силосів, тюків та стоячої культури для Вологоміра зерна.
 
 RH_ProbeGrainSampler = {}
 
@@ -265,7 +265,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                     r.strawPct = 0.0
                     r.trendPerHour = 0.0
                     r.microText = "--"
-                    r.forecastText = getL10n("rh_probe_err_use_soil_probe", "Root crop: use TerraProbe S1")
+                    r.forecastText = getL10n("rh_probe_err_use_soil_probe", "Root crop: use Soil Moisture Probe")
                     r.adviceText = ""
                     r.severity = 1
                     return
@@ -373,7 +373,7 @@ function RH_ProbeGrainSampler.sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId
                         r.strawPct = 0.0
                         r.trendPerHour = 0.0
                         r.microText = "--"
-                        r.forecastText = getL10n("rh_probe_err_use_soil_probe", "Root crop: use TerraProbe S1")
+                        r.forecastText = getL10n("rh_probe_err_use_soil_probe", "Root crop: use Soil Moisture Probe")
                         r.adviceText = ""
                         r.severity = 1
                         return
@@ -573,7 +573,7 @@ function RH_ProbeGrainSampler.populateCropReading(
     local isSoilCrop = (mMode == RH_MoistureSystem.MODE_SOIL)
 
     -- Subterranean root crops cannot be measured in a grain cup:
-    -- ProGrain M1 directs to Soil Probe; TerraProbe S1 falls through cleanly to soil sampling.
+    -- Grain Moisture Meter directs to Soil Probe; Soil Moisture Probe falls through cleanly to soil sampling.
     if isSoilCrop then
         if allowSoilFallback then
             return false

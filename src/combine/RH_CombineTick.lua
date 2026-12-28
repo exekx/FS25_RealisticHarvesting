@@ -264,6 +264,14 @@ function RH_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
         or (carrier and carrier.getIsTurnedOn and carrier:getIsTurnedOn())
         or (spec and (((spec.lastRawArea or 0) > 0) or ((spec.lastLiters or 0) > 0) or spec._isInsideAddCutterArea))
 
+    local sysTop = spec.cloggingSystem
+    if sysTop ~= nil and sysTop.isPlayerReversing == true
+        and not RH_Combine.isCombineOccupiedOrActive(self, carrier) then
+        sysTop:setPlayerReversing(self, false)
+        RH_Combine.syncCloggingData(self, spec)
+        RH_Combine.raiseDataDirty(self)
+    end
+
     if not isTurnedOn or isReversing then
         local sys = spec.cloggingSystem
         local isOccupied = RH_Combine.isCombineOccupiedOrActive(self, carrier)
@@ -992,11 +1000,12 @@ function RH_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
         local effVal = (spec.loadCalculator and spec.loadCalculator.settingsEfficiency) or 1.0
         local isAiWorker = RH_Combine.isAiWorkerActive(self)
 
+        local isHeaderTurnedOn = (RH_Combine.getIsAnyCutterTurnedOn ~= nil and RH_Combine.getIsAnyCutterTurnedOn(self) == true) or cutterIsTurnedOn
         sys:update(
             self, dt, loadPct, massKgS, moistPct, mLimit, weedR, effVal,
             mType, tType, true, cutterIsTurnedOn, true, currentSpeed,
             isAiWorker, cloggingMode, clogSensitivity, clogFactors,
-            true, strawRatio, moistMode
+            isHeaderTurnedOn, strawRatio, moistMode
         )
         RH_Combine.syncCloggingData(self, spec)
 

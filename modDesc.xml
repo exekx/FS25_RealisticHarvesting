@@ -10,73 +10,70 @@
         <fr>Récolte Réaliste</fr>
     </title>
     <description>
-<en><![CDATA[Transforms harvesting into a true agricultural simulation where engine load, ground speed, crop losses, moisture, and clogging respond dynamically to crop mass, terrain, weeds, and machine calibration.
+<en><![CDATA[Transforms harvesting into a true agricultural simulation where engine load, ground speed, crop losses, grain quality, moisture, and clogging respond dynamically to crop mass, terrain, weeds, and machine calibration.
 
 Features:
-- Real crop-data engine load physics (throughput t/h, stem/straw load, soil digging drag, weed resistance, 3D body gyroscope hillside leveling & wear integration)
-- Built-in 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with hopper/trailer tracking, optional External Sync, and 2 custom 3D handheld probes (RH ProGrain M1 & RH TerraProbe S1)
-- 3 Selectable Speed Governor Modes: Adaptive (Look-Ahead up to 9 m with tramline hysteresis), By Machine Tier, and Classic
-- Equilibrium Feederhouse & Drum Clogging (35% warning, 65% slip-clutch, 100% hard jam) with cab reverse (RShift+B), on-foot clearing (RShift+C) & audio feedback (AI workers immune)
-- Compact (4-Cell) & Yield Monitor (8-Cell) HUD with magnetic F1/Control Group docking, live flow (kg/s), yield (t/ha, bu/ac), field progress %, moisture, weeds & loss grades [A-D]
-- Touchscreen Combine Calibration Terminal (Right Shift + K) with live SEP/CLN diagnostic hints, custom SAVE PROFILE modal with quick tags, and scrollable PROFILES list
-- Fullscreen 5-tab Harvest Records hub (Right Shift + J): Current Trip, redesigned Farm Fields + in-place Field Dossier (straw tracking & contract status), Combine Fleet, Season Analytics & 3-layer RH Map
-- 4-Tier Electronics Packages (Mechanical, Loss Sensors, Yield & Moisture Telemetry, Auto-Optimize Pro + AUTO-TUNE) and multi-tier AI helper auto-tuning
+- Real crop-data engine load physics (throughput t/h, straw chopper, unloading auger PTO load, root digging drag 26 HP/m, weed resistance, 3D gyroscope hillside leveling & wear integration)
+- Coupled 2-stage asymmetric calibration & 4-tab OEM Terminal (Right Shift + K): Separation/Cleaning/Tailings trade-offs, neutral Base ticks, FACTORY presets, Tier 3+ live +/- Advisor, Tier 4 Strategies (Balanced / Quality / Max Output), optional Auto-Trim & Anti-Slug, and AUTO-TUNE
+- End-to-end Crop Quality & Elevator Grading (Class 1-4: Impurity, Damage, Moisture; +5% / 0% / -8% / -16% tariffs in Full Pricing mode, contract shielding & silo/trailer tracking)
+- Built-in 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with Over-Dry & Frozen topsoil physics, Official External Moisture Provider API (External Sync), and 2 hold-to-measure 3D probes (Grain Moisture Meter & Soil Moisture Probe) with multi-crop silo scanner
+- 2 Selectable Speed Governor Modes: Adaptive (Look-Ahead up to 9 m with tramline hysteresis) and By Machine Tier (graduated PI controller)
+- Equilibrium Feederhouse & Drum Clogging (deadband >=103%, 35% warning, 65% slip-clutch, 100% hard jam) with reverse header/feeder animations & crop/dust visuals (RShift+B), on-foot clearing (RShift+C) & audio feedback (AI workers immune)
+- Compact (4-Cell) & Yield Monitor (8-Cell) HUD with magnetic F1/Control Group docking, Sensor Progression (Realistic Progression / Free Telemetry), live flow (kg/s), yield (t/ha, bu/ac), field progress %, moisture, weeds & grades [A-D]
+- Fullscreen 5-tab Harvest Records hub (Right Shift + J): Current Trip, Farm Fields + in-place Field Dossier, Combines on Field, Season Analytics (Quality Balance & A-D Scorecard) & 8-bit GPU LUT 3-layer RH Map
+- 4-Tier Price-Scaled Electronics Packages (Mechanical, Loss Sensors, Yield & Moisture Telemetry, Auto-Optimize Pro) and multi-tier AI helper variance (±10/6/2/0%)
 - Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
-- Full multiplayer sync, native cab dashboard channels (rh.*), 21 actions (13 mappable calibration inputs), 13-page ESC help guide & 27 languages
+- Full multiplayer sync, native cab dashboard channels (rh.*), 21 actions (13 mappable calibration inputs), 14-page ESC help guide & 27 languages (832 keys)
 
-Changelog 1.6.5.4:
-- ADDED: Native 3-layer moisture & microclimate system (Grain, Straw/Dew, Soil) with 3-zone +4.0% threshold balance, Built-in (RH) / External Sync source toggle, hopper & trailer tracking, and 3D handheld probes (RH ProGrain M1 & RH TerraProbe S1)
-- ADDED: Fullscreen 3-layer RH Map (Surface Moisture, Soil Moisture, My Fields) with ground-truth merged/custom field scanner and two-phase load-screen prewarming
-- ADDED: Universal 3D body gyroscope hillside leveling (Roll/Pitch separation) and tramline hysteresis (up to 9 m look-ahead) for the Adaptive speed governor
-- IMPROVED: Equilibrium clogging curve, reorganized ESC settings into thematic sections, redesigned Farm Fields with in-place Field Dossier (straw & contract tracking), unified 4-tier electronics/HUD/settings terminology, 13-page ESC Help Guide, and 27-language localization (827 keys)
-- REMOVED: Removed Drop Pile on Reverse and Clogging for AI Helpers settings (AI workers are now immune to clogging)
-- FIXED: Delayed bunker grain accounting, sorghum/sunflower chopper load & multi-crop physics, active-only combine moisture sensor, pickup width detection, Esc/keybind closing consistency, MP stream nil-guards & single-bit dirtyFlag, and GIANTS TestRunner compliance
+Changelog 1.6.6.0-beta-5:
+- ADDED: Coupled 2-stage asymmetric threshing & tailings return physics, Crop Quality & Elevator Grading (Class 1-4), Tier 4 Strategies/Auto-Trim/Anti-Slug, Over-Dry & Frozen topsoil physics, Unloading Auger Load, Sensor Progression & Official External Moisture Provider API
+- ADDED: Reverse header/feeder animations & native full-width crop/dust ejection visuals (RShift+B), 8-bit adaptive GPU LUT RH Map with uniform field borders (2 m / 4 m on 4x+ maps), and D1 hold-to-measure 3D probes with persistent multi-crop silo scanner
+- IMPROVED: Rebalanced realistic clogging curve (overload deadband >=103%), unified 4-tab OEM Terminal (802x640), pure RH_* architecture with single-source version resolution, 2-mode Speed Governor, 14-page ESC help guide & 27 languages (832 keys)
+- FIXED: macOS Metal progress-bar/divider rendering, legacy reload aliases, HUD/map performance & MP sync stability
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></en>
-<de><![CDATA[Macht die Ernte zu einer echten Agrarsimulation, bei der Motorlast, Arbeitsgeschwindigkeit, Kornverluste, Feuchtigkeit und Verstopfungen dynamisch auf Durchsatz, Gelände, Unkraut und Kalibrierung reagieren.
+<de><![CDATA[Macht die Ernte zu einer echten Agrarsimulation, bei der Motorlast, Arbeitsgeschwindigkeit, Kornverluste, Kornqualität, Feuchtigkeit und Verstopfungen dynamisch auf Durchsatz, Gelände, Unkraut und Kalibrierung reagieren.
 
 Funktionen:
-- Reale Frucht- und Motorlastphysik (Durchsatz t/h, Stroh-/Stängellast, Bodenwiderstand bei Hackfrüchten, Unkrautlast, 3D-Gyroskop-Hangausgleich & Verschleiß-Integration)
-- Integriertes 3-Schichten-Feuchtigkeits- und Mikroklimasystem (Korn, Stroh/Tau, Boden) mit Bunker-/Anhänger-Tracking, optionalem External Sync und 2 eigenen 3D-Handmessgeräten (RH ProGrain M1 & RH TerraProbe S1)
-- 3 wählbare Geschwindigkeitsregler-Modi: Adaptiv (Vorausschau bis 9 m mit Fahrgassen-Hysterese), Nach Maschinenstufe und Klassisch
-- Gleichgewichts-Verstopfungssystem (35% Warnung, 65% Rutschkupplung, 100% Blockade) mit Einzug-Rücklauf (RShift+B), Reinigung zu Fuß (RShift+C) & Soundeffekten (KI-Helfer immun)
-- Kompakt- (4 Felder) & Ertragsmonitor-HUD (8 Felder) mit magnetischem Andocken unter F1/Control Group, Echtzeit-Durchfluss (kg/s), Ertrag (t/ha, bu/ac), Feldfortschritt %, Feuchtigkeit, Unkraut & Effizienznoten [A-D]
-- Mähdrescher-Kalibrierungsterminal (Rechts-Shift + K) mit Live-Diagnosehinweisen (SEP/CLN), SAVE-PROFILE-Dialog mit Schnell-Tags und scrollbarer PROFILES-Liste
-- Vollbild-Ernteübersicht mit 5 Tabs (Rechts-Shift + J): Aktuelle Fahrt, überarbeitete Hof-Felder + Feld-Dossier (Stroh- & Vertragsstatus), Flotte, Saison-Analyse & 3-Schichten-RH-Karte
-- 4 Elektronik-Stufen (Mechanisch, Verlustsensoren, Ertrags- & Feuchtigkeitstelemetrie, Auto-Optimize Pro + AUTO-TUNE) sowie mehrstufige KI-Helfer-Anpassung
+- Reale Frucht- und Motorlastphysik (Durchsatz t/h, Strohhäcksler, Entladeschnecken-Zapfwellenlast, Bodenwiderstand 26 PS/m bei Hackfrüchten, Unkrautlast, 3D-Gyroskop-Hangausgleich & Verschleiß-Integration)
+- Gekoppelte 2-stufige asymmetrische Kalibrierung & 4-Tab-OEM-Terminal (Rechts-Shift + K): Abscheidung/Reinigung/Überkehr, Base-Markierungen, FACTORY-Voreinstellungen, Tier-3+-Live-Berater (+/-), Tier-4-Strategien (Balanced / Quality / Max Output), optionales Auto-Trim & Anti-Slug sowie AUTO-TUNE
+- Durchgängige Kornqualität & Erfassungsklassen (Klasse 1-4: Besatz, Bruchkorn, Feuchte; +5% / 0% / -8% / -16% im Preismodus, Vertragsschutz & Anhänger-/Silo-Tracking)
+- Integriertes 3-Schichten-Feuchtigkeits- & Mikroklimasystem (Korn, Stroh/Tau, Boden) inkl. Übertrocknung & Bodenfrost, offizielle API für externe Feuchte-Provider (External Sync) sowie 2 Halte-Messsonden (Kornfeuchtemesser & Bodenfeuchtesonde) mit Mehrkultur-Siloscanner
+- 2 wählbare Geschwindigkeitsregler-Modi: Adaptiv (Vorausschau bis 9 m mit Fahrgassen-Hysterese) und Nach Maschinenstufe (abgestufter PI-Regler)
+- Gleichgewichts-Verstopfungssystem (Totzone >=103%, 35% Warnung, 65% Rutschkupplung, 100% Blockade) mit Rücklauf-Animationen & Erntegut-/Staubeffekt (RShift+B), Reinigung zu Fuß (RShift+C) & Sounds (KI-Helfer immun)
+- Kompakt- (4 Felder) & Ertragsmonitor-HUD (8 Felder) mit magnetischem Andocken unter F1/Control Group, Sensor-Progression, Durchfluss (kg/s), Ertrag (t/ha, bu/ac), Feldfortschritt %, Feuchtigkeit, Unkraut & Noten [A-D]
+- Vollbild-Ernteübersicht mit 5 Tabs (Rechts-Shift + J): Aktuelle Fahrt, Hof-Felder + Feld-Dossier, Mähdrescher auf dem Feld, Saison-Analyse (Qualitätsbilanz & Noten A-D) & 8-Bit-GPU-LUT-3-Schichten-RH-Karte
+- 4 preisabhängige Elektronik-Stufen (Mechanisch, Verlustsensoren, Ertrags- & Feuchtigkeitstelemetrie, Auto-Optimize Pro) und mehrstufige KI-Helfer-Streuung (±10/6/2/0%)
 - Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
-- Voller Multiplayer-Sync, native Kabinen-Kanäle (rh.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 13-seitige ESC-Hilfe & 27 Sprachen
+- Voller Multiplayer-Sync, native Kabinen-Kanäle (rh.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
 
-Changelog 1.6.5.4:
-- HINZUGEFÜGT: Integriertes 3-Schichten-Feuchtigkeits- & Mikroklimasystem (Korn, Stroh/Tau, Boden) mit 3-Zonen-Schwelle (+4,0%), Quellenwahl (Integriert / Extern), Bunker-/Anhänger-Tracking & 3D-Messsonden (RH ProGrain M1 & RH TerraProbe S1)
-- HINZUGEFÜGT: Vollbild-3-Schichten-RH-Karte (Oberflächenfeuchte, Bodenfeuchte, Meine Felder) mit Scanner für zusammengelegte/eigene Felder & zweiphasigem Vorladen
-- HINZUGEFÜGT: Universelles 3D-Gyroskop für Hangausgleich (Roll/Pitch getrennt) und Fahrgassen-Hysterese (bis 9 m Vorausschau) im adaptiven Regler
-- VERBESSERT: Gleichgewichts-Verstopfungskurve, neu gegliederte ESC-Einstellungen in thematischen Abschnitten, neue Hof-Felder mit Feld-Dossier (Stroh & Verträge), vereinheitlichte 4-Stufen-/HUD-/Einstellungs-Begriffe, 13-seitige ESC-Hilfe & 27 Sprachen (827 Schlüssel)
-- ENTFERNT: Optionen zum Auswerfen eines Haufens beim Rücklauf und Verstopfungen für KI-Helfer entfernt (KI-Helfer sind jetzt immun)
-- BEHOBEN: Verzögerte Bunker-Erfassung, Sorghum-/Sonnenblumen-Häckslerlast & Multi-Frucht-Physik, aktiver Feuchtigkeitssensor nur beim Ernten, Pick-Up-Breitenerkennung, einheitliches Esc-/Tasten-Schließen, MP-Stream-Absicherung & TestRunner-Konformität
+Changelog 1.6.6.0-beta-5:
+- HINZUGEFÜGT: Gekoppelte asymmetrische Dresch- & Überkehrphysik, Kornqualität & Klassen 1-4, Tier-4-Strategien/Auto-Trim/Anti-Slug, Übertrocknung & Bodenfrost, Entladeschneckenlast, Sensor-Progression & externe Feuchte-Provider-API
+- HINZUGEFÜGT: Rücklauf-Animationen & native Erntegut-/Staubeffekte (RShift+B), 8-Bit-GPU-LUT-RH-Karte mit einheitlichen Feldgrenzen (2 m / 4 m auf 4x+-Karten) sowie D1-Halte-Messsonden mit Mehrkultur-Siloscanner
+- VERBESSERT: Realistische Verstopfungskurve (Totzone >=103%), einheitliches 4-Tab-OEM-Terminal (802x640), reine RH_*-Architektur mit zentraler Versionsquelle, 2-Modi-Regler, 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
+- BEHOBEN: macOS-Metal-Darstellung von Balken/Trennlinien, Reload-Aliase, HUD-/Karten-Performance & MP-Sync-Stabilität
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></de>
-<fr><![CDATA[Transforme la récolte en une véritable simulation agricole où la charge moteur, la vitesse d'avancement, les pertes de grain, l'humidité et le bourrage réagissent dynamiquement au débit, au relief, aux mauvaises herbes et au calibrage.
+<fr><![CDATA[Transforme la récolte en une véritable simulation agricole où la charge moteur, la vitesse d'avancement, les pertes de grain, la qualité, l'humidité et le bourrage réagissent dynamiquement au débit, au relief, aux mauvaises herbes et au calibrage.
 
 Fonctionnalités :
-- Physique de charge moteur basée sur les vraies données de récolte (débit t/h, masse de paille, résistance du sol pour racines, mauvaises herbes, gyroscope 3D de dévers et usure)
-- Système intégré d'humidité et microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec suivi trémie/benne, synchronisation externe optionnelle et 2 sondes portatives 3D (RH ProGrain M1 & RH TerraProbe S1)
-- 3 modes de régulateur de vitesse : Adaptatif (anticipation jusqu'à 9 m avec hystérésis de jalonnage), Par Niveau Machine et Classique
-- Système réaliste de bourrage à l'équilibre (35% alerte, 65% limiteur de couple, 100% blocage) avec inversion en cabine (RShift+B), nettoyage à pied (RShift+C) & sons (ouvriers IA immunisés)
-- HUD Compact (4 cases) & Moniteur de Rendement (8 cases) avec ancrage magnétique sous F1/Control Group, débit (kg/s), rendement (t/ha, bu/ac), progression %, humidité, mauvaises herbes et notes [A-D]
-- Terminal de calibrage (Shift Droit + K) avec indices SEP/CLN en direct, fenêtre SAVE PROFILE à tags rapides et liste PROFILES défilante
-- Centre de suivi plein écran à 5 onglets (Shift Droit + J) : Trajet en cours, Champs de la ferme repensés + Dossier de champ (paille & contrats), Flotte, Analyse de saison et Carte RH à 3 couches
-- 4 niveaux d'électronique (Mécanique, Capteurs de pertes, Télémétrie rendement & humidité, Auto-Optimize Pro + AUTO-TUNE) et réglage automatique multi-niveaux des ouvriers IA
+- Physique de charge moteur basée sur les vraies données (débit t/h, broyeur de paille, charge vis de vidange, résistance du sol 26 ch/m, mauvaises herbes, gyroscope 3D de dévers et usure)
+- Calibrage asymétrique couplé à 2 étages & Terminal OEM à 4 onglets (Shift Droit + K) : Séparation/Nettoyage/Otons, repères Base, préréglages FACTORY, Conseiller +/- (Tier 3+), stratégies Tier 4 (Balanced / Quality / Max Output), Auto-Trim & Anti-Slug optionnels et AUTO-TUNE
+- Qualité des grains & classement silo de bout en bout (Classe 1-4 : impuretés, brisures, humidité ; +5% / 0% / -8% / -16% en mode Prix Complet, protection contrats & suivi benne/silo)
+- Système intégré d'humidité et microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec sur-séchage et gel, API officielle pour fournisseurs externes (External Sync) et 2 sondes 3D à maintien (Humidimètre à grains & Sonde d'humidité du sol) avec scanner de silo multi-cultures
+- 2 modes de régulateur de vitesse : Adaptatif (anticipation jusqu'à 9 m avec hystérésis de jalonnage) et Par Niveau Machine (régulateur PI progressif)
+- Système réaliste de bourrage à l'équilibre (zone morte >=103%, 35% alerte, 65% limiteur de couple, 100% blocage) avec animations inversées & effets culture/poussière (RShift+B), nettoyage à pied (RShift+C) & sons (ouvriers IA immunisés)
+- HUD Compact (4 cases) & Moniteur de Rendement (8 cases) avec ancrage magnétique sous F1/Control Group, Progression Capteurs, débit (kg/s), rendement (t/ha, bu/ac), progression %, humidité, mauvaises herbes et notes [A-D]
+- Centre de suivi plein écran à 5 onglets (Shift Droit + J) : Trajet en cours, Champs + Dossier de champ, Moissonneuses au champ, Analyse de saison (bilan qualité & notes A-D) et Carte RH 3 couches GPU LUT 8 bits
+- 4 niveaux d'électronique indexés sur le prix (Mécanique, Capteurs de pertes, Télémétrie rendement & humidité, Auto-Optimize Pro) et dispersion IA multi-niveaux (±10/6/2/0%)
 - Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
-- Synchronisation multijoueur complète, canaux cabine natifs (rh.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 13 pages & 27 langues
+- Synchronisation multijoueur complète, canaux cabine natifs (rh.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 14 pages & 27 langues (832 clés)
 
-Changelog 1.6.5.4 :
-- AJOUT : Système intégré d'humidité & microclimat à 3 couches (Grain, Paille/Rosée, Sol) avec seuil 3 zones (+4,0%), choix Intégré / Externe, suivi trémie/benne et sondes 3D (RH ProGrain M1 & RH TerraProbe S1)
-- AJOUT : Carte RH plein écran à 3 couches (Humidité de surface, Humidité du sol, Mes champs) avec détection des parcelles fusionnées/personnalisées et préchargement en deux phases
-- AJOUT : Gyroscope 3D universel de nivellement en pente (roulis/tangage séparés) et hystérésis de jalonnage (anticipation jusqu'à 9 m) pour le régulateur adaptatif
-- AMÉLIORATION : Courbe d'équilibre du bourrage, paramètres ESC réorganisés en sections thématiques, Champs de la ferme repensés avec Dossier de champ (paille & contrats), terminologie unifiée, aide ESC 13 pages et 27 langues (827 clés)
-- SUPPRESSION : Retrait des options de dépôt de tas lors de l'inversion et du bourrage des ouvriers IA (les ouvriers IA sont désormais immunisés)
-- CORRECTION : Comptabilisation retardée de la trémie, charge broyeur sorgho/tournesol & physique multi-cultures, capteur d'humidité actif uniquement en récolte, largeur pick-up, fermeture Esc/raccourci unifiée, garde-fous réseau MP et conformité TestRunner
+Changelog 1.6.6.0-beta-5 :
+- AJOUT : Physique asymétrique couplée & retour à otons, Qualité & classement silo (Classes 1-4), stratégies Tier 4/Auto-Trim/Anti-Slug, sur-séchage & gel, charge vis de vidange, Progression Capteurs et API externe d'humidité
+- AJOUT : Animations inversées & effets natifs culture/poussière (RShift+B), Carte RH GPU LUT 8 bits à bordures uniformes (2 m / 4 m sur cartes 4x+) et sondes 3D D1 à maintien avec scanner de silo multi-cultures
+- AMÉLIORATION : Courbe de bourrage rééquilibrée (zone morte >=103%), Terminal OEM 4 onglets (802x640), architecture RH_* pure avec version centralisée, régulateur 2 modes, aide ESC 14 pages et 27 langues (832 clés)
+- CORRECTION : Rendu Metal macOS barres/séparateurs, alias au rechargement, performances HUD/carte & stabilité MP
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     </description>

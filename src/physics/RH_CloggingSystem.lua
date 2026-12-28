@@ -192,11 +192,19 @@ function RH_CloggingSystem:update(
         return
     end
 
+    if self.isPlayerReversing then
+        if (speedKmh or 0) >= 1.2 or self.clogLevel <= 0.0 then
+            self.isPlayerReversing = false
+            self.isActivelyReversing = false
+        end
+    end
+
     -- Player holding RH_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host & MP
     if self.isPlayerReversing and (speedKmh or 0) < 1.2 and self.clogLevel > 0.0 then
         local canClearHard = (cloggingMode == RH_CloggingSystem.MODE_REVERSE)
         if self.clogState == RH_CloggingSystem.STATE_BLOCKED and not canClearHard then
             -- Realistic mode: hard blockage stays locked at 100% until cleared manually on foot (RShift+C)
+            self.isPlayerReversing = false
             return
         else
             self.isActivelyReversing = true
@@ -231,7 +239,12 @@ function RH_CloggingSystem:update(
         return
     end
 
-    local headerTurnedOn = (isCutterTurnedOn ~= nil) and (isCutterTurnedOn == true) or (isCutterOn == true)
+    local headerTurnedOn
+    if isCutterTurnedOn ~= nil then
+        headerTurnedOn = (isCutterTurnedOn == true)
+    else
+        headerTurnedOn = (isCutterOn == true)
+    end
 
     -- Smooth mass flow for surge detection
     local safeMass = math.max(0.0, massKgS or 0.0)

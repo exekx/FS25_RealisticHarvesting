@@ -130,9 +130,6 @@ local function captureEffectForwardSpeed(effect)
     if type(runtimeSpeed) == "number" and math.abs(runtimeSpeed) > ZERO_EPS then
         effect._rhForwardEffectSpeedScale = runtimeSpeed
     end
-    if type(effect.speedScale) == "number" and math.abs(effect.speedScale) > ZERO_EPS then
-        effect._rhForwardSpeedScale = effect.speedScale
-    end
 end
 
 local function captureVisualState(cutter, cutterSpec, rhCutterSpec)
@@ -302,6 +299,18 @@ local function applyReverseSpeed(effect, factor)
         local revSpeed = -forwardSpeed * factor
         effect._rhReverseSpeed = revSpeed
         effect.effectSpeedScale = revSpeed
+        if effect._rhOriginalSpeedScale ~= nil then
+            effect.speedScale = effect._rhOriginalSpeedScale
+            effect._rhOriginalSpeedScale = nil
+        end
+        if effect._rhOriginalLastVehicleSpeed ~= nil then
+            if effect.setLastVehicleSpeed ~= nil then
+                effect:setLastVehicleSpeed(effect._rhOriginalLastVehicleSpeed)
+            else
+                effect.lastVehicleSpeed = effect._rhOriginalLastVehicleSpeed
+            end
+            effect._rhOriginalLastVehicleSpeed = nil
+        end
         effect._rhFreezeMotion = false
         effect._rhFreezeApplied = false
         effect._rhFreezePriming = false

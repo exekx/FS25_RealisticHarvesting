@@ -34,14 +34,14 @@ function RH_SettingsSyncEvent:writeStream(streamId, connection)
                 local iv = self[key]
                 streamWriteUInt8(streamId, (type(iv) == "number") and iv or 1)
             else
-                streamWriteBool(streamId, self[key])
+                streamWriteBool(streamId, self[key] == true)
             end
         end
     end
 end
 
 function RH_SettingsSyncEvent:readStream(streamId, connection)
-    self.settingName = streamReadString(streamId)
+    self.settingName = streamReadString(streamId) or ""
     for _, key in ipairs(RH_SettingsManager.SERVER_SETTINGS) do
         if self.settingName == "" or self.settingName == key then
             if integerSettings[key] then

@@ -547,8 +547,19 @@ end
 -- EN: Clean up cursor, camera states, and audio when leaving the vehicle.
 -- UA: Очищаємо стани курсора, камери та звуків при виході з транспортного засобу.
 function RH_Combine:onLeaveVehicle(wasEntered)
+    if self.isServer and self.spec_rh_Combine ~= nil and self.spec_rh_Combine.cloggingSystem ~= nil then
+        if self.spec_rh_Combine.cloggingSystem.isPlayerReversing == true then
+            self.spec_rh_Combine.cloggingSystem:setPlayerReversing(self, false)
+            RH_Combine.syncCloggingData(self, self.spec_rh_Combine)
+            RH_Combine.raiseDataDirty(self)
+        end
+    end
     if self.isClient then
         local spec_rh = self.spec_rh_Combine
+        local wasReversing = spec_rh ~= nil and (
+            spec_rh.isHoldingReverseFeeder == true
+            or (spec_rh.cloggingSystem ~= nil and spec_rh.cloggingSystem.isPlayerReversing == true)
+        )
         if spec_rh then
             spec_rh.isHoldingReverseFeeder = false
             if spec_rh.samples and g_soundManager then
@@ -559,7 +570,7 @@ function RH_Combine:onLeaveVehicle(wasEntered)
         end
         if g_server ~= nil and spec_rh and spec_rh.cloggingSystem then
             spec_rh.cloggingSystem:setPlayerReversing(self, false)
-        elseif g_client and g_client:getServerConnection() and spec_rh and spec_rh.cloggingSystem and spec_rh.cloggingSystem.isPlayerReversing then
+        elseif g_client and g_client:getServerConnection() and wasReversing then
             g_client:getServerConnection():sendEvent(RH_ClogActionEvent.new(self, RH_ClogActionEvent.ACTION_SET_REVERSING, false))
         end
 

@@ -57,12 +57,19 @@ end
 RH_FieldOwnership.hasFarmManagementRights = hasFarmManagementRights
 
 function RH_HarvestTracker:getOwnedFieldIds(farmId)
-    local farm = self:getFarmData(farmId or 1)
+    local targetFarm = farmId
+    if targetFarm == nil then
+        targetFarm = (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId()) or 1
+    end
+    if targetFarm <= 0 or (FarmManager ~= nil and targetFarm == FarmManager.SPECTATOR_FARM_ID) then
+        return {}
+    end
+    local farm = self:getFarmData(targetFarm)
     local ownedIds = {}
     local ownedFarmlands = {}
     if g_farmlandManager then
         if g_farmlandManager.getOwnedFarmlandIdsByFarmId then
-            local ids = g_farmlandManager:getOwnedFarmlandIdsByFarmId(farmId or 1)
+            local ids = g_farmlandManager:getOwnedFarmlandIdsByFarmId(targetFarm)
             if ids then
                 for _, id in pairs(ids) do
                     if type(id) == "number" and id > 0 then
@@ -78,7 +85,7 @@ function RH_HarvestTracker:getOwnedFieldIds(farmId)
                 if (not owner or owner == 0) and g_farmlandManager.getFarmlandOwner then
                     owner = g_farmlandManager:getFarmlandOwner(fmlId)
                 end
-                if owner == (farmId or 1) then
+                if owner == targetFarm then
                     ownedFarmlands[fmlId] = true
                     ownedIds[fmlId] = true
                 end
@@ -224,7 +231,13 @@ function RH_HarvestTracker.isFieldOwnedByFarm(fieldId, farmId)
     if not fieldId or fieldId == 0 then
         return nil
     end
-    local farm = farmId or 1
+    local farm = farmId
+    if farm == nil then
+        farm = (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId()) or 1
+    end
+    if farm <= 0 or (FarmManager ~= nil and farm == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
     if fieldId < 0 then
         local scanner = g_realisticHarvestManager and g_realisticHarvestManager.fieldScanner
         if scanner ~= nil then
@@ -282,7 +295,13 @@ end
 ---@return boolean isContract
 function RH_HarvestTracker.isContractField(fieldId, farmId)
     if not fieldId or fieldId <= 0 then return false end
-    local farm = farmId or 1
+    local farm = farmId
+    if farm == nil then
+        farm = (RH_Api and RH_Api.getActiveFarmId and RH_Api.getActiveFarmId()) or 1
+    end
+    if farm <= 0 or (FarmManager ~= nil and farm == FarmManager.SPECTATOR_FARM_ID) then
+        return false
+    end
 
     -- Farmland ownership check: if our farm owns the farmland, it is never a contract
     if g_farmlandManager then

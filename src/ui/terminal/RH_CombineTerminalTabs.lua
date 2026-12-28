@@ -353,7 +353,11 @@ function RH_CombineTerminalView.drawRunTab(gui, spec, memory, orderedParams, mac
             local spd = (gui.activeVehicle.getLastSpeed and gui.activeVehicle:getLastSpeed()) or 0
             if spd >= 1.2 then return end
             local ev = RH_ClogActionEvent.new(gui.activeVehicle, RH_ClogActionEvent.ACTION_SET_REVERSING, not isReversing)
-            if g_server then ev:run(nil) else g_client:getServerConnection():sendEvent(ev) end
+            if g_server then
+                ev:run(nil)
+            elseif g_client and g_client:getServerConnection() then
+                g_client:getServerConnection():sendEvent(ev)
+            end
         end, isWarn and C_FILL.amberBg or C_FILL.btnBg, isWarn and C_FILL.amberBrd or C_FILL.btnBrd, isWarn and C_TXT.amber or C_TXT.text, 10.5, fScale,
             isWarn and C_FILL.amberHover or C_FILL.btnHover, isWarn and C_FILL.amber or C_FILL.btnHoverBrd, C_TXT.white)
     else

@@ -660,9 +660,14 @@ function RH_Combine.getIsCutterWorking(self)
             if isLowered then
                 isAnyCutterLowered = true
             end
-            local isTurned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
-                or (spec_combine and spec_combine.isThreshing)
-                or (self.getIsTurnedOn and self:getIsTurnedOn())
+            local isTurned
+            if cutter ~= self and cutter.getIsTurnedOn ~= nil then
+                isTurned = (cutter:getIsTurnedOn() == true)
+            else
+                isTurned = (cutter.getIsTurnedOn and cutter:getIsTurnedOn() == true)
+                    or (spec_combine and spec_combine.isThreshing)
+                    or (self.getIsTurnedOn and self:getIsTurnedOn())
+            end
 
             if (isLowered and isTurned) or (hasRecentCut and isTurned) then
                 cutterIsTurnedOn = true

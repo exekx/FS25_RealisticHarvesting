@@ -724,7 +724,7 @@ function RH_HarvestHistoryMoistureMap:refreshCursorReadout()
         return
     end
 
-    local mStep = mapMgr.step or 4.0
+    local mStep = mapMgr.cellSize or 4.0
     local mGx = math.floor((wx + halfSize) / mStep)
     local mGz = math.floor((wz + halfSize) / mStep)
     local mKey = string.format("m:%d:%d:%d:%d", self.activeLayer or 1, mGx, mGz, mapMgr.lastBakeTimeMs or 0)

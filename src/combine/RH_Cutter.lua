@@ -51,11 +51,14 @@ function RH_Cutter.applyAnimationNodesMode(nodes, mode, isVehicleTurnedOn)
             local anim = nodes[i]
             if anim ~= nil then
                 local nodeName = (anim.rootNode ~= nil and getName ~= nil) and getName(anim.rootNode) or nil
-                if not isExcludedKnifeName(nodeName) then
-                    if not anim._rhSpeedFuncSaved then
-                        anim._rhOrigSpeedFunc = anim.speedFunc
-                        anim._rhSpeedFuncSaved = true
-                    end
+                local isShake = (ShakeAnimation ~= nil and anim.isa ~= nil and anim:isa(ShakeAnimation))
+                if not anim._rhSpeedFuncSaved then
+                    anim._rhOrigSpeedFunc = anim.speedFunc
+                    anim._rhSpeedFuncSaved = true
+                end
+                if isExcludedKnifeName(nodeName) or isShake then
+                    anim.speedFunc = stoppedNodeSpeedFunc
+                else
                     anim.speedFunc = reverseNodeSpeedFunc
                 end
             end
@@ -177,7 +180,7 @@ local function installGlobalCutterHooks()
         TurnOnVehicle.onUpdate = Utils.appendedFunction(
             TurnOnVehicle.onUpdate,
             function(self)
-                if self == nil or self.spec_rh_Cutter == nil or self.spec_cutter == nil then
+                if self == nil or not self.isClient or self.spec_rh_Cutter == nil or self.spec_cutter == nil then
                     return
                 end
                 local isClogged, isReversing, combine = getAttachedCombineState(self)
@@ -318,6 +321,10 @@ function RH_Cutter.restoreTurnedOnReelPhase(vehicle)
         local name = anim ~= nil and anim.name or nil
         if name ~= nil and anim._rhOrigSpeed ~= nil then
             if isVehicleTurnedOn then
+                if vehicle.playAnimation ~= nil and vehicle.getIsAnimationPlaying ~= nil and not vehicle:getIsAnimationPlaying(name) then
+                    local curT = (vehicle.getAnimationTime ~= nil and vehicle:getAnimationTime(name)) or 0.0
+                    vehicle:playAnimation(name, anim._rhOrigSpeed, curT, true, false)
+                end
                 vehicle:setAnimationSpeed(name, anim._rhOrigSpeed)
             else
                 vehicle:setAnimationSpeed(name, 0)

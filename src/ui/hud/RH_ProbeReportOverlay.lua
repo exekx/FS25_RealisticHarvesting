@@ -187,7 +187,7 @@ function RH_ProbeReportOverlay:isCursorActive()
 end
 
 function RH_ProbeReportOverlay:isScanBlocked()
-    if self.activeReport ~= nil or self._cursorActive == true then
+    if self._cursorActive == true or (self.activeReport ~= nil and self.activeReport.isSilo == true) then
         return true
     end
     return (g_time or 0) < (self._suppressScanUntilMs or 0)
@@ -276,8 +276,8 @@ function RH_ProbeReportOverlay:showReport(reading, durationMs)
             or string.format("<= %.1f%%", pLimit)
 
         local pInstrument = pIsSoilTool
-            and getProbeL10n("rh_probe_hud_soil_title", "RH TERRAPROBE S1")
-            or getProbeL10n("rh_probe_hud_grain_title", "RH PROGRAIN M1")
+            and getProbeL10n("rh_probe_hud_soil_title", "SOIL MOISTURE PROBE")
+            or getProbeL10n("rh_probe_hud_grain_title", "GRAIN MOISTURE METER")
         local pSource = tostring(pageReading.sourceTag or "")
         if pSource == "" then
             pSource = pIsSoil

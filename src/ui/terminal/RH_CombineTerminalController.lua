@@ -162,6 +162,9 @@ function RH_CombineTerminalController.new(modDirectory)
 end
 
 function RH_CombineTerminalController:delete()
+    if self.isOpen and self.close ~= nil then
+        self:close()
+    end
     if self.overlay then
         self.overlay:delete()
         self.overlay = nil

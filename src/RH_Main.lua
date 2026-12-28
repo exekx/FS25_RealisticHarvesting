@@ -91,14 +91,36 @@ source(modDirectory .. "src/ui/history/RH_FleetDataCollector.lua")
 source(modDirectory .. "src/ui/history/frames/RH_HarvestHistoryMoistureMap.lua")
 source(modDirectory .. "src/ui/history/RH_HarvestHistoryGUI.lua")
 source(modDirectory .. "src/integration/RH_ModCompatibility.lua")
+local function getModExportEnv()
+    return (getfenv ~= nil and getfenv(0)) or _G
+end
+
+local function publishApiGlobals(api)
+    if api == nil then return end
+    local env = getModExportEnv()
+    if env ~= nil then
+        env["RH_Api"]  = api
+        env["RH_API"]  = api
+        env["RHM_Api"] = api
+        env["RHM_API"] = api
+    end
+    RHM_Api = api
+end
+
+local function clearApiGlobals()
+    local env = getModExportEnv()
+    if env ~= nil then
+        env["RH_Api"]  = nil
+        env["RH_API"]  = nil
+        env["RHM_Api"] = nil
+        env["RHM_API"] = nil
+    end
+    RHM_Api = nil
+end
+
 source(modDirectory .. "src/integration/RH_Api.lua")
 if RH_Api then
-    getfenv(0)["RH_Api"]  = RH_Api
-    getfenv(0)["RH_API"]  = RH_Api
-    -- Legacy API compatibility aliases for external integrations
-    getfenv(0)["RHM_Api"] = RH_Api
-    getfenv(0)["RHM_API"] = RH_Api
-    RHM_Api = RH_Api
+    publishApiGlobals(RH_Api)
 end
 if RH_Settings then
     -- Legacy settings table compatibility alias for external integrations
@@ -279,11 +301,7 @@ end
 --     Створює головний екземпляр менеджера та ініціалізує RH_ProfileManager.
 local function loadMission(mission)
     if RH_Api ~= nil then
-        getfenv(0)["RH_Api"]  = RH_Api
-        getfenv(0)["RH_API"]  = RH_Api
-        getfenv(0)["RHM_Api"] = RH_Api
-        getfenv(0)["RHM_API"] = RH_Api
-        RHM_Api = RH_Api
+        publishApiGlobals(RH_Api)
     end
     if RH_Settings ~= nil then
         RHMSettings = RH_Settings
@@ -303,6 +321,9 @@ end
 --     Destroys the manager and removes the global reference.
 -- UA: Викликається при видаленні місії (вихід з гри, зміна карти).
 --     Знищує менеджер та видаляє глобальне посилання.
+local lastSavedDir = nil
+local lastSavedTime = 0
+
 local function unload()
     if RH_DiagnosticTool and RH_DiagnosticTool.delete then
         RH_DiagnosticTool:delete()
@@ -311,13 +332,21 @@ local function unload()
         rh:delete()
         rh = nil
         getfenv(0)["g_realisticHarvestManager"] = nil
-        getfenv(0)["RH_API"] = nil
-        getfenv(0)["RH_Api"] = nil
-        getfenv(0)["RHM_API"] = nil
-        getfenv(0)["RHM_Api"] = nil
-        RHM_Api = nil
+        clearApiGlobals()
         RHMSettings = nil
     end
+    if RH_Combine ~= nil then
+        RH_Combine.weedLiveStates = nil
+        RH_Combine.weedMapId = nil
+        RH_Combine.weedFirstChannel = nil
+        RH_Combine.weedNumChannels = nil
+        RH_Combine.weedChannelMask = nil
+    end
+    if RH_Api ~= nil then
+        RH_Api.listeners = {}
+    end
+    lastSavedDir = nil
+    lastSavedTime = 0
 end
 
 -- EN: Called once during type validation by the TypeManager.
@@ -356,9 +385,6 @@ FSBaseMission.delete = Utils.appendedFunction(FSBaseMission.delete, unload)
 
 -- EN: Helper to persist realisticHarvestingData.xml on server or career save using native GIANTS Engine XML API
 -- UA: Допоміжна функція для запису realisticHarvestingData.xml через нативний GIANTS XML API (без блокованих пісочницею copyFile/deleteFile)
-local lastSavedDir = nil
-local lastSavedTime = 0
-
 local function saveRealisticHarvestingData(savegameDirectory)
     if not savegameDirectory or savegameDirectory == "" then return end
     local tracker = (rh and rh.harvestTracker) or (g_realisticHarvestManager and g_realisticHarvestManager.harvestTracker)
@@ -453,13 +479,13 @@ local function onSendInitialClientState(mission, connection)
     local manager = rh or g_realisticHarvestManager
     local tracker = manager and manager.harvestTracker
     if mission and connection and tracker and mission:getIsServer() and not connection:getIsServer() then
-        -- Sync authoritative 3-layer moisture state before settings so moisture telemetry refreshes with live data
-        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
-            manager.moistureSystem:sendInitialStateToClient(connection)
-        end
-        -- Sync active global physics & farm settings
+        -- Sync active global physics & farm settings BEFORE moisture state so client enableMoisture is authoritative
         if manager.settings and RH_SettingsSyncEvent then
             connection:sendEvent(RH_SettingsSyncEvent.new(manager.settings))
+        end
+        -- Sync authoritative 3-layer moisture state after settings so background bake sees live enableMoisture
+        if manager.moistureSystem and manager.moistureSystem.sendInitialStateToClient then
+            manager.moistureSystem:sendInitialStateToClient(connection)
         end
         -- Sync authoritative container & storage crop quality batches
         if manager.grainQualityManager and manager.grainQualityManager.sendInitialStateToClient then

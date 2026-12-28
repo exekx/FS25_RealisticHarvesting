@@ -3,8 +3,8 @@
 -- Realistic Harvesting Mod - FS25 HandTool Specialization for Dual Probes
 -- ============================================================================
 -- Supports two physical handheld instruments configured via XML:
---   mode="grain" : RH ProGrain M1   (standing crop, combine, trailer)
---   mode="soil"  : RH TerraProbe S1 (topsoil moisture, windrow/swath, bale, root digging drag)
+--   mode="grain" : Grain Moisture Meter (standing crop, combine, trailer)
+--   mode="soil"  : Soil Moisture Probe  (topsoil moisture, windrow/swath, bale, root digging drag)
 -- Measurement feedback renders on the rigid 3D instrument LCD and via centered RH popup.
 -- ============================================================================
 
@@ -699,6 +699,9 @@ function RH_HandToolMoistureMeter:performProbeMeasurement()
         r.instrumentMode = spec.mode
         r.valid = false
         r.isContainer = false
+        r.isSilo = false
+        r.isPersistent = false
+        r.siloPages = nil
         r.isExternalSource = false
         r.hasQuality = false
         r.impurityPct = 0.0

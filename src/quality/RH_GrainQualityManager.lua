@@ -270,6 +270,7 @@ function RH_GrainQualityManager.new()
 end
 
 function RH_GrainQualityManager:onMissionLoaded()
+    RH_GrainQualityManager._mTypeCache = {}
     self._storageScanDone = false
     self:rebuildStorageKeyCache()
     self.isMissionReady = true
@@ -345,6 +346,7 @@ function RH_GrainQualityManager:delete()
     self.storageByKey = setmetatable({}, { __mode = "v" })
     self._pendingSales = {}
     self._hasPendingSales = false
+    RH_GrainQualityManager._mTypeCache = {}
 end
 
 function RH_GrainQualityManager:getQualityMode()
