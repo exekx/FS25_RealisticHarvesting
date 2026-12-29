@@ -289,24 +289,6 @@ function RH_Combine.applyGlobalVehicleHooks()
         rh_log("RH [Combine]: Global Drivable.onRegisterActionEvents hook applied.")
         hookedAny = true
     end
-    if drivableSpec and drivableSpec.updateVehiclePhysics and not RH_Combine._drivablePhysicsHooked then
-        drivableSpec.updateVehiclePhysics = Utils.overwrittenFunction(
-            drivableSpec.updateVehiclePhysics,
-            function(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
-                if vehicle == nil or vehicle.spec_rh_Combine ~= nil then
-                    return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
-                end
-                local attSpec = vehicle.spec_attacherJoints
-                if attSpec == nil or attSpec.attachedImplements == nil or #attSpec.attachedImplements == 0 then
-                    return superFunc(vehicle, axisForward, axisSide, doHandbrake, dt)
-                end
-                return RH_Combine.updateVehiclePhysics(vehicle, superFunc, axisForward, axisSide, doHandbrake, dt)
-            end
-        )
-        RH_Combine._drivablePhysicsHooked = true
-        rh_log("RH [Combine]: Global Drivable.updateVehiclePhysics hook applied for trailed/modular carriers.")
-        hookedAny = true
-    end
 
     -- 3. Hook Vehicle.registerActionEvents as context-wrapped fallback
     if Vehicle and Vehicle.registerActionEvents then
@@ -488,6 +470,23 @@ function RH_Combine:actionReverseFeeder(actionName, inputValue, callbackState, i
 
     local isDown = (inputValue or 0) > 0
     if spec.isHoldingReverseFeeder == isDown then
+        if isDown and RH_Combine.canReverseFeederMotion(self) and ((spec.data and spec.data.clogLevel) or 0) > 0 then
+            local cState = (spec.data and spec.data.clogState) or 0
+            if not (cState == 3 and settings and settings.cloggingMode == 3) then
+                if g_server ~= nil then
+                    if spec.cloggingSystem.isPlayerReversing ~= true then
+                        spec.cloggingSystem:setPlayerReversing(self, true)
+                    end
+                elseif g_client and g_client:getServerConnection()
+                    and (spec.data and spec.data.isClogReversing ~= true)
+                    and (g_time or 0) >= (spec._rhNextRevResyncMs or 0) then
+                    spec._rhNextRevResyncMs = (g_time or 0) + 300
+                    g_client:getServerConnection():sendEvent(
+                        RH_ClogActionEvent.new(self, RH_ClogActionEvent.ACTION_SET_REVERSING, true)
+                    )
+                end
+            end
+        end
         return
     end
     spec.isHoldingReverseFeeder = isDown
@@ -500,7 +499,7 @@ function RH_Combine:actionReverseFeeder(actionName, inputValue, callbackState, i
             if g_currentMission and g_currentMission.showBlinkingWarning then
                 g_currentMission:showBlinkingWarning(msg, 2500)
             end
-        elseif ((self.getLastSpeed and self:getLastSpeed()) or 0) >= 1.2 and ((spec.data and spec.data.clogLevel) or 0) > 0 then
+        elseif (not RH_Combine.canReverseFeederMotion(self)) and ((spec.data and spec.data.clogLevel) or 0) > 0 then
             local msg = (g_i18n and g_i18n:hasText("rh_clog_warn_stop_first") and g_i18n:getText("rh_clog_warn_stop_first"))
                 or "Stop the combine completely before reversing the feeder!"
             if g_currentMission and g_currentMission.showBlinkingWarning then

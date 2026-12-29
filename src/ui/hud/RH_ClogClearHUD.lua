@@ -417,16 +417,17 @@ function RH_ClogClearHUD:drawCabReverseIndicator(combine)
     local cState = data.clogState or 0
     local cCause = data.clogCause or 0
     local spd = (combine.getLastSpeed and combine:getLastSpeed()) or 0
+    local canRevMotion = (RH_Combine and RH_Combine.canReverseFeederMotion and RH_Combine.canReverseFeederMotion(combine)) or (spd < 1.2)
     local isReversing = (cLevel > 0) and (
         (data.isClogReversing == true)
-        or (spec.isHoldingReverseFeeder == true and spd < 1.2)
+        or (spec.isHoldingReverseFeeder == true and canRevMotion)
     )
 
     if not isReversing and cState < 2 then
         self._cabReverseActive = false
         return
     end
-    if not isReversing and cState == 2 and spd >= 1.2 then
+    if not isReversing and cState == 2 and not canRevMotion then
         self._cabReverseActive = false
         return
     end

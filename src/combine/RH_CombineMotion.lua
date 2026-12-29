@@ -413,6 +413,41 @@ function RH_Combine.getIsVehicleReversing(vehicle)
     return false
 end
 
+---EN: Returns true when the combine is stationary (< 1.2 km/h) or backing up in reverse,
+---    allowing hydraulic feeder/header reversal without driving forward into standing crop.
+---UA: Повертає true, коли комбайн стоїть (< 1.2 км/год) або здає назад — дозволяє реверс жатки.
+function RH_Combine.canReverseFeederMotion(vehicle)
+    if vehicle == nil then
+        return false
+    end
+    local carrier = (RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(vehicle)) or vehicle
+    local spd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
+    if spd < 0.2 and carrier ~= vehicle and carrier.getLastSpeed then
+        spd = carrier:getLastSpeed() or spd
+    end
+    if spd < 1.2 then
+        return true
+    end
+    local phys = (carrier ~= vehicle and carrier) or vehicle
+    local signedSpd = phys.lastSignedSpeed
+    if signedSpd == nil then
+        signedSpd = vehicle.lastSignedSpeed
+    end
+    local movDir = phys.movingDirection or vehicle.movingDirection or 0
+    local drvDir = (phys.getDrivingDirection and phys:getDrivingDirection())
+        or (vehicle.getDrivingDirection and vehicle:getDrivingDirection()) or 0
+    local isBwd = (phys.getIsDrivingBackward and phys:getIsDrivingBackward())
+        or (vehicle.getIsDrivingBackward and vehicle:getIsDrivingBackward()) or false
+    if isBwd or drvDir < 0 or movDir < 0 or (signedSpd ~= nil and signedSpd < -0.0001) then
+        return true
+    end
+    local _, wantsReverse = RH_Combine.getDriveDirectionIntent(vehicle, nil)
+    if wantsReverse and spd < 3.0 then
+        return true
+    end
+    return false
+end
+
 ---EN: Reliably checks if a cutter/header is truly folded into transport configuration.
 ---    Handles headers whose working foldAnimTime sits within a non-zero [minLimit, maxLimit] band
 ---    (e.g. Ropa RR-XL 9x45 with turnOnFoldMaxLimit=0.1) or harvesters where Foldable controls

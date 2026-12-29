@@ -75,7 +75,9 @@ function RH_ClogActionEvent:run(connection)
             return
         end
         local speedKmh = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
-        if speedKmh > 3.0 or (clogSys.clogState < RH_CloggingSystem.STATE_SLIP_CLUTCH and (clogSys.clogLevel or 0) <= 5.0) then
+        local canRevMotion = (speedKmh <= 3.0)
+            or (RH_Combine ~= nil and RH_Combine.canReverseFeederMotion ~= nil and RH_Combine.canReverseFeederMotion(vehicle) == true)
+        if (not canRevMotion) or (clogSys.clogState < RH_CloggingSystem.STATE_SLIP_CLUTCH and (clogSys.clogLevel or 0) <= 5.0) then
             return
         end
         clogSys:clearBlockage(vehicle)

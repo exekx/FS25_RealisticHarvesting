@@ -192,15 +192,18 @@ function RH_CloggingSystem:update(
         return
     end
 
+    local canRevMotion = ((speedKmh or 0) < 1.2)
+        or (vehicle ~= nil and RH_Combine ~= nil and RH_Combine.canReverseFeederMotion ~= nil
+            and RH_Combine.canReverseFeederMotion(vehicle) == true)
     if self.isPlayerReversing then
-        if (speedKmh or 0) >= 1.2 or self.clogLevel <= 0.0 then
+        if self.clogLevel <= 0.0 or ((not canRevMotion) and (speedKmh or 0) >= 2.5) then
             self.isPlayerReversing = false
             self.isActivelyReversing = false
         end
     end
 
-    -- Player holding RH_REVERSE_FEEDER while stopped: direct server reverse progress for SP/host & MP
-    if self.isPlayerReversing and (speedKmh or 0) < 1.2 and self.clogLevel > 0.0 then
+    -- Player holding RH_REVERSE_FEEDER while stopped or reversing: direct server reverse progress for SP/host & MP
+    if self.isPlayerReversing and canRevMotion and self.clogLevel > 0.0 then
         local canClearHard = (cloggingMode == RH_CloggingSystem.MODE_REVERSE)
         if self.clogState == RH_CloggingSystem.STATE_BLOCKED and not canClearHard then
             -- Realistic mode: hard blockage stays locked at 100% until cleared manually on foot (RShift+C)

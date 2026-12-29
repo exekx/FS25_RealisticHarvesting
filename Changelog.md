@@ -1,5 +1,10 @@
 # Realistic Harvesting - Changelog
 
+Changelog 1.6.6.0-beta-6:
+- CHANGED: Removed the permanent wheel/handbrake lock after a `100%` hard blockage — combines still disengage cruise control and brake to a stop once when jamming, after which the vehicle can be driven freely (e.g. to back out of the crop) while both the combine thresher and attached header remain locked until cleared (`Right Shift + B` or on foot `Right Shift + C`).
+- ADDED: Allowed hydraulic feeder/header reversal (`Right Shift + B` and OEM Terminal Reverse button) while backing up at any reverse speed via direct physical reverse-motion detection (`RH_Combine.canReverseFeederMotion`), with automatic hold re-sync when transitioning from braking into reverse.
+- FIXED: Blocked header restart (`RH_Cutter:getCanBeTurnedOn`) while the combine is jammed at `100%` so neither the thresher nor the header can be turned on before clearing the blockage.
+
 Changelog 1.6.6.0-beta-5:
 - CHANGED: Renamed both 3D handheld moisture probes across code, metadata, documentation, and all 27 languages to clear localized names (Grain Moisture Meter & Soil Moisture Probe), and synchronized README.md, ROADMAP.md, modDesc.xml, and 27-language translations (832 keys) with actual v1.6.6.0-beta-5 physics and UI.
 - IMPROVED: Reworked `RH Map` (`Surface Moisture` / `Soil Moisture`) onto an 8-bit (`255`-bin) adaptive static `BitVectorMap` with instant GPU LUT recoloring (`0` Lua cell loops on weather/hour shifts, `0` idle background cost while menu is closed, live `500 ms` updates while open), refreshed linear-RGB palettes, and 1-pass 8-neighbor grid-topology `My Fields` borders (exact uniform `2 m` border width on all sides).

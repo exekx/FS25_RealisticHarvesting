@@ -350,8 +350,9 @@ function RH_CombineTerminalView.drawRunTab(gui, spec, memory, orderedParams, mac
         local isWarn = (clogLvl >= 35)
         drawOemButton(gui, 422, 432, 348, 34, revLbl, function()
             if not gui.activeVehicle or not RH_ClogActionEvent then return end
-            local spd = (gui.activeVehicle.getLastSpeed and gui.activeVehicle:getLastSpeed()) or 0
-            if spd >= 1.2 then return end
+            local canRev = (RH_Combine and RH_Combine.canReverseFeederMotion and RH_Combine.canReverseFeederMotion(gui.activeVehicle))
+                or (((gui.activeVehicle.getLastSpeed and gui.activeVehicle:getLastSpeed()) or 0) < 1.2)
+            if not canRev then return end
             local ev = RH_ClogActionEvent.new(gui.activeVehicle, RH_ClogActionEvent.ACTION_SET_REVERSING, not isReversing)
             if g_server then
                 ev:run(nil)

@@ -1,7 +1,7 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
 [![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![In Development](https://img.shields.io/badge/in_development-v1.6.6.0--beta--5-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![In Development](https://img.shields.io/badge/in_development-v1.6.6.0--beta--6-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -20,14 +20,14 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
 | **Released (`main`)** | `v1.0.0.0` → `v1.6.5.4` (`2026-01-19` – `2026-12-19`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & 27 languages | ✅ Released |
-| **Active Development** | `v1.6.6.0-beta-5` (`dev-1.6.6.0`) | Coupled asymmetric threshing & tailings, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), Tier 4 Strategies/`Auto-Trim`/`Anti-Slug`, Over-Dry & Frozen soil physics, External Moisture API, GPU LUT `RH Map`, reverse header/feeder animations & visuals, realistic clogging rebalance (`>=103%`), pure `RH_*` refactor & HUD polish | 🚧 In Beta |
+| **Active Development** | `v1.6.6.0-beta-6` (`dev-1.6.6.0`) | Coupled asymmetric threshing & tailings, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), Tier 4 Strategies/`Auto-Trim`/`Anti-Slug`, Over-Dry & Frozen soil physics, External Moisture API, GPU LUT `RH Map`, reverse header/feeder animations & visuals, realistic clogging rebalance (`>=103%`), pure `RH_*` refactor & HUD polish | 🚧 In Beta |
 | **Planned — Short-Term** | `v1.6.6+` (Moisture Phase 2 — Remaining) | Tree-line / forest-belt shade microclimate scanner & extended moisture analytics in `Shift+J` | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+ / v1.7.0` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Profiles & Sieve Leveling) | Internal 3D/4D self-leveling shoe detection for rigid combines & brand/model flow curves | 🔮 Planned |
 
 ---
 
-## 🚧 Active Beta Highlights (`v1.6.6.0-beta-1` → `beta-5`)
+## 🚧 Active Beta Highlights (`v1.6.6.0-beta-1` → `beta-6`)
 - [x] **Coupled 2-Stage Asymmetric Threshing & Tailings Return (`0–100%`):** Directional separation/cleaning/tailings trade-offs, subtle factory `Base` ticks (static green slider boxes removed), and unified 4-tab OEM Terminal (`Harvest` / `Settings` / `Systems` / `Profiles`) with Tier 3+ live `+/-` Advisor.
 - [x] **End-to-End Crop Quality & Elevator Grading (`Class 1–4`):** Volume-weighted tracking of Impurity, Damage, and Moisture across hoppers, trailers, silos, and trains (`+5% / 0% / -8% / -16%` tariffs in `Full (Pricing)` mode, 3-layer contract shielding, zero double-penalization with external moisture providers).
 - [x] **Tier 4 Automation Strategies, `Auto-Trim` & `Anti-Slug`:** `Balanced` / `Quality` / `Max Output` strategies, optional `Auto-Trim` (`1.5 s` player / `2.5 s` AI stepped micro-trimming with `±2%` deadband), and optional `Anti-Slug` throttling from `20%` clog (both OFF by default).

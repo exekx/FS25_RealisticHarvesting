@@ -141,10 +141,12 @@ local function getAttachedCombineState(cutter)
     local spd = (combine.getLastSpeed and combine:getLastSpeed()) or 0
     local isClogged = (cState == 3) or (cLevel >= 100.0)
     local reverseLocked = isClogged and not RH_Cutter.canReverseHardBlockage()
+    local canRevMotion = (RH_Combine ~= nil and RH_Combine.canReverseFeederMotion ~= nil
+        and RH_Combine.canReverseFeederMotion(combine) == true) or (spd < 1.2)
     local isReversing = (not reverseLocked) and (cLevel > 0) and (
         (spec.data and spec.data.isClogReversing == true)
         or (spec.cloggingSystem and spec.cloggingSystem.isActivelyReversing == true)
-        or (spec.isHoldingReverseFeeder == true and spd < 1.2)
+        or (spec.isHoldingReverseFeeder == true and canRevMotion)
     )
     return isClogged, isReversing, combine, spec
 end
@@ -208,6 +210,7 @@ function RH_Cutter.registerFunctions(vehicleType)
 end
 
 function RH_Cutter.registerOverwrittenFunctions(vehicleType)
+    SpecializationUtil.registerOverwrittenFunction(vehicleType, "getCanBeTurnedOn", RH_Cutter.getCanBeTurnedOn)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsWorkAreaActive", RH_Cutter.getIsWorkAreaActive)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsSpeedRotatingPartActive", RH_Cutter.getIsSpeedRotatingPartActive)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsRandomlyMovingPartActive", RH_Cutter.getIsRandomlyMovingPartActive)
@@ -220,6 +223,25 @@ function RH_Cutter.registerEventListeners(vehicleType)
     SpecializationUtil.registerEventListener(vehicleType, "onPostAttach", RH_Cutter)
     SpecializationUtil.registerEventListener(vehicleType, "onPreDetach", RH_Cutter)
     SpecializationUtil.registerEventListener(vehicleType, "onDelete", RH_Cutter)
+end
+
+function RH_Cutter:getCanBeTurnedOn(superFunc)
+    local isClogged = getAttachedCombineState(self)
+    if isClogged then
+        if self.isClient and g_currentMission and g_currentMission.showBlinkingWarning
+            and self.getIsActiveForInput and self:getIsActiveForInput(true) then
+            local settings = g_realisticHarvestManager and g_realisticHarvestManager.settings
+            local isRealistic = settings and settings.cloggingMode == 3
+            local key = isRealistic and "rh_clog_warn_blocked_foot" or "rh_clog_warn_blocked_reverse"
+            local fallback = isRealistic
+                and "Thresher jammed! Exit cab and clear feeder manually!"
+                or "Thresher jammed! Hold RShift+B to reverse feeder!"
+            local msg = (g_i18n and g_i18n:hasText(key) and g_i18n:getText(key)) or fallback
+            g_currentMission:showBlinkingWarning(msg, 2500)
+        end
+        return false
+    end
+    return superFunc(self)
 end
 
 function RH_Cutter:getIsWorkAreaActive(superFunc, workArea)

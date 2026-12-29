@@ -35,13 +35,12 @@ function RH_Combine.updateFeederReverseAnimations(vehicle, spec)
     local sys = spec.cloggingSystem
     local cState = (sys and sys:getState()) or (spec.data and spec.data.clogState) or 0
     local cLevel = (sys and sys:getLevel()) or (spec.data and spec.data.clogLevel) or 0
-    local spd = (vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0
     local isClogged = (cState == 3) or (cLevel >= 100.0)
     local reverseLocked = isClogged and not RH_Cutter.canReverseHardBlockage()
     local isReversing = (not reverseLocked) and (cLevel > 0) and (
         (spec.data and spec.data.isClogReversing == true)
         or (sys and sys.isActivelyReversing == true)
-        or (spec.isHoldingReverseFeeder == true and spd < 1.2)
+        or (spec.isHoldingReverseFeeder == true and RH_Combine.canReverseFeederMotion(vehicle))
     )
 
     local desiredMode = nil
@@ -1030,7 +1029,12 @@ function RH_Combine:onUpdateTick(dt, isActiveForInput, isActiveForInputIgnoreSel
                     if carrierToStop.brake ~= nil then
                         carrierToStop:brake(1.0)
                     end
+                    if carrierToStop.spec_motorized and carrierToStop.spec_motorized.motor then
+                        carrierToStop.spec_motorized.motor:setSpeedLimit(math.huge)
+                    end
                 end
+                spec._rhLastMotorSpeedLimit = nil
+                spec._rhSmoothedMotorLimit = nil
             end
             RH_Combine.raiseDataDirty(self)
         end

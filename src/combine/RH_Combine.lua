@@ -70,7 +70,6 @@ function RH_Combine.registerOverwrittenFunctions(vehicleType)
     safeRegisterOverwrittenFunction("stopThreshing", RH_Combine.stopThreshing)
     safeRegisterOverwrittenFunction("verifyCombine", RH_Combine.verifyCombine)
     safeRegisterOverwrittenFunction("getCanBeTurnedOn", RH_Combine.getCanBeTurnedOn)
-    safeRegisterOverwrittenFunction("updateVehiclePhysics", RH_Combine.updateVehiclePhysics)
 end
 
 -- EN: Registers event listeners for the spec's lifecycle hooks:

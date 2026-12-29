@@ -366,7 +366,7 @@ function RH_Combine.updateClogSounds(vehicle, spec, dt)
         return
     end
 
-    local isReversing = (data.isClogReversing == true) or (spec.isHoldingReverseFeeder == true and ((vehicle.getLastSpeed and vehicle:getLastSpeed()) or 0) < 1.2)
+    local isReversing = (data.isClogReversing == true) or (spec.isHoldingReverseFeeder == true and RH_Combine.canReverseFeederMotion(vehicle))
 
     -- Trigger one-shot jam thud on transition into STATE_BLOCKED
     if clogState == 3 and (spec._prevClientClogState or 0) < 3 and samples.clogJam then
