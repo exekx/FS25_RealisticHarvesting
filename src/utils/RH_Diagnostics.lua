@@ -516,7 +516,7 @@ function RH_DiagnosticTool:collectHarvesters()
                 slopeLeveling = (calc and calc.isSlopeLevelingActive == true) or false,
                 slopeSrc = (calc and calc.slopeBodySource) or "root",
                 cutterDmg = ((calc and calc.lastCutterDamage) or (spec.data and spec.data.cutterDamage) or 0) * 100,
-                combineDmg = ((calc and calc.lastCombineDamage) or (spec.data and spec.data.combineDamage) or 0) * 100,
+                combineDmg = (RH_Api.getProviderWearAmount(veh) or (calc and calc.lastCombineDamage) or (spec.data and spec.data.combineDamage) or 0) * 100,
                 cutterWearLoss = (calc and calc.cutterWearLoss) or (spec.data and spec.data.cutterWearLoss) or 0,
                 combineWearLoss = (calc and calc.combineWearLoss) or (spec.data and spec.data.combineWearLoss) or 0,
                 isSwath = (veh.spec_combine and veh.spec_combine.isSwathActive == true),

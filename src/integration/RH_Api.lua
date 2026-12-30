@@ -1317,7 +1317,8 @@ end
 ---    The provider is a table of optional functions, each called with the combine and returning nil to keep RH's own value:
 ---    getWearLoss(vehicle): grain lost to the wear of the machine, in percent, already removed from the yield;
 ---    getEnginePowerHp(vehicle): engine power available now in HP, tuning and power losses included;
----    getPowerDemandFactor(vehicle): factor (1 or more) on the processing power that worn parts demand.
+---    getPowerDemandFactor(vehicle): factor (1 or more) on the processing power that worn parts demand;
+---    getWearAmount(vehicle): wear of the machine as the wear mod shows it to the player, from 0 to 1, shown on RH screens.
 ---UA: Дозволяє моду, що симулює знос техніки, замінити знос, який RH читає з гри.
 ---    Провайдер — таблиця необов'язкових функцій; кожна отримує комбайн і повертає nil, щоб залишити значення RH.
 ---@param provider table|nil nil removes the provider
@@ -1336,6 +1337,21 @@ function RH_Api.getWearProviderValue(name, vehicle)
         return nil
     end
     return provider[name](vehicle)
+end
+
+---EN: Returns the machine wear the registered wear provider shows to the player (0.0 to 1.0), nil without a provider or a value.
+---UA: Повертає знос машини, який зареєстрований провайдер зносу показує гравцеві (0.0 .. 1.0), або nil без провайдера чи значення.
+---@param vehicle table|nil
+---@return number|nil
+function RH_Api.getProviderWearAmount(vehicle)
+    if vehicle == nil then
+        return nil
+    end
+    local wearAmount = RH_Api.getWearProviderValue("getWearAmount", vehicle)
+    if wearAmount == nil then
+        return nil
+    end
+    return math.max(0.0, math.min(1.0, wearAmount))
 end
 
 ---EN: Registers an external moisture provider table used when Moisture Source is set to External Sync.

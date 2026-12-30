@@ -781,7 +781,8 @@ function RH_HarvestHistoryFleet:updateTables()
                                       or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.currentYield) or 0
                     local lastYield = (rhSpec and rhSpec.data and rhSpec.data.lastValidYield)
                                     or (rhSpec and rhSpec.loadCalculator and rhSpec.loadCalculator.lastValidYield) or 0
-                    local damage = (targetHarv.getDamageAmount and targetHarv:getDamageAmount())
+                    local damage = RH_Api.getProviderWearAmount(targetHarv)
+                        or (targetHarv.getDamageAmount and targetHarv:getDamageAmount())
                         or (vehicle.getDamageAmount and vehicle:getDamageAmount()) or 0
 
                     -- Tracker cumulative records for this specific machine instance
