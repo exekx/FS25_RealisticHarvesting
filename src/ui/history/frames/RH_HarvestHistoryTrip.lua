@@ -476,7 +476,8 @@ function RH_HarvestHistoryTrip:updateData()
     end
 
     -- Machine Wear
-    local wearVal = (activeCombine and activeCombine.getDamageAmount and activeCombine:getDamageAmount()) or 0
+    local wearVal = RH_Api.getProviderWearAmount(activeCombine)
+        or (activeCombine and activeCombine.getDamageAmount and activeCombine:getDamageAmount()) or 0
     local wearElem = self.wearDeltaText or self.machineWearText
     if wearElem then
         wearElem:setText(string.format("%.0f%%", wearVal * 100.0))

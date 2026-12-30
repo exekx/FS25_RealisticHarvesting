@@ -622,7 +622,7 @@ addModEventListener(myRhBridge)
 | `getEngineLoad(vehicle)` / `getPowerBreakdown(vehicle)` | Read live engine load (%) and 7-field HP distribution (`pTotal`, `effectiveHp`, `pBase`, `pHeader`, `pProcess`, `pChopper`, `pSoil`). |
 | `getGrainGrade(vehicle)` | Returns current crop quality class (`grade`, `0` = N/A, `1–4`) and elevator price modifier (`priceMod`). |
 | `getContainerQuality(vehicle, fillUnitIdx)` | Returns tracked batch quality table `{ fillType, moisture, impurity, cracked, grade, priceModifier, machineType }`, or `nil`. |
-| `registerWearProvider(provider)` | Replace mechanical wear inputs (`getWearLoss`, `getEnginePowerHp`, `getPowerDemandFactor`). |
+| `registerWearProvider(provider)` | Replace mechanical wear inputs (`getWearLoss`, `getEnginePowerHp`, `getPowerDemandFactor`) and the machine wear shown on RH screens (`getWearAmount`). |
 | `registerEventListener(eventName, callback)` | Subscribe to RH events (`"onOverload"`, `"onCropChanged"`, `"onSettingsChanged"`). |
 
 ---

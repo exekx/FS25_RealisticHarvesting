@@ -661,7 +661,10 @@ local function getMachineWearAndFuel(vehicle)
     if not vehicle then
         return combineWearPct, cutterWearPct, fuelLh
     end
-    if vehicle.getDamageAmount then
+    local providerWear = RH_Api.getProviderWearAmount(vehicle)
+    if providerWear ~= nil then
+        combineWearPct = providerWear * 100
+    elseif vehicle.getDamageAmount then
         combineWearPct = (vehicle:getDamageAmount() or 0) * 100
     end
     if vehicle.spec_cutter and vehicle.getDamageAmount then
