@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>exekx</author>
     <contributors>Squallqt</contributors>
-    <version>1.6.6.0-beta-6</version>
+    <version>1.6.6.0</version>
     <modName>FS25_RealisticHarvesting</modName>
     <title>
         <en>Realistic Harvesting</en>
@@ -25,12 +25,12 @@ Features:
 - Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
 - Full multiplayer sync, native cab dashboard channels (rh.*), 21 actions (13 mappable calibration inputs), 14-page ESC help guide & 27 languages (832 keys)
 
-Changelog 1.6.6.0-beta-6:
-- IMPROVED: Removed permanent wheel lock after 100% jam stop (header & thresher stay locked until cleared) and allowed hydraulic feeder/header reversal (RShift+B) while backing up
+Changelog 1.6.6.0:
 - ADDED: Coupled 2-stage asymmetric threshing & tailings return physics, Crop Quality & Elevator Grading (Class 1-4), Tier 4 Strategies/Auto-Trim/Anti-Slug, Over-Dry & Frozen topsoil physics, Unloading Auger Load, Sensor Progression & Official External Moisture Provider API
-- ADDED: Reverse header/feeder animations & native full-width crop/dust ejection visuals (RShift+B), 8-bit adaptive GPU LUT RH Map with uniform field borders (2 m / 4 m on 4x+ maps), and D1 hold-to-measure 3D probes with persistent multi-crop silo scanner
-- IMPROVED: Rebalanced realistic clogging curve (overload deadband >=103%), unified 4-tab OEM Terminal (802x640), pure RH_* architecture with single-source version resolution, 2-mode Speed Governor, 14-page ESC help guide & 27 languages (832 keys)
-- FIXED: macOS Metal progress-bar/divider rendering, legacy reload aliases, HUD/map performance & MP sync stability
+- ADDED: Reverse header/feeder animations & native full-width crop/dust ejection visuals (RShift+B) with reversal allowed while backing up, 8-bit adaptive GPU LUT RH Map with uniform field borders (2 m / 4 m on 4x+ maps), and hold-to-measure 3D probes (Grain Moisture Meter & Soil Moisture Probe) with persistent multi-crop silo scanner
+- IMPROVED: Removed permanent wheel lock after 100% jam stop (header & thresher stay locked until cleared), rebalanced realistic clogging curve (overload deadband >=103%), unified 4-tab OEM Terminal (802x640), pure RH_* architecture with single-source version resolution, 2-mode Speed Governor, 14-page ESC help guide & 27 languages (832 keys)
+- REMOVED: Legacy Classic Tablet renderer, terminalStyle setting & Classic speed governor mode
+- FIXED: Non-standard display scaling progress-bar/divider rendering, mission-reload cleanup & API aliases, HUD/map performance, Dedicated Server/rejoin stability, spectator isolation & MP sync parity
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></en>
 <de><![CDATA[Macht die Ernte zu einer echten Agrarsimulation, bei der Motorlast, Arbeitsgeschwindigkeit, Kornverluste, Kornqualität, Feuchtigkeit und Verstopfungen dynamisch auf Durchsatz, Gelände, Unkraut und Kalibrierung reagieren.
@@ -48,12 +48,12 @@ Funktionen:
 - Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
 - Voller Multiplayer-Sync, native Kabinen-Kanäle (rh.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
 
-Changelog 1.6.6.0-beta-6:
-- VERBESSERT: Dauerhafte Radblockade nach 100%-Stopp entfernt (Schneidwerk & Drescher bleiben bis zur Reinigung gesperrt) und Rücklauf (RShift+B) beim Rückwärtsfahren ermöglicht
+Changelog 1.6.6.0:
 - HINZUGEFÜGT: Gekoppelte asymmetrische Dresch- & Überkehrphysik, Kornqualität & Klassen 1-4, Tier-4-Strategien/Auto-Trim/Anti-Slug, Übertrocknung & Bodenfrost, Entladeschneckenlast, Sensor-Progression & externe Feuchte-Provider-API
-- HINZUGEFÜGT: Rücklauf-Animationen & native Erntegut-/Staubeffekte (RShift+B), 8-Bit-GPU-LUT-RH-Karte mit einheitlichen Feldgrenzen (2 m / 4 m auf 4x+-Karten) sowie D1-Halte-Messsonden mit Mehrkultur-Siloscanner
-- VERBESSERT: Realistische Verstopfungskurve (Totzone >=103%), einheitliches 4-Tab-OEM-Terminal (802x640), reine RH_*-Architektur mit zentraler Versionsquelle, 2-Modi-Regler, 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
-- BEHOBEN: macOS-Metal-Darstellung von Balken/Trennlinien, Reload-Aliase, HUD-/Karten-Performance & MP-Sync-Stabilität
+- HINZUGEFÜGT: Rücklauf-Animationen & native Erntegut-/Staubeffekte (RShift+B) auch beim Rückwärtsfahren, 8-Bit-GPU-LUT-RH-Karte mit einheitlichen Feldgrenzen (2 m / 4 m auf 4x+-Karten) sowie Halte-Messsonden (Kornfeuchtemesser & Bodenfeuchtesonde) mit Mehrkultur-Siloscanner
+- VERBESSERT: Dauerhafte Radblockade nach 100%-Stopp entfernt (Schneidwerk & Drescher bleiben bis zur Reinigung gesperrt), realistische Verstopfungskurve (Totzone >=103%), einheitliches 4-Tab-OEM-Terminal (802x640), reine RH_*-Architektur mit zentraler Versionsquelle, 2-Modi-Regler, 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
+- ENTFERNT: Alter Classic-Tablet-Renderer, terminalStyle-Einstellung & Classic-Geschwindigkeitsregler
+- BEHOBEN: Balken-/Trennlinien-Darstellung bei nicht-standardmäßiger Skalierung, Reload-Bereinigung & API-Aliase, HUD-/Karten-Performance, Dedicated-Server-/Rejoin-Stabilität, Zuschauer-Isolation & MP-Sync-Parität
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></de>
 <fr><![CDATA[Transforme la récolte en une véritable simulation agricole où la charge moteur, la vitesse d'avancement, les pertes de grain, la qualité, l'humidité et le bourrage réagissent dynamiquement au débit, au relief, aux mauvaises herbes et au calibrage.
@@ -71,12 +71,12 @@ Fonctionnalités :
 - Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
 - Synchronisation multijoueur complète, canaux cabine natifs (rh.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 14 pages & 27 langues (832 clés)
 
-Changelog 1.6.6.0-beta-6 :
-- AMÉLIORATION : Suppression du blocage permanent des roues après arrêt à 100 % (barre de coupe et batteur restent bloqués jusqu'au nettoyage) et inversion de la coupe (RShift+B) autorisée en marche arrière
+Changelog 1.6.6.0 :
 - AJOUT : Physique asymétrique couplée & retour à otons, Qualité & classement silo (Classes 1-4), stratégies Tier 4/Auto-Trim/Anti-Slug, sur-séchage & gel, charge vis de vidange, Progression Capteurs et API externe d'humidité
-- AJOUT : Animations inversées & effets natifs culture/poussière (RShift+B), Carte RH GPU LUT 8 bits à bordures uniformes (2 m / 4 m sur cartes 4x+) et sondes 3D D1 à maintien avec scanner de silo multi-cultures
-- AMÉLIORATION : Courbe de bourrage rééquilibrée (zone morte >=103%), Terminal OEM 4 onglets (802x640), architecture RH_* pure avec version centralisée, régulateur 2 modes, aide ESC 14 pages et 27 langues (832 clés)
-- CORRECTION : Rendu Metal macOS barres/séparateurs, alias au rechargement, performances HUD/carte & stabilité MP
+- AJOUT : Animations inversées & effets natifs culture/poussière (RShift+B) autorisés en marche arrière, Carte RH GPU LUT 8 bits à bordures uniformes (2 m / 4 m sur cartes 4x+) et sondes 3D à maintien (Humidimètre à grains & Sonde d'humidité du sol) avec scanner de silo multi-cultures
+- AMÉLIORATION : Suppression du blocage permanent des roues après arrêt à 100 % (barre de coupe et batteur restent bloqués jusqu'au nettoyage), courbe de bourrage rééquilibrée (zone morte >=103%), Terminal OEM 4 onglets (802x640), architecture RH_* pure avec version centralisée, régulateur 2 modes, aide ESC 14 pages et 27 langues (832 clés)
+- SUPPRESSION : Ancien moteur de rendu Classic Tablet, option terminalStyle et mode Classic du régulateur de vitesse
+- CORRECTION : Rendu des barres/séparateurs sur échelles d'affichage non standard, nettoyage au rechargement & alias API, performances HUD/carte, stabilité serveur dédié/reconnexion, isolation spectateur & synchronisation MP
 
 GitHub: https://github.com/exekx/FS25_RealisticHarvesting]]></fr>
     </description>

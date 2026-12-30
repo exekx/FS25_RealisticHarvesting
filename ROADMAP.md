@@ -1,7 +1,6 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
-[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.4-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![In Development](https://img.shields.io/badge/in_development-v1.6.6.0--beta--6-orange?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.6.0-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -19,23 +18,10 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.4` (`2026-01-19` – `2026-12-19`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & 27 languages | ✅ Released |
-| **Active Development** | `v1.6.6.0-beta-6` (`dev-1.6.6.0`) | Coupled asymmetric threshing & tailings, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), Tier 4 Strategies/`Auto-Trim`/`Anti-Slug`, Over-Dry & Frozen soil physics, External Moisture API, GPU LUT `RH Map`, reverse header/feeder animations & visuals, realistic clogging rebalance (`>=103%`), pure `RH_*` refactor & HUD polish | 🚧 In Beta |
+| **Released (`main`)** | `v1.0.0.0` → `v1.6.6.0` (`2026-01-19` – `2026-12-30`) | Core load physics, coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), clogging & reverse visuals, 3-layer moisture, hold-to-measure 3D probes, GPU LUT `RH Map`, Field Dossier, 3D gyroscope, pure `RH_*` architecture & 27 languages | ✅ Released |
 | **Planned — Short-Term** | `v1.6.6+` (Moisture Phase 2 — Remaining) | Tree-line / forest-belt shade microclimate scanner & extended moisture analytics in `Shift+J` | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+ / v1.7.0` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Profiles & Sieve Leveling) | Internal 3D/4D self-leveling shoe detection for rigid combines & brand/model flow curves | 🔮 Planned |
-
----
-
-## 🚧 Active Beta Highlights (`v1.6.6.0-beta-1` → `beta-6`)
-- [x] **Coupled 2-Stage Asymmetric Threshing & Tailings Return (`0–100%`):** Directional separation/cleaning/tailings trade-offs, subtle factory `Base` ticks (static green slider boxes removed), and unified 4-tab OEM Terminal (`Harvest` / `Settings` / `Systems` / `Profiles`) with Tier 3+ live `+/-` Advisor.
-- [x] **End-to-End Crop Quality & Elevator Grading (`Class 1–4`):** Volume-weighted tracking of Impurity, Damage, and Moisture across hoppers, trailers, silos, and trains (`+5% / 0% / -8% / -16%` tariffs in `Full (Pricing)` mode, 3-layer contract shielding, zero double-penalization with external moisture providers).
-- [x] **Tier 4 Automation Strategies, `Auto-Trim` & `Anti-Slug`:** `Balanced` / `Quality` / `Max Output` strategies, optional `Auto-Trim` (`1.5 s` player / `2.5 s` AI stepped micro-trimming with `±2%` deadband), and optional `Anti-Slug` throttling from `20%` clog (both OFF by default).
-- [x] **Over-Dry Shatter & Frozen Topsoil Physics:** Brittle grain shatter/cracking below `minDry`, dry hardpan clod drag (`+0–28%`), and frozen ground digging drag (`+0–50%`) integrated into root-crop `26.0 HP/m` share resistance.
-- [x] **Official External Moisture Provider API (`RH_Api.registerMoistureProvider`):** Priority-sorted registry, `ctx.moistureMode` filtering, channel protection for `soil`/`forage`, fail-fast error handling, and full developer guide.
-- [x] **8-Bit GPU LUT `RH Map` & Uniform Field Borders:** `255`-bin adaptive GPU LUT (`0` idle cost when closed, `500 ms` live updates when open) and uniform `2 m` (`4 m` on `4x+` maps) field borders.
-- [x] **Reverse Header/Feeder Animations & Visuals (`RH_CutterReverseEffect`):** Reversed reels, augers, intake drums, and feeder chains with live-table full-width crop flow vs empty-table dust particles.
-- [x] **Realistic Clogging Rebalance & HUD/Probe Polish:** Pure overload deadband raised to `>=103%`, `Unloading Auger Load`, `Sensor Progression`, `2`-mode Speed Governor (`Classic` removed), dynamic price-scaled electronics tiers (`±10/6/2/0%` AI variance), hold-to-measure D1 3D probes + multi-crop `< N / M >` silo pager, pure `RH_*` module architecture, and single-source `modDesc.xml` version resolution.
 
 ---
 
@@ -69,7 +55,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 ---
 
-## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.5.4`)
+## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.6.0`)
 
 ### Development Eras Summary
 
@@ -78,7 +64,8 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Era 1** | `v1.0.0.0` – `v1.3.2.0` | Jan – Feb 2026 | Core motor load physics, MP settings sync, Yield Monitor, mass-flow model & physical crop loss |
 | **Era 2** | `v1.4.0.0` – `v1.5.4.1` | Mar – Sep 2026 | `Shift+K` Calibration Terminal, 4 electronics tiers, ASABE power-balance model, NEXAT & 27-language handbook |
 | **Era 3** | `v1.6.0.0` – `v1.6.4.3` | Sep – Oct 2026 | `Shift+J` Harvest Records, fleet/field ledger, diurnal moisture, native `rhm_Cutter` spec & root/specialty crops |
-| **Era 4** | `v1.6.5.0` – `v1.6.5.4` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier & 3D gyroscope |
+| **Era 4** | `v1.6.5.0` – `v1.6.5.5` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & DS weather/HUD hotfix |
+| **Era 5** | `v1.6.6.0` | Dec 2026 | Coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), External Moisture API, GPU LUT `RH Map`, reverse animations/visuals & pure `RH_*` architecture |
 
 ---
 
@@ -197,6 +184,23 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 - [x] **Universal 3D Body Gyroscope & Tramline Hysteresis:** Directional `Roll`/`Pitch` slope losses with hillside leveling detection (`AL`), `RHM_Api.getSlopeTelemetry`, and `9.0 m` look-ahead tramline hysteresis in `Adaptive (Look-Ahead)`.
 - [x] **Equilibrium Clogging, Multi-Crop Physics & UX Polish:** Equilibrium clogging curve, removed ground pile drop on reverse and made AI workers immune to clogging, reorganized ESC settings into thematic sections, delayed bunker accounting fix, sorghum/sunflower chopper scaling, `Independent Header Start`, consistent `Esc`/keybind closing (`#92`), post-AI stop telemetry reset fix (`#90`), isolated 2D text render state across all overlays, hardened MP streams & single-bit `dirtyFlag`, **13-page ESC Help Guide**, and **27-language terminology overhaul (`827` keys)**, plus GIANTS TestRunner compliance.
 
+#### `v1.6.5.5` *(2026-12-20)*
+- [x] Fixed missing Mini-HUD on Dedicated Servers and remote multiplayer clients (`isNativeWeatherReady()` forecast sync guard), removed sticky update/draw re-entry latches, and replaced the static `controlledHudHooked` fallback with per-frame `_hudLayerDrawn` checks.
+
 ---
 
-*Note: This roadmap is updated continuously as beta milestones ship and planned features move into active development.*
+### Era 5 — Coupled Physics, Grain Quality, OEM Terminal & Pure RH Architecture (Dec 2026)
+
+#### `v1.6.6.0` *(2026-12-30)*
+- [x] **Coupled 2-Stage Asymmetric Threshing & Tailings Return (`0–100%`):** Directional separation/cleaning/tailings trade-offs, subtle factory `Base` ticks (static green slider boxes removed), read-only `[FACTORY]` presets, `Factory` reset, and unified 4-tab OEM Terminal (`Harvest` / `Settings` / `Systems` / `Profiles`) with Tier 3+ live `+/-` Advisor (legacy Classic Tablet renderer & `terminalStyle` removed).
+- [x] **End-to-End Crop Quality & Elevator Grading (`Class 1–4`):** Volume-weighted tracking of Impurity, Damage, and Moisture across hoppers, trailers, silos, and trains (`+5% / 0% / -8% / -16%` tariffs in `Full (Pricing)` mode, 3-layer contract shielding, zero double-penalization with external moisture providers).
+- [x] **Tier 4 Automation Strategies, `Auto-Trim` & `Anti-Slug`:** `Balanced` / `Quality` / `Max Output` strategies, optional `Auto-Trim` (`±2%` deadband), and optional `Anti-Slug` throttling from `20%` clog (both OFF by default).
+- [x] **Over-Dry Shatter, Frozen Topsoil & Unloading Auger Load:** Brittle grain shatter/cracking below `minDry`, dry hardpan clod drag (`+0–28%`), frozen ground digging drag (`+0–50%` on root-crop `26.0 HP/m` share resistance), and unloading auger PTO load (`~7–10%`).
+- [x] **Official External Moisture Provider API (`RH_Api.registerMoistureProvider`):** Priority-sorted registry (`api > global > grain`), `ctx.moistureMode` filtering, channel protection for `soil`/`forage`, fail-fast error handling, and full developer guide.
+- [x] **8-Bit GPU LUT `RH Map` & Uniform Field Borders:** `255`-bin adaptive GPU LUT (`0` idle cost when closed, `500 ms` live updates when open), refreshed palettes, and uniform `2 m` (`4 m` on `4x+` maps) field borders.
+- [x] **Reverse Header/Feeder Animations, Visuals & Free Driving After Jam:** Reversed reels, augers, intake drums, and feeder chains with live-table full-width crop flow vs empty-table dust particles (`RH_CutterReverseEffect`), free wheel movement after the one-shot `100%` blockage stop (thresher & header stay locked until cleared), and hydraulic feeder reversal (`RShift+B` / OEM button) allowed while backing up at any reverse speed.
+- [x] **Realistic Clogging Rebalance, Pure `RH_*` Architecture & Polish:** Pure overload deadband raised to `>=103%`, `Sensor Progression`, `2`-mode Speed Governor (`Classic` removed), dynamic price-scaled electronics tiers (`±10/6/2/0%` AI variance), hold-to-measure 3D probes (**Grain Moisture Meter** & **Soil Moisture Probe**) + persistent multi-crop `< N / M >` silo scanner, single-source `modDesc.xml` version resolution, non-standard display-scaling HUD fixes, hardened MP/DS sync & spectator isolation, **14-page ESC Help Guide**, and **27 languages (`832` keys)**.
+
+---
+
+*Note: This roadmap is updated as releases ship and planned milestones move into development.*
