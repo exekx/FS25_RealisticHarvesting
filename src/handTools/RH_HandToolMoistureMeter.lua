@@ -1,0 +1,776 @@
+-- ============================================================================
+-- RH_HandToolMoistureMeter.lua
+-- Realistic Harvesting Mod - FS25 HandTool Specialization for Dual Probes
+-- ============================================================================
+-- Supports two physical handheld instruments configured via XML:
+--   mode="grain" : Grain Moisture Meter (standing crop, combine, trailer)
+--   mode="soil"  : Soil Moisture Probe  (topsoil moisture, windrow/swath, bale, root digging drag)
+-- Measurement feedback renders on the rigid 3D instrument LCD and via centered RH popup.
+-- ============================================================================
+
+RH_HandToolMoistureMeter = {}
+
+local modName = g_currentModName
+local modDirectory = g_currentModDirectory
+local SPEC_NAME = "spec_" .. modName .. ".rhMoistureProbe"
+
+local RAYCAST_MASK = bit32.bor(
+    CollisionFlag.VEHICLE or 0,
+    CollisionFlag.DYNAMIC_OBJECT or 0,
+    CollisionFlag.TERRAIN or 0,
+    CollisionFlag.STATIC_OBJECT or 0,
+    CollisionFlag.BUILDING or 0,
+    CollisionFlag.DEFAULT or 0
+)
+
+local SOIL_TYPE_LABELS = {
+    [1] = "rh_probe_soiltype_loamy_sand",
+    [2] = "rh_probe_soiltype_sandy_loam",
+    [3] = "rh_probe_soiltype_loam",
+    [4] = "rh_probe_soiltype_silty_clay",
+}
+
+local MICRO_TAG_L10N = {
+    lowland     = "rh_probe_micro_hollow",
+    hollow      = "rh_probe_micro_hollow",
+    hilltop     = "rh_probe_micro_ridge",
+    ridge       = "rh_probe_micro_ridge",
+    north_slope = "rh_probe_micro_north",
+    south_slope = "rh_probe_micro_south",
+    field_edge  = "rh_probe_micro_edge",
+    flat        = "rh_probe_micro_open",
+    open        = "rh_probe_micro_open",
+}
+
+-- ----------------------------------------------------------------------------
+-- HELPERS
+-- ----------------------------------------------------------------------------
+
+local function getL10n(key, fallback)
+    if g_i18n ~= nil and g_i18n.hasText ~= nil and g_i18n:hasText(key) then
+        return g_i18n:getText(key)
+    end
+    return fallback or key
+end
+
+local function isCutStubbleState(fruitDesc, growthState)
+    if fruitDesc == nil or growthState == nil or growthState <= 0 then
+        return true
+    end
+    if fruitDesc.cutStates ~= nil and fruitDesc.cutStates[growthState] == true then
+        return true
+    end
+    if (fruitDesc.cutState or 0) > 0 and growthState == fruitDesc.cutState then
+        return true
+    end
+    return false
+end
+
+local NON_CROP_GROUND_FILLTYPES = {
+    LIME = true, STONE = true, MANURE = true, LIQUIDMANURE = true, DIGESTATE = true, SLURRY = true,
+    FERTILIZER = true, LIQUIDFERTILIZER = true, HERBICIDE = true, SEEDS = true, SNOW = true,
+    ROAD_SALT = true, SALT = true, WATER = true, MILK = true, DIESEL = true, DEF = true,
+    METHANE = true, ELECTRICCHARGE = true, AIR = true, MINERAL_FEED = true, PIGFOOD = true,
+    FORAGE = true, FORAGE_MIXING = true, TMR = true, SILAGE_ADDITIVE = true, WOOL = true,
+    EGG = true, HONEY = true, WOODCHIPS = true, UNKNOWN = true, EMPTY = true,
+}
+
+local function isProbeableWindrowOrBaleFillType(cropName, isBale)
+    if cropName == nil then
+        return false
+    end
+    local upper = string.upper(tostring(cropName))
+    if NON_CROP_GROUND_FILLTYPES[upper] then
+        return false
+    end
+    if isBale then
+        return true
+    end
+    return upper:find("STRAW", 1, true) ~= nil
+        or upper:find("GRASS", 1, true) ~= nil
+        or upper:find("DRYGRASS", 1, true) ~= nil
+        or upper:find("HAY", 1, true) ~= nil
+        or upper:find("SILAGE", 1, true) ~= nil
+        or upper:find("CHAFF", 1, true) ~= nil
+        or upper:find("ALFALFA", 1, true) ~= nil
+        or upper:find("LUCERNE", 1, true) ~= nil
+        or upper:find("CLOVER", 1, true) ~= nil
+        or upper:find("VETCH", 1, true) ~= nil
+        or upper:find("WINDROW", 1, true) ~= nil
+        or upper:find("SWATH", 1, true) ~= nil
+        or upper:find("_CUT", 1, true) ~= nil
+end
+
+local function resolveCropFillInfo(fillTypeIdx)
+    if fillTypeIdx == nil or fillTypeIdx == FillType.UNKNOWN or g_fillTypeManager == nil then
+        return nil, nil
+    end
+    local ft = g_fillTypeManager:getFillTypeByIndex(fillTypeIdx)
+    if ft == nil then
+        return nil, nil
+    end
+    return ft.name, (ft.title or ft.name)
+end
+
+local function resolveMachineTypeForCrop(cropName, mSys, isPickup)
+    if mSys ~= nil and mSys.resolveMachineTypeForCrop ~= nil and cropName ~= nil then
+        return mSys:resolveMachineTypeForCrop(cropName, isPickup)
+    end
+    if cropName ~= nil then
+        local upper = string.upper(cropName)
+        if RH_MoistureSystem ~= nil and RH_MoistureSystem.CROP_PROFILES ~= nil then
+            local prof = RH_MoistureSystem.CROP_PROFILES[upper]
+            if prof ~= nil then
+                if prof.mode == RH_MoistureSystem.MODE_SOIL then
+                    return "root"
+                elseif prof.mode == RH_MoistureSystem.MODE_FORAGE or prof.mode == RH_MoistureSystem.MODE_WINDROW then
+                    return "forage"
+                elseif prof.mode == RH_MoistureSystem.MODE_SURFACE then
+                    return "specialty"
+                end
+            end
+        end
+        if RH_CombineSettingsDatabase ~= nil and RH_CombineSettingsDatabase.crops ~= nil then
+            local dbCrop = RH_CombineSettingsDatabase.crops[upper]
+            if dbCrop ~= nil and dbCrop.machineType ~= nil then
+                return dbCrop.machineType
+            end
+        end
+    end
+    return "grain"
+end
+
+-- ----------------------------------------------------------------------------
+-- SPECIALIZATION REGISTRATION
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter.prerequisitesPresent(specializations)
+    return true
+end
+
+function RH_HandToolMoistureMeter.registerXMLPaths(xmlSchema)
+    xmlSchema:setXMLSpecializationType("RH_HandToolMoistureMeter")
+    xmlSchema:register(XMLValueType.STRING, "handTool.rhMoistureProbe#mode", "Probe operating mode: grain or soil", "grain")
+    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhMoistureProbe#scanDurationMs", "Measurement scan duration in ms", 1200)
+    xmlSchema:register(XMLValueType.FLOAT, "handTool.rhMoistureProbe#maxDistance", "Maximum target raycast distance in meters", 3.5)
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhMoistureProbe#lcdNode", "3D LCD readout text anchor node")
+    xmlSchema:register(XMLValueType.NODE_INDEX, "handTool.rhMoistureProbe#lidNode", "Optional animated screw-down grinding lid node")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "scan")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "complete")
+    SoundManager.registerSampleXMLPaths(xmlSchema, "handTool.rhMoistureProbe.sounds", "invalid")
+    xmlSchema:setXMLSpecializationType()
+end
+
+function RH_HandToolMoistureMeter.registerFunctions(handToolType)
+    SpecializationUtil.registerFunction(handToolType, "startProbeScan", RH_HandToolMoistureMeter.startProbeScan)
+    SpecializationUtil.registerFunction(handToolType, "cancelProbeScan", RH_HandToolMoistureMeter.cancelProbeScan)
+    SpecializationUtil.registerFunction(handToolType, "resolveSamplePoint", RH_HandToolMoistureMeter.resolveSamplePoint)
+    SpecializationUtil.registerFunction(handToolType, "performProbeMeasurement", RH_HandToolMoistureMeter.performProbeMeasurement)
+    SpecializationUtil.registerFunction(handToolType, "sampleGrainTarget", RH_HandToolMoistureMeter.sampleGrainTarget)
+    SpecializationUtil.registerFunction(handToolType, "populateCropReading", RH_HandToolMoistureMeter.populateCropReading)
+    SpecializationUtil.registerFunction(handToolType, "sampleSoilTarget", RH_HandToolMoistureMeter.sampleSoilTarget)
+    SpecializationUtil.registerFunction(handToolType, "playProbeSound", RH_HandToolMoistureMeter.playProbeSound)
+    SpecializationUtil.registerFunction(handToolType, "updateLidPose", RH_HandToolMoistureMeter.updateLidPose)
+    SpecializationUtil.registerFunction(handToolType, "updateProbeLcd3D", RH_HandToolMoistureMeter.updateProbeLcd3D)
+end
+
+function RH_HandToolMoistureMeter.registerEventListeners(handToolType)
+    SpecializationUtil.registerEventListener(handToolType, "onLoad", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onDelete", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onUpdate", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onHeldStart", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onHeldEnd", RH_HandToolMoistureMeter)
+    SpecializationUtil.registerEventListener(handToolType, "onRegisterActionEvents", RH_HandToolMoistureMeter)
+end
+
+-- ----------------------------------------------------------------------------
+-- LIFECYCLE
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter:onLoad(xmlFile)
+    local spec = self[SPEC_NAME]
+    if spec == nil then
+        spec = {}
+        self[SPEC_NAME] = spec
+    end
+
+    local mode = xmlFile:getValue("handTool.rhMoistureProbe#mode", "grain")
+    spec.mode = (mode == "soil") and "soil" or "grain"
+    spec.scanDurationMs = math.max(300, xmlFile:getValue("handTool.rhMoistureProbe#scanDurationMs", 1200))
+    spec.maxDistance = math.max(1.5, xmlFile:getValue("handTool.rhMoistureProbe#maxDistance", 3.5))
+    spec.lcdNode = xmlFile:getValue("handTool.rhMoistureProbe#lcdNode", nil, self.components, self.i3dMappings)
+    spec.lidNode = xmlFile:getValue("handTool.rhMoistureProbe#lidNode", nil, self.components, self.i3dMappings)
+
+    spec.lidClosedX, spec.lidClosedY, spec.lidClosedZ = 0, 0.056, 0.0375
+    if spec.lidNode ~= nil and entityExists(spec.lidNode) then
+        spec.lidClosedX, spec.lidClosedY, spec.lidClosedZ = getTranslation(spec.lidNode)
+    end
+    -- Open idle lid pose: lifted off the threaded spindle & swung gently to upper-left so steel grinding chamber is visible
+    spec.lidOpenX = spec.lidClosedX - 0.044
+    spec.lidOpenY = spec.lidClosedY + 0.044
+    spec.lidOpenZ = spec.lidClosedZ + 0.028
+    spec.lidOpenRx = math.rad(-26.0)
+    spec.lidOpenRy = math.rad(16.0)
+    spec.lidOpenRz = math.rad(26.0)
+    spec.lidReopenState = 0 -- 0=open/idle, 1=holding closed post-scan, 2=unscrewing back to open
+    spec.lidReopenElapsedMs = 0
+    spec.lidHoldDurationMs = 450
+    spec.lidUnscrewDurationMs = 780
+
+    spec.isHeldLocal = false
+    spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
+    spec.scanElapsedMs = 0
+    spec.hasReading = false
+    spec.lastReadTimeMs = 0
+    spec.activateActionEventId = nil
+
+    -- Resolve rigid 3D liquid-crystal mesh display child nodes via RH_ProbeLcd3D
+    spec.lcd3d = RH_ProbeLcd3D.initLcdNodes(spec.lcdNode)
+
+    spec.origPosX, spec.origPosY, spec.origPosZ = 0, 0, 0
+    spec.origRotX, spec.origRotY, spec.origRotZ = 0, 0, 0
+    if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+        spec.origPosX, spec.origPosY, spec.origPosZ = getTranslation(self.graphicalNode)
+        spec.origRotX, spec.origRotY, spec.origRotZ = getRotation(self.graphicalNode)
+    end
+
+    -- Pre-allocated buffers (zero allocations in onUpdate / onDraw)
+    spec._sample = {}
+    spec._rayHit = { hit = false, objectId = 0, x = 0, y = 0, z = 0, dist = 0 }
+    spec.raycastCallback = function(selfTable, hitObjectId, x, y, z, distance)
+        if hitObjectId ~= nil and hitObjectId ~= 0 then
+            selfTable._rayHit.hit = true
+            selfTable._rayHit.objectId = hitObjectId
+            selfTable._rayHit.x = x
+            selfTable._rayHit.y = y
+            selfTable._rayHit.z = z
+            selfTable._rayHit.dist = distance or 0
+            return false
+        end
+        return true
+    end
+
+    spec.reading = {
+        mode = spec.mode,
+        valid = false,
+        title = "",
+        sourceTag = "",
+        statusBadge = "",
+        primaryPct = 0.0,
+        limitPct = 14.5,
+        primaryLabel = "GRAIN MOISTURE",
+        strawPct = 0.0,
+        strawText = "",
+        soilPct = 0.0,
+        soilState = "optimal",
+        soilStateText = "",
+        soilTypeText = "",
+        fieldId = 0,
+        dragPct = 0.0,
+        trendPerHour = 0.0,
+        microText = "",
+        forecastText = "",
+        adviceText = "",
+        severity = 0, -- 0=green, 1=yellow, 2=orange, 3=red
+        isRaining = false,
+        isContainer = false,
+        isSilo = false,
+        sampleTempC = 18.0,
+        isExternalSource = false,
+        hasQuality = false,
+        impurityPct = 0.0,
+        crackedPct = 0.0,
+        grainGrade = 0,
+        qualityPriceMod = 0.0,
+        qualityMachineType = "grain",
+    }
+
+    -- Load dedicated 2D probe audio samples
+    spec.samples = {}
+
+    if self.isClient then
+        local baseDir = self.baseDirectory or modDirectory
+        if g_soundManager ~= nil and g_soundManager.loadSample2DFromXML ~= nil then
+            spec.samples.scan = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "scan", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.complete = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "complete", baseDir, 1, AudioGroup.VEHICLE)
+            spec.samples.invalid = g_soundManager:loadSample2DFromXML(xmlFile, "handTool.rhMoistureProbe.sounds", "invalid", baseDir, 1, AudioGroup.VEHICLE)
+        end
+    end
+
+    if self.isClient then
+        self:updateProbeLcd3D(spec)
+    end
+end
+
+function RH_HandToolMoistureMeter:onDelete()
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    local wasHeldLocal = (spec.isHeldLocal == true)
+    spec.isHeldLocal = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
+    if self.isClient and wasHeldLocal then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:clearScanProgress()
+            probeOv:dismiss()
+        end
+    end
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        g_soundManager:deleteSamples(spec.samples)
+        spec.samples = nil
+    end
+end
+
+function RH_HandToolMoistureMeter:onHeldStart()
+    local player = self:getCarryingPlayer()
+    if player == nil or not player.isOwner then
+        return
+    end
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    spec.isHeldLocal = true
+    spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
+    spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
+    self:updateLidPose(spec, 0.0) -- start cleanly open showing steel grinding chamber
+    self:updateProbeLcd3D(spec)
+
+    local nm = g_realisticHarvestManager and g_realisticHarvestManager.notificationManager
+    if nm ~= nil and nm.triggerEventTutorial ~= nil then
+        nm:triggerEventTutorial(
+            "HANDHELD_PROBE",
+            "rh_tut_probe_title", "MOISTURE & QUALITY PROBE",
+            "rh_tut_probe_msg",
+            "Hold Left Mouse Button to scan standing crops, combine hoppers, trailers, silos, soil, or windrows. The grain meter also reads Quality Class, Trash %, and Cracked % in storage.",
+            0
+        )
+    end
+end
+
+function RH_HandToolMoistureMeter:onHeldEnd()
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    local wasHeldLocal = (spec.isHeldLocal == true)
+    spec.isHeldLocal = false
+    spec.isScanning = false
+    spec.isHoldingActivate = false
+    spec.holdLockUntilRelease = false
+    spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
+
+    if self.isClient and wasHeldLocal then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:clearScanProgress()
+            probeOv:dismiss()
+        end
+    end
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        if spec.samples.scan ~= nil then
+            g_soundManager:stopSample(spec.samples.scan)
+        end
+        if spec.samples.complete ~= nil then
+            g_soundManager:stopSample(spec.samples.complete)
+        end
+        if spec.samples.invalid ~= nil then
+            g_soundManager:stopSample(spec.samples.invalid)
+        end
+    end
+
+    if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+        setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
+        setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
+    end
+    if self.isClient then
+        self:updateLidPose(spec, 1.0) -- seat lid neatly closed when stowed away
+    end
+end
+
+function RH_HandToolMoistureMeter:onRegisterActionEvents()
+    if not self:getIsActiveForInput(true) then
+        return
+    end
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    local _, eventId = self:addActionEvent(
+        InputAction.ACTIVATE_HANDTOOL,
+        self,
+        RH_HandToolMoistureMeter.onActivateAction,
+        true, true, false, true, nil
+    )
+    spec.activateActionEventId = eventId
+    if eventId ~= nil then
+        local textKey = (spec.mode == "soil") and "rh_probe_action_soil" or "rh_probe_action_grain"
+        local fallback = (spec.mode == "soil") and "Sample Soil Moisture (Hold)" or "Measure Grain Moisture (Hold)"
+        g_inputBinding:setActionEventTextPriority(eventId, GS_PRIO_VERY_HIGH)
+        g_inputBinding:setActionEventText(eventId, getL10n(textKey, fallback))
+        g_inputBinding:setActionEventActive(eventId, true)
+    end
+end
+
+function RH_HandToolMoistureMeter:onActivateAction(actionName, inputValue)
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    if inputValue ~= nil and inputValue > 0 then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil and probeOv:isScanBlocked() then
+            spec.holdLockUntilRelease = true
+            return
+        end
+        if spec.holdLockUntilRelease or spec.isScanning then
+            return
+        end
+        spec.isHoldingActivate = true
+        self:startProbeScan()
+    else
+        spec.isHoldingActivate = false
+        spec.holdLockUntilRelease = false
+        if spec.isScanning then
+            self:cancelProbeScan()
+        end
+    end
+end
+
+-- ----------------------------------------------------------------------------
+-- AUDIO & SCAN TRIGGER
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter:playProbeSound(soundType)
+    if not self.isClient then return end
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    local kind = soundType
+    if kind == true then
+        kind = "complete"
+    elseif kind == false or kind == nil then
+        kind = "scan"
+    end
+
+    if g_soundManager ~= nil and spec.samples ~= nil then
+        if spec.samples.scan ~= nil then
+            if kind == "scan" then
+                g_soundManager:stopSample(spec.samples.scan)
+            else
+                g_soundManager:stopSample(spec.samples.scan, 0, 0.05)
+            end
+        end
+        if spec.samples.complete ~= nil then
+            g_soundManager:stopSample(spec.samples.complete)
+        end
+        if spec.samples.invalid ~= nil then
+            g_soundManager:stopSample(spec.samples.invalid)
+        end
+
+        local sample = spec.samples[kind]
+        if sample == nil and kind == "invalid" then
+            sample = spec.samples.complete
+        end
+        if sample ~= nil then
+            g_soundManager:playSample(sample)
+            return
+        end
+    end
+
+    if g_gui ~= nil and g_gui.soundPlayer ~= nil and GuiSoundPlayer ~= nil and GuiSoundPlayer.SOUND_SAMPLES ~= nil then
+        local sampleKey = GuiSoundPlayer.SOUND_SAMPLES.CLICK
+        if sampleKey ~= nil then
+            g_gui.soundPlayer:playSample(sampleKey)
+        end
+    end
+end
+
+function RH_HandToolMoistureMeter:startProbeScan()
+    local spec = self[SPEC_NAME]
+    if spec == nil or spec.isScanning then
+        return
+    end
+    local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+    if probeOv ~= nil then
+        probeOv:dismiss(0)
+        probeOv:setScanProgress(0.0, spec.mode == "soil")
+    end
+    spec.isScanning = true
+    spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
+    self:playProbeSound("scan")
+end
+
+function RH_HandToolMoistureMeter:cancelProbeScan()
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    spec.isScanning = false
+    spec.scanElapsedMs = 0
+    spec.lidReopenState = 0
+    spec.lidReopenElapsedMs = 0
+
+    if g_soundManager ~= nil and spec.samples ~= nil and spec.samples.scan ~= nil then
+        g_soundManager:stopSample(spec.samples.scan)
+    end
+
+    if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+        setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
+        setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
+    end
+    if self.isClient then
+        self:updateLidPose(spec, 0.0)
+        self:updateProbeLcd3D(spec)
+    end
+
+    local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+    if probeOv ~= nil then
+        probeOv:clearScanProgress()
+    end
+end
+
+-- ----------------------------------------------------------------------------
+-- SCREW-DOWN GRINDING LID KINEMATICS (t: 0.0 = open poised, 1.0 = screwed tight)
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter:updateLidPose(spec, t)
+    RH_ProbeLcd3D.updateLidPose(spec, t)
+end
+
+-- ----------------------------------------------------------------------------
+-- UPDATE (LIVE AIM PREVIEW + SCAN & LID ANIMATION, ZERO ALLOCATIONS)
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter:onUpdate(dt)
+    local spec = self[SPEC_NAME]
+    if spec == nil or not spec.isHeldLocal then
+        return
+    end
+
+    if spec.isScanning then
+        if not spec.isHoldingActivate then
+            self:cancelProbeScan()
+            return
+        end
+        spec.scanElapsedMs = spec.scanElapsedMs + dt
+        local progress = math.min(1.0, spec.scanElapsedMs / spec.scanDurationMs)
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil then
+            probeOv:setScanProgress(progress, spec.mode == "soil")
+        end
+
+        if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+            local wave = math.sin(progress * math.pi)
+            if spec.mode == "soil" then
+                setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY - 0.058 * wave, spec.origPosZ - 0.020 * wave)
+                setRotation(self.graphicalNode, spec.origRotX + 0.10 * wave, spec.origRotY, spec.origRotZ)
+            else
+                -- Subtle grinding torque vibration while screwing the lid down (22%..90%)
+                local grindEnv = (progress > 0.22 and progress < 0.90) and math.sin(((progress - 0.22) / 0.68) * math.pi) or 0.0
+                local vib = math.sin(progress * math.pi * 10.0) * 0.0032 * grindEnv
+                setTranslation(self.graphicalNode, spec.origPosX + vib, spec.origPosY + 0.008 * wave, spec.origPosZ)
+                setRotation(self.graphicalNode, spec.origRotX - 0.04 * wave, spec.origRotY, spec.origRotZ + vib * 4.0)
+            end
+        end
+
+        -- Drive 3D LCD scanning chase + progress bars cleanly via scenegraph
+        self:updateProbeLcd3D(spec)
+
+        -- Drive screw-down lid closure smoothly across 0..90% of scan, clamped tight at 90..100%
+        if spec.lidNode ~= nil then
+            local lidT = math.min(1.0, progress / 0.90)
+            self:updateLidPose(spec, lidT)
+        end
+
+        if spec.scanElapsedMs >= spec.scanDurationMs then
+            spec.isScanning = false
+            spec.scanElapsedMs = 0
+            spec.holdLockUntilRelease = true
+            if probeOv ~= nil then
+                probeOv:clearScanProgress()
+            end
+            if self.graphicalNode ~= nil and entityExists(self.graphicalNode) then
+                setTranslation(self.graphicalNode, spec.origPosX, spec.origPosY, spec.origPosZ)
+                setRotation(self.graphicalNode, spec.origRotX, spec.origRotY, spec.origRotZ)
+            end
+            self:performProbeMeasurement()
+            self:playProbeSound(spec.reading.valid and "complete" or "invalid")
+            if probeOv ~= nil then
+                local durMs = (spec.reading.isPersistent == true) and 0 or (spec.reading.valid and 8000 or 4500)
+                probeOv:showReport(spec.reading, durMs)
+            end
+            -- Hold lid closed briefly, then auto-unscrew back open to expose steel chamber
+            if spec.lidNode ~= nil then
+                self:updateLidPose(spec, 1.0)
+                spec.lidReopenState = 1
+                spec.lidReopenElapsedMs = 0
+            end
+        end
+    elseif spec.holdLockUntilRelease then
+        local probeOv = RH_ProbeReportOverlay and RH_ProbeReportOverlay.INSTANCE
+        if probeOv ~= nil and probeOv:isCursorActive() then
+            -- Silo cursor locks player input and may swallow triggerUp; clear lock cleanly so next click works.
+            spec.holdLockUntilRelease = false
+            spec.isHoldingActivate = false
+        end
+    end
+    if not spec.isScanning and spec.lidNode ~= nil and spec.lidReopenState > 0 then
+        spec.lidReopenElapsedMs = spec.lidReopenElapsedMs + dt
+        if spec.lidReopenState == 1 then
+            if spec.lidReopenElapsedMs >= spec.lidHoldDurationMs then
+                spec.lidReopenState = 2
+                spec.lidReopenElapsedMs = 0
+            end
+        elseif spec.lidReopenState == 2 then
+            local p = math.min(1.0, spec.lidReopenElapsedMs / spec.lidUnscrewDurationMs)
+            self:updateLidPose(spec, 1.0 - p)
+            if p >= 1.0 then
+                spec.lidReopenState = 0
+                spec.lidReopenElapsedMs = 0
+            end
+        end
+    end
+end
+
+-- ----------------------------------------------------------------------------
+-- TARGET RESOLUTION & 3-LAYER SAMPLING
+-- ----------------------------------------------------------------------------
+
+function RH_HandToolMoistureMeter:resolveSamplePoint(player, spec)
+    spec._rayHit.hit = false
+    spec._rayHit.objectId = 0
+
+    local px, py, pz = 0, 0, 0
+    local dx, dy, dz = 0, 0, 1
+    local hasRay = false
+
+    if player ~= nil and player.getLookRay ~= nil then
+        local rx, ry, rz, rdx, rdy, rdz = player:getLookRay()
+        if rx ~= nil and rdx ~= nil then
+            px, py, pz = rx, ry, rz
+            dx, dy, dz = rdx, rdy, rdz
+            hasRay = true
+        end
+    end
+
+    if not hasRay and player ~= nil and player.rootNode ~= nil and entityExists(player.rootNode) then
+        px, py, pz = getWorldTranslation(player.rootNode)
+        py = py + 1.45
+        dx, dy, dz = localDirectionToWorld(player.rootNode, 0, -0.25, 1)
+        hasRay = true
+    end
+
+    if hasRay and raycastClosest ~= nil then
+        raycastClosest(px, py, pz, dx, dy, dz, spec.maxDistance, "raycastCallback", spec, RAYCAST_MASK)
+    end
+
+    if spec._rayHit.hit then
+        return spec._rayHit.x, spec._rayHit.y, spec._rayHit.z, spec._rayHit.objectId
+    end
+
+    local tx = px + dx * 1.35
+    local tz = pz + dz * 1.35
+    local ty = (g_currentMission ~= nil and g_currentMission.terrainRootNode ~= nil)
+        and getTerrainHeightAtWorldPos(g_currentMission.terrainRootNode, tx, 0, tz)
+        or py
+    return tx, ty, tz, 0
+end
+
+function RH_HandToolMoistureMeter:performProbeMeasurement()
+    local spec = self[SPEC_NAME]
+    if spec == nil then return end
+
+    local isMoistureEnabled = not (g_realisticHarvestManager ~= nil
+        and g_realisticHarvestManager.settings ~= nil
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+    if not isMoistureEnabled then
+        local r = spec.reading
+        r.mode = spec.mode
+        r.instrumentMode = spec.mode
+        r.valid = false
+        r.isContainer = false
+        r.isSilo = false
+        r.isPersistent = false
+        r.siloPages = nil
+        r.isExternalSource = false
+        r.hasQuality = false
+        r.impurityPct = 0.0
+        r.crackedPct = 0.0
+        r.grainGrade = 0
+        r.qualityPriceMod = 0.0
+        r.qualityMachineType = "grain"
+        r.fieldId = 0
+        r.title = getL10n("rh_probe_disabled_title", "Moisture system disabled")
+        r.sourceTag = "--"
+        r.statusBadge = getL10n("rh_probe_disabled_badge", "OFF")
+        r.primaryPct = 0.0
+        r.limitPct = 0.0
+        r.strawPct = 0.0
+        r.trendPerHour = 0.0
+        r.microText = "--"
+        r.forecastText = getL10n("rh_probe_disabled_hint", "Enable Moisture Simulation in Game Settings")
+        r.adviceText = ""
+        r.severity = 1
+        spec.hasReading = true
+        spec.lastReadTimeMs = g_time or 0
+        self:updateProbeLcd3D(spec)
+        return
+    end
+
+    local player = self:getCarryingPlayer()
+    if player == nil then return end
+
+    local tx, ty, tz, hitObjId = self:resolveSamplePoint(player, spec)
+
+    local mSys = (g_realisticHarvestManager ~= nil and g_realisticHarvestManager.moistureSystem ~= nil)
+        and g_realisticHarvestManager.moistureSystem
+        or nil
+
+    if spec.mode == "soil" then
+        self:sampleSoilTarget(spec, mSys, tx, ty, tz, hitObjId)
+    else
+        self:sampleGrainTarget(spec, mSys, tx, ty, tz, hitObjId)
+    end
+
+    spec.hasReading = true
+    spec.lastReadTimeMs = g_time or 0
+    self:updateProbeLcd3D(spec)
+end
+
+
+RH_HandToolMoistureMeter.UTIL = {
+    SPEC_NAME = SPEC_NAME,
+    SOIL_TYPE_LABELS = SOIL_TYPE_LABELS,
+    MICRO_TAG_L10N = MICRO_TAG_L10N,
+    getL10n = getL10n,
+    isCutStubbleState = isCutStubbleState,
+    isProbeableWindrowOrBaleFillType = isProbeableWindrowOrBaleFillType,
+    resolveCropFillInfo = resolveCropFillInfo,
+    resolveMachineTypeForCrop = resolveMachineTypeForCrop,
+}
+
+function RH_HandToolMoistureMeter:sampleGrainTarget(...)
+    return RH_ProbeGrainSampler.sampleGrainTarget(...)
+end
+
+function RH_HandToolMoistureMeter:populateCropReading(...)
+    return RH_ProbeGrainSampler.populateCropReading(...)
+end
+
+function RH_HandToolMoistureMeter:sampleSoilTarget(...)
+    return RH_ProbeSoilSampler.sampleSoilTarget(...)
+end
+
+function RH_HandToolMoistureMeter:updateProbeLcd3D(spec)
+    RH_ProbeLcd3D.update(spec)
+end

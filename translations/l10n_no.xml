@@ -1,832 +1,837 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD &amp; Visning" />
-        <text name="input_RHM_OPEN_MENU" text="RH: Kalibreringsmeny" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: Slå av/på høste-HUD" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Slå av/på musepeker" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Lukk varsel" />
-        <text name="rhm_hud_load" text="BELASTN." />
-        <text name="rhm_hud_loss" text="TAP" />
-        <text name="rhm_hud_moist" text="FUKT" />
-        <text name="rhm_ai_settings_retained" text="Manuelle innstillinger beholdt" />
-        <text name="rhm_ai_auto_tuned" text="Autojustert" />
-        <text name="rhm_difficulty" text="Vanskelighetsgrad" />
-        <text name="rhm_difficulty_motor" text="Motoreffektgrense" />
-        <text name="rhm_difficulty_motor_short" text="Motorgrense" />
-        <text name="rhm_difficulty_motor_long" text="Bestemmer motorbelastningsfysikk. Arkade = Deaktivert (ingen overbelastning), Normal = +35% overskuddseffekt, Realistisk = 100% autentisk fysikk." />
-        <text name="rhm_difficulty_loss" text="Avlingstap-straff" />
-        <text name="rhm_difficulty_loss_short" text="Taps-straff" />
-        <text name="rhm_difficulty_loss_long" text="Bestemmer avlingstap. Arkade = 0% (ikke tap), Normal = standardtap, Realistisk = økt tap (200%)." />
-        <text name="rhm_diff_1" text="Arkade" />
-        <text name="rhm_difficulty_long" text="Arkade: Ingen overbelastning eller avlingstap. Normal: Balansert fysikk (+35%). Realistisk: Ren simulering (0%)." />
-        <text name="rhm_diff_2" text="Normal" />
-        <text name="rhm_diff_3" text="Realistisk" />
-        <text name="rhm_show_yield" text="Vis avlingsmonitor" />
-        <text name="rhm_show_yield_short" text="Vis avling" />
-        <text name="rhm_show_yield_long" text="Vis nåværende avling i HUD (t/ha eller bu/ac)." />
-        <text name="rhm_yield_label" text="Avling" />
-        <text name="rhm_hud_short" text="Vis HUD" />
-        <text name="rhm_hud_long" text="Vis treskeinformasjon på skjermen" />
-        <text name="rhm_speedlimit_short" text="Hastighetsbegrenser" />
-        <text name="rhm_speedlimit_long" text="Regulerer automatisk høstehastigheten ut fra motorbelastning, avlingstetthet og skjærebordsbredde." />
-        <text name="rhm_croploss_short" text="Aktiver avlingstap" />
-        <text name="rhm_croploss_long" text="Beregn avlingstap ved overbelastning" />
-        <text name="rhm_show_speed_short" text="Vis hastighet" />
-        <text name="rhm_show_speed_long" text="Vis gjeldende og anbefalt hastighet i HUD" />
-        <text name="rhm_show_load_short" text="Vis motorbelastning" />
-        <text name="rhm_show_load_long" text="Vis prosentvis motorbelastning i HUD" />
-        <text name="rhm_show_productivity_short" text="Vis produktivitet" />
-        <text name="rhm_show_productivity_long" text="Vis gjennomstrømning (t/t) i HUD" />
-        <text name="rhm_show_croploss_short" text="Vis spill" />
-        <text name="rhm_show_moisture_short" text="Vis fuktighet" />
-        <text name="rhm_show_moisture_long" text="Vis avlingens fuktighetsprosent i HUD" />
-        <text name="rhm_moisture_enable_short" text="Fuktighetspåvirkning" />
-        <text name="rhm_moisture_enable_long" text="Simulerer økt treskemotstand og utskillingstap fra fuktig halm ved dugg, regn eller høy fuktighet. Slå av for innhøsting uten værstraff." />
-        <text name="rhm_ui_title_main" text="SKURTRESKER-KALIBRERINGSTERMINAL" />
-        <text name="rhm_ui_page_settings" text="Innstillinger" />
-        <text name="rhm_ui_page_profiles" text="Profiler" />
-        <text name="rhm_ui_current_crop" text="Nåværende avling:" />
-        <text name="rhm_ui_load" text="Motorbelastning:" />
-        <text name="rhm_ui_loss" text="Spill:" />
-        <text name="rhm_ui_fan_speed" text="Viftehastighet" />
-        <text name="rhm_ui_rotor_speed" text="Rotorturtall" />
-        <text name="rhm_ui_upper_sieve" text="OVERSÅLD" />
-        <text name="rhm_ui_lower_sieve" text="UNDERSÅLD" />
-        <text name="rhm_ui_feeder_speed" text="Bruavstand" />
-        <text name="rhm_ui_mode_auto" text="AUTO" />
-        <text name="rhm_ui_mode_manual" text="MANUELL" />
-        <text name="rhm_ui_btn_reset" text="TILBAKESTILL" />
-        <text name="rhm_ui_profile_create" text="NY PROFIL" />
-        <text name="rhm_ui_profile_save" text="Lagre" />
-        <text name="rhm_ui_profile_load" text="LAST INN" />
-        <text name="rhm_ui_profile_delete" text="Slett" />
-        <text name="rhm_ui_profile_name_placeholder" text="Profilnavn..." />
-        <text name="rhm_hud_yield_label" text="AVLING" />
-        <text name="rhm_hud_load_label" text="BELASTN." />
-        <text name="rhm_hud_loss_label" text="TAP" />
-        <text name="rhm_loss_level_low" text="LAV" />
-        <text name="rhm_loss_level_med" text="MID" />
-        <text name="rhm_loss_level_high" text="HØY" />
-        <text name="rhm_show_croploss_long" text="Vis prosentvis avlingstap i HUD" />
-        <text name="rhm_show_load_warn_short" text="Overbelastningsvarsler" />
-        <text name="rhm_show_load_warn_long" text="Vis varsler på skjermen ved høy eller kritisk motorbelastning." />
-        <text name="rhm_overload_sounds_short" text="Overbelastningslyder" />
-        <text name="rhm_overload_sounds_long" text="Spill av lyder for belastning, slurekobling, tetting og reversering." />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Førerhuslyd" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fysikk &amp; Hastighet" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Miljø &amp; Åker" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Tilstopping" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Kontroller, AI &amp; Teller" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Enheter &amp; Tips" />
-        <text name="rhm_alarm_sounds_short" text="Overbelastningsalarm" />
-        <text name="rhm_alarm_sounds_long" text="Hyttealarm ved alvorlig motoroverbelastning (105%+) eller avlingstap over 5%." />
-        <text name="rhm_alarm_mode_smart" text="Smart (3 pip)" />
-        <text name="rhm_alarm_mode_continuous" text="Kontinuerlig" />
-        <text name="rhm_alarm_mode_off" text="Av" />
-        <text name="rhm_sound_volume_short" text="Lydstyrke" />
-        <text name="rhm_sound_volume_long" text="Justerer lydstyrken for overbelastningsalarmen i hytta." />
-        <text name="rhm_target_load" text="Målbelastning for motor" />
-        <text name="rhm_gui_title" text="Treskerinnstillinger" />
-        <text name="rhm_gui_crop" text="Avling:" />
-        <text name="rhm_gui_none" text="INGEN" />
-        <text name="rhm_gui_btn_auto" text="AUTO" />
-        <text name="rhm_gui_btn_load_preset" text="Last forhåndsinnstilling" />
-        <text name="rhm_gui_btn_save" text="Lagre profil" />
-        <text name="rhm_gui_btn_reset" text="Tilbakestill standard" />
-        <text name="rhm_gui_engine_load" text="Motorbelastning: %.0f%%" />
-        <text name="rhm_gui_loss" text="Spill: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Forventet spill: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="Høyre Shift+K for å lukke" />
-        <text name="rhm_gui_no_combine" text="Ingen tresker valgt" />
-        <text name="rhm_gui_not_init" text="Tresker ikke initialisert" />
-        <text name="rhm_ui_drum_speed" text="Sylinderturtall" />
-        <text name="rhm_ui_roller_speed" text="Rullehastighet" />
-        <text name="rhm_ui_picker_speed" text="Plukkehastighet" />
-        <text name="rhm_ui_forage_fan" text="Blåserhastighet" />
-        <text name="rhm_ui_forage_drum" text="Kuttetrommel" />
-        <text name="rhm_ui_forage_feeder" text="Matevalser" />
-        <text name="rhm_ui_root_roller" text="Renseruller" />
-        <text name="rhm_ui_root_feeder" text="Såldelevator" />
-        <text name="rhm_ui_grape_shaker" text="Ristehastighet" />
-        <text name="rhm_ui_olive_shaker" text="Bankehastighet" />
-        <text name="rhm_ui_grape_conveyor" text="Transportørhastighet" />
-        <text name="rhm_ui_grape_fan" text="Utsugingsvifter" />
-        <text name="rhm_units_short" text="Måleenheter" />
-        <text name="rhm_units_long" text="Velg målesystem (hastighet, vekt, areal)" />
-        <text name="rhm_unit_metric" text="Metrisk (km/t, t/t, ha)" />
-        <text name="rhm_unit_imperial" text="Britiske (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Imperial med Bushels (mph, bu/t, ac)" />
-        <text name="rhm_reset" text="Nullstill RH-innstillinger" />
-        <text name="rhm_loss_low" text="LAV" />
-        <text name="rhm_loss_med" text="MID" />
-        <text name="rhm_loss_high" text="HØY" />
-        <text name="rhm_warning_turn_on_combine" text="Start skurtreskeren først!" />
-        <text name="rhm_warning_turn_on_cutter" text="Slå på skjærebordet!" />
-        <text name="rhm_warn_overload_high" text="Skurtresker overbelastet! Senk farten for å minimere avlingstap." />
-        <text name="rhm_warn_overload_critical" text="SKURTRESKER KRITISK OVERBELASTET! Alvorlig avlingstap oppstår!" />
-        <text name="rhm_configuration_title" text="Realistic Harvesting Systemer" />
-        <text name="rhm_package_standard" text="Nivå 1: Mekanisk" />
-        <text name="rhm_package_sensor" text="Nivå 2: Tapssensorer" />
-        <text name="rhm_package_yield" text="Nivå 3: Avlings- &amp; fukttelemetri" />
-        <text name="rhm_package_opti" text="Nivå 4: Auto-Optimalisering Pro" />
-        <text name="rhm_msg_req_level_4" text="Krever pakken Auto-Optimalisering Pro (Nivå 4) i butikken." />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Optimalisering: høst noen meter for å starte autojustering!" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Optimalisering: innstillinger justert for %s!" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Realistic Harvesting Veiledning" />
-        <text name="rhm_help_overview_title" text="1. Motorbelastningsfysik &amp; Hastighet" />
-        <text name="rhm_help_overview_sub1" text="Effektbalanse: maskinmotstand &amp; avlingsbehandling" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting erstatter faste arkade-høstehastigheter med en fysisk motoreffektbalanse i sanntid. Tilgjengelige hestekrefter fordeles dynamisk mellom fire belastninger: hydrostatiske drivverkstap (8% for skurtreskere, 10% for rotveksthøstere), mekanisk skjærebordsdrift, energi til tresking eller kutting (påvirket av fuktighet og avlingstetthet) samt ekstra motstand fra ugras eller våt jord. Prosenten for motorbelastning på HUD viser nøyaktig hvor stor andel av effekten som brukes nå." />
-        <text name="rhm_help_overview_sub2" text="Smart fartsregulator &amp; tre styringsmoduser" />
-        <text name="rhm_help_overview_2" text="Ved innkjøring holder treskeren trygg fart og regulerer deretter mot målbelastning (85-90%).&#10;&#10;Tre moduser i ESC:&#10;- Adaptiv (Anbefalt): skanner opptil 9 m fremover og holder jevn fart over sprøytespor.&#10;- Etter maskinnivå: fysisk fall på nivå 1-2, Adaptiv på 3-4 og AI.&#10;- Klassisk: reaktiv begrensning." />
-        <text name="rhm_help_overview_sub3" text="Halmkutter vs. effekt ved skårlegging" />
-        <text name="rhm_help_overview_3" text="Kutting og spredning av halm krever betydelig motoreffekt, særlig i tette eller fuktige kornåkre. Hvis treskeren taper fart under tung belastning, slår du av halmkutteren med spillets standardtast for heller å legge skår. Å koble ut kutteren frigjør merkbar effekt til treskingen og øker vanligvis arbeidshastigheten med 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Uavhengig skjærebordstart &amp; ugrasmotstand" />
-        <text name="rhm_help_overview_4" text="Når 'Uavhengig skjærebordstart' er aktivert i innstillingene, starter påslåing av treskeren kun tresketrommel/rotor — skjærebordet forblir av til du starter det separat (eller begge slås på sammen når du leier en AI-hjelper). Dette lar deg kjøre opp trommelen rent eller tømme rester uten å kutte ved et uhell.&#10;&#10;Hvis 'Ugrasbelastning' er slått på, vikler kraftig ugras seg rundt knivbjelke og trommel, og øker både motormotstand og faren for tilstopping til jorden er sprøytet eller ugrasbehandlet." />
-        <text name="rhm_help_hud_title" text="2. Interaktiv HUD &amp; Reglage" />
-        <text name="rhm_help_hud_sub1" text="Kompakt modus (4 celler) vs. Avlingsmonitor (8 celler)" />
-        <text name="rhm_help_hud_1" text="Inne i en tresker kan HUD-panelet brukes i to visninger (byttes i ESC → Generelle innstillinger → HUD-visningsmodus):&#10;- Kompakt (4 celler): Motorbelastning %, Avlingstap % (eller anbefalt fart), Fuktighet % (eller ha/h tempo) og Avling (eller Kapasitet).&#10;- Avlingsmonitor (8 celler): viser samtidig Motorbelastning, Arbeidsfart, Avling, Kapasitet, Fuktighet %, Avlingstap %, Arealytelse (ha/h) og Ugrastetthet / Ugrasmotstand — pluss sanntidsindikatorer for Tilstopping % og Jordtilstand når aktuelt." />
-        <text name="rhm_help_hud_sub2" text="Flytting, dokking &amp; interaktive celler (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="Du kan fritt flytte og samhandle med HUD fra førerhytten:&#10;- Trykk på midterste museknapp (MMB) for å låse opp den interaktive markøren uten å sette spillet på pause (trykk på MMB eller Esc for å gå tilbake til kamerastyring).&#10;- Dra HUD med venstre museknapp (LMB) hvor som helst på skjermen; nær F1-hjelpeboksen, klokken øverst til høyre eller skjermkantene fester det seg magnetisk.&#10;- Klikk på enkeltceller for å veksle undervisninger (f.eks. t/h vs. l/h eller Ugras % vs. Ugrasmotstand %)." />
-        <text name="rhm_help_hud_sub3" text="Tilstoppings-, fukt- &amp; jordtelemetri på HUD" />
-        <text name="rhm_help_hud_3" text="Under drift varsler HUD deg før et problem stopper maskinen:&#10;- En Tilstoppings-indikator vises når materiale bygger seg opp (gul ved 35% Advarsel, oransje/rød ved 65% Slurekobling og alarm ved 100% Blokkering).&#10;- Fuktighet viser kornfukt %, overflatefukt på skår eller undergrunnens jordtilstand (Tørr / Optimal / Klissete / Gjørmete) for rotveksthøstere.&#10;- Når skjærebordet løftes på vendeteigen, holdes siste stabile avlingsverdi kort slik at tallene ikke flimrer." />
-        <text name="rhm_help_hud_sub4" text="Hvorfor eldre maskiner viser streker (--%) i stedet for tall" />
-        <text name="rhm_help_hud_4" text="Viser en basistresker '--%', er det med vilje:&#10;- Nivå 1 (Mekanisk): ingen sensorer.&#10;- Nivå 2 (Tapssensorer): aktiverer tap %.&#10;- Nivå 3 (Telemetri) &amp; Nivå 4 (Auto-Optimalisering Pro): legger til fuktsensor." />
-        <text name="rhm_help_calibration_title" text="3. Kalibreringsterminal i hytten (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Justering av Nivå 1-treskere &amp; hurtigtaster på maskinvare" />
-        <text name="rhm_help_calibration_main_text" text="Trykk på RShift+K i en tresker for å åpne Kalibreringsterminalen. Maskiner på Nivå 1 er rent mekaniske: grønne optimale soner, lagrede profiler og AI-knapper er låst, så føreren stiller inn parametere manuelt etter avlingstype og motorbelastning.&#10;&#10;Alle hovedkontroller (Rotor-/Trommel o/min, Slagbro mm, Rensevifte o/min, Over- &amp; Undersåld mm og Målbelastning %) kan også bindes til tastatur, ratt eller styrespaker i FS25-kontrollmenyen." />
-        <text name="rhm_help_calibration_rotor_sub" text="Nivå 2–3: Grønne soner, SEP / CLN-målere &amp; lagrede profiler" />
-        <text name="rhm_help_calibration_rotor_text" text="Oppgradering til Nivå 2 låser opp lysegrønne optimale soner på hver glidebryter samt lagring av egne avlingsprofiler:&#10;- Live SEP (Utseparering) og CLN (Rensing) målere på nettbrettet viser straks om trommel/slagbro eller vifte/såld skaper tap.&#10;- Bruk [-] / [+] eller dra bryterne inn i de grønne sonene (som flytter seg automatisk når fuktigheten øker), klikk på 'SAVE PROFILE' (legg til valgfrie notater/merker) og håndter lagrede oppsett i den rullbare fanen 'PROFILES'.&#10;- Nivå 3 legger til live-kort for Motorbelastning, Effektivitet og Forventet Tap." />
-        <text name="rhm_help_calibration_presets_sub" text="Nivå 4 Auto-Optimalisering Pro: justering med ett klikk" />
-        <text name="rhm_help_calibration_presets_text" text="Nivå 4 låser opp 'AUTO-JUSTERING' og løpende finjustering under kjøring.&#10;&#10;Hvert 2. sekund justeres rotor og vifte etter fukt og ugress." />
-        <text name="rhm_help_calibration_nav_sub" text="Flytting, dokking &amp; ren lukking med Esc" />
-        <text name="rhm_help_calibration_nav_text" text="Som HUD kan Kalibreringsterminalen dras etter topplinjen og festes magnetisk under klokken øverst til høyre.&#10;&#10;Trykk på RShift+K igjen eller Esc for å lukke nettbrettet rent — Esc lukker kun popup-vinduet Lagre Profil eller selve nettbrettet uten å åpne FS25-pausemenyen under." />
-        <text name="rhm_help_presets_title" text="4. Håndbok for vekstinnstillinger (RPM og mm)" />
-        <text name="rhm_help_presets_sub1" text="Universelle innstillinger: Hvorfor RPM og mm er like for alle treskere" />
-        <text name="rhm_help_presets_1" text="På kalibreringstabletten i førerhuset (Høyre Shift + K) vises alle parametere i reelle fysiske enheter: omdreininger per minutt (RPM) og åpninger i millimeter (mm). Grunnleggende agronomisk regel: optimale standardinnstillinger for enhver vekst er IDENTISKE på alle skurtreskermodeller, uansett motoreffekt (fra 300 til 800 hk) eller skjærebordbredde! Egenskapene til et hveteaks eller en maiskolbe forandrer seg ikke: hvete krever alltid rundt ~800 RPM trommelhastighet og ~960 RPM vifteluft, ellers forblir kornet utresket eller blåses ut med agnene. Motorkraft og bordbredde avgjør kun arbeidshastigheten (km/t) og kapasiteten (t/t), som RHM automatisk tilpasser for å unngå overbelastning." />
-        <text name="rhm_help_presets_sub2" text="Korn, mais, oljevekster og belgvekster" />
-        <text name="rhm_help_presets_2" text="For basistreskere (Tier 1) uten grønne optimalfelt, bruk disse fabrikkverdiene:&#10;&#10;- Hvete: Rotorturtall 780–820 RPM | Bruavstand 5–7 mm | Viftehastighet 940–980 RPM | Oversåld 14–15 mm | Undersåld 6–8 mm.&#10;&#10;- Bygg: Rotor 780–820 RPM | Bru 6–8 mm | Vifte 980–1020 RPM | Oversåld 14–15 mm | Undersåld 7–9 mm (stivt snerp krever kraftig vind).&#10;&#10;- Havre: Rotor 680–720 RPM | Bru 5–7 mm | Vifte 730–770 RPM | Oversåld 14–16 mm | Undersåld 6–8 mm (lette agner; vind &gt;850 RPM blåser ut korn).&#10;&#10;- Mais: Rotor 310–350 RPM | Bru 28–32 mm | Vifte 930–970 RPM | Oversåld 19–21 mm | Undersåld 11–13 mm (OBS: lavt turtall så kolbene ikke knuses!).&#10;&#10;- Solsikke: Rotor 340–380 RPM | Bru 23–27 mm | Vifte 730–770 RPM | Oversåld 17–19 mm | Undersåld 9–11 mm (skånsom tresking beskytter tørre kurver).&#10;&#10;- Raps: Rotor 480–520 RPM | Bru 16–19 mm | Vifte 680–720 RPM | Oversåld 8–10 mm | Undersåld 3–5 mm (små frø; vifte &gt;750 RPM blåser bort avling).&#10;&#10;- Soya: Rotor 540–580 RPM | Bru 17–19 mm | Vifte 960–1000 RPM | Oversåld 15–17 mm | Undersåld 8–10 mm.&#10;&#10;- Erter, Hestebønner: Rotor 410–450 RPM | Bru 14–16 mm | Vifte 980–1020 RPM | Oversåld 17–19 mm | Undersåld 8–10 mm.&#10;&#10;- Ris og Langkornet ris: Rotor 700–740 RPM | Slagbro 6–8 mm | Vifte 1030–1070 RPM | Oversalder 15–17 mm | Undersalder 6–8 mm (slipende våt halm).&#10;&#10;- Sorghum: Rotor 580–620 RPM | Slagbro 17–19 mm | Vifte 1080–1120 RPM | Oversalder 14–16 mm | Undersalder 7–8 mm (tette aks krever kraftig luftstrøm).&#10;&#10;- Grasfrø (Valmue, Kløver): Rotor 780–820 RPM | Bru 4–6 mm | Vifte 430–470 RPM | Oversåld 6–8 mm | Undersåld 2–4 mm (minimal luft!)." />
-        <text name="rhm_help_presets_sub3" text="Finsnittere, rotvekstopptakere og spesialmaskiner" />
-        <text name="rhm_help_presets_3" text="For spesialmaskiner styrer Shift+K maskinens spesifikke komponenter:&#10;&#10;- Finsnittere: Korntap er null (0%). Maissilage — Vifte 1300–1350 RPM, Snittrommel 1150–1170 RPM, Matevalser 470–500 RPM. Skåroppsamling (høy/halm) — Vifte 1150–1200 RPM, Trommel 1070–1100 RPM, Valser 450–470 RPM. Direktekutt gras — Vifte 1230–1270 RPM, Trommel 1120–1140 RPM, Valser 410–430 RPM. Poppel (flis) — Kasterotor 1350–1400 RPM, Snittetrommel 1180–1200 RPM, Innmaterruller 380–400 RPM.&#10;&#10;- Rotvekstopptakere: Poteter — Turbin 600–620 RPM, Renseruller 190–210 RPM, Ristebelte 300–320 RPM (skåner knoller). Sukkerbeter, Rødbeter (Beetroot) — Vifte 630–650 RPM, Ruller 230–250 RPM, Rensebelte 290–310 RPM. Gulrøtter — Turbin 620–640 RPM, Ruller 200–220 RPM, Belte 300–310 RPM. Løk — Turbin 840–860 RPM, Ruller 200–220 RPM, Belte 260–270 RPM.&#10;&#10;- Grønnsakshøstere: Brekkbønner (Green Beans) — Rensevifte 700–720 RPM, Plukkerotor 170–190 RPM, Elevator 280–300 RPM. Spinat (Spinach) — Vifte 550–580 RPM, Kutterrulle 140–160 RPM, Elevator 270–290 RPM (skånsom bladhøsting).&#10;&#10;- Bomull: Vifte 3600–3800 RPM, Spindler 210–230 RPM, Tromler 210–230 RPM.&#10;&#10;- Sukkerrør (Sugar Cane): Hovedavtrekk 1150–1200 RPM, Snitteruller 180–200 RPM, Elevatortransportør 280–300 RPM.&#10;&#10;- Druer: Ristestenger 450–470 RPM, Transportør 110–120 RPM, Avtrekksvifter 1250–1300 RPM.&#10;&#10;- Oliven: Ristere 540–560 RPM, Transportør 105–115 RPM, Avtrekksvifter 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Kornfuktsoner &amp; kalibrering i fuktig avling" />
-        <text name="rhm_help_presets_4" text="Fuktighet påvirker treskemotstand og korntap gjennom tre tydelige soner i forhold til hver avlings trygge grense (f.eks. 14.0% for hvete, 9.0% for raps, 15.0% for mais):&#10;- Grønn Sone (opptil grensen): optimalt tørr avling; ingen fuktstraff og full effektivitet.&#10;- Gul Sone (+0.1% til +4.0% over grensen): fuktig halm øker belastningen; å justere bryterne inn i de forskjøvede grønne målene reduserer tap kraftig mot høyere motorbelastning.&#10;- Rød Sone (&gt; +4.0% over grensen eller regn): svært våt avling; selv optimale innstillinger kan ikke fjerne alt fukttap, og motormotstanden øker bratt.&#10;&#10;Tommelfingerregel ved fuktig korn (14–16%): øk rotorhastighet (+50–80 o/min), øk viftehastighet (+30–50 o/min) og åpne oversåldet litt (+1–2 mm). Nivå 2–4 nettbrett flytter de grønne båndene automatisk." />
-        <text name="rhm_help_presets_sub5" text="Moddede vekster og tilpassede kart: Autodeteksjon" />
-        <text name="rhm_help_presets_5" text="1. Forhåndskonfigurerte mod-vekster i RHM:&#10;&#10;- Rug, Ruve, Spelt: juster som hvete (Rotor 780–820 RPM, Bru 5–7 mm, Vifte 940–980 RPM, Såld 14/7 mm).&#10;&#10;- Bokhvete: Rotor 530–570 RPM, Bru 12–14 mm, Vifte 730–770 RPM, Såld 12/6 mm.&#10;&#10;- Hirse: Rotor 780–820 RPM, Bru 5–7 mm, Vifte 850–890 RPM, Såld 14/7 mm.&#10;&#10;- Lin, Sennep: Rotor 830–870 RPM, Bru 14–16 mm, Vifte 780–820 RPM, Såld 9/4 mm.&#10;&#10;- Valmue: Rotor 430–470 RPM, Bru 12–14 mm, Vifte 430–470 RPM, Såld 7/3 mm (mikrofrø!).&#10;&#10;- Hamp: Rotor 630–670 RPM, Bru 12–14 mm, Vifte 830–870 RPM, Såld 14/7 mm.&#10;&#10;- Saflor: som solsikke (Rotor 340–380 RPM, Vifte 730–770 RPM, Såld 18/10 mm).&#10;&#10;- Kløverfrø: Rotor 780–820 RPM, Bru 4–6 mm, Vifte 430–470 RPM, Såld 7/3 mm.&#10;&#10;- Luserne (silage): Snitter — Vifte ~1250, Trommel ~1130, Valser ~420 RPM.&#10;&#10;2. Automatisk registrering: RHM leser hektolitervekt og halm fra kartet. 4-familiers regelen (Tier 1): korn med halm = som hvete; små oljefrø = som raps; belgvekster = som erter; gras = minimal luft. På Tier 2–4 beregnes grønt område automatisk." />
-        <text name="rhm_help_trip_title" text="5. Jordedossier, Tur- &amp; Flåteanalyse (RShift+J)" />
-        <text name="rhm_help_trip_sub1" text="5-faners analysesenter (i hytte &amp; til fots)" />
-        <text name="rhm_help_trip_1" text="Trykk på RShift+J når som helst — både i tresker og til fots — for å åpne Analysesenteret (trykk på RShift+J igjen eller Esc for å lukke). I en tresker vises 5 faner (4 gårdsfaner til fots):&#10;1. Gjeldende tur (teller i treskeren)&#10;2. Gårdens jorder &amp; Jordedossier&#10;3. Treskerflåte (sanntids telemetri for alle høstemaskiner)&#10;4. Sesonganalyse (års- &amp; avlingsoversikter)&#10;5. 'RH Map' (interaktivt fuktkart &amp; skannede jordegrenser)." />
-        <text name="rhm_help_trip_sub2" text="Gjeldende tur, 5 tapsårsaker &amp; rask nullstilling (RShift+R)" />
-        <text name="rhm_help_trip_2" text="I en tresker sporer Gjeldende tur live høstet areal (ha), nettovekt (t), drivstofforbruk (L), arbeidstid, avling (t/ha), økonomisk tap og førerens effektivitetskarakter fra [A] (best) til [D]. Fem diagnosebjelker bryter ned nøyaktige tapsårsaker: Fart/Overbelastning, Kalibreringsinnstillinger, Fuktighet, Skjærebordsslitasje og Bakkehelning.&#10;&#10;Hold RShift+R i 1 sekund i hytten for å nullstille turen og arkivere økten, eller bruk 'Automatisk nullstilling av tur' (Smart / Avlingsbytte / Manuell) i ESC-innstillinger." />
-        <text name="rhm_help_trip_sub3" text="Redesignede Gårdens jorder &amp; integrert Jordedossier" />
-        <text name="rhm_help_trip_3" text="Fanen Gårdens jorder viser én ryddig sammendragsrad per jorde eller sammenslått jordegruppe (ingen dupliserte avlings- eller halmrader), med filtre for Eierskap (Alle / Egne / Oppdrag), Status (Pågår / Klar / Vokser / Høstet) og Sesong/Totalt.&#10;&#10;Trykk på X (eller 'Åpne jorde') på en rad for å åpne det detaljerte Jordedossieret: virkelig skannet areal, avlingsfaner hvis flere avlinger deler et sammenslått stykke, et eget Halm-kort (status, margin, samlet masse), 5 tapsårsaksbjelker, teigsammensetning og en driftslogg maskin for maskin." />
-        <text name="rhm_help_trip_sub4" text="Treskerflåte &amp; flerårig Sesonganalyse" />
-        <text name="rhm_help_trip_4" text="Treskerflåte lar deg inspisere hver høstemaskin på gården i sanntid hvor som helst fra — aktiv plassering (Jorde # eller Parkert på gård), fart, motorbelastning, kapasitet (t/h), korntanknivå, skjærebordsslitasje og elektronikknivå.&#10;&#10;Sesonganalyse samler flerårig gårdsytelse, toppavlinger og samlet tapsstatistikk over sesonger." />
-        <text name="rhm_help_croploss_title" text="6. Skördeförluster &amp; Felorsaker" />
-        <text name="rhm_help_croploss_sub1" text="Fysisk fradrag i korntank &amp; oppførsel ved skårlegging" />
-        <text name="rhm_help_croploss_1" text="Avlingstap i Realistic Harvesting er helt fysiske: utresket eller bortblåst korn trekkes direkte fra avlingen som går i tanken i stedet for å vises som falske tall. Å overskride optimal belastning eller høste med dårlige innstillinger senker synlig høstet tonnasje.&#10;&#10;Når halmskår er aktivt, går ikke-utskilt korn ut bak i skåret; på fôrhøstere og bomullshøstere er tresketapet 0% fordi hele biomassen høstes." />
-        <text name="rhm_help_croploss_sub2" text="Fem hovedårsaker til tap &amp; hvordan de minimeres" />
-        <text name="rhm_help_croploss_2" text="Alle tap spores gjennom 5 årsaker vist i RShift+J:&#10;1. Fart &amp; Overbelastning: å presse motorbelastningen over 85–95% overvelder utseparering og såld.&#10;2. Kalibreringsinnstillinger: rotor, slagbro, vifte eller såld utenfor grønn sone knuser korn eller blåser rene kjerner ut bak.&#10;3. Avlingsfuktighet: høsting over trygg fuktgrense i Gul eller Rød sone gjør at våt halm fanger korn.&#10;4. Skjærebordsslitasje: sløve kniver slår løs aks ved skjærebordet — reparer skjærebord jevnlig.&#10;5. Bakkehelning: sidehelling (&gt;4°) forskyver materialet til én side av renseverket og reduserer separering." />
-        <text name="rhm_help_croploss_sub3" text="Overbelastningsalarm i hytte &amp; skjermdiagnostikk" />
-        <text name="rhm_help_croploss_3" text="Når motorbelastningen overstiger 95% eller tapene øker brått, gir hytteterminalen en overbelastningsalarm. I den anbefalte 'Smart Buzzer'-modusen gir den tre korte pip med 18 sekunders pause slik at du varsles uten konstant støy.&#10;&#10;Når du hører alarmen, slakk av på farten, sjekk RShift+K-kalibreringssonene (særlig SEP/CLN), kontroller tilstopping % eller slå av halmkutteren for å gjenvinne effektreserve." />
-        <text name="rhm_help_upgrades_title" text="7. Elektronikpaket för tröskor (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Fire elektronikknivåer hos forhandler &amp; verksted" />
-        <text name="rhm_help_upgrades_1" text="Hver tresker kan oppgraderes i butikk eller verksted:&#10;- Nivå 1 'Mekanisk' (€0)&#10;- Nivå 2 'Tapssensorer' (€3 500)&#10;- Nivå 3 'Telemetri' (€8 500)&#10;- Nivå 4 'Auto-Optimalisering Pro' (€15 000)" />
-        <text name="rhm_help_upgrades_sub2" text="Nivå 1 (Mekanisk) vs Nivå 2 (Tapssensorer)" />
-        <text name="rhm_help_upgrades_2" text="Nivå 1-treskere har ingen elektroniske sensorer: HUD viser '--%' for tap og fuktighet, grønne soner på RShift+K-brytere er skjult, og innleide AI-hjelpere gjør store justeringsfeil (opptil ±18%).&#10;&#10;Nivå 2 (3 500 €) installerer piezoelektriske såldsensorer (live Tap % på HUD), viser grønne optimale soner på alle RShift+K-brytere, låser opp 'SAVE PROFILE' / 'PROFILES' avlingsminne og kutter AI-justeringsfeil til ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Nivå 3 (Telemetri) &amp; Nivå 4 (Auto-Optimalisering Pro)" />
-        <text name="rhm_help_upgrades_3" text="Nivå 3 (€8 500): fuktsensor, livekort, flåte og ±4% AI-feil.&#10;&#10;Nivå 4 (€15 000): 'AUTO-JUSTERING', justering hvert 2. s og 0% AI-feil." />
-        <text name="rhm_help_ai_workers_title" text="8. Inhyrda hjelpearbeidere &amp; Autopiloter" />
-        <text name="rhm_help_ai_workers_sub1" text="Motorturtallsstyring &amp; AI-immunitet mot tilstopping" />
-        <text name="rhm_help_ai_workers_1" text="Innleide AI-hjelpere og åker-autopiloter styres automatisk gjennom treskerens motorbelastningsregulator slik at de ikke lenger raser over jorder i urealistisk fart med massive tap. Regulatoren holder hjelpere i et produktivt 85–95% belastningsområde og bremser automatisk ned hvis tapene stiger over gårdens målgrense.&#10;&#10;For å holde automatiserte hjelpere pålitelige uten tilsyn er AI-hjelpere immune mot tilstopping i innmaterhuset." />
-        <text name="rhm_help_ai_workers_sub2" text="Arbetarkvalifikation: utrustningsnivåns betydelse" />
-        <text name="rhm_help_ai_workers_2" text="Hjelpernes presisjon avhenger av nivået: Nivå 1 ±18%, Nivå 2 ±10%, Nivå 3 ±4%, Nivå 4 (Auto-Optimalisering Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Bevara spelarinställningar &amp; Tömning under gång" />
-        <text name="rhm_help_ai_workers_3" text="Har du själv trimmat treskeren i Shift+K eller sparat en profil, kontrollera inställningarna: alternativet «Dränginställningar» står som standard på «Behåll mina». I det läget rör hjelpearbeideren aldrig dina värden. «Autojustering» låter hjelpearbeideren räkna om efter maskin, och «Avstängd» spärrar alla ändringar. Tömning under gång i följevagnar stöds fullt ut utan att treskeren stannar." />
-        <text name="rhm_help_moisture_title" text="9. 3-lags fuktsystem &amp; vær" />
-        <text name="rhm_help_moisture_sub1" text="Tre uavhengige fysiske fuktlag" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting modellerer tre atskilte fuktkanaler samtidig:&#10;1. Korn- / kjernefukt (%): indre frøfuktighet som endrer seg sakte gjennom dagen og været, og avgjør trygg lagring og treskeenergi.&#10;2. Overflatefukt (Dugg, Halm &amp; Skår): reagerer raskt på morgen-/kveldsdugg og regn — fuktig halm vikler lett og svekker utseparering selv når kornet nesten er tørt.&#10;3. Jordfuktighet i undergrunn (Tørr / Optimal / Klissete / Gjørmete): styrer trekkmostand for rotveksthøstere og sporer jordets tørkehastighet." />
-        <text name="rhm_help_moisture_sub2" text="Døgnets tørkesyklus, regn &amp; jordets mikroklima" />
-        <text name="rhm_help_moisture_2" text="Fuktigheten endres jevnt over 24 timer og på tvers av terrenget:&#10;- Natt &amp; tidlig morgen (03:00–08:30): dugg øker overflatefukt og avlingsfuktighet.&#10;- Solvindu på dagtid (11:30–18:30): vind og sollys tørker korn og halm ned i den optimale Grønne Sonen.&#10;- Terreng &amp; jordtype: skyggefulle nordhellinger, senkninger og tung leirjord holder på fuktighet lenger enn solrike bakketopper eller sandjord.&#10;- Regn: fuktigheten stiger over 22%, noe som gjør korntresking tung, tapsutsatt og sårbar for tilstopping." />
-        <text name="rhm_help_moisture_sub3" text="Fysikk for Grønn, Gul &amp; Rød fuktsone" />
-        <text name="rhm_help_moisture_3" text="Avhengig av hvor langt avlingsfukten ligger over avlingens trygge terskel:&#10;- Grønn Sone (opptil trygg grense): normalt effektbehov og intet fukttap.&#10;- Gul Sone (+0.1% til +4.0% over grensen): økt effektmotstand; å stille RShift+K-bryterne inn i de forskjøvede grønne målene holder tapene svært lave, men motorbelastningen øker.&#10;- Rød Sone (&gt; +4.0% over grensen eller regn): gjennomvåt halm motstår tresking kraftig, kjørefarten faller og noe fukttap forblir uunngåelig selv med optimal kalibrering." />
-        <text name="rhm_help_moisture_sub4" text="Innebygd simulering vs. ekstern fuktsynkronisering" />
-        <text name="rhm_help_moisture_4" text="I ESC → Spillinnstillinger → Fuktighetskilde kan serveradministratorer velge:&#10;- Innebygd (RHM): bruker den innebygde 3-lags fuktmotoren overalt (jorder, HUD, kart, sonder og fysikk).&#10;- Ekstern synk: henter korn-/skårfuktighetsmålinger fra en støttet ekstern fuktkilde inn i treskerfysikk, RShift+K, sonder og HUD, samtidig som egne jord- &amp; fôrlag beholdes.&#10;&#10;Du kan også slå Fuktighetssimulering helt AV i ESC-innstillingene hvis du foretrekker å hoppe over fuktstraffer." />
-        <text name="rhm_help_probes_title" text="10. Fuktsonder &amp; Åkerens fuktkart" />
-        <text name="rhm_help_probes_sub1" text="Kornfuktmåler (€450 — Butikk → Håndverktøy)" />
-        <text name="rhm_help_probes_1" text="Kjøp den håndholdte Kornfuktmåleren i FS25-butikken under Håndverktøy for å inspisere avlinger til fots før du kjører ut treskeren:&#10;- Gå inn i en stående, høsteklar avling og hold måletasten inne (1.5 s måling).&#10;- Les av nøyaktig Kornfukt %, avlingens trygge terskel, Sonestatus (Optimal / Fuktig / For våt) og en time-for-time tørkevindu-prognose rett på verktøyets live LCD-skjerm og infoboks.&#10;- Merk: kornmåleren måler kun stående høstbare avlinger (ignorerer stubb, bar jord og skår)." />
-        <text name="rhm_help_probes_sub2" text="Jord- &amp; skårfuktsonde (€320 — Butikk → Håndverktøy)" />
-        <text name="rhm_help_probes_2" text="Kjøp Jord- &amp; skårfuktsonden under Håndverktøy for å sjekke grunn- og skårforhold:&#10;- På åpen jord eller rotvekstjorder: utfører en 1.35 s sondetest som viser Undergrunnsfukt % og Jordtilstand (Tørr / Optimal / Klissete / Gjørmete) — helt sentralt før opptak av poteter eller beter.&#10;- På halm-, høy- eller gresskår og baller: måler Skår-/Overflatefukt % og tørketrend direkte på LCD-skjermen så du vet når skårene er klare for pressing eller oppsamling." />
-        <text name="rhm_help_probes_sub3" text="Interaktivt fukt- &amp; skannet jordekart (RShift+J → Fane 5)" />
-        <text name="rhm_help_probes_3" text="Åpne RShift+J og bytt til Fane 5 ('RH Map') for å inspisere hele gården ovenfra:&#10;- Lag Overflatefuktighet: visualiserer live jordefukt, dugglommer, skyggefulle nordhellinger og tørkevinduer.&#10;- Lag Jordfuktighet: viser undergrunnsfukt og jordtypeeffekter for rotvekster og tørking.&#10;- Lag Mine jorder: viser automatisk skannet ekte pløyegeometri (inkludert sammenslåtte klynger, selvpløyde teiger og aktive oppdrag). Hold over et jorde for reelt areal (ha) og stående avlinger." />
-        <text name="rhm_help_clog_title" text="11. Tilstoppingssystem for innmater &amp; trommel" />
-        <text name="rhm_help_clog_sub1" text="Tre alvorlighetsgrader &amp; likevekts-selvrensing" />
-        <text name="rhm_help_clog_1" text="Å presse en tresker for hardt i fuktig, ugrasfull eller feilkalibrert avling bygger opp avlingsblokkering i innmaterhuset og trommelen:&#10;- 0–34% (Normal): ren gjennomstrømning.&#10;- 35–64% (Advarsel): belastningslyd i hytten og varselbjelke på HUD.&#10;- 65–99% (Slurekobling): beskyttelseskobling slår inn med valgfri autonedbremsing og avbrutt innmating.&#10;- 100% (Hard blokkering): treskeverket slår seg av og fremoverhøsting stopper.&#10;&#10;Tilstopping er likevektsbasert, ikke en fast nedtelling: å senke farten (lavere last) lar trommelen rense seg ned mot likevekt, og å kjøre både tresker og skjærebord tomt på vendeteigen tømmer opphopningen raskt." />
-        <text name="rhm_help_clog_sub2" text="Fjerne blokkeringer: Innmaterrevers (RShift+B) &amp; Manuell rensing (RShift+C)" />
-        <text name="rhm_help_clog_2" text="To autentiske rensemetoder støttes avhengig av serverens tilstoppingsmodus:&#10;1. Innmaterrevers i hytte (Hold RShift+B): stopp helt opp (&lt; 1.2 km/h) og hold RShift+B for å kjøre innmateren baklengs og spytte ut proppen. Fjerner 35–99% slurekoblings-stopp i alle moduser, og fjerner 100% blokkeringer i modusen 'Kun revers'.&#10;2. Manuell rensing til fots (Hold RShift+C): i 'Realistisk' modus låser en 100% hard blokkering driften — gå ut av hytten, gå bort til skjærebord/innmaterhus og hold RShift+C i 10 sekunder for å trekke løs den fastkilte proppen." />
-        <text name="rhm_help_clog_sub3" text="Årsaker, støttede maskiner &amp; kompatibilitet" />
-        <text name="rhm_help_clog_3" text="Tilstopping drives av akutt motoroverbelastning (&gt;=95%), plutselige massetopper (klumper/tykke skår under høy belastning), overskytende avlingsfukt/dugg, grønt ugras og grov feilkalibrering i RShift+K.&#10;- Støttet: skurtreskere, fôrhøstere (snittere) og rotveksthøstere (bomull, sukkerrør, druer og oliven er unntatt).&#10;- AI-hjelpere: immune mot tilstopping så automatiserte hjelpere aldri stopper uten tilsyn.&#10;- Kompatibilitet: hvis et eksternt tilstoppingssystem oppdages, overlater RHM automatisk kontrollen over tilstopping for å hindre dobbelblokkering." />
-        <text name="rhm_help_special_title" text="12. Fôrhøstere, rotvekster &amp; spesialmaskiner" />
-        <text name="rhm_help_special_sub1" text="Selvgående fôrhøstere: effektfordeling &amp; skår" />
-        <text name="rhm_help_special_1" text="Fôrhøstere kutter hele planter til surfôr, så korntresketapet er alltid 0%. Tilgjengelig motoreffekt deles mellom innmatervalser (18%), kuttetrommel (62%) og utkastingsakselerator (20%).&#10;&#10;Ved oppsamling av høy-, halm- eller gresskår med pickup-bord øker tette eller fuktige skår innmatermotstanden og tilstoppingsfaren — sjekk skårfuktighet først med den håndholdte Jord- &amp; skårfuktsonden." />
-        <text name="rhm_help_special_sub2" text="Rotveksthøstere: jordfuktighet &amp; opptaksmotstand" />
-        <text name="rhm_help_special_2" text="Rotveksthøstere (poteter, sukkerbeter, gulrøtter, pastinakk, løk) drar underjordiske skjær gjennom jorden og trekker tung trekkraft (~7 hk per meter arbeidsbredde pluss 10% chassis-motstand), noe som naturlig begrenser farten til 5–8 km/h.&#10;&#10;Undergrunnens jordfuktighet (sjekkes med Jordsonden eller 'RH Map') påvirker motstanden sterkt: Optimal jord høstes smidig, mens Klissete eller Gjørmete jord øker rulle-/trekkmotstand og faren for tilstopping." />
-        <text name="rhm_help_special_sub3" text="Bomull, vin, oliver &amp; Systembärare (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="Bomullsplockare förbrukar upp till 55 hk per ton råbomull för plockspindlar och balpressning. Druv- och olivskördare beräknar motståndet från skakstavar och rensfläktar. Använder du den 1 100 hk starka systembäraren NEXAT med NEXCO-tröskmodulen överför RHM motorkraften genom hela redskapsstrukturen utan effektfall." />
-        <text name="rhm_help_difficulty_title" text="13. Vanskelighetsgrader &amp; innstillinger" />
-        <text name="rhm_help_difficulty_sub1" text="Vanskelighetsvalg &amp; fysikkbrytere (ESC → Spillinnstillinger)" />
-        <text name="rhm_help_difficulty_1" text="Tilpass i ESC → Spillinnstillinger:&#10;- Vanskelighet: Arkade, Normal eller Realistisk.&#10;- Regulator: Adaptiv, Etter maskinnivå eller Klassisk.&#10;- Separate valg for fartsgrense, fukt, tap, ugress, helling og slitasje." />
-        <text name="rhm_help_difficulty_sub2" text="Tilstopping, AI-justering &amp; nullstilling av tur" />
-        <text name="rhm_help_difficulty_2" text="Finjuster automatisering og mekanisk pålitelighet i Spillinnstillinger:&#10;- Innmatertilstopping (6 valg): Modus (Av / Kun revers / Realistisk), Følsomhet (Lav / Standard / Høy), Faktorer (Kun overbelastning / Alle faktorer) og Autonedbremsing ved slurekobling.&#10;- AI-hjelperkalibrering: Behold spillerens innstillinger (anbefalt), Alltid autojuster eller Deaktivert.&#10;- Automatisk nullstilling av tur: Smart (Jorde-/avlingsbytte), Kun avlingsbytte eller Manuell (RShift+R)." />
-        <text name="rhm_help_difficulty_sub3" text="HUD-visning, lydvarsler, enheter &amp; flerspillerregler" />
-        <text name="rhm_help_difficulty_3" text="Tilpass grensesnittet under Generelle innstillinger (lagret per spiller):&#10;- HUD-synlighet, HUD-visningsmodus (Kompakt 4-celle vs. Avlingsmonitor 8-celle), HUD-stil, individuelle cellebrytere og veiledningsmeldinger.&#10;- Måleenheter: Metrisk (t/ha, t/h), Imperial eller Skjepper (Bushels).&#10;- Overbelastningsalarm: Smart Buzzer (3 pip + pause), Kontinuerlig eller Deaktivert, samt Volum (0–100%).&#10;&#10;I Flerspiller styres alle spillfysikk-innstillinger utelukkende av serveradministratoren." />
-        <text name="rhm_ui_section_separation" text="TRESKING &amp; UTSKILLELSE" />
-        <text name="rhm_ui_section_cleaning" text="RENSING" />
-        <text name="rhm_ui_section_discharge" text="UTKAST &amp; HALM" />
-        <text name="rhm_ui_section_performance" text="YTELSE" />
-        <text name="rhm_ui_tier1_manual" text="NIVÅ 1 - MANUELL" />
-        <text name="rhm_ui_tier2_sensors" text="NIVÅ 2 - SENSORER" />
-        <text name="rhm_ui_tier3_monitor" text="NIVÅ 3 - TELEMETRI" />
-        <text name="rhm_ui_tier4_opti" text="NIVÅ 4 - AUTO-PRO" />
-        <text name="rhm_ui_arcade_badge" text="ARKADE" />
-        <text name="rhm_ui_card_engine_load" text="MOTORBELASTNING" />
-        <text name="rhm_ui_card_efficiency" text="EFFEKTIVITET" />
-        <text name="rhm_ui_card_predicted_loss" text="FORVENTET SPILL" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-JUSTERING" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (LÅST)" />
-        <text name="rhm_ui_btn_load_preset" text="LAST FORHÅNDSINNSTILLING" />
-        <text name="rhm_ui_btn_save_profile" text="LAGRE PROFIL" />
-        <text name="rhm_ui_btn_load_locked" text="LAST (LÅST)" />
-        <text name="rhm_ui_btn_save_locked" text="LAGRE (LÅST)" />
-        <text name="rhm_ui_btn_reset_defaults" text="TILBAKESTILL TIL FABRIKKINNSTILLINGER" />
-        <text name="rhm_ui_status_optimal" text="OPTIMAL" />
-        <text name="rhm_ui_status_low" text="FOR LAV" />
-        <text name="rhm_ui_status_high" text="FOR HØY" />
-        <text name="rhm_ui_env_optimal" text="OPTIMALE FORHOLD" />
-        <text name="rhm_ui_env_moisture" text="HØY FUKTIGHET" />
-        <text name="rhm_ui_env_weeds" text="UGRESSFOREKOMST" />
-        <text name="rhm_ui_env_damp_weeds" text="FUKTIG OG UGRESS" />
-        <text name="rhm_msg_req_tier4" text="Krever Auto-Optimalisering Pro (Nivå 4)" />
-        <text name="rhm_msg_req_tier3" text="Krever Avlings- &amp; fukttelemetri (Nivå 3)" />
-        <text name="rhm_msg_req_tier2" text="Profiler krever Tapssensorer (Nivå 2 eller høyere)" />
-        <text name="rhm_msg_profile_saved" text="Profil lagret: %s" />
-        <text name="rhm_msg_profile_loaded" text="Profil innlastet: %s" />
-        <text name="rhm_msg_profile_not_found" text="Ingen lagret profil funnet for denne avlingen" />
-        <text name="rhm_ui_combine_not_init" text="Skurtresker ikke initialisert" />
-        <text name="rhm_unit_t_per_hour" text="t/t" />
-        <text name="rhm_unit_ha_per_hour" text="ha/t" />
-        <text name="rhm_setting_ai_tuning" text="AI-hjelperjustering" />
-        <text name="rhm_setting_ai_tuning_long" text="Styrer hvordan hjelpere og Courseplay håndterer kalibrering. 'Behold mine' beskytter verdiene dine. 'Alltid autojuster' regner etter nivå. 'Deaktivert' forbyr endringer." />
-        <text name="rhm_setting_ai_tuning_keep" text="Behold mine" />
-        <text name="rhm_setting_ai_tuning_auto" text="Autokalibrer alltid" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Deaktivert" />
-        <text name="rhm_crop_straw_windrow" text="Halmstreng" />
-        <text name="rhm_crop_grass_windrow" text="Grasstreng" />
-        <text name="rhm_crop_drygrass_windrow" text="Høystreng" />
-        <text name="rhm_crop_alfalfa_windrow" text="Lusernestreng" />
-        <text name="rhm_crop_clover_windrow" text="Kløverstreng" />
-        <text name="rhm_crop_maize_forage" text="Maissilo" />
-        <text name="rhm_windrow_format" text="Streng: %s" />
-        <text name="rhm_setting_enableTutorials" text="Veiledningstips" />
-        <text name="rhm_setting_enableTutorials_long" text="Vis interaktive introduksjonstips under høstearbeidet." />
-        <text name="rhm_ui_btn_close_notification" text="OK (Enter / Venstreklikk)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
-        <text name="rhm_tut_welcome_msg" text="Velkommen til Realistic Harvesting! Arbeidshastigheten tilpasses dynamisk etter motorbelastning, avlingstetthet og skjærebord. Åpne kalibreringsterminalen med (Høyre Shift + K)." />
-        <text name="rhm_tut_overload_title" text="Motoroverbelastning" />
-        <text name="rhm_tut_overload_msg" text="Motoren er overbelastet! Fremdriften senkes automatisk for å hindre trommelstopp. Hev skjærebordet eller reduser skjærebredden." />
-        <text name="rhm_tut_loss_title" text="Høyt avlingstap" />
-        <text name="rhm_tut_loss_msg" text="Spillet bak treskeren er kritisk høyt! Rotorturtall eller såld passer ikke til avlingen. Trykk (Høyre Shift + K) for å justere." />
-        <text name="rhm_tut_moisture_title" text="Høy avlingsfuktighet" />
-        <text name="rhm_tut_moisture_msg" text="Kornfuktigheten er høy eller regn har startet! Fuktig biomasse skaper stor motstand og øker motorbelastning og spill. Tresk i tørt vær for best resultat." />
-        <text name="rhm_tut_headland_title" text="Hastighetsminne" />
-        <text name="rhm_tut_headland_msg" text="Når skjærebordet heves på vendeteigen, lagres arbeidshastigheten. Ved neste drag akselererer maskinen jevnt uten rykk." />
-        <text name="rhm_tut_upgrade_title" text="Treskeroppgraderinger" />
-        <text name="rhm_tut_upgrade_msg" text="Basistreskere krever manuell justering. Oppgrader i verkstedet: Tapssensorer (Nivå 2), Telemetri (Nivå 3) eller Auto-Optimalisering Pro (Nivå 4)." />
-        <text name="rhm_tut_hud_drag_title" text="Interaktiv HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="Trykk på midterste museknapp for å låse opp pekeren, og dra HUD-en med venstre museknapp." />
-        <text name="rhm_tut_trip_title" text="Jordereller og Logg" />
-        <text name="rhm_tut_trip_msg" text="Trykk Høyre Shift + J for oversikt og flåte. Hold Høyre Shift + R i 1 sek for å nullstille!" />
-        <text name="rhm_tut_chopper_title" text="Halmkutter Belastning" />
-        <text name="rhm_tut_chopper_msg" text="Kutting av halm bruker 15-20% ekstra motoreffekt sammenlignet med å legge i skår. Bytter du til skårlegging får du mer fart i tette avlinger." />
-        <text name="rhm_setting_wear_loss_short" text="Mekanisk slitasjetap" />
-        <text name="rhm_setting_wear_loss_long" text="Simulerer kornspill fra utstyrsslitasje. Sløve kniver på skjærebordet knuser aks (opptil +3% spill og +15% motstand). Slitt treskesylinder og såld mister uutresket korn (opptil +3% spill)." />
-        <text name="rhm_ui_wear_loss" text="Slitasjetap" />
-        <text name="rhm_ui_cutter_wear" text="Skjærebordsslitasje" />
-        <text name="rhm_ui_combine_wear" text="Treskerslitasje" />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Høstejournal og kart" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Nullstill feltteller (hold)" />
-        <text name="rhm_trip_reset_done" text="Åkerteller er nullstilt!" />
-        <text name="rhm_tab_trip" text="Gjeldende åker / Teller" />
-        <text name="rhm_tab_trip_desc" text="Sanntids telemetri for høstet volum, bearbeidet areal, gjennomsnittsavling og tap for feltet." />
-        <text name="rhm_tab_analytics" text="Tapsårsaker &amp; Vurderingskort" />
-        <text name="rhm_tab_analytics_desc" text="Tapsfordeling, førerens effektivitetskarakter og råd fra maskincomputeren." />
-        <text name="rhm_tab_fleet" text="Treskere på åkeren" />
-        <text name="rhm_tab_fleet_desc" text="Sanntids telemetri, kapasitet og status for alle treskere på gården." />
-        <text name="rhm_tab_settings" text="Gårds- &amp; AI-innstillinger" />
-        <text name="rhm_tab_settings_desc" text="Konfigurer fartsbegrenser for AI-hjelpere, ugras/spillkorn og automatisk nullstilling." />
-        <text name="rhm_driver_parked" text="Uten sjåfør" />
-        <text name="rhm_driver_cp_ai" text="AI (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="AI-arbeider" />
-        <text name="rhm_driver_player" text="Spiller" />
-        <text name="rhm_driver_idle_on" text="Tomgang" />
-        <text name="rhm_field_yard" text="Gård / Tun" />
-        <text name="rhm_field_format" text="Åker %d" />
-        <text name="rhm_fleet_driver" text="Sjåfør" />
-        <text name="rhm_fleet_cutter" text="Skjærebordbredde" />
-        <text name="rhm_fleet_grain_tank" text="Korntanknivå" />
-        <text name="rhm_fleet_throughput" text="Kapasitet" />
-        <text name="rhm_fleet_realtime_yield" text="Aktuell avling" />
-        <text name="rhm_fleet_crop_loss" text="Tapsrate" />
-        <text name="rhm_fleet_wear_state" text="Maskinslitasje" />
-        <text name="rhm_fleet_total_count" text="Treskere totalt" />
-        <text name="rhm_btn_subtab_fleet" text="TRESKERFLÅTE" />
-        <text name="rhm_btn_subtab_history" text="SESONGHISTORIKK / ALLE JORDER" />
-        <text name="rhm_season_all_time" text="Alle sesonger (Historikk)" />
-        <text name="rhm_season_format" text="Sesong %d (År %d)" />
-        <text name="rhm_season_current_suffix" text="[Gjeldende]" />
-        <text name="rhm_card_season_harvest" text="SESONGAVLING &amp; AREAL" />
-        <text name="rhm_card_season_losses" text="SESONGTAP &amp; ØKONOMI" />
-        <text name="rhm_card_season_telemetry" text="METRIKK &amp; ARBEIDSTID" />
-        <text name="rhm_season_operations" text="Fullførte oppdrag" />
-        <text name="rhm_season_active_status" text="Aktiv sesong" />
-        <text name="rhm_season_archived_status" text="Arkivert sesong" />
-        <text name="rhm_season_all_time_status" text="Full historikk" />
-        <text name="rhm_hist_total_area" text="Totalt høstet areal" />
-        <text name="rhm_hist_total_harvest" text="Totalt ren avling" />
-        <text name="rhm_hist_avg_loss" text="Gjennomsnittlig tap" />
-        <text name="rhm_hist_total_money" text="Totalt økonomisk tap" />
-        <text name="rhm_col_season" text="Sesong" />
-        <text name="rhm_col_status" text="Status" />
-        <text name="rhm_hist_empty" text="Ingen sesonglogger ennå" />
-        <text name="rhm_status_harvesting" text="Tresker (aktiv)" />
-        <text name="rhm_status_on_field_idle" text="På åkeren (tomgang)" />
-        <text name="rhm_status_on_field_stopped" text="På åkeren (stoppet)" />
-        <text name="rhm_status_in_transit" text="På vei / Forflytning" />
-        <text name="rhm_status_in_cab" text="Opptatt (Spiller)" />
-        <text name="rhm_status_parked_yard" text="Parkert på tunet" />
-        <text name="rhm_card_field_harvest" text="GJELDENDE JORDE &amp; VEKST" />
-        <text name="rhm_field_number" text="Åkernummer" />
-        <text name="rhm_trip_no_field" text="Utenfor åker" />
-        <text name="rhm_crop_type" text="Vekst" />
-        <text name="rhm_harvested_area" text="Høstet areal" />
-        <text name="rhm_clean_harvest" text="Ren avling" />
-        <text name="rhm_average_yield" text="Gjennomsnittsavling" />
-        <text name="rhm_card_loss_finances" text="TAP &amp; ØKONOMI" />
-        <text name="rhm_loss_volume" text="Tapt volum" />
-        <text name="rhm_loss_share" text="Spillprosent" />
-        <text name="rhm_financial_loss" text="Økonomisk tap" />
-        <text name="rhm_card_performance" text="YTELSE &amp; TID" />
-        <text name="rhm_avg_working_speed" text="Gj.snitt arbeidshastighet" />
-        <text name="rhm_avg_engine_load" text="Gj.snitt motorbelastning" />
-        <text name="rhm_session_duration" text="Øktens varighet" />
-        <text name="rhm_btn_reset_trip" text="Nullstill åkerteller" />
-        <text name="rhm_causes_title" text="HOVEDÅRSAKER TIL KORNTAP" />
-        <text name="rhm_cause_speed" text="Fart &amp; Overbelastning av treskeverk" />
-        <text name="rhm_cause_moisture" text="Kornfuktighet &amp; Dogg" />
-        <text name="rhm_cause_wear" text="Slitasje på skjærebord og slager" />
-        <text name="rhm_cause_slope" text="Helning og sideterreng" />
-        <text name="rhm_scorecard_title" text="FØRERENS EFFEKTIVITETSKORT" />
-        <text name="rhm_rank_title_a" text="Klasse A: Optimalt" />
-        <text name="rhm_rank_desc_a" text="Tap under 1,5%. Innstillinger og arbeidshastighet er i perfekt balanse." />
-        <text name="rhm_rank_title_b" text="Klasse B: Akseptabelt" />
-        <text name="rhm_rank_desc_b" text="Tap mellom 1,5% og 3,0%. Små justeringer av fart eller bro anbefales." />
-        <text name="rhm_rank_title_c" text="Klasse C: Forhøyet tap" />
-        <text name="rhm_rank_desc_c" text="Tap mellom 3,0% og 4,5%. Senk farten eller kontroller knivene." />
-        <text name="rhm_rank_title_d" text="Klasse D: Kritiske tap" />
-        <text name="rhm_rank_desc_d" text="Tapet overstiger 4,5%! Alvorlig overbelastning av såldene eller feilkalibrering." />
-        <text name="rhm_guidance_title" text="RÅD FRA MASKINCOMPUTEREN" />
-        <text name="rhm_advice_perfect" text="Høsteffektiviteten er optimal. Alle treskeparametere er godt tilpasset." />
-        <text name="rhm_advice_speed" text="Hovedtap skyldes for høy fart. Kjør saktere for å avlaste såldkassen." />
-        <text name="rhm_advice_moisture" text="Tap skyldes fuktig korn eller morgendogg. Vent til det tørker eller kjør saktere." />
-        <text name="rhm_advice_wear" text="Økt tap pga. slitte kniver eller slagere. Utfør vedlikehold på verkstedet." />
-        <text name="rhm_advice_slope" text="Sidehelling gir ujevn belastning på såldene. Senk farten i hellinger." />
-        <text name="rhm_col_machine" text="Maskin" />
-        <text name="rhm_col_hours" text="Aktiv høstetid" />
-        <text name="rhm_col_harvested" text="Høstet" />
-        <text name="rhm_col_lost" text="Tapt" />
-        <text name="rhm_col_rank" text="Klasse" />
-        <text name="rhm_fleet_no_combines" text="Ingen treskere funnet" />
-        <text name="rhm_setting_ai_limiter_title" text="AI-HASTIGHETSBEGRENSER" />
-        <text name="rhm_setting_ai_limiter_desc" text="Begrenser automatisk hastigheten for hjelpere hvis tapet overstiger terskelen." />
-        <text name="rhm_setting_ai_threshold_title" text="AI-TAPSTERSKEL" />
-        <text name="rhm_setting_ai_threshold_desc" text="Maksimalt akseptabel tapsprosent før AI-hjelperen bremser automatisk." />
-        <text name="rhm_setting_volunteer_title" text="SPILLKORN" />
-        <text name="rhm_setting_volunteer_desc" text="Genererer ugras og spillkorn bak treskeren i soner med store tap (&gt;3%)." />
-        <text name="rhm_setting_autoreset_title" text="AUTO-NULLSTILL VED ÅKERSKIFTE" />
-        <text name="rhm_setting_autoreset_desc" text="Arkiverer og nullstiller automatisk åkertelleren når du kjører til en annen åker." />
-        <text name="rhm_setting_autoreset_smart" text="Smart (Åker / Avling)" />
-        <text name="rhm_setting_autoreset_crop" text="Kun ved avlingsskifte" />
-        <text name="rhm_setting_autoreset_disabled" text="Deaktivert (Manuell)" />
-        <text name="rhm_col_field" text="Åker" />
-        <text name="rhm_col_speed" text="Hastighet" />
-        <text name="rhm_col_load" text="Belastning" />
-        <text name="rhm_col_loss" text="Spill" />
-        <text name="rhm_col_tank" text="Korntank" />
-        <text name="rhm_col_area" text="Areal" />
-        <text name="rhm_col_money" text="Tap" />
-        <text name="rhm_col_driver" text="Fører" />
-        <text name="rhm_col_cutter" text="Skjærebord" />
-        <text name="rhm_col_throughput" text="Gjennomstrømming" />
-        <text name="rhm_col_yield" text="Avling" />
-        <text name="rhm_col_wear" text="Slitasje" />
-        <text name="rhm_kpi_field" text="ÅKER" />
-        <text name="rhm_kpi_crop" text="VEKST" />
-        <text name="rhm_kpi_area" text="AREAL" />
-        <text name="rhm_kpi_harvest" text="AVLING" />
-        <text name="rhm_kpi_yield" text="AVLING" />
-        <text name="rhm_kpi_loss" text="SPILL" />
-        <text name="rhm_kpi_speed" text="HASTIGHET" />
-        <text name="rhm_efficiency_index" text="Effektivitetsklasse" />
-        <text name="rhm_trip_footer_hint" text="Triptelleren registrerer innhøstet areal og rent kornvolum for den aktive åkeren. Kan nullstilles når som helst." />
-        <text name="rhm_detail_area" text="Totalt innhøstet åkerareal" />
-        <text name="rhm_detail_clean_grain" text="rent korn" />
-        <text name="rhm_detail_yield" text="Gjennomsnittlig avling på innhøstet areal" />
-        <text name="rhm_detail_throughput" text="Nåværende treskekapasitet" />
-        <text name="rhm_detail_lost_grain" text="tapt korn" />
-        <text name="rhm_detail_loss_rating" text="Spillprosent i forhold til biologisk avling" />
-        <text name="rhm_detail_financial_loss" text="Økonomisk tap som følge av avlingstap" />
-        <text name="rhm_detail_speed" text="Skurtreskerens gjennomsnittlige fart" />
-        <text name="rhm_detail_load" text="Gjennomsnittlig motorbelastning" />
-        <text name="rhm_detail_duration" text="Aktiv øktvarighet" />
-        <text name="rhm_detail_wear" text="Mekanisk slitasje på treskeverket" />
-        <text name="rhm_rating_normal" text="Optimalt (&lt; 1,5 %)" />
-        <text name="rhm_rating_moderate" text="Moderat (1,5 - 3,0 %)" />
-        <text name="rhm_rating_elevated" text="Forhøyet (&gt; 3,0 %)" />
-        <text name="rhm_rating_critical" text="Kritisk (&gt; 4,5 %)" />
-        <text name="rhm_tab_fields" text="Gårdens Jorder" />
-        <text name="rhm_tab_fields_desc" text="Omfattende oversikt over innhøsting, avling, tap og oppdrag for hvert jorde." />
-        <text name="rhm_card_field_land" text="DYRKET MARK &amp; FREMDRIFT" />
-        <text name="rhm_card_field_yield" text="PRODUKSJON &amp; AVLING" />
-        <text name="rhm_card_field_losses" text="AVLINGSTAP &amp; KVALITET" />
-        <text name="rhm_fields_total_owned" text="Eide jorder" />
-        <text name="rhm_fields_best_yield" text="Beste avling" />
-        <text name="rhm_fields_owned" text="Eget" />
-        <text name="rhm_fields_contract" text="Kontrakt" />
-        <text name="rhm_fields_no_data" text="Ingen jorder registrert" />
-        <text name="rhm_contract_tag" text="(Kontrakt)" />
-        <text name="rhm_status_completed" text="Innhøstet" />
-        <text name="rhm_status_idle_yard" text="På gården (venter)" />
-        <text name="rhm_fields_external" text="Ekstern" />
-        <text name="rhm_field_transit" text="Underveis / Transport" />
-        <text name="rhm_detail_loss_money" text="Økonomisk tap fra avlingstap" />
-        <text name="rhm_cause_none" text="Optimal drift (ingen tap)" />
-        <text name="rhm_fields_all_overview" text="[*] Gårdsoversikt (alle jorder)" />
-        <text name="rhm_field_operations" text="Innhøstingsoperasjoner" />
-        <text name="rhm_fields_nominal_area" text="Nominelt areal" />
-        <text name="rhm_status_in_progress" text="Pågår" />
-        <text name="rhm_fields_harvested_area" text="Høstet areal" />
-        <text name="rhm_ops_one" text="innhøsting" />
-        <text name="rhm_ops_few" text="innhøstinger" />
-        <text name="rhm_ops_many" text="innhøstinger" />
-        <text name="rhm_loss_disabled" text="Simulering deaktivert" />
-        <text name="rhm_loss_disabled_desc" text="Avlingstapssimulering er deaktivert i mod-innstillingene." />
-        <text name="rhm_filter_active" text="Aktiv" />
-        <text name="rhm_filter_all" text="Alle" />
-        <text name="rhm_filter_sold" text="Solgt" />
-        <text name="rhm_status_sold" text="Solgt (Arkiv)" />
-        <text name="rhm_field_sold" text="[Solgt]" />
-        <text name="rhm_driver_sold" text="Avregistrert" />
-        <text name="rhm_fleet_no_sold_combines" text="Ingen solgte treskere i arkivet" />
-        <text name="rhm_fleet_total_count_active" text="Aktive treskere" />
-        <text name="rhm_fleet_total_count_sold" text="Solgte treskere" />
-        <text name="rhm_slopeloss_short" text="Helningstap" />
-        <text name="rhm_slopeloss_long" text="Simulerer kornansamling på den ene siden av såldene i skråninger over 4° (opptil 5% tap). Slå av for å fjerne helningsstraff." />
-        <text name="rhm_weedload_short" text="Ugrasresistanse" />
-        <text name="rhm_weedload_long" text="Saftig og trevlete ugras tvinner seg rundt tresketrommelen og øker motorbelastningen (opptil +25%). Slå av for å hindre ugrasets påvirkning på motoren." />
-        <text name="rhm_fleet_badge_mission" text="[Kontrakt]" />
-        <text name="rhm_fleet_badge_leased" text="[Leid]" />
-        <text name="rhm_cause_settings" text="Maskininnstillinger og kalibrering" />
-        <text name="rhm_advice_settings" text="Hovedtap forårsaket av uoptimal maskinkalibrering. Juster broavstand, trommelhastighet og såld for gjeldende vekst." />
-        <text name="rhm_fuel_consumption" text="Drivstofforbruk" />
-        <text name="rhm_fuel_used" text="Brukt drivstoff" />
-        <text name="rhm_fuel_rate" text="Drivstoffrate" />
-        <text name="rhm_cluster_merged" text="Sammenslått jorde" />
-        <text name="rhm_gross_revenue" text="Brutto innhøstingsinntekt" />
-        <text name="rhm_fuel_expense" text="Drivstoffutgift" />
-        <text name="rhm_net_margin" text="Netto driftsmargin" />
-        <text name="rhm_tut_calib_warn_title" text="SKURTRESKER INNSTILLINGER" />
-        <text name="rhm_tut_calib_warn_msg" text="Treskeren er ikke kalibrert for %s ennå! Trykk Høyre Shift + K for å justere." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Suboptimale innstillinger funnet for %s (%s utenfor toleranse)! Dette gir tapt kapasitet og kornsvinn. Trykk Shift+K for å kalibrere." />
-        <text name="rhm_tut_calib_ok_title" text="OPTIMALE INNSTILLINGER BEKREFTET" />
-        <text name="rhm_tut_calib_ok_msg" text="Alle treske- og rensemekanismer er optimalt justert for %s. Maskinen yter maksimalt!" />
-        <text name="rhm_tut_weed_title" text="UGRESSMOTSTAND" />
-        <text name="rhm_tut_weed_msg" text="Tett ugress under skjærebordet øker kutt- og treskemotstanden kraftig (+15–25% motorbelastning). Hastigheten bremses for å hindre blokkering." />
-        <text name="rhm_tut_slope_title" text="TRESKESVINN I HELLINGER" />
-        <text name="rhm_tut_slope_msg" text="Kjøring i sidehelling tilter såldkassen, slik at kornet samler seg på én side og kastes ut med agnene. Reduser farten i hellinger." />
-        <text name="rhm_tut_wear_title" text="SLITASJE PÅ KNIV OG TRESKER" />
-        <text name="rhm_tut_wear_msg" text="Slitte knivblader og treskeelementer øker motstanden og fører til kornspill foran skjærebordet. Utfør vedlikehold på verkstedet." />
-        <text name="rhm_field_progress" text="Høstefremdrift" />
-        <text name="rhm_filter_owned" text="Egne" />
-        <text name="rhm_filter_contracts" text="Kontrakter" />
-        <text name="rhm_hud_style_title" text="HUD-visningsmodus" />
-        <text name="rhm_hud_style_desc" text="Velg mellom den kompakte telemetrilinjen på én rad (4 celler) og den utvidede avlingsmonitoren (8 celler med massestrøm, gjennomsnittlig avling, arealfremdrift og teller)." />
-        <text name="rhm_hud_style_compact" text="Kompakt (4 celler)" />
-        <text name="rhm_hud_style_expanded" text="Avlingsmonitor (8 celler)" />
-        <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
-        <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
-        <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_layout_clean" text="Minimalist Clean" />
-        <text name="rhm_hud_layout_stacked" text="Classic Stacked" />
-        <text name="rhm_hud_hdr_load" text="LOAD" />
-        <text name="rhm_hud_hdr_loss" text="LOSS" />
-        <text name="rhm_hud_hdr_speed" text="SPEED" />
-        <text name="rhm_hud_hdr_moisture" text="MOISTURE" />
-        <text name="rhm_hud_hdr_weed" text="WEED" />
-        <text name="rhm_hud_hdr_productivity" text="FLOW RATE" />
-        <text name="rhm_hud_hdr_yield" text="YIELD" />
-        <text name="rhm_hud_hdr_area_rate" text="WORK RATE" />
-        <text name="rhm_hud_hdr_field" text="AREA" />
-        <text name="rhm_hud_hdr_trip" text="TOTAL MASS" />
-        <text name="rhm_hud_hdr_history" text="WORK TIME" />
-        <text name="rhm_hud_hdr_power" text="POWER" />
-        <text name="rhm_hud_hdr_weed_drag" text="WEED DRAG" />
-        <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
-        <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_threshing_walker" text="Straw Walker" />
-        <text name="rhm_threshing_rotor" text="Axial Rotor" />
-        <text name="rhm_threshing_hybrid" text="Hybrid APS" />
-        <text name="rhm_threshing_forage" text="Forage Chopper" />
-        <text name="rhm_threshing_root" text="Root Harvester" />
-        <text name="rhm_threshing_specialty" text="Specialty" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Bruk auto-justering (Nivå 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: Rotorturtall (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: Rotorturtall (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: Slagbru / innmating (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: Slagbru / innmating (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: Vifteturtall (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: Vifteturtall (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Øvre såld (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Øvre såld (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Nedre såld (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Nedre såld (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Målbelastning (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Målbelastning (-)" />
-        <text name="rhm_warn_external_physics_override" text="Advarsel: en ekstern mod har endret interne fysikkfunksjoner i Realistic Harvesting utenom det offisielle API-et. Dette kan føre til feil motorbelastning, låst hastighetsbegrenser eller feil spilltall. Deaktiver uoffisielle tredjepartsutvidelser." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Advarsel: En annen mod for skurtreskerrealisme eller hastighets- og belastningsstyring er lastet inn sammen med Realistic Harvesting. Bruk av to fysikkontrollere for skurtreskere samtidig kan føre til konflikter i fartsgrenser, motorbelastning og spilltap. Vennligst behold bare én aktivert i denne lagringen." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: Reverser innmating (hold)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: Rens tetting (til fots)" />
-        <text name="rhm_setting_clog_mode_title" text="Skurtresker tilstopping" />
-        <text name="rhm_setting_clog_mode_desc" text="Simulerer tilstopping fra overbelastning, fukt eller ugress. Kun revers: i hytte; Realistisk: gå ut ved hard blokkering." />
-        <text name="rhm_clog_mode_off" text="Av" />
-        <text name="rhm_clog_mode_reverse" text="Kun revers" />
-        <text name="rhm_clog_mode_realistic" text="Realistisk (Revers + Til fots)" />
-        <text name="rhm_setting_clog_sens_title" text="Tilstoppingsfølsomhet" />
-        <text name="rhm_setting_clog_sens_desc" text="Justerer hvor raskt innmatingen tettes ved overbelastning." />
-        <text name="rhm_clog_sens_low" text="Lav (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Standard (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Høy (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Tilstoppingsårsaker" />
-        <text name="rhm_setting_clog_factors_desc" text="Velg om kun ekstrem overbelastning eller også fukt, ugress og innstillinger utløser stopp." />
-        <text name="rhm_clog_factors_overload" text="Kun overbelastning" />
-        <text name="rhm_clog_factors_all" text="Alle (Belastning + Fukt &amp; Ugress)" />
-        <text name="rhm_clog_warn_slip" text="Slurekobling aktiv! Stopp helt og hold RShift+B!" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Innmater blokkert! Stopp helt og hold RShift+B!" />
-        <text name="rhm_clog_warn_blocked_foot" text="Innmater blokkert! Gå ut og rens ved skjærebordet (RShift+C)!" />
-        <text name="rhm_clog_warn_need_onfoot" text="Hard blokkering! Gå ut av hytta og rens manuelt ved skjærebordet!" />
-        <text name="rhm_clog_warn_stop_first" text="Stopp maskinen helt før reversering!" />
-        <text name="rhm_clog_cleared_msg" text="Blokkering fjernet!" />
-        <text name="rhm_clog_onfoot_prompt" text="Hold RShift+C for å rense" />
-        <text name="rhm_clog_cause_overload" text="Overbelastning" />
-        <text name="rhm_clog_cause_moisture" text="Høy fuktighet" />
-        <text name="rhm_clog_cause_weeds" text="Ugress" />
-        <text name="rhm_clog_cause_settings" text="Kalibrering" />
-        <text name="rhm_clog_cause_surge" text="Massestøt" />
-        <text name="rhm_hud_clog_slug" text="TETN." />
-        <text name="rhm_hud_clog_slip" text="SLURE" />
-        <text name="rhm_hud_clog_jam" text="BLOKK." />
-        <text name="rhm_hud_clog_clear" text="RENS" />
-        <text name="rhm_ui_clog_risk" text="Stopprisiko" />
-        <text name="rhm_tut_clog_title" text="TILSTOPPING" />
-        <text name="rhm_tut_clog_msg" text="Overbelastning eller fukt kan tette innmatingen. Stopp og hold Høyre Shift + B (i Realistisk modus rens til fots med Høyre Shift + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Auto-nedbremsing ved tilstopping (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Reduserer automatisk kjørehastigheten når tilstoppingen overstiger 65% for å forhindre 100% full blokkering." />
-        <text name="rhm_speed_governor_mode_short" text="Hastighetsregulator-modus" />
-        <text name="rhm_speed_governor_mode_long" text="Velger hastighetsstyring: Adaptiv (skanner opptil 9 m fremover), Etter maskinnivå (fysisk fall på nivå 1-2, adaptiv på 3-4/AI) eller Klassisk." />
-        <text name="rhm_speed_governor_predictive" text="Adaptiv (Forutseende)" />
-        <text name="rhm_speed_governor_tier_based" text="Etter maskinnivå" />
-        <text name="rhm_speed_governor_classic" text="Klassisk" />
-        <text name="rhm_setting_weed_slowdown_title" text="Hastighetsvern i ugress" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Senker målbelastningen mykt i tett ugress og bremser AI tidlig ved tetningsvarsel (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Hold RShift+B for a reversere innmating" />
-        <text name="rhm_clog_reversing_title" text="Reverserer innmating..." />
-        <text name="rhm_warn_detected_mod" text="Oppdaget mod(s): %s" />
-        <text name="rhm_warn_modified_functions" text="Endrede funksjon(er): %s" />
-        <text name="rhm_moisture_source_title" text="Fuktighetskilde" />
-        <text name="rhm_moisture_source_desc" text="Velger hvilken fuktighetsmotor som styrer innhøstingsfysikken. Innebygd (RHM) bruker 3-lagsmodellen (korn, halm/dug, jord) med feltmikroklima. Ekstern synk leser kornfukt fra en kompatibel ekstern kilde." />
-        <text name="rhm_moisture_source_native" text="Innebygd (RHM)" />
-        <text name="rhm_moisture_source_external" text="Ekstern synk" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Field" />
-        <text name="rhm_probe_forecast_na" text="i.t." />
-        <text name="rhm_probe_grain_function" text="Håndholdt kornfuktmåler for stående avling, skurtreskere og hengere." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="Trykk VMB for prøve av avling, tresker eller henger" />
-        <text name="rhm_probe_hint_soil" text="Trykk VMB for prøve av jord, streng eller ball" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (JORD / STRENG)" />
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
-        <text name="rhm_probe_lbl_drag" text="Share Drag" />
-        <text name="rhm_probe_lbl_limit" text="Grense &lt;=" />
-        <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_soil" text="Jord" />
-        <text name="rhm_probe_lbl_soiltype" text="Jord" />
-        <text name="rhm_probe_lbl_window" text="Window" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_scanning" text="Sampling..." />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="Håndsonde for jordfuktighet (rotvekster) samt fukt i strenger og baller." />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Jord- &amp; strengsonde)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Target" />
-        <text name="rhm_probe_lbl_crop" text="Crop" />
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
-        <text name="rhm_probe_lbl_location" text="Location" />
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
-        <text name="rhm_diag_optimal" text="OPTIMAL" />
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
-        <text name="rhm_probe_badge_damp" text="DAMP" />
-        <text name="rhm_probe_badge_dry" text="DRY" />
-        <text name="rhm_probe_badge_grain" text="GRAIN" />
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
-        <text name="rhm_probe_badge_muddy" text="MUDDY" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
-        <text name="rhm_probe_badge_soil" text="SOIL" />
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
-        <text name="rhm_probe_badge_sticky" text="STICKY" />
-        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_lcd_ready" text="READY" />
-        <text name="rhm_probe_src_bale" text="Bale" />
-        <text name="rhm_probe_src_combine" text="COMBINE" />
-        <text name="rhm_probe_src_trailer" text="TRAILER" />
-        <text name="rhm_probe_src_windrow" text="Windrow" />
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
-        <text name="rhm_probe_empty_container" text="Beholderen er tom" />
-        <text name="rhm_probe_empty_hint" text="Ingen høstet korn inni for prøvetaking" />
-        <text name="rhm_probe_no_stored_data" text="Ingen fuktighetsdata for dette lasset" />
-        <text name="rhm_tut_ext_moisture_title" text="EKSTERN FUKT-MOD OPPDAGET" />
-        <text name="rhm_tut_ext_moisture_msg" text="En ekstern fuktighets-mod er aktiv i denne lagringen. Realistic Harvesting bruker sitt eget system som standard; sett Fuktighetskilde til 'Ekstern synk' i spillinnstillingene for å synkronisere kornfuktighet." />
-        <text name="rhm_indep_launch_short" text="Uavhengig skjærebordsstart" />
-        <text name="rhm_indep_launch_long" text="Skiller aktivering av skjærebordet fra treskeverket slik at skjærebordet kan startes og stoppes uavhengig." />
-        <text name="rhm_probe_disabled_title" text="Fuktighetssystem deaktivert" />
-        <text name="rhm_probe_disabled_badge" text="AV" />
-        <text name="rhm_probe_disabled_hint" text="Aktiver fuktighetssimulering i spillinnstillingene" />
-        <text name="rhm_tab_moisture_map" text="RH-kart" />
-        <text name="rhm_tab_moisture_map_desc" text="Interaktivt kart for overflatefuktighet, jordfuktighet og faktiske jordegrenser." />
-        <text name="rhm_map_layer_crop" text="Overflatefuktighet" />
-        <text name="rhm_map_layer_soil" text="Jordfuktighet" />
-        <text name="rhm_map_legend_title" text="Fuktsoner" />
-        <text name="rhm_map_crop_tier_1" text="Tørt / Gunstig" />
-        <text name="rhm_map_crop_tier_2" text="Moderat" />
-        <text name="rhm_map_crop_tier_3" text="Fuktig / Dugg" />
-        <text name="rhm_map_crop_tier_4" text="Vått" />
-        <text name="rhm_map_crop_tier_5" text="Mettet" />
-        <text name="rhm_map_soil_tier_1" text="Tørr jord" />
-        <text name="rhm_map_soil_tier_2" text="Optimal jord" />
-        <text name="rhm_map_soil_tier_3" text="Fuktig jord" />
-        <text name="rhm_map_soil_tier_4" text="Klebrig jord" />
-        <text name="rhm_map_soil_tier_5" text="Gjørmete / Mettet" />
-        <text name="rhm_map_crop_hint" text="Viser overflatefuktighet på jorder fra dugg, regn, terreng og skråninger." />
-        <text name="rhm_map_soil_hint" text="Viser fuktigheten i matjorda i søkk, skråninger og ulike jordtyper." />
-        <text name="rhm_map_status_ready" text="Kart oppdatert" />
-        <text name="rhm_map_status_updating" text="Oppdaterer kart... %d%%" />
-        <text name="rhm_map_status_disabled" text="Fuktsimulering er deaktivert i spillinnstillingene." />
-        <text name="rhm_map_status_external" text="Ekstern fuktkilde aktiv; avlingskart viser innebygd værmodell." />
-        <text name="rhm_map_btn_refresh" text="Oppdater kart" />
-        <text name="rhm_map_probe_tip" text="Bruk håndholdte målere ute på jordet for nøyaktige prosenter." />
-        <text name="rhm_map_cond_dry" text="Forhold: Tørt &amp; Gunstig" />
-        <text name="rhm_map_cond_drying" text="Forhold: Tørker aktivt" />
-        <text name="rhm_map_cond_dew" text="Forhold: Overflatedugg" />
-        <text name="rhm_map_cond_rain" text="Forhold: Regn / Fuktighet" />
-        <text name="rhm_map_status_no_fields" text="Ingen jordedata funnet" />
-        <text name="rhm_map_layer_fields" text="Mine jorder" />
-        <text name="rhm_map_fields_hint" text="Viser faktiske pløyde grenser, sammenslåtte jorder, egne stykker og aktive kontrakter." />
-        <text name="rhm_map_fields_tip" text="Hold over et markert jorde for å se reelt areal, numre og vekster." />
-        <text name="rhm_map_field_cat_single" text="Eget jorde" />
-        <text name="rhm_map_field_cat_merged" text="Sammenslåtte jorder" />
-        <text name="rhm_map_field_cat_custom" text="Nypløyd jorde" />
-        <text name="rhm_map_field_cat_contract" text="Aktiv kontrakt" />
-        <text name="rhm_map_inspector_title" text="JORDEINSPEKTØR" />
-        <text name="rhm_map_field_summary_title" text="Gårdsoversikt" />
-        <text name="rhm_map_fields_scanning" text="Skanner jorder... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d jorder (%d sammensl.) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Hold over et markert jorde for areal og vekster." />
-        <text name="rhm_map_field_custom_fmt" text="Eget jorde #%d" />
-        <text name="rhm_map_crop_state_ready" text="Klar" />
-        <text name="rhm_map_crop_state_growing" text="Vokser" />
-        <text name="rhm_map_crop_state_cut" text="Høstet" />
-        <text name="rhm_map_crop_state_withered" text="Visnet" />
-        <text name="rhm_map_crop_state_bare" text="Bearbeidet / Bar" />
-        <text name="rhm_map_status_initializing" text="Initialiserer kart..." />
-        <text name="rhm_fields_contract_past" text="Tidligere oppdrag" />
-        <text name="rhm_status_ended" text="Avsluttet" />
-        <text name="rhm_col_type" text="Type" />
-        <text name="rhm_fields_open_details" text="Open Details" />
-        <text name="rhm_fields_back_to_list" text="Back to List" />
-        <text name="rhm_fields_crops_switcher" text="Crops:" />
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
-        <text name="rhm_fields_straw_status" text="Straw Status" />
-        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
-        <text name="rhm_fields_straw_collected" text="Collected Mass" />
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
-        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
-        <text name="rhm_fields_straw_state_collected" text="Collected" />
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
-        <text name="rhm_fields_straw_state_expected" text="Expected" />
-        <text name="rhm_fields_straw_state_none" text="No Straw" />
-        <text name="rhm_fields_straw_inline" text="+Straw %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Straw" />
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
-        <text name="rhm_fields_comp_type" text="Geometry Type" />
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
-        <text name="rhm_fields_comp_single" text="Single Parcel" />
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
-        <text name="rhm_fields_comp_members" text="Included Map Fields" />
-        <text name="rhm_fields_comp_owner" text="Ownership" />
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
-        <text name="rhm_fields_op_harvest" text="Harvest" />
-        <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_op_active" text="Live" />
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Speed" />
-        <text name="rhm_fields_loss_short_settings" text="Settings" />
-        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
-        <text name="rhm_fields_loss_short_wear" text="Wear" />
-        <text name="rhm_fields_loss_short_slope" text="Slope" />
-        <text name="rhm_fields_all_crops" text="All Crops" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archived" />
-        <text name="rhm_fields_no_season_data" text="No data in this season" />
-        <text name="rhm_hud_clog_rev" text="REV" />
-        <text name="rhm_status_parked_offbase" text="Parkert" />
-        <text name="rhm_status_idle_offbase" text="Tomgang" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD &amp; Visning" />
+        <text name="input_RH_OPEN_MENU" text="RH: Kalibreringsmeny" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: Slå av/på høste-HUD" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: Slå av/på musepeker" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: Lukk varsel" />
+        <text name="rh_ai_settings_retained" text="Manuelle innstillinger beholdt" />
+        <text name="rh_ai_auto_tuned" text="Autojustert" />
+        <text name="rh_difficulty" text="Vanskelighetsgrad" />
+        <text name="rh_difficulty_motor" text="Motoreffektgrense" />
+        <text name="rh_difficulty_motor_long" text="Bestemmer motorbelastningsfysikk. Arkade = Deaktivert (ingen overbelastning), Normal = +18% overskuddseffekt, Realistisk = 100% autentisk fysikk." />
+        <text name="rh_difficulty_loss" text="Avlingstap-straff" />
+        <text name="rh_difficulty_loss_long" text="Bestemmer avlingstap. Arkade = 0% (ikke tap), Normal = standardtap, Realistisk = økt tap (200%)." />
+        <text name="rh_diff_1" text="Arkade" />
+        <text name="rh_diff_2" text="Normal" />
+        <text name="rh_diff_3" text="Realistisk" />
+        <text name="rh_show_yield" text="Vis avlingsmonitor" />
+        <text name="rh_show_yield_short" text="Vis avling" />
+        <text name="rh_show_yield_long" text="Vis nåværende avling i HUD (t/ha eller bu/ac)." />
+        <text name="rh_hud_short" text="Vis HUD" />
+        <text name="rh_hud_long" text="Vis treskeinformasjon på skjermen" />
+        <text name="rh_speedlimit_short" text="Hastighetsbegrenser" />
+        <text name="rh_speedlimit_long" text="Regulerer automatisk høstehastigheten ut fra motorbelastning, avlingstetthet og skjærebordsbredde." />
+        <text name="rh_croploss_short" text="Aktiver avlingstap" />
+        <text name="rh_croploss_long" text="Beregn avlingstap ved overbelastning" />
+        <text name="rh_show_speed_short" text="Vis hastighet" />
+        <text name="rh_show_speed_long" text="Vis gjeldende og anbefalt hastighet i HUD" />
+        <text name="rh_show_load_short" text="Vis motorbelastning" />
+        <text name="rh_show_load_long" text="Vis prosentvis motorbelastning i HUD" />
+        <text name="rh_show_productivity_short" text="Vis produktivitet" />
+        <text name="rh_show_productivity_long" text="Vis gjennomstrømning (t/t) i HUD" />
+        <text name="rh_show_croploss_short" text="Vis spill" />
+        <text name="rh_show_moisture_short" text="Vis fuktighet" />
+        <text name="rh_show_moisture_long" text="Vis avlingens fuktighetsprosent i HUD" />
+        <text name="rh_moisture_enable_short" text="Fuktighetspåvirkning" />
+        <text name="rh_moisture_enable_long" text="Simulerer økt treskemotstand og utskillingstap fra fuktig halm ved dugg, regn eller høy fuktighet. Slå av for innhøsting uten værstraff." />
+        <text name="rh_ui_fan_speed" text="Viftehastighet" />
+        <text name="rh_ui_rotor_speed" text="Rotorturtall" />
+        <text name="rh_ui_upper_sieve" text="OVERSÅLD" />
+        <text name="rh_ui_lower_sieve" text="UNDERSÅLD" />
+        <text name="rh_ui_feeder_speed" text="Bruavstand" />
+        <text name="rh_ui_profile_delete" text="Slett" />
+        <text name="rh_show_croploss_long" text="Vis prosentvis avlingstap i HUD" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Førerhuslyd" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Fysikk &amp; Hastighet" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Miljø &amp; Åker" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Tilstopping" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Kontroller, AI &amp; Teller" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Enheter &amp; Tips" />
+        <text name="rh_alarm_sounds_short" text="Overbelastningsalarm" />
+        <text name="rh_alarm_sounds_long" text="Hyttealarm ved alvorlig motoroverbelastning (105%+) eller avlingstap over 5%." />
+        <text name="rh_alarm_mode_smart" text="Smart (3 pip)" />
+        <text name="rh_alarm_mode_continuous" text="Kontinuerlig" />
+        <text name="rh_alarm_mode_off" text="Av" />
+        <text name="rh_sound_volume_short" text="Lydstyrke" />
+        <text name="rh_sound_volume_long" text="Justerer lydstyrken for overbelastningsalarmen i hytta." />
+        <text name="rh_target_load" text="Målbelastning for motor" />
+        <text name="rh_ui_picker_speed" text="Plukkehastighet" />
+        <text name="rh_ui_cotton_doffer" text="Avtakertromler" />
+        <text name="rh_ui_forage_fan" text="Blåserhastighet" />
+        <text name="rh_ui_forage_drum" text="Kuttetrommel" />
+        <text name="rh_ui_forage_feeder" text="Matevalser" />
+        <text name="rh_ui_root_roller" text="Renseruller" />
+        <text name="rh_ui_root_feeder" text="Såldelevator" />
+        <text name="rh_ui_grape_shaker" text="Ristehastighet" />
+        <text name="rh_ui_olive_shaker" text="Bankehastighet" />
+        <text name="rh_ui_grape_conveyor" text="Transportørhastighet" />
+        <text name="rh_ui_grape_fan" text="Utsugingsvifter" />
+        <text name="rh_units_short" text="Måleenheter" />
+        <text name="rh_units_long" text="Velg målesystem (hastighet, vekt, areal)" />
+        <text name="rh_unit_metric" text="Metrisk (km/t, t/t, ha)" />
+        <text name="rh_unit_imperial" text="Britiske (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Imperial med Bushels (mph, bu/t, ac)" />
+        <text name="rh_reset" text="Nullstill RH-innstillinger" />
+        <text name="rh_warning_turn_on_combine" text="Start skurtreskeren først!" />
+        <text name="rh_warning_turn_on_cutter" text="Slå på skjærebordet!" />
+        <text name="rh_configuration_title" text="Realistic Harvesting Systemer" />
+        <text name="rh_package_standard" text="Nivå 1: Mekanisk" />
+        <text name="rh_package_sensor" text="Nivå 2: Tapssensorer" />
+        <text name="rh_package_yield" text="Nivå 3: Avlings- &amp; fukttelemetri" />
+        <text name="rh_package_opti" text="Nivå 4: Auto-Optimalisering Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Optimalisering: høst noen meter for å starte autojustering!" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Optimalisering: innstillinger justert for %s!" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Motorbelastningsfysik &amp; Hastighet" />
+        <text name="rh_help_overview_sub1" text="Effektbalanse: maskinmotstand &amp; avlingsbehandling" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting erstatter faste arkadehastigheter med en motoreffektbalanse i sanntid. Tilgjengelig motorkraft fordeles dynamisk mellom drivverkstap (8% korn, 9% fôrhøster, 10% rotvekster), mekanisk skjærebordsdrift, treske- eller kutteenergi (påvirket av fukt og tetthet), halmkutter, tømmeskruens PTO-belastning samt ekstra motstand fra ugress eller våt, knusktørr eller frossen jord. Motorbelastningen i prosent på HUD viser nøyaktig andel kraft som brukes nå." />
+        <text name="rh_help_overview_sub2" text="Smart fartsholder og to styringsmoduser" />
+        <text name="rh_help_overview_2" text="Når du kjører inn i åkeren, starter treskeren på trygg inngangshastighet for jevn fylling. Deretter regulerer fartsholderen hastigheten for å holde belastningen nær målet (vanligvis 85–90%) uten å overskride skjærebordets grense.&#10;&#10;I ESC-innstillingene kan du velge to moduser:&#10;- Adaptiv (Forutseende) (Anbefalt): skanner opptil 9 m fremover og holder jevn fart over sprøytespor og korte hull.&#10;- Etter maskinnivå: gradert PI-regulator skalert etter elektronikknivå — reaktiv styring uten forutseende skanning på T1–T2 (tregere reaksjon, bredere dødbånd, lett belastningspusting), mens T3–T4 og AI låser opp full 9 m adaptiv styring." />
+        <text name="rh_help_overview_sub3" text="Halmkutter vs. effekt ved skårlegging" />
+        <text name="rh_help_overview_3" text="Kutting og spredning av halm krever betydelig motoreffekt, særlig i tette eller fuktige kornåkre. Hvis treskeren taper fart under tung belastning, slår du av halmkutteren med spillets standardtast for heller å legge skår. Å koble ut kutteren frigjør merkbar effekt til treskingen og øker vanligvis arbeidshastigheten med 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Uavhengig skjærebordsstart og ugrasresistanse" />
+        <text name="rh_help_overview_4" text="Når 'Uavhengig skjærebordsstart' er aktivert, starter treskeren bare sylinder/rotor — skjærebordet forblir av til du starter det separat (begge starter sammen med AI-hjelper). Slik kan du spinne opp trommelen eller tømme rester uten å kutte.&#10;&#10;Hvis 'Ugrasresistanse' er aktivert, vikler tett ugress seg rundt knivbjelke og trommel og øker belastning og tilstoppingsfare til åkeren er behandlet." />
+        <text name="rh_help_hud_title" text="2. Interaktiv HUD &amp; Reglage" />
+        <text name="rh_help_hud_sub1" text="Kompakt modus (4 celler) vs. Avlingsmonitor (8 celler)" />
+        <text name="rh_help_hud_1" text="I førerhuset har HUD to moduser (ESC → Generelle innstillinger → HUD-visningsmodus); rammestilen velges i HUD Layout Variant (OEM Modern eller Precision Card):&#10;- Kompakt (4 celler): Belastning (% / hk), Tap (% / Hastighet), Fukt (% / Ugress %) og Avling / Gjennomløp / Arbeidsrate (ha/t LIVE/SNITT).&#10;- Avlingsmonitor (8 celler): Rad 1 = Belastning (% / hk), Tap (% / Hastighet), Fukt %, Ugress % / Ugresslast %; Rad 2 = Gjennomløp (kg/s / t/t), Avling (Live / Snitt), Areal (ha % / Arbeidsrate LIVE/SNITT) og Total masse (t / kL / Arbeidstid) — pluss live merker for Tilstopping % og Jordtilstand." />
+        <text name="rh_help_hud_sub2" text="Flytting, dokking &amp; interaktive celler (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="Du kan fritt flytte og betjene HUD fra førerhuset:&#10;- Trykk midtre museknapp (MMB) for å låse opp pekeren uten pause (MMB eller Esc går tilbake).&#10;- Dra HUD med venstre museknapp; nær F1-hjelp, klokke eller kanter fester den seg magnetisk.&#10;- Klikk enkelte celler for å bytte visning (f.eks. kg/s vs. t/t eller Ugress % vs. Ugresslast %)." />
+        <text name="rh_help_hud_sub3" text="Tilstoppings-, fukt- &amp; jordtelemetri på HUD" />
+        <text name="rh_help_hud_3" text="Under arbeid varsler HUD før et problem stopper maskinen:&#10;- En tilstoppingsmåler følger oppbygging i innmatingen (gul 35%, oransje/rød 65% slurekobling, alarm 100% blokkering).&#10;- Fukt viser kornfukt %, dugg i skår eller jordtilstand (Tørr / Optimal / Klebrig / Gjørmete / Frossen) for rotvekster.&#10;- Når skjærebordet løftes i vendeteigen, holdes siste stabile avling kort for å unngå flimring." />
+        <text name="rh_help_hud_sub4" text="Hvorfor eldre maskiner viser streker (--%) i stedet for tall" />
+        <text name="rh_help_hud_4" text="Viser en basistresker '-- [T3]' på Fukt, Ugress, Avling eller Strøm, er det bevisst realisme:&#10;- Nivå 1 (Mekanisk): ingen elektroniske taps- eller fuktsensorer; Celle 2 viser Hastighet til tapssensorer installeres.&#10;- Nivå 2 (Tapssensorer): låser opp sold-tapssensorer (Tap % live).&#10;- Nivå 3 (Telemetri) &amp; Nivå 4 (Auto-Optimize Pro): låser opp Fukt, Ugress, Avling og Strøm.&#10;Endres i ESC → Spillinnstillinger → Sensorprogresjon ('Realistisk progresjon' / 'Fri telemetri')." />
+        <text name="rh_help_calibration_title" text="3. Kalibreringsterminal i hytten (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Justering av Nivå 1-treskere &amp; hurtigtaster på maskinvare" />
+        <text name="rh_help_calibration_main_text" text="Trykk Høyre Shift + K i treskeren for å åpne den 4-faners OEM-terminalen (Høst / Innstillinger / Systemer / Profiler).&#10;&#10;Nivå 1-maskiner er rent mekaniske, men kan fremdeles bla gjennom og laste innebygde FACTORY-forhåndsinnstillinger på fanen Profiler. Bare lagring av egne profiler samt live Tap-, Rådgiver- og AI-verktøy låses opp på Nivå 2–4. Kjernekommandoer kan også bindes i FS25-styring." />
+        <text name="rh_help_calibration_rotor_sub" text="Nivå 2–3: Koblet fysikk, Kvalitetskort, Rådgiver &amp; Profiler" />
+        <text name="rh_help_calibration_rotor_text" text="Hver justering styrer koblet 2-trinns fysikk i stedet for statiske grønne bokser:&#10;- Nivå 2 låser opp live Spill- &amp; Kvalitetsmonitoren: Separasjon, Rensing, Retur %, forhåndsvisning av Klasse 1–4, Urenheter % &amp; Knust %, samt lagring av egne Profiler sammen med innebygde fabrikkforvalg.&#10;- Nivå 3 legger til fukttelemetri, live Systemer-fanen (3-lags fukt, effektfordeling, helning/ugress/slitasje) og +/- Rådgiver-merket som peker direkte på beste justering for gjeldende jorde." />
+        <text name="rh_help_calibration_presets_sub" text="Nivå 4 Auto-Optimize Pro: Strategier, Auto-Trim &amp; Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Nivå 4-treskere låser opp tre strategier på fanen Høst:&#10;- Balansert: optimal balanse mellom kapasitet, tap og kvalitet.&#10;- Kvalitet: mykere rotor, åpnere bro og sterkere luft for Klasse 1 (+5%).&#10;- Maks. tempo: aggressiv tresking og åpne sold for toppfart i tett åker.&#10;&#10;Aktiver valgfri Auto-Trim (av som standard) for trinnvis finjustering med ±2% dødbånd (1,5 s spiller; 2,5 s AI) og Anti-Slug (av som standard) for å bremse før tilstopping. Knappen 'AUTO-TUNE' ligger på fanen Innstillinger og stiller alle glidebrytere umiddelbart." />
+        <text name="rh_help_calibration_nav_sub" text="Flytting, dokking &amp; ren lukking med Esc" />
+        <text name="rh_help_calibration_nav_text" text="Som HUD kan Kalibreringsterminalen dras etter topplinjen og festes magnetisk under klokken øverst til høyre.&#10;&#10;Trykk på RShift+K igjen eller Esc for å lukke nettbrettet rent — Esc lukker kun popup-vinduet Lagre Profil eller selve nettbrettet uten å åpne FS25-pausemenyen under." />
+        <text name="rh_help_presets_title" text="4. Håndbok for vekstinnstillinger (RPM og mm)" />
+        <text name="rh_help_presets_sub1" text="Universelle innstillinger: Hvorfor RPM og mm er like for alle treskere" />
+        <text name="rh_help_presets_1" text="På kalibreringsnettbrettet (Høyre Shift + K) vises alle verdier i ekte fysiske enheter: RPM og klaring (mm). Grunnleggende agronomiregel: optimale basisinnstillinger for en vekst er LIKE på alle treskere uansett motoreffekt (300–800 hk) eller bredde! Hvete krever alltid ~800 RPM rotor og ~950 RPM vifte, ellers blir korn utresket eller blåses ut. Effekt og bredde styrer bare hastighet (km/t) og gjennomløp (t/t)." />
+        <text name="rh_help_presets_sub2" text="Korn, mais, oljevekster og belgvekster" />
+        <text name="rh_help_presets_2" text="For Nivå 1-maskiner gir innebygde FACTORY-forhåndsinnstillinger og nøytrale Base-merker gode utgangspunkt. Eksakte tørre basisverdier:&#10;&#10;- Hvete: Rotor 800 RPM | Bro 10 mm | Vifte 950 RPM | Oversold 14 mm | Undersold 7 mm.&#10;&#10;- Bygg: Rotor 800 RPM | Bro 12 mm | Vifte 1000 RPM | Oversold 14 mm | Undersold 8 mm (seige snerp).&#10;&#10;- Havre: Rotor 700 RPM | Bro 15 mm | Vifte 750 RPM | Oversold 15 mm | Undersold 7 mm (lett agn).&#10;&#10;- Mais: Rotor 330 RPM | Bro 30 mm | Vifte 950 RPM | Oversold 20 mm | Undersold 12 mm.&#10;&#10;- Solsikke: Rotor 350 RPM | Bro 34 mm | Vifte 750 RPM | Oversold 18 mm | Undersold 10 mm.&#10;&#10;- Raps: Rotor 500 RPM | Bro 20 mm | Vifte 700 RPM | Oversold 9 mm | Undersold 4 mm.&#10;&#10;- Soya: Rotor 560 RPM | Bro 18 mm | Vifte 980 RPM | Oversold 16 mm | Undersold 9 mm.&#10;&#10;- Erter, bønner, belgvekster: Rotor 430 RPM | Bro 23 mm | Vifte 1000 RPM | Oversold 18 mm | Undersold 9 mm.&#10;&#10;- Ris &amp; langkornet ris: Rotor 720 RPM | Bro 15 mm | Vifte 1050 RPM | Oversold 16 mm | Undersold 7 mm.&#10;&#10;- Sorghum: Rotor 600 RPM | Bro 18 mm | Vifte 980 RPM | Oversold 15 mm | Undersold 8 mm.&#10;&#10;- Grasfrø / kløver: Rotor 800 RPM | Bro 10 mm | Vifte 450 RPM | Oversold 7 mm | Undersold 3 mm.&#10;&#10;- Valmue: Rotor 450 RPM | Bro 18 mm | Vifte 450 RPM | Oversold 7 mm | Undersold 3 mm." />
+        <text name="rh_help_presets_sub3" text="Finsnittere, rotvekstopptakere og spesialmaskiner" />
+        <text name="rh_help_presets_3" text="For spesialmaskiner aktiverer Shift+K de respektive enhetene:&#10;&#10;- Fôrhøstere (Blåser / Trommel / Matervalser): Maissilasje 1320 / 1160 / 480 RPM. Skårplukk (høy/halm/gras) 1180 / 1120 / 460 RPM. Direkte gras/lusern 1260 / 1130 / 420 RPM. Poppel 1350 / 1160 / 400 RPM.&#10;&#10;- Rotvekstmaskiner (Vifte / Rensevalser / Belte): Potet 610 / 200 / 310 RPM. Sukker-/rødbete 640 / 240 / 300 RPM. Gulrot/pastinakk 630 / 210 / 300 RPM. Løk 850 / 210 / 260 RPM.&#10;&#10;- Grønnsaker (rot-UI): Grønne bønner 670 / 190 / 300 RPM. Spinat 520 / 160 / 280 RPM.&#10;&#10;- Bomull: Blåser 3700 RPM, Spindeltromler 220 RPM, Mater 220 RPM.&#10;&#10;- Sukkerrør: Vifte 880 RPM, Rensevalser 280 RPM, Elevator 300 RPM.&#10;&#10;- Druer: Ristestenger 460 RPM, Transportbånd 115 RPM, Avsug 1280 RPM.&#10;&#10;- Oliven: Slagere 550 RPM, Transportbånd 110 RPM, Avsug 1320 RPM." />
+        <text name="rh_help_presets_sub4" text="Asymmetrisk finjustering, overtørkingsrisiko &amp; fabrikkforvalg" />
+        <text name="rh_help_presets_4" text="Glidebryterne oppfører seg asymmetrisk med reelle avveininger:&#10;- Strammere bruavstand eller raskere rotor reduserer utresket spill, men øker knuste korn, agnlast og effektbruk.&#10;- Kraftigere vifte fjerner urenheter og agner, men blåser lette frø ut bak; bredere såld øker kapasiteten og senker retur, men slipper mer rusk inn i tanken.&#10;&#10;Fukt betyr noe i begge ender: fuktig avling (over trygg grense) øker friksjonen og begrenser Kvalitetsklassen ('Våt!'), mens overtørket korn (under minimumsgrensen, f.eks. &lt;10,5%) sprekker og knuses lettere. Innebygde skrivebeskyttede fabrikkforvalg er alltid tilgjengelige i Profiler-fanen." />
+        <text name="rh_help_presets_sub5" text="Moddede vekster og tilpassede kart: Autodeteksjon" />
+        <text name="rh_help_presets_5" text="1. Støttede mod-vekster i RH-databasen:&#10;&#10;- Rug, triticale, spelt: 800 / 10 mm / 950 / 14/7 mm.&#10;&#10;- Bokhvete: 550 / 18 mm / 750 / 12/6 mm.&#10;&#10;- Hirse: 800 / 10 mm / Auto-vifte etter tetthet / 14/7 mm.&#10;&#10;- Lin/linfrø, sennep: 850 / 11 mm / 800 / 9/4 mm.&#10;&#10;- Valmue: 450 / 18 mm / 450 / 7/3 mm.&#10;&#10;- Hamp: 650 / 18 mm / 850 / 14/7 mm.&#10;&#10;- Saflor: 350 / 34 mm / 750 / 18/10 mm.&#10;&#10;- Kløver / grasfrø: 800 / 10 mm / 450 / 7/3 mm.&#10;&#10;- Lusern (fôr): 1260 / 1130 / 420 RPM.&#10;&#10;2. Autogjenkjenning av kartvekster: RH leser litervekt og halm direkte fra kartet. 4-familieregel for T1: korn med halm som hvete; små oljefrø som raps; belgvekster som erter/bønner; fint gras med minimal luft. Nivå 2 låser opp Taps- &amp; Kvalitetsmonitor, Nivå 3 legger til live +/- Rådgiver og Nivå 4 låser opp Strategier &amp; AUTO-TUNE." />
+        <text name="rh_help_trip_title" text="5. Jordedossier, Tur- &amp; Flåteanalyse (RShift+J)" />
+        <text name="rh_help_trip_sub1" text="5-faners analysesenter (i hytte &amp; til fots)" />
+        <text name="rh_help_trip_1" text="Trykk på RShift+J når som helst — både i tresker og til fots — for å åpne Analysesenteret (trykk på RShift+J igjen eller Esc for å lukke). I en tresker vises 5 faner (4 gårdsfaner til fots):&#10;1. Gjeldende tur (teller i treskeren)&#10;2. Gårdens jorder &amp; Jordedossier&#10;3. Treskerflåte (sanntids telemetri for alle høstemaskiner)&#10;4. Sesonganalyse (års- &amp; avlingsoversikter)&#10;5. 'RH Map' (interaktivt fuktkart &amp; skannede jordegrenser)." />
+        <text name="rh_help_trip_sub2" text="Gjeldende tur, 5 tapsårsaker &amp; rask nullstilling (RShift+R)" />
+        <text name="rh_help_trip_2" text="I en tresker sporer Gjeldende tur live høstet areal (ha), nettovekt (t), drivstofforbruk (L), arbeidstid, avling (t/ha), økonomisk tap og førerens effektivitetskarakter fra [A] (best) til [D]. Fem diagnosebjelker bryter ned nøyaktige tapsårsaker: Fart/Overbelastning, Kalibreringsinnstillinger, Fuktighet, Skjærebordsslitasje og Bakkehelning.&#10;&#10;Hold RShift+R i 1 sekund i hytten for å nullstille turen og arkivere økten, eller bruk 'Automatisk nullstilling av tur' (Smart / Avlingsbytte / Manuell) i ESC-innstillinger." />
+        <text name="rh_help_trip_sub3" text="Redesignede Gårdens jorder &amp; integrert Jordedossier" />
+        <text name="rh_help_trip_3" text="Fanen Gårdens jorder viser én oversiktlig rad per jorde eller sammenslått klynge med reelt skannet areal (ha), fremdrift %, avling, halm gruppert én gang per jorde og Kvalitetsklasse. Klikk på en rad for å åpne Jordedossieret med operasjoner per tresker og live fukt-/avlingsstatus." />
+        <text name="rh_help_trip_sub4" text="Treskerflåte &amp; flerårig Sesonganalyse" />
+        <text name="rh_help_trip_4" text="Treskerflåten sporer alle gårdens høstemaskiner live fra hvor som helst. Sesonganalyse lagrer flerårig avling, drivstoff, tap, hovedårsaker og Kvalitetsbalansen fra mottaket (nettobonus vs. trekk). Aktive kontrakter utløser automatisk ny skanning på RH Map når de godtas, fullføres eller avbrytes." />
+        <text name="rh_help_croploss_title" text="6. Skördeförluster &amp; Felorsaker" />
+        <text name="rh_help_croploss_sub1" text="Fysisk fradrag i korntank &amp; oppførsel ved skårlegging" />
+        <text name="rh_help_croploss_1" text="Avlingstap i Realistic Harvesting er helt fysiske: utresket eller bortblåst korn trekkes direkte fra avlingen som går i tanken i stedet for å vises som falske tall. Å overskride optimal belastning eller høste med dårlige innstillinger senker synlig høstet tonnasje.&#10;&#10;Når halmskår er aktivt, går ikke-utskilt korn ut bak i skåret; på fôrhøstere og bomullshøstere er tresketapet 0% fordi hele biomassen høstes." />
+        <text name="rh_help_croploss_sub2" text="Fem hovedårsaker til tap &amp; hvordan de minimeres" />
+        <text name="rh_help_croploss_2" text="Tap spores etter 5 årsaker i Shift+J:&#10;1. Hastighet &amp; overbelastning: starter jevnt over 80% belastning (kvadratisk til 110%, deretter bratt tap over 110%).&#10;2. Innstillinger &amp; retur: feil rotor/bro/vifte/sold øker utskillelses-, rense- eller returtap.&#10;3. Fukt &amp; overtørking: fuktig halm gir motstand og tap; for tørre korn (&lt; minDry) sprekker og drysser lettere.&#10;4. Slitasje: sløve kniver og slitte deler gir mer brekk og motstand.&#10;5. Helling: sidehelling samler kornet på én side av soldkassen." />
+        <text name="rh_help_croploss_sub3" text="Overbelastningsalarm i hytte &amp; skjermdiagnostikk" />
+        <text name="rh_help_croploss_3" text="Førerhusalarmen utløses ved &gt;=105% motorbelastning eller &gt;=5,0% tap (med T2+ tapssensorer eller alltid i Fri telemetri) og nullstilles under 100% belastning og &lt;4,0% tap. I 'Smart (3 pip)' gis tre korte pulser hvert 18. sekund.&#10;&#10;Senk farten ved alarm, sjekk Tapsmonitor &amp; +/- Rådgiver i Shift+K (særlig SEP/CLN), tilstopping % eller slå av halmkutteren." />
+        <text name="rh_help_upgrades_title" text="7. Elektronikpaket för tröskor (Tiers 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Fire elektronikknivåer hos forhandler &amp; verksted" />
+        <text name="rh_help_upgrades_1" text="Hver tresker støtter 4 elektronikkpakker (prisene skaleres dynamisk med maskinens butikkpris):&#10;- Nivå 1 'Mekanisk' (€0): manuelle målere, innebygde FACTORY-forhåndsinnstillinger.&#10;- Nivå 2 'Tapssensorer' (~2%, €3 000–€12 000): live Tapsmonitor, Utskillelse/Rensing/Retur, Kvalitetskort og Profiler.&#10;- Nivå 3 'Telemetri' (~4,5%, €7 500–€28 000): fuktsensor, Systemer-fane og live +/- Rådgiver.&#10;- Nivå 4 'Auto-Optimize Pro' (~8%, €14 000–€55 000): Balansert / Kvalitet / Maks. tempo strategier, Auto-Trim, Anti-Slug og AUTO-TUNE.&#10;&#10;Leide kontrakttreskere dukker også opp med et tilfeldig nivå (1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Nivå 1 (Mekanisk) vs Nivå 2 (Tapssensorer)" />
+        <text name="rh_help_upgrades_2" text="Nivå 1-treskere har ingen elektroniske sensorer: under Realistisk progresjon viser HUD '-- [T3]' for låste sensorer og setter Celle 2 til Hastighet som standard, mens kalibrering bruker fysiske RPM/mm-mål og innebygde FACTORY-forhåndsinnstillinger. Oppgradering til Nivå 2 låser umiddelbart opp live Spill % på HUD, oppdeling i Separasjon/Rensing/Retur, forhåndsvisning av Kvalitetsklasse (Urenheter/Knust) og lagring av egne Profiler." />
+        <text name="rh_help_upgrades_sub3" text="Nivå 3 (Telemetri) &amp; Nivå 4 (Auto-Optimalisering Pro)" />
+        <text name="rh_help_upgrades_3" text="Nivå 3 'Telemetri' (~4,5%, €7 500–€28 000) gir optisk fukttelemetri, Systemer-diagnose og strategistyrt +/- Rådgiver. Nivå 4 'Auto-Optimize Pro' (~8%, €14 000–€55 000) tilbyr Balansert / Kvalitet / Maks. tempo, valgfri Auto-Trim (1,5 s spiller / 2,5 s AI, AV som standard) og Anti-Slug (AV som standard) pluss direkte AUTO-TUNE på fanen Innstillinger." />
+        <text name="rh_help_ai_workers_title" text="8. Inhyrda hjelpearbeidere &amp; Autopiloter" />
+        <text name="rh_help_ai_workers_sub1" text="Motorturtallsstyring &amp; AI-immunitet mot tilstopping" />
+        <text name="rh_help_ai_workers_1" text="Innleide AI-hjelpere og åker-autopiloter styres automatisk gjennom treskerens motorbelastningsregulator slik at de ikke lenger raser over jorder i urealistisk fart med massive tap. Regulatoren holder hjelpere i et produktivt 85–95% belastningsområde og bremser automatisk ned hvis tapene stiger over gårdens målgrense.&#10;&#10;For å holde automatiserte hjelpere pålitelige uten tilsyn er AI-hjelpere immune mot tilstopping i innmaterhuset." />
+        <text name="rh_help_ai_workers_sub2" text="Arbetarkvalifikation: utrustningsnivåns betydelse" />
+        <text name="rh_help_ai_workers_2" text="Når en hjelper kjører, følger kalibreringspresisjonen det installerte elektronikknivået: Nivå 1 opptil ±10% avvik, Nivå 2 ±6%, Nivå 3 ±2% og Nivå 4 (Auto-Optimize Pro) 0% feil." />
+        <text name="rh_help_ai_workers_sub3" text="Bevara spelarinställningar &amp; Tömning under gång" />
+        <text name="rh_help_ai_workers_3" text="Hvis du kalibrerer Shift+K manuelt eller lagrer en profil, sjekk 'AI-hjelperjustering': standard er 'Behold mine'. Da respekterer hjelperne innstillingene dine. 'Autokalibrer alltid' regner om etter nivå, mens 'Deaktivert' forbyr endringer. Tømming i fart støttes fullt ut." />
+        <text name="rh_help_moisture_title" text="9. 3-lags fuktsystem &amp; vær" />
+        <text name="rh_help_moisture_sub1" text="Tre uavhengige fysiske fuktlag" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting modellerer tre separate fuktkanaler samtidig:&#10;1. Kornfukt (%): indre frøfukt som endres sakte med døgn og vær og styrer sikker lagring og treskeenergi.&#10;2. Overflatefukt (dugg, halm &amp; skår): reagerer raskt på dugg og regn — fuktig halm vikler og reduserer utskillelsen.&#10;3. Jordfukt (Tørr / Optimal / Klebrig / Gjørmete / Frossen): styrer trekkmotstand for rotvekstmaskiner og tørkehastighet." />
+        <text name="rh_help_moisture_sub2" text="Døgnets tørkesyklus, regn &amp; jordets mikroklima" />
+        <text name="rh_help_moisture_2" text="Fukten endres jevnt over 24 timer etter terreng:&#10;- Natt &amp; tidlig morgen (03:00–08:30): dugg øker overflate- og avlingsfukt.&#10;- Solrikt dagsvindu (11:30–18:30): vind og sol tørker korn og halm ned i det optimale vinduet.&#10;- Terreng &amp; jordtype: skyggefulle nordhellinger, søkk og tung leire holder fukt lenger enn sandige bakker.&#10;- Regn: fukten stiger over 22%, noe som gjør innhøstingen tung, tapsutsatt og tilstoppingsutsatt." />
+        <text name="rh_help_moisture_sub3" text="Fysikk for overtørr, optimal, våt &amp; frossen fukt" />
+        <text name="rh_help_moisture_3" text="Fuktigheten spenner over tre arbeidssoner i forhold til hvert kornslags trygge vindu (f.eks. 10,5–14,5% for hvete):&#10;- Overtørr (under minDry): lavere effektbehov, men sprø korn knuses lettere — senk rotorturtall og åpne bruen litt.&#10;- Optimalt vindu (minDry til grense): normal effekt, fullt potensial for Kvalitetsklasse 1.&#10;- Fuktig / Våt (over grense): høyere friksjon, lavere fart, fare for tilstopping og tak på Kvalitetsklasse ('Våt!'-varsel — Klasse 2/3/4 avhengig av overfukt)." />
+        <text name="rh_help_moisture_sub4" text="Innebygd simulering vs. ekstern fuktsynkronisering" />
+        <text name="rh_help_moisture_4" text="I ESC → Spillinnstillinger → Fuktighetskilde kan serveradministratorer velge:&#10;- Innebygd (RH): bruker den innebygde 3-lags fuktmotoren overalt (jorder, HUD, kart, sonder og fysikk).&#10;- Ekstern synk: henter korn-/skårfuktighetsmålinger fra en støttet ekstern fuktkilde inn i treskerfysikk, RShift+K, sonder og HUD, samtidig som egne jord- &amp; fôrlag beholdes.&#10;&#10;Du kan også slå Fuktighetssimulering helt AV i ESC-innstillingene hvis du foretrekker å hoppe over fuktstraffer." />
+        <text name="rh_help_probes_title" text="10. Fuktsonder &amp; Åkerens fuktkart" />
+        <text name="rh_help_probes_sub1" text="Kornfuktmåler (€450 — Butikk → Håndverktøy)" />
+        <text name="rh_help_probes_1" text="Kjøp den håndholdte kornfuktmåleren (€450) under Håndverktøy for å inspisere avlinger og partier til fots:&#10;- Skann modne avlinger, korntanker, vogner eller siloer (hold venstre museknapp 1,5 s).&#10;- Les Kornfukt %, trygt område, lufttemperatur, mikroklima, Kvalitetsklasse, Urenheter % og Knust %.&#10;- Har fleravling-velger &lt; N / M &gt; for siloer; stubb og bar jord ignoreres." />
+        <text name="rh_help_probes_sub2" text="Jord- &amp; skårfuktsonde (€320 — Butikk → Håndverktøy)" />
+        <text name="rh_help_probes_2" text="Kjøp jordfuktsonden (€320) under Håndverktøy til jord, skår og rotvekster (hold venstre museknapp 1,35 s):&#10;- På åpen jord eller rotvekstfelt: Jordfukt % og tilstand (Tørr / Optimal / Klebrig / Gjørmete / Frossen) — viktig før potet eller bete.&#10;- På halm-, høy- eller grasskår og baller: måler overflatefukt % direkte på LCD-skjermen.&#10;- På opptakere, vogner og siloer: inspiserer kvalitet (Jord %, Skadet %, Klasse 1–4)." />
+        <text name="rh_help_probes_sub3" text="Interaktivt fukt- &amp; skannet jordekart (RShift+J → Fane 5)" />
+        <text name="rh_help_probes_3" text="Åpne Shift+J og bytt til fane 5 (RH Map) for å inspisere hele gården ovenfra:&#10;- Overflatefuktlag: live avlingsfukt, dugglommer, skyggede skråninger og tørkevinduer.&#10;- Jordfuktlag: fukt under overflaten til rotvekster og tørking.&#10;- Mine jorder-lag: automatisk skannet pløyd geometri (sammenslåtte klynger, egne teiger og aktive kontrakter). Kontrakter starter automatisk ny skanning i bakgrunnen når de godtas, fullføres eller avvises, og Oppdater-knappen låses med live %-fremdrift mens skanningen pågår." />
+        <text name="rh_help_clog_title" text="11. Tilstoppingssystem for innmater &amp; trommel" />
+        <text name="rh_help_clog_sub1" text="Tre alvorlighetsgrader &amp; likevekts-selvrensing" />
+        <text name="rh_help_clog_1" text="Å presse en tresker for hardt i fuktig, ugrasfull eller feilkalibrert avling bygger opp avlingsblokkering i innmaterhuset og trommelen:&#10;- 0–34% (Normal): ren gjennomstrømning.&#10;- 35–64% (Advarsel): belastningslyd i hytten og varselbjelke på HUD.&#10;- 65–99% (Slurekobling): beskyttelseskobling slår inn med valgfri autonedbremsing og avbrutt innmating.&#10;- 100% (Hard blokkering): treskeverket slår seg av og fremoverhøsting stopper.&#10;&#10;Tilstopping er likevektsbasert, ikke en fast nedtelling: å senke farten (lavere last) lar trommelen rense seg ned mot likevekt, og å kjøre både tresker og skjærebord tomt på vendeteigen tømmer opphopningen raskt." />
+        <text name="rh_help_clog_sub2" text="Fjerne blokkeringer: Innmaterrevers (RShift+B) &amp; Manuell rensing (RShift+C)" />
+        <text name="rh_help_clog_2" text="To autentiske rensemetoder støttes avhengig av serverens tilstoppingsmodus:&#10;1. Innmaterrevers i hytte (Hold RShift+B): stopp helt opp (&lt; 1.2 km/h) og hold RShift+B for å kjøre innmateren baklengs og spytte ut proppen. Fjerner 35–99% slurekoblings-stopp i alle moduser, og fjerner 100% blokkeringer i modusen 'Kun revers'.&#10;2. Manuell rensing til fots (Hold RShift+C): i 'Realistisk' modus låser en 100% hard blokkering driften — gå ut av hytten, gå bort til skjærebord/innmaterhus og hold RShift+C i 10 sekunder for å trekke løs den fastkilte proppen." />
+        <text name="rh_help_clog_sub3" text="Årsaker, støttede maskiner &amp; kompatibilitet" />
+        <text name="rh_help_clog_3" text="Tilstopping drives av akutt ren motoroverbelastning (&gt;=103%; rent kalibrert 100% holder seg på 0%/s), massetopper, for høy fukt/dugg, grønt ugress og grov feilkalibrering i Shift+K.&#10;- Støttet: korntreskere, fôrhøstere og rotvekstopptakere (bomull, sukkerrør, druer og oliven unntatt).&#10;- AI-hjelpere: immune mot tilstopping så de aldri stopper uten tilsyn.&#10;- Kompatibilitet: oppdages ekstern tilstoppings-addon, gir RH automatisk fra seg kontrollen." />
+        <text name="rh_help_special_title" text="12. Fôrhøstere, rotvekster &amp; spesialmaskiner" />
+        <text name="rh_help_special_sub1" text="Selvgående fôrhøstere: effektfordeling &amp; skår" />
+        <text name="rh_help_special_1" text="Fôrhøstere kutter hele planter til surfôr, så korntresketapet er alltid 0%. Tilgjengelig motoreffekt deles mellom innmatervalser (18%), kuttetrommel (62%) og utkastingsakselerator (20%).&#10;&#10;Ved oppsamling av høy-, halm- eller gresskår med pickup-bord øker tette eller fuktige skår innmatermotstanden og tilstoppingsfaren — sjekk skårfuktighet først med den håndholdte Jord- &amp; skårfuktsonden." />
+        <text name="rh_help_special_sub2" text="Rotveksthøstere: jordfuktighet &amp; opptaksmotstand" />
+        <text name="rh_help_special_2" text="Rotvekstopptakere (poteter, sukkerbeter, gulrøtter, pastinakk, løk) drar underjordiske skjær gjennom jorda med høy trekkraft (~26 hk/m tørr basis pluss 10% drivverkstap), noe som naturlig begrenser farten til 5–8 km/t.&#10;&#10;Jordfukt (jordfuktsonde eller RH Map) påvirker motstanden sterkt: optimal jord går lett, mens gjørme (+0–35%), harde tørre klumper (+0–28%) og frossen jord (+0–50%) øker drag og risiko kraftig." />
+        <text name="rh_help_special_sub3" text="Bomull, vin, oliver &amp; Systembärare (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="Bomullsplockare förbrukar upp till 55 hk per ton råbomull för plockspindlar och balpressning. Druv- och olivskördare beräknar motståndet från skakstavar och rensfläktar. Använder du den 1 100 hk starka systembäraren NEXAT med NEXCO-tröskmodulen överför RH motorkraften genom hela redskapsstrukturen utan effektfall." />
+        <text name="rh_help_difficulty_title" text="13. Vanskelighetsgrader &amp; innstillinger" />
+        <text name="rh_help_difficulty_sub1" text="Vanskelighetsvalg &amp; fysikkbrytere (ESC → Spillinnstillinger)" />
+        <text name="rh_help_difficulty_1" text="Tilpass realisme i Escape → Spillinnstillinger → Realistic Harvesting:&#10;- Motorgrense &amp; tapsstraff: Arkade, Normal (standard) eller Realistisk.&#10;- Fartsholdermodus: Adaptiv (Forutseende) eller Etter maskinnivå.&#10;- Kvalitet og klasser: Av, Kun analyse eller Full (priser).&#10;- Sensorprogresjon: Realistisk progresjon eller Fri telemetri.&#10;- Fysikk: Fartssperre, Fukt (Innebygd / Ekstern synk.), Tap, Ugrasresistanse, Hastighetsvern i ugress, Hellingstap, Slitasje, Tømmeskrue-belastning og Uavhengig skjærebordsstart." />
+        <text name="rh_help_difficulty_sub2" text="Tilstopping, AI-justering &amp; nullstilling av tur" />
+        <text name="rh_help_difficulty_2" text="Finjuster driftssikkerhet og automatikk i spillinnstillingene:&#10;- Innmatertilstopping (4 valg): Modus (Av / Kun rygging / Realistisk), Følsomhet (Lav / Standard / Høy), Årsaker (Kun overbelastning / Alle) og Auto-bremsing (PÅ standard).&#10;- AI-hjelperjustering: Behold mine, Autokalibrer alltid eller Deaktivert.&#10;- Auto-nullstilling: Smart (Jorde / Vekst), Kun vekstskifte eller Manuell (HShift+R).&#10;- Merk: T4 Auto-Trim og Anti-Slug er AV som standard og endres i Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="HUD-visning, lydvarsler, enheter &amp; flerspillerregler" />
+        <text name="rh_help_difficulty_3" text="Tilpass grensesnittet under Generelle innstillinger (per spiller):&#10;- HUD-synlighet, HUD-visningsmodus (Kompakt 4 celler / Avlingsmonitor 8 celler), HUD Layout Variant (OEM Modern / Precision Card), celler og Tips.&#10;- Enheter: Metrisk (t/ha, t/t), Imperial eller Skjepper.&#10;- Overbelastningsalarm: Smart (3 pip), Kontinuerlig eller Av, pluss Volum (0–100%).&#10;&#10;I flerspiller styres all fysikk kun av serveradministratoren." />
+        <text name="rh_help_quality_title" text="14. Kornkvalitet &amp; mottaksgradering" />
+        <text name="rh_help_quality_sub1" text="Fire kvalitetsklasser &amp; avlingsmål" />
+        <text name="rh_help_quality_1" text="Høstet korn, rotvekster, druer og oliven vurderes etter fysiske kvalitetsmål:&#10;- Klasse 1 (+5% pris): rent, helt og trygt tørt (Urenheter &lt;=1,8%, Knust &lt;=2,2%, overfukt &lt;=0,5%).&#10;- Klasse 2 (0% standard): normal markedskvalitet (Urenheter &lt;=3,8%, Knust &lt;=4,8%, overfukt &lt;=2,5%).&#10;- Klasse 3 (-8%): tydelig urenhet, skade eller fukt (Urenheter &lt;=7,0%, Knust &lt;=9,0%, overfukt &lt;=5,5%).&#10;- Klasse 4 (-16%): sterkt forurenset, skadet eller våt avling.&#10;&#10;Mål tilpasses automatisk: korn (Urenheter &amp; Knust), rotvekster (Jord &amp; Støtskade, uten fukt ved salg), druer/oliven (Blader &amp; Støtskade). Velg 'Kvalitet og klasser' (Av / Kun analyse / Full (priser)) i ESC." />
+        <text name="rh_help_quality_sub2" text="Partiblanding hele veien &amp; mottakskvitteringer" />
+        <text name="rh_help_quality_2" text="Kvaliteten følger høsten volumvektet fra korntank til hengere, siloer, tog og salgssteder. Blanding av ren Klasse 1 med skitten Klasse 3 gir et nøyaktig vektet gjennomsnitt.&#10;&#10;Sjekk ethvert parti til fots med kornfuktmåler (korn, druer, oliven) eller jordfuktsonde (rotvekster). I Full (priser) beregner mottaket bonus/fradrag automatisk, viser kvittering og lagrer netto i Shift+J." />
+        <text name="rh_help_quality_sub3" text="Kontraktbeskyttelse &amp; unntak for foredlede varer" />
+        <text name="rh_help_quality_3" text="Leveranser på aktive høstekontrakter er beskyttet i 3 lag slik at kontrakter aldri gir uventede trekk eller bonuser på lånt korn. Foredlede fabrikkprodukter (renset/tørket korn, mel, kuttede sukkerbeter, pellets, avfall) utelates automatisk fra kvalitetsmåling og mottaksgradering." />
+        <text name="rh_ui_card_engine_load" text="MOTORBELASTNING" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-JUSTERING" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (LÅST)" />
+        <text name="rh_ui_btn_save_profile" text="LAGRE PROFIL" />
+        <text name="rh_ui_btn_save_locked" text="LAGRE (LÅST)" />
+        <text name="rh_msg_profile_saved" text="Profil lagret: %s" />
+        <text name="rh_msg_profile_loaded" text="Profil innlastet: %s" />
+        <text name="rh_unit_t_per_hour" text="t/t" />
+        <text name="rh_unit_ha_per_hour" text="ha/t" />
+        <text name="rh_setting_ai_tuning" text="AI-hjelperjustering" />
+        <text name="rh_setting_ai_tuning_long" text="Styrer hvordan hjelpere og Courseplay håndterer kalibrering. 'Behold mine' beskytter verdiene dine. 'Alltid autojuster' regner etter nivå. 'Deaktivert' forbyr endringer." />
+        <text name="rh_setting_ai_tuning_keep" text="Behold mine" />
+        <text name="rh_setting_ai_tuning_auto" text="Autokalibrer alltid" />
+        <text name="rh_setting_ai_tuning_disabled" text="Deaktivert" />
+        <text name="rh_crop_straw_windrow" text="Halmstreng" />
+        <text name="rh_crop_grass_windrow" text="Grasstreng" />
+        <text name="rh_crop_drygrass_windrow" text="Høystreng" />
+        <text name="rh_crop_alfalfa_windrow" text="Lusernestreng" />
+        <text name="rh_crop_clover_windrow" text="Kløverstreng" />
+        <text name="rh_crop_maize_forage" text="Maissilo" />
+        <text name="rh_windrow_format" text="Streng: %s" />
+        <text name="rh_setting_enableTutorials" text="Veiledningstips" />
+        <text name="rh_setting_enableTutorials_long" text="Vis interaktive introduksjonstips under høstearbeidet." />
+        <text name="rh_tut_welcome_msg" text="Velkommen til Realistic Harvesting! Arbeidshastigheten tilpasses dynamisk etter motorbelastning, avlingstetthet og skjærebord. Åpne kalibreringsterminalen med (Høyre Shift + K)." />
+        <text name="rh_tut_overload_title" text="Motoroverbelastning" />
+        <text name="rh_tut_overload_msg" text="Motoren er overbelastet! Fremdriften senkes automatisk for å hindre trommelstopp. Hev skjærebordet eller reduser skjærebredden." />
+        <text name="rh_tut_loss_title" text="Høyt avlingstap" />
+        <text name="rh_tut_loss_msg" text="Kornspillet bak treskeren er kritisk høyt! Åpne Høyre Shift + K for å sjekke Separasjon, Rensing og Retur, følg Rådgiverens tips (Nivå 3+), og justér rotor, bruavstand, vifte og såld." />
+        <text name="rh_tut_moisture_title" text="Høy avlingsfuktighet" />
+        <text name="rh_tut_moisture_msg" text="Kornfuktigheten er høy eller regn har startet! Fuktig biomasse skaper stor motstand og øker motorbelastning og spill. Tresk i tørt vær for best resultat." />
+        <text name="rh_tut_headland_title" text="Hastighetsminne" />
+        <text name="rh_tut_headland_msg" text="Når skjærebordet heves på vendeteigen, lagres arbeidshastigheten. Ved neste drag akselererer maskinen jevnt uten rykk." />
+        <text name="rh_tut_upgrade_title" text="Treskeroppgraderinger" />
+        <text name="rh_tut_upgrade_msg" text="Basistreskere fungerer rent mekanisk. Oppgradér elektronikken hos forhandler eller verksted: Nivå 2 (Tapssensorer &amp; Kvalitetskort), Nivå 3 (Fukttelemetri &amp; Live Rådgiver +/-), Nivå 4 (Strategier, Auto-Trim &amp; Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="Interaktiv HUD" />
+        <text name="rh_tut_hud_drag_msg" text="Trykk på midterste museknapp for å låse opp pekeren, og dra HUD-en med venstre museknapp." />
+        <text name="rh_tut_trip_title" text="Jordereller og Logg" />
+        <text name="rh_tut_trip_msg" text="Trykk Høyre Shift + J for oversikt og flåte. Hold Høyre Shift + R i 1 sek for å nullstille!" />
+        <text name="rh_tut_chopper_title" text="Halmkutter Belastning" />
+        <text name="rh_tut_chopper_msg" text="Kutting av halm bruker 15-20% ekstra motoreffekt sammenlignet med å legge i skår. Bytter du til skårlegging får du mer fart i tette avlinger." />
+        <text name="rh_setting_wear_loss_short" text="Mekanisk slitasjetap" />
+        <text name="rh_setting_wear_loss_long" text="Simulerer kornspill fra utstyrsslitasje. Sløve kniver på skjærebordet knuser aks (opptil +3% spill og +15% motstand). Slitt treskesylinder og såld mister uutresket korn (opptil +3% spill)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: Høstejournal og kart" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: Nullstill feltteller (hold)" />
+        <text name="rh_trip_reset_done" text="Åkerteller er nullstilt!" />
+        <text name="rh_tab_trip" text="Gjeldende åker / Teller" />
+        <text name="rh_tab_trip_desc" text="Sanntids telemetri for høstet volum, bearbeidet areal, gjennomsnittsavling og tap for feltet." />
+        <text name="rh_tab_analytics" text="Tapsårsaker &amp; Vurderingskort" />
+        <text name="rh_tab_analytics_desc" text="Tapsfordeling, førerens effektivitetskarakter og råd fra maskincomputeren." />
+        <text name="rh_tab_fleet" text="Treskere på åkeren" />
+        <text name="rh_tab_fleet_desc" text="Sanntids telemetri, kapasitet og status for alle treskere på gården." />
+        <text name="rh_driver_parked" text="Uten sjåfør" />
+        <text name="rh_driver_cp_ai" text="AI (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="AI-arbeider" />
+        <text name="rh_driver_player" text="Spiller" />
+        <text name="rh_driver_idle_on" text="Tomgang" />
+        <text name="rh_field_yard" text="Gård / Tun" />
+        <text name="rh_field_format" text="Åker %d" />
+        <text name="rh_fleet_throughput" text="Kapasitet" />
+        <text name="rh_fleet_wear_state" text="Maskinslitasje" />
+        <text name="rh_fleet_total_count" text="Treskere totalt" />
+        <text name="rh_season_all_time" text="Alle sesonger (Historikk)" />
+        <text name="rh_season_format" text="Sesong %d (År %d)" />
+        <text name="rh_season_current_suffix" text="[Gjeldende]" />
+        <text name="rh_col_status" text="Status" />
+        <text name="rh_status_harvesting" text="Tresker (aktiv)" />
+        <text name="rh_status_on_field_idle" text="På åkeren (tomgang)" />
+        <text name="rh_status_on_field_stopped" text="På åkeren (stoppet)" />
+        <text name="rh_status_in_transit" text="På vei / Forflytning" />
+        <text name="rh_status_in_cab" text="Opptatt (Spiller)" />
+        <text name="rh_status_parked_yard" text="Parkert på tunet" />
+        <text name="rh_card_field_harvest" text="GJELDENDE JORDE &amp; VEKST" />
+        <text name="rh_field_number" text="Åkernummer" />
+        <text name="rh_trip_no_field" text="Utenfor åker" />
+        <text name="rh_crop_type" text="Vekst" />
+        <text name="rh_harvested_area" text="Høstet areal" />
+        <text name="rh_clean_harvest" text="Ren avling" />
+        <text name="rh_average_yield" text="Gjennomsnittsavling" />
+        <text name="rh_card_loss_finances" text="TAP &amp; ØKONOMI" />
+        <text name="rh_loss_volume" text="Tapt volum" />
+        <text name="rh_loss_share" text="Spillprosent" />
+        <text name="rh_financial_loss" text="Økonomisk tap" />
+        <text name="rh_card_performance" text="YTELSE &amp; TID" />
+        <text name="rh_avg_working_speed" text="Gj.snitt arbeidshastighet" />
+        <text name="rh_avg_engine_load" text="Gj.snitt motorbelastning" />
+        <text name="rh_session_duration" text="Øktens varighet" />
+        <text name="rh_btn_reset_trip" text="Nullstill åkerteller" />
+        <text name="rh_causes_title" text="HOVEDÅRSAKER TIL KORNTAP" />
+        <text name="rh_cause_speed" text="Fart &amp; Overbelastning av treskeverk" />
+        <text name="rh_cause_moisture" text="Kornfuktighet &amp; Dogg" />
+        <text name="rh_cause_wear" text="Slitasje på skjærebord og slager" />
+        <text name="rh_cause_slope" text="Helning og sideterreng" />
+        <text name="rh_scorecard_title" text="FØRERENS EFFEKTIVITETSKORT" />
+        <text name="rh_rank_title_a" text="Klasse A: Optimalt" />
+        <text name="rh_rank_desc_a" text="Tap under 1,5%. Innstillinger og arbeidshastighet er i perfekt balanse." />
+        <text name="rh_rank_title_b" text="Klasse B: Akseptabelt" />
+        <text name="rh_rank_desc_b" text="Tap mellom 1,5% og 3,0%. Små justeringer av fart eller bro anbefales." />
+        <text name="rh_rank_title_c" text="Klasse C: Forhøyet tap" />
+        <text name="rh_rank_desc_c" text="Tap mellom 3,0% og 4,5%. Senk farten eller kontroller knivene." />
+        <text name="rh_rank_title_d" text="Klasse D: Kritiske tap" />
+        <text name="rh_rank_desc_d" text="Tapet overstiger 4,5%! Alvorlig overbelastning av såldene eller feilkalibrering." />
+        <text name="rh_guidance_title" text="RÅD FRA MASKINCOMPUTEREN" />
+        <text name="rh_advice_perfect" text="Høsteffektiviteten er optimal. Alle treskeparametere er godt tilpasset." />
+        <text name="rh_advice_speed" text="Hovedtap skyldes for høy fart. Kjør saktere for å avlaste såldkassen." />
+        <text name="rh_advice_moisture" text="Tap skyldes fuktig korn eller morgendogg. Vent til det tørker eller kjør saktere." />
+        <text name="rh_advice_wear" text="Økt tap pga. slitte kniver eller slagere. Utfør vedlikehold på verkstedet." />
+        <text name="rh_advice_slope" text="Sidehelling gir ujevn belastning på såldene. Senk farten i hellinger." />
+        <text name="rh_col_machine" text="Maskin" />
+        <text name="rh_col_hours" text="Aktiv høstetid" />
+        <text name="rh_col_harvested" text="Høstet" />
+        <text name="rh_col_lost" text="Tapt" />
+        <text name="rh_col_rank" text="Klasse" />
+        <text name="rh_fleet_no_combines" text="Ingen treskere funnet" />
+        <text name="rh_setting_autoreset_title" text="AUTO-NULLSTILL VED ÅKERSKIFTE" />
+        <text name="rh_setting_autoreset_desc" text="Arkiverer og nullstiller automatisk åkertelleren når du kjører til en annen åker." />
+        <text name="rh_setting_autoreset_smart" text="Smart (Åker / Avling)" />
+        <text name="rh_setting_autoreset_crop" text="Kun ved avlingsskifte" />
+        <text name="rh_setting_autoreset_disabled" text="Deaktivert (Manuell)" />
+        <text name="rh_col_field" text="Åker" />
+        <text name="rh_col_speed" text="Hastighet" />
+        <text name="rh_col_load" text="Belastning" />
+        <text name="rh_col_loss" text="Spill" />
+        <text name="rh_col_tank" text="Korntank" />
+        <text name="rh_col_area" text="Areal" />
+        <text name="rh_col_driver" text="Fører" />
+        <text name="rh_col_cutter" text="Skjærebord" />
+        <text name="rh_col_throughput" text="Gjennomstrømming" />
+        <text name="rh_col_yield" text="Avling" />
+        <text name="rh_col_wear" text="Slitasje" />
+        <text name="rh_efficiency_index" text="Effektivitetsklasse" />
+        <text name="rh_trip_footer_hint" text="Triptelleren registrerer innhøstet areal og rent kornvolum for den aktive åkeren. Kan nullstilles når som helst." />
+        <text name="rh_detail_area" text="Totalt innhøstet åkerareal" />
+        <text name="rh_detail_clean_grain" text="rent korn" />
+        <text name="rh_detail_yield" text="Gjennomsnittlig avling på innhøstet areal" />
+        <text name="rh_detail_throughput" text="Nåværende treskekapasitet" />
+        <text name="rh_detail_lost_grain" text="tapt korn" />
+        <text name="rh_detail_financial_loss" text="Økonomisk tap som følge av avlingstap" />
+        <text name="rh_detail_speed" text="Skurtreskerens gjennomsnittlige fart" />
+        <text name="rh_tab_fields" text="Gårdens Jorder" />
+        <text name="rh_tab_fields_desc" text="Omfattende oversikt over innhøsting, avling, tap og oppdrag for hvert jorde." />
+        <text name="rh_card_field_yield" text="PRODUKSJON &amp; AVLING" />
+        <text name="rh_card_field_losses" text="AVLINGSTAP &amp; KVALITET" />
+        <text name="rh_fields_owned" text="Eget" />
+        <text name="rh_fields_contract" text="Kontrakt" />
+        <text name="rh_fields_no_data" text="Ingen jorder registrert" />
+        <text name="rh_contract_tag" text="(Kontrakt)" />
+        <text name="rh_status_completed" text="Innhøstet" />
+        <text name="rh_status_idle_yard" text="På gården (venter)" />
+        <text name="rh_field_transit" text="Underveis / Transport" />
+        <text name="rh_cause_none" text="Optimal drift (ingen tap)" />
+        <text name="rh_field_operations" text="Innhøstingsoperasjoner" />
+        <text name="rh_fields_nominal_area" text="Nominelt areal" />
+        <text name="rh_status_in_progress" text="Pågår" />
+        <text name="rh_fields_harvested_area" text="Høstet areal" />
+        <text name="rh_ops_many" text="innhøstinger" />
+        <text name="rh_loss_disabled" text="Simulering deaktivert" />
+        <text name="rh_loss_disabled_desc" text="Avlingstapssimulering er deaktivert i mod-innstillingene." />
+        <text name="rh_filter_active" text="Aktiv" />
+        <text name="rh_filter_all" text="Alle" />
+        <text name="rh_filter_sold" text="Solgt" />
+        <text name="rh_status_sold" text="Solgt (Arkiv)" />
+        <text name="rh_field_sold" text="[Solgt]" />
+        <text name="rh_driver_sold" text="Avregistrert" />
+        <text name="rh_fleet_no_sold_combines" text="Ingen solgte treskere i arkivet" />
+        <text name="rh_fleet_total_count_active" text="Aktive treskere" />
+        <text name="rh_fleet_total_count_sold" text="Solgte treskere" />
+        <text name="rh_slopeloss_short" text="Helningstap" />
+        <text name="rh_slopeloss_long" text="Simulerer kornansamling på den ene siden av såldene i skråninger over 4° (opptil 5% tap). Slå av for å fjerne helningsstraff." />
+        <text name="rh_weedload_short" text="Ugrasresistanse" />
+        <text name="rh_weedload_long" text="Saftig og trevlete ugras tvinner seg rundt tresketrommelen og øker motorbelastningen (opptil +25%). Slå av for å hindre ugrasets påvirkning på motoren." />
+        <text name="rh_unloading_load_short" text="Tømmeskrue-belastning" />
+        <text name="rh_unloading_load_long" text="Simulerer det mekaniske effektforbruket fra tømmeskruen eller transportbåndet ved tømming (ca. 7–10 % motorbelastning), og reduserer arbeidshastigheten noe ved tømming i fart. Slå av for å deaktivere." />
+        <text name="rh_grain_quality_mode_short" text="Kvalitet og klasser" />
+        <text name="rh_grain_quality_mode_long" text="Sporer urenheter, knuste kjerner, returmasse og kvalitetsklasser (1–4) for korn, rotvekster, druer og oliven. Full modus justerer priser (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rh_grain_quality_off" text="Av" />
+        <text name="rh_grain_quality_analytics" text="Kun analyse" />
+        <text name="rh_grain_quality_full" text="Full (pris)" />
+        <text name="rh_strategy_label" text="Strategi" />
+        <text name="rh_strategy_balanced" text="Balansert" />
+        <text name="rh_strategy_purity" text="Kvalitet" />
+        <text name="rh_strategy_throughput" text="Maks. tempo" />
+        <text name="rh_quality_grade_title" text="Kvalitetsklasse" />
+        <text name="rh_quality_class_1" text="Klasse 1" />
+        <text name="rh_quality_class_2" text="Klasse 2" />
+        <text name="rh_quality_class_3" text="Klasse 3" />
+        <text name="rh_quality_class_4" text="Klasse 4" />
+        <text name="rh_quality_impurity_short" text="Urenhet" />
+        <text name="rh_quality_cracked_short" text="Knust" />
+        <text name="rh_quality_tailings_short" text="Retur" />
+        <text name="rh_quality_dirt_short" text="Jord" />
+        <text name="rh_quality_bruise_short" text="Skade" />
+        <text name="rh_quality_leaves_short" text="Blad" />
+        <text name="rh_fleet_badge_mission" text="[Kontrakt]" />
+        <text name="rh_fleet_badge_leased" text="[Leid]" />
+        <text name="rh_cause_settings" text="Maskininnstillinger og kalibrering" />
+        <text name="rh_advice_settings" text="Hovedtap forårsaket av uoptimal maskinkalibrering. Juster broavstand, trommelhastighet og såld for gjeldende vekst." />
+        <text name="rh_fuel_consumption" text="Drivstofforbruk" />
+        <text name="rh_fuel_used" text="Brukt drivstoff" />
+        <text name="rh_net_margin" text="Netto driftsmargin" />
+        <text name="rh_tut_calib_warn_title" text="SKURTRESKER INNSTILLINGER" />
+        <text name="rh_tut_calib_warn_msg" text="Treskeren er ikke kalibrert for %s ennå! Trykk Høyre Shift + K for å justere." />
+        <text name="rh_tut_calib_warn_params_msg" text="Suboptimale innstillinger funnet for %s (%s utenfor toleranse)! Dette gir tapt kapasitet og kornsvinn. Trykk Shift+K for å kalibrere." />
+        <text name="rh_tut_calib_ok_title" text="OPTIMALE INNSTILLINGER BEKREFTET" />
+        <text name="rh_tut_calib_ok_msg" text="Alle treske- og rensemekanismer er optimalt justert for %s. Maskinen yter maksimalt!" />
+        <text name="rh_tut_weed_title" text="UGRESSMOTSTAND" />
+        <text name="rh_tut_weed_msg" text="Tett ugress under skjærebordet øker kutt- og treskemotstanden kraftig (+15–25% motorbelastning). Hastigheten bremses for å hindre blokkering." />
+        <text name="rh_tut_slope_title" text="TRESKESVINN I HELLINGER" />
+        <text name="rh_tut_slope_msg" text="Kjøring i sidehelling tilter såldkassen, slik at kornet samler seg på én side og kastes ut med agnene. Reduser farten i hellinger." />
+        <text name="rh_tut_wear_title" text="SLITASJE PÅ KNIV OG TRESKER" />
+        <text name="rh_tut_wear_msg" text="Slitte knivblader og treskeelementer øker motstanden og fører til kornspill foran skjærebordet. Utfør vedlikehold på verkstedet." />
+        <text name="rh_field_progress" text="Høstefremdrift" />
+        <text name="rh_filter_owned" text="Egne" />
+        <text name="rh_filter_contracts" text="Kontrakter" />
+        <text name="rh_hud_style_title" text="HUD-visningsmodus" />
+        <text name="rh_hud_style_desc" text="Velg mellom den kompakte telemetrilinjen på én rad (4 celler) og den utvidede avlingsmonitoren (8 celler med massestrøm, gjennomsnittlig avling, arealfremdrift og teller)." />
+        <text name="rh_hud_style_compact" text="Kompakt (4 celler)" />
+        <text name="rh_hud_style_expanded" text="Avlingsmonitor (8 celler)" />
+        <text name="rh_hud_layout_title" text="HUD-oppsett" />
+        <text name="rh_hud_layout_desc" text="Velg den visuelle celleutformingen i HUD: OEM Modern (enheter på linje langs fast grunnlinje) eller Presisjonskort (mikrooverskrifter over hver verdi)." />
+        <text name="rh_hud_layout_oem" text="OEM Modern (Inline)" />
+        <text name="rh_hud_layout_card" text="Presisjonskort (Topptekst)" />
+        <text name="rh_hud_hdr_load" text="BELAST." />
+        <text name="rh_hud_hdr_loss" text="SPILL" />
+        <text name="rh_hud_hdr_speed" text="FART" />
+        <text name="rh_hud_hdr_moisture" text="FUKT" />
+        <text name="rh_hud_hdr_weed" text="UGRESS" />
+        <text name="rh_hud_hdr_productivity" text="STRØM" />
+        <text name="rh_hud_hdr_yield" text="AVLING" />
+        <text name="rh_hud_hdr_area_rate" text="KAPASITET" />
+        <text name="rh_hud_hdr_field" text="AREAL" />
+        <text name="rh_hud_hdr_trip" text="TOTALMASSE" />
+        <text name="rh_hud_hdr_history" text="ARBEIDSTID" />
+        <text name="rh_hud_hdr_power" text="EFFEKT" />
+        <text name="rh_hud_hdr_weed_drag" text="UGRESSMOTST." />
+        <text name="rh_hud_hdr_throughput" text="GJENNOMLØP" />
+        <text name="rh_hud_hdr_avg_yield" text="SNITTAVLING" />
+        <text name="rh_hud_hdr_volume" text="VOLUM" />
+        <text name="rh_ui_sub_forage_drum" text="Snittetrommel RPM" />
+        <text name="rh_ui_sub_forage_feeder" text="Innmatingsvalser hastighet" />
+        <text name="rh_ui_sub_forage_blower" text="Utkastingsvifte RPM" />
+        <text name="rh_ui_sub_root_roller" text="Rensevalser RPM" />
+        <text name="rh_ui_sub_root_feeder" text="Inntakskjede hastighet" />
+        <text name="rh_ui_sub_root_blower" text="Rensevifte hastighet" />
+        <text name="rh_ui_sub_cotton_spindle" text="Spindeltrommel RPM" />
+        <text name="rh_ui_sub_cotton_doffer" text="Avtakertrommel RPM" />
+        <text name="rh_ui_sub_cotton_fan" text="Luftkanal-vifte RPM" />
+        <text name="rh_ui_sub_mechanical_calib" text="Mekanisk kalibrering" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: Bruk auto-justering (Nivå 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: Rotorturtall (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: Rotorturtall (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: Slagbru / innmating (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: Slagbru / innmating (-)" />
+        <text name="input_RH_FAN_INC" text="RH: Vifteturtall (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: Vifteturtall (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: Øvre såld (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: Øvre såld (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: Nedre såld (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: Nedre såld (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: Målbelastning (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: Målbelastning (-)" />
+        <text name="rh_warn_external_physics_override" text="Advarsel: en ekstern mod har endret interne fysikkfunksjoner i Realistic Harvesting utenom det offisielle API-et. Dette kan føre til feil motorbelastning, låst hastighetsbegrenser eller feil spilltall. Deaktiver uoffisielle tredjepartsutvidelser." />
+        <text name="rh_warn_conflicting_combine_mod" text="Advarsel: En annen mod for skurtreskerrealisme eller hastighets- og belastningsstyring er lastet inn sammen med Realistic Harvesting. Bruk av to fysikkontrollere for skurtreskere samtidig kan føre til konflikter i fartsgrenser, motorbelastning og spilltap. Vennligst behold bare én aktivert i denne lagringen." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: Reverser innmating (hold)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: Rens tetting (til fots)" />
+        <text name="rh_setting_clog_mode_title" text="Skurtresker tilstopping" />
+        <text name="rh_setting_clog_mode_desc" text="Simulerer tilstopping fra overbelastning, fukt eller ugress. Kun revers: i hytte; Realistisk: gå ut ved hard blokkering." />
+        <text name="rh_clog_mode_off" text="Av" />
+        <text name="rh_clog_mode_reverse" text="Kun revers" />
+        <text name="rh_clog_mode_realistic" text="Realistisk (Revers + Til fots)" />
+        <text name="rh_setting_clog_sens_title" text="Tilstoppingsfølsomhet" />
+        <text name="rh_setting_clog_sens_desc" text="Justerer hvor raskt innmatingen tettes ved overbelastning." />
+        <text name="rh_clog_sens_low" text="Lav (0.6x)" />
+        <text name="rh_clog_sens_std" text="Standard (1.0x)" />
+        <text name="rh_clog_sens_high" text="Høy (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Tilstoppingsårsaker" />
+        <text name="rh_setting_clog_factors_desc" text="Velg om kun ekstrem overbelastning eller også fukt, ugress og innstillinger utløser stopp." />
+        <text name="rh_clog_factors_overload" text="Kun overbelastning" />
+        <text name="rh_clog_factors_all" text="Alle (Belastning + Fukt &amp; Ugress)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Innmater blokkert! Stopp helt og hold RShift+B!" />
+        <text name="rh_clog_warn_blocked_foot" text="Innmater blokkert! Gå ut og rens ved skjærebordet (RShift+C)!" />
+        <text name="rh_clog_warn_need_onfoot" text="Hard blokkering! Gå ut av hytta og rens manuelt ved skjærebordet!" />
+        <text name="rh_clog_warn_stop_first" text="Stopp maskinen helt før reversering!" />
+        <text name="rh_clog_cleared_msg" text="Blokkering fjernet!" />
+        <text name="rh_clog_onfoot_prompt" text="Hold RShift+C for å rense" />
+        <text name="rh_clog_cause_overload" text="Overbelastning" />
+        <text name="rh_clog_cause_moisture" text="Høy fuktighet" />
+        <text name="rh_clog_cause_weeds" text="Ugress" />
+        <text name="rh_clog_cause_settings" text="Kalibrering" />
+        <text name="rh_clog_cause_surge" text="Massestøt" />
+        <text name="rh_hud_clog_slug" text="TETN." />
+        <text name="rh_hud_clog_slip" text="SLURE" />
+        <text name="rh_hud_clog_jam" text="BLOKK." />
+        <text name="rh_hud_clog_clear" text="RENS" />
+        <text name="rh_tut_clog_title" text="TILSTOPPING" />
+        <text name="rh_tut_clog_msg" text="Overbelastning eller fukt kan tette innmatingen. Stopp og hold Høyre Shift + B (i Realistisk modus rens til fots med Høyre Shift + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Auto-nedbremsing ved tilstopping (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Reduserer automatisk kjørehastigheten når tilstoppingen overstiger 65% for å forhindre 100% full blokkering." />
+        <text name="rh_speed_governor_mode_short" text="Hastighetsregulator-modus" />
+        <text name="rh_speed_governor_mode_long" text="Velger hvordan hastighetsbegrenseren styrer skurtreskeren: Adaptiv (Forutseende) skanner opptil 9 m fremover for jevn kjøring på alle maskiner, eller Etter maskinnivå skalerer responsen fra reaktiv T1-T2 til Forutseende T3-T4." />
+        <text name="rh_speed_governor_predictive" text="Adaptiv (Forutseende)" />
+        <text name="rh_speed_governor_tier_based" text="Etter maskinnivå" />
+        <text name="rh_setting_weed_slowdown_title" text="Hastighetsvern i ugress" />
+        <text name="rh_setting_weed_slowdown_desc" text="Senker målmotorbelastningen forsiktig (opptil -14%) i tett ugress for stabil høsting." />
+        <text name="rh_clog_cab_prompt" text="Hold RShift+B for a reversere innmating" />
+        <text name="rh_clog_reversing_title" text="Reverserer innmating..." />
+        <text name="rh_warn_detected_mod" text="Oppdaget mod(s): %s" />
+        <text name="rh_warn_modified_functions" text="Endrede funksjon(er): %s" />
+        <text name="rh_moisture_source_title" text="Fuktighetskilde" />
+        <text name="rh_moisture_source_desc" text="Velger hvilken fuktighetsmotor som styrer innhøstingsfysikken. Innebygd (RH) bruker 3-lagsmodellen (korn, halm/dug, jord) med feltmikroklima. Ekstern synk leser kornfukt fra en kompatibel ekstern kilde." />
+        <text name="rh_moisture_source_native" text="Innebygd (RH)" />
+        <text name="rh_moisture_source_external" text="Ekstern synk" />
+        <text name="rh_probe_action_grain" text="Mål kornfuktighet (Hold)" />
+        <text name="rh_probe_action_soil" text="Mål jordfuktighet (Hold)" />
+        <text name="rh_probe_adv_dew" text="Tung dugg på halmen - unngå kutting" />
+        <text name="rh_probe_adv_optimal" text="Optimal høstefukt" />
+        <text name="rh_probe_adv_tune" text="Fuktig - juster rotor og såld" />
+        <text name="rh_probe_adv_wait" text="For vått - vent på tørkevindu" />
+        <text name="rh_probe_aim_crop" text="Sikt på stående avling, tresker eller henger" />
+        <text name="rh_probe_fc_dry_at" text="Trygt kl." />
+        <text name="rh_probe_fc_rain_soon" text="Regn snart" />
+        <text name="rh_probe_fc_raining" text="Det regner" />
+        <text name="rh_probe_fc_ready" text="Klar til høsting" />
+        <text name="rh_probe_fc_slow_dry" text="Tørker &gt; 18 t" />
+        <text name="rh_probe_fc_wetting" text="Fukt øker" />
+        <text name="rh_probe_field_prefix" text="Jorde" />
+        <text name="rh_probe_forecast_na" text="i.t." />
+        <text name="rh_probe_grain_function" text="Håndholdt kornfuktmåler for stående avling, skurtreskere og hengere." />
+        <text name="rh_probe_grain_name" text="Kornfuktmåler" />
+        <text name="rh_probe_hud_grain_title" text="KORNFUKTMÅLER" />
+        <text name="rh_probe_hud_soil_title" text="JORDFUKTSONDE" />
+        <text name="rh_probe_lbl_dew" text="Halm/Dugg" />
+        <text name="rh_probe_lbl_drag" text="Skjærmotstand" />
+        <text name="rh_probe_lbl_limit" text="Grense &lt;=" />
+        <text name="rh_probe_lbl_range" text="Trygg" />
+        <text name="rh_probe_lbl_micro" text="Mikroklima" />
+        <text name="rh_probe_lbl_window" text="Vindu" />
+        <text name="rh_probe_micro_edge" text="Jordekant" />
+        <text name="rh_probe_micro_hollow" text="Søkk (vått)" />
+        <text name="rh_probe_micro_north" text="Nordskråning" />
+        <text name="rh_probe_micro_open" text="Åpent jorde" />
+        <text name="rh_probe_micro_ridge" text="Bakketopp (tørt)" />
+        <text name="rh_probe_micro_south" text="Sørskråning" />
+        <text name="rh_probe_no_crop" text="Ingen avling funnet" />
+        <text name="rh_probe_soil_dry" text="Tørr fast jord - lett opptak" />
+        <text name="rh_probe_soil_function" text="Håndsonde for jordfuktighet (rotvekster) samt fukt i strenger og baller." />
+        <text name="rh_probe_soil_muddy" text="Gjørmete! Høy skjærmotstand &amp; tilstoppingsfare" />
+        <text name="rh_probe_soil_name" text="Jordfuktsonde" />
+        <text name="rh_probe_soil_optimal" text="Optimal jordfukt for rotveksthøst" />
+        <text name="rh_probe_soil_sticky" text="Klebrig jord - åpne renseturbiner" />
+        <text name="rh_probe_soiltype_loam" text="Moldjord" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Leirblandet sand" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Sandblandet leire" />
+        <text name="rh_probe_soiltype_silty_clay" text="Siltleire" />
+        <text name="rh_probe_topsoil" text="Matjordprøve" />
+        <text name="rh_probe_use_soil_probe" text="Rotvekst: sjekk med jordsonde" />
+        <text name="rh_probe_dew_damp" text="Fuktig" />
+        <text name="rh_probe_dew_dry" text="Tørr" />
+        <text name="rh_probe_dew_heavy" text="Tung dugg" />
+        <text name="rh_probe_lbl_crop" text="Avling" />
+        <text name="rh_probe_lbl_limit_trend" text="Trygg / Trend" />
+        <text name="rh_probe_lbl_location" text="Plassering" />
+        <text name="rh_probe_unit_grain" text="KORNFUKT" />
+        <text name="rh_probe_unit_soil" text="JORDFUKT" />
+        <text name="rh_diag_cln_high_air" text="FOR HØY LUFT / UTBLÅSINGSTAP" />
+        <text name="rh_diag_cln_low_air" text="LAV LUFT / AGNMATTING" />
+        <text name="rh_diag_cln_tight" text="TRANGE SÅLD / OVERFULL RETUR" />
+        <text name="rh_diag_cln_wide" text="ÅPNE SÅLD / URENHETER I TANK" />
+        <text name="rh_diag_optimal" text="OPTIMAL" />
+        <text name="rh_diag_sep_over" text="OVERHASTIGHET / KNUSTE KORN" />
+        <text name="rh_diag_sep_under" text="UNDERTRESKING / TILSTOPPINGSFARE" />
+        <text name="rh_diag_sep_wide" text="STOR BRUAVSTAND / UTRESKET" />
+        <text name="rh_probe_badge_damp" text="FUKTIG" />
+        <text name="rh_probe_badge_dry" text="TØRR" />
+        <text name="rh_probe_badge_grain" text="KORN" />
+        <text name="rh_probe_badge_heavy_dew" text="TUNG DUGG" />
+        <text name="rh_probe_badge_muddy" text="GJØRMETE" />
+        <text name="rh_probe_badge_optimal" text="OPTIMAL" />
+        <text name="rh_probe_badge_soil" text="JORD" />
+        <text name="rh_probe_badge_soil_only" text="KUN JORD" />
+        <text name="rh_probe_badge_sticky" text="KLEBRIG" />
+        <text name="rh_probe_badge_too_wet" text="FOR VÅT" />
+        <text name="rh_probe_src_bale" text="Ball" />
+        <text name="rh_probe_src_combine" text="TRESKER" />
+        <text name="rh_probe_src_trailer" text="HENGER" />
+        <text name="rh_probe_src_windrow" text="Streng" />
+        <text name="rh_probe_unit_crop" text="AVLINGSFUKT" />
+        <text name="rh_probe_unit_forage" text="FÔRFUKT" />
+        <text name="rh_probe_unit_windrow" text="STRENGFUKT" />
+        <text name="rh_probe_unit_bale" text="BALLEFUKT" />
+        <text name="rh_probe_empty_container" text="Beholderen er tom" />
+        <text name="rh_probe_empty_hint" text="Ingen høstet korn inni for prøvetaking" />
+        <text name="rh_probe_no_stored_data" text="Ingen fuktighetsdata for dette lasset" />
+        <text name="rh_tut_ext_moisture_title" text="EKSTERN FUKT-MOD OPPDAGET" />
+        <text name="rh_tut_ext_moisture_msg" text="En ekstern fuktighets-mod er aktiv i denne lagringen. Realistic Harvesting bruker sitt eget system som standard; sett Fuktighetskilde til 'Ekstern synk' i spillinnstillingene for å synkronisere kornfuktighet." />
+        <text name="rh_tut_quality_title" text="KORNKVALITET &amp; KLASSER" />
+        <text name="rh_tut_quality_msg" text="Høstet korn, rotfrukter og druer/oliven klassifiseres som Klasse 1–4 (+5% / 0% / -8% / -16% ved salg) og blandes i hengere og siloer." />
+        <text name="rh_tut_strategies_title" text="KOBLET KALIBRERING &amp; STRATEGIER" />
+        <text name="rh_tut_strategies_msg" text="Rotor/bro og vifte/såld påvirker hverandre. Tier 3 viser +/- råd; Tier 4 gir Balanse, Kvalitet og Maks. kapasitet med Auto-Trim." />
+        <text name="rh_tut_probe_title" text="FUKT- &amp; KVALITETSSONDE" />
+        <text name="rh_tut_probe_msg" text="Hold venstre museknapp for å måle avling, tank, henger, silo, jord eller streng. Kornmåleren viser også Klasse, Avrens % og Knekte %." />
+        <text name="rh_tut_overdry_title" text="RISIKO FOR OVERTØRKING" />
+        <text name="rh_tut_overdry_msg" text="Fukten falt under trygg nedre grense! Overtørket korn sprekker lettere. Senk rotor eller åpne broen litt i Shift+K." />
+        <text name="rh_tut_sticky_soil_title" text="KLEBRIG VÅT JORD" />
+        <text name="rh_tut_sticky_soil_msg" text="Våt jord fester seg på rotfrukter og senker Kvalitetsklassen. Vent på tørrere jord eller øk vifte/valser." />
+        <text name="rh_tut_contract_tier_title" text="KONTRAKT-TRESKER" />
+        <text name="rh_tut_contract_tier_msg" text="Leide kontraktmaskiner får egen elektronikkpakke (Tier 1–4). Kontraktkorn er beskyttet mot bonus og trekk." />
+        <text name="rh_indep_launch_short" text="Uavhengig skjærebordsstart" />
+        <text name="rh_indep_launch_long" text="Skiller aktivering av skjærebordet fra treskeverket slik at skjærebordet kan startes og stoppes uavhengig." />
+        <text name="rh_probe_disabled_title" text="Fuktighetssystem deaktivert" />
+        <text name="rh_probe_disabled_badge" text="AV" />
+        <text name="rh_probe_disabled_hint" text="Aktiver fuktighetssimulering i spillinnstillingene" />
+        <text name="rh_map_layer_crop" text="Overflatefuktighet" />
+        <text name="rh_map_layer_soil" text="Jordfuktighet" />
+        <text name="rh_map_crop_tier_1" text="Tørt / Gunstig" />
+        <text name="rh_map_crop_tier_2" text="Moderat" />
+        <text name="rh_map_crop_tier_3" text="Fuktig / Dugg" />
+        <text name="rh_map_crop_tier_4" text="Vått" />
+        <text name="rh_map_crop_tier_5" text="Mettet" />
+        <text name="rh_map_soil_tier_1" text="Tørr jord" />
+        <text name="rh_map_soil_tier_2" text="Optimal jord" />
+        <text name="rh_map_soil_tier_3" text="Fuktig jord" />
+        <text name="rh_map_soil_tier_4" text="Klebrig jord" />
+        <text name="rh_map_soil_tier_5" text="Gjørmete / Mettet" />
+        <text name="rh_map_crop_hint" text="Viser overflatefuktighet på jorder fra dugg, regn, terreng og skråninger." />
+        <text name="rh_map_soil_hint" text="Viser fuktigheten i matjorda i søkk, skråninger og ulike jordtyper." />
+        <text name="rh_map_status_ready" text="Kart oppdatert" />
+        <text name="rh_map_status_updating" text="Oppdaterer kart... %d%%" />
+        <text name="rh_map_status_disabled" text="Fuktsimulering er deaktivert i spillinnstillingene." />
+        <text name="rh_map_status_external" text="Ekstern fuktkilde aktiv; avlingskart viser innebygd værmodell." />
+        <text name="rh_map_btn_refresh" text="Oppdater kart" />
+        <text name="rh_map_probe_tip" text="Bruk håndholdte målere ute på jordet for nøyaktige prosenter." />
+        <text name="rh_map_cond_dry" text="Forhold: Tørt &amp; Gunstig" />
+        <text name="rh_map_cond_drying" text="Forhold: Tørker aktivt" />
+        <text name="rh_map_cond_dew" text="Forhold: Overflatedugg" />
+        <text name="rh_map_cond_rain" text="Forhold: Regn / Fuktighet" />
+        <text name="rh_map_status_no_fields" text="Ingen jordedata funnet" />
+        <text name="rh_map_layer_fields" text="Mine jorder" />
+        <text name="rh_map_fields_hint" text="Viser faktiske pløyde grenser, sammenslåtte jorder, egne stykker og aktive kontrakter." />
+        <text name="rh_map_fields_tip" text="Hold over et markert jorde for å se reelt areal, numre og vekster." />
+        <text name="rh_map_field_cat_single" text="Eget jorde" />
+        <text name="rh_map_field_cat_merged" text="Sammenslåtte jorder" />
+        <text name="rh_map_field_cat_custom" text="Nypløyd jorde" />
+        <text name="rh_map_field_cat_contract" text="Aktiv kontrakt" />
+        <text name="rh_map_inspector_title" text="JORDEINSPEKTØR" />
+        <text name="rh_map_field_summary_title" text="Gårdsoversikt" />
+        <text name="rh_map_fields_scanning" text="Skanner jorder... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d jorder (%d sammensl.) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Hold over et markert jorde for areal og vekster." />
+        <text name="rh_map_field_custom_fmt" text="Eget jorde #%d" />
+        <text name="rh_map_crop_state_ready" text="Moden" />
+        <text name="rh_map_crop_state_growing" text="Vokser" />
+        <text name="rh_map_crop_state_cut" text="Høstet" />
+        <text name="rh_map_crop_state_withered" text="Visnet" />
+        <text name="rh_map_crop_state_bare" text="Bearbeidet / Bar" />
+        <text name="rh_map_status_initializing" text="Initialiserer kart..." />
+        <text name="rh_fields_contract_past" text="Tidligere oppdrag" />
+        <text name="rh_status_ended" text="Avsluttet" />
+        <text name="rh_col_type" text="Type" />
+        <text name="rh_fields_open_details" text="Åpne detaljer" />
+        <text name="rh_fields_back_to_list" text="Tilbake til listen" />
+        <text name="rh_fields_crops_switcher" text="Avlinger:" />
+        <text name="rh_fields_card_straw" text="HALM &amp; BIPRODUKTER" />
+        <text name="rh_fields_straw_status" text="Halmstatus" />
+        <text name="rh_fields_straw_revenue" text="Halmmargin" />
+        <text name="rh_fields_straw_collected" text="Innsamlet masse" />
+        <text name="rh_fields_straw_pickup_area" text="Oppsamlet areal" />
+        <text name="rh_fields_straw_pickup_loss" text="Oppsamlingstap" />
+        <text name="rh_fields_straw_state_collecting" text="Samler inn" />
+        <text name="rh_fields_straw_state_collected" text="Innsamlet" />
+        <text name="rh_fields_straw_state_not_collected" text="Ikke innsamlet" />
+        <text name="rh_fields_straw_state_expected" text="Forventet" />
+        <text name="rh_fields_straw_state_none" text="Ingen halm" />
+        <text name="rh_fields_straw_inline" text="+Halm %s" />
+        <text name="rh_fields_straw_badge_collected" text="Halm" />
+        <text name="rh_fields_card_composition" text="JORDESAMMENSETNING" />
+        <text name="rh_fields_comp_type" text="Geometritype" />
+        <text name="rh_fields_comp_merged" text="Sammenslått klynge (%d jorder)" />
+        <text name="rh_fields_comp_single" text="Enkeltteig" />
+        <text name="rh_fields_comp_custom" text="Egenpløyd teig" />
+        <text name="rh_fields_comp_members" text="Inkluderte kartjorder" />
+        <text name="rh_fields_comp_owner" text="Eierskap" />
+        <text name="rh_fields_ops_log_title" text="JORDEOPERASJONSLOGG" />
+        <text name="rh_fields_op_harvest" text="Høsting" />
+        <text name="rh_fields_op_straw" text="Halm" />
+        <text name="rh_fields_no_ops" text="Ingen registrerte operasjoner for denne avlingen ennå" />
+        <text name="rh_fields_margin_split" text="Avling: %s  |  Halm: %s" />
+        <text name="rh_fields_loss_short_speed" text="Hastighet" />
+        <text name="rh_fields_loss_short_settings" text="Innstill." />
+        <text name="rh_fields_loss_short_moisture" text="Fukt" />
+        <text name="rh_fields_loss_short_wear" text="Slitasje" />
+        <text name="rh_fields_loss_short_slope" text="Helning" />
+        <text name="rh_fields_all_crops" text="Alle avlinger" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Arkivert" />
+        <text name="rh_fields_no_season_data" text="Ingen data i denne sesongen" />
+        <text name="rh_hud_clog_rev" text="REV" />
+        <text name="rh_status_parked_offbase" text="Parkert" />
+        <text name="rh_status_idle_offbase" text="Tomgang" />
+        <text name="rh_probe_badge_overdry" text="FOR TØRT" />
+        <text name="rh_probe_badge_frozen" text="FROSSEN" />
+        <text name="rh_probe_adv_overdry" text="For tørt! Fare for dryss og knusing - senk rotor/vifte eller vent på dugg" />
+        <text name="rh_probe_soil_overdry" text="Uttørket jord - harde klumper øker motstand og rotbrudd" />
+        <text name="rh_probe_soil_frozen" text="Frossen jord! Høy motstand og stor fare for skade" />
+        <text name="rh_probe_fc_overdry" text="For tørt - vent på dugg" />
+        <text name="rh_probe_fc_frozen" text="Frossen - vent på mildvær" />
+        <text name="rh_probe_fc_safe_at" text="Optimalt kl." />
+        <text name="rh_map_cond_overdry" text="Forhold: Tørke / For tørt" />
+        <text name="rh_map_cond_frozen" text="Forhold: Frost / Frossen jord" />
+        <text name="rh_setting_tier_prog_title" text="Sensorprogresjon" />
+        <text name="rh_setting_tier_prog_desc" text="Styrer om elektronikknivåer låser opp HUD-sensorer (Realistisk: T2 tap og tidlig varsling, T3 fukt, avling, strøm og ugress) eller alltid vises (Fri telemetri)." />
+        <text name="rh_setting_tier_prog_realistic" text="Realistisk progresjon" />
+        <text name="rh_setting_tier_prog_free" text="Fri telemetri" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Innhøsting" />
+        <text name="rh_oem_tab_settings" text="Innstill." />
+        <text name="rh_oem_tab_systems" text="Systemer" />
+        <text name="rh_oem_tab_profiles" text="Profiler" />
+        <text name="rh_oem_field" text="Skifte" />
+        <text name="rh_oem_no_field" text="Skifte --" />
+        <text name="rh_oem_crop" text="Avling" />
+        <text name="rh_oem_quick_settings" text="Gjeldende innstillinger" />
+        <text name="rh_oem_edit" text="Endre &gt;" />
+        <text name="rh_oem_straw" text="Halm" />
+        <text name="rh_oem_chopper" text="Kutter" />
+        <text name="rh_oem_windrow" text="Streng (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Fart / Maks." />
+        <text name="rh_oem_speed_eff" text="Hast.eff." />
+        <text name="rh_oem_clogging" text="Tilstopping" />
+        <text name="rh_oem_reversing" text="Revers..." />
+        <text name="rh_oem_reverse_btn" text="Revers rens (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Direkte tømming" />
+        <text name="rh_oem_bale" text="Balle" />
+        <text name="rh_oem_tank" text="Tank" />
+        <text name="rh_oem_tank_na" text="Ingen tank" />
+        <text name="rh_oem_preset_custom" text="Manuell" />
+        <text name="rh_oem_preset_factory" text="Fabrikk" />
+        <text name="rh_oem_change" text="Liste" />
+        <text name="rh_oem_dew" text="Dugg" />
+        <text name="rh_oem_soil" text="Jord" />
+        <text name="rh_oem_air" text="Luft" />
+        <text name="rh_oem_dry_idx" text="Tørrhet" />
+        <text name="rh_oem_frost" text="Frost" />
+        <text name="rh_oem_monitor_work" text="Arbeidsmonitor" />
+        <text name="rh_oem_monitor_loss" text="Tapsmonitor" />
+        <text name="rh_oem_req_t2" text="Krever Nivå 2" />
+        <text name="rh_oem_lbl_cal" text="Kal" />
+        <text name="rh_oem_lbl_env" text="Miljø" />
+        <text name="rh_oem_lbl_wear" text="Slit" />
+        <text name="rh_oem_lbl_load" text="Last" />
+        <text name="rh_oem_sep_label" text="Separering" />
+        <text name="rh_oem_cln_label" text="Rensing" />
+        <text name="rh_oem_wet_cap" text="Fukt!" />
+        <text name="rh_oem_manual" text="MANUELL" />
+        <text name="rh_oem_moisture_3layer" text="Fukt &amp; vær (3 lag)" />
+        <text name="rh_oem_window" text="Fuktskala" />
+        <text name="rh_oem_opt_short" text="Opt." />
+        <text name="rh_oem_forecast_18h" text="18t prognose" />
+        <text name="rh_oem_fc_unavailable" text="Ingen prognose" />
+        <text name="rh_oem_fc_optimal" text="Klar til høsting" />
+        <text name="rh_oem_fc_raining" text="Regner nå" />
+        <text name="rh_oem_fc_rain_in" text="Regn om" />
+        <text name="rh_oem_power_balance" text="Effektbalanse" />
+        <text name="rh_oem_p_base" text="Basis" />
+        <text name="rh_oem_p_hdr" text="Skjærebord" />
+        <text name="rh_oem_field_mech" text="Helning, ugress &amp; slitasje" />
+        <text name="rh_oem_roll_pitch" text="Rull / Heln." />
+        <text name="rh_oem_wear_cutter" text="Skjærebordssl." />
+        <text name="rh_oem_wear_thresher" text="Treskeslitasje" />
+        <text name="rh_oem_wear_unit" text="Enhetsslitasje" />
+        <text name="rh_oem_filter_all" text="Alle" />
+        <text name="rh_oem_filter_crop" text="Aktiv avling" />
+        <text name="rh_oem_no_profiles" text="Ingen lagrede profiler ennå." />
+        <text name="rh_oem_load" text="Last" />
+        <text name="rh_oem_update" text="Oppdat." />
+        <text name="rh_oem_lock_t3_title" text="Telemetripakke kreves (Nivå 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Oppgrader for 3-lags fukt, 18t prognose &amp; effektbalanse." />
+        <text name="rh_oem_proc_grain" text="Tresking" />
+        <text name="rh_oem_proc_forage" text="Kutting" />
+        <text name="rh_oem_proc_root" text="Separasjon" />
+        <text name="rh_oem_proc_cotton" text="Spindler" />
+        <text name="rh_oem_proc_grape" text="Risting" />
+        <text name="rh_oem_proc_olive" text="Slagere" />
+        <text name="rh_oem_status_opt" text="OPTIMAL" />
+        <text name="rh_oem_status_frozen" text="FROSSEN" />
+        <text name="rh_oem_status_mud" text="GJØRME" />
+        <text name="rh_oem_status_wet" text="VÅT" />
+        <text name="rh_oem_status_sticky" text="KLEBRIG" />
+        <text name="rh_oem_status_damp" text="FUKTIG" />
+        <text name="rh_oem_status_clods" text="KLUMPER" />
+        <text name="rh_oem_status_dry" text="OVERTØRR" />
+        <text name="rh_finance_quality_bonus" text="Kornkvalitetsbonus" />
+        <text name="rh_finance_quality_penalty" text="Kornkvalitetsfradrag" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Kvalitetsklasse" />
+        <text name="rh_quality_analytics_title" text="Sesongbasert avlingskvalitet &amp; silo" />
+        <text name="rh_quality_elevator_impact" text="Kvalitetsbonus / -fradrag" />
+        <text name="rh_quality_graded_sales" text="%d vurderte leveranser" />
+        <text name="rh_ui_btn_factory" text="Fabrikk" />
+        <text name="rh_oem_badge_factory" text="FABRIKK" />
+        <text name="rh_oem_base_tick" text="Basis" />
+        <text name="rh_oem_advisor_t3" text="Rådgiver [T3]" />
+        <text name="rh_adv_optimal" text="Innstillinger balansert for jordet" />
+        <text name="rh_adv_fan_up" text="Agn/rusk høyt: øk vifte" />
+        <text name="rh_adv_fan_dn" text="Blåsetap: senk vifte" />
+        <text name="rh_adv_rot_up" text="Undertresking: øk rotor" />
+        <text name="rh_adv_rot_dn" text="Knuste korn: senk rotor" />
+        <text name="rh_adv_conc_up" text="Kornskade: åpne brua" />
+        <text name="rh_adv_conc_dn" text="Utreskede aks: stram brua" />
+        <text name="rh_adv_up_open" text="Soldtap: åpne oversold" />
+        <text name="rh_adv_up_close" text="Høy retur: lukk oversold" />
+        <text name="rh_adv_lo_open" text="Høy retur: åpne undersold" />
+        <text name="rh_adv_lo_close" text="Urenheter: lukk undersold" />
+        <text name="rh_adv_root_fan_up" text="Mye jord: øk luftstrøm" />
+        <text name="rh_adv_root_fan_dn" text="For stort tap: senk luftstrøm" />
+        <text name="rh_adv_root_rot_up" text="Skitne knoller: raskere valser" />
+        <text name="rh_adv_root_rot_dn" text="Støtskader: tregere valser" />
+        <text name="rh_adv_root_fdr_up" text="Øk innmating" />
+        <text name="rh_adv_root_fdr_dn" text="Senk innmatingshastighet" />
+        <text name="rh_adv_spec_rot_up" text="Uplukket frukt: øk rister" />
+        <text name="rh_adv_spec_rot_dn" text="Knust frukt: senk rister" />
+        <text name="rh_adv_spec_fan_up" text="Mye blad: øk vifte" />
+        <text name="rh_adv_spec_fan_dn" text="Frukttap: senk vifte" />
+        <text name="rh_adv_spec_fdr_up" text="Raskere transportør" />
+        <text name="rh_adv_spec_fdr_dn" text="Tregere transportør" />
+        <text name="rh_adv_forage_up" text="Øk hastighet for biomasse" />
+        <text name="rh_adv_forage_dn" text="Senk hastighet for effekt" />
+        <text name="rh_probe_err_use_soil_probe" text="Rotvekst: bruk jordfuktsonde" />
+        <text name="rh_probe_adv_root_ok" text="Rent lass innenfor norm" />
+        <text name="rh_probe_adv_root_dirt" text="Mye jord: øk vifte / valser" />
+        <text name="rh_probe_adv_root_bruise" text="Støtskader: senk valser" />
+        <text name="rh_probe_adv_root_mixed" text="Sjekk luftstrøm og valser" />
+        <text name="rh_probe_lbl_temp" text="Temperatur" />
+        <text name="rh_probe_lbl_soil_type" text="Jordtype" />
+        <text name="rh_probe_scanning" text="MÅLER..." />
     </texts>
 </l10n>

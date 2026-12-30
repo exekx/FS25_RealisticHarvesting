@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<GUI onOpen="onOpen" onClose="onClose" onCreate="onCreate">
+  <Bitmap profile="fs25_fullScreenBackground" id="background" />
+  <Paging profile="uiInGameMenuPaging" onPageChange="onPageChange" onPageUpdate="onPageUpdate" id="pagingElement">
+    <FrameReference ref="RH_HarvestHistoryTrip" name="RH_HarvestHistoryTrip" id="pageTrip"/>
+    <FrameReference ref="RH_HarvestHistoryFields" name="RH_HarvestHistoryFields" id="pageFields"/>
+    <FrameReference ref="RH_HarvestHistoryFleet" name="RH_HarvestHistoryFleet" id="pageFleet"/>
+    <FrameReference ref="RH_HarvestHistoryAnalytics" name="RH_HarvestHistoryAnalytics" id="pageAnalytics"/>
+    <FrameReference ref="RH_HarvestHistoryMoistureMap" name="RH_HarvestHistoryMoistureMap" id="pageMoistureMap"/>
+  </Paging>
+  <!-- Shared Top-Right Brand Badge (fixed position across all 5 tabs) -->
+  <GuiElement id="rhBrandBadge" profile="rhMenuBrandContainer" position="-34px -26px" size="362px 34px">
+    <RoundCorner profile="rhMenuBrandBg" position="0px 0px" size="362px 34px" />
+    <Bitmap profile="rhMenuBrandNotch" position="12px -8px" size="3px 18px" />
+    <Text id="rhBrandTitleText" profile="rhMenuBrandTitle" position="24px 0px" size="200px 34px" text="REALISTIC HARVESTING" />
+    <Bitmap profile="rhMenuBrandSep" position="228px -9px" size="1px 16px" />
+    <Text id="rhBrandVersionText" profile="rhMenuBrandVersion" position="236px 0px" size="114px 34px" text="" />
+  </GuiElement>
+  <Bitmap profile="fs25_tabListContainer" id="header">
+    <MultiTextOption profile="uiInGameMenuHeaderSelector" onClick="onClickPageSelection" id="pageSelector" soundDisabled="true" />
+    <SmoothList profile="fs25_tabList" id="pagingTabList" onSelectionChanged="onTabMenuSelectionChanged" onScroll="onTabMenuScroll">
+      <ListItem profile="fs25_tabListItem">
+        <Button profile="fs25_tabListItemButton" name="tabButton" soundDisabled="true" />
+        <Bitmap profile="fs25_tabListItemSeparator" />
+        <Bitmap profile="fs25_tabListItemSeparatorBottom" />
+      </ListItem>
+    </SmoothList>
+  </Bitmap>
+  <BoxLayout profile="fs25_buttonBox" id="buttonsPanel">
+    <Button profile="buttonBack" onClick="onClickBack" id="menuButton[1]">
+      <Bitmap profile="fs25_buttonBoxSeparator" name="separator" />
+    </Button>
+    <Button profile="buttonBack" id="menuButton[2]">
+      <Bitmap profile="fs25_buttonBoxSeparator" name="separator" />
+    </Button>
+  </BoxLayout>
+</GUI>

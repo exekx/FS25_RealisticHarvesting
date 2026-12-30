@@ -1,832 +1,837 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD ja näkymä" />
-        <text name="input_RHM_OPEN_MENU" text="RH: Puimurin kalibrointivalikko" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: Näytä/piilota HUD" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Hiiren osoitin päälle/pois" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Sulje ilmoitus" />
-        <text name="rhm_hud_load" text="KUORMA" />
-        <text name="rhm_hud_loss" text="HÄVIKKI" />
-        <text name="rhm_hud_moist" text="KOSTEUS" />
-        <text name="rhm_ai_settings_retained" text="Manuaaliset asetukset säilytetty" />
-        <text name="rhm_ai_auto_tuned" text="Automaattisäädetty" />
-        <text name="rhm_difficulty" text="Vaikeustaso" />
-        <text name="rhm_difficulty_motor" text="Moottoritehon raja" />
-        <text name="rhm_difficulty_motor_short" text="Moottoriraja" />
-        <text name="rhm_difficulty_motor_long" text="Määrittää moottorin kuormitusfysiikan. Pelihalli = Ei käytössä (ei ylikuormitusta), Normaali = +35% tehoreservi, Realistinen = 100% aito fysiikka." />
-        <text name="rhm_difficulty_loss" text="Satotappiorangaistus" />
-        <text name="rhm_difficulty_loss_short" text="Tappiorangaistus" />
-        <text name="rhm_difficulty_loss_long" text="Määrittää satotappiot. Pelihalli = 0% (ei tappiota), Normaali = vakiotappiot, Realistinen = korotetut tappiot (200%)." />
-        <text name="rhm_diff_1" text="Pelihalli" />
-        <text name="rhm_difficulty_long" text="Pelihalli: Ei ylikuormitusta eikä satotappioita. Normaali: Tasapainotettu fysiikka (+35%). Realistinen: Puhdas simulaatio (0%)." />
-        <text name="rhm_diff_2" text="Normaali" />
-        <text name="rhm_diff_3" text="Realistinen" />
-        <text name="rhm_show_yield" text="Näytä satomonitori" />
-        <text name="rhm_show_yield_short" text="Näytä sato" />
-        <text name="rhm_show_yield_long" text="Näytä reaaliaikainen sato HUD-paneelissa (t/ha tai bu/ac)." />
-        <text name="rhm_yield_label" text="Sato" />
-        <text name="rhm_hud_short" text="Näytä HUD" />
-        <text name="rhm_hud_long" text="Näytä puintitiedot näytöllä" />
-        <text name="rhm_speedlimit_short" text="Nopeudenrajoitin" />
-        <text name="rhm_speedlimit_long" text="Säätää puimurin ajonopeutta automaattisesti moottorin kuorman, kasvuston tiheyden ja pöydän leveyden mukaan." />
-        <text name="rhm_croploss_short" text="Ota satotappiot käyttöön" />
-        <text name="rhm_croploss_long" text="Laske satotappiot ylikuormitustilanteessa" />
-        <text name="rhm_show_speed_short" text="Näytä nopeus" />
-        <text name="rhm_show_speed_long" text="Näytä nykyinen ja suositeltu nopeus HUDissa" />
-        <text name="rhm_show_load_short" text="Näytä moottorin kuorma" />
-        <text name="rhm_show_load_long" text="Näytä moottorin kuormitusprosentti HUDissa" />
-        <text name="rhm_show_productivity_short" text="Näytä tuottavuus" />
-        <text name="rhm_show_productivity_long" text="Näytä läpäisykyky (t/h) HUDissa" />
-        <text name="rhm_show_croploss_short" text="Näytä hävikki" />
-        <text name="rhm_show_moisture_short" text="Näytä kosteus" />
-        <text name="rhm_show_moisture_long" text="Näytä kasvin kosteusprosentti HUDissa" />
-        <text name="rhm_moisture_enable_short" text="Kosteusvaikutus" />
-        <text name="rhm_moisture_enable_long" text="Simuloi lisääntynyttä puintivastusta ja erotteluhäviöitä märästä oljesta kasteen, sateen tai korkean kosteuden aikana. Kytke pois korjataksesi ilman sääsakkoja." />
-        <text name="rhm_ui_title_main" text="LEIKKUUPUIMURIN KALIBROINTIPÄÄTE" />
-        <text name="rhm_ui_page_settings" text="Asetukset" />
-        <text name="rhm_ui_page_profiles" text="Profiilit" />
-        <text name="rhm_ui_current_crop" text="Nykyinen kasvi:" />
-        <text name="rhm_ui_load" text="Moottorin kuorma:" />
-        <text name="rhm_ui_loss" text="Hävikki:" />
-        <text name="rhm_ui_fan_speed" text="Puhaltimen nopeus" />
-        <text name="rhm_ui_rotor_speed" text="Roottorin nopeus" />
-        <text name="rhm_ui_upper_sieve" text="YLÄSEULA" />
-        <text name="rhm_ui_lower_sieve" text="ALASEULA" />
-        <text name="rhm_ui_feeder_speed" text="Varstasillan väli" />
-        <text name="rhm_ui_mode_auto" text="AUTO" />
-        <text name="rhm_ui_mode_manual" text="MANUAALI" />
-        <text name="rhm_ui_btn_reset" text="NOLLAA" />
-        <text name="rhm_ui_profile_create" text="UUSI PROFIILI" />
-        <text name="rhm_ui_profile_save" text="Tallenna" />
-        <text name="rhm_ui_profile_load" text="LATAA" />
-        <text name="rhm_ui_profile_delete" text="Poista" />
-        <text name="rhm_ui_profile_name_placeholder" text="Profiilin nimi..." />
-        <text name="rhm_hud_yield_label" text="SATO" />
-        <text name="rhm_hud_load_label" text="KUORMA" />
-        <text name="rhm_hud_loss_label" text="HÄVIKKI" />
-        <text name="rhm_loss_level_low" text="MATALA" />
-        <text name="rhm_loss_level_med" text="KESKI" />
-        <text name="rhm_loss_level_high" text="KORKEA" />
-        <text name="rhm_show_croploss_long" text="Näytä satotappioprosentti HUDissa" />
-        <text name="rhm_show_load_warn_short" text="Ylikuormitusvaroitukset" />
-        <text name="rhm_show_load_warn_long" text="Näytä varoitukset näytöllä moottorin ylikuormittuessa." />
-        <text name="rhm_overload_sounds_short" text="Ylikuormitusäänet" />
-        <text name="rhm_overload_sounds_long" text="Toista kuormituksen, luistokytkimen, tukoksen ja peruutuksen ääniefektit." />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Ohjaamon äänet" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fysiikka ja Nopeus" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Ympäristö ja Pelto" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Tukkeutuminen" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Ohjaus, Tekoäly ja Laskuri" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Yksiköt ja Vihjeet" />
-        <text name="rhm_alarm_sounds_short" text="Ylikuormitussummeri" />
-        <text name="rhm_alarm_sounds_long" text="Ohjaamosummeri vakavassa moottorin ylikuormituksessa (105%+) tai hävikin ylittäessä 5%." />
-        <text name="rhm_alarm_mode_smart" text="Älykäs (3 piippausta)" />
-        <text name="rhm_alarm_mode_continuous" text="Jatkuva" />
-        <text name="rhm_alarm_mode_off" text="Pois" />
-        <text name="rhm_sound_volume_short" text="Äänenvoimakkuus" />
-        <text name="rhm_sound_volume_long" text="Säätää ohjaamon ylikuormitussummerin äänenvoimakkuutta." />
-        <text name="rhm_target_load" text="Moottorin tavoitekuorma" />
-        <text name="rhm_gui_title" text="Puimurin asetukset" />
-        <text name="rhm_gui_crop" text="Kasvi:" />
-        <text name="rhm_gui_none" text="EI MITÄÄN" />
-        <text name="rhm_gui_btn_auto" text="AUTO" />
-        <text name="rhm_gui_btn_load_preset" text="Lataa esiasetus" />
-        <text name="rhm_gui_btn_save" text="Tallenna profiili" />
-        <text name="rhm_gui_btn_reset" text="Palauta oletus" />
-        <text name="rhm_gui_engine_load" text="Moottorin kuorma: %.0f%%" />
-        <text name="rhm_gui_loss" text="Hävikki: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Odotettu hävikki: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="Sulje painamalla Oikea Shift+K" />
-        <text name="rhm_gui_no_combine" text="Puimuria ei ole valittu" />
-        <text name="rhm_gui_not_init" text="Puimuria ei ole alustettu" />
-        <text name="rhm_ui_drum_speed" text="Kelan nopeus" />
-        <text name="rhm_ui_roller_speed" text="Telojen nopeus" />
-        <text name="rhm_ui_picker_speed" text="Poimintanopeus" />
-        <text name="rhm_ui_forage_fan" text="Puhaltimen nopeus" />
-        <text name="rhm_ui_forage_drum" text="Silppurirumpu" />
-        <text name="rhm_ui_forage_feeder" text="Syöttövalssit" />
-        <text name="rhm_ui_root_roller" text="Puhdistusrullat" />
-        <text name="rhm_ui_root_feeder" text="Lajittelukuljetin" />
-        <text name="rhm_ui_grape_shaker" text="Ravistusnopeus" />
-        <text name="rhm_ui_olive_shaker" text="Iskunopeus" />
-        <text name="rhm_ui_grape_conveyor" text="Kuljettimen nopeus" />
-        <text name="rhm_ui_grape_fan" text="Poistotuulettimet" />
-        <text name="rhm_units_short" text="Mittayksiköt" />
-        <text name="rhm_units_long" text="Valitse mittajärjestelmä (nopeus, paino, pinta-ala)" />
-        <text name="rhm_unit_metric" text="Metrinen (km/h, t/h, ha)" />
-        <text name="rhm_unit_imperial" text="Englantilaiset (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Brittiläinen buusheleilla (mph, bu/h, ac)" />
-        <text name="rhm_reset" text="Nollaa RH-asetukset" />
-        <text name="rhm_loss_low" text="MATALA" />
-        <text name="rhm_loss_med" text="KESKI" />
-        <text name="rhm_loss_high" text="KORKEA" />
-        <text name="rhm_warning_turn_on_combine" text="Käynnistä puimuri ensin!" />
-        <text name="rhm_warning_turn_on_cutter" text="Kytke leikkuupöytä päälle!" />
-        <text name="rhm_warn_overload_high" text="Puimuri ylikuormittunut! Pienennä nopeutta satotappioiden välttämiseksi." />
-        <text name="rhm_warn_overload_critical" text="PUIMURI KRIITTISESTI YLIKUORMITTUNUT! Vakavia satotappioita!" />
-        <text name="rhm_configuration_title" text="Realistic Harvesting -järjestelmät" />
-        <text name="rhm_package_standard" text="Taso 1: Mekaaninen" />
-        <text name="rhm_package_sensor" text="Taso 2: Tappioanturit" />
-        <text name="rhm_package_yield" text="Taso 3: Sato- ja kosteustelemetria" />
-        <text name="rhm_package_opti" text="Taso 4: Auto-Optimointi Pro" />
-        <text name="rhm_msg_req_level_4" text="Vaatii Auto-Optimointi Pro (Taso 4) -paketin kaupasta." />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Optimointi: pui muutama metri automaattisäädön käynnistämiseksi!" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Optimointi: asetukset säädetty kasville %s!" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Realistic Harvesting Opas" />
-        <text name="rhm_help_overview_title" text="1. Moottorikuormitus &amp; Ajonopeus" />
-        <text name="rhm_help_overview_sub1" text="Tehotasapaino: Koneen vastus ja sadon käsittely" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting korvaa kiinteät arcade-puintinopeudet reaaliaikaisella moottorin tehotasapainomallilla. Käytettävissä oleva moottoriteho jakautuu dynaamisesti neljään kuormaan: hydrostaattisen voimansiirron häviöihin (8% viljapuimureissa, 10% juurikaskoneissa), leikkuupöydän mekaaniseen käyttöön, puinti- tai silppuamisenergiaan (riippuu kosteudesta ja kasvuston tiheydestä) sekä rikkakasvien ja märän maan aiheuttamaan lisävastukseen. HUDin moottorikuorma-% näyttää tarkan tällä hetkellä käytetyn teho-osuuden." />
-        <text name="rhm_help_overview_sub2" text="Älykäs nopeudensäädin ja kolme ohjaustilaa" />
-        <text name="rhm_help_overview_2" text="Kasvustoon mentäessä puimuri pitää turvallisen nopeuden ja säätää sen sitten tavoitekuormaan (85-90%).&#10;&#10;Kolme tilaa ESC-asetuksissa:&#10;- Mukautuva (Suositeltu): skannaa 9 m eteenpäin ja pitää nopeuden tasaisena ajourissa.&#10;- Konetason mukaan: tasot 1-2 mekaaninen kuormitus, 3-4 ja AI mukautuva.&#10;- Klassinen: reaktiivinen rajoitus." />
-        <text name="rhm_help_overview_sub3" text="Olkisilppuri vs. karhotus — tehonsäästö" />
-        <text name="rhm_help_overview_3" text="Olkien silppuaminen ja levitys kuluttaa merkittävästi moottoritehoa, erityisesti tiheässä tai kosteassa viljakasvustossa. Jos puimuri hidastuu raskaassa kuormassa, kytke olkisilppuri pois päältä pelin vakionäppäimellä ja laske oljet karholle. Silppurin kytkeminen pois vapauttaa runsaasti tehoa puinnille ja nostaa työnopeutta tyypillisesti 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Itsenäinen leikkuupöydän käynnistys ja rikkakasvivastus" />
-        <text name="rhm_help_overview_4" text="Kun 'Itsenäinen leikkuupöydän käynnistys' on käytössä asetuksissa, puimurin käynnistäminen pyörittää vain puintikelaa/roottoria — leikkuupöytä pysyy pois päältä, kunnes käynnistät sen erikseen (tekoälytyöntekijää palkattaessa molemmat kytkeytyvät yhdessä). Näin voit nostaa kelan kierrokset puhtaasti tai tyhjentää jäännössadon leikkaamatta vahingossa.&#10;&#10;Jos 'Rikkakasvikuorma' on käytössä, tiheät rikkakasvit kietoutuvat teräpalkin ja kelan ympärille lisäten moottorivastusta ja tukkeutumisriskiä, kunnes lohko ruiskutetaan tai harataan." />
-        <text name="rhm_help_hud_title" text="2. Interaktiivinen HUD &amp; Hallinta" />
-        <text name="rhm_help_hud_sub1" text="Kompakti tila (4 solua) vs. Satonäyttö (8 solua)" />
-        <text name="rhm_help_hud_1" text="Puimurin ohjaamossa HUD-paneelia voi käyttää kahdessa asettelussa (vaihdettavissa: ESC → Yleisasetukset → HUD-asettelu):&#10;- Kompakti (4 solua): Moottorikuorma %, Satotappio % (tai Suositeltu nopeus), Kosteus % (tai ha/h-tahti) ja Sato (tai Läpäisy).&#10;- Satonäyttö (8 solua): näyttää samanaikaisesti Moottorikuorman, Työnopeuden, Sadon, Läpäisyn, Kosteuden %, Satotappion %, Työsaavutuksen (ha/h) ja Rikkakasvitiheyden / Rikkakasvivastuksen — sekä reaaliaikaiset syötön Tukos %- ja Maaperän tila -ilmaisimet tarvittaessa." />
-        <text name="rhm_help_hud_sub2" text="Siirtäminen, telakointi ja interaktiiviset solut (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="Voit siirtää ja käyttää HUD-paneelia vapaasti ohjaamosta käsin:&#10;- Paina hiiren keskipainiketta (MMB) avataksesi osoittimen pysäyttämättä peliä (paina MMB tai Esc palataksesi kameran ohjaukseen).&#10;- Vedä HUD-paneelia hiiren vasemmalla painikkeella (LMB) mihin tahansa näytöllä; vetäminen F1-ohjeruudun, oikean yläkulman kellon tai näytön reunojen lähelle kiinnittää sen magneettisesti paikalleen.&#10;- Napsauta yksittäisiä soluja vaihtaaksesi alanäkymiä (esim. t/h vs. l/h tai Rikkakasvit % vs. Rikkakasvivastus %)." />
-        <text name="rhm_help_hud_sub3" text="Tukos-, kosteus- ja maaperätelemetria HUDilla" />
-        <text name="rhm_help_hud_3" text="Työn aikana HUD varoittaa ennen kuin ongelma pysäyttää koneen:&#10;- Syötön Tukos-ilmaisin ilmestyy massan kertyessä (muuttuu keltaiseksi 35% Varoituksessa, oranssi/punaiseksi 65% Liukukytkimellä ja hälyttää 100% Tukoksessa).&#10;- Kosteus näyttää jyvän kosteuden %, karhon pintakosteuden tai pinnanalaisen maaperän tilan (Kuiva / Optimaalinen / Tahmea / Mutainen) juurikaskoneille.&#10;- Leikkuupöydän nostaminen päisteessä lukitsee viimeisimmän vakaan satolukeman hetkeksi, jotta numerot eivät välky." />
-        <text name="rhm_help_hud_sub4" text="Miksi vanhat koneet näyttävät viivoja (--%) numeroiden sijaan" />
-        <text name="rhm_help_hud_4" text="Jos peruspuimuri näyttää '--%', se on tarkoituksellista:&#10;- Taso 1 (Mekaaninen): ei antureita.&#10;- Taso 2 (Tappioanturit): live-tappio %.&#10;- Taso 3 (Telemetria) &amp; Taso 4 (Auto-Optimointi Pro): kosteusanturi." />
-        <text name="rhm_help_calibration_title" text="3. Ohjaamopääte &amp; Säätö (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Tason 1 puimureiden säätö ja laitteistonäppäimet" />
-        <text name="rhm_help_calibration_main_text" text="Paina Oikea Shift + K (RShift+K) puimurissa avataksesi Kalibrointipäätteen. Tason 1 koneet ovat täysin mekaanisia: vihreät optimaalialueet, tallennetut profiilit ja AI-painikkeet on lukittu, joten kuljettaja säätää arvot käsin kasvilajin ja moottorikuorman mukaan.&#10;&#10;Kaikki perussäädöt (Roottori/Kela RPM, Varstasilta mm, Puhallin RPM, Ylä- &amp; Alaseula mm sekä Tavoitekuorma %) voidaan myös määrittää näppäimistön näppäimille, rateille tai ohjaimille FS25:n Ohjainasetuksissa." />
-        <text name="rhm_help_calibration_rotor_sub" text="Tasot 2–3: Vihreät ihannealueet, SEP / CLN -mittarit ja tallennetut profiilit" />
-        <text name="rhm_help_calibration_rotor_text" text="Päivitys Tasolle 2 avaa kirkkaanvihreät optimaalialueet jokaiseen liukusäätimeen sekä omien kasvilajiprofiilien tallennuksen:&#10;- Päätteen reaaliaikaiset SEP (Erottelu) ja CLN (Puhdistus) -mittarit näyttävät heti, aiheuttaako tappiot kela/varstasilta vai puhallin/seulat.&#10;- Käytä [-] / [+] -painikkeita tai vedä liukusäätimet vihreille alueille (jotka siirtyvät automaattisesti kasvuston kosteuden noustessa), napsauta sitten 'SAVE PROFILE' (lisää halutessasi muistiinpanoja/tageja) ja hallitse tallennettuja asetuksia milloin tahansa vieritettävässä 'PROFILES'-välilehdessä.&#10;- Taso 3 lisää reaaliaikaiset Moottorikuorma-, Tehokkuus- ja Ennustettu tappio -kortit." />
-        <text name="rhm_help_calibration_presets_sub" text="Taso 4 Auto-Optimointi Pro: säätö yhdellä klikkauksella" />
-        <text name="rhm_help_calibration_presets_text" text="Taso 4 avaa 'AUTO-SÄÄTÖ'-painikkeen ja jatkuvan ajonaikaisen säädön.&#10;&#10;Roottoria ja puhallinta säädetään 2 sekunnin välein." />
-        <text name="rhm_help_calibration_nav_sub" text="Siirtäminen, telakointi ja siisti sulkeminen Esc-näppäimellä" />
-        <text name="rhm_help_calibration_nav_text" text="HUDin tapaan Kalibrointipäätettä voi vetää sen yläpalkista ja kiinnittää magneettisesti oikean yläkulman kellon alapuolelle.&#10;&#10;Paina RShift+K uudelleen tai paina Esc sulkeaksesi päätteestä siististi — Esc sulkee vain Profiilin tallennus -ponnahdusikkunan tai itse päätteen avaamatta FS25:n taukovalikkoa sen alta." />
-        <text name="rhm_help_presets_title" text="4. Kasvisäätöjen käsikirja (RPM ja mm)" />
-        <text name="rhm_help_presets_sub1" text="Universaalit säädöt: Miksi RPM ja mm ovat samat kaikille puimureille" />
-        <text name="rhm_help_presets_1" text="Ohjaamon kalibrointitabletissa (Oikea Shift + K) kaikki parametrit esitetään aitoina fyysisinä yksiköinä: kierroksina minuutissa (RPM) ja väleinä millimetreinä (mm). Tärkeä agronominen perussääntö: optimaaliset perussäädöt mille tahansa kasville ovat SAMAT kaikille leikkuupuimurimalleille moottorin tehosta (300–800 hv) tai leikkuuleveydestä riippumatta! Vehnäntähkän tai maissintähkän biologiset ominaisuudet eivät muutu: vehnä vaatii aina noin ~800 RPM puintikelan ja ~960 RPM puhaltimen nopeuden, muuten jyvät jäävät tähkään tai lentävät ruumenien mukana maahan. Moottorin teho ja leikkuupöytä määräävät vain puintinopeuden (km/h) ja läpisyötön (t/h), joita RHM säätää automaattisesti ylikuormituksen estämiseksi." />
-        <text name="rhm_help_presets_sub2" text="Viljat, maissi, öljykasvit ja palkokasvit" />
-        <text name="rhm_help_presets_2" text="Perustason puimureille (Tier 1) ilman vihreitä suositusalueita käytä näitä tehdasarvoja:&#10;&#10;- Vehnä: Roottorin nopeus 780–820 RPM | Varstasillan väli 5–7 mm | Puhaltimen nopeus 940–980 RPM | Yläseula 14–15 mm | Alaseula 6–8 mm.&#10;&#10;- Ohra: Roottori 780–820 RPM | Silta 6–8 mm | Puhallin 980–1020 RPM | Yläseula 14–15 mm | Alaseula 7–9 mm (sitkeät vihneet vaativat vahvan ilman).&#10;&#10;- Kaura: Roottori 680–720 RPM | Silta 5–7 mm | Puhallin 730–770 RPM | Yläseula 14–16 mm | Alaseula 6–8 mm (keveät kuoret; puhallin &gt;850 RPM puhaltaa jyvät pois).&#10;&#10;- Maissi: Roottori 310–350 RPM | Silta 28–32 mm | Puhallin 930–970 RPM | Yläseula 19–21 mm | Alaseula 11–13 mm (HUOMIO: minimikierrokset etteivät tähkät murskaannu!).&#10;&#10;- Auringonkukka: Roottori 340–380 RPM | Silta 23–27 mm | Puhallin 730–770 RPM | Yläseula 17–19 mm | Alaseula 9–11 mm (hellävarainen puinti suojaa kuivia mykeröitä).&#10;&#10;- Rypsi/Rapsi: Roottori 480–520 RPM | Silta 16–19 mm | Puhallin 680–720 RPM | Yläseula 8–10 mm | Alaseula 3–5 mm (pieni siemen; puhallin &gt;750 RPM aiheuttaa tappiota).&#10;&#10;- Soija: Roottori 540–580 RPM | Silta 17–19 mm | Puhallin 960–1000 RPM | Yläseula 15–17 mm | Alaseula 8–10 mm.&#10;&#10;- Herne, Härkäpapu: Roottori 410–450 RPM | Silta 14–16 mm | Puhallin 980–1020 RPM | Yläseula 17–19 mm | Alaseula 8–10 mm.&#10;&#10;- Riisi ja Pitkäjyväinen riisi: Roottori 700–740 RPM | Varstasillan väli 6–8 mm | Puhallin 1030–1070 RPM | Yläseula 15–17 mm | Alaseula 6–8 mm (kuluttava kostea olki).&#10;&#10;- Durra: Roottori 580–620 RPM | Varstasillan väli 17–19 mm | Puhallin 1080–1120 RPM | Yläseula 14–16 mm | Alaseula 7–8 mm (tiheät röyhyt vaativat voimakkaan ilmavirtauksen).&#10;&#10;- Heinänsiemen (Unikko, Apila): Roottori 780–820 RPM | Silta 4–6 mm | Puhallin 430–470 RPM | Yläseula 6–8 mm | Alaseula 2–4 mm (minimi-ilmavirta!)." />
-        <text name="rhm_help_presets_sub3" text="Ajosilppurit, juurikkaannostokoneet ja erikoiskoneet" />
-        <text name="rhm_help_presets_3" text="Erikoiskoneissa Shift+K avaa asianmukaiset työlaitteet:&#10;&#10;- Ajosilppurit: Jyvätappiot ovat nolla (0%). Maissisäilörehu — Puhallin 1300–1350 RPM, Silppurirumpu 1150–1170 RPM, Syöttötelat 470–500 RPM. Karhottimen noukin (heinä/olki) — Puhallin 1150–1200 RPM, Rumpu 1070–1100 RPM, Telat 450–470 RPM. Suoraniitto — Puhallin 1230–1270 RPM, Rumpu 1120–1140 RPM, Telat 410–430 RPM. Poppeli (hake) — Puhallin 1350–1400 RPM, Silppurirumpu 1180–1200 RPM, Syöttötelat 380–400 RPM.&#10;&#10;- Juurikaskoneet: Peruna — Turbiini 600–620 RPM, Puhdistustelat 190–210 RPM, Seulamatto 300–320 RPM (suojaa mukuloita). Sokerijuurikas, Punajuuri (Beetroot) — Puhallin 630–650 RPM, Telat 230–250 RPM, Kuljetin 290–310 RPM. Porkkana — Turbiini 620–640 RPM, Telat 200–220 RPM, Matto 300–310 RPM. Sipuli — Turbiini 840–860 RPM, Telat 200–220 RPM, Matto 260–270 RPM.&#10;&#10;- Vihannespuimurit: Vihreät pavut (Green Beans) — Puhdistuspuhallin 700–720 RPM, Riipintärumpu 170–190 RPM, Elevaattori 280–300 RPM. Pinaatti (Spinach) — Puhallin 550–580 RPM, Leikkuukela 140–160 RPM, Elevaattori 270–290 RPM (hellävarainen lehtien korjuu).&#10;&#10;- Puuvilla: Puhallin 3600–3800 RPM, Karat 210–230 RPM, Rummut 210–230 RPM.&#10;&#10;- Sokeriruoko (Sugar Cane): Pääerotin 1150–1200 RPM, Silppuriteloitus 180–200 RPM, Elevaattorikuljetin 280–300 RPM.&#10;&#10;- Viinirypäleet: Ravistintangot 450–470 RPM, Kuljetin 110–120 RPM, Poistopuhaltimet 1250–1300 RPM.&#10;&#10;- Oliivit: Ravistimet 540–560 RPM, Kuljetin 105–115 RPM, Poistopuhaltimet 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Kasvuston kosteusvyöhykkeet ja kostean viljan kalibrointi" />
-        <text name="rhm_help_presets_4" text="Kosteus vaikuttaa puintivastukseen ja jyvätappioihin kolmella selkeällä vyöhykkeellä suhteessa kunkin kasvilajin turvarajaan (esim. 14.0% vehnälle, 9.0% rapsille, 15.0% maissille):&#10;- Vihreä vyöhyke (turvarajaan asti): optimaalinen kuiva sato; ei kosteusrangaistusta ja täysi tehokkuus.&#10;- Keltainen vyöhyke (+0.1% – +4.0% rajan yli): kostea olki nostaa kuormaa; säätimien siirtäminen siirtyneisiin vihreisiin tavoitteisiin vähentää tappioita dramaattisesti korkeamman moottorikuorman kustannuksella.&#10;- Punainen vyöhyke (&gt; +4.0% rajan yli tai sade): erittäin märkä kasvusto; edes optimaaliset säädöt eivät poista kaikkia kosteustappioita ja koneen vastus nousee jyrkästi.&#10;&#10;Nyrkkisääntö kosteaa viljaa puitaessa (14–16%): nosta kelan/roottorin kierroksia (+50–80 RPM), lisää puhaltimen nopeutta (+30–50 RPM) ja avaa yläseulaa hieman (+1–2 mm). Tasojen 2–4 päätteet siirtävät vihreät vyöhykkeet automaattisesti." />
-        <text name="rhm_help_presets_sub5" text="Modatut kasvit ja omat kartat: Automaattinen tunnistus" />
-        <text name="rhm_help_presets_5" text="1. RHM-tietokantaan valmiiksi lisätyt modikasvit:&#10;&#10;- Ruis, Ruisvehnä, Speltti: säädä kuten vehnä (Roottori 780–820 RPM, Silta 5–7 mm, Puhallin 940–980 RPM, Seulat 14/7 mm).&#10;&#10;- Tattari: Roottori 530–570 RPM, Silta 12–14 mm, Puhallin 730–770 RPM, Seulat 12/6 mm.&#10;&#10;- Hirssi: Roottori 780–820 RPM, Silta 5–7 mm, Puhallin 850–890 RPM, Seulat 14/7 mm.&#10;&#10;- Pellava, Sinappi: Roottori 830–870 RPM, Silta 14–16 mm, Puhallin 780–820 RPM, Seulat 9/4 mm.&#10;&#10;- Unikko: Roottori 430–470 RPM, Silta 12–14 mm, Puhallin 430–470 RPM, Seulat 7/3 mm (mikrosiemen!).&#10;&#10;- Hamppu: Roottori 630–670 RPM, Silta 12–14 mm, Puhallin 830–870 RPM, Seulat 14/7 mm.&#10;&#10;- Saflori: kuten auringonkukka (Roottori 340–380 RPM, Puhallin 730–770 RPM, Seulat 18/10 mm).&#10;&#10;- Apila / Nurmisiemen: Roottori 780–820 RPM, Silta 4–6 mm, Puhallin 430–470 RPM, Seulat 7/3 mm.&#10;&#10;- Sinimailanen (säilörehu): Silppuri — Puhallin ~1250, Rumpu ~1130, Telat ~420 RPM.&#10;&#10;2. Tuntemattomien kasvien automaattinen tunnistus: RHM lukee hehtolitrapainon ja oljen kartasta. 4 perheen sääntö (Tier 1): oljelliset viljat = vehnä; pienet öljykasvit = rapsi; palkokasvit = herne; heinät = minimipuhallus. Tier 2–4 laskee vihreän tavoitteen automaattisesti." />
-        <text name="rhm_help_trip_title" text="5. Lohkokansio, työjakso ja kalustoanalytiikka (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="5-välilehtinen analytiikkakeskus (ohjaamossa ja jalan)" />
-        <text name="rhm_help_trip_1" text="Paina Oikea Shift + J (RShift+J) milloin tahansa — sekä puimurin sisällä että jalan — avataksesi Analytiikkakeskuksen (paina RShift+J uudelleen tai Esc sulkeaksesi). Puimurissa näytetään 5 välilehteä (jalan 4 tilavälilehteä):&#10;1. Nykyinen työjakso (matka-/työmittari puimurissa)&#10;2. Tilan lohkot ja Lohkokansio&#10;3. Puimurikalusto (reaaliaikainen telemetria kaikista tilan puimureista)&#10;4. Kausianalytiikka (vuosi- ja kasvilajikohtaiset erittelyt)&#10;5. RH Map (interaktiivinen kosteus- ja skannattujen lohkojen kartta)." />
-        <text name="rhm_help_trip_sub2" text="Nykyinen työjakso, 5 tappiosyytä ja pikanollaus (RShift+R)" />
-        <text name="rhm_help_trip_2" text="Puimurissa Nykyinen työjakso seuraa reaaliajassa puitua alaa (ha), nettopainoa (t), polttoaineenkulutusta (L), työaikaa, satoa (t/ha), taloudellista tappiota ja kuljettajan tehokkuusarvosanaa [A] (paras) – [D]. Viisi diagnostiikkapalkkia erittelee tarkat tappiosyyt: Nopeus/Ylikuormitus, Kalibrointiasetukset, Kosteus, Leikkuupöydän kuluminen ja Lohkon kaltevuus.&#10;&#10;Pidä RShift+R pohjassa 1 sekunti ohjaamossa nollataksesi työjakson ja arkistoidaksesi ajon, tai käytä 'Automaattinen työjakson nollaus' (Älykäs / Kasvilajin vaihto / Manuaalinen) -asetusta ESC-valikossa." />
-        <text name="rhm_help_trip_sub3" text="Uudistettu Tilan lohkot -näkymä ja sisäinen Lohkokansio" />
-        <text name="rhm_help_trip_3" text="Tilan lohkot -välilehti näyttää yhden selkeän yhteenvetorivin jokaisesta lohkosta tai yhdistetystä lohkoryhmästä (ei päällekkäisiä kasvi- tai olkirivejä) sekä suodattimet Omistukselle (Kaikki / Omat / Urakat), Tilalle (Käynnissä / Valmis / Kasvaa / Korjattu) ja Kaudelle/Kaikille ajoille.&#10;&#10;Paina X (tai 'Avaa lohko') millä tahansa rivillä avataksesi yksityiskohtaisen Lohkokansion: näe todellinen skannattu pinta-ala, kasvilajivälilehdet jos yhdistetyllä lohkolla on useita kasveja, oma Olki-kortti (tila, kate, korjattu massa), 5 tappiosyyn palkkia, lohkon rakenne ja konekohtainen Työloki." />
-        <text name="rhm_help_trip_sub4" text="Puimurikalusto ja monivuotinen kausianalytiikka" />
-        <text name="rhm_help_trip_4" text="Puimurikalusto-välilehdellä voit tarkastella jokaista tilasi puimuria reaaliajassa mistä tahansa — sijainti (Lohko # tai Pysäköity tukikohtaan), nopeus, moottorikuorma, läpäisy (t/h), viljasäiliön taso, pöydän kuluminen ja elektroniikkataso.&#10;&#10;Kausianalytiikka kokoaa tilan monivuotisen suorituskyvyn, eniten puidut kasvilajit ja kokonaistappiotilastot kausittain." />
-        <text name="rhm_help_croploss_title" text="6. Satohävikki &amp; Syiden diagnosointi" />
-        <text name="rhm_help_croploss_sub1" text="Fyysiset viljasäiliövähennykset ja olkikarhon toiminta" />
-        <text name="rhm_help_croploss_1" text="Satotappiot ovat Realistic Harvesting -modissa täysin fyysisiä: puimatta jääneet tai yli puhaltuneet jyvät vähennetään suoraan säiliöön kertyvästä sadosta keksittyjen lukujen sijaan. Optimaalisen kuorman ylittäminen tai puiminen huonoilla säädöillä laskee korjattua tonnimäärää näkyvästi.&#10;&#10;Kun karhotus on päällä, erottelemattomat jyvät kulkeutuvat takaa ulos olkikarhoon; ajosilppureissa ja puuvillapoimureissa puinnin jyvätappio on 0%, koska koko biomassa korjataan." />
-        <text name="rhm_help_croploss_sub2" text="Viisi pääasiallista tappiotekijää ja niiden minimointi" />
-        <text name="rhm_help_croploss_2" text="Kaikki tappiot seurataan 5 syyn mukaan Shift+J-valikossa:&#10;1. Nopeus ja ylikuormitus: moottorikuorman painaminen yli 85–95% tukkii erottelun ja seulat.&#10;2. Kalibrointiasetukset: vihreän alueen ulkopuolella olevat roottorin, varstasillan, puhaltimen tai seulojen säädöt rikkovat jyviä tai puhaltavat puhtaita jyviä ulos takaa.&#10;3. Kasvuston kosteus: puinti kasvilajin turvarajan yläpuolella Keltaisella tai Punaisella vyöhykkeellä saa märän oljen sitomaan jyviä.&#10;4. Leikkuupöydän kuluminen: kuluneet terät varistavat tähkiä jo pöydällä — korjaa pöydät säännöllisesti.&#10;5. Lohkon kaltevuus: sivukallistus (&gt;4°) siirtää massaa seulaston toiselle laidalle heikentäen erottelua." />
-        <text name="rhm_help_croploss_sub3" text="Ohjaamon ylikuormitushälytys ja ruutudiagnostiikka" />
-        <text name="rhm_help_croploss_3" text="Kun moottorikuorma ylittää 95% tai tappiot nousevat jyrkästi, ohjaamopääte antaa ylikuormitushälytyksen. Suositellussa 'Älykäs summeri' -tilassa se antaa kolme lyhyttä äänimerkkiä 18 sekunnin viiveellä varoittaen ilman jatkuvaa melua.&#10;&#10;Kun kuulet hälytyksen, höllää ajonopeutta, tarkista Shift+K-kalibrointialueet (erityisesti SEP/CLN), katso tukos-% tai kytke olkisilppuri pois päältä tehoreservin palauttamiseksi." />
-        <text name="rhm_help_upgrades_title" text="7. Elektroniikkapaketit (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Neljä elektroniikkatasoa kaupassa ja korjaamolla" />
-        <text name="rhm_help_upgrades_1" text="Jokaisen puimurin voi päivittää kaupassa tai korjaamolla:&#10;- Taso 1 'Mekaaninen' (0 €)&#10;- Taso 2 'Tappioanturit' (3 500 €)&#10;- Taso 3 'Telemetria' (8 500 €)&#10;- Taso 4 'Auto-Optimointi Pro' (15 000 €)" />
-        <text name="rhm_help_upgrades_sub2" text="Taso 1 (Mekaaninen) vs Taso 2 (Tappioanturit)" />
-        <text name="rhm_help_upgrades_2" text="Tason 1 puimureissa ei ole sähköisiä antureita: HUD näyttää '--%' tappiolle ja kosteudelle, Shift+K-liukusäätimien vihreät alueet on piilotettu ja palkatut AI-työntekijät tekevät suuria säätövirheitä (jopa ±18%).&#10;&#10;Taso 2 (€3,500) asentaa pietsosähköiset seulaston tappioanturit (live Tappio % HUDilla), paljastaa vihreät optimaalialueet kaikissa Shift+K-säätimissä, avaa 'SAVE PROFILE' / 'PROFILES' -kasvilajimuistin ja pienentää AI-työntekijöiden kalibrointivirheen ±10%:iin." />
-        <text name="rhm_help_upgrades_sub3" text="Taso 3 (Telemetria) &amp; Taso 4 (Auto-Optimointi Pro)" />
-        <text name="rhm_help_upgrades_3" text="Taso 3 (8 500 €): kosteusanturi, livekortit, kalusto ja ±4% tekoälyvirhe.&#10;&#10;Taso 4 (15 000 €): 'AUTO-SÄÄTÖ', säätö 2 s välein ja 0% virhe." />
-        <text name="rhm_help_ai_workers_title" text="8. Palkolliset &amp; Automaattiohjaus" />
-        <text name="rhm_help_ai_workers_sub1" text="Moottorikuorman nopeudensäätö ja AI-tukossuoja" />
-        <text name="rhm_help_ai_workers_1" text="Palkatut AI-työntekijät ja peltoautopilotit ohjataan automaattisesti puimurin moottorikuormasäätimen kautta, jotta ne eivät enää kiidä lohkojen poikki epärealistista vauhtia valtavin tappioin. Säädin pitää apulaiset tuottavalla 85–95% kuorma-alueella ja hidastaa niitä automaattisesti, jos tappiot nousevat tilasi tavoiterajan yläpuolelle.&#10;&#10;Jotta automatisoidut apulaiset toimivat luotettavasti ilman valvontaa, AI-työntekijät ovat immuuneja syötön tukkeutumiselle." />
-        <text name="rhm_help_ai_workers_sub2" text="Apulaisten ammattitaito: konetason vaikutus laatuun" />
-        <text name="rhm_help_ai_workers_2" text="Työntekijöiden tarkkuus riippuu tasosta: Taso 1 ±18%, Taso 2 ±10%, Taso 3 ±4%, Taso 4 (Auto-Optimointi Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Pelaajan säätöjen säilytys &amp; Tyhjennys ajossa" />
-        <text name="rhm_help_ai_workers_3" text="Jos säädit puimurin itse Shift+K -valikosta tai tallensit profiilin, tarkista peliasetukset: «Apulaisten säädöt» on oletuksena tilassa «Säilytä omat». Tällöin työntekijä ei koskaan muuta säätöjäsi. «Automaattisäätö» antaa apulaisen säätää konetason mukaan, ja «Pois» estää kaikki muutokset. Tyhjennys vauhdissa perävaunuun on täysin tuettu ilman puimurin pysähtymistä." />
-        <text name="rhm_help_moisture_title" text="9. 3-kerroksinen kosteusjärjestelmä ja sää" />
-        <text name="rhm_help_moisture_sub1" text="Kolme itsenäistä fysikaalista kosteuskerrosta" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting mallintaa kolmea erillistä kosteuskanavaa samanaikaisesti:&#10;1. Jyvän / Kasvuston ydinkosteus (%): sisäinen siemenkosteus, joka muuttuu hitaasti vuorokauden ja sään mukaan määrittäen varastointikuivuuden ja puintienergian.&#10;2. Pintakosteus (Kaste, Olki &amp; Karhot): reagoi nopeasti aamu-/iltakasteeseen ja sateeseen — kostea olki kietoutuu helposti ja heikentää erottelua vaikka jyvä olisi lähes kuiva.&#10;3. Pinnanalainen maaperän kosteus (Kuiva / Optimaalinen / Tahmea / Mutainen): ohjaa juurikaskoneiden vetovastusta ja seuraa pellon kuivumisnopeutta." />
-        <text name="rhm_help_moisture_sub2" text="Vuorokauden kuivumissykli, sade ja lohkon mikroilmasto" />
-        <text name="rhm_help_moisture_2" text="Kosteus muuttuu tasaisesti 24 tunnin aikana ja maaston mukaan:&#10;- Yö ja varhaisaamu (03:00–08:30): kaste nostaa pintakosteutta ja kasvuston kosteutta.&#10;- Päivän aurinkoikkuna (11:30–18:30): tuuli ja auringonpaiste kuivaavat viljan ja oljen optimaaliselle Vihreälle vyöhykkeelle.&#10;- Maasto ja maalaji: varjoisat pohjoisrinteet, alavat notkot ja raskaat savimaat pidättävät kosteutta kauemmin kuin aurinkoiset harjanteet tai hiekkamaat.&#10;- Sade: kosteus nousee yli 22%, mikä tekee viljanpuinnista raskasta, runsastappioista ja altista syötön tukoksille." />
-        <text name="rhm_help_moisture_sub3" text="Vihreän, Keltaisen ja Punaisen vyöhykkeen kosteusfysiikka" />
-        <text name="rhm_help_moisture_3" text="Riippuen siitä, kuinka paljon kasvuston kosteus ylittää lajin turvarajan:&#10;- Vihreä vyöhyke (turvarajaan asti): normaali tehontarve eikä kosteustappioita.&#10;- Keltainen vyöhyke (+0.1% – +4.0% rajan yli): kasvanut tehovastus; Shift+K-liukusäätimien asettaminen siirtyneisiin vihreisiin tavoitteisiin pitää tappiot hyvin pieninä, vaikka moottorikuorma kasvaa.&#10;- Punainen vyöhyke (&gt; +4.0% rajan yli tai sade): läpimärkä olki vastustaa puintia voimakkaasti, ajonopeus laskee ja osa kosteustappioista jää väistämättömäksi optimaalisellakin kalibroinnilla." />
-        <text name="rhm_help_moisture_sub4" text="Sisäinen simulointi vs. ulkoinen kosteussynkronointi" />
-        <text name="rhm_help_moisture_4" text="Kohdassa ESC → Peliasetukset → Kosteuden lähde palvelimen ylläpitäjät voivat valita:&#10;- Sisäinen (RHM): käyttää natiivia 3-kerroksista kosteusmoottoria kaikkialla (lohkot, HUD, kartta, mittarit ja fysiikka).&#10;- Ulkoinen synkronointi: hakee vilja-/karhokosteuslukemat tuetusta ulkoisesta kosteusmodista puimurin fysiikkaan, Shift+K:hon, mittareihin ja HUDille säilyttäen natiivit maaperä- ja rehukerrokset.&#10;&#10;Jos käytät ei-tuettua kosteusmodia tai haluat ohittaa kosteushaitat, voit myös kytkeä Kosteussimuloinnin POIS päältä ESC-asetuksista." />
-        <text name="rhm_help_probes_title" text="10. Kosteusmittarit ja lohkojen kosteuskartta" />
-        <text name="rhm_help_probes_sub1" text="Viljankosteusmittari (€450 — Kauppa → Käsityökalut)" />
-        <text name="rhm_help_probes_1" text="Osta kannettava Viljankosteusmittari FS25-kaupasta kohdasta Käsityökalut tutkiaksesi kasvustoja jalan ennen puimurin tuomista pellolle:&#10;- Kävele pystyssä olevaan, korjuukypsään kasvustoon ja pidä skannausnäppäintä pohjassa (1.5 s skannaus).&#10;- Lue tarkka Viljankosteus %, kasvilajin turvaraja, Vyöhyketila (Optimaalinen / Kostea / Liian märkä) ja tuntikohtainen Kuivumisikkuna-ennuste suoraan työkalun LCD-näytöltä ja tietoruudusta.&#10;- Huom: Viljankosteusmittari skannaa vain pystyssä olevan korjuukypsän kasvuston (ohittaen sängen, paljaan maan ja karhot)." />
-        <text name="rhm_help_probes_sub2" text="Maaperä- ja karhekosteusmittari (€320 — Kauppa → Käsityökalut)" />
-        <text name="rhm_help_probes_2" text="Osta Maaperä- ja karhekosteusmittari kohdasta Käsityökalut maan ja karhon tilan tarkistamiseen:&#10;- Avoimella maalla tai juurikaspellolla: suorittaa 1.35 s anturimittauksen, joka näyttää Pinnanalaisen maaperän kosteuden % ja Maaperän tilan (Kuiva / Optimaalinen / Tahmea / Mutainen) — välttämätöntä ennen perunan tai sokerijuurikkaan nostoa.&#10;- Olki-, heinä- tai nurmikarhoilla ja paaleilla: mittaa Karho- / Pintakosteuden % ja kuivumissuunnan suoraan LCD-näytöllä, jotta tiedät milloin karhot ovat valmiita paalattaviksi tai noukittaviksi." />
-        <text name="rhm_help_probes_sub3" text="Interaktiivinen kosteus- ja skannattujen lohkojen kartta (Shift+J → Välilehti 5)" />
-        <text name="rhm_help_probes_3" text="Avaa Shift+J ja siirry Välilehdelle 5 (RH Map) tarkastellaksesi koko tilaa ylhäältäpäin:&#10;- Pintakosteuskerros: havainnollistaa lohkojen reaaliaikaisen kosteuden, kastetaskut, pohjoispuolen varjorinteet ja kuivumisikkunat.&#10;- Maaperän kosteuskerros: näyttää pinnanalaisen kosteuden ja maalajin vaikutukset juurikaskasveille sekä pellon kuivumiselle.&#10;- Omat lohkot -kerros: näyttää automaattisesti skannatun todellisen muokatun geometrian (mukaan lukien yhdistetyt lohkoryhmät, itse kynnetyt palstat ja aktiiviset urakat). Vie osoitin lohkon päälle nähdäksesi todellisen alan (ha) ja kasvavat lajit." />
-        <text name="rhm_help_clog_title" text="11. Syötön ja puintikelan tukkeutumisjärjestelmä" />
-        <text name="rhm_help_clog_sub1" text="Kolme vakavuusastetta ja tasapainopohjainen itsepuhdistuminen" />
-        <text name="rhm_help_clog_1" text="Puimurin pakottaminen liian kovaa kosteassa, rikkakasvisessa tai väärin kalibroidussa kasvustossa kerryttää tukosta syöttökuljettimeen ja kelaan:&#10;- 0–34% (Normaali): puhdas virtaus.&#10;- 35–64% (Varoitus): ohjaamon rasitusääni ja HUDin varoituspalkki.&#10;- 65–99% (Liukukytkin): suojakytkin aktivoituu valinnaisella automaattihidastuksella ja jaksoittaisella syötön kevennyksellä.&#10;- 100% (Täystukos): puintikoneisto sammuu ja puinti eteenpäin pysähtyy.&#10;&#10;Tukkeutuminen perustuu tasapainotilaan, ei väistämättömään lähtölaskentaan: hidastaminen (pienempi kuorma) antaa kelan puhdistua takaisin tasapainoa kohti, ja sekä puimurin että pöydän tyhjäkäyttö päisteessä poistaa kertymän nopeasti." />
-        <text name="rhm_help_clog_sub2" text="Tukosten avaaminen: Syötön peruutus (RShift+B) ja Käsin puhdistus (RShift+C)" />
-        <text name="rhm_help_clog_2" text="Kahta aitoa puhdistustapaa tuetaan palvelimen Tukkeutumistilan mukaan:&#10;1. Ohjaamosta syötön peruutus (Pidä RShift+B): pysähdy täysin (&lt; 1.2 km/h) ja pidä RShift+B pohjassa pyörittääksesi syöttöä taaksepäin ja sylkeäksesi tukoksen ulos. Avaa 35–99% liukukytkintukokset kaikissa tiloissa ja 100% tukokset 'Vain peruutus' -tilassa.&#10;2. Käsin puhdistus jalan (Pidä RShift+C): 'Realistinen'-tilassa 100% täystukos lukitsee voimansiirron — poistu ohjaamosta, kävele leikkuupöydän/syöttökuljettimen luo ja pidä RShift+C pohjassa 10 sekuntia vetääksesi juuttuneen tukon irti." />
-        <text name="rhm_help_clog_sub3" text="Syyt, tuetut koneet ja modiyhteensopivuus" />
-        <text name="rhm_help_clog_3" text="Tukkeutumista aiheuttavat äkillinen moottorin ylikuormitus (&gt;=95%), äkilliset massapiikit (paakut/paksut karhot kovalla kuormalla), liiallinen kasvustokosteus/kaste, vihreät rikkakasvit ja vakava Shift+K-kalibrointivirhe.&#10;- Tuetut: viljapuimurit, ajosilppurit ja juurikaskoneet (puuvilla, sokeriruoko, viinirypäleet ja oliivit ovat vapautettuja).&#10;- AI-työntekijät: immuuneja tukkeutumiselle, jotta automatisoidut apulaiset eivät koskaan pysähdy valvomatta.&#10;- Yhteensopivuus: jos ulkoinen tukkeutumislisäosa havaitaan, RHM luovuttaa tukkeutumisohjauksen automaattisesti kaksoistukosten välttämiseksi." />
-        <text name="rhm_help_special_title" text="12. Ajosilppurit, juurikaskasvit ja erikoiskoneet" />
-        <text name="rhm_help_special_sub1" text="Ajosilppurit: Tehonjako ja karhot" />
-        <text name="rhm_help_special_1" text="Ajosilppurit silppuavat koko kasvin säilörehuksi, joten puinnin jyvätappio on aina 0%. Käytettävissä oleva moottoriteho jakautuu syöttöteloille (18%), silppurirummulle (62%) ja heittokiihdyttimelle (20%).&#10;&#10;Kun keräät heinä-, olki- tai nurmikarhoja noukinpöydällä, tiheät tai kosteat karhot lisäävät syöttötelojen vastusta ja tukkeutumisriskiä — tarkista karhon kosteus ensin kannettavalla Maaperä- ja karhekosteusmittarilla." />
-        <text name="rhm_help_special_sub2" text="Juurikaskoneet: Maaperän kosteus ja nostovastus" />
-        <text name="rhm_help_special_2" text="Juurikaskoneet (peruna, sokerijuurikas, porkkana, palsternakka, sipuli) vetävät maanalaisia vantaistoja maan läpi, mikä vaatii raskasta vetotehoa (~7 hv per työleveysmetri plus 10% alustavastus) ja rajoittaa nopeuden luonnollisesti 5–8 km/h tasolle.&#10;&#10;Pinnanalainen maaperän kosteus (tarkistetaan Maaperämittarilla tai RH Map -kartasta) vaikuttaa vastukseen voimakkaasti: Optimaalinen maa nousee tasaisesti, kun taas Tahmea tai Mutainen maa kasvattaa vierintä-/vetovastusta ja syötön tukkeutumisriskiä." />
-        <text name="rhm_help_special_sub3" text="Puuvilla, viinirypäleet, oliivit &amp; Järjestelmäalustat (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="Puuvillakoneet kuluttavat jopa 55 hv raakapuuvillatonnia kohden poimintakaroihin ja pyöröpaalien puristamiseen. Rypäle- ja oliivikoneet mallintavat ravistintankojen ja puhaltimien vastusta. Jos käytät leveäraiteista 1 100 hv NEXAT-työkonealustaa NEXCO-puintimodulin kanssa, RHM välittää koko moottoritehon saumattomasti kaikkien liitosten läpi ilman tehohäviöitä." />
-        <text name="rhm_help_difficulty_title" text="13. Vaikeustilat ja asetukset" />
-        <text name="rhm_help_difficulty_sub1" text="Vaikeustason esiasetukset ja fysiikkavalinnat (ESC → Peliasetukset)" />
-        <text name="rhm_help_difficulty_1" text="Muokkaa asetuksia ESC → Peliasetukset:&#10;- Vaikeus: Arcade, Normaali tai Realistinen.&#10;- Säädin: Mukautuva, Konetason mukaan tai Klassinen.&#10;- Erilliset kytkimet kosteudelle, tappioille, rikkaruohoille, rinteille ja kulumiselle." />
-        <text name="rhm_help_difficulty_sub2" text="Tukkeutuminen, AI-säätö ja työjakson nollaus" />
-        <text name="rhm_help_difficulty_2" text="Hienosäädä automaatiota ja mekaanista luotettavuutta Peliasetuksissa:&#10;- Syötön tukkeutuminen (6 vaihtoehtoa): Tila (Pois / Vain peruutus / Realistinen), Herkkyys (Matala / Vakio / Korkea), Tekijät (Vain ylikuormitus / Kaikki tekijät) ja Automaattihidastus liukukytkimellä.&#10;- AI-työntekijän kalibrointi: Säilytä pelaajan asetukset (suositeltu), Automaattisäätö aina tai Pois käytöstä.&#10;- Automaattinen työjakson nollaus: Älykäs (Lohkon/kasvilajin vaihto), Vain kasvilajin vaihto tai Manuaalinen (RShift+R)." />
-        <text name="rhm_help_difficulty_sub3" text="HUD-näyttö, äänihälytykset, yksiköt ja moninpelisäännöt" />
-        <text name="rhm_help_difficulty_3" text="Mukauta käyttöliittymää Yleisasetuksissa (tallennetaan pelaajakohtaisesti):&#10;- HUD-näkyvyys, HUD-asettelu (Kompakti 4 solua vs. Satonäyttö 8 solua), HUD-tyyli, yksittäisten solujen valinnat ja Ohjepopupit.&#10;- Mittayksiköt: Metrinen (t/ha, t/h), Imperiaalinen tai Bushelit.&#10;- Ylikuormitushälytys: Älykäs summeri (3 äänimerkkiä + viive), Jatkuva tai Pois käytöstä sekä Äänenvoimakkuus (0–100%).&#10;&#10;Moninpelissä kaikkia pelattavuuden fysiikka-asetuksia hallitsee yksinomaan palvelimen ylläpitäjä." />
-        <text name="rhm_ui_section_separation" text="PUINTI JA ERITTELY" />
-        <text name="rhm_ui_section_cleaning" text="PUHDISTUS" />
-        <text name="rhm_ui_section_discharge" text="POISTO JA SILPPU" />
-        <text name="rhm_ui_section_performance" text="SUORITUSKYKY" />
-        <text name="rhm_ui_tier1_manual" text="TASO 1 - MEK." />
-        <text name="rhm_ui_tier2_sensors" text="TASO 2 - ANTURIT" />
-        <text name="rhm_ui_tier3_monitor" text="TASO 3 - TELEMETRIA" />
-        <text name="rhm_ui_tier4_opti" text="TASO 4 - AUTO-PRO" />
-        <text name="rhm_ui_arcade_badge" text="PELIHALLI" />
-        <text name="rhm_ui_card_engine_load" text="MOOTTORIN KUORMA" />
-        <text name="rhm_ui_card_efficiency" text="TEHOKKUUS" />
-        <text name="rhm_ui_card_predicted_loss" text="ODOTETTU HÄVIKKI" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-SÄÄTÖ" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (LUK.)" />
-        <text name="rhm_ui_btn_load_preset" text="LATAA ESIASASETUS" />
-        <text name="rhm_ui_btn_save_profile" text="TALLENNA PROFIILI" />
-        <text name="rhm_ui_btn_load_locked" text="LATAA (LUKITTU)" />
-        <text name="rhm_ui_btn_save_locked" text="TALLENNA (LUKITTU)" />
-        <text name="rhm_ui_btn_reset_defaults" text="PALAUTA TEHDASASETUKSET" />
-        <text name="rhm_ui_status_optimal" text="OPTIMAALINEN" />
-        <text name="rhm_ui_status_low" text="LIIAN MATALA" />
-        <text name="rhm_ui_status_high" text="LIIAN KORKEA" />
-        <text name="rhm_ui_env_optimal" text="OPTIMAALISET OLOSUHTEET" />
-        <text name="rhm_ui_env_moisture" text="KORKEA KOSTEUS" />
-        <text name="rhm_ui_env_weeds" text="RIKKAKASVIEN RUNSAUS" />
-        <text name="rhm_ui_env_damp_weeds" text="KOSTEA JA RIKKAKASVEJA" />
-        <text name="rhm_msg_req_tier4" text="Vaatii Auto-Optimointi Pro (Taso 4)" />
-        <text name="rhm_msg_req_tier3" text="Vaatii Sato- ja kosteustelemetrian (Taso 3)" />
-        <text name="rhm_msg_req_tier2" text="Profiilit vaativat Tappioanturit (Taso 2 tai ylempi)" />
-        <text name="rhm_msg_profile_saved" text="Tallennettu profiili: %s" />
-        <text name="rhm_msg_profile_loaded" text="Ladattu profiili: %s" />
-        <text name="rhm_msg_profile_not_found" text="Tälle kasville ei löytynyt tallennettua profiilia" />
-        <text name="rhm_ui_combine_not_init" text="Puimuria ei ole alustettu" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="AI-apulaisen säätö" />
-        <text name="rhm_setting_ai_tuning_long" text="Määrittää miten työntekijät ja Courseplay käsittelevät kalibrointia. 'Säilytä omat' pitää arvosi ja profiilit. 'Aina automaattinen' laskee tason mukaan. 'Pois käytöstä' estää muutokset." />
-        <text name="rhm_setting_ai_tuning_keep" text="Säilytä omat" />
-        <text name="rhm_setting_ai_tuning_auto" text="Autokalibroi aina" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Pois käytöstä" />
-        <text name="rhm_crop_straw_windrow" text="Oljenkarho" />
-        <text name="rhm_crop_grass_windrow" text="Ruohonkarho" />
-        <text name="rhm_crop_drygrass_windrow" text="Heinänkarho" />
-        <text name="rhm_crop_alfalfa_windrow" text="Mailasenkarho" />
-        <text name="rhm_crop_clover_windrow" text="Apilankarho" />
-        <text name="rhm_crop_maize_forage" text="Maissisäilörehu" />
-        <text name="rhm_windrow_format" text="Karho: %s" />
-        <text name="rhm_setting_enableTutorials" text="Opastusvihjeet" />
-        <text name="rhm_setting_enableTutorials_long" text="Näytä opastavia vinkkejä puintityön aikana." />
-        <text name="rhm_ui_btn_close_notification" text="OK (Enter / Vasen klikkaus)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
-        <text name="rhm_tut_welcome_msg" text="Tervetuloa Realistic Harvestingiin! Työnopeus säätyy dynaamisesti moottorin kuorman, viljan tiheyden ja leikkuupöydän mukaan. Avaa kalibrointipääte painamalla (Oikea Shift + K)." />
-        <text name="rhm_tut_overload_title" text="Moottorin ylikuormitus" />
-        <text name="rhm_tut_overload_msg" text="Moottori on ylikuormitettu! Ajonopeus hidastuu automaattisesti tukkeutumisen välttämiseksi. Nosta leikkuupöytää tai vähennä leikkuuleveyttä." />
-        <text name="rhm_tut_loss_title" text="Suuri satotappio" />
-        <text name="rhm_tut_loss_msg" text="Hävikki puimurin takana on kriittisen suuri! Kelan kierrokset tai seulat eivät sovi tälle viljalajille. Paina (Oikea Shift + K) hienosäätöä varten." />
-        <text name="rhm_tut_moisture_title" text="Suuri kasvuston kosteus" />
-        <text name="rhm_tut_moisture_msg" text="Viljan kosteus on korkea tai sade on alkanut! Kostea biomassa lisää vastusta, moottorin kuormaa ja hävikkiä. Pui kuivalla säällä parhaan tuloksen saamiseksi." />
-        <text name="rhm_tut_headland_title" text="Nopeusmuisti" />
-        <text name="rhm_tut_headland_msg" text="Nostettaessa pöytä päisteessä puimuri muistaa työskentelynopeuden. Seuraavaan vetoon kiihdytys sujuu pehmeästi." />
-        <text name="rhm_tut_upgrade_title" text="Puimurin päivitykset" />
-        <text name="rhm_tut_upgrade_msg" text="Peruspuimurit vaativat käsisäätöä. Päivitä korjaamolla: Tappioanturit (Taso 2), Telemetria (Taso 3) tai Auto-Optimointi Pro (Taso 4)." />
-        <text name="rhm_tut_hud_drag_title" text="Interaktiivinen HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="Vapauta osoitin hiiren keskipainikkeella ja vedä HUD haluamaasi paikkaan vasemmalla painikkeella." />
-        <text name="rhm_tut_trip_title" text="Peltolaskuri ja Lokikirja" />
-        <text name="rhm_tut_trip_msg" text="Paina Oikea Shift + J nähdäksesi tilastot ja koneet. Pidä Oikea Shift + R 1 s nollataksesi!" />
-        <text name="rhm_tut_chopper_title" text="Olkisilppurin Moottorikuorma" />
-        <text name="rhm_tut_chopper_msg" text="Oljen silppuaminen kuluttaa 15-20% enemmän moottorin tehoa verrattuna karhottamiseen. Jos tarvitset tiheässä kasvustossa lisää työnopeutta, vaihda karhotukseen." />
-        <text name="rhm_setting_wear_loss_short" text="Mekaaninen kulumishävikki" />
-        <text name="rhm_setting_wear_loss_long" text="Mallintaa laitteiston kulumisesta johtuvaa jyvähävikkiä. Tylsät terät karistelevat tähkiä (jopa +3% hävikkiä ja +15% tehovastusta). Kuluneet varstat ja seulat hukkaavat puimatonta viljaa (jopa +3% hävikkiä)." />
-        <text name="rhm_ui_wear_loss" text="Kulumishävikki" />
-        <text name="rhm_ui_cutter_wear" text="Pöydän kuluminen" />
-        <text name="rhm_ui_combine_wear" text="Puimakoneiston kuluminen" />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Puimakirja ja kartta" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Nollaa lohkolaskuri (pidä)" />
-        <text name="rhm_trip_reset_done" text="Peltolaskuri nollattu!" />
-        <text name="rhm_tab_trip" text="Nykyinen lohko / Laskuri" />
-        <text name="rhm_tab_trip_desc" text="Reaaliaikaiset tiedot puidusta määrästä, työstetystä pinta-alasta, keskisaannosta ja tappioista lohkolla." />
-        <text name="rhm_tab_analytics" text="Tappioiden syyt &amp; Arviointikortti" />
-        <text name="rhm_tab_analytics_desc" text="Tappioiden jakautuminen, kuljettajan tehokkuusluokitus ja ajotietokoneen ohjeet." />
-        <text name="rhm_tab_fleet" text="Puimurit lohkolla" />
-        <text name="rhm_tab_fleet_desc" text="Reaaliaikainen telemetria, läpäisyteho ja tila tilan kaikille leikkuupuimureille." />
-        <text name="rhm_tab_settings" text="Tilan ja tekoälyn asetukset" />
-        <text name="rhm_tab_settings_desc" text="Apulaisen nopeudenrajoitin, rikkakasvien/karistuman synty ja automaattinollaus." />
-        <text name="rhm_driver_parked" text="Ei kuljettajaa" />
-        <text name="rhm_driver_cp_ai" text="Tekoäly (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="Palkattu apulainen" />
-        <text name="rhm_driver_player" text="Pelaaja" />
-        <text name="rhm_driver_idle_on" text="Joutokäynti" />
-        <text name="rhm_field_yard" text="Tila / Piha" />
-        <text name="rhm_field_format" text="Pelto %d" />
-        <text name="rhm_fleet_driver" text="Kuljettaja" />
-        <text name="rhm_fleet_cutter" text="Leikkuupöydän leveys" />
-        <text name="rhm_fleet_grain_tank" text="Viljasäiliön täyttö" />
-        <text name="rhm_fleet_throughput" text="Läpäisykyky" />
-        <text name="rhm_fleet_realtime_yield" text="Hetkellinen sato" />
-        <text name="rhm_fleet_crop_loss" text="Tappioprosentti" />
-        <text name="rhm_fleet_wear_state" text="Koneen kuluma" />
-        <text name="rhm_fleet_total_count" text="Puimureita yhteensä" />
-        <text name="rhm_btn_subtab_fleet" text="PUIMURIKALUSTO" />
-        <text name="rhm_btn_subtab_history" text="KAUSIHISTORIA / KAIKKI PELLOT" />
-        <text name="rhm_season_all_time" text="Kaikki kaudet (Koko historia)" />
-        <text name="rhm_season_format" text="Kausi %d (Vuosi %d)" />
-        <text name="rhm_season_current_suffix" text="[Nykyinen]" />
-        <text name="rhm_card_season_harvest" text="KAUDEN SATO JA PINTA-ALA" />
-        <text name="rhm_card_season_losses" text="KAUDEN TAPPIOT JA TALOUS" />
-        <text name="rhm_card_season_telemetry" text="MITTAUKSET JA TYÖAIKA" />
-        <text name="rhm_season_operations" text="Valmistuneet työt" />
-        <text name="rhm_season_active_status" text="Aktiivinen kausi" />
-        <text name="rhm_season_archived_status" text="Arkistoitu kausi" />
-        <text name="rhm_season_all_time_status" text="Koko historia" />
-        <text name="rhm_hist_total_area" text="Puitu pinta-ala yhteensä" />
-        <text name="rhm_hist_total_harvest" text="Puhdas kokonaissato" />
-        <text name="rhm_hist_avg_loss" text="Keskimääräiset tappiot" />
-        <text name="rhm_hist_total_money" text="Taloudellinen kokonaistappio" />
-        <text name="rhm_col_season" text="Kausi" />
-        <text name="rhm_col_status" text="Tila" />
-        <text name="rhm_hist_empty" text="Ei vielä kausitietoja" />
-        <text name="rhm_status_harvesting" text="Pui (aktiivinen)" />
-        <text name="rhm_status_on_field_idle" text="Pellolla (joutokäynti)" />
-        <text name="rhm_status_on_field_stopped" text="Pellolla (pysähdyksissä)" />
-        <text name="rhm_status_in_transit" text="Tiellä / Siirtoajo" />
-        <text name="rhm_status_in_cab" text="Miehitetty (Pelaaja)" />
-        <text name="rhm_status_parked_yard" text="Pysäköity pihalle" />
-        <text name="rhm_card_field_harvest" text="NYKYINEN PELTO JA KASVI" />
-        <text name="rhm_field_number" text="Pellon numero" />
-        <text name="rhm_trip_no_field" text="Pellon ulkopuolella" />
-        <text name="rhm_crop_type" text="Kasvilaji" />
-        <text name="rhm_harvested_area" text="Puitu pinta-ala" />
-        <text name="rhm_clean_harvest" text="Puhdas sato" />
-        <text name="rhm_average_yield" text="Keskisatoisuus" />
-        <text name="rhm_card_loss_finances" text="TAPPIOT JA TALOUS" />
-        <text name="rhm_loss_volume" text="Menetetty tilavuus" />
-        <text name="rhm_loss_share" text="Tappioprosentti" />
-        <text name="rhm_financial_loss" text="Taloudellinen tappio" />
-        <text name="rhm_card_performance" text="SUORITUSKYKY JA AIKA" />
-        <text name="rhm_avg_working_speed" text="Keskityönopeus" />
-        <text name="rhm_avg_engine_load" text="Moottorin keskikuormitus" />
-        <text name="rhm_session_duration" text="Puintiaika" />
-        <text name="rhm_btn_reset_trip" text="Nollaa peltolaskuri" />
-        <text name="rhm_causes_title" text="PUINTITAPPIOIDEN SYYT" />
-        <text name="rhm_cause_speed" text="Nopeus ja puintikoneiston ylikuormitus" />
-        <text name="rhm_cause_moisture" text="Kasvuston kosteus ja kaste" />
-        <text name="rhm_cause_wear" text="Pöydän terien ja kelan kuluminen" />
-        <text name="rhm_cause_slope" text="Pellon kaltevuus ja maastonmuodot" />
-        <text name="rhm_scorecard_title" text="KULJETTAJAN TEHOKKUUSARVIOINTI" />
-        <text name="rhm_rank_title_a" text="Luokka A: Ihanteellinen" />
-        <text name="rhm_rank_desc_a" text="Tappiot alle 1,5%. Puimurin säädöt ja ajonopeus ovat täydellisesti tasapainossa." />
-        <text name="rhm_rank_title_b" text="Luokka B: Hyväksyttävä" />
-        <text name="rhm_rank_desc_b" text="Tappiot 1,5% ja 3,0% välillä. Pieni nopeuden tai varstasilan säätö suositeltavaa." />
-        <text name="rhm_rank_title_c" text="Luokka C: Kohonneet tappiot" />
-        <text name="rhm_rank_desc_c" text="Tappiot 3,0% ja 4,5% välillä. Laske nopeutta tai tarkista terien terävyys." />
-        <text name="rhm_rank_title_d" text="Luokka D: Kriittiset tappiot" />
-        <text name="rhm_rank_desc_d" text="Tappiot ylittävät 4,5%! Seulaston vakava ylikuormitus tai virheelliset säädöt." />
-        <text name="rhm_guidance_title" text="AJOTIETOKONEEN SUOSITUKSET" />
-        <text name="rhm_advice_perfect" text="Puinnin tehokkuus on optimaalinen. Kaikki parametrit ovat tasapainossa." />
-        <text name="rhm_advice_speed" text="Tappiot johtuvat liiallisesta ajonopeudesta. Hidasta seulaston keventämiseksi." />
-        <text name="rhm_advice_moisture" text="Korkea kosteus tai aamukaste lisää tappioita. Odota kuivumista tai hidasta." />
-        <text name="rhm_advice_wear" text="Kuluneet terät tai varstat lisäävät tappioita. Huolla kone pajalla." />
-        <text name="rhm_advice_slope" text="Sivukaltevuus kuormittaa seuloja epätasaisesti. Pienennä nopeutta rinteissä." />
-        <text name="rhm_col_machine" text="Kone" />
-        <text name="rhm_col_hours" text="Aktiivinen sadonkorjuuaika" />
-        <text name="rhm_col_harvested" text="Puitu" />
-        <text name="rhm_col_lost" text="Tappiot" />
-        <text name="rhm_col_rank" text="Luokka" />
-        <text name="rhm_fleet_no_combines" text="Puimureita ei löytynyt" />
-        <text name="rhm_setting_ai_limiter_title" text="TEKOÄLYN NOPEUDENRAJOITIN" />
-        <text name="rhm_setting_ai_limiter_desc" text="Rajoittaa automaattisesti apulaisen nopeutta, jos tappiot ylittävät asetetun rajan." />
-        <text name="rhm_setting_ai_threshold_title" text="TEKOÄLYN TAPPIORAJA" />
-        <text name="rhm_setting_ai_threshold_desc" text="Suurin sallittu tappioprosentti ennen kuin tekoäly hidastaa automaattisesti." />
-        <text name="rhm_setting_volunteer_title" text="VARISSATO" />
-        <text name="rhm_setting_volunteer_desc" text="Luo karistumaa ja rikkoja puimurin taakse suurten tappioiden alueille (&gt;3%)." />
-        <text name="rhm_setting_autoreset_title" text="AUTOMAATTINOLLAUS LOHKOVAIHDOSSA" />
-        <text name="rhm_setting_autoreset_desc" text="Arkistoi ja nollaa peltolaskurin automaattisesti siirryttäessä toiselle pellolle." />
-        <text name="rhm_setting_autoreset_smart" text="Älykäs (Lohko / Kasvi)" />
-        <text name="rhm_setting_autoreset_crop" text="Vain kasvin vaihtuessa" />
-        <text name="rhm_setting_autoreset_disabled" text="Pois käytöstä (Manuaalinen)" />
-        <text name="rhm_col_field" text="Pelto" />
-        <text name="rhm_col_speed" text="Nopeus" />
-        <text name="rhm_col_load" text="Kuormitus" />
-        <text name="rhm_col_loss" text="Hävikki" />
-        <text name="rhm_col_tank" text="Viljasäiliö" />
-        <text name="rhm_col_area" text="Pinta-ala" />
-        <text name="rhm_col_money" text="Hävikki" />
-        <text name="rhm_col_driver" text="Kuljettaja" />
-        <text name="rhm_col_cutter" text="Leikkuupöytä" />
-        <text name="rhm_col_throughput" text="Läpäisykyky" />
-        <text name="rhm_col_yield" text="Satoisuus" />
-        <text name="rhm_col_wear" text="Kuluminen" />
-        <text name="rhm_kpi_field" text="PELTO" />
-        <text name="rhm_kpi_crop" text="KASVI" />
-        <text name="rhm_kpi_area" text="PINTA-ALA" />
-        <text name="rhm_kpi_harvest" text="SATO" />
-        <text name="rhm_kpi_yield" text="SATOISUUS" />
-        <text name="rhm_kpi_loss" text="HÄVIKKI" />
-        <text name="rhm_kpi_speed" text="NOPEUS" />
-        <text name="rhm_efficiency_index" text="Tehokkuusluokka" />
-        <text name="rhm_trip_footer_hint" text="Osamatkamittari seuraa puidun alan ja puhtaan viljan määrää nykyisellä pellolla. Nollattavissa milloin vain." />
-        <text name="rhm_detail_area" text="Pellon kokonaispuitu pinta-ala" />
-        <text name="rhm_detail_clean_grain" text="puhdasta viljaa" />
-        <text name="rhm_detail_yield" text="Keskimääräinen sato puidulla alalla" />
-        <text name="rhm_detail_throughput" text="Nykyinen puintiteho" />
-        <text name="rhm_detail_lost_grain" text="hukattua viljaa" />
-        <text name="rhm_detail_loss_rating" text="Hävikkiprosentti suhteessa biologiseen satoon" />
-        <text name="rhm_detail_financial_loss" text="Satohävikistä aiheutuva taloudellinen tappio" />
-        <text name="rhm_detail_speed" text="Puimurin keskimääräinen työnopeus" />
-        <text name="rhm_detail_load" text="Moottorin keskimääräinen kuormitus" />
-        <text name="rhm_detail_duration" text="Aktiivisen työjakson kesto" />
-        <text name="rhm_detail_wear" text="Puimakoneiston mekaaninen kuluminen" />
-        <text name="rhm_rating_normal" text="Ihanteellinen (&lt; 1,5 %)" />
-        <text name="rhm_rating_moderate" text="Kohtalainen (1,5 - 3,0 %)" />
-        <text name="rhm_rating_elevated" text="Kohonnut (&gt; 3,0 %)" />
-        <text name="rhm_rating_critical" text="Kriittinen (&gt; 4,5 %)" />
-        <text name="rhm_tab_fields" text="Tilan Pellot" />
-        <text name="rhm_tab_fields_desc" text="Yksityiskohtainen katsaus sadonkorjuusta, sadoista, hävikistä ja urakointitöistä lohkoittain." />
-        <text name="rhm_card_field_land" text="PELTOALA &amp; EDISTYMINEN" />
-        <text name="rhm_card_field_yield" text="TUOTANTO &amp; SATO" />
-        <text name="rhm_card_field_losses" text="HÄVIKKI &amp; LAATU" />
-        <text name="rhm_fields_total_owned" text="Omat pellot" />
-        <text name="rhm_fields_best_yield" text="Paras sato" />
-        <text name="rhm_fields_owned" text="Oma" />
-        <text name="rhm_fields_contract" text="Urakka" />
-        <text name="rhm_fields_no_data" text="Ei tallennettuja peltoja" />
-        <text name="rhm_contract_tag" text="(Urakka)" />
-        <text name="rhm_status_completed" text="Korjattu" />
-        <text name="rhm_status_idle_yard" text="Tilalla (odottaa)" />
-        <text name="rhm_fields_external" text="Ulkopuolinen" />
-        <text name="rhm_field_transit" text="Matkalla / Ajo" />
-        <text name="rhm_detail_loss_money" text="Satohävikin taloudellinen menetys" />
-        <text name="rhm_cause_none" text="Optimaalinen toiminta (ei hävikkiä)" />
-        <text name="rhm_fields_all_overview" text="[*] Tilan yleiskatsaus (kaikki pellot)" />
-        <text name="rhm_field_operations" text="Puintikerrat" />
-        <text name="rhm_fields_nominal_area" text="Nimellispinta-ala" />
-        <text name="rhm_status_in_progress" text="Käynnissä" />
-        <text name="rhm_fields_harvested_area" text="Puitu ala" />
-        <text name="rhm_ops_one" text="puinti" />
-        <text name="rhm_ops_few" text="puintia" />
-        <text name="rhm_ops_many" text="puintia" />
-        <text name="rhm_loss_disabled" text="Simulaatio poistettu käytöstä" />
-        <text name="rhm_loss_disabled_desc" text="Satohävikin simulaatio on poistettu käytöstä modin asetuksissa." />
-        <text name="rhm_filter_active" text="Käytössä" />
-        <text name="rhm_filter_all" text="Kaikki" />
-        <text name="rhm_filter_sold" text="Myydyt" />
-        <text name="rhm_status_sold" text="Myyty (Arkistoitu)" />
-        <text name="rhm_field_sold" text="[Myyty]" />
-        <text name="rhm_driver_sold" text="Poistettu käytöstä" />
-        <text name="rhm_fleet_no_sold_combines" text="Ei myytyjä puimureita arkistossa" />
-        <text name="rhm_fleet_total_count_active" text="Aktiiviset puimurit" />
-        <text name="rhm_fleet_total_count_sold" text="Myydyt puimurit" />
-        <text name="rhm_slopeloss_short" text="Rinnehäviöt" />
-        <text name="rhm_slopeloss_long" text="Simuloi viljan kasautumista seulaston toiselle puolelle yli 4° rinteissä (jopa 5% häviö). Kytke pois poistaaksesi maaston kallistushäviöt." />
-        <text name="rhm_weedload_short" text="Rikkakasvien vastus" />
-        <text name="rhm_weedload_long" text="Mehevät ja sitkeät rikkakasvit kietoutuvat puintikelan ympärille lisäten moottorin kuormitusta (jopa +25%). Kytke pois estääksesi tehohäviöt." />
-        <text name="rhm_fleet_badge_mission" text="[Sopimus]" />
-        <text name="rhm_fleet_badge_leased" text="[Vuokrattu]" />
-        <text name="rhm_cause_settings" text="Koneen asetukset ja kalibrointi" />
-        <text name="rhm_advice_settings" text="Pääasiallinen hävikki johtuu optimoimattomasta kalibroinnista. Säädä puintiväliä, kelan nopeutta ja seuloja nykyiselle kasville." />
-        <text name="rhm_fuel_consumption" text="Polttoaineenkulutus" />
-        <text name="rhm_fuel_used" text="Käytetty polttoaine" />
-        <text name="rhm_fuel_rate" text="Kulutusnopeus" />
-        <text name="rhm_cluster_merged" text="Yhdistetty pelto" />
-        <text name="rhm_gross_revenue" text="Sadon bruttotulo" />
-        <text name="rhm_fuel_expense" text="Polttoainekulu" />
-        <text name="rhm_net_margin" text="Nettokate" />
-        <text name="rhm_tut_calib_warn_title" text="PUIMURIN SÄÄDÖT" />
-        <text name="rhm_tut_calib_warn_msg" text="Puimuria ei ole vielä kalibroitu kasville %s! Paina Oikea Shift + K säätääksesi." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Epäoptimaaliset säädöt havaittu kasville %s (%s toleranssin ulkopuolella)! Tämä heikentää tehoa ja lisää hävikkiä. Paina Shift+K säätääksesi." />
-        <text name="rhm_tut_calib_ok_title" text="OPTIMAALISET SÄÄDÖT VAHVISTETTU" />
-        <text name="rhm_tut_calib_ok_msg" text="Kaikki puinti- ja puhdistusmekanismit on säädetty optimaaliseen toleranssiin kasville %s. Puimuri toimii huipputeholla!" />
-        <text name="rhm_tut_weed_title" text="RIKKAKASVIEN VASTUS" />
-        <text name="rhm_tut_weed_msg" text="Tiheä rikkakasvusto leikkuupöydän alla lisää leikkuu- ja puintivastusta (+15–25% kuormitus). Nopeus hidastuu automaattisesti tukkeutumisen estämiseksi." />
-        <text name="rhm_tut_slope_title" text="RINNENHÄVIKKI" />
-        <text name="rhm_tut_slope_msg" text="Rinteessä puitaessa seulat kallistuvat, jolloin vilja kasaantuu toiselle puolelle ja karkaa ruumenien mukana. Hidasta vauhtia rinteissä." />
-        <text name="rhm_tut_wear_title" text="TERÄN JA PUINTIKONEISTON KULUMINEN" />
-        <text name="rhm_tut_wear_msg" text="Kuluneet terälaput ja puintielementit lisäävät tehonkorkeutta ja varistavat jyviä pöydän edessä. Huolla kone korjaamolla." />
-        <text name="rhm_field_progress" text="Sadonkorjuun edistyminen" />
-        <text name="rhm_filter_owned" text="Omat" />
-        <text name="rhm_filter_contracts" text="Sopimukset" />
-        <text name="rhm_hud_style_title" text="HUD-näyttötila" />
-        <text name="rhm_hud_style_desc" text="Valitse kompaktin yksirivisen telemetriapalkin (4 solua) ja laajennetun satomonitorin (8 solua massavirralla, keskisadolla, peltoprosentilla ja mittarilla) välillä." />
-        <text name="rhm_hud_style_compact" text="Kompakti (4 solua)" />
-        <text name="rhm_hud_style_expanded" text="Satomonitori (8 solua)" />
-        <text name="rhm_hud_layout_title" text="HUD Layout Variant" />
-        <text name="rhm_hud_layout_desc" text="Choose the visual cell arrangement: OEM Modern (inline units on fixed baseline), Precision Card (micro-headers on top), Minimalist Clean (uncluttered icons and values), or Classic Stacked (two-tier text)." />
-        <text name="rhm_hud_layout_oem" text="OEM Modern (Inline)" />
-        <text name="rhm_hud_layout_card" text="Precision Card (Header Top)" />
-        <text name="rhm_hud_layout_clean" text="Minimalist Clean" />
-        <text name="rhm_hud_layout_stacked" text="Classic Stacked" />
-        <text name="rhm_hud_hdr_load" text="LOAD" />
-        <text name="rhm_hud_hdr_loss" text="LOSS" />
-        <text name="rhm_hud_hdr_speed" text="SPEED" />
-        <text name="rhm_hud_hdr_moisture" text="MOISTURE" />
-        <text name="rhm_hud_hdr_weed" text="WEED" />
-        <text name="rhm_hud_hdr_productivity" text="FLOW RATE" />
-        <text name="rhm_hud_hdr_yield" text="YIELD" />
-        <text name="rhm_hud_hdr_area_rate" text="WORK RATE" />
-        <text name="rhm_hud_hdr_field" text="AREA" />
-        <text name="rhm_hud_hdr_trip" text="TOTAL MASS" />
-        <text name="rhm_hud_hdr_history" text="WORK TIME" />
-        <text name="rhm_hud_hdr_power" text="POWER" />
-        <text name="rhm_hud_hdr_weed_drag" text="WEED DRAG" />
-        <text name="rhm_hud_hdr_throughput" text="THROUGHPUT" />
-        <text name="rhm_hud_hdr_avg_yield" text="AVG YIELD" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_threshing_walker" text="Straw Walker" />
-        <text name="rhm_threshing_rotor" text="Axial Rotor" />
-        <text name="rhm_threshing_hybrid" text="Hybrid APS" />
-        <text name="rhm_threshing_forage" text="Forage Chopper" />
-        <text name="rhm_threshing_root" text="Root Harvester" />
-        <text name="rhm_threshing_specialty" text="Specialty" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Käytä automaattisäätöä (Taso 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: Roottorin kierrokset (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: Roottorin kierrokset (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: Varstas / syöttö (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: Varstas / syöttö (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: Puhaltimen kierrokset (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: Puhaltimen kierrokset (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Yläseula (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Yläseula (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Alaseula (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Alaseula (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Tavoitekuorma (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Tavoitekuorma (-)" />
-        <text name="rhm_warn_external_physics_override" text="Varoitus: ulkoinen modi on muokannut Realistic Harvestingin sisäisiä fysiikkafunktioita virallisen API:n ohi. Tämä voi aiheuttaa virheellisen moottorikuorman, nopeusrajoittimen jumiutumisen tai vääriä satotappioita. Poista käytöstä epäviralliset lisäosat." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Varoitus: Realistic Harvestingin rinnalla on ladattu toinen leikkuupuimurin realismi- tai nopeuden- ja kuormituksensäätömodi. Kahden puimurin fysiikkaohjaimen samanaikainen käyttö voi aiheuttaa ristiriitoja nopeusrajoituksissa, moottorin kuormituksessa ja satotappioissa. Pidä vain yksi käytössä tässä tallennuksessa." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: Syötön peruutus (pidä)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: Poista tukos (jalkaisin)" />
-        <text name="rhm_setting_clog_mode_title" text="Puimurin tukkeutuminen" />
-        <text name="rhm_setting_clog_mode_desc" text="Mallintaa ylikuorman, kosteuden ja rikkakasvien aiheuttamat tukokset. Vain peruutus: ohjaamosta; Realistinen: käsin leikkuupöydältä." />
-        <text name="rhm_clog_mode_off" text="Pois" />
-        <text name="rhm_clog_mode_reverse" text="Vain peruutus" />
-        <text name="rhm_clog_mode_realistic" text="Realistinen (Peruutus + Jalan)" />
-        <text name="rhm_setting_clog_sens_title" text="Tukosherkkyys" />
-        <text name="rhm_setting_clog_sens_desc" text="Säätää kuinka nopeasti syöttöhäiriö kertyy raskaassa kuormituksessa." />
-        <text name="rhm_clog_sens_low" text="Matala (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Normaali (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Korkea (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Tukoksen syyt" />
-        <text name="rhm_setting_clog_factors_desc" text="Valitse aiheutuuko tukos vain äärimmäisestä ylikuormasta vai myös kosteudesta, rikkaruohoista ja säädöistä." />
-        <text name="rhm_clog_factors_overload" text="Vain ylikuorma" />
-        <text name="rhm_clog_factors_all" text="Kaikki (Kuorma + Kosteus &amp; Rikkaruohot)" />
-        <text name="rhm_clog_warn_slip" text="Luistokytkin luistaa! Pysähdy ja pidä RShift+B pohjassa!" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Syöttö tukossa! Pysähdy täysin ja pidä RShift+B!" />
-        <text name="rhm_clog_warn_blocked_foot" text="Syöttö tukossa! Poistu ohjaamosta ja puhdista pöydältä (RShift+C)!" />
-        <text name="rhm_clog_warn_need_onfoot" text="Paha tukos! Poistu ohjaamosta ja puhdista tukos käsin leikkuupöydältä!" />
-        <text name="rhm_clog_warn_stop_first" text="Pysäytä puimuri täysin ennen syötön peruutusta!" />
-        <text name="rhm_clog_cleared_msg" text="Tukos poistettu!" />
-        <text name="rhm_clog_onfoot_prompt" text="Pidä RShift+C puhdistaaksesi" />
-        <text name="rhm_clog_cause_overload" text="Ylikuorma" />
-        <text name="rhm_clog_cause_moisture" text="Korkea kosteus" />
-        <text name="rhm_clog_cause_weeds" text="Rikkakasvit" />
-        <text name="rhm_clog_cause_settings" text="Säädöt" />
-        <text name="rhm_clog_cause_surge" text="Massapiikki" />
-        <text name="rhm_hud_clog_slug" text="TUKOS" />
-        <text name="rhm_hud_clog_slip" text="LUISTO" />
-        <text name="rhm_hud_clog_jam" text="JUMISSA" />
-        <text name="rhm_hud_clog_clear" text="AVAA" />
-        <text name="rhm_ui_clog_risk" text="Tukosriski" />
-        <text name="rhm_tut_clog_title" text="SYÖTÖN TUKKEUTUMINEN" />
-        <text name="rhm_tut_clog_msg" text="Ylikuormitus tai kosteus voi tukkia syötön. Pysähdy ja pidä Oikea Shift + B (Realistisessa tilassa puhdista jalkaisin: Oikea Shift + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Autom. hidastus tukkeutuessa (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Laskee ajonopeutta automaattisesti tukkeuman ylittäessä 65% täyden 100% jumiutumisen estämiseksi." />
-        <text name="rhm_speed_governor_mode_short" text="Nopeudensäätimen tila" />
-        <text name="rhm_speed_governor_mode_long" text="Valitsee nopeudensäädön: Mukautuva (skannaa 9 m eteenpäin), Konetason mukaan (tasot 1-2 mekaaninen kuormitus, 3-4/AI mukautuva) tai Klassinen." />
-        <text name="rhm_speed_governor_predictive" text="Mukautuva (Ennakoiva)" />
-        <text name="rhm_speed_governor_tier_based" text="Konetason mukaan" />
-        <text name="rhm_speed_governor_classic" text="Klassinen" />
-        <text name="rhm_setting_weed_slowdown_title" text="Nopeussuoja rikkaruohoissa" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Laskee tavoitekuormaa loivasti tiheässä rikkaruohossa ja hidastaa tekoälyä tukosvaroituksessa (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Pida RShift+B peruuttaaksesi syoton" />
-        <text name="rhm_clog_reversing_title" text="Syottoa peruutetaan..." />
-        <text name="rhm_warn_detected_mod" text="Havaittu modi(t): %s" />
-        <text name="rhm_warn_modified_functions" text="Muokattu toiminto(ja): %s" />
-        <text name="rhm_moisture_source_title" text="Kosteuden lähde" />
-        <text name="rhm_moisture_source_desc" text="Valitsee sadonkorjuun fysiikkaa ohjaavan kosteusjärjestelmän. Sisäinen (RHM) käyttää 3-kerrosmallia (jyvä, korsi/kaste, maa) peltomikroilmastolla. Ulkoinen synkronointi lukee jyväkosteuden yhteensopivasta lähteestä." />
-        <text name="rhm_moisture_source_native" text="Sisäinen (RHM)" />
-        <text name="rhm_moisture_source_external" text="Ulkoinen synkronointi" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Field" />
-        <text name="rhm_probe_forecast_na" text="ei tiet." />
-        <text name="rhm_probe_grain_function" text="Kädessä pidettävä viljankosteusmittari pystykasvustolle, puimureille ja peräkärryille." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="Paina VHP mitataksesi kasvuston, puimurin tai kärryn" />
-        <text name="rhm_probe_hint_soil" text="Paina VHP mitataksesi maan, karhon tai paalin" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRAIN)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (MAA / KARHO)" />
-        <text name="rhm_probe_lbl_dew" text="Straw/Dew" />
-        <text name="rhm_probe_lbl_drag" text="Share Drag" />
-        <text name="rhm_probe_lbl_limit" text="Raja &lt;=" />
-        <text name="rhm_probe_lbl_micro" text="Microclimate" />
-        <text name="rhm_probe_lbl_soil" text="Maa" />
-        <text name="rhm_probe_lbl_soiltype" text="Maa" />
-        <text name="rhm_probe_lbl_window" text="Window" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_scanning" text="Sampling..." />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="Käsisondi maan kosteudelle (juurekset) sekä karhojen ja paalien kosteudelle." />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Maa- ja karhosondi)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
-        <text name="rhm_probe_use_soil_probe" text="Root crop: check with Soil Probe" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Target" />
-        <text name="rhm_probe_lbl_crop" text="Crop" />
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
-        <text name="rhm_probe_lbl_location" text="Location" />
-        <text name="rhm_probe_unit_grain" text="GRAIN MOISTURE" />
-        <text name="rhm_probe_unit_soil" text="SOIL MOISTURE" />
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
-        <text name="rhm_diag_optimal" text="OPTIMAL" />
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
-        <text name="rhm_probe_badge_damp" text="DAMP" />
-        <text name="rhm_probe_badge_dry" text="DRY" />
-        <text name="rhm_probe_badge_grain" text="GRAIN" />
-        <text name="rhm_probe_badge_heavy_dew" text="HEAVY DEW" />
-        <text name="rhm_probe_badge_muddy" text="MUDDY" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMAL" />
-        <text name="rhm_probe_badge_soil" text="SOIL" />
-        <text name="rhm_probe_badge_soil_only" text="SOIL ONLY" />
-        <text name="rhm_probe_badge_sticky" text="STICKY" />
-        <text name="rhm_probe_badge_too_wet" text="TOO WET" />
-        <text name="rhm_probe_lcd_ready" text="READY" />
-        <text name="rhm_probe_src_bale" text="Bale" />
-        <text name="rhm_probe_src_combine" text="COMBINE" />
-        <text name="rhm_probe_src_trailer" text="TRAILER" />
-        <text name="rhm_probe_src_windrow" text="Windrow" />
-        <text name="rhm_probe_unit_crop" text="CROP MOISTURE" />
-        <text name="rhm_probe_unit_forage" text="FORAGE MOISTURE" />
-        <text name="rhm_probe_unit_windrow" text="WINDROW MOISTURE" />
-        <text name="rhm_probe_unit_bale" text="BALE MOISTURE" />
-        <text name="rhm_ui_terminal_default" text="FIELD OPERATOR TERMINAL" />
-        <text name="rhm_probe_empty_container" text="Säiliö on tyhjä" />
-        <text name="rhm_probe_empty_hint" text="Sisällä ei ole korjattua viljaa näytteenottoon" />
-        <text name="rhm_probe_no_stored_data" text="Ei kosteustietoja tälle kuormalle" />
-        <text name="rhm_tut_ext_moisture_title" text="ULKOINEN KOSTEUSMODI HAVAITTU" />
-        <text name="rhm_tut_ext_moisture_msg" text="Tässä tallennuksessa on aktiivinen ulkoinen kosteusmodi. Realistic Harvesting käyttää oletuksena omaa järjestelmäänsä; synkronoidaksesi viljan kosteuden ulkoisen modin kanssa valitse peliasetuksista Kosteuslähde -&gt; 'Ulkoinen synkronointi'." />
-        <text name="rhm_indep_launch_short" text="Leikkuupöydän erilliskäynnistys" />
-        <text name="rhm_indep_launch_long" text="Erottaa leikkuupöydän kytkennän puimakoneiston käynnistyksestä itsenäistä ohjausta varten." />
-        <text name="rhm_probe_disabled_title" text="Kosteusjärjestelmä pois käytöstä" />
-        <text name="rhm_probe_disabled_badge" text="POIS" />
-        <text name="rhm_probe_disabled_hint" text="Ota kosteussimulointi käyttöön peliasetuksissa" />
-        <text name="rhm_tab_moisture_map" text="RH-kartta" />
-        <text name="rhm_tab_moisture_map_desc" text="Interaktiivinen kartta pintakosteudesta, maankosteudesta ja todellisista peltorajoista." />
-        <text name="rhm_map_layer_crop" text="Pintakosteus" />
-        <text name="rhm_map_layer_soil" text="Maan kosteus" />
-        <text name="rhm_map_legend_title" text="Kosteusvyöhykkeet" />
-        <text name="rhm_map_crop_tier_1" text="Kuiva / Suotuisa" />
-        <text name="rhm_map_crop_tier_2" text="Kohtalainen" />
-        <text name="rhm_map_crop_tier_3" text="Kostea / Kaste" />
-        <text name="rhm_map_crop_tier_4" text="Märkä" />
-        <text name="rhm_map_crop_tier_5" text="Kyllästynyt" />
-        <text name="rhm_map_soil_tier_1" text="Kuiva maa" />
-        <text name="rhm_map_soil_tier_2" text="Optimaalinen maa" />
-        <text name="rhm_map_soil_tier_3" text="Kostea maa" />
-        <text name="rhm_map_soil_tier_4" text="Tahmea maa" />
-        <text name="rhm_map_soil_tier_5" text="Mutainen / Kyllästynyt" />
-        <text name="rhm_map_crop_hint" text="Näyttää peltojen pintakosteuden kasteen, sateen, pinnanmuotojen ja rinteiden mukaan." />
-        <text name="rhm_map_soil_hint" text="Näyttää muokkauskerroksen kosteuden painanteissa ja rinteissä." />
-        <text name="rhm_map_status_ready" text="Kartta ajan tasalla" />
-        <text name="rhm_map_status_updating" text="Päivitetään karttaa... %d%%" />
-        <text name="rhm_map_status_disabled" text="Kosteussimulointi on pois päältä peliasetuksissa." />
-        <text name="rhm_map_status_external" text="Ulkoinen kosteuslähde käytössä; kartta näyttää oman säämallin ennusteen." />
-        <text name="rhm_map_btn_refresh" text="Päivitä kartta" />
-        <text name="rhm_map_probe_tip" text="Käytä käsimittareita pellolla tarkkojen prosenttilukujen mittaamiseen." />
-        <text name="rhm_map_cond_dry" text="Olosuhteet: Kuiva &amp; Suotuisa" />
-        <text name="rhm_map_cond_drying" text="Olosuhteet: Kuivuu aktiivisesti" />
-        <text name="rhm_map_cond_dew" text="Olosuhteet: Pintakaste" />
-        <text name="rhm_map_cond_rain" text="Olosuhteet: Sade / Kostuminen" />
-        <text name="rhm_map_status_no_fields" text="Peltotietoja ei havaittu" />
-        <text name="rhm_map_layer_fields" text="Omat pellot" />
-        <text name="rhm_map_fields_hint" text="Näyttää todelliset kynnetyt rajat, yhdistetyt pellot, omat lohkot ja aktiiviset urakat." />
-        <text name="rhm_map_fields_tip" text="Vie osoitin korostetun pellon päälle nähdäksesi alan, numerot ja viljelykasvit." />
-        <text name="rhm_map_field_cat_single" text="Oma pelto" />
-        <text name="rhm_map_field_cat_merged" text="Yhdistetyt pellot" />
-        <text name="rhm_map_field_cat_custom" text="Kynnetty lohko" />
-        <text name="rhm_map_field_cat_contract" text="Aktiivinen urakka" />
-        <text name="rhm_map_inspector_title" text="PELTOTARKASTIN" />
-        <text name="rhm_map_field_summary_title" text="Tilan yleiskatsaus" />
-        <text name="rhm_map_fields_scanning" text="Skannataan peltoja... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d peltoa (%d yhdist.) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Vie osoitin korostetun pellon päälle nähdäksesi alan ja kasvit." />
-        <text name="rhm_map_field_custom_fmt" text="Oma pelto #%d" />
-        <text name="rhm_map_crop_state_ready" text="Valmis" />
-        <text name="rhm_map_crop_state_growing" text="Kasvaa" />
-        <text name="rhm_map_crop_state_cut" text="Puittu" />
-        <text name="rhm_map_crop_state_withered" text="Lakastunut" />
-        <text name="rhm_map_crop_state_bare" text="Muokattu / Paljas" />
-        <text name="rhm_map_status_initializing" text="Alustetaan karttaa..." />
-        <text name="rhm_fields_contract_past" text="Päättynyt urakka" />
-        <text name="rhm_status_ended" text="Päättynyt" />
-        <text name="rhm_col_type" text="Type" />
-        <text name="rhm_fields_open_details" text="Open Details" />
-        <text name="rhm_fields_back_to_list" text="Back to List" />
-        <text name="rhm_fields_crops_switcher" text="Crops:" />
-        <text name="rhm_fields_card_straw" text="STRAW &amp; BYPRODUCTS" />
-        <text name="rhm_fields_straw_status" text="Straw Status" />
-        <text name="rhm_fields_straw_revenue" text="Straw Margin" />
-        <text name="rhm_fields_straw_collected" text="Collected Mass" />
-        <text name="rhm_fields_straw_pickup_area" text="Pickup Area" />
-        <text name="rhm_fields_straw_pickup_loss" text="Pickup Loss" />
-        <text name="rhm_fields_straw_state_collecting" text="Collecting" />
-        <text name="rhm_fields_straw_state_collected" text="Collected" />
-        <text name="rhm_fields_straw_state_not_collected" text="Not Collected" />
-        <text name="rhm_fields_straw_state_expected" text="Expected" />
-        <text name="rhm_fields_straw_state_none" text="No Straw" />
-        <text name="rhm_fields_straw_inline" text="+Straw %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Straw" />
-        <text name="rhm_fields_card_composition" text="FIELD COMPOSITION" />
-        <text name="rhm_fields_comp_type" text="Geometry Type" />
-        <text name="rhm_fields_comp_merged" text="Merged Cluster (%d fields)" />
-        <text name="rhm_fields_comp_single" text="Single Parcel" />
-        <text name="rhm_fields_comp_custom" text="Player-Plowed Plot" />
-        <text name="rhm_fields_comp_members" text="Included Map Fields" />
-        <text name="rhm_fields_comp_owner" text="Ownership" />
-        <text name="rhm_fields_ops_log_title" text="FIELD OPERATIONS LOG" />
-        <text name="rhm_fields_op_harvest" text="Harvest" />
-        <text name="rhm_fields_op_straw" text="Straw" />
-        <text name="rhm_fields_op_active" text="Live" />
-        <text name="rhm_fields_no_ops" text="No recorded operations for this crop yet" />
-        <text name="rhm_fields_margin_split" text="Crop: %s  |  Straw: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Speed" />
-        <text name="rhm_fields_loss_short_settings" text="Settings" />
-        <text name="rhm_fields_loss_short_moisture" text="Moisture" />
-        <text name="rhm_fields_loss_short_wear" text="Wear" />
-        <text name="rhm_fields_loss_short_slope" text="Slope" />
-        <text name="rhm_fields_all_crops" text="All Crops" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archived" />
-        <text name="rhm_fields_no_season_data" text="No data in this season" />
-        <text name="rhm_hud_clog_rev" text="PER" />
-        <text name="rhm_status_parked_offbase" text="Pysäköity" />
-        <text name="rhm_status_idle_offbase" text="Tyhjäkäynti" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD ja näkymä" />
+        <text name="input_RH_OPEN_MENU" text="RH: Puimurin kalibrointivalikko" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: Näytä/piilota HUD" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: Hiiren osoitin päälle/pois" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: Sulje ilmoitus" />
+        <text name="rh_ai_settings_retained" text="Manuaaliset asetukset säilytetty" />
+        <text name="rh_ai_auto_tuned" text="Automaattisäädetty" />
+        <text name="rh_difficulty" text="Vaikeustaso" />
+        <text name="rh_difficulty_motor" text="Moottoritehon raja" />
+        <text name="rh_difficulty_motor_long" text="Määrittää moottorin kuormitusfysiikan. Pelihalli = Ei käytössä (ei ylikuormitusta), Normaali = +18% tehoreservi, Realistinen = 100% aito fysiikka." />
+        <text name="rh_difficulty_loss" text="Satotappiorangaistus" />
+        <text name="rh_difficulty_loss_long" text="Määrittää satotappiot. Pelihalli = 0% (ei tappiota), Normaali = vakiotappiot, Realistinen = korotetut tappiot (200%)." />
+        <text name="rh_diff_1" text="Pelihalli" />
+        <text name="rh_diff_2" text="Normaali" />
+        <text name="rh_diff_3" text="Realistinen" />
+        <text name="rh_show_yield" text="Näytä satomonitori" />
+        <text name="rh_show_yield_short" text="Näytä sato" />
+        <text name="rh_show_yield_long" text="Näytä reaaliaikainen sato HUD-paneelissa (t/ha tai bu/ac)." />
+        <text name="rh_hud_short" text="Näytä HUD" />
+        <text name="rh_hud_long" text="Näytä puintitiedot näytöllä" />
+        <text name="rh_speedlimit_short" text="Nopeudenrajoitin" />
+        <text name="rh_speedlimit_long" text="Säätää puimurin ajonopeutta automaattisesti moottorin kuorman, kasvuston tiheyden ja pöydän leveyden mukaan." />
+        <text name="rh_croploss_short" text="Ota satotappiot käyttöön" />
+        <text name="rh_croploss_long" text="Laske satotappiot ylikuormitustilanteessa" />
+        <text name="rh_show_speed_short" text="Näytä nopeus" />
+        <text name="rh_show_speed_long" text="Näytä nykyinen ja suositeltu nopeus HUDissa" />
+        <text name="rh_show_load_short" text="Näytä moottorin kuorma" />
+        <text name="rh_show_load_long" text="Näytä moottorin kuormitusprosentti HUDissa" />
+        <text name="rh_show_productivity_short" text="Näytä tuottavuus" />
+        <text name="rh_show_productivity_long" text="Näytä läpäisykyky (t/h) HUDissa" />
+        <text name="rh_show_croploss_short" text="Näytä hävikki" />
+        <text name="rh_show_moisture_short" text="Näytä kosteus" />
+        <text name="rh_show_moisture_long" text="Näytä kasvin kosteusprosentti HUDissa" />
+        <text name="rh_moisture_enable_short" text="Kosteusvaikutus" />
+        <text name="rh_moisture_enable_long" text="Simuloi lisääntynyttä puintivastusta ja erotteluhäviöitä märästä oljesta kasteen, sateen tai korkean kosteuden aikana. Kytke pois korjataksesi ilman sääsakkoja." />
+        <text name="rh_ui_fan_speed" text="Puhaltimen nopeus" />
+        <text name="rh_ui_rotor_speed" text="Roottorin nopeus" />
+        <text name="rh_ui_upper_sieve" text="YLÄSEULA" />
+        <text name="rh_ui_lower_sieve" text="ALASEULA" />
+        <text name="rh_ui_feeder_speed" text="Varstasillan väli" />
+        <text name="rh_ui_profile_delete" text="Poista" />
+        <text name="rh_show_croploss_long" text="Näytä satotappioprosentti HUDissa" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Ohjaamon äänet" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Fysiikka ja Nopeus" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Ympäristö ja Pelto" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Tukkeutuminen" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Ohjaus, Tekoäly ja Laskuri" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Yksiköt ja Vihjeet" />
+        <text name="rh_alarm_sounds_short" text="Ylikuormitussummeri" />
+        <text name="rh_alarm_sounds_long" text="Ohjaamosummeri vakavassa moottorin ylikuormituksessa (105%+) tai hävikin ylittäessä 5%." />
+        <text name="rh_alarm_mode_smart" text="Älykäs (3 piippausta)" />
+        <text name="rh_alarm_mode_continuous" text="Jatkuva" />
+        <text name="rh_alarm_mode_off" text="Pois" />
+        <text name="rh_sound_volume_short" text="Äänenvoimakkuus" />
+        <text name="rh_sound_volume_long" text="Säätää ohjaamon ylikuormitussummerin äänenvoimakkuutta." />
+        <text name="rh_target_load" text="Moottorin tavoitekuorma" />
+        <text name="rh_ui_picker_speed" text="Poimintanopeus" />
+        <text name="rh_ui_cotton_doffer" text="Irrotusrummut" />
+        <text name="rh_ui_forage_fan" text="Puhaltimen nopeus" />
+        <text name="rh_ui_forage_drum" text="Silppurirumpu" />
+        <text name="rh_ui_forage_feeder" text="Syöttövalssit" />
+        <text name="rh_ui_root_roller" text="Puhdistusrullat" />
+        <text name="rh_ui_root_feeder" text="Lajittelukuljetin" />
+        <text name="rh_ui_grape_shaker" text="Ravistusnopeus" />
+        <text name="rh_ui_olive_shaker" text="Iskunopeus" />
+        <text name="rh_ui_grape_conveyor" text="Kuljettimen nopeus" />
+        <text name="rh_ui_grape_fan" text="Poistotuulettimet" />
+        <text name="rh_units_short" text="Mittayksiköt" />
+        <text name="rh_units_long" text="Valitse mittajärjestelmä (nopeus, paino, pinta-ala)" />
+        <text name="rh_unit_metric" text="Metrinen (km/h, t/h, ha)" />
+        <text name="rh_unit_imperial" text="Englantilaiset (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Brittiläinen buusheleilla (mph, bu/h, ac)" />
+        <text name="rh_reset" text="Nollaa RH-asetukset" />
+        <text name="rh_warning_turn_on_combine" text="Käynnistä puimuri ensin!" />
+        <text name="rh_warning_turn_on_cutter" text="Kytke leikkuupöytä päälle!" />
+        <text name="rh_configuration_title" text="Realistic Harvesting -järjestelmät" />
+        <text name="rh_package_standard" text="Taso 1: Mekaaninen" />
+        <text name="rh_package_sensor" text="Taso 2: Tappioanturit" />
+        <text name="rh_package_yield" text="Taso 3: Sato- ja kosteustelemetria" />
+        <text name="rh_package_opti" text="Taso 4: Auto-Optimointi Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Optimointi: pui muutama metri automaattisäädön käynnistämiseksi!" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Optimointi: asetukset säädetty kasville %s!" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Moottorikuormitus &amp; Ajonopeus" />
+        <text name="rh_help_overview_sub1" text="Tehotasapaino: Koneen vastus ja sadon käsittely" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting korvaa kiinteät pelinopeudet reaaliaikaisella moottoritehon tasapainomallilla. Käytettävissä oleva teho jakautuu dynaamisesti voimansiirron häviöihin (8 % vilja, 9 % ajosilppuri, 10 % juurikasvit), leikkuupöydän mekaaniseen vetoon, puinti- tai silppuamisenergiaan (kosteuden ja tiheyden mukaan), olkisilppuriin, tyhjennysruuvin PTO-kuormaan sekä rikkakasvien tai märän, rutikuivan tai jäätyneen maan lisävastukseen. HUD:n moottorikuormaprosentti näyttää täsmälleen nyt käytössä olevan tehon osuuden." />
+        <text name="rh_help_overview_sub2" text="Älykäs nopeudensäädin ja kaksi ohjaustilaa" />
+        <text name="rh_help_overview_2" text="Kasvustoon ajettaessa puimuri aloittaa turvallisella nopeudella, jotta syöttölaite täyttyy tasaisesti. Sen jälkeen säädin pitää kuorman tavoitteessa (yleensä 85–90 %) ylittämättä leikkuupöydän tehdasrajaa.&#10;&#10;ESC-asetuksissa on kaksi tilaa:&#10;- Mukautuva (Ennakoiva) (Suositus): skannaa jopa 9 m eteenpäin ja pysyy vakaana ajourien ja lyhyiden aukkojen yli.&#10;- Konetason mukaan: elektroniikkatason mukaan skaalattu PI-säädin — reaktiivinen ohjaus ilman ennakointia T1–T2-tasoilla (hitaampi reagointi, leveämpi kuollut alue, kevyt kuorman vaihtelu), kun taas T3–T4 ja AI avaavat täyden 9 m ennakoivan tilan." />
+        <text name="rh_help_overview_sub3" text="Olkisilppuri vs. karhotus — tehonsäästö" />
+        <text name="rh_help_overview_3" text="Olkien silppuaminen ja levitys kuluttaa merkittävästi moottoritehoa, erityisesti tiheässä tai kosteassa viljakasvustossa. Jos puimuri hidastuu raskaassa kuormassa, kytke olkisilppuri pois päältä pelin vakionäppäimellä ja laske oljet karholle. Silppurin kytkeminen pois vapauttaa runsaasti tehoa puinnille ja nostaa työnopeutta tyypillisesti 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Leikkuupöydän erilliskäynnistys ja rikkakasvien vastus" />
+        <text name="rh_help_overview_4" text="Kun 'Leikkuupöydän erilliskäynnistys' on käytössä, puimurin käynnistys pyörittää vain rumpua/roottoria — pöytä pysyy pois päältä, kunnes käynnistät sen erikseen (AI-apulaisella molemmat käynnistyvät yhdessä). Voit nostaa kierrokset tai tyhjentää jäämät leikkaamatta.&#10;&#10;Jos 'Rikkakasvien vastus' on päällä, tiheät rikkakasvit kietoutuvat terään ja rumpuun lisäten kuormaa ja tukkeutumisriskiä, kunnes pelto hoidetaan." />
+        <text name="rh_help_hud_title" text="2. Interaktiivinen HUD &amp; Hallinta" />
+        <text name="rh_help_hud_sub1" text="Kompakti tila (4 solua) vs. Satonäyttö (8 solua)" />
+        <text name="rh_help_hud_1" text="Ohjaamossa HUD toimii kahdessa tilassa (ESC → Yleisasetukset → HUD-näyttötila); kehyksen tyyli valitaan kohdasta HUD Layout Variant (OEM Modern tai Precision Card):&#10;- Kompakti (4 ruutua): Kuorma (% / hv), Tappio (% / Nopeus), Kosteus (% / Rikka %) ja Sato / Läpimeno / Työnopeus (ha/h LIVE/KA).&#10;- Satomittari (8 ruutua): Rivi 1 = Kuorma (% / hv), Tappio (% / Nopeus), Kosteus %, Rikka % / Rikkakuorma %; Rivi 2 = Virtaus (kg/s / t/h), Sato (Live / Ka), Ala (ha % / Työnopeus LIVE/KA) ja Kokonaismassa (t / kL / Aika) — lisäksi live-merkit Tukos % ja Maan tila." />
+        <text name="rh_help_hud_sub2" text="Siirtäminen, telakointi ja interaktiiviset solut (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="Voit siirtää ja käyttää HUD:ia vapaasti ohjaamosta:&#10;- Vapauta kohdistin ilman taukoa painamalla hiiren keskipainiketta (MMB) (MMB tai Esc palauttaa kameran).&#10;- Vedä HUD:ia vasemmalla painikkeella; F1-ohjeen, kellon tai reunojen lähellä se kiinnittyy magneettisesti.&#10;- Napsauta yksittäisiä ruutuja vaihtaaksesi alanäkymiä (esim. kg/s vs. t/h tai Rikka % vs. Rikkakuorma %)." />
+        <text name="rh_help_hud_sub3" text="Tukos-, kosteus- ja maaperätelemetria HUDilla" />
+        <text name="rh_help_hud_3" text="Työn aikana HUD varoittaa ennen kuin ongelma pysäyttää koneen:&#10;- Syöttimen tukosmittari seuraa kertymää (keltainen 35 %, oranssi/punainen 65 % luistokytkin, hälytys 100 % tukos).&#10;- Kosteus näyttää jyväkosteuden %, karheen pintakosteuden tai maan tilan (Kuiva / Optimaalinen / Tahmea / Mutainen / Jäässä) juurikasveille.&#10;- Pöydän nosto päisteessä lukitsee viimeisen vakaan sadon hetkeksi välkynnän estämiseksi." />
+        <text name="rh_help_hud_sub4" text="Miksi vanhat koneet näyttävät viivoja (--%) numeroiden sijaan" />
+        <text name="rh_help_hud_4" text="Jos peruspuimuri näyttää '-- [T3]' Kosteus-, Rikka-, Sato- tai Virtausruuduissa, kyseessä on tarkoitettu realismi:&#10;- Taso 1 (Mekaaninen): ei sähköisiä tappio- tai kosteusantureita; Ruutu 2 näyttää Nopeutta tappioantureihin asti.&#10;- Taso 2 (Tappioanturit): avaa seulojen tappioanturit (Tappio % live).&#10;- Taso 3 (Telemetria) &amp; Taso 4 (Auto-Optimize Pro): avaavat Kosteus-, Rikka-, Sato- ja Virtaustelemetrian.&#10;Muutettavissa: ESC → Peliasetukset → Anturien eteneminen ('Realistinen eteneminen' / 'Vapaa telemetria')." />
+        <text name="rh_help_calibration_title" text="3. Ohjaamopääte &amp; Säätö (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Tason 1 puimureiden säätö ja laitteistonäppäimet" />
+        <text name="rh_help_calibration_main_text" text="Paina Oikea Shift + K puimurissa avataksesi 4-välilehtisen OEM-päätteen (Puinti / Asetukset / Järjestelmät / Profiilit).&#10;&#10;Tason 1 koneet ovat mekaanisia, mutta voit silti selata ja ladata sisäänrakennettuja FACTORY-esiasetuksia Profiilit-välilehdellä. Vain omien profiilien tallennus sekä live Tappio-, Neuvoja- ja AI-työkalut avautuvat tasoilla 2–4. Perustoiminnot voidaan liittää myös FS25-näppäimiin." />
+        <text name="rh_help_calibration_rotor_sub" text="Taso 2–3: Kytketty fysiikka, Laatukortti, Neuvoja &amp; Profiilit" />
+        <text name="rh_help_calibration_rotor_text" text="Jokainen säätö ohjaa kytkettyä 2-vaiheista fysiikkaa staattisten vihreiden laatikoiden sijaan:&#10;- Taso 2 avaa live Hävikki- &amp; Laatumonitorin: Erotus, Puhdistus, Palautus %, Luokka 1–4 esikatselu, Roskat % &amp; Rikki % sekä omien Profiilien tallennus sisäänrakennettujen tehdasasetusten rinnalla.&#10;- Taso 3 lisää kosteustelemetrian, live Järjestelmät-välilehden (3-kerroksinen kosteus, tehonjako, rinne/rikkaruohot/kuluminen) ja +/- Neuvoja-merkin, joka osoittaa suoraan parhaan säädön pelto-olosuhteisiisi." />
+        <text name="rh_help_calibration_presets_sub" text="Taso 4 Auto-Optimize Pro: Strategiat, Auto-Trim &amp; Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Tason 4 puimurit avaavat kolme strategiaa Puinti-välilehdellä:&#10;- Tasapainoinen: paras kompromissi tehon, tappioiden ja laadun välillä.&#10;- Laatu: lempeämpi roottori, avarampi varstasiltaväli ja kovempi ilma Luokkaan 1 (+5 %).&#10;- Maks. teho: aggressiivinen puinti ja avoimet seulat huippunopeuteen tiheässä kasvustossa.&#10;&#10;Ota halutessasi käyttöön Auto-Trim (oletuksena pois) portaittaiseen hienosäätöön ±2 % kuolleella alueella (1,5 s pelaaja; 2,5 s AI) ja Anti-Slug (pois) hidastamaan ennen tukosta. 'AUTO-TUNE'-painike on Asetukset-välilehdellä ja säätää kaikki liu'ut heti." />
+        <text name="rh_help_calibration_nav_sub" text="Siirtäminen, telakointi ja siisti sulkeminen Esc-näppäimellä" />
+        <text name="rh_help_calibration_nav_text" text="HUDin tapaan Kalibrointipäätettä voi vetää sen yläpalkista ja kiinnittää magneettisesti oikean yläkulman kellon alapuolelle.&#10;&#10;Paina RShift+K uudelleen tai paina Esc sulkeaksesi päätteestä siististi — Esc sulkee vain Profiilin tallennus -ponnahdusikkunan tai itse päätteen avaamatta FS25:n taukovalikkoa sen alta." />
+        <text name="rh_help_presets_title" text="4. Kasvisäätöjen käsikirja (RPM ja mm)" />
+        <text name="rh_help_presets_sub1" text="Universaalit säädöt: Miksi RPM ja mm ovat samat kaikille puimureille" />
+        <text name="rh_help_presets_1" text="Kalibrointitabletilla (Oikea Shift + K) kaikki arvot näkyvät aitoina yksikköinä: RPM ja välys (mm). Agronomian perussääntö: kasvin ihanteelliset perusasetukset ovat SAMAT kaikilla puimureilla tehosta (300–800 hv) tai pöydän leveydestä riippumatta! Vehnä vaatii aina ~800 RPM roottorin ja ~950 RPM puhaltimen, muuten jyvä jää puimatta tai lentää ulos. Teho ja leveys määräävät vain nopeuden (km/h) ja läpimenon (t/h)." />
+        <text name="rh_help_presets_sub2" text="Viljat, maissi, öljykasvit ja palkokasvit" />
+        <text name="rh_help_presets_2" text="Tason 1 koneille sisäänrakennetut FACTORY-esiasetukset ja neutraalit Base-merkit antavat hyvän alun. Tarkat kuivat perusarvot:&#10;&#10;- Vehnä: Roottori 800 RPM | Varstasilta 10 mm | Puhallin 950 RPM | Yläseula 14 mm | Alaseula 7 mm.&#10;&#10;- Ohra: Roottori 800 RPM | Varstasilta 12 mm | Puhallin 1000 RPM | Yläseula 14 mm | Alaseula 8 mm (sitkeät vihneet).&#10;&#10;- Kaura: Roottori 700 RPM | Varstasilta 15 mm | Puhallin 750 RPM | Yläseula 15 mm | Alaseula 7 mm (kevyet akanat).&#10;&#10;- Maissi: Roottori 330 RPM | Varstasilta 30 mm | Puhallin 950 RPM | Yläseula 20 mm | Alaseula 12 mm.&#10;&#10;- Auringonkukka: Roottori 350 RPM | Varstasilta 34 mm | Puhallin 750 RPM | Yläseula 18 mm | Alaseula 10 mm.&#10;&#10;- Rapsi: Roottori 500 RPM | Varstasilta 20 mm | Puhallin 700 RPM | Yläseula 9 mm | Alaseula 4 mm.&#10;&#10;- Soija: Roottori 560 RPM | Varstasilta 18 mm | Puhallin 980 RPM | Yläseula 16 mm | Alaseula 9 mm.&#10;&#10;- Herne, pavut, palkokasvit: Roottori 430 RPM | Varstasilta 23 mm | Puhallin 1000 RPM | Yläseula 18 mm | Alaseula 9 mm.&#10;&#10;- Riisi &amp; pitkäjyväinen riisi: Roottori 720 RPM | Varstasilta 15 mm | Puhallin 1050 RPM | Yläseula 16 mm | Alaseula 7 mm.&#10;&#10;- Durra: Roottori 600 RPM | Varstasilta 18 mm | Puhallin 980 RPM | Yläseula 15 mm | Alaseula 8 mm.&#10;&#10;- Heinänsiemen / apila: Roottori 800 RPM | Varstasilta 10 mm | Puhallin 450 RPM | Yläseula 7 mm | Alaseula 3 mm.&#10;&#10;- Unikko: Roottori 450 RPM | Varstasilta 18 mm | Puhallin 450 RPM | Yläseula 7 mm | Alaseula 3 mm." />
+        <text name="rh_help_presets_sub3" text="Ajosilppurit, juurikkaannostokoneet ja erikoiskoneet" />
+        <text name="rh_help_presets_3" text="Erikoiskoneissa Shift+K aktivoi kyseiset yksiköt:&#10;&#10;- Ajosilppurit (Puhallin / Rumpu / Syöttörullat): Maissisäilörehu 1320 / 1160 / 480 RPM. Karhonkeruu (heinä/olki/nurmi) 1180 / 1120 / 460 RPM. Suora nurmi/sinimailanen 1260 / 1130 / 420 RPM. Poppeli 1350 / 1160 / 400 RPM.&#10;&#10;- Juurikaskoneet (Puhallin / Puhdistusrullat / Elevaattori): Peruna 610 / 200 / 310 RPM. Sokeri-/punajuuri 640 / 240 / 300 RPM. Porkkana/palsternakka 630 / 210 / 300 RPM. Sipuli 850 / 210 / 260 RPM.&#10;&#10;- Vihannekset (juuri-UI): Tarhapapu 670 / 190 / 300 RPM. Pinaatti 520 / 160 / 280 RPM.&#10;&#10;- Puuvilla: Puhallin 3700 RPM, Karan rummut 220 RPM, Syötin 220 RPM.&#10;&#10;- Sokeriruoko: Puhallin 880 RPM, Puhdistusrullat 280 RPM, Elevaattori 300 RPM.&#10;&#10;- Rypäleet: Ravistajat 460 RPM, Kuljetin 115 RPM, Imupuhaltimet 1280 RPM.&#10;&#10;- Oliivit: Lyöntivarret 550 RPM, Kuljetin 110 RPM, Imupuhaltimet 1320 RPM." />
+        <text name="rh_help_presets_sub4" text="Epäsymmetrinen säätö, ylikuivumisen riski &amp; tehdasasetukset" />
+        <text name="rh_help_presets_4" text="Liukusäätimet käyttäytyvät epäsymmetrisesti todellisten kompromissien kautta:&#10;- Tiukempi varstasilta tai nopeampi roottori vähentää puimatonta hävikkiä, mutta lisää rikkoutuneita jyviä, ruumenkuormaa ja hevosvoimantarvetta.&#10;- Tehokkaampi puhallin poistaa roskat ja ruumenet, mutta puhaltaa kevyet siemenet ulos perästä; suuremmat seulat lisäävät kapasiteettia ja laskevat palautusta, mutta päästävät enemmän roskia säiliöön.&#10;&#10;Kosteus vaikuttaa kumpaankin suuntaan: kostea sato (turvarajan yli) lisää kitkaa ja rajoittaa Laatuluokkaa ('Märkä!'), kun taas ylikuiva vilja (vähimmäisrajan alla, esim. &lt;10,5 %) halkeilee ja särkyy herkemmin. Sisäänrakennetut vain luku -tehdasasetukset ovat aina saatavilla Profiilit-välilehdellä." />
+        <text name="rh_help_presets_sub5" text="Modatut kasvit ja omat kartat: Automaattinen tunnistus" />
+        <text name="rh_help_presets_5" text="1. RH-tietokannan tukemat mod-kasvit:&#10;&#10;- Ruis, ruisvehnä, speltti: 800 / 10 mm / 950 / 14/7 mm.&#10;&#10;- Tattari: 550 / 18 mm / 750 / 12/6 mm.&#10;&#10;- Hirssi: 800 / 10 mm / Automaattipuhallin tiheyden mukaan / 14/7 mm.&#10;&#10;- Pellava, sinappi: 850 / 11 mm / 800 / 9/4 mm.&#10;&#10;- Unikko: 450 / 18 mm / 450 / 7/3 mm.&#10;&#10;- Hamppu: 650 / 18 mm / 850 / 14/7 mm.&#10;&#10;- Saflori: 350 / 34 mm / 750 / 18/10 mm.&#10;&#10;- Apila / heinänsiemen: 800 / 10 mm / 450 / 7/3 mm.&#10;&#10;- Sinimailanen (rehu): 1260 / 1130 / 420 RPM.&#10;&#10;2. Karttakasvien automaattitunnistus: RH lukee litrapainon ja oljen suoraan kartasta. 4 perheen sääntö T1:lle: olkiviljat kuten vehnä; pienet öljykasvit kuten rapsi; palkokasvit kuten herne/papu; hienot heinät vähäisellä ilmalla. Taso 2 avaa Tappio- &amp; Laatumonitorin, Taso 3 lisää live +/- Neuvojan ja Taso 4 avaa Strategiat &amp; AUTO-TUNE:n." />
+        <text name="rh_help_trip_title" text="5. Lohkokansio, työjakso ja kalustoanalytiikka (Shift+J)" />
+        <text name="rh_help_trip_sub1" text="5-välilehtinen analytiikkakeskus (ohjaamossa ja jalan)" />
+        <text name="rh_help_trip_1" text="Paina Oikea Shift + J (RShift+J) milloin tahansa — sekä puimurin sisällä että jalan — avataksesi Analytiikkakeskuksen (paina RShift+J uudelleen tai Esc sulkeaksesi). Puimurissa näytetään 5 välilehteä (jalan 4 tilavälilehteä):&#10;1. Nykyinen työjakso (matka-/työmittari puimurissa)&#10;2. Tilan lohkot ja Lohkokansio&#10;3. Puimurikalusto (reaaliaikainen telemetria kaikista tilan puimureista)&#10;4. Kausianalytiikka (vuosi- ja kasvilajikohtaiset erittelyt)&#10;5. RH Map (interaktiivinen kosteus- ja skannattujen lohkojen kartta)." />
+        <text name="rh_help_trip_sub2" text="Nykyinen työjakso, 5 tappiosyytä ja pikanollaus (RShift+R)" />
+        <text name="rh_help_trip_2" text="Puimurissa Nykyinen työjakso seuraa reaaliajassa puitua alaa (ha), nettopainoa (t), polttoaineenkulutusta (L), työaikaa, satoa (t/ha), taloudellista tappiota ja kuljettajan tehokkuusarvosanaa [A] (paras) – [D]. Viisi diagnostiikkapalkkia erittelee tarkat tappiosyyt: Nopeus/Ylikuormitus, Kalibrointiasetukset, Kosteus, Leikkuupöydän kuluminen ja Lohkon kaltevuus.&#10;&#10;Pidä RShift+R pohjassa 1 sekunti ohjaamossa nollataksesi työjakson ja arkistoidaksesi ajon, tai käytä 'Automaattinen työjakson nollaus' (Älykäs / Kasvilajin vaihto / Manuaalinen) -asetusta ESC-valikossa." />
+        <text name="rh_help_trip_sub3" text="Uudistettu Tilan lohkot -näkymä ja sisäinen Lohkokansio" />
+        <text name="rh_help_trip_3" text="Tilan lohkot -välilehti näyttää yhden selkeän yhteenvetorivin lohkoa tai yhdistettyä lohkoklusteria kohden: todellisen skannatun pinta-alan (ha), edistymis-%, satoisuuden, kerran lohkoa kohden lasketut oljet ja Laatuluokan. Riviä klikkaamalla avautuu Lohkokansio puimurikohtaisine töineen ja live kosteus-/kasvustotietoineen." />
+        <text name="rh_help_trip_sub4" text="Puimurikalusto ja monivuotinen kausianalytiikka" />
+        <text name="rh_help_trip_4" text="Puimurikalusto seuraa kaikkia tilan puimureita reaaliajassa mistä tahansa. Kausianalytiikka tallentaa monivuotisen sadon, polttoaineen, hävikit, pääsyyt sekä Viljan vastaanoton laatutaseen (nettobonukset vs. vähennykset). Aktiiviset urakat käynnistävät automaattisesti uuden lohkoskannauksen RH Map -kartalle hyväksynnän, valmistumisen tai peruutuksen yhteydessä." />
+        <text name="rh_help_croploss_title" text="6. Satohävikki &amp; Syiden diagnosointi" />
+        <text name="rh_help_croploss_sub1" text="Fyysiset viljasäiliövähennykset ja olkikarhon toiminta" />
+        <text name="rh_help_croploss_1" text="Satotappiot ovat Realistic Harvesting -modissa täysin fyysisiä: puimatta jääneet tai yli puhaltuneet jyvät vähennetään suoraan säiliöön kertyvästä sadosta keksittyjen lukujen sijaan. Optimaalisen kuorman ylittäminen tai puiminen huonoilla säädöillä laskee korjattua tonnimäärää näkyvästi.&#10;&#10;Kun karhotus on päällä, erottelemattomat jyvät kulkeutuvat takaa ulos olkikarhoon; ajosilppureissa ja puuvillapoimureissa puinnin jyvätappio on 0%, koska koko biomassa korjataan." />
+        <text name="rh_help_croploss_sub2" text="Viisi pääasiallista tappiotekijää ja niiden minimointi" />
+        <text name="rh_help_croploss_2" text="Tappiot seurataan 5 syyn mukaan Shift+J:ssä:&#10;1. Nopeus &amp; ylikuorma: alkaa pehmeästi yli 80 % kuormalla (neliökäyrä 110 %:iin, sen jälkeen jyrkkä vuoto yli 110 %).&#10;2. Säädöt &amp; palautus: väärät roottori/varstasilta/puhallin/seula lisäävät erotus-, puhdistus- tai palautustappiota.&#10;3. Kosteus &amp; ylikuivuus: märkä olki jarruttaa ja lisää tappiota; liian kuiva jyvä (&lt; minDry) halkeaa ja varisee helpommin.&#10;4. Kuluminen: tylsät terät ja kuluneet osat lisäävät rikkoutumista ja vastusta.&#10;5. Rinteet: sivukallistus kasaa viljaa seulan toiselle reunalle." />
+        <text name="rh_help_croploss_sub3" text="Ohjaamon ylikuormitushälytys ja ruutudiagnostiikka" />
+        <text name="rh_help_croploss_3" text="Ohjaamohälytys laukeaa &gt;=105 % kuormalla tai &gt;=5,0 % tappiolla (T2+ tappioantureilla tai aina Vapaassa telemetriassa) ja nollautuu alle 100 % kuormalla ja &lt;4,0 % tappiolla. 'Älykäs (3 piippausta)' antaa kolme lyhyttä merkkiääntä 18 s välein.&#10;&#10;Hidasta hälytyksessä, tarkista Tappiomittari &amp; +/- Neuvoja Shift+K:ssa (erityisesti SEP/CLN), tukos % tai sammuta olkisilppuri." />
+        <text name="rh_help_upgrades_title" text="7. Elektroniikkapaketit (Tiers 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Neljä elektroniikkatasoa kaupassa ja korjaamolla" />
+        <text name="rh_help_upgrades_1" text="Jokainen puimuri tukee 4 elektroniikkapakettia (hinnat skaalautuvat dynaamisesti koneen hinnan mukaan):&#10;- Taso 1 'Mekaaninen' (€0): käsimittarit, sisäänrakennetut FACTORY-esiasetukset.&#10;- Taso 2 'Tappioanturit' (~2 %, €3 000–€12 000): live Tappiomittari, Erotus/Puhdistus/Palautus, Laatukortti ja Profiilit.&#10;- Taso 3 'Telemetria' (~4,5 %, €7 500–€28 000): kosteusanturi, Järjestelmät-välilehti ja +/- Neuvoja.&#10;- Taso 4 'Auto-Optimize Pro' (~8 %, €14 000–€55 000): Tasapainoinen / Laatu / Maks. teho strategiat, Auto-Trim, Anti-Slug ja AUTO-TUNE.&#10;&#10;Vuokratut urakkapuimurit ilmestyvät myös satunnaisella tasolla (1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Taso 1 (Mekaaninen) vs Taso 2 (Tappioanturit)" />
+        <text name="rh_help_upgrades_2" text="Tason 1 puimureissa ei ole elektronisia antureita: Realistinen eteneminen -tilassa HUD näyttää '-- [T3]' lukituille antureille ja asettaa Solun 2 oletuksena Nopeudeksi, kun taas kalibrointi käyttää fyysisiä RPM/mm-tavoitteita ja sisäänrakennettuja FACTORY-esiasetuksia. Päivitys Tasolle 2 avaa heti live Hävikki % -lukeman HUD:ssa, Erotus/Puhdistus/Palautus-erittelyn, Laatuluokan esikatselun (Roskat/Rikki) sekä omien Profiilien tallennuksen." />
+        <text name="rh_help_upgrades_sub3" text="Taso 3 (Telemetria) &amp; Taso 4 (Auto-Optimointi Pro)" />
+        <text name="rh_help_upgrades_3" text="Taso 3 'Telemetria' (~4,5 %, €7 500–€28 000) lisää optisen kosteustelemetrian, Järjestelmät-diagnostiikan ja strategiatietoisen +/- Neuvojan. Taso 4 'Auto-Optimize Pro' (~8 %, €14 000–€55 000) tuo Tasapainoinen / Laatu / Maks. teho -strategiat, valinnaisen Auto-Trim:n (1,5 s pelaaja / 2,5 s AI, POIS oletuksena) ja Anti-Slug:n (POIS oletuksena) sekä AUTO-TUNE:n Asetukset-välilehdellä." />
+        <text name="rh_help_ai_workers_title" text="8. Palkolliset &amp; Automaattiohjaus" />
+        <text name="rh_help_ai_workers_sub1" text="Moottorikuorman nopeudensäätö ja AI-tukossuoja" />
+        <text name="rh_help_ai_workers_1" text="Palkatut AI-työntekijät ja peltoautopilotit ohjataan automaattisesti puimurin moottorikuormasäätimen kautta, jotta ne eivät enää kiidä lohkojen poikki epärealistista vauhtia valtavin tappioin. Säädin pitää apulaiset tuottavalla 85–95% kuorma-alueella ja hidastaa niitä automaattisesti, jos tappiot nousevat tilasi tavoiterajan yläpuolelle.&#10;&#10;Jotta automatisoidut apulaiset toimivat luotettavasti ilman valvontaa, AI-työntekijät ovat immuuneja syötön tukkeutumiselle." />
+        <text name="rh_help_ai_workers_sub2" text="Apulaisten ammattitaito: konetason vaikutus laatuun" />
+        <text name="rh_help_ai_workers_2" text="Kun AI-apulainen ajaa, säädön tarkkuus riippuu asennetusta elektroniikkatasosta: Taso 1 jopa ±10 % heitto, Taso 2 ±6 %, Taso 3 ±2 % ja Taso 4 (Auto-Optimize Pro) 0 % virhe." />
+        <text name="rh_help_ai_workers_sub3" text="Pelaajan säätöjen säilytys &amp; Tyhjennys ajossa" />
+        <text name="rh_help_ai_workers_3" text="Jos säädät Shift+K:n käsin tai tallennat profiilin, tarkista 'AI-apulaisen säätö': oletus on 'Säilytä omat'. Silloin apulaiset kunnioittavat säätöjäsi. 'Autokalibroi aina' laskee uudelleen tason mukaan ja 'Pois käytöstä' kieltää muutokset. Ajonaikainen tyhjennys toimii täysin." />
+        <text name="rh_help_moisture_title" text="9. 3-kerroksinen kosteusjärjestelmä ja sää" />
+        <text name="rh_help_moisture_sub1" text="Kolme itsenäistä fysikaalista kosteuskerrosta" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting mallintaa samanaikaisesti kolme kosteuskanavaa:&#10;1. Jyvän sisäkosteus (%): muuttuu hitaasti vuorokauden ja sään mukaan määräten turvallisen varastoinnin ja puintienergian.&#10;2. Pintakosteus (kaste, olki &amp; karheet): reagoi nopeasti kasteeseen ja sateeseen — märkä olki kietoutuu ja heikentää erottelua.&#10;3. Maankosteus (Kuiva / Optimaalinen / Tahmea / Mutainen / Jäässä): ohjaa juurikaskoneiden vetovastusta ja kuivumista." />
+        <text name="rh_help_moisture_sub2" text="Vuorokauden kuivumissykli, sade ja lohkon mikroilmasto" />
+        <text name="rh_help_moisture_2" text="Kosteus muuttuu pehmeästi 24 tunnin aikana maaston mukaan:&#10;- Yö &amp; varhainen aamu (03:00–08:30): kaste nostaa pinta- ja kasvustokosteutta.&#10;- Aurinkoinen päiväikkuna (11:30–18:30): tuuli ja aurinko kuivaavat viljan ja oljen optimaaliseen ikkunaan.&#10;- Maasto &amp; maalaji: varjoisat pohjoisrinteet, notkot ja savi pitävät kosteutta pidempään kuin hiekkamäet.&#10;- Sade: kosteus nousee yli 22 %, jolloin puinti on raskasta, tappiollista ja tukkeutumisherkkää." />
+        <text name="rh_help_moisture_sub3" text="Ylikuivan, optimaalisen, märän ja jäätyneen fysiikka" />
+        <text name="rh_help_moisture_3" text="Kosteus jakautuu kolmeen työalueeseen kunkin kasvin turvaikkunaan nähden (esim. 10,5–14,5 % vehnällä):&#10;- Ylikuiva (alle minDry): pienempi tehontarve, mutta hauraat jyvät särkyvät herkemmin — laske roottorin kierroksia ja avaa varstasiltaa hieman.&#10;- Optimaalinen alue (minDry – raja): normaali tehontarve, täysi Laatuluokka 1 -potentiaali.&#10;- Kostea / Märkä (rajan yli): suurempi kitka, alempi nopeus, tukkeutumisriski ja Laatuluokan rajoitus ('Märkä!'-varoitus — Luokka 2/3/4 liiallisen kosteuden mukaan)." />
+        <text name="rh_help_moisture_sub4" text="Sisäinen simulointi vs. ulkoinen kosteussynkronointi" />
+        <text name="rh_help_moisture_4" text="Kohdassa ESC → Peliasetukset → Kosteuden lähde palvelimen ylläpitäjät voivat valita:&#10;- Sisäinen (RH): käyttää natiivia 3-kerroksista kosteusmoottoria kaikkialla (lohkot, HUD, kartta, mittarit ja fysiikka).&#10;- Ulkoinen synkronointi: hakee vilja-/karhokosteuslukemat tuetusta ulkoisesta kosteusmodista puimurin fysiikkaan, Shift+K:hon, mittareihin ja HUDille säilyttäen natiivit maaperä- ja rehukerrokset.&#10;&#10;Jos käytät ei-tuettua kosteusmodia tai haluat ohittaa kosteushaitat, voit myös kytkeä Kosteussimuloinnin POIS päältä ESC-asetuksista." />
+        <text name="rh_help_probes_title" text="10. Kosteusmittarit ja lohkojen kosteuskartta" />
+        <text name="rh_help_probes_sub1" text="Viljankosteusmittari (€450 — Kauppa → Käsityökalut)" />
+        <text name="rh_help_probes_1" text="Osta kannettava viljankosteusmittari (€450) Käsityökaluista tarkastaaksesi sadon jalan:&#10;- Skannaa kypsiä kasvustoja, säiliöitä, perävaunuja tai siiloja (pidä vasen hiiripainike 1,5 s).&#10;- Lue Jyväkosteus %, turva-alue, ulkolämpötila, mikroilmasto, Laatuluokka, Roskat % ja Rikkoutuneet %.&#10;- Sisältää monikasvivalitsimen &lt; N / M &gt; siiloille; sänki ja paljas maa ohitetaan." />
+        <text name="rh_help_probes_sub2" text="Maaperä- ja karhekosteusmittari (€320 — Kauppa → Käsityökalut)" />
+        <text name="rh_help_probes_2" text="Osta maankosteussondi (€320) Käsityökaluista maan, karheiden ja juurikasvien tarkistukseen (pidä vasen painike 1,35 s):&#10;- Avoimella maalla tai juurikaspellolla: Maankosteus % ja tila (Kuiva / Optimaalinen / Tahmea / Mutainen / Jäässä) — tärkeää ennen perunaa tai juurikasta.&#10;- Olki-, heinä- tai nurmikarheilla ja paaleilla: mittaa pintakosteuden % suoraan LCD-näytöllä.&#10;- Juurikaskoneissa, vaunuissa ja siiloissa: tarkastaa laadun (Multa %, Kolhiintuneet %, Luokka 1–4)." />
+        <text name="rh_help_probes_sub3" text="Interaktiivinen kosteus- ja skannattujen lohkojen kartta (Shift+J → Välilehti 5)" />
+        <text name="rh_help_probes_3" text="Avaa Shift+J ja siirry välilehdelle 5 (RH Map) tarkastellaksesi koko tilaa ylhäältä:&#10;- Pintakosteuskerros: live kasvustokosteus, kastetaskut, varjoisat rinteet ja kuivumisikkunat.&#10;- Maankosteuskerros: pinnanalainen kosteus juurikasveille ja kuivumisen seurantaan.&#10;- Omat lohkot -kerros: automaattisesti skannattu kynnetty geometria (yhdistetyt klusterit, omat palstat ja aktiiviset urakat). Urakat käynnistävät automaattisen taustaskannauksen hyväksyttäessä, valmistuessa tai hylättäessä, ja Päivitä-painike lukittuu live %-edistymällä skannauksen ajaksi." />
+        <text name="rh_help_clog_title" text="11. Syötön ja puintikelan tukkeutumisjärjestelmä" />
+        <text name="rh_help_clog_sub1" text="Kolme vakavuusastetta ja tasapainopohjainen itsepuhdistuminen" />
+        <text name="rh_help_clog_1" text="Puimurin pakottaminen liian kovaa kosteassa, rikkakasvisessa tai väärin kalibroidussa kasvustossa kerryttää tukosta syöttökuljettimeen ja kelaan:&#10;- 0–34% (Normaali): puhdas virtaus.&#10;- 35–64% (Varoitus): ohjaamon rasitusääni ja HUDin varoituspalkki.&#10;- 65–99% (Liukukytkin): suojakytkin aktivoituu valinnaisella automaattihidastuksella ja jaksoittaisella syötön kevennyksellä.&#10;- 100% (Täystukos): puintikoneisto sammuu ja puinti eteenpäin pysähtyy.&#10;&#10;Tukkeutuminen perustuu tasapainotilaan, ei väistämättömään lähtölaskentaan: hidastaminen (pienempi kuorma) antaa kelan puhdistua takaisin tasapainoa kohti, ja sekä puimurin että pöydän tyhjäkäyttö päisteessä poistaa kertymän nopeasti." />
+        <text name="rh_help_clog_sub2" text="Tukosten avaaminen: Syötön peruutus (RShift+B) ja Käsin puhdistus (RShift+C)" />
+        <text name="rh_help_clog_2" text="Kahta aitoa puhdistustapaa tuetaan palvelimen Tukkeutumistilan mukaan:&#10;1. Ohjaamosta syötön peruutus (Pidä RShift+B): pysähdy täysin (&lt; 1.2 km/h) ja pidä RShift+B pohjassa pyörittääksesi syöttöä taaksepäin ja sylkeäksesi tukoksen ulos. Avaa 35–99% liukukytkintukokset kaikissa tiloissa ja 100% tukokset 'Vain peruutus' -tilassa.&#10;2. Käsin puhdistus jalan (Pidä RShift+C): 'Realistinen'-tilassa 100% täystukos lukitsee voimansiirron — poistu ohjaamosta, kävele leikkuupöydän/syöttökuljettimen luo ja pidä RShift+C pohjassa 10 sekuntia vetääksesi juuttuneen tukon irti." />
+        <text name="rh_help_clog_sub3" text="Syyt, tuetut koneet ja modiyhteensopivuus" />
+        <text name="rh_help_clog_3" text="Tukkeutumisen aiheuttaa akuutti puhdas ylikuorma (&gt;=103 %; oikein kalibroitu 100 % pysyy 0 %/s), massapiikit, liika kosteus/kaste, vihreät rikkakasvit ja paha Shift+K-väärinsäätö.&#10;- Tuettu: leikkuupuimurit, ajosilppurit ja juurikaskoneet (puuvilla, sokeriruoko, rypäleet ja oliivit vapautettu).&#10;- AI-apulaiset: suojattu tukkeutumiselta, etteivät pysähdy valvomatta.&#10;- Yhteensopivuus: jos ulkoinen tukoslisäosa havaitaan, RH luovuttaa ohjauksen automaattisesti." />
+        <text name="rh_help_special_title" text="12. Ajosilppurit, juurikaskasvit ja erikoiskoneet" />
+        <text name="rh_help_special_sub1" text="Ajosilppurit: Tehonjako ja karhot" />
+        <text name="rh_help_special_1" text="Ajosilppurit silppuavat koko kasvin säilörehuksi, joten puinnin jyvätappio on aina 0%. Käytettävissä oleva moottoriteho jakautuu syöttöteloille (18%), silppurirummulle (62%) ja heittokiihdyttimelle (20%).&#10;&#10;Kun keräät heinä-, olki- tai nurmikarhoja noukinpöydällä, tiheät tai kosteat karhot lisäävät syöttötelojen vastusta ja tukkeutumisriskiä — tarkista karhon kosteus ensin kannettavalla Maaperä- ja karhekosteusmittarilla." />
+        <text name="rh_help_special_sub2" text="Juurikaskoneet: Maaperän kosteus ja nostovastus" />
+        <text name="rh_help_special_2" text="Juurikaskoneet (peruna, sokerijuurikas, porkkana, palsternakka, sipuli) vetävät maanalaisia vantaiden teriä suurella teholla (~26 hv/m kuiva perusta + 10 % voimansiirtohäviö), rajaten nopeuden luontaisesti 5–8 km/h.&#10;&#10;Maankosteus (maankosteussondi tai RH Map) vaikuttaa vastukseen voimakkaasti: optimaalinen maa kulkee kevyesti, kun taas muta (+0–35 %), kuivat kovat kokkareet (+0–28 %) ja jäätynyt maa (+0–50 %) nostavat vetoa ja riskiä rajusti." />
+        <text name="rh_help_special_sub3" text="Puuvilla, viinirypäleet, oliivit &amp; Järjestelmäalustat (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="Puuvillakoneet kuluttavat jopa 55 hv raakapuuvillatonnia kohden poimintakaroihin ja pyöröpaalien puristamiseen. Rypäle- ja oliivikoneet mallintavat ravistintankojen ja puhaltimien vastusta. Jos käytät leveäraiteista 1 100 hv NEXAT-työkonealustaa NEXCO-puintimodulin kanssa, RH välittää koko moottoritehon saumattomasti kaikkien liitosten läpi ilman tehohäviöitä." />
+        <text name="rh_help_difficulty_title" text="13. Vaikeustilat ja asetukset" />
+        <text name="rh_help_difficulty_sub1" text="Vaikeustason esiasetukset ja fysiikkavalinnat (ESC → Peliasetukset)" />
+        <text name="rh_help_difficulty_1" text="Muokkaa realismia: Escape → Peliasetukset → Realistic Harvesting:&#10;- Moottoriraja &amp; tappiosakko: Pelihalli, Normaali (oletus) tai Realistinen.&#10;- Säädintila: Mukautuva (Ennakoiva) tai Konetason mukaan.&#10;- Laatu ja luokat: Pois, Vain analyysi tai Täysi (hinnat).&#10;- Anturien eteneminen: Realistinen eteneminen tai Vapaa telemetria.&#10;- Fysiikka: Nopeusrajoitin, Kosteus (Sisäinen / Ulkoinen synk.), Tappiot, Rikkakasvien vastus, Nopeussuoja rikkaruohoissa, Rinnetappiot, Kuluminen, Tyhjennysruuvin kuormitus ja Leikkuupöydän erilliskäynnistys." />
+        <text name="rh_help_difficulty_sub2" text="Tukkeutuminen, AI-säätö ja työjakson nollaus" />
+        <text name="rh_help_difficulty_2" text="Hienosäädä luotettavuus ja automaatio peliasetuksissa:&#10;- Syöttimen tukkeutuminen (4 vaihtoehtoa): Tila (Pois / Vain peruutus / Realistinen), Herkkyys (Matala / Normaali / Korkea), Syyt (Vain ylikuorma / Kaikki) ja Auto-hidastus (PÄÄLLÄ oletus).&#10;- AI-apulaisen säätö: Säilytä omat, Autokalibroi aina tai Pois käytöstä.&#10;- Auto-nollaus: Älykäs (Pelto / Kasvi), Vain kasvinvaihto tai Käsin (OShift+R).&#10;- Huom: T4 Auto-Trim ja Anti-Slug ovat oletuksena POIS ja säädetään Shift+K:ssa." />
+        <text name="rh_help_difficulty_sub3" text="HUD-näyttö, äänihälytykset, yksiköt ja moninpelisäännöt" />
+        <text name="rh_help_difficulty_3" text="Personoi käyttöliittymä Yleisasetuksissa (pelaajakohtainen):&#10;- HUD-näkyvyys, HUD-näyttötila (Kompakti 4 ruutua / Satomittari 8 ruutua), HUD Layout Variant (OEM Modern / Precision Card), ruudut ja Ohjeet.&#10;- Yksiköt: Metrinen (t/ha, t/h), Imperiaalinen tai Bushel.&#10;- Ylikuormahälytys: Älykäs (3 piippausta), Jatkuva tai Pois, sekä Äänenvoimakkuus (0–100 %).&#10;&#10;Moninpelissä kaikkia fysiikka-asetuksia hallitsee yksinomaan palvelimen ylläpitäjä." />
+        <text name="rh_help_quality_title" text="14. Viljan laatu &amp; vastaanoton luokitus" />
+        <text name="rh_help_quality_sub1" text="Neljä laatuluokkaa &amp; kasvimittarit" />
+        <text name="rh_help_quality_1" text="Korjattu vilja, juurikasvit, rypäleet ja oliivit arvioidaan fyysisillä laatukriteereillä:&#10;- Luokka 1 (+5 % hinta): puhdas, ehjä ja turvallisen kuiva (Roskat &lt;=1,8 %, Rikki &lt;=2,2 %, ylikosteus &lt;=0,5 %).&#10;- Luokka 2 (0 % vakio): normaali markkinalaatu (Roskat &lt;=3,8 %, Rikki &lt;=4,8 %, ylikosteus &lt;=2,5 %).&#10;- Luokka 3 (-8 %): selviä roskia, vaurioita tai kosteutta (Roskat &lt;=7,0 %, Rikki &lt;=9,0 %, ylikosteus &lt;=5,5 %).&#10;- Luokka 4 (-16 %): voimakkaasti likaantunut, vaurioitunut tai märkä erä.&#10;&#10;Mittarit mukautuvat automaattisesti: vilja (Roskat &amp; Rikki), juurikasvit (Multa &amp; Kolhiintuneet, ilman kosteutta myynnissä), rypäleet/oliivit (Lehdet &amp; Kolhiintuneet). Aseta 'Laatu ja luokat' (Pois / Vain analyysi / Täysi (hinnat)) ESC:ssä." />
+        <text name="rh_help_quality_sub2" text="Eräkohtainen sekoitus &amp; vastaanottokuitit" />
+        <text name="rh_help_quality_2" text="Laatu seuraa satoa tilavuuspainotettuna säiliöstä vaunuihin, siiloihin, juniin ja myyntipisteisiin. Puhtaan Luokan 1 ja likaisen Luokan 3 sekoitus antaa tarkan painotetun keskiarvon.&#10;&#10;Tarkista mikä tahansa erä jalan viljankosteusmittarilla (vilja, rypäleet, oliivit) tai maankosteussondilla (juurikasvit). Täysi (hinnat) -tilassa myyntipiste hyvittää tai vähentää automaattisesti, näyttää kuitin ja tallentaa neton Shift+J:hin." />
+        <text name="rh_help_quality_sub3" text="Urakkasuoja &amp; jalostettujen tuotteiden rajaus" />
+        <text name="rh_help_quality_3" text="Aktiivisten korjuu-urakoiden toimitukset on suojattu 3 kerroksella, jotta urakoista ei koskaan tule odottamattomia vähennyksiä tai bonuksia lainatulle viljalle. Jalostetut tehdastuotteet (puhdistettu/kuivattu vilja, jauhot, leikatut sokerijuurikkaat, pelletit, jäte) jätetään automaattisesti laadunseurannan ja vastaanottoluokituksen ulkopuolelle." />
+        <text name="rh_ui_card_engine_load" text="MOOTTORIN KUORMA" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-SÄÄTÖ" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (LUK.)" />
+        <text name="rh_ui_btn_save_profile" text="TALLENNA PROFIILI" />
+        <text name="rh_ui_btn_save_locked" text="TALLENNA (LUKITTU)" />
+        <text name="rh_msg_profile_saved" text="Tallennettu profiili: %s" />
+        <text name="rh_msg_profile_loaded" text="Ladattu profiili: %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="AI-apulaisen säätö" />
+        <text name="rh_setting_ai_tuning_long" text="Määrittää miten työntekijät ja Courseplay käsittelevät kalibrointia. 'Säilytä omat' pitää arvosi ja profiilit. 'Aina automaattinen' laskee tason mukaan. 'Pois käytöstä' estää muutokset." />
+        <text name="rh_setting_ai_tuning_keep" text="Säilytä omat" />
+        <text name="rh_setting_ai_tuning_auto" text="Autokalibroi aina" />
+        <text name="rh_setting_ai_tuning_disabled" text="Pois käytöstä" />
+        <text name="rh_crop_straw_windrow" text="Oljenkarho" />
+        <text name="rh_crop_grass_windrow" text="Ruohonkarho" />
+        <text name="rh_crop_drygrass_windrow" text="Heinänkarho" />
+        <text name="rh_crop_alfalfa_windrow" text="Mailasenkarho" />
+        <text name="rh_crop_clover_windrow" text="Apilankarho" />
+        <text name="rh_crop_maize_forage" text="Maissisäilörehu" />
+        <text name="rh_windrow_format" text="Karho: %s" />
+        <text name="rh_setting_enableTutorials" text="Opastusvihjeet" />
+        <text name="rh_setting_enableTutorials_long" text="Näytä opastavia vinkkejä puintityön aikana." />
+        <text name="rh_tut_welcome_msg" text="Tervetuloa Realistic Harvestingiin! Työnopeus säätyy dynaamisesti moottorin kuorman, viljan tiheyden ja leikkuupöydän mukaan. Avaa kalibrointipääte painamalla (Oikea Shift + K)." />
+        <text name="rh_tut_overload_title" text="Moottorin ylikuormitus" />
+        <text name="rh_tut_overload_msg" text="Moottori on ylikuormitettu! Ajonopeus hidastuu automaattisesti tukkeutumisen välttämiseksi. Nosta leikkuupöytää tai vähennä leikkuuleveyttä." />
+        <text name="rh_tut_loss_title" text="Suuri satotappio" />
+        <text name="rh_tut_loss_msg" text="Viljahävikki puimurin takana on kriittisen suuri! Avaa Oikea Shift + K tarkastaaksesi Erotuksen, Puhdistuksen ja Palautuksen, seuraa Neuvojan vihjeitä (Taso 3+) ja säädä roottoria, varstasiltaa, puhallinta ja seuloja." />
+        <text name="rh_tut_moisture_title" text="Suuri kasvuston kosteus" />
+        <text name="rh_tut_moisture_msg" text="Viljan kosteus on korkea tai sade on alkanut! Kostea biomassa lisää vastusta, moottorin kuormaa ja hävikkiä. Pui kuivalla säällä parhaan tuloksen saamiseksi." />
+        <text name="rh_tut_headland_title" text="Nopeusmuisti" />
+        <text name="rh_tut_headland_msg" text="Nostettaessa pöytä päisteessä puimuri muistaa työskentelynopeuden. Seuraavaan vetoon kiihdytys sujuu pehmeästi." />
+        <text name="rh_tut_upgrade_title" text="Puimurin päivitykset" />
+        <text name="rh_tut_upgrade_msg" text="Peruspuimurit toimivat puhtaasti mekaanisesti. Päivitä elektroniikka kaupassa tai korjaamolla: Taso 2 (Tappioanturit &amp; Laatukortti), Taso 3 (Kosteustelemetria &amp; Live Neuvoja +/-), Taso 4 (Strategiat, Auto-Trim &amp; Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="Interaktiivinen HUD" />
+        <text name="rh_tut_hud_drag_msg" text="Vapauta osoitin hiiren keskipainikkeella ja vedä HUD haluamaasi paikkaan vasemmalla painikkeella." />
+        <text name="rh_tut_trip_title" text="Peltolaskuri ja Lokikirja" />
+        <text name="rh_tut_trip_msg" text="Paina Oikea Shift + J nähdäksesi tilastot ja koneet. Pidä Oikea Shift + R 1 s nollataksesi!" />
+        <text name="rh_tut_chopper_title" text="Olkisilppurin Moottorikuorma" />
+        <text name="rh_tut_chopper_msg" text="Oljen silppuaminen kuluttaa 15-20% enemmän moottorin tehoa verrattuna karhottamiseen. Jos tarvitset tiheässä kasvustossa lisää työnopeutta, vaihda karhotukseen." />
+        <text name="rh_setting_wear_loss_short" text="Mekaaninen kulumishävikki" />
+        <text name="rh_setting_wear_loss_long" text="Mallintaa laitteiston kulumisesta johtuvaa jyvähävikkiä. Tylsät terät karistelevat tähkiä (jopa +3% hävikkiä ja +15% tehovastusta). Kuluneet varstat ja seulat hukkaavat puimatonta viljaa (jopa +3% hävikkiä)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: Puimakirja ja kartta" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: Nollaa lohkolaskuri (pidä)" />
+        <text name="rh_trip_reset_done" text="Peltolaskuri nollattu!" />
+        <text name="rh_tab_trip" text="Nykyinen lohko / Laskuri" />
+        <text name="rh_tab_trip_desc" text="Reaaliaikaiset tiedot puidusta määrästä, työstetystä pinta-alasta, keskisaannosta ja tappioista lohkolla." />
+        <text name="rh_tab_analytics" text="Tappioiden syyt &amp; Arviointikortti" />
+        <text name="rh_tab_analytics_desc" text="Tappioiden jakautuminen, kuljettajan tehokkuusluokitus ja ajotietokoneen ohjeet." />
+        <text name="rh_tab_fleet" text="Puimurit lohkolla" />
+        <text name="rh_tab_fleet_desc" text="Reaaliaikainen telemetria, läpäisyteho ja tila tilan kaikille leikkuupuimureille." />
+        <text name="rh_driver_parked" text="Ei kuljettajaa" />
+        <text name="rh_driver_cp_ai" text="Tekoäly (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="Palkattu apulainen" />
+        <text name="rh_driver_player" text="Pelaaja" />
+        <text name="rh_driver_idle_on" text="Joutokäynti" />
+        <text name="rh_field_yard" text="Tila / Piha" />
+        <text name="rh_field_format" text="Pelto %d" />
+        <text name="rh_fleet_throughput" text="Läpäisykyky" />
+        <text name="rh_fleet_wear_state" text="Koneen kuluma" />
+        <text name="rh_fleet_total_count" text="Puimureita yhteensä" />
+        <text name="rh_season_all_time" text="Kaikki kaudet (Koko historia)" />
+        <text name="rh_season_format" text="Kausi %d (Vuosi %d)" />
+        <text name="rh_season_current_suffix" text="[Nykyinen]" />
+        <text name="rh_col_status" text="Tila" />
+        <text name="rh_status_harvesting" text="Pui (aktiivinen)" />
+        <text name="rh_status_on_field_idle" text="Pellolla (joutokäynti)" />
+        <text name="rh_status_on_field_stopped" text="Pellolla (pysähdyksissä)" />
+        <text name="rh_status_in_transit" text="Tiellä / Siirtoajo" />
+        <text name="rh_status_in_cab" text="Miehitetty (Pelaaja)" />
+        <text name="rh_status_parked_yard" text="Pysäköity pihalle" />
+        <text name="rh_card_field_harvest" text="NYKYINEN PELTO JA KASVI" />
+        <text name="rh_field_number" text="Pellon numero" />
+        <text name="rh_trip_no_field" text="Pellon ulkopuolella" />
+        <text name="rh_crop_type" text="Kasvilaji" />
+        <text name="rh_harvested_area" text="Puitu pinta-ala" />
+        <text name="rh_clean_harvest" text="Puhdas sato" />
+        <text name="rh_average_yield" text="Keskisatoisuus" />
+        <text name="rh_card_loss_finances" text="TAPPIOT JA TALOUS" />
+        <text name="rh_loss_volume" text="Menetetty tilavuus" />
+        <text name="rh_loss_share" text="Tappioprosentti" />
+        <text name="rh_financial_loss" text="Taloudellinen tappio" />
+        <text name="rh_card_performance" text="SUORITUSKYKY JA AIKA" />
+        <text name="rh_avg_working_speed" text="Keskityönopeus" />
+        <text name="rh_avg_engine_load" text="Moottorin keskikuormitus" />
+        <text name="rh_session_duration" text="Puintiaika" />
+        <text name="rh_btn_reset_trip" text="Nollaa peltolaskuri" />
+        <text name="rh_causes_title" text="PUINTITAPPIOIDEN SYYT" />
+        <text name="rh_cause_speed" text="Nopeus ja puintikoneiston ylikuormitus" />
+        <text name="rh_cause_moisture" text="Kasvuston kosteus ja kaste" />
+        <text name="rh_cause_wear" text="Pöydän terien ja kelan kuluminen" />
+        <text name="rh_cause_slope" text="Pellon kaltevuus ja maastonmuodot" />
+        <text name="rh_scorecard_title" text="KULJETTAJAN TEHOKKUUSARVIOINTI" />
+        <text name="rh_rank_title_a" text="Luokka A: Ihanteellinen" />
+        <text name="rh_rank_desc_a" text="Tappiot alle 1,5%. Puimurin säädöt ja ajonopeus ovat täydellisesti tasapainossa." />
+        <text name="rh_rank_title_b" text="Luokka B: Hyväksyttävä" />
+        <text name="rh_rank_desc_b" text="Tappiot 1,5% ja 3,0% välillä. Pieni nopeuden tai varstasilan säätö suositeltavaa." />
+        <text name="rh_rank_title_c" text="Luokka C: Kohonneet tappiot" />
+        <text name="rh_rank_desc_c" text="Tappiot 3,0% ja 4,5% välillä. Laske nopeutta tai tarkista terien terävyys." />
+        <text name="rh_rank_title_d" text="Luokka D: Kriittiset tappiot" />
+        <text name="rh_rank_desc_d" text="Tappiot ylittävät 4,5%! Seulaston vakava ylikuormitus tai virheelliset säädöt." />
+        <text name="rh_guidance_title" text="AJOTIETOKONEEN SUOSITUKSET" />
+        <text name="rh_advice_perfect" text="Puinnin tehokkuus on optimaalinen. Kaikki parametrit ovat tasapainossa." />
+        <text name="rh_advice_speed" text="Tappiot johtuvat liiallisesta ajonopeudesta. Hidasta seulaston keventämiseksi." />
+        <text name="rh_advice_moisture" text="Korkea kosteus tai aamukaste lisää tappioita. Odota kuivumista tai hidasta." />
+        <text name="rh_advice_wear" text="Kuluneet terät tai varstat lisäävät tappioita. Huolla kone pajalla." />
+        <text name="rh_advice_slope" text="Sivukaltevuus kuormittaa seuloja epätasaisesti. Pienennä nopeutta rinteissä." />
+        <text name="rh_col_machine" text="Kone" />
+        <text name="rh_col_hours" text="Aktiivinen sadonkorjuuaika" />
+        <text name="rh_col_harvested" text="Puitu" />
+        <text name="rh_col_lost" text="Tappiot" />
+        <text name="rh_col_rank" text="Luokka" />
+        <text name="rh_fleet_no_combines" text="Puimureita ei löytynyt" />
+        <text name="rh_setting_autoreset_title" text="AUTOMAATTINOLLAUS LOHKOVAIHDOSSA" />
+        <text name="rh_setting_autoreset_desc" text="Arkistoi ja nollaa peltolaskurin automaattisesti siirryttäessä toiselle pellolle." />
+        <text name="rh_setting_autoreset_smart" text="Älykäs (Lohko / Kasvi)" />
+        <text name="rh_setting_autoreset_crop" text="Vain kasvin vaihtuessa" />
+        <text name="rh_setting_autoreset_disabled" text="Pois käytöstä (Manuaalinen)" />
+        <text name="rh_col_field" text="Pelto" />
+        <text name="rh_col_speed" text="Nopeus" />
+        <text name="rh_col_load" text="Kuormitus" />
+        <text name="rh_col_loss" text="Hävikki" />
+        <text name="rh_col_tank" text="Viljasäiliö" />
+        <text name="rh_col_area" text="Pinta-ala" />
+        <text name="rh_col_driver" text="Kuljettaja" />
+        <text name="rh_col_cutter" text="Leikkuupöytä" />
+        <text name="rh_col_throughput" text="Läpäisykyky" />
+        <text name="rh_col_yield" text="Satoisuus" />
+        <text name="rh_col_wear" text="Kuluminen" />
+        <text name="rh_efficiency_index" text="Tehokkuusluokka" />
+        <text name="rh_trip_footer_hint" text="Osamatkamittari seuraa puidun alan ja puhtaan viljan määrää nykyisellä pellolla. Nollattavissa milloin vain." />
+        <text name="rh_detail_area" text="Pellon kokonaispuitu pinta-ala" />
+        <text name="rh_detail_clean_grain" text="puhdasta viljaa" />
+        <text name="rh_detail_yield" text="Keskimääräinen sato puidulla alalla" />
+        <text name="rh_detail_throughput" text="Nykyinen puintiteho" />
+        <text name="rh_detail_lost_grain" text="hukattua viljaa" />
+        <text name="rh_detail_financial_loss" text="Satohävikistä aiheutuva taloudellinen tappio" />
+        <text name="rh_detail_speed" text="Puimurin keskimääräinen työnopeus" />
+        <text name="rh_tab_fields" text="Tilan Pellot" />
+        <text name="rh_tab_fields_desc" text="Yksityiskohtainen katsaus sadonkorjuusta, sadoista, hävikistä ja urakointitöistä lohkoittain." />
+        <text name="rh_card_field_yield" text="TUOTANTO &amp; SATO" />
+        <text name="rh_card_field_losses" text="HÄVIKKI &amp; LAATU" />
+        <text name="rh_fields_owned" text="Oma" />
+        <text name="rh_fields_contract" text="Urakka" />
+        <text name="rh_fields_no_data" text="Ei tallennettuja peltoja" />
+        <text name="rh_contract_tag" text="(Urakka)" />
+        <text name="rh_status_completed" text="Korjattu" />
+        <text name="rh_status_idle_yard" text="Tilalla (odottaa)" />
+        <text name="rh_field_transit" text="Matkalla / Ajo" />
+        <text name="rh_cause_none" text="Optimaalinen toiminta (ei hävikkiä)" />
+        <text name="rh_field_operations" text="Puintikerrat" />
+        <text name="rh_fields_nominal_area" text="Nimellispinta-ala" />
+        <text name="rh_status_in_progress" text="Käynnissä" />
+        <text name="rh_fields_harvested_area" text="Puitu ala" />
+        <text name="rh_ops_many" text="puintia" />
+        <text name="rh_loss_disabled" text="Simulaatio poistettu käytöstä" />
+        <text name="rh_loss_disabled_desc" text="Satohävikin simulaatio on poistettu käytöstä modin asetuksissa." />
+        <text name="rh_filter_active" text="Käytössä" />
+        <text name="rh_filter_all" text="Kaikki" />
+        <text name="rh_filter_sold" text="Myydyt" />
+        <text name="rh_status_sold" text="Myyty (Arkistoitu)" />
+        <text name="rh_field_sold" text="[Myyty]" />
+        <text name="rh_driver_sold" text="Poistettu käytöstä" />
+        <text name="rh_fleet_no_sold_combines" text="Ei myytyjä puimureita arkistossa" />
+        <text name="rh_fleet_total_count_active" text="Aktiiviset puimurit" />
+        <text name="rh_fleet_total_count_sold" text="Myydyt puimurit" />
+        <text name="rh_slopeloss_short" text="Rinnehäviöt" />
+        <text name="rh_slopeloss_long" text="Simuloi viljan kasautumista seulaston toiselle puolelle yli 4° rinteissä (jopa 5% häviö). Kytke pois poistaaksesi maaston kallistushäviöt." />
+        <text name="rh_weedload_short" text="Rikkakasvien vastus" />
+        <text name="rh_weedload_long" text="Mehevät ja sitkeät rikkakasvit kietoutuvat puintikelan ympärille lisäten moottorin kuormitusta (jopa +25%). Kytke pois estääksesi tehohäviöt." />
+        <text name="rh_unloading_load_short" text="Tyhjennysruuvin kuormitus" />
+        <text name="rh_unloading_load_long" text="Simuloi tyhjennysruuvin tai kuljettimen mekaanista tehontarvetta purun aikana (n. 7–10 % moottorin kuormituksesta) ja laskee työskentelynopeutta hieman ajon aikana purettaessa. Kytke pois käytöstä poistaaksesi kuormituksen." />
+        <text name="rh_grain_quality_mode_short" text="Laatu ja luokat" />
+        <text name="rh_grain_quality_mode_long" text="Seuraa epäpuhtauksia, vaurioituneita jyviä, rajapuintia ja laatuluokkia (1–4) viljalla, juureksilla, viinirypäleillä ja oliiveilla. Täysi tila muuttaa hintoja (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rh_grain_quality_off" text="Pois" />
+        <text name="rh_grain_quality_analytics" text="Vain analyysi" />
+        <text name="rh_grain_quality_full" text="Täysi (hinta)" />
+        <text name="rh_strategy_label" text="Strategia" />
+        <text name="rh_strategy_balanced" text="Tasapaino" />
+        <text name="rh_strategy_purity" text="Laatu" />
+        <text name="rh_strategy_throughput" text="Maks. teho" />
+        <text name="rh_quality_grade_title" text="Laatuluokka" />
+        <text name="rh_quality_class_1" text="Luokka 1" />
+        <text name="rh_quality_class_2" text="Luokka 2" />
+        <text name="rh_quality_class_3" text="Luokka 3" />
+        <text name="rh_quality_class_4" text="Luokka 4" />
+        <text name="rh_quality_impurity_short" text="Roska" />
+        <text name="rh_quality_cracked_short" text="Rikki" />
+        <text name="rh_quality_tailings_short" text="Palautus" />
+        <text name="rh_quality_dirt_short" text="Multa" />
+        <text name="rh_quality_bruise_short" text="Kolhut" />
+        <text name="rh_quality_leaves_short" text="Lehdet" />
+        <text name="rh_fleet_badge_mission" text="[Sopimus]" />
+        <text name="rh_fleet_badge_leased" text="[Vuokrattu]" />
+        <text name="rh_cause_settings" text="Koneen asetukset ja kalibrointi" />
+        <text name="rh_advice_settings" text="Pääasiallinen hävikki johtuu optimoimattomasta kalibroinnista. Säädä puintiväliä, kelan nopeutta ja seuloja nykyiselle kasville." />
+        <text name="rh_fuel_consumption" text="Polttoaineenkulutus" />
+        <text name="rh_fuel_used" text="Käytetty polttoaine" />
+        <text name="rh_net_margin" text="Nettokate" />
+        <text name="rh_tut_calib_warn_title" text="PUIMURIN SÄÄDÖT" />
+        <text name="rh_tut_calib_warn_msg" text="Puimuria ei ole vielä kalibroitu kasville %s! Paina Oikea Shift + K säätääksesi." />
+        <text name="rh_tut_calib_warn_params_msg" text="Epäoptimaaliset säädöt havaittu kasville %s (%s toleranssin ulkopuolella)! Tämä heikentää tehoa ja lisää hävikkiä. Paina Shift+K säätääksesi." />
+        <text name="rh_tut_calib_ok_title" text="OPTIMAALISET SÄÄDÖT VAHVISTETTU" />
+        <text name="rh_tut_calib_ok_msg" text="Kaikki puinti- ja puhdistusmekanismit on säädetty optimaaliseen toleranssiin kasville %s. Puimuri toimii huipputeholla!" />
+        <text name="rh_tut_weed_title" text="RIKKAKASVIEN VASTUS" />
+        <text name="rh_tut_weed_msg" text="Tiheä rikkakasvusto leikkuupöydän alla lisää leikkuu- ja puintivastusta (+15–25% kuormitus). Nopeus hidastuu automaattisesti tukkeutumisen estämiseksi." />
+        <text name="rh_tut_slope_title" text="RINNENHÄVIKKI" />
+        <text name="rh_tut_slope_msg" text="Rinteessä puitaessa seulat kallistuvat, jolloin vilja kasaantuu toiselle puolelle ja karkaa ruumenien mukana. Hidasta vauhtia rinteissä." />
+        <text name="rh_tut_wear_title" text="TERÄN JA PUINTIKONEISTON KULUMINEN" />
+        <text name="rh_tut_wear_msg" text="Kuluneet terälaput ja puintielementit lisäävät tehonkorkeutta ja varistavat jyviä pöydän edessä. Huolla kone korjaamolla." />
+        <text name="rh_field_progress" text="Sadonkorjuun edistyminen" />
+        <text name="rh_filter_owned" text="Omat" />
+        <text name="rh_filter_contracts" text="Sopimukset" />
+        <text name="rh_hud_style_title" text="HUD-näyttötila" />
+        <text name="rh_hud_style_desc" text="Valitse kompaktin yksirivisen telemetriapalkin (4 solua) ja laajennetun satomonitorin (8 solua massavirralla, keskisadolla, peltoprosentilla ja mittarilla) välillä." />
+        <text name="rh_hud_style_compact" text="Kompakti (4 solua)" />
+        <text name="rh_hud_style_expanded" text="Satomonitori (8 solua)" />
+        <text name="rh_hud_layout_title" text="HUD-asettelu" />
+        <text name="rh_hud_layout_desc" text="Valitse HUD-solujen visuaalinen asettelu: OEM Modern (yksiköt samalla rivillä kiinteällä peruslinjalla) tai Tarkkuuskortti (mikro-otsikot kunkin arvon yläpuolella)." />
+        <text name="rh_hud_layout_oem" text="OEM Modern (Rivi)" />
+        <text name="rh_hud_layout_card" text="Tarkkuuskortti (Otsikko ylhäällä)" />
+        <text name="rh_hud_hdr_load" text="KUORMA" />
+        <text name="rh_hud_hdr_loss" text="HÄVIKKI" />
+        <text name="rh_hud_hdr_speed" text="NOPEUS" />
+        <text name="rh_hud_hdr_moisture" text="KOSTEUS" />
+        <text name="rh_hud_hdr_weed" text="RIKKAR." />
+        <text name="rh_hud_hdr_productivity" text="VIRTAUS" />
+        <text name="rh_hud_hdr_yield" text="SATO" />
+        <text name="rh_hud_hdr_area_rate" text="TYÖTEHO" />
+        <text name="rh_hud_hdr_field" text="ALA" />
+        <text name="rh_hud_hdr_trip" text="KOK. MASSA" />
+        <text name="rh_hud_hdr_history" text="TYÖAIKA" />
+        <text name="rh_hud_hdr_power" text="TEHO" />
+        <text name="rh_hud_hdr_weed_drag" text="RIKKAR.VASTUS" />
+        <text name="rh_hud_hdr_throughput" text="LÄPÄISY" />
+        <text name="rh_hud_hdr_avg_yield" text="KESKISATO" />
+        <text name="rh_hud_hdr_volume" text="TILAVUUS" />
+        <text name="rh_ui_sub_forage_drum" text="Silppurirumpu RPM" />
+        <text name="rh_ui_sub_forage_feeder" text="Syöttötelojen nopeus" />
+        <text name="rh_ui_sub_forage_blower" text="Kiihdytinpuhallin RPM" />
+        <text name="rh_ui_sub_root_roller" text="Puhdistustelat RPM" />
+        <text name="rh_ui_sub_root_feeder" text="Nostokuljettimen nopeus" />
+        <text name="rh_ui_sub_root_blower" text="Puhdistuspuhaltimen nopeus" />
+        <text name="rh_ui_sub_cotton_spindle" text="Kara-rummun RPM" />
+        <text name="rh_ui_sub_cotton_doffer" text="Irrotusrummun RPM" />
+        <text name="rh_ui_sub_cotton_fan" text="Ilmakanavapuhallin RPM" />
+        <text name="rh_ui_sub_mechanical_calib" text="Mekaaninen kalibrointi" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: Käytä automaattisäätöä (Taso 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: Roottorin kierrokset (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: Roottorin kierrokset (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: Varstas / syöttö (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: Varstas / syöttö (-)" />
+        <text name="input_RH_FAN_INC" text="RH: Puhaltimen kierrokset (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: Puhaltimen kierrokset (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: Yläseula (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: Yläseula (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: Alaseula (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: Alaseula (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: Tavoitekuorma (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: Tavoitekuorma (-)" />
+        <text name="rh_warn_external_physics_override" text="Varoitus: ulkoinen modi on muokannut Realistic Harvestingin sisäisiä fysiikkafunktioita virallisen API:n ohi. Tämä voi aiheuttaa virheellisen moottorikuorman, nopeusrajoittimen jumiutumisen tai vääriä satotappioita. Poista käytöstä epäviralliset lisäosat." />
+        <text name="rh_warn_conflicting_combine_mod" text="Varoitus: Realistic Harvestingin rinnalla on ladattu toinen leikkuupuimurin realismi- tai nopeuden- ja kuormituksensäätömodi. Kahden puimurin fysiikkaohjaimen samanaikainen käyttö voi aiheuttaa ristiriitoja nopeusrajoituksissa, moottorin kuormituksessa ja satotappioissa. Pidä vain yksi käytössä tässä tallennuksessa." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: Syötön peruutus (pidä)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: Poista tukos (jalkaisin)" />
+        <text name="rh_setting_clog_mode_title" text="Puimurin tukkeutuminen" />
+        <text name="rh_setting_clog_mode_desc" text="Mallintaa ylikuorman, kosteuden ja rikkakasvien aiheuttamat tukokset. Vain peruutus: ohjaamosta; Realistinen: käsin leikkuupöydältä." />
+        <text name="rh_clog_mode_off" text="Pois" />
+        <text name="rh_clog_mode_reverse" text="Vain peruutus" />
+        <text name="rh_clog_mode_realistic" text="Realistinen (Peruutus + Jalan)" />
+        <text name="rh_setting_clog_sens_title" text="Tukosherkkyys" />
+        <text name="rh_setting_clog_sens_desc" text="Säätää kuinka nopeasti syöttöhäiriö kertyy raskaassa kuormituksessa." />
+        <text name="rh_clog_sens_low" text="Matala (0.6x)" />
+        <text name="rh_clog_sens_std" text="Normaali (1.0x)" />
+        <text name="rh_clog_sens_high" text="Korkea (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Tukoksen syyt" />
+        <text name="rh_setting_clog_factors_desc" text="Valitse aiheutuuko tukos vain äärimmäisestä ylikuormasta vai myös kosteudesta, rikkaruohoista ja säädöistä." />
+        <text name="rh_clog_factors_overload" text="Vain ylikuorma" />
+        <text name="rh_clog_factors_all" text="Kaikki (Kuorma + Kosteus &amp; Rikkaruohot)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Syöttö tukossa! Pysähdy täysin ja pidä RShift+B!" />
+        <text name="rh_clog_warn_blocked_foot" text="Syöttö tukossa! Poistu ohjaamosta ja puhdista pöydältä (RShift+C)!" />
+        <text name="rh_clog_warn_need_onfoot" text="Paha tukos! Poistu ohjaamosta ja puhdista tukos käsin leikkuupöydältä!" />
+        <text name="rh_clog_warn_stop_first" text="Pysäytä puimuri täysin ennen syötön peruutusta!" />
+        <text name="rh_clog_cleared_msg" text="Tukos poistettu!" />
+        <text name="rh_clog_onfoot_prompt" text="Pidä RShift+C puhdistaaksesi" />
+        <text name="rh_clog_cause_overload" text="Ylikuorma" />
+        <text name="rh_clog_cause_moisture" text="Korkea kosteus" />
+        <text name="rh_clog_cause_weeds" text="Rikkakasvit" />
+        <text name="rh_clog_cause_settings" text="Säädöt" />
+        <text name="rh_clog_cause_surge" text="Massapiikki" />
+        <text name="rh_hud_clog_slug" text="TUKOS" />
+        <text name="rh_hud_clog_slip" text="LUISTO" />
+        <text name="rh_hud_clog_jam" text="JUMISSA" />
+        <text name="rh_hud_clog_clear" text="AVAA" />
+        <text name="rh_tut_clog_title" text="SYÖTÖN TUKKEUTUMINEN" />
+        <text name="rh_tut_clog_msg" text="Ylikuormitus tai kosteus voi tukkia syötön. Pysähdy ja pidä Oikea Shift + B (Realistisessa tilassa puhdista jalkaisin: Oikea Shift + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Autom. hidastus tukkeutuessa (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Laskee ajonopeutta automaattisesti tukkeuman ylittäessä 65% täyden 100% jumiutumisen estämiseksi." />
+        <text name="rh_speed_governor_mode_short" text="Nopeudensäätimen tila" />
+        <text name="rh_speed_governor_mode_long" text="Valitsee, miten nopeudenrajoitin ohjaa puimuria: Mukautuva (Ennakoiva) skannaa jopa 9 m eteenpäin tasaista ajoa varten kaikilla koneilla, tai Konetason mukaan skaalaa vasteen reaktiivisesta T1-T2:sta ennakoivaan T3-T4:ään." />
+        <text name="rh_speed_governor_predictive" text="Mukautuva (Ennakoiva)" />
+        <text name="rh_speed_governor_tier_based" text="Konetason mukaan" />
+        <text name="rh_setting_weed_slowdown_title" text="Nopeussuoja rikkaruohoissa" />
+        <text name="rh_setting_weed_slowdown_desc" text="Laskee tavoitemoottorikuormaa pehmeästi (jopa -14 %) tiheissä rikkaruohoissa vakaan puinnin säilyttämiseksi." />
+        <text name="rh_clog_cab_prompt" text="Pida RShift+B peruuttaaksesi syoton" />
+        <text name="rh_clog_reversing_title" text="Syottoa peruutetaan..." />
+        <text name="rh_warn_detected_mod" text="Havaittu modi(t): %s" />
+        <text name="rh_warn_modified_functions" text="Muokattu toiminto(ja): %s" />
+        <text name="rh_moisture_source_title" text="Kosteuden lähde" />
+        <text name="rh_moisture_source_desc" text="Valitsee sadonkorjuun fysiikkaa ohjaavan kosteusjärjestelmän. Sisäinen (RH) käyttää 3-kerrosmallia (jyvä, korsi/kaste, maa) peltomikroilmastolla. Ulkoinen synkronointi lukee jyväkosteuden yhteensopivasta lähteestä." />
+        <text name="rh_moisture_source_native" text="Sisäinen (RH)" />
+        <text name="rh_moisture_source_external" text="Ulkoinen synkronointi" />
+        <text name="rh_probe_action_grain" text="Mittaa viljan kosteus (Pidä)" />
+        <text name="rh_probe_action_soil" text="Mittaa maan kosteus (Pidä)" />
+        <text name="rh_probe_adv_dew" text="Runsas kaste oljessa - vältä silppuamista" />
+        <text name="rh_probe_adv_optimal" text="Optimaalinen korjuukosteus" />
+        <text name="rh_probe_adv_tune" text="Kostea - säädä roottori ja seulat" />
+        <text name="rh_probe_adv_wait" text="Liian märkä - odota kuivumisikkunaa" />
+        <text name="rh_probe_aim_crop" text="Tähtää kasvustoon, puimuriin tai perävaunuun" />
+        <text name="rh_probe_fc_dry_at" text="Turvallinen klo" />
+        <text name="rh_probe_fc_rain_soon" text="Sadetta tulossa" />
+        <text name="rh_probe_fc_raining" text="Sataa" />
+        <text name="rh_probe_fc_ready" text="Valmis puitavaksi" />
+        <text name="rh_probe_fc_slow_dry" text="Kuivuu &gt; 18 h" />
+        <text name="rh_probe_fc_wetting" text="Kosteus nousee" />
+        <text name="rh_probe_field_prefix" text="Lohko" />
+        <text name="rh_probe_forecast_na" text="ei tiet." />
+        <text name="rh_probe_grain_function" text="Kädessä pidettävä viljankosteusmittari pystykasvustolle, puimureille ja peräkärryille." />
+        <text name="rh_probe_grain_name" text="Viljankosteusmittari" />
+        <text name="rh_probe_hud_grain_title" text="VILJANKOSTEUSMITTARI" />
+        <text name="rh_probe_hud_soil_title" text="MAANKOSTEUSSONDI" />
+        <text name="rh_probe_lbl_dew" text="Olki/Kaste" />
+        <text name="rh_probe_lbl_drag" text="Vannastaakka" />
+        <text name="rh_probe_lbl_limit" text="Raja &lt;=" />
+        <text name="rh_probe_lbl_range" text="Turva-alue" />
+        <text name="rh_probe_lbl_micro" text="Mikroilmasto" />
+        <text name="rh_probe_lbl_window" text="Ikkuna" />
+        <text name="rh_probe_micro_edge" text="Lohkon reuna" />
+        <text name="rh_probe_micro_hollow" text="Painanne (märkä)" />
+        <text name="rh_probe_micro_north" text="Pohjoisrinne" />
+        <text name="rh_probe_micro_open" text="Avoin pelto" />
+        <text name="rh_probe_micro_ridge" text="Harjanne (kuiva)" />
+        <text name="rh_probe_micro_south" text="Etelärinne" />
+        <text name="rh_probe_no_crop" text="Kasvustoa ei havaittu" />
+        <text name="rh_probe_soil_dry" text="Kuiva luja maa - helppo nostaa" />
+        <text name="rh_probe_soil_function" text="Käsisondi maan kosteudelle (juurekset) sekä karhojen ja paalien kosteudelle." />
+        <text name="rh_probe_soil_muddy" text="Mutainen! Suuri vastus &amp; tukkeutumisriski" />
+        <text name="rh_probe_soil_name" text="Maankosteussondi" />
+        <text name="rh_probe_soil_optimal" text="Optimaalinen maankosteus juurikaskorjuuseen" />
+        <text name="rh_probe_soil_sticky" text="Tahmea maa - avaa puhdistusturbiinit" />
+        <text name="rh_probe_soiltype_loam" text="Multamaa" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Savinen hieta" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Hietamaa" />
+        <text name="rh_probe_soiltype_silty_clay" text="Hiesusavi" />
+        <text name="rh_probe_topsoil" text="Pintamaanäyte" />
+        <text name="rh_probe_use_soil_probe" text="Juurikasvi: tarkista maasondilla" />
+        <text name="rh_probe_dew_damp" text="Kostea" />
+        <text name="rh_probe_dew_dry" text="Kuiva" />
+        <text name="rh_probe_dew_heavy" text="Runsas kaste" />
+        <text name="rh_probe_lbl_crop" text="Kasvi" />
+        <text name="rh_probe_lbl_limit_trend" text="Turvaraja / Trendi" />
+        <text name="rh_probe_lbl_location" text="Sijainti" />
+        <text name="rh_probe_unit_grain" text="JYVÄKOSTEUS" />
+        <text name="rh_probe_unit_soil" text="MAANKOSTEUS" />
+        <text name="rh_diag_cln_high_air" text="LIIAN KOVA PUHALLUS / PUHALLUSHÄVIKKI" />
+        <text name="rh_diag_cln_low_air" text="HEIKKO PUHALLUS / RUUMENMATTO" />
+        <text name="rh_diag_cln_tight" text="SEULAT AHTAALLA / PALAUTUS TÄYNNÄ" />
+        <text name="rh_diag_cln_wide" text="SEULAT AUKI / ROSKIA SÄILIÖSSÄ" />
+        <text name="rh_diag_optimal" text="OPTIMAALINEN" />
+        <text name="rh_diag_sep_over" text="YLIKIERROKSET / JYVÄRIKKO" />
+        <text name="rh_diag_sep_under" text="ALIPUINTI / TUKKEUTUMISRISKI" />
+        <text name="rh_diag_sep_wide" text="SUURI VÄLI / PUIMATTOMAT" />
+        <text name="rh_probe_badge_damp" text="KOSTEA" />
+        <text name="rh_probe_badge_dry" text="KUIVA" />
+        <text name="rh_probe_badge_grain" text="VILJA" />
+        <text name="rh_probe_badge_heavy_dew" text="RUNSAS KASTE" />
+        <text name="rh_probe_badge_muddy" text="MUTAINEN" />
+        <text name="rh_probe_badge_optimal" text="OPTIMAALINEN" />
+        <text name="rh_probe_badge_soil" text="MAA" />
+        <text name="rh_probe_badge_soil_only" text="VAIN MAA" />
+        <text name="rh_probe_badge_sticky" text="TAHMEA" />
+        <text name="rh_probe_badge_too_wet" text="LIIAN MÄRKÄ" />
+        <text name="rh_probe_src_bale" text="Paali" />
+        <text name="rh_probe_src_combine" text="PUIMURI" />
+        <text name="rh_probe_src_trailer" text="PERÄVAUNU" />
+        <text name="rh_probe_src_windrow" text="Karho" />
+        <text name="rh_probe_unit_crop" text="KASVUSTOKOSTEUS" />
+        <text name="rh_probe_unit_forage" text="REHUKOSTEUS" />
+        <text name="rh_probe_unit_windrow" text="KARHOKOSTEUS" />
+        <text name="rh_probe_unit_bale" text="PAALIKOSTEUS" />
+        <text name="rh_probe_empty_container" text="Säiliö on tyhjä" />
+        <text name="rh_probe_empty_hint" text="Sisällä ei ole korjattua viljaa näytteenottoon" />
+        <text name="rh_probe_no_stored_data" text="Ei kosteustietoja tälle kuormalle" />
+        <text name="rh_tut_ext_moisture_title" text="ULKOINEN KOSTEUSMODI HAVAITTU" />
+        <text name="rh_tut_ext_moisture_msg" text="Tässä tallennuksessa on aktiivinen ulkoinen kosteusmodi. Realistic Harvesting käyttää oletuksena omaa järjestelmäänsä; synkronoidaksesi viljan kosteuden ulkoisen modin kanssa valitse peliasetuksista Kosteuslähde -&gt; 'Ulkoinen synkronointi'." />
+        <text name="rh_tut_quality_title" text="VILJAN LAATU &amp; LUOKAT" />
+        <text name="rh_tut_quality_msg" text="Korjattu vilja, juurekset sekä rypäleet/oliivit luokitellaan luokkiin 1–4 (+5% / 0% / -8% / -16% myynnissä) ja sekoittuvat kärryissä ja siiloissa." />
+        <text name="rh_tut_strategies_title" text="KYTKETTY KALIBROINTI &amp; STRATEGIAT" />
+        <text name="rh_tut_strategies_msg" text="Roottori/varstasilta ja puhallin/seulat vaikuttavat toisiinsa. Tier 3 näyttää +/- vinkit; Tier 4 tuo Tasapaino, Laatu ja Maks. teho Auto-Trimillä." />
+        <text name="rh_tut_probe_title" text="KOSTEUS- &amp; LAATUMITTARI" />
+        <text name="rh_tut_probe_msg" text="Pidä hiiren vasenta painiketta mitataksesi kasvuston, säiliön, kärryn, siilon, maan tai karheen. Viljamittari näyttää myös Luokan, Roskat % ja Rikkoutuneet %." />
+        <text name="rh_tut_overdry_title" text="YLIKUIVUMISRISKI" />
+        <text name="rh_tut_overdry_msg" text="Kosteus laski turvarajan alle! Ylikuiva vilja rikkoutuu herkemmin. Laske roottoria tai avaa varstasiltaa Shift+K:ssa." />
+        <text name="rh_tut_sticky_soil_title" text="TAHMEA MÄRKÄ MAA" />
+        <text name="rh_tut_sticky_soil_msg" text="Märkä maa tarttuu juureksiin ja laskee Laatuluokkaa. Odota kuivempaa maata tai nosta puhallinta/teloja." />
+        <text name="rh_tut_contract_tier_title" text="URAKKAPUIMURI" />
+        <text name="rh_tut_contract_tier_msg" text="Vuokratuilla urakkapuimureilla on oma elektroniikkapaketti (Tier 1–4). Urakkavilja on suojattu bonuksilta ja sakoilta." />
+        <text name="rh_indep_launch_short" text="Leikkuupöydän erilliskäynnistys" />
+        <text name="rh_indep_launch_long" text="Erottaa leikkuupöydän kytkennän puimakoneiston käynnistyksestä itsenäistä ohjausta varten." />
+        <text name="rh_probe_disabled_title" text="Kosteusjärjestelmä pois käytöstä" />
+        <text name="rh_probe_disabled_badge" text="POIS" />
+        <text name="rh_probe_disabled_hint" text="Ota kosteussimulointi käyttöön peliasetuksissa" />
+        <text name="rh_map_layer_crop" text="Pintakosteus" />
+        <text name="rh_map_layer_soil" text="Maan kosteus" />
+        <text name="rh_map_crop_tier_1" text="Kuiva / Suotuisa" />
+        <text name="rh_map_crop_tier_2" text="Kohtalainen" />
+        <text name="rh_map_crop_tier_3" text="Kostea / Kaste" />
+        <text name="rh_map_crop_tier_4" text="Märkä" />
+        <text name="rh_map_crop_tier_5" text="Kyllästynyt" />
+        <text name="rh_map_soil_tier_1" text="Kuiva maa" />
+        <text name="rh_map_soil_tier_2" text="Optimaalinen maa" />
+        <text name="rh_map_soil_tier_3" text="Kostea maa" />
+        <text name="rh_map_soil_tier_4" text="Tahmea maa" />
+        <text name="rh_map_soil_tier_5" text="Mutainen / Kyllästynyt" />
+        <text name="rh_map_crop_hint" text="Näyttää peltojen pintakosteuden kasteen, sateen, pinnanmuotojen ja rinteiden mukaan." />
+        <text name="rh_map_soil_hint" text="Näyttää muokkauskerroksen kosteuden painanteissa ja rinteissä." />
+        <text name="rh_map_status_ready" text="Kartta ajan tasalla" />
+        <text name="rh_map_status_updating" text="Päivitetään karttaa... %d%%" />
+        <text name="rh_map_status_disabled" text="Kosteussimulointi on pois päältä peliasetuksissa." />
+        <text name="rh_map_status_external" text="Ulkoinen kosteuslähde käytössä; kartta näyttää oman säämallin ennusteen." />
+        <text name="rh_map_btn_refresh" text="Päivitä kartta" />
+        <text name="rh_map_probe_tip" text="Käytä käsimittareita pellolla tarkkojen prosenttilukujen mittaamiseen." />
+        <text name="rh_map_cond_dry" text="Olosuhteet: Kuiva &amp; Suotuisa" />
+        <text name="rh_map_cond_drying" text="Olosuhteet: Kuivuu aktiivisesti" />
+        <text name="rh_map_cond_dew" text="Olosuhteet: Pintakaste" />
+        <text name="rh_map_cond_rain" text="Olosuhteet: Sade / Kostuminen" />
+        <text name="rh_map_status_no_fields" text="Peltotietoja ei havaittu" />
+        <text name="rh_map_layer_fields" text="Omat pellot" />
+        <text name="rh_map_fields_hint" text="Näyttää todelliset kynnetyt rajat, yhdistetyt pellot, omat lohkot ja aktiiviset urakat." />
+        <text name="rh_map_fields_tip" text="Vie osoitin korostetun pellon päälle nähdäksesi alan, numerot ja viljelykasvit." />
+        <text name="rh_map_field_cat_single" text="Oma pelto" />
+        <text name="rh_map_field_cat_merged" text="Yhdistetyt pellot" />
+        <text name="rh_map_field_cat_custom" text="Kynnetty lohko" />
+        <text name="rh_map_field_cat_contract" text="Aktiivinen urakka" />
+        <text name="rh_map_inspector_title" text="PELTOTARKASTIN" />
+        <text name="rh_map_field_summary_title" text="Tilan yleiskatsaus" />
+        <text name="rh_map_fields_scanning" text="Skannataan peltoja... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d peltoa (%d yhdist.) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Vie osoitin korostetun pellon päälle nähdäksesi alan ja kasvit." />
+        <text name="rh_map_field_custom_fmt" text="Oma pelto #%d" />
+        <text name="rh_map_crop_state_ready" text="Kypsä" />
+        <text name="rh_map_crop_state_growing" text="Kasvaa" />
+        <text name="rh_map_crop_state_cut" text="Puittu" />
+        <text name="rh_map_crop_state_withered" text="Lakastunut" />
+        <text name="rh_map_crop_state_bare" text="Muokattu / Paljas" />
+        <text name="rh_map_status_initializing" text="Alustetaan karttaa..." />
+        <text name="rh_fields_contract_past" text="Päättynyt urakka" />
+        <text name="rh_status_ended" text="Päättynyt" />
+        <text name="rh_col_type" text="Tyyppi" />
+        <text name="rh_fields_open_details" text="Avaa tiedot" />
+        <text name="rh_fields_back_to_list" text="Takaisin listaan" />
+        <text name="rh_fields_crops_switcher" text="Kasvit:" />
+        <text name="rh_fields_card_straw" text="OLJET &amp; SIVUTUOTTEET" />
+        <text name="rh_fields_straw_status" text="Olkitila" />
+        <text name="rh_fields_straw_revenue" text="Olkikate" />
+        <text name="rh_fields_straw_collected" text="Kerätty massa" />
+        <text name="rh_fields_straw_pickup_area" text="Keräysala" />
+        <text name="rh_fields_straw_pickup_loss" text="Keräyshävikki" />
+        <text name="rh_fields_straw_state_collecting" text="Kerätään" />
+        <text name="rh_fields_straw_state_collected" text="Kerätty" />
+        <text name="rh_fields_straw_state_not_collected" text="Ei kerätty" />
+        <text name="rh_fields_straw_state_expected" text="Odotettu" />
+        <text name="rh_fields_straw_state_none" text="Ei olkea" />
+        <text name="rh_fields_straw_inline" text="+Olki %s" />
+        <text name="rh_fields_straw_badge_collected" text="Olki" />
+        <text name="rh_fields_card_composition" text="LOHKON KOOSTUMUS" />
+        <text name="rh_fields_comp_type" text="Geometriatyyppi" />
+        <text name="rh_fields_comp_merged" text="Yhdistetty klusteri (%d lohkoa)" />
+        <text name="rh_fields_comp_single" text="Yksittäinen palsta" />
+        <text name="rh_fields_comp_custom" text="Oma kynnetty palsta" />
+        <text name="rh_fields_comp_members" text="Sisällytetyt karttalohkot" />
+        <text name="rh_fields_comp_owner" text="Omistus" />
+        <text name="rh_fields_ops_log_title" text="LOHKON TYÖLOKI" />
+        <text name="rh_fields_op_harvest" text="Puinti" />
+        <text name="rh_fields_op_straw" text="Olki" />
+        <text name="rh_fields_no_ops" text="Ei tallennettuja töitä tälle kasville vielä" />
+        <text name="rh_fields_margin_split" text="Sato: %s  |  Olki: %s" />
+        <text name="rh_fields_loss_short_speed" text="Nopeus" />
+        <text name="rh_fields_loss_short_settings" text="Asetukset" />
+        <text name="rh_fields_loss_short_moisture" text="Kosteus" />
+        <text name="rh_fields_loss_short_wear" text="Kuluminen" />
+        <text name="rh_fields_loss_short_slope" text="Rinne" />
+        <text name="rh_fields_all_crops" text="Kaikki kasvit" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Arkistoitu" />
+        <text name="rh_fields_no_season_data" text="Ei tietoja tällä kaudella" />
+        <text name="rh_hud_clog_rev" text="PER" />
+        <text name="rh_status_parked_offbase" text="Pysäköity" />
+        <text name="rh_status_idle_offbase" text="Tyhjäkäynti" />
+        <text name="rh_probe_badge_overdry" text="LIIAN KUIVA" />
+        <text name="rh_probe_badge_frozen" text="JÄÄSSÄ" />
+        <text name="rh_probe_adv_overdry" text="Liian kuiva! Varisemis- ja särkymisriski - laske roottoria/puhallinta tai odota kastetta" />
+        <text name="rh_probe_soil_overdry" text="Rutikuiva maa - kovat kokkareet lisäävät vastusta ja vaurioittavat juureksia" />
+        <text name="rh_probe_soil_frozen" text="Jäätynyt maa! Korkea vastus ja vakava vaurioriski" />
+        <text name="rh_probe_fc_overdry" text="Liian kuiva - odota kastetta" />
+        <text name="rh_probe_fc_frozen" text="Jäässä - odota sulamista" />
+        <text name="rh_probe_fc_safe_at" text="Paras klo" />
+        <text name="rh_map_cond_overdry" text="Olosuhteet: Kuivuus / Liian kuiva" />
+        <text name="rh_map_cond_frozen" text="Olosuhteet: Pakkanen / Jäätynyt maa" />
+        <text name="rh_setting_tier_prog_title" text="Anturien eteneminen" />
+        <text name="rh_setting_tier_prog_desc" text="Määrittää, avaavatko elektroniikkatasot HUD-anturit (Realistinen: T2 tappiot ja varhaisvaroitus, T3 kosteus, sato, virtaus ja rikkaruohot) vai näkyvätkö ne aina (Vapaa telemetria)." />
+        <text name="rh_setting_tier_prog_realistic" text="Realistinen eteneminen" />
+        <text name="rh_setting_tier_prog_free" text="Vapaa telemetria" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Puinti" />
+        <text name="rh_oem_tab_settings" text="Aset." />
+        <text name="rh_oem_tab_systems" text="Järjest." />
+        <text name="rh_oem_tab_profiles" text="Profiilit" />
+        <text name="rh_oem_field" text="Pelto" />
+        <text name="rh_oem_no_field" text="Pelto --" />
+        <text name="rh_oem_crop" text="Kasvi" />
+        <text name="rh_oem_quick_settings" text="Nykyiset asetukset" />
+        <text name="rh_oem_edit" text="Muokkaa &gt;" />
+        <text name="rh_oem_straw" text="Olki" />
+        <text name="rh_oem_chopper" text="Silppuri" />
+        <text name="rh_oem_windrow" text="Karho (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Nopeus / Maks." />
+        <text name="rh_oem_speed_eff" text="Nop.teho" />
+        <text name="rh_oem_clogging" text="Tukos" />
+        <text name="rh_oem_reversing" text="Peruuttaa..." />
+        <text name="rh_oem_reverse_btn" text="Peruutus (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Suora purku vaunuun" />
+        <text name="rh_oem_bale" text="Paali" />
+        <text name="rh_oem_tank" text="Säiliö" />
+        <text name="rh_oem_tank_na" text="Ei säiliötä" />
+        <text name="rh_oem_preset_custom" text="Manuaali" />
+        <text name="rh_oem_preset_factory" text="Tehdas" />
+        <text name="rh_oem_change" text="Lista" />
+        <text name="rh_oem_dew" text="Kaste" />
+        <text name="rh_oem_soil" text="Maa" />
+        <text name="rh_oem_air" text="Ilma" />
+        <text name="rh_oem_dry_idx" text="Kuivuus" />
+        <text name="rh_oem_frost" text="Routa" />
+        <text name="rh_oem_monitor_work" text="Työmonitori" />
+        <text name="rh_oem_monitor_loss" text="Tappiomonitori" />
+        <text name="rh_oem_req_t2" text="Vaatii Tason 2" />
+        <text name="rh_oem_lbl_cal" text="Kal" />
+        <text name="rh_oem_lbl_env" text="Ymp" />
+        <text name="rh_oem_lbl_wear" text="Kul" />
+        <text name="rh_oem_lbl_load" text="Kuor" />
+        <text name="rh_oem_sep_label" text="Erottelu" />
+        <text name="rh_oem_cln_label" text="Puhdistus" />
+        <text name="rh_oem_wet_cap" text="Kostea!" />
+        <text name="rh_oem_manual" text="KÄSIN" />
+        <text name="rh_oem_moisture_3layer" text="Kosteus &amp; sää (3 kerrosta)" />
+        <text name="rh_oem_window" text="Kosteusasteikko" />
+        <text name="rh_oem_opt_short" text="Opt." />
+        <text name="rh_oem_forecast_18h" text="18h ennuste" />
+        <text name="rh_oem_fc_unavailable" text="Ei ennustetta" />
+        <text name="rh_oem_fc_optimal" text="Valmis puintiin" />
+        <text name="rh_oem_fc_raining" text="Sataa nyt" />
+        <text name="rh_oem_fc_rain_in" text="Sade alkaa" />
+        <text name="rh_oem_power_balance" text="Tehotasapaino" />
+        <text name="rh_oem_p_base" text="Perus" />
+        <text name="rh_oem_p_hdr" text="Pöytä" />
+        <text name="rh_oem_field_mech" text="Kallistus, rikkak. &amp; kuluminen" />
+        <text name="rh_oem_roll_pitch" text="Kallistus" />
+        <text name="rh_oem_wear_cutter" text="Pöydän kuluma" />
+        <text name="rh_oem_wear_thresher" text="Puimakoneen kul." />
+        <text name="rh_oem_wear_unit" text="Yksikön kuluma" />
+        <text name="rh_oem_filter_all" text="Kaikki" />
+        <text name="rh_oem_filter_crop" text="Nykyinen kasvi" />
+        <text name="rh_oem_no_profiles" text="Ei tallennettuja profiileja." />
+        <text name="rh_oem_load" text="Lataa" />
+        <text name="rh_oem_update" text="Päivitä" />
+        <text name="rh_oem_lock_t3_title" text="Telemetriapaketti vaaditaan (Taso 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Päivitä 3-kerroskosteutta, 18h ennustetta &amp; tehoa varten." />
+        <text name="rh_oem_proc_grain" text="Puinti" />
+        <text name="rh_oem_proc_forage" text="Silppuaminen" />
+        <text name="rh_oem_proc_root" text="Erottelu" />
+        <text name="rh_oem_proc_cotton" text="Karat" />
+        <text name="rh_oem_proc_grape" text="Ravistus" />
+        <text name="rh_oem_proc_olive" text="Lyöjät" />
+        <text name="rh_oem_status_opt" text="OPTIMAAL." />
+        <text name="rh_oem_status_frozen" text="JÄÄSSÄ" />
+        <text name="rh_oem_status_mud" text="MUTA" />
+        <text name="rh_oem_status_wet" text="MÄRKÄ" />
+        <text name="rh_oem_status_sticky" text="TAHMEA" />
+        <text name="rh_oem_status_damp" text="KOSTEA" />
+        <text name="rh_oem_status_clods" text="KOKKAR." />
+        <text name="rh_oem_status_dry" text="YLIKUIVA" />
+        <text name="rh_finance_quality_bonus" text="Viljan laatubonus" />
+        <text name="rh_finance_quality_penalty" text="Viljan laatuvähennys" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Laatuluokka" />
+        <text name="rh_quality_analytics_title" text="Kauden sadon laatu ja viljavarasto" />
+        <text name="rh_quality_elevator_impact" text="Laatubonus / -vähennys" />
+        <text name="rh_quality_graded_sales" text="%d luokiteltua toimitusta" />
+        <text name="rh_ui_btn_factory" text="Tehdas" />
+        <text name="rh_oem_badge_factory" text="TEHDAS" />
+        <text name="rh_oem_base_tick" text="Perus" />
+        <text name="rh_oem_advisor_t3" text="Neuvoja [T3]" />
+        <text name="rh_adv_optimal" text="Asetukset tasapainossa lohkolle" />
+        <text name="rh_adv_fan_up" text="Ruumen/roska korkea: lisää puhallinta" />
+        <text name="rh_adv_fan_dn" text="Puhallushäviö: laske puhallinta" />
+        <text name="rh_adv_rot_up" text="Alipuinti: lisää roottoria" />
+        <text name="rh_adv_rot_dn" text="Rikkijyvät: laske roottoria" />
+        <text name="rh_adv_conc_up" text="Jyvävaurio: avaa varstasiltaa" />
+        <text name="rh_adv_conc_dn" text="Puimattomat tähkät: kiristä varstasiltaa" />
+        <text name="rh_adv_up_open" text="Seulahäviö: avaa yläseulaa" />
+        <text name="rh_adv_up_close" text="Korkea paluu: sulje yläseulaa" />
+        <text name="rh_adv_lo_open" text="Korkea paluu: avaa alaseulaa" />
+        <text name="rh_adv_lo_close" text="Epäpuhtaus: sulje alaseulaa" />
+        <text name="rh_adv_root_fan_up" text="Paljon multaa: lisää ilmavirtaa" />
+        <text name="rh_adv_root_fan_dn" text="Liika häviö: laske ilmavirtaa" />
+        <text name="rh_adv_root_rot_up" text="Likaiset mukulat: nopeuta teloja" />
+        <text name="rh_adv_root_rot_dn" text="Kolhut: hidasta teloja" />
+        <text name="rh_adv_root_fdr_up" text="Lisää syöttövirtausta" />
+        <text name="rh_adv_root_fdr_dn" text="Hidasta syöttönopeutta" />
+        <text name="rh_adv_spec_rot_up" text="Poimimattomat: lisää ravistinta" />
+        <text name="rh_adv_spec_rot_dn" text="Murskaantuneet: vähennä ravistinta" />
+        <text name="rh_adv_spec_fan_up" text="Paljon lehtiä: lisää puhallinta" />
+        <text name="rh_adv_spec_fan_dn" text="Marjahäviö: laske puhallinta" />
+        <text name="rh_adv_spec_fdr_up" text="Nopeuta kuljetinta" />
+        <text name="rh_adv_spec_fdr_dn" text="Hidasta kuljetinta" />
+        <text name="rh_adv_forage_up" text="Nosta nopeutta biomassalle" />
+        <text name="rh_adv_forage_dn" text="Laske nopeutta tehon säästämiseksi" />
+        <text name="rh_probe_err_use_soil_probe" text="Juurikas: käytä maankosteussondia" />
+        <text name="rh_probe_adv_root_ok" text="Puhdas kuorma rajoissa" />
+        <text name="rh_probe_adv_root_dirt" text="Paljon multaa: lisää puhallinta / teloja" />
+        <text name="rh_probe_adv_root_bruise" text="Paljon kolhuja: hidasta teloja" />
+        <text name="rh_probe_adv_root_mixed" text="Tarkista ilmavirta ja telat" />
+        <text name="rh_probe_lbl_temp" text="Lämpötila" />
+        <text name="rh_probe_lbl_soil_type" text="Maalaji" />
+        <text name="rh_probe_scanning" text="MITATAAN..." />
     </texts>
 </l10n>

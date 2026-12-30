@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<handTool type="rhmMoistureProbe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/handTool.xsd">
+<handTool type="rhMoistureProbe" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/handTool.xsd">
     <storeData>
-        <name>$l10n_rhm_probe_grain_name</name>
+        <name>$l10n_rh_probe_grain_name</name>
         <functions>
-            <function>$l10n_rhm_probe_grain_function</function>
+            <function>$l10n_rh_probe_grain_function</function>
         </functions>
         <image>handTools/store_grainMoistureMeter.dds</image>
         <price>450</price>
@@ -17,13 +17,13 @@
 
     <base mass="0.45" canBeDropped="true" canBeSaved="true">
         <filename>handTools/grainMoistureMeter.i3d</filename>
-        <typeDesc>$l10n_rhm_probe_grain_name</typeDesc>
+        <typeDesc>$l10n_rh_probe_grain_name</typeDesc>
         <graphics node="graphics" lockFirstPerson="true"/>
         <handNode node="handNode"/>
         <firstPersonNode node="firstPersonNode"/>
     </base>
 
-    <rhmMoistureProbe mode="grain" scanDurationMs="1500" maxDistance="3.5" lcdNode="lcdTextNode" lidNode="grinderLid">
+    <rhMoistureProbe mode="grain" scanDurationMs="1500" maxDistance="3.5" lcdNode="lcdTextNode" lidNode="grinderLid">
         <sounds>
             <scan file="sounds/probe_grain_scan.ogg" loops="1" fadeIn="0.02" fadeOut="0.06" supportsReverb="false">
                 <volume indoor="0.72" outdoor="0.72" />
@@ -44,7 +44,7 @@
                 <lowpassCutoffFrequency indoor="20000.0" outdoor="20000.0" />
             </invalid>
         </sounds>
-    </rhmMoistureProbe>
+    </rhMoistureProbe>
 
     <i3dMappings>
         <i3dMapping id="graphics" node="0>0"/>

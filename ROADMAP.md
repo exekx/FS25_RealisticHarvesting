@@ -1,7 +1,6 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
-[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.5.5-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
-[![Next Cycle](https://img.shields.io/badge/next_cycle-v1.6.5.x-blue?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.6.0-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -19,10 +18,10 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Released (`main`)** | `v1.0.0.0` → `v1.6.5.5` (`2026-01-19` – `2026-12-22`) | Core load physics, calibration tablet, harvest analytics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope, 27 languages & Dedicated Server MP HUD fix | ✅ Released |
-| **Planned — Short-Term** | `v1.6.5.x` (Moisture Phase 2) | Tree-line shade microclimate, over-dry shatter loss, extended moisture analytics in Harvest Records | 📋 Planned |
-| **Planned — Mid-Term** | `v1.6.6+` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
-| **Planned — Major** | `v1.7.0+` (Next-Gen Threshing & Terrain) | Asymmetric sieve/tailings trade-offs, Tier 4 automation strategies, 3D/4D slope leveling & brand curves | 🔮 Planned |
+| **Released (`main`)** | `v1.0.0.0` → `v1.6.6.0` (`2026-01-19` – `2026-12-30`) | Core load physics, coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), clogging & reverse visuals, 3-layer moisture, hold-to-measure 3D probes, GPU LUT `RH Map`, Field Dossier, 3D gyroscope, pure `RH_*` architecture & 27 languages | ✅ Released |
+| **Planned — Short-Term** | `v1.6.6+` (Moisture Phase 2 — Remaining) | Tree-line / forest-belt shade microclimate scanner & extended moisture analytics in `Shift+J` | 📋 Planned |
+| **Planned — Mid-Term** | `v1.6.6+ / v1.7.0` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
+| **Planned — Major** | `v1.7.0+` (Profiles & Sieve Leveling) | Internal 3D/4D self-leveling shoe detection for rigid combines & brand/model flow curves | 🔮 Planned |
 
 ---
 
@@ -30,19 +29,17 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Priority | Milestone | Core Additions |
 | :---: | :--- | :--- |
-| **1** | **Moisture Engine Phase 2** | Tree/forest-belt shade scanner, over-dry brittle shatter loss, moisture analytics in `Shift+J` |
+| **1** | **Moisture Engine Phase 2 (Remaining)** | Tree/forest-belt shade scanner & extended moisture analytics in `Shift+J` |
 | **2** | **Visual Harvest Audit Maps (`Shift+J`)** | Recorded pass heatmaps for grain loss, engine overload, working speed drops & clogging incident pins |
-| **3** | **Asymmetric Threshing & Tier 4 AI (`v1.7.0`)** | Directional sieve/tailings recirculation trade-offs, rotor vs. straw/grain damage, 3 Tier 4 automation strategies |
-| **4** | **Model-Specific Profiles & Slope Leveling** | 3D/4D hillside self-leveling shoe detection, brand/model flow curves & drum inertia |
+| **3** | **Model-Specific Profiles & 3D/4D Slope Leveling (`v1.7.0+`)** | Internal 3D/4D hillside self-leveling shoe detection for rigid combines, brand/model flow curves & drum inertia |
 
-### Milestone 1: Moisture Engine Phase 2 (Microclimate & Over-Dry Physics)
-*Expanding the native moisture foundation into full field-edge microclimate shading, heat-shatter penalties, and historical moisture analytics.*
+### Milestone 1: Moisture Engine Phase 2 — Remaining Microclimate & Analytics
+*Over-dry shatter loss and frozen topsoil physics shipped in `v1.6.6.0`; the remaining items expand field-edge shading and historical reporting.*
 - [ ] **Tree-Line & Forest-Belt Shade Scanner:** Raycast/spatial canopy shade detection near tree lines and shelterbelts so shaded crop edges retain morning dew longer and dry more slowly than open sunlight.
-- [ ] **Over-Dry Shatter Loss:** When fragile crops (such as canola and cereals) drop well below equilibrium moisture (`< limit - 3%`) in afternoon heat, high rotor/reel speed triggers brittle header & threshing shatter losses.
 - [ ] **Moisture Analytics & Cost Breakdown:** Extended moisture history, wet-harvest loss tracking, and crop drying-window insights integrated into the `Shift+J` Harvest Records terminal.
 
 ### Milestone 2: Visual Harvest Audit & Field Telemetry Maps
-*Extending the `Shift+J` RLE gradient map engine from the 3-layer RH Map (moisture & real field boundaries) into real spatial post-harvest and live telemetry auditing.*
+*Extending the `Shift+J` GPU LUT map engine from the 3-layer RH Map (moisture & real field boundaries) into real spatial post-harvest and live telemetry auditing.*
 - [ ] **Live & Post-Harvest Pass Recording (`BitVectorMap` / `.grle`):** Compact per-savegame spatial bit-layer recording real cutter-width passes during active harvesting (`>= 2–3 m` step, zero hot-loop allocations, automatic overwrite on subsequent harvest or manual field/season clear).
 - [ ] **Multi-Layer Audit Overlays in `Shift+J`:** Switchable smooth-gradient heatmap layers on top of the interactive field map:
   1. *Grain Loss Map (%):* Highlights clean zones vs. excessive loss bands caused by moisture, slope, or miscalibration.
@@ -51,25 +48,14 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 - [ ] **Incident Pins & Cursor Diagnostics Inspector:** Interactive map markers at clogging/blockage and peak-loss coordinates, paired with hover readouts identifying the dominant cause at each point (moisture, slope, weeds, calibration, or overload).
 - [ ] **Multiplayer Delta Sync:** Lightweight active-pass synchronization so clients see live harvest audit overlays without full-map network transfers.
 
-### Milestone 3: Asymmetric Threshing Physics & Tier 4 Automation Strategies (`v1.7.0`)
-*Moving from symmetric deviation bands to realistic directional agricultural trade-offs: balancing grain loss against cleaning shoe load, sample cleanliness, and horsepower.*
-- [ ] **Directional Asymmetric Sieve & Cleaning Physics:**
-  - *Over-Opening Upper Chaffer / Sieves:* Keeps rear sieve grain loss near `0%`, but pushes excess MOG, chaff, and unthreshed ears into the **tailings / returns elevator** (`0–100%`), increasing processing power ($P_{process}$) and risking cleaning shoe choke in dense crops.
-  - *Under-Opening Sieves:* Produces a clean tank sample at the cost of steep exponential grain loss over the rear of the shoe.
-- [ ] **Rotor Speed & Aerodynamic Fan Trade-Offs:** Over-spinning guarantees kernel detachment while crushing straw and risking grain damage; under-spinning saves power and preserves straw swath quality at higher unthreshed-head risk. Excessive fan airflow blows light seeds (canola, oats, grass), while insufficient airflow compacts the chaff mat.
-- [ ] **Tier 4 (`Auto-Optimize Pro`) Automation Strategies:** Selectable strategy presets directly inside the `Shift+K` Calibration Terminal:
-  1. **Minimum Loss / Throughput:** Biases chaffer and rotor toward maximum capacity and minimal rear losses, accepting heavier tailings recirculation.
-  2. **Maximum Grain Cleanliness:** Tightens sieves and optimizes fan airflow for peak tank sample purity.
-  3. **Balanced / Fuel Economy:** Targets the efficiency center of the physical crop band for steady throughput and fuel economy.
-
-### Milestone 4: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling
+### Milestone 3: Model-Specific Profiles & Dynamic 3D/4D Slope Sieve Leveling (`v1.7.0+`)
 *Differentiating combine chassis capabilities and brand flow characteristics across vanilla and modded harvesters.*
 - [ ] **Internal 3D / 4D Sieve Leveling Detection:** Automatically detect rigid-chassis combines equipped with internal self-leveling cleaning shoes (beyond full-body/axle leveling already covered in `v1.6.5.4`) to mitigate internal sieve cascade up to each machine's physical inclination limit.
 - [ ] **Brand & Model Flow Curves:** Tailored moisture tolerance, drum inertia, and crop ingestion profiles mapped to individual combine architectures and modded machinery specs.
 
 ---
 
-## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.5.5`)
+## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.6.0`)
 
 ### Development Eras Summary
 
@@ -78,7 +64,8 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Era 1** | `v1.0.0.0` – `v1.3.2.0` | Jan – Feb 2026 | Core motor load physics, MP settings sync, Yield Monitor, mass-flow model & physical crop loss |
 | **Era 2** | `v1.4.0.0` – `v1.5.4.1` | Mar – Sep 2026 | `Shift+K` Calibration Terminal, 4 electronics tiers, ASABE power-balance model, NEXAT & 27-language handbook |
 | **Era 3** | `v1.6.0.0` – `v1.6.4.3` | Sep – Oct 2026 | `Shift+J` Harvest Records, fleet/field ledger, diurnal moisture, native `rhm_Cutter` spec & root/specialty crops |
-| **Era 4** | `v1.6.5.0` – `v1.6.5.5` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & MP HUD hotfix |
+| **Era 4** | `v1.6.5.0` – `v1.6.5.5` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & DS weather/HUD hotfix |
+| **Era 5** | `v1.6.6.0` | Dec 2026 | Coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), External Moisture API, GPU LUT `RH Map`, reverse animations/visuals & pure `RH_*` architecture |
 
 ---
 
@@ -191,15 +178,29 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 #### `v1.6.5.4` *(2026-12-19)*
 - [x] **Native 3-Layer Moisture & Microclimate Engine (`Grain`, `Straw/Dew`, `Soil`):** Unified `+4.0%` 3-zone Yellow -> Red balance, hopper & trailer tracking (`RHM_ContainerMoistureEvent`), `Built-in (RHM)` / `External Sync` toggle with integer `settings.xml` persistence, complete `OFF` enforcement, and active-intake-only combine moisture sensor.
-- [x] **Two Custom 3D Handheld Probes:** `RHM ProGrain M1` (grain/standing crop, ignores stubble) & `RHM TerraProbe S1` (soil, windrows & bales, filters non-crop heaps) with 1024px PBR textures, external binary `.i3d.shapes`, backlit 3D LCD readouts, custom 2D audio, and centered result popups.
+- [x] **Two Custom 3D Handheld Probes:** `Grain Moisture Meter` (grain/standing crop, ignores stubble) & `Soil Moisture Probe` (soil, windrows & bales, filters non-crop heaps) with 1024px PBR textures, external binary `.i3d.shapes`, backlit 3D LCD readouts, custom 2D audio, and centered result popups.
 - [x] **Fullscreen 3-Layer `RH Map` & `RHM_FieldScanner` (`Shift+J`):** `Surface Moisture`, `Soil Moisture`, and `My Fields` (merged clusters, custom plowed plots, active contracts) with smoothed native contours, event-driven updates, time-sliced baking, and two-phase load-screen prewarming.
 - [x] **Redesigned `Farm Fields` & In-Place `Field Dossier`:** Deduplicated cards, lifecycle statuses, `[Active Contract]` / `[Past Contract]` ownership separation, nested straw tracking, and synced MP field duration.
 - [x] **Universal 3D Body Gyroscope & Tramline Hysteresis:** Directional `Roll`/`Pitch` slope losses with hillside leveling detection (`AL`), `RHM_Api.getSlopeTelemetry`, and `9.0 m` look-ahead tramline hysteresis in `Adaptive (Look-Ahead)`.
 - [x] **Equilibrium Clogging, Multi-Crop Physics & UX Polish:** Equilibrium clogging curve, removed ground pile drop on reverse and made AI workers immune to clogging, reorganized ESC settings into thematic sections, delayed bunker accounting fix, sorghum/sunflower chopper scaling, `Independent Header Start`, consistent `Esc`/keybind closing (`#92`), post-AI stop telemetry reset fix (`#90`), isolated 2D text render state across all overlays, hardened MP streams & single-bit `dirtyFlag`, **13-page ESC Help Guide**, and **27-language terminology overhaul (`827` keys)**, plus GIANTS TestRunner compliance.
 
-#### `v1.6.5.5` *(2026-12-22)*
-- [x] **Dedicated Server / Remote MP Client Mini-HUD Hotfix:** Added `RHM_MoistureSystem.isNativeWeatherReady()` across all native weather queries to prevent `Weather.lua:903` crashes before network forecast sync completes, deferred MP client sensor seeding until forecast data arrives, removed sticky `isUpdating`/`isDrawing` latches in `src/main.lua` by hooking `FSBaseMission` directly, added a per-frame `_hudLayerDrawn` fallback in `RHM_RealisticHarvestManager`, aligned `RHM_DraggableHUD` pre-draw hook priority, nil-guarded `g_currentMission` in `RHM_SettingsManager:loadSettings`, and snapped/refreshed the live HUD in `rhmResetHUD`.
+#### `v1.6.5.5` *(2026-12-20)*
+- [x] Fixed missing Mini-HUD on Dedicated Servers and remote multiplayer clients (`isNativeWeatherReady()` forecast sync guard), removed sticky update/draw re-entry latches, and replaced the static `controlledHudHooked` fallback with per-frame `_hudLayerDrawn` checks.
 
 ---
 
-*Note: This roadmap is updated continuously as beta milestones ship and planned features move into active development.*
+### Era 5 — Coupled Physics, Grain Quality, OEM Terminal & Pure RH Architecture (Dec 2026)
+
+#### `v1.6.6.0` *(2026-12-30)*
+- [x] **Coupled 2-Stage Asymmetric Threshing & Tailings Return (`0–100%`):** Directional separation/cleaning/tailings trade-offs, subtle factory `Base` ticks (static green slider boxes removed), read-only `[FACTORY]` presets, `Factory` reset, and unified 4-tab OEM Terminal (`Harvest` / `Settings` / `Systems` / `Profiles`) with Tier 3+ live `+/-` Advisor (legacy Classic Tablet renderer & `terminalStyle` removed).
+- [x] **End-to-End Crop Quality & Elevator Grading (`Class 1–4`):** Volume-weighted tracking of Impurity, Damage, and Moisture across hoppers, trailers, silos, and trains (`+5% / 0% / -8% / -16%` tariffs in `Full (Pricing)` mode, 3-layer contract shielding, zero double-penalization with external moisture providers).
+- [x] **Tier 4 Automation Strategies, `Auto-Trim` & `Anti-Slug`:** `Balanced` / `Quality` / `Max Output` strategies, optional `Auto-Trim` (`±2%` deadband), and optional `Anti-Slug` throttling from `20%` clog (both OFF by default).
+- [x] **Over-Dry Shatter, Frozen Topsoil & Unloading Auger Load:** Brittle grain shatter/cracking below `minDry`, dry hardpan clod drag (`+0–28%`), frozen ground digging drag (`+0–50%` on root-crop `26.0 HP/m` share resistance), and unloading auger PTO load (`~7–10%`).
+- [x] **Official External Moisture Provider API (`RH_Api.registerMoistureProvider`):** Priority-sorted registry (`api > global > grain`), `ctx.moistureMode` filtering, channel protection for `soil`/`forage`, fail-fast error handling, and full developer guide.
+- [x] **8-Bit GPU LUT `RH Map` & Uniform Field Borders:** `255`-bin adaptive GPU LUT (`0` idle cost when closed, `500 ms` live updates when open), refreshed palettes, and uniform `2 m` (`4 m` on `4x+` maps) field borders.
+- [x] **Reverse Header/Feeder Animations, Visuals & Free Driving After Jam:** Reversed reels, augers, intake drums, and feeder chains with live-table full-width crop flow vs empty-table dust particles (`RH_CutterReverseEffect`), free wheel movement after the one-shot `100%` blockage stop (thresher & header stay locked until cleared), and hydraulic feeder reversal (`RShift+B` / OEM button) allowed while backing up at any reverse speed.
+- [x] **Realistic Clogging Rebalance, Pure `RH_*` Architecture & Polish:** Pure overload deadband raised to `>=103%`, `Sensor Progression`, `2`-mode Speed Governor (`Classic` removed), dynamic price-scaled electronics tiers (`±10/6/2/0%` AI variance), hold-to-measure 3D probes (**Grain Moisture Meter** & **Soil Moisture Probe**) + persistent multi-crop `< N / M >` silo scanner, single-source `modDesc.xml` version resolution, non-standard display-scaling HUD fixes, hardened MP/DS sync & spectator isolation, **14-page ESC Help Guide**, and **27 languages (`832` keys)**.
+
+---
+
+*Note: This roadmap is updated as releases ship and planned milestones move into development.*

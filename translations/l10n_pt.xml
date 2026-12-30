@@ -1,832 +1,837 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD e Visualização" />
-        <text name="input_RHM_OPEN_MENU" text="RH: Menu de calibração" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: Alternar HUD de colheita" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Alternar cursor do mouse" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Fechar notificação" />
-        <text name="rhm_hud_load" text="CARGA" />
-        <text name="rhm_hud_loss" text="PERDA" />
-        <text name="rhm_hud_moist" text="UMID" />
-        <text name="rhm_ai_settings_retained" text="Configurações manuais mantidas" />
-        <text name="rhm_ai_auto_tuned" text="Autoajustado" />
-        <text name="rhm_difficulty" text="Dificuldade" />
-        <text name="rhm_difficulty_motor" text="Potência do motor" />
-        <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Determina a física de carga do motor. Arcade = Desativado (sem sobrecarga), Normal = +35% de reserva, Realista = 100% física autêntica." />
-        <text name="rhm_difficulty_loss" text="Perda de colheita" />
-        <text name="rhm_difficulty_loss_short" text="Perda" />
-        <text name="rhm_difficulty_loss_long" text="Determina as perdas de colheita. Arcade = 0% (sem perdas), Normal = perdas padrão, Realista = perdas aumentadas (200%)." />
-        <text name="rhm_diff_1" text="Arcade" />
-        <text name="rhm_difficulty_long" text="Arcade: Sem sobrecarga nem perdas (puro vanilla). Normal: Física balanceada (+35%). Realista: Simulação pura (0%)." />
-        <text name="rhm_diff_2" text="Normal" />
-        <text name="rhm_diff_3" text="Realista" />
-        <text name="rhm_show_yield" text="Mostrar monitor de rendimento" />
-        <text name="rhm_show_yield_short" text="Mostrar rendimento" />
-        <text name="rhm_show_yield_long" text="Exibir a produtividade em tempo real no HUD (t/ha ou bu/ac)." />
-        <text name="rhm_yield_label" text="Rendimento" />
-        <text name="rhm_hud_short" text="Mostrar HUD" />
-        <text name="rhm_hud_long" text="Exibir informações de colheita" />
-        <text name="rhm_speedlimit_short" text="Limitador de velocidade" />
-        <text name="rhm_speedlimit_long" text="Regula automaticamente a velocidade de colheita conforme a carga do motor, densidade da cultura e largura da plataforma." />
-        <text name="rhm_croploss_short" text="Habilitar perda de colheita" />
-        <text name="rhm_croploss_long" text="Calcular perda de colheita quando sobrecarregado" />
-        <text name="rhm_show_speed_short" text="Mostrar velocidade" />
-        <text name="rhm_show_speed_long" text="Mostrar velocidade atual e recomendada no HUD" />
-        <text name="rhm_show_load_short" text="Mostrar carga do motor" />
-        <text name="rhm_show_load_long" text="Mostrar porcentagem de carga do motor no HUD" />
-        <text name="rhm_show_productivity_short" text="Mostrar produtividade" />
-        <text name="rhm_show_productivity_long" text="Mostrar rendimento (t/h) no HUD" />
-        <text name="rhm_show_croploss_short" text="Mostrar perda" />
-        <text name="rhm_show_moisture_short" text="Mostrar umidade" />
-        <text name="rhm_show_moisture_long" text="Mostrar porcentagem de umidade no HUD" />
-        <text name="rhm_moisture_enable_short" text="Impacto da humidade" />
-        <text name="rhm_moisture_enable_long" text="Simula maior resistência de debulha e perdas com palha húmida durante orvalho, chuva ou colheita húmida. Desative para colher sem penalizações de clima." />
-        <text name="rhm_ui_title_main" text="Calibração Colheitadeira" />
-        <text name="rhm_ui_page_settings" text="Configurações" />
-        <text name="rhm_ui_page_profiles" text="Perfis" />
-        <text name="rhm_ui_current_crop" text="Cultura Atual" />
-        <text name="rhm_ui_load" text="Carga do Motor" />
-        <text name="rhm_ui_loss" text="Perda" />
-        <text name="rhm_ui_fan_speed" text="Velocidade Ventoinha" />
-        <text name="rhm_ui_rotor_speed" text="Velocidade Rotor" />
-        <text name="rhm_ui_upper_sieve" text="Peneira Superior" />
-        <text name="rhm_ui_lower_sieve" text="Peneira Inferior" />
-        <text name="rhm_ui_feeder_speed" text="Folga do côncavo" />
-        <text name="rhm_ui_mode_auto" text="AUTO" />
-        <text name="rhm_ui_mode_manual" text="MANUAL" />
-        <text name="rhm_ui_btn_reset" text="REDEFINIR" />
-        <text name="rhm_ui_profile_create" text="NOVO PERFIL" />
-        <text name="rhm_ui_profile_save" text="SALVAR" />
-        <text name="rhm_ui_profile_load" text="CARREGAR" />
-        <text name="rhm_ui_profile_delete" text="EXCLUIR" />
-        <text name="rhm_ui_profile_name_placeholder" text="Nome do perfil..." />
-        <text name="rhm_hud_yield_label" text="REND" />
-        <text name="rhm_hud_load_label" text="CARGA" />
-        <text name="rhm_hud_loss_label" text="PERDA" />
-        <text name="rhm_loss_level_low" text="BAIXO" />
-        <text name="rhm_loss_level_med" text="MÉDIO" />
-        <text name="rhm_loss_level_high" text="ALTO" />
-        <text name="rhm_show_croploss_long" text="Mostrar porcentagem de perda no HUD" />
-        <text name="rhm_show_load_warn_short" text="Mostrar Avisos de Carga" />
-        <text name="rhm_show_load_warn_long" text="Mostrar avisos na tela quando a carga do motor atingir níveis críticos." />
-        <text name="rhm_overload_sounds_short" text="Áudio de Sobrecarga e Esforço" />
-        <text name="rhm_overload_sounds_long" text="Reproduzir sons de esforço, embreagem deslizante, embuchamento e reversão." />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Áudio da Cabine" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Física e Velocidade" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Ambiente e Campo" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Entupimento" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Controlos, IA e Viagem" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Unidades e Dicas" />
-        <text name="rhm_alarm_sounds_short" text="Alarme Sonoro de Sobrecarga" />
-        <text name="rhm_alarm_sounds_long" text="Modo do alarme sonoro na cabine com sobrecarga severa (105%+) ou perdas elevadas (&gt;5%)." />
-        <text name="rhm_alarm_mode_smart" text="Inteligente (3 bipes)" />
-        <text name="rhm_alarm_mode_continuous" text="Contínuo" />
-        <text name="rhm_alarm_mode_off" text="Desativado" />
-        <text name="rhm_sound_volume_short" text="Volume dos Sons" />
-        <text name="rhm_sound_volume_long" text="Ajusta o volume do alarme sonoro de sobrecarga na cabine." />
-        <text name="rhm_target_load" text="Carga Alvo" />
-        <text name="rhm_gui_title" text="Configurações da Colheitadeira" />
-        <text name="rhm_gui_crop" text="Cultura:" />
-        <text name="rhm_gui_none" text="NENHUMA" />
-        <text name="rhm_gui_btn_auto" text="AUTO" />
-        <text name="rhm_gui_btn_load_preset" text="Carregar Predefinição" />
-        <text name="rhm_gui_btn_save" text="Salvar Perfil" />
-        <text name="rhm_gui_btn_reset" text="Restaurar Padrão" />
-        <text name="rhm_gui_engine_load" text="Carga do Motor: %.0f%%" />
-        <text name="rhm_gui_loss" text="Perda: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Prévia de Perda: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="RShift+K para Fechar" />
-        <text name="rhm_gui_no_combine" text="Nenhuma Colheitadeira Selecionada" />
-        <text name="rhm_gui_not_init" text="Colheitadeira Não Inicializada" />
-        <text name="rhm_ui_drum_speed" text="Velocidade do Tambor" />
-        <text name="rhm_ui_roller_speed" text="Velocidade dos Rolos" />
-        <text name="rhm_ui_picker_speed" text="Velocidade do Recolhedor" />
-        <text name="rhm_ui_forage_fan" text="Velocidade do Soprador" />
-        <text name="rhm_ui_forage_drum" text="Tambor Picador" />
-        <text name="rhm_ui_forage_feeder" text="Rolos Alimentadores" />
-        <text name="rhm_ui_root_roller" text="Rolos de Limpeza" />
-        <text name="rhm_ui_root_feeder" text="Esteira Elevadora" />
-        <text name="rhm_ui_grape_shaker" text="Velocidade dos sacudidores" />
-        <text name="rhm_ui_olive_shaker" text="Velocidade dos batedores" />
-        <text name="rhm_ui_grape_conveyor" text="Velocidade da esteira" />
-        <text name="rhm_ui_grape_fan" text="Exaustores de limpeza" />
-        <text name="rhm_units_short" text="Unidades" />
-        <text name="rhm_units_long" text="Escolha o sistema de medição (velocidade, massa, área)" />
-        <text name="rhm_unit_metric" text="Métrico (km/h, t/h, ha)" />
-        <text name="rhm_unit_imperial" text="Imperial (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Imperial com bushels (mph, bu/h, ac)" />
-        <text name="rhm_reset" text="Restaurar configurações RH" />
-        <text name="rhm_loss_low" text="BAIXO" />
-        <text name="rhm_loss_med" text="MÉDIO" />
-        <text name="rhm_loss_high" text="ALTO" />
-        <text name="rhm_warning_turn_on_combine" text="Ligue a colheitadeira primeiro!" />
-        <text name="rhm_warning_turn_on_cutter" text="Ligue a plataforma de corte!" />
-        <text name="rhm_warn_overload_high" text="Colheitadeira sobrecarregada! Reduza a velocidade." />
-        <text name="rhm_warn_overload_critical" text="COLHEITADEIRA CRITICAMENTE SOBRECARREGADA! Perdas graves!" />
-        <text name="rhm_configuration_title" text="Sistemas Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Nível 1: Mecânico" />
-        <text name="rhm_package_sensor" text="Nível 2: Sensores de perdas" />
-        <text name="rhm_package_yield" text="Nível 3: Telemetria e umidade" />
-        <text name="rhm_package_opti" text="Nível 4: Auto-Otimização Pro" />
-        <text name="rhm_msg_req_level_4" text="Requer o pacote Auto-Otimização Pro (Nível 4) na loja." />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Otimização: colha alguns metros para iniciar o autoajuste!" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Otimização: ajustes calibrados para %s!" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Guia Realistic Harvesting" />
-        <text name="rhm_help_overview_title" text="1. Física de Carga do Motor &amp; Velocidade" />
-        <text name="rhm_help_overview_sub1" text="Balanço de potência: arrasto da máquina e processamento da cultura" />
-        <text name="rhm_help_overview_1" text="O Realistic Harvesting substitui as velocidades fixas de estilo arcade por um modelo físico de balanço de potência do motor em tempo real. A potência disponível do motor é distribuída dinamicamente por quatro cargas: perdas hidrostáticas da transmissão (8% em ceifeiras-debulhadoras de cereais, 10% em colhedoras de raízes), acionamento mecânico da cabeça de corte, energia de debulha ou picagem da cultura (afetada pela humidade e densidade) e resistência adicional provocada por ervas daninhas ou solo húmido. A percentagem de Carga do motor no HUD mostra a fração exata de potência utilizada neste momento." />
-        <text name="rhm_help_overview_sub2" text="Regulador inteligente de velocidade e três modos de controlo" />
-        <text name="rhm_help_overview_2" text="Ao entrar na lavoura, a máquina mantém velocidade segura. Em seguida, o regulador ajusta o avanço para manter a carga alvo (85-90%) sem exceder o limite da plataforma.&#10;&#10;Três modos disponíveis:&#10;- Adaptativo (Antecipação) (Recomendado): analisa até 9 m à frente e ignora falhas curtas.&#10;- Por nível: queda física nos níveis 1-2, Adaptativo nos níveis 3-4 e IA.&#10;- Clássico: limitação reativa." />
-        <text name="rhm_help_overview_sub3" text="Picador de palha vs. formação de leira" />
-        <text name="rhm_help_overview_3" text="Picar e espalhar palha consome bastantes cavalos de potência do motor, sobretudo em cereais densos ou húmidos. Se a ceifeira perder velocidade sob carga pesada, desliga o picador de palha usando a tecla padrão do jogo para deixar a palha em leira. Desacoplar o picador liberta potência substancial para a debulha e aumenta tipicamente a velocidade de trabalho em 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Arranque independente da cabeça de corte e resistência de ervas daninhas" />
-        <text name="rhm_help_overview_4" text="Quando o 'Arranque independente da cabeça' está ativado nas definições, ligar a ceifeira aciona apenas o cilindro/rotor de debulha — a cabeça de corte permanece desligada até a ligares separadamente (ao contratar um trabalhador IA, ambos ligam em conjunto). Isto permite embalar o cilindro ou esvaziar resíduos sem ceifar por acidente.&#10;&#10;Se a 'Carga de ervas daninhas' estiver ativa, as infestantes densas enrolam-se na barra de corte e no cilindro, aumentando o arrasto do motor e o risco de entupimento até os campos serem devidamente pulverizados ou mondados." />
-        <text name="rhm_help_hud_title" text="2. HUD Interativo &amp; Comandos" />
-        <text name="rhm_help_hud_sub1" text="Modo Compacto (4 células) vs. Monitor de produtividade (8 células)" />
-        <text name="rhm_help_hud_1" text="Dentro de uma ceifeira, o painel do HUD pode ser usado em dois formatos (alternáveis em ESC → Definições gerais → Layout do HUD):&#10;- Compacto (4 células): Carga do motor %, Perdas % (ou Velocidade sugerida), Humidade % (ou ritmo ha/h) e Produtividade (ou Débito).&#10;- Monitor de produtividade (8 células): mostra em simultâneo Carga do motor, Velocidade de trabalho, Produtividade, Débito, Humidade %, Perdas %, Ritmo de área (ha/h) e Densidade / Resistência de ervas daninhas — além de indicadores ao vivo de Entupimento % e Estado do solo quando aplicável." />
-        <text name="rhm_help_hud_sub2" text="Movimento, encaixe e células interativas (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="Podes reposicionar e interagir livremente com o HUD a partir da cabina:&#10;- Prime o botão do meio do rato (MMB) para desbloquear o cursor interativo sem pausar o jogo (prime MMB ou Esc para voltar ao controlo da câmara).&#10;- Arrasta o HUD com o botão esquerdo do rato (LMB) para qualquer zona do ecrã; ao aproximares da caixa de ajuda F1, do relógio superior direito ou das margens, encaixa-se magneticamente no lugar.&#10;- Clica em células individuais para alternar subvistas (ex.: t/h vs. l/h, ou Ervas % vs. Resistência %)." />
-        <text name="rhm_help_hud_sub3" text="Telemetria de entupimento, humidade e solo no HUD" />
-        <text name="rhm_help_hud_3" text="Durante a operação, o HUD avisa antes que um problema pare a máquina:&#10;- Surge um indicador de Entupimento do alimentador à medida que o material se acumula (fica amarelo aos 35% Aviso, laranja/vermelho aos 65% Embraiagem deslizante e alerta aos 100% Bloqueio).&#10;- A Humidade mostra a % de humidade do grão, humidade superficial da leira ou o estado do subsolo (Seco / Ótimo / Pegajoso / Lamacento) para colhedoras de raízes.&#10;- Ao levantar a cabeça de corte nas cabeceiras, a última leitura estável de produtividade é retida brevemente para evitar oscilações." />
-        <text name="rhm_help_hud_sub4" text="Porque máquinas antigas mostram traços (--%) em vez de números" />
-        <text name="rhm_help_hud_4" text="Se uma máquina básica mostrar '--%', é realismo intencional:&#10;- Nível 1 (Mecânico): sem sensores eletrônicos.&#10;- Nível 2 (Sensores de perdas): ativa perdas % no HUD.&#10;- Nível 3 (Telemetria) e Nível 4 (Auto-Otimização Pro): adicionam sensor de umidade." />
-        <text name="rhm_help_calibration_title" text="3. Terminal de calibração na cabina (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Afinação de ceifeiras Nível 1 e teclas físicas" />
-        <text name="rhm_help_calibration_main_text" text="Prime Shift Direito + K (RShift+K) dentro de uma ceifeira para abrir o Terminal de Calibração. As máquinas de Nível 1 são puramente mecânicas: as faixas verdes ótimas, os perfis guardados e os botões de IA estão bloqueados, pelo que o operador ajusta os parâmetros manualmente conforme a cultura e a carga do motor.&#10;&#10;Todos os controlos principais (RPM do rotor/cilindro, côncavo mm, RPM do ventilador de limpeza, crivos superior e inferior mm e Carga alvo %) também podem ser atribuídos a teclas, volantes ou joysticks no menu Controlos do FS25." />
-        <text name="rhm_help_calibration_rotor_sub" text="Nível 2–3: Zonas verdes ótimas, indicadores SEP / CLN e perfis guardados" />
-        <text name="rhm_help_calibration_rotor_text" text="Atualizar para o Nível 2 desbloqueia zonas ótimas em verde vivo em cada barra deslizante e a gravação de perfis por cultura:&#10;- Os indicadores ao vivo SEP (Separação) e CLN (Limpeza) no tablet mostram de imediato se o cilindro/côncavo ou o ventilador/crivos estão a causar perdas.&#10;- Usa [-] / [+] ou arrasta os controlos para as zonas verdes (que se deslocam automaticamente quando a humidade sobe), depois clica em 'SAVE PROFILE' (adiciona notas ou etiquetas opcionais) e gere as tuas configurações guardadas a qualquer momento no separador rolável 'PROFILES'.&#10;- O Nível 3 adiciona cartões ao vivo de Carga do motor, Eficiência e Perda prevista." />
-        <text name="rhm_help_calibration_presets_sub" text="Nível 4 Auto-Otimização Pro: ajuste em um clique" />
-        <text name="rhm_help_calibration_presets_text" text="O nível 4 libera o botão 'AUTO-AJUSTE' e o ajuste contínuo durante a colheita.&#10;&#10;O sistema recalibra rotor e ventilador a cada 2 segundos conforme umidade e ervas." />
-        <text name="rhm_help_calibration_nav_sub" text="Arrasto, encaixe e fecho limpo com Esc" />
-        <text name="rhm_help_calibration_nav_text" text="Tal como o HUD, o Terminal de Calibração pode ser arrastado pela barra superior e encaixado magneticamente abaixo do relógio superior direito.&#10;&#10;Prime Shift Direito + K (RShift+K) novamente ou Esc para fechar o tablet de forma limpa — Esc fecha apenas a janela de guardar perfil ou o próprio tablet sem abrir por baixo o menu de pausa do FS25." />
-        <text name="rhm_help_presets_title" text="4. Manual de Calibração de Culturas (RPM &amp; mm)" />
-        <text name="rhm_help_presets_sub1" text="Configurações Universais: Por que RPM e mm são idênticos em todas as ceifeiras" />
-        <text name="rhm_help_presets_1" text="No terminal de cabine (Shift Direito + K), todos os parâmetros são exibidos em unidades físicas reais: rotações por minuto (RPM) e folgas em milímetros (mm). Regra agronómica basilar: as regulações ideais para qualquer cultura são IDÊNTICAS em qualquer ceifeira-debulhadora, independentemente da potência do motor (de 300 a 800 cv) ou da largura da barra de corte! A biologia da espiga de trigo ou da maçaroca de milho não muda: o trigo exige sempre ~800 RPM no rotor/batedor e ~960 RPM na ventoinha, caso contrário o grão fica por debulhar ou é soprado com o rolão. A potência do motor e a largura da barra determinam apenas a velocidade de trabalho (km/h) e o fluxo (t/h), geridos automaticamente pelo RHM." />
-        <text name="rhm_help_presets_sub2" text="Cereais, milho, oleaginosas e leguminosas" />
-        <text name="rhm_help_presets_2" text="Para ceifeiras básicas (Tier 1) sem zonas verdes ativas, utilize estas referências de fábrica:&#10;&#10;- Trigo: Velocidade Rotor 780–820 RPM | Folga do côncavo 5–7 mm | Velocidade Ventoinha 940–980 RPM | Peneira Superior 14–15 mm | Peneira Inferior 6–8 mm.&#10;&#10;- Cevada: Rotor 780–820 RPM | Côncavo 6–8 mm | Ventoinha 980–1020 RPM | Peneira Sup. 14–15 mm | Peneira Inf. 7–9 mm (arestas rijas requerem ar enérgico).&#10;&#10;- Aveia: Rotor 680–720 RPM | Côncavo 5–7 mm | Ventoinha 730–770 RPM | Peneira Sup. 14–16 mm | Peneira Inf. 6–8 mm (cascas leves; ar &gt;850 RPM deita grão fora).&#10;&#10;- Milho: Rotor 310–350 RPM | Côncavo 28–32 mm | Ventoinha 930–970 RPM | Peneira Sup. 19–21 mm | Peneira Inf. 11–13 mm (ATENÇÃO: rotação mínima para não triturar carolos!).&#10;&#10;- Girassol: Rotor 340–380 RPM | Côncavo 23–27 mm | Ventoinha 730–770 RPM | Peneira Sup. 17–19 mm | Peneira Inf. 9–11 mm (debulha suave protege os capítulos secos).&#10;&#10;- Colza: Rotor 480–520 RPM | Côncavo 16–19 mm | Ventoinha 680–720 RPM | Peneira Sup. 8–10 mm | Peneira Inf. 3–5 mm (semente miúda; vento &gt;750 RPM sopra colheita).&#10;&#10;- Soja: Rotor 540–580 RPM | Côncavo 17–19 mm | Ventoinha 960–1000 RPM | Peneira Sup. 15–17 mm | Peneira Inf. 8–10 mm.&#10;&#10;- Ervilhas, Favas: Rotor 410–450 RPM | Côncavo 14–16 mm | Ventoinha 980–1020 RPM | Peneira Sup. 17–19 mm | Peneira Inf. 8–10 mm.&#10;&#10;- Arroz e Arroz agulha: Rotor 700–740 RPM | Côncavo 6–8 mm | Ventilador 1030–1070 RPM | Peneira superior 15–17 mm | Peneira inferior 6–8 mm (palha abrasiva e húmida).&#10;&#10;- Sorgo: Rotor 580–620 RPM | Côncavo 17–19 mm | Ventilador 1080–1120 RPM | Peneira superior 14–16 mm | Peneira inferior 7–8 mm (panículas densas exigem forte fluxo de ar para expelir a palha).&#10;&#10;- Sementes de prado: Rotor 780–820 RPM | Côncavo 4–6 mm | Ventoinha 430–470 RPM | Peneira Sup. 6–8 mm | Peneira Inf. 2–4 mm (fluxo mínimo!)." />
-        <text name="rhm_help_presets_sub3" text="Gadanheiras-trituradoras, colhedoras de raiz e máquinas especiais" />
-        <text name="rhm_help_presets_3" text="Para máquinas especializadas, Shift+K ativa os respetivos órgãos de trabalho:&#10;&#10;- Gadanheiras-trituradoras: Perdas de grão são nulas (0%). Silagem de milho — Acelerador 1300–1350 RPM, Tambor picador 1150–1170 RPM, Rolos alimentadores 470–500 RPM. Recolha de cordão (feno/palha) — Acelerador 1150–1200 RPM, Tambor 1070–1100 RPM, Rolos 450–470 RPM. Corte direto de erva — Acelerador 1230–1270 RPM, Tambor 1120–1140 RPM, Rolos 410–430 RPM. Choupo (aparas) — Acelerador 1350–1400 RPM, Tambor picador 1180–1200 RPM, Rolos de alimentação 380–400 RPM.&#10;&#10;- Colhedoras de raiz: Batata — Turbina 600–620 RPM, Rolos de limpeza 190–210 RPM, Esteira elevadora 300–320 RPM (protege tubérculos). Beterraba sacarina e vermelha — Turbina 630–650 RPM, Rolos 230–250 RPM, Tapete elevador 290–310 RPM. Cenouras — Turbina 620–640 RPM, Rolos 200–220 RPM, Esteira 300–310 RPM. Cebolas — Turbina 840–860 RPM, Rolos 200–220 RPM, Esteira 260–270 RPM.&#10;&#10;- Colhedoras de legumes: Feijão-verde (Green Beans) — Turbina de limpeza 700–720 RPM, Rotor debulhador 170–190 RPM, Elevador 280–300 RPM. Espinafre (Spinach) — Turbina 550–580 RPM, Tambor de corte 140–160 RPM, Elevador 270–290 RPM (colheita suave).&#10;&#10;- Algodão: Ventoinha 3600–3800 RPM, Fusos 210–230 RPM, Tambores 210–230 RPM.&#10;&#10;- Cana-de-açúcar: Extrator primário 1150–1200 RPM, Tambores picadores 180–200 RPM, Elevador 280–300 RPM.&#10;&#10;- Uvas: Sacudidores 450–470 RPM, Esteira 110–120 RPM, Exaustores 1250–1300 RPM.&#10;&#10;- Azeitonas: Sacudidores 540–560 RPM, Esteira 105–115 RPM, Exaustores 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Zonas de humidade da cultura e calibração em cultura húmida" />
-        <text name="rhm_help_presets_4" text="A humidade afeta a resistência à debulha e as perdas de grão em três zonas claras face ao limite seguro de cada cultura (ex.: 14.0% para trigo, 9.0% para colza, 15.0% para milho):&#10;- Zona Verde (até ao limite): cultura seca ótima; zero penalização por humidade e eficiência total.&#10;- Zona Amarela (+0.1% a +4.0% acima do limite): palha húmida aumenta a carga; ajustar os controlos para os alvos verdes deslocados reduz drasticamente as perdas à custa de maior carga do motor.&#10;- Zona Vermelha (&gt; +4.0% acima do limite ou chuva): cultura muito molhada; nem afinações ótimas eliminam toda a perda por humidade e o arrasto do motor sobe abruptamente.&#10;&#10;Regra prática ao colher grão húmido (entre 14–16%): aumenta a rotação do rotor (+50–80 RPM), sobe a rotação do ventilador (+30–50 RPM) e abre ligeiramente o crivo superior (+1–2 mm). Os tablets de Nível 2–4 deslocam as faixas verdes automaticamente." />
-        <text name="rhm_help_presets_sub5" text="Culturas adicionadas e mapas personalizados: Autodeteção" />
-        <text name="rhm_help_presets_5" text="1. Culturas moddadas pré-configuradas no RHM:&#10;&#10;- Centeio, Triticale, Espelta: afinar como trigo (Rotor 780–820 RPM, Côncavo 5–7 mm, Ventoinha 940–980 RPM, Peneiras 14/7 mm).&#10;&#10;- Trigo-sarraceno: Rotor 530–570 RPM, Côncavo 12–14 mm, Ventoinha 730–770 RPM, Peneiras 12/6 mm.&#10;&#10;- Milho-painço: Rotor 780–820 RPM, Côncavo 5–7 mm, Ventoinha 850–890 RPM, Peneiras 14/7 mm.&#10;&#10;- Linho, Mostarda: Rotor 830–870 RPM, Côncavo 14–16 mm, Ventoinha 780–820 RPM, Peneiras 9/4 mm.&#10;&#10;- Papoila: Rotor 430–470 RPM, Côncavo 12–14 mm, Ventoinha 430–470 RPM, Peneiras 7/3 mm (microssementes!).&#10;&#10;- Cânhamo: Rotor 630–670 RPM, Côncavo 12–14 mm, Ventoinha 830–870 RPM, Peneiras 14/7 mm.&#10;&#10;- Cártamo: como girassol (Rotor 340–380 RPM, Ventoinha 730–770 RPM, Peneiras 18/10 mm).&#10;&#10;- Trevo / Gramíneas: Rotor 780–820 RPM, Côncavo 4–6 mm, Ventoinha 430–470 RPM, Peneiras 7/3 mm.&#10;&#10;- Luzerna (silagem): Soprador ~1250, Tambor ~1130, Rolos ~420 RPM.&#10;&#10;2. Autodeteção de culturas desconhecidas: O RHM lê a densidade do grão e a presença de palha no mapa. Regra das 4 famílias (Tier 1): cereais com palha = trigo; sementes finas = colza; leguminosas = ervilhas; ervas = vento no mínimo. No Tier 2–4, a zona verde calcula-se automaticamente." />
-        <text name="rhm_help_trip_title" text="5. Dossiê de campo, viagem e análise da frota (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Centro analítico de 5 separadores (na cabina e a pé)" />
-        <text name="rhm_help_trip_1" text="Prime Shift Direito + J (RShift+J) a qualquer momento — tanto dentro da ceifeira como a pé — para abrir o Centro Analítico (prime RShift+J de novo ou Esc para fechar). Na cabina são mostrados 5 separadores (ou 4 separadores agrícolas a pé):&#10;1. Viagem atual (odómetro dentro da ceifeira)&#10;2. Campos da fazenda e Dossiê de campo&#10;3. Frota de ceifeiras (telemetria ao vivo de todas as máquinas)&#10;4. Análise da época (resumos anuais e por cultura)&#10;5. 'RH Map' (mapa interativo de humidade e limites digitalizados)." />
-        <text name="rhm_help_trip_sub2" text="Viagem atual, 5 causas de perda e reinício rápido (RShift+R)" />
-        <text name="rhm_help_trip_2" text="Dentro de uma ceifeira, Viagem atual regista a área colhida (ha), peso líquido (t), combustível gasto (L), tempo de trabalho, produtividade (t/ha), prejuízo financeiro e nota de eficiência do operador de [A] (melhor) a [D]. Cinco barras de diagnóstico detalham as causas exatas das perdas: Velocidade/Sobrecarga, Definições de calibração, Humidade, Desgaste da barra de corte e Inclinação do campo.&#10;&#10;Mantém premido Shift Direito + R (RShift+R) durante 1 segundo na cabina para reiniciar o contador e arquivar a passagem, ou usa 'Reinício automático de viagem' (Inteligente / Mudança de cultura / Manual) nas definições de ESC." />
-        <text name="rhm_help_trip_sub3" text="Campos da fazenda redesenhado e Dossiê de campo integrado" />
-        <text name="rhm_help_trip_3" text="O separador Campos da fazenda apresenta uma linha limpa por campo ou conjunto de campos fundidos (sem linhas duplicadas de culturas ou palha), com filtros de Propriedade (Todos / Próprios / Contratos), Estado (Em curso / Pronto / Em crescimento / Colhido) e Época/Total.&#10;&#10;Prime X (ou 'Abrir campo') em qualquer linha para abrir o Dossiê de campo detalhado: vê a área real digitalizada, separadores de culturas se várias culturas partilharem a parcela fundida, um cartão dedicado à Palha (estado, margem, massa recolhida), 5 barras de causas de perda, composição da parcela e um Registo de operações máquina a máquina." />
-        <text name="rhm_help_trip_sub4" text="Frota de ceifeiras e análise plurianual de épocas" />
-        <text name="rhm_help_trip_4" text="A Frota de ceifeiras permite-te inspecionar cada máquina da tua exploração em tempo real a partir de qualquer lugar — localização ativa (Campo # ou Estacionada na base), velocidade, carga do motor, débito (t/h), nível do depósito de grão, desgaste da cabeça de corte e nível de eletrónica.&#10;&#10;Análise da época agrega o desempenho plurianual da exploração, as principais culturas colhidas e estatísticas totais de perdas ao longo das épocas." />
-        <text name="rhm_help_croploss_title" text="6. Perdas de colheita &amp; Diagnóstico de causas" />
-        <text name="rhm_help_croploss_sub1" text="Deduções físicas no depósito e comportamento da leira de palha" />
-        <text name="rhm_help_croploss_1" text="As perdas no Realistic Harvesting são totalmente físicas: o grão por debulhar ou soprado para fora é deduzido diretamente do rendimento que entra no depósito em vez de ser apenas um número fictício. Exceder a carga ótima ou cortar mal afinado reduz visivelmente a tonelagem colhida.&#10;&#10;Quando o modo de leira de palha está ativo, o grão não separado sai pela traseira para a leira; em ensiladoras e colhedoras de algodão, a perda de debulha é 0% porque toda a biomassa é colhida." />
-        <text name="rhm_help_croploss_sub2" text="Cinco fatores principais de perda e como os minimizar" />
-        <text name="rhm_help_croploss_2" text="Todas as perdas são registadas em 5 causas mostradas em Shift+J:&#10;1. Velocidade e sobrecarga: forçar a carga do motor acima de 85–95% sobrecarrega a separação e os crivos.&#10;2. Definições de calibração: rotor, côncavo, ventilador ou crivos fora da zona verde partem o grão ou sopram grãos limpos pela traseira.&#10;3. Humidade da cultura: colher acima do limite seguro na zona Amarela ou Vermelha faz a palha húmida reter grão.&#10;4. Desgaste da barra de corte: lâminas gastas debulham espigas na cabeça de corte — repara as cabeças regularmente.&#10;5. Inclinação do campo: inclinação lateral (&gt;4°) empurra o material para um lado da caixa de crivos, reduzindo a separação." />
-        <text name="rhm_help_croploss_sub3" text="Alarme de sobrecarga na cabina e diagnóstico no ecrã" />
-        <text name="rhm_help_croploss_3" text="Quando a carga do motor ultrapassa 95% ou as perdas sobem abruptamente, o terminal da cabina emite um alarme de sobrecarga. No modo recomendado 'Buzina inteligente', emite três bipes breves com 18 segundos de intervalo para alertar sem ruído constante.&#10;&#10;Ao ouvir o alarme, reduz a velocidade, verifica as tuas zonas de calibração em Shift+K (especialmente SEP/CLN), confere a % de entupimento ou desliga o picador de palha para recuperar reserva de potência." />
-        <text name="rhm_help_upgrades_title" text="7. Pacotes de eletrónica (Tiers 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Quatro níveis de eletrónica no concessionário e oficina" />
-        <text name="rhm_help_upgrades_1" text="Cada colheitadeira pode receber pacotes na loja ou oficina:&#10;- Nível 1 'Mecânico' (0 €)&#10;- Nível 2 'Sensores de perdas' (3.500 €)&#10;- Nível 3 'Telemetria e umidade' (8.500 €)&#10;- Nível 4 'Auto-Otimização Pro' (15.000 €)" />
-        <text name="rhm_help_upgrades_sub2" text="Nível 1 (Mecânico) vs Nível 2 (Sensores de perdas)" />
-        <text name="rhm_help_upgrades_2" text="As ceifeiras de Nível 1 não têm sensores eletrónicos: o HUD mostra '--%' para perdas e humidade, as zonas verdes nos controlos de Shift+K ficam ocultas e os trabalhadores IA cometem grandes erros de afinação (até ±18%).&#10;&#10;O Nível 2 (€3,500) instala sensores piezoelétricos de perda nos crivos (Perdas % ao vivo no HUD), revela zonas verdes ótimas em todos os controlos de Shift+K, desbloqueia memória de culturas 'SAVE PROFILE' / 'PROFILES' e reduz o erro de calibração da IA para ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Nível 3 (Telemetria) e Nível 4 (Auto-Otimização Pro)" />
-        <text name="rhm_help_upgrades_3" text="Nível 3 (8.500 €): sensor de umidade, telemetria completa e erro IA ±4%.&#10;&#10;Nível 4 (15.000 €): 'AUTO-AJUSTE', correção a cada 2 s e 0% erro IA." />
-        <text name="rhm_help_ai_workers_title" text="8. Trabalhadores contratados &amp; Pilotos automáticos" />
-        <text name="rhm_help_ai_workers_sub1" text="Controlo de velocidade do motor e imunidade a entupimentos da IA" />
-        <text name="rhm_help_ai_workers_1" text="Os trabalhadores IA contratados e pilotos automáticos de campo são governados automaticamente pelo controlador de carga do motor da ceifeira para que deixem de atravessar campos a velocidades irrealistas com perdas enormes. O regulador mantém os ajudantes numa faixa produtiva de 85–95% de carga e abranda-os automaticamente se as perdas ultrapassarem o limite alvo da tua exploração.&#10;&#10;Para manter os ajudantes automáticos fiáveis sem vigilância, os trabalhadores IA são imunes ao entupimento do alimentador." />
-        <text name="rhm_help_ai_workers_sub2" text="Competência do trabalhador: efeito do nível da máquina" />
-        <text name="rhm_help_ai_workers_2" text="A precisão do trabalhador depende do nível: Nív. 1 ±18%, Nív. 2 ±10%, Nív. 3 ±4%, Nív. 4 (Auto-Otimização Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Manter afinações do jogador &amp; Descarga em andamento" />
-        <text name="rhm_help_ai_workers_3" text="Se afinou a máquina em Shift+K ou guardou um perfil, veja as opções: o parâmetro «Afinações dos ajudantes» vem por defeito em «Manter as minhas». Neste modo, o empregado nunca mexe nas suas regulações. «Ajuste automático» recalcula consoante a máquina e «Desativado» proíbe qualquer alteração. A descarga em andamento para reboques é feita normalmente sem parar a ceifeira." />
-        <text name="rhm_help_moisture_title" text="9. Sistema de humidade de 3 camadas e meteorologia" />
-        <text name="rhm_help_moisture_sub1" text="Três camadas físicas de humidade independentes" />
-        <text name="rhm_help_moisture_1" text="O Realistic Harvesting simula três canais distintos de humidade em simultâneo:&#10;1. Humidade interna do grão / cultura (%): humidade interior da semente que muda lentamente ao longo do dia e do tempo, determinando a secagem segura e a energia de debulha.&#10;2. Humidade superficial (orvalho, palha e leiras): reage depressa ao orvalho da manhã/noite e à chuva — a palha húmida enrola facilmente e reduz a separação mesmo quando o grão está quase seco.&#10;3. Humidade do subsolo (Seco / Ótimo / Pegajoso / Lamacento): regula a resistência de tração nas colhedoras de raízes e acompanha a velocidade de secagem do campo." />
-        <text name="rhm_help_moisture_sub2" text="Ciclo diurno de secagem, chuva e microclima do campo" />
-        <text name="rhm_help_moisture_2" text="A humidade evolui suavemente ao longo das 24 horas e pelo terreno:&#10;- Noite e madrugada (03:00–08:30): o orvalho aumenta a humidade superficial e a humidade da cultura.&#10;- Janela solar diurna (11:30–18:30): o vento e a luz solar secam o grão e a palha até à Zona Verde ótima.&#10;- Terreno e tipo de solo: encostas norte sombreadas, baixas húmidas e solos argilosos pesados retêm humidade mais tempo do que cumes soalheiros ou parcelas arenosas.&#10;- Chuva: a humidade dispara acima de 22%, tornando a colheita de cereais pesada, com muitas perdas e propensa a entupimentos." />
-        <text name="rhm_help_moisture_sub3" text="Física de humidade nas zonas Verde, Amarela e Vermelha" />
-        <text name="rhm_help_moisture_3" text="Consoante o quanto a humidade esteja acima do limite seguro da cultura:&#10;- Zona Verde (até ao limite seguro): procura normal de potência e sem perda por humidade.&#10;- Zona Amarela (+0.1% a +4.0% acima do limite): maior esforço mecânico; afinar os controlos de Shift+K para os alvos verdes deslocados mantém as perdas muito baixas, embora a carga do motor suba.&#10;- Zona Vermelha (&gt; +4.0% acima do limite ou chuva): a palha encharcada resiste fortemente à debulha, a velocidade cai e alguma perda por humidade permanece inevitável mesmo com calibração ótima." />
-        <text name="rhm_help_moisture_sub4" text="Simulação integrada vs. sincronização externa de humidade" />
-        <text name="rhm_help_moisture_4" text="Em ESC → Definições do jogo → Fonte de humidade, os administradores do servidor podem escolher:&#10;- Integrada (RHM): usa o motor nativo de humidade de 3 camadas em todo o lado (campos, HUD, mapa, sondas e física).&#10;- Sincronização externa: obtém leituras de humidade de grão/leira de um mod externo de humidade compatível para a física da ceifeira, Shift+K, sondas e HUD, mantendo as camadas nativas de solo e forragem.&#10;&#10;Se usares um mod de humidade não suportado ou preferires ignorar penalizações de humidade, também podes desligar a Simulação de humidade nas definições de ESC." />
-        <text name="rhm_help_probes_title" text="10. Sondas de humidade e mapa de humidade do campo" />
-        <text name="rhm_help_probes_sub1" text="Medidor de humidade de grão (€450 — Loja → Ferramentas manuais)" />
-        <text name="rhm_help_probes_1" text="Compra o Medidor de humidade de grão portátil na Loja do FS25 em Ferramentas manuais para inspecionar culturas a pé antes de levar a ceifeira:&#10;- Entra em qualquer cultura em pé pronta a colher e mantém premida a tecla de leitura (1.5 s).&#10;- Lê a % exata de humidade do grão, o limite seguro da cultura, o estado da zona (Ótimo / Húmido / Demasiado húmido) e uma previsão horária da janela de secagem diretamente no ecrã LCD e caixa informativa.&#10;- Nota: o medidor de grão analisa apenas culturas em pé colhíveis (ignorando restolho cortado, solo vazio e leiras)." />
-        <text name="rhm_help_probes_sub2" text="Sonda de humidade do solo e leiras (€320 — Loja → Ferramentas manuais)" />
-        <text name="rhm_help_probes_2" text="Compra a Sonda de humidade do solo e leiras em Ferramentas manuais para verificar o solo e os cordões:&#10;- Em solo aberto ou campos de raízes: realiza um teste de 1.35 s mostrando a Humidade do subsolo % e o Estado do solo (Seco / Ótimo / Pegajoso / Lamacento) — essencial antes de arrancar batatas ou beterraba.&#10;- Em leiras e fardos de palha, feno ou relva: mede a Humidade superficial / da leira % e a tendência de secagem diretamente no ecrã LCD para saberes quando enfardar ou recolher." />
-        <text name="rhm_help_probes_sub3" text="Mapa interativo de humidade e campos digitalizados (Shift+J → Separador 5)" />
-        <text name="rhm_help_probes_3" text="Abre Shift+J e muda para o Separador 5 ('RH Map') para inspecionar toda a exploração vista de cima:&#10;- Camada de humidade superficial: mostra a humidade do campo ao vivo, bolsas de orvalho, encostas viradas a norte sombreadas e janelas de secagem.&#10;- Camada de humidade do solo: mostra a humidade do subsolo e os efeitos do tipo de solo para raízes e secagem.&#10;- Camada Os meus campos: apresenta a geometria real lavrada e autodigitalizada (incluindo conjuntos fundidos, parcelas lavradas personalizadas e contratos ativos). Passa o cursor sobre qualquer campo para ver a área real (ha) e as culturas em pé." />
-        <text name="rhm_help_clog_title" text="11. Sistema de entupimento do alimentador e cilindro" />
-        <text name="rhm_help_clog_sub1" text="Três estágios de gravidade e autolimpeza por equilíbrio" />
-        <text name="rhm_help_clog_1" text="Forçar demasiado a ceifeira em culturas húmidas, com ervas daninhas ou mal calibradas acumula material no alimentador e cilindro:&#10;- 0–34% (Normal): fluxo limpo.&#10;- 35–64% (Aviso): som de esforço na cabina e barra de aviso no HUD.&#10;- 65–99% (Embraiagem deslizante): a embraiagem protetora atua com abrandamento automático opcional e alívio intermitente de admissão.&#10;- 100% (Bloqueio total): a debulha desliga-se e a colheita em avanço para.&#10;&#10;O entupimento baseia-se em equilíbrio e não numa contagem decrescente fixa: abrandar (menor carga) permite ao cilindro limpar-se em direção ao equilíbrio, e trabalhar com a ceifeira e a cabeça em vazio nas cabeceiras purga a acumulação rapidamente." />
-        <text name="rhm_help_clog_sub2" text="Desentupimento: Inversão do alimentador (RShift+B) e limpeza manual (RShift+C)" />
-        <text name="rhm_help_clog_2" text="Estão disponíveis dois métodos autênticos de desentupimento consoante o Modo de entupimento do servidor:&#10;1. Inversão do alimentador na cabina (Manter Shift Direito + B / RShift+B): imobiliza totalmente a máquina (&lt; 1.2 km/h) e mantém RShift+B para rodar o alimentador ao contrário e expelir o tampão. Limpa entupimentos de embraiagem (35–99%) em todos os modos e bloqueios a 100% no modo 'Só inversão'.&#10;2. Limpeza manual a pé (Manter Shift Direito + C / RShift+C): no modo 'Realista', um bloqueio total de 100% trava a transmissão — sai da cabina, aproxima-te da cabeça/alimentador e mantém RShift+C durante 10 segundos para retirar a massa presa." />
-        <text name="rhm_help_clog_sub3" text="Causas, máquinas suportadas e compatibilidade com mods" />
-        <text name="rhm_help_clog_3" text="O entupimento resulta de sobrecarga aguda do motor (&gt;=95%), picos súbitos de massa (amontoados/leiras espessas a alta carga), excesso de humidade/orvalho, ervas verdes e forte descalibração em Shift+K.&#10;- Suportado: ceifeiras-debulhadoras de cereais, ensiladoras (picadoras de forragem) e colhedoras de raízes (algodão, cana-de-açúcar, uvas e azeitonas estão isentos).&#10;- Trabalhadores IA: imunes a entupimentos para que os ajudantes automáticos nunca fiquem parados sem supervisão.&#10;- Compatibilidade: se for detetado um addon externo de entupimento, o RHM cede automaticamente o controlo para evitar bloqueios duplos." />
-        <text name="rhm_help_special_title" text="12. Ensiladoras, culturas de raízes e maquinaria especial" />
-        <text name="rhm_help_special_sub1" text="Ensiladoras automotrizes: divisão de potência e leiras" />
-        <text name="rhm_help_special_1" text="As ensiladoras picam plantas inteiras para silagem, pelo que a perda de debulha de grão é sempre 0%. A potência disponível do motor divide-se entre os rolos alimentadores (18%), o tambor picador (62%) e o acelerador de descarga (20%).&#10;&#10;Ao recolher leiras de feno, palha ou relva com um cabeçalho recolhedor, leiras densas ou húmidas aumentam a resistência dos rolos e o risco de entupimento — verifica primeiro a humidade da leira com a Sonda de solo e leiras." />
-        <text name="rhm_help_special_sub2" text="Colhedoras de raízes: humidade do solo e resistência ao arranque" />
-        <text name="rhm_help_special_2" text="As colhedoras de raízes (batatas, beterraba-sacarina, cenouras, pastinacas, cebolas) puxam relhas subterrâneas pelo solo, exigindo elevada potência de tração (~7 CV por metro de largura de trabalho mais 10% de arrasto do chassis), limitando naturalmente a velocidade a 5–8 km/h.&#10;&#10;A humidade do subsolo (verificada com a Sonda de solo ou em 'RH Map') influencia fortemente a resistência: solo Ótimo colhe com suavidade, enquanto solo Pegajoso ou Lamacento aumenta o arrasto e o risco de entupimento do alimentador." />
-        <text name="rhm_help_special_sub3" text="Algodão, vinha, olival &amp; Plataformas modulares (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="As colhedoras de algodão consomem até 55 cv por tonelada de rama para girar os fusos e enfardar os fardos redondos. As vindimadoras e colhedoras de azeitona simulam o atrito dos sacudidores e ventiladores de limpeza. Se operar o trator de via larga NEXAT de 1.100 cv com o módulo de debulha NEXCO, o RHM faz passar toda a potência por todas as ligações de alfaias sem perdas artificiais." />
-        <text name="rhm_help_difficulty_title" text="13. Modos de dificuldade e definições" />
-        <text name="rhm_help_difficulty_sub1" text="Predefinições de dificuldade e opções de física (ESC → Definições do jogo)" />
-        <text name="rhm_help_difficulty_1" text="Configure em ESC → Configurações do jogo:&#10;- Dificuldade: Arcade, Normal ou Realista.&#10;- Regulador: Adaptativo (Antecipação), Por nível ou Clássico.&#10;- Opções individuais de limitador, umidade, perdas, ervas, inclinação e desgaste." />
-        <text name="rhm_help_difficulty_sub2" text="Entupimento, afinação de IA e opções de reinício de viagem" />
-        <text name="rhm_help_difficulty_2" text="Afina a automatização e a fiabilidade mecânica nas Definições do jogo:&#10;- Entupimento do alimentador (6 opções): Modo (Desativado / Só inversão / Realista), Sensibilidade (Baixa / Padrão / Alta), Fatores (Só sobrecarga / Todos os fatores) e Abrandamento automático na embraiagem deslizante.&#10;- Calibração de trabalhador IA: Manter definições do jogador (recomendado), Autoafinar sempre ou Desativado.&#10;- Reinício automático de viagem: Inteligente (mudança de campo/cultura), Só mudança de cultura ou Manual (RShift+R)." />
-        <text name="rhm_help_difficulty_sub3" text="Visualização do HUD, alertas sonoros, unidades e regras multijogador" />
-        <text name="rhm_help_difficulty_3" text="Personaliza a tua interface em Definições gerais (guardadas por jogador):&#10;- Visibilidade do HUD, Layout do HUD (Compacto 4 células vs. Monitor de produtividade 8 células), Estilo do HUD, interruptores individuais de células e Avisos tutoriais.&#10;- Unidades de medida: Métrico (t/ha, t/h), Imperial ou Bushels.&#10;- Alarme de sobrecarga: Buzina inteligente (3 bipes + pausa), Contínuo ou Desativado, além de Volume (0–100%).&#10;&#10;No Multijogador, todas as definições físicas de jogo são controladas exclusivamente pelo administrador do servidor." />
-        <text name="rhm_ui_section_separation" text="SEPARAÇÃO" />
-        <text name="rhm_ui_section_cleaning" text="LIMPEZA" />
-        <text name="rhm_ui_section_discharge" text="DESCARGA" />
-        <text name="rhm_ui_section_performance" text="DESEMPENHO" />
-        <text name="rhm_ui_tier1_manual" text="NÍVEL 1 - MANUAL" />
-        <text name="rhm_ui_tier2_sensors" text="NÍVEL 2 - SENSORES" />
-        <text name="rhm_ui_tier3_monitor" text="NÍVEL 3 - TELEMETRIA" />
-        <text name="rhm_ui_tier4_opti" text="NÍVEL 4 - AUTO-PRO" />
-        <text name="rhm_ui_arcade_badge" text="ARCADE" />
-        <text name="rhm_ui_card_engine_load" text="CARGA DO MOTOR" />
-        <text name="rhm_ui_card_efficiency" text="EFICIÊNCIA" />
-        <text name="rhm_ui_card_predicted_loss" text="PERDA ESTIMADA" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-AJUSTE" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (BLOQ.)" />
-        <text name="rhm_ui_btn_load_preset" text="CARREGAR PERFIL" />
-        <text name="rhm_ui_btn_save_profile" text="SALVAR PERFIL" />
-        <text name="rhm_ui_btn_load_locked" text="CARREGAR (BLOQ.)" />
-        <text name="rhm_ui_btn_save_locked" text="SALVAR (BLOQ.)" />
-        <text name="rhm_ui_btn_reset_defaults" text="RESTAURAR PADRÕES DE FÁBRICA" />
-        <text name="rhm_ui_status_optimal" text="IDEAL" />
-        <text name="rhm_ui_status_low" text="BAIXO" />
-        <text name="rhm_ui_status_high" text="ALTO" />
-        <text name="rhm_ui_env_optimal" text="CONDIÇÕES ÓTIMAS" />
-        <text name="rhm_ui_env_moisture" text="ALTA UMIDADE" />
-        <text name="rhm_ui_env_weeds" text="INFESTAÇÃO DE ERVAS DANINHAS" />
-        <text name="rhm_ui_env_damp_weeds" text="ÚMIDO E COM ERVAS" />
-        <text name="rhm_msg_req_tier4" text="Requer Auto-Otimização Pro (Nível 4)" />
-        <text name="rhm_msg_req_tier3" text="Requer Telemetria e umidade (Nível 3)" />
-        <text name="rhm_msg_req_tier2" text="Perfis requerem Sensores de perdas (Nível 2 ou superior)" />
-        <text name="rhm_msg_profile_saved" text="Perfil salvo: %s" />
-        <text name="rhm_msg_profile_loaded" text="Perfil carregado: %s" />
-        <text name="rhm_msg_profile_not_found" text="Nenhum perfil salvo encontrado para esta cultura" />
-        <text name="rhm_ui_combine_not_init" text="Colheitadeira não inicializada" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="Ajuste por ajudantes IA" />
-        <text name="rhm_setting_ai_tuning_long" text="Controla como trabalhadores e Courseplay calibram a colheitadeira. 'Manter meus ajustes' preserva seus valores. 'Sempre autoajustar' recalcula pelo nível. 'Desativado' impede alterações." />
-        <text name="rhm_setting_ai_tuning_keep" text="Manter configurações" />
-        <text name="rhm_setting_ai_tuning_auto" text="Sempre autoajustar" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Desactivado" />
-        <text name="rhm_crop_straw_windrow" text="Fileira de palha" />
-        <text name="rhm_crop_grass_windrow" text="Fileira de grama" />
-        <text name="rhm_crop_drygrass_windrow" text="Fileira de feno" />
-        <text name="rhm_crop_alfalfa_windrow" text="Fileira de alfafa" />
-        <text name="rhm_crop_clover_windrow" text="Fileira de trevo" />
-        <text name="rhm_crop_maize_forage" text="Silagem de milho" />
-        <text name="rhm_windrow_format" text="Fileira: %s" />
-        <text name="rhm_setting_enableTutorials" text="Dicas de tutorial" />
-        <text name="rhm_setting_enableTutorials_long" text="Mostra dicas interativas e orientações durante a colheita." />
-        <text name="rhm_ui_btn_close_notification" text="OK (Enter / Clique esq.)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
-        <text name="rhm_tut_welcome_msg" text="Bem-vindo ao Realistic Harvesting! A velocidade ajusta-se dinamicamente à carga do motor, densidade e plataforma. Abra o terminal com (Shift direito + K)." />
-        <text name="rhm_tut_overload_title" text="Sobrecarga do Motor" />
-        <text name="rhm_tut_overload_msg" text="O motor está sob esforço extremo! A transmissão hidrostática desacelera para evitar entupimento do cilindro. Levante a plataforma ou reduza a largura de corte." />
-        <text name="rhm_tut_loss_title" text="Perda Excessiva de Grãos" />
-        <text name="rhm_tut_loss_msg" text="Perdas críticas de grãos detectadas! Rotação do rotor ou abertura das peneiras desreguladas. Pressione (Shift direito + K) para calibrar." />
-        <text name="rhm_tut_moisture_title" text="Umidade Elevada" />
-        <text name="rhm_tut_moisture_msg" text="Umidade alta ou chuva em andamento! Palha úmida aumenta a resistência mecânica e sobrecarrega o motor. Colha em períodos secos." />
-        <text name="rhm_tut_headland_title" text="Memória de Velocidade" />
-        <text name="rhm_tut_headland_msg" text="Ao levantar a plataforma na cabeceira, a colheitadeira memoriza a velocidade de trabalho para retomar a passada seguinte com suavidade." />
-        <text name="rhm_tut_upgrade_title" text="Melhorias da Colheitadeira" />
-        <text name="rhm_tut_upgrade_msg" text="Colheitadeiras básicas exigem ajuste manual. Atualize na oficina: Sensores (Nív. 2), Telemetria (Nív. 3) ou Auto-Otimização Pro (Nív. 4)." />
-        <text name="rhm_tut_hud_drag_title" text="HUD Interativo" />
-        <text name="rhm_tut_hud_drag_msg" text="Pressione o botão do meio do mouse para liberar o cursor e segure o botão esquerdo para arrastar ou encaixar o HUD." />
-        <text name="rhm_tut_trip_title" text="Contador de Talhão e Registro" />
-        <text name="rhm_tut_trip_msg" text="Pressione Shift Dir. + J para ver resumo, perdas e frota. Segure Shift Dir. + R por 1 segundo para zerar o contador!" />
-        <text name="rhm_tut_chopper_title" text="Carga do Picador de Palha" />
-        <text name="rhm_tut_chopper_msg" text="Picar palha consome de 15 a 20% a mais de potência do motor em comparação com enleirar. Se precisar de mais velocidade em lavouras densas, mude para enleiramento." />
-        <text name="rhm_setting_wear_loss_short" text="Perdas por Desgaste Mecânico" />
-        <text name="rhm_setting_wear_loss_long" text="Simula perdas de grãos causadas pelo desgaste das máquinas. Facas cegas debulham as plantas (até +3% de perdas e +15% de arrasto). Rotor e peneiras desgastados derrubam grãos não trilhados (até +3% de perdas)." />
-        <text name="rhm_ui_wear_loss" text="Perda por Desgaste" />
-        <text name="rhm_ui_cutter_wear" text="Desgaste da Plataforma" />
-        <text name="rhm_ui_combine_wear" text="Desgaste da Trilhadora" />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Registro de colheita e mapa" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Zerar contador (segurar)" />
-        <text name="rhm_trip_reset_done" text="Contador de campo redefinido!" />
-        <text name="rhm_tab_trip" text="Campo Atual / Contador" />
-        <text name="rhm_tab_trip_desc" text="Telemetria em tempo real de volume colhido, área trabalhada, produtividade média e perdas financeiras." />
-        <text name="rhm_tab_analytics" text="Causas de Perdas e Avaliação" />
-        <text name="rhm_tab_analytics_desc" text="Distribuição das perdas, nota de eficiência do operador e recomendações do computador de bordo." />
-        <text name="rhm_tab_fleet" text="Colheitadeiras no Campo" />
-        <text name="rhm_tab_fleet_desc" text="Telemetria em tempo real, capacidade e status de todas as colheitadeiras da sua fazenda." />
-        <text name="rhm_tab_settings" text="Ajustes da Fazenda e IA" />
-        <text name="rhm_tab_settings_desc" text="Configuração do limitador de velocidade de ajudantes IA, brotos voluntários e redefinição automática." />
-        <text name="rhm_driver_parked" text="Sem operador" />
-        <text name="rhm_driver_cp_ai" text="IA (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="Trabalhador IA" />
-        <text name="rhm_driver_player" text="Jogador" />
-        <text name="rhm_driver_idle_on" text="Marcha lenta" />
-        <text name="rhm_field_yard" text="Fazenda / Base" />
-        <text name="rhm_field_format" text="Campo %d" />
-        <text name="rhm_fleet_driver" text="Operador" />
-        <text name="rhm_fleet_cutter" text="Largura da plataforma" />
-        <text name="rhm_fleet_grain_tank" text="Enchimento do graneleiro" />
-        <text name="rhm_fleet_throughput" text="Capacidade" />
-        <text name="rhm_fleet_realtime_yield" text="Produtividade instantânea" />
-        <text name="rhm_fleet_crop_loss" text="Taxa de perdas" />
-        <text name="rhm_fleet_wear_state" text="Desgaste da máquina" />
-        <text name="rhm_fleet_total_count" text="Total de colheitadeiras" />
-        <text name="rhm_btn_subtab_fleet" text="FROTA DE COLHEITADEIRAS" />
-        <text name="rhm_btn_subtab_history" text="HISTÓRICO DA SAFRA / CAMPOS" />
-        <text name="rhm_season_all_time" text="Todas as Safras (Histórico)" />
-        <text name="rhm_season_format" text="Safra %d (Ano %d)" />
-        <text name="rhm_season_current_suffix" text="[Atual]" />
-        <text name="rhm_card_season_harvest" text="COLHEITA E ÁREA DA SAFRA" />
-        <text name="rhm_card_season_losses" text="PERDAS E FINANÇAS DA SAFRA" />
-        <text name="rhm_card_season_telemetry" text="MÉTRICAS E TEMPO DE COLHEITA" />
-        <text name="rhm_season_operations" text="Operações concluídas" />
-        <text name="rhm_season_active_status" text="Safra ativa" />
-        <text name="rhm_season_archived_status" text="Safra arquivada" />
-        <text name="rhm_season_all_time_status" text="Histórico completo" />
-        <text name="rhm_hist_total_area" text="Área total colhida" />
-        <text name="rhm_hist_total_harvest" text="Colheita limpa total" />
-        <text name="rhm_hist_avg_loss" text="Perdas médias" />
-        <text name="rhm_hist_total_money" text="Perda financeira total" />
-        <text name="rhm_col_season" text="Temporada" />
-        <text name="rhm_col_status" text="Status" />
-        <text name="rhm_hist_empty" text="Nenhum registro de temporada disponível" />
-        <text name="rhm_status_harvesting" text="Colhendo (ativo)" />
-        <text name="rhm_status_on_field_idle" text="No campo (marcha lenta)" />
-        <text name="rhm_status_on_field_stopped" text="No campo (parado)" />
-        <text name="rhm_status_in_transit" text="Em trânsito / Estrada" />
-        <text name="rhm_status_in_cab" text="Ocupado (Jogador)" />
-        <text name="rhm_status_parked_yard" text="Estacionado na base" />
-        <text name="rhm_card_field_harvest" text="TALHÃO E CULTURA ATUAL" />
-        <text name="rhm_field_number" text="Número do campo" />
-        <text name="rhm_trip_no_field" text="Fora do campo" />
-        <text name="rhm_crop_type" text="Cultura" />
-        <text name="rhm_harvested_area" text="Área colhida" />
-        <text name="rhm_clean_harvest" text="Colheita limpa" />
-        <text name="rhm_average_yield" text="Produtividade média" />
-        <text name="rhm_card_loss_finances" text="PERDAS E FINANÇAS" />
-        <text name="rhm_loss_volume" text="Volume perdido" />
-        <text name="rhm_loss_share" text="Índice de perdas" />
-        <text name="rhm_financial_loss" text="Impacto financeiro" />
-        <text name="rhm_card_performance" text="DESEMPENHO E TEMPO" />
-        <text name="rhm_avg_working_speed" text="Velocidade média de trabalho" />
-        <text name="rhm_avg_engine_load" text="Carga média do motor" />
-        <text name="rhm_session_duration" text="Duração da sessão" />
-        <text name="rhm_btn_reset_trip" text="Redefinir contador de campo" />
-        <text name="rhm_causes_title" text="PRINCIPAIS CAUSAS DE PERDAS" />
-        <text name="rhm_cause_speed" text="Velocidade e sobrecarga do cilindro" />
-        <text name="rhm_cause_moisture" text="Umidade da cultura e orvalho" />
-        <text name="rhm_cause_wear" text="Desgaste da plataforma e trilhadora" />
-        <text name="rhm_cause_slope" text="Inclinação do campo e relevo" />
-        <text name="rhm_scorecard_title" text="BOLETIM DE EFICIÊNCIA DO OPERADOR" />
-        <text name="rhm_rank_title_a" text="Grau A: Ótimo" />
-        <text name="rhm_rank_desc_a" text="Taxa de perda abaixo de 1,5%. Configuração da colheitadeira e velocidade perfeitamente equilibradas." />
-        <text name="rhm_rank_title_b" text="Grau B: Aceitável" />
-        <text name="rhm_rank_desc_b" text="Taxa de perda entre 1,5% e 3,0%. Pequenos ajustes de velocidade ou abertura do côncavo recomendados." />
-        <text name="rhm_rank_title_c" text="Grau C: Perdas elevadas" />
-        <text name="rhm_rank_desc_c" text="Taxa de perda entre 3,0% e 4,5%. Reduza a velocidade ou verifique o corte da plataforma." />
-        <text name="rhm_rank_title_d" text="Grau D: Perdas críticas" />
-        <text name="rhm_rank_desc_d" text="Taxa de perda acima de 4,5%! Sobrecarga grave das peneiras ou descalibração detectada." />
-        <text name="rhm_guidance_title" text="ORIENTAÇÕES DO COMPUTADOR DE BORDO" />
-        <text name="rhm_advice_perfect" text="Eficiência de colheita ideal. Todos os parâmetros de separação e velocidade estão bem calibrados." />
-        <text name="rhm_advice_speed" text="Perdas elevadas causadas pelo excesso de velocidade. Reduza a velocidade para descarregar as peneiras." />
-        <text name="rhm_advice_moisture" text="Perdas provocadas por alta umidade ou orvalho matinal. Aguarde o campo secar ou diminua a velocidade." />
-        <text name="rhm_advice_wear" text="Perdas elevadas por desgaste das facas ou barras da trilhadora. Faça manutenção na oficina." />
-        <text name="rhm_advice_slope" text="A inclinação lateral em terrenos inclinados desequilibra as peneiras. Reduza a velocidade nas encostas." />
-        <text name="rhm_col_machine" text="Máquina" />
-        <text name="rhm_col_hours" text="Tempo ativo de colheita" />
-        <text name="rhm_col_harvested" text="Colhido" />
-        <text name="rhm_col_lost" text="Perdas" />
-        <text name="rhm_col_rank" text="Grau" />
-        <text name="rhm_fleet_no_combines" text="Nenhuma colheitadeira encontrada" />
-        <text name="rhm_setting_ai_limiter_title" text="LIMITADOR DE VELOCIDADE IA" />
-        <text name="rhm_setting_ai_limiter_desc" text="Limita automaticamente a velocidade de trabalho de ajudantes quando as perdas ultrapassam o limite." />
-        <text name="rhm_setting_ai_threshold_title" text="LIMITE DE PERDAS IA" />
-        <text name="rhm_setting_ai_threshold_desc" text="Percentual máximo aceitável de perdas antes de o ajudante IA desacelerar automaticamente." />
-        <text name="rhm_setting_volunteer_title" text="PLANTAS VOLUNTÁRIAS" />
-        <text name="rhm_setting_volunteer_desc" text="Gera brotos de plantas daninhas e repouses atrás da colheitadeira em áreas de alta perda (&gt;3%)." />
-        <text name="rhm_setting_autoreset_title" text="AUTOREDEFINIÇÃO AO MUDAR DE CAMPO" />
-        <text name="rhm_setting_autoreset_desc" text="Arquiva e redefine automaticamente o contador de campo ao mudar de campo." />
-        <text name="rhm_setting_autoreset_smart" text="Inteligente (Campo / Cultura)" />
-        <text name="rhm_setting_autoreset_crop" text="Apenas mudança de cultura" />
-        <text name="rhm_setting_autoreset_disabled" text="Desativado (Manual)" />
-        <text name="rhm_col_field" text="Campo" />
-        <text name="rhm_col_speed" text="Velocidade" />
-        <text name="rhm_col_load" text="Carga" />
-        <text name="rhm_col_loss" text="Perdas" />
-        <text name="rhm_col_tank" text="Tanque" />
-        <text name="rhm_col_area" text="Área" />
-        <text name="rhm_col_money" text="Perda" />
-        <text name="rhm_col_driver" text="Operador" />
-        <text name="rhm_col_cutter" text="Plataforma" />
-        <text name="rhm_col_throughput" text="Capacidade" />
-        <text name="rhm_col_yield" text="Produtividade" />
-        <text name="rhm_col_wear" text="Desgaste" />
-        <text name="rhm_kpi_field" text="CAMPO" />
-        <text name="rhm_kpi_crop" text="CULTURA" />
-        <text name="rhm_kpi_area" text="ÁREA" />
-        <text name="rhm_kpi_harvest" text="PRODUÇÃO" />
-        <text name="rhm_kpi_yield" text="PRODUTIVIDADE" />
-        <text name="rhm_kpi_loss" text="PERDA" />
-        <text name="rhm_kpi_speed" text="VELOCIDADE" />
-        <text name="rhm_efficiency_index" text="Grau de eficiência" />
-        <text name="rhm_trip_footer_hint" text="O hodômetro registra a área colhida e o volume de grãos limpos do talhão ativo. Pode ser zerado a qualquer momento." />
-        <text name="rhm_detail_area" text="Área total colhida no campo" />
-        <text name="rhm_detail_clean_grain" text="de grãos limpos" />
-        <text name="rhm_detail_yield" text="Produtividade média na área colhida" />
-        <text name="rhm_detail_throughput" text="Capacidade atual de trilha" />
-        <text name="rhm_detail_lost_grain" text="de grãos perdidos" />
-        <text name="rhm_detail_loss_rating" text="Taxa de perda em relação à produtividade biológica" />
-        <text name="rhm_detail_financial_loss" text="Impacto financeiro das perdas de grãos" />
-        <text name="rhm_detail_speed" text="Velocidade média de avanço da colheitadeira" />
-        <text name="rhm_detail_load" text="Carga média do motor" />
-        <text name="rhm_detail_duration" text="Duração da sessão ativa" />
-        <text name="rhm_detail_wear" text="Desgaste mecânico do sistema de trilha" />
-        <text name="rhm_rating_normal" text="Excelente (&lt; 1.5%)" />
-        <text name="rhm_rating_moderate" text="Moderado (1.5 - 3.0%)" />
-        <text name="rhm_rating_elevated" text="Elevado (&gt; 3.0%)" />
-        <text name="rhm_rating_critical" text="Crítico (&gt; 4.5%)" />
-        <text name="rhm_tab_fields" text="Campos da fazenda" />
-        <text name="rhm_tab_fields_desc" text="Visão detalhada da colheita, rendimentos, perdas e contratos por campo da fazenda." />
-        <text name="rhm_card_field_land" text="TERRENO &amp; PROGRESSO" />
-        <text name="rhm_card_field_yield" text="PRODUÇÃO &amp; RENDIMENTO" />
-        <text name="rhm_card_field_losses" text="PERDAS &amp; QUALIDADE" />
-        <text name="rhm_fields_total_owned" text="Campos próprios" />
-        <text name="rhm_fields_best_yield" text="Melhor rendimento" />
-        <text name="rhm_fields_owned" text="Próprio" />
-        <text name="rhm_fields_contract" text="Contrato" />
-        <text name="rhm_fields_no_data" text="Nenhum campo registrado" />
-        <text name="rhm_contract_tag" text="(Contrato)" />
-        <text name="rhm_status_completed" text="Colhido" />
-        <text name="rhm_status_idle_yard" text="Na fazenda (em espera)" />
-        <text name="rhm_fields_external" text="Externo" />
-        <text name="rhm_field_transit" text="Em trânsito / Estrada" />
-        <text name="rhm_detail_loss_money" text="Impacto financeiro das perdas de colheita" />
-        <text name="rhm_cause_none" text="Operação ideal (sem perdas)" />
-        <text name="rhm_fields_all_overview" text="[*] Visão geral da fazenda (todos os campos)" />
-        <text name="rhm_field_operations" text="Operações de colheita" />
-        <text name="rhm_fields_nominal_area" text="Área nominal" />
-        <text name="rhm_status_in_progress" text="Em andamento" />
-        <text name="rhm_fields_harvested_area" text="Área colhida" />
-        <text name="rhm_ops_one" text="colheita" />
-        <text name="rhm_ops_few" text="colheitas" />
-        <text name="rhm_ops_many" text="colheitas" />
-        <text name="rhm_loss_disabled" text="Simulação desativada" />
-        <text name="rhm_loss_disabled_desc" text="A simulação de perda de colheita está desativada nas configurações do mod." />
-        <text name="rhm_filter_active" text="Em serviço" />
-        <text name="rhm_filter_all" text="Todas" />
-        <text name="rhm_filter_sold" text="Vendidas" />
-        <text name="rhm_status_sold" text="Vendida (Arquivo)" />
-        <text name="rhm_field_sold" text="[Vendida]" />
-        <text name="rhm_driver_sold" text="Desativado" />
-        <text name="rhm_fleet_no_sold_combines" text="Nenhuma colheitadeira vendida no arquivo" />
-        <text name="rhm_fleet_total_count_active" text="Colheitadeiras ativas" />
-        <text name="rhm_fleet_total_count_sold" text="Colheitadeiras vendidas" />
-        <text name="rhm_slopeloss_short" text="Perdas em declive" />
-        <text name="rhm_slopeloss_long" text="Simula a acumulação de grãos num dos lados dos crivos em encostas e declives superiores a 4° (até 5% de perda). Desative para eliminar penalizações de inclinação." />
-        <text name="rhm_weedload_short" text="Resistência de ervas daninhas" />
-        <text name="rhm_weedload_long" text="Ervas daninhas fibrosas enrolam-se nos cilindros e aumentam a resistência mecânica e a carga do motor (até +25%). Desative para impedir o impacto das ervas na potência." />
-        <text name="rhm_fleet_badge_mission" text="[Contrato]" />
-        <text name="rhm_fleet_badge_leased" text="[Alugada]" />
-        <text name="rhm_cause_settings" text="Configurações e calibração da máquina" />
-        <text name="rhm_advice_settings" text="Perda dominante causada por calibração não otimizada. Ajuste a folga do côncavo, velocidade do cilindro e peneiras para a cultura atual." />
-        <text name="rhm_fuel_consumption" text="Consumo de combustível" />
-        <text name="rhm_fuel_used" text="Combustível usado" />
-        <text name="rhm_fuel_rate" text="Taxa de combustível" />
-        <text name="rhm_cluster_merged" text="Campo agrupado" />
-        <text name="rhm_gross_revenue" text="Receita bruta da colheita" />
-        <text name="rhm_fuel_expense" text="Despesa de combustível" />
-        <text name="rhm_net_margin" text="Margem operacional líquida" />
-        <text name="rhm_tut_calib_warn_title" text="CALIBRAÇÃO DA COLHEITADEIRA" />
-        <text name="rhm_tut_calib_warn_msg" text="A colheitadeira ainda não está calibrada para %s! Pressione Shift Dir. + K para ajustar os parâmetros." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Ajustes incorretos detectados para %s (%s fora da tolerância)! Isso reduz o rendimento e gera perdas. Pressione Shift+K para calibrar." />
-        <text name="rhm_tut_calib_ok_title" text="CALIBRAÇÃO IDEAL CONFIRMADA" />
-        <text name="rhm_tut_calib_ok_msg" text="Todos os componentes de trilha e limpeza estão calibrados na faixa ideal para %s. Operando com eficiência máxima!" />
-        <text name="rhm_tut_weed_title" text="RESISTÊNCIA DE PLANTAS DANINHAS" />
-        <text name="rhm_tut_weed_msg" text="Manchas densas de plantas daninhas aumentam muito o arrasto no corte e no rotor (+15–25% de carga). A velocidade é reduzida automaticamente para evitar embuchamento." />
-        <text name="rhm_tut_slope_title" text="PERDAS EM INCLINAÇÃO" />
-        <text name="rhm_tut_slope_msg" text="Operar em encostas inclina o bandejão e peneiras, acumulando grãos em uma das laterais e causando perdas na palha. Reduza a velocidade em terrenos inclinados." />
-        <text name="rhm_tut_wear_title" text="DESGASTE DE FACAS E ROTOR" />
-        <text name="rhm_tut_wear_msg" text="Facas gastas e elementos de trilha cegos elevam o arrasto e provocam debulha prematura na plataforma. Faça a manutenção na oficina." />
-        <text name="rhm_field_progress" text="Progresso da colheita" />
-        <text name="rhm_filter_owned" text="Próprias" />
-        <text name="rhm_filter_contracts" text="Contratos" />
-        <text name="rhm_hud_style_title" text="Modo de exibição do HUD" />
-        <text name="rhm_hud_style_desc" text="Selecione entre a barra de telemetria compacta (4 células) e o monitor de produtividade expandido (8 células com fluxo de massa, produtividade média, progresso da área e odómetro)." />
-        <text name="rhm_hud_style_compact" text="Compacto (4 células)" />
-        <text name="rhm_hud_style_expanded" text="Monitor de produtividade (8 células)" />
-        <text name="rhm_hud_layout_title" text="Variante de layout do HUD" />
-        <text name="rhm_hud_layout_desc" text="Escolha a disposição das células: OEM Moderno (unidades em linha), Cartão de precisão (cabeçalhos acima), Minimalista limpo (apenas ícones e valores) ou Clássico empilhado (dois níveis)." />
-        <text name="rhm_hud_layout_oem" text="OEM Moderno (Em linha)" />
-        <text name="rhm_hud_layout_card" text="Cartão de precisão (Cabeçalho acima)" />
-        <text name="rhm_hud_layout_clean" text="Minimalista limpo" />
-        <text name="rhm_hud_layout_stacked" text="Clássico empilhado" />
-        <text name="rhm_hud_hdr_load" text="CARGA" />
-        <text name="rhm_hud_hdr_loss" text="PERDAS" />
-        <text name="rhm_hud_hdr_speed" text="VELOCIDADE" />
-        <text name="rhm_hud_hdr_moisture" text="UMIDADE" />
-        <text name="rhm_hud_hdr_weed" text="ERVAS" />
-        <text name="rhm_hud_hdr_productivity" text="FLUXO" />
-        <text name="rhm_hud_hdr_yield" text="PRODUTIV" />
-        <text name="rhm_hud_hdr_area_rate" text="RITMO" />
-        <text name="rhm_hud_hdr_field" text="ÁREA" />
-        <text name="rhm_hud_hdr_trip" text="MASSA TOTAL" />
-        <text name="rhm_hud_hdr_history" text="TEMPO" />
-        <text name="rhm_hud_hdr_power" text="POTÊNCIA" />
-        <text name="rhm_hud_hdr_weed_drag" text="RESISTÊNCIA" />
-        <text name="rhm_hud_hdr_throughput" text="RENDIMENTO" />
-        <text name="rhm_hud_hdr_avg_yield" text="PRODUTIV. MÉDIA" />
-        <text name="rhm_hud_hdr_volume" text="VOLUME" />
-        <text name="rhm_threshing_walker" text="Saca-palhas" />
-        <text name="rhm_threshing_rotor" text="Rotor axial" />
-        <text name="rhm_threshing_hybrid" text="Híbrido APS" />
-        <text name="rhm_threshing_forage" text="Colhedora de forragem" />
-        <text name="rhm_threshing_root" text="Colhedora de raízes" />
-        <text name="rhm_threshing_specialty" text="Especializada" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="EFICIÊNCIA VEL." />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Aplicar autoajuste (Nível 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: Rotação do rotor (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: Rotação do rotor (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: Côncavo / alim. (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: Côncavo / alim. (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: Rotação ventilador (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: Rotação ventilador (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Peneira superior (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Peneira superior (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Peneira inferior (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Peneira inferior (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Carga alvo do motor (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Carga alvo do motor (-)" />
-        <text name="rhm_warn_external_physics_override" text="Aviso: um mod externo modificou funções internas de física do Realistic Harvesting fora da API oficial. Isto pode causar carga de motor incorreta, bloqueio no limitador de velocidade ou perdas erradas. Desative os complementos não oficiais de terceiros." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Aviso: outro mod de realismo ou controlo de velocidade e carga de ceifeiras foi carregado em conjunto com o Realistic Harvesting. Executar dois controladores de física de ceifeira ao mesmo tempo pode causar conflitos no limite de velocidade, carga do motor e perdas de colheita. Por favor, mantenha apenas um ativado neste jogo guardado." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: Reverter alimentador (segurar)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: Desobstruir (a pé)" />
-        <text name="rhm_setting_clog_mode_title" text="Entupimento da ceifeira" />
-        <text name="rhm_setting_clog_mode_desc" text="Simula entupimento por sobrecarga, humidade ou ervas. Só inversão: na cabine; Realista: sair para bloqueios graves." />
-        <text name="rhm_clog_mode_off" text="Desativado" />
-        <text name="rhm_clog_mode_reverse" text="Só inversão" />
-        <text name="rhm_clog_mode_realistic" text="Realista (Inversão + A pé)" />
-        <text name="rhm_setting_clog_sens_title" text="Sensibilidade de entupimento" />
-        <text name="rhm_setting_clog_sens_desc" text="Ajusta a rapidez do entupimento sob sobrecarga ou condições difíceis." />
-        <text name="rhm_clog_sens_low" text="Baixa (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Padrão (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Alta (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Causas de entupimento" />
-        <text name="rhm_setting_clog_factors_desc" text="Escolhe entre sobrecarga extrema apenas ou incluir humidade, ervas e má calibração." />
-        <text name="rhm_clog_factors_overload" text="Só sobrecarga" />
-        <text name="rhm_clog_factors_all" text="Todos (Carga + Humidade e Ervas)" />
-        <text name="rhm_clog_warn_slip" text="Embraiagem limitadora ativa! Pare e mantenha RShift+B para inverter!" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Alimentador encravado! Pare completamente e mantenha RShift+B!" />
-        <text name="rhm_clog_warn_blocked_foot" text="Alimentador encravado! Saia da cabine e limpe junto ao corte (RShift+C)!" />
-        <text name="rhm_clog_warn_need_onfoot" text="Bloqueio severo! Saia da cabine e limpe manualmente junto ao corte!" />
-        <text name="rhm_clog_warn_stop_first" text="Pare totalmente a ceifeira antes de inverter!" />
-        <text name="rhm_clog_cleared_msg" text="Entupimento resolvido!" />
-        <text name="rhm_clog_onfoot_prompt" text="Mantenha RShift+C para limpar" />
-        <text name="rhm_clog_cause_overload" text="Sobrecarga" />
-        <text name="rhm_clog_cause_moisture" text="Humidade alta" />
-        <text name="rhm_clog_cause_weeds" text="Ervas daninhas" />
-        <text name="rhm_clog_cause_settings" text="Calibração" />
-        <text name="rhm_clog_cause_surge" text="Pico de massa" />
-        <text name="rhm_hud_clog_slug" text="OBSTR." />
-        <text name="rhm_hud_clog_slip" text="PATIN" />
-        <text name="rhm_hud_clog_jam" text="TRAVADO" />
-        <text name="rhm_hud_clog_clear" text="LIMPAR" />
-        <text name="rhm_ui_clog_risk" text="Risco entup." />
-        <text name="rhm_tut_clog_title" text="ENTUPIMENTO" />
-        <text name="rhm_tut_clog_msg" text="Sobrecarga prolongada ou umidade pode travar o alimentador. Pare e segure Shift Dir. + B para reverter (no modo Realista, limpe a pé com Shift Dir. + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Redução auto de velocidade (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Reduz automaticamente a velocidade de avanço quando o entupimento ultrapassa 65% para evitar um bloqueio total a 100%." />
-        <text name="rhm_speed_governor_mode_short" text="Modo do regulador de velocidade" />
-        <text name="rhm_speed_governor_mode_long" text="Escolhe o controle de velocidade: Adaptativo (Antecipação) analisa até 9 m à frente, Por nível aplica perda física nos níveis 1-2 e Adaptativo nos níveis 3-4/IA, ou Clássico." />
-        <text name="rhm_speed_governor_predictive" text="Adaptativo (Antecipação)" />
-        <text name="rhm_speed_governor_tier_based" text="Por nível da máquina" />
-        <text name="rhm_speed_governor_classic" text="Clássico" />
-        <text name="rhm_setting_weed_slowdown_title" text="Proteção de velocidade em ervas" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Reduz suavemente a carga alvo em ervas densas e desacelera a IA cedo nos alertas de obstrução (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Mantenha RShift+B para reverter alimentador" />
-        <text name="rhm_clog_reversing_title" text="Revertendo alimentador..." />
-        <text name="rhm_warn_detected_mod" text="Mod(s) detectado(s): %s" />
-        <text name="rhm_warn_modified_functions" text="Função(ões) modificada(s): %s" />
-        <text name="rhm_moisture_source_title" text="Fonte de humidade" />
-        <text name="rhm_moisture_source_desc" text="Seleciona qual motor de humidade controla a física da colheita. Integrado (RHM) usa o modelo de 3 camadas (grão, palha/orvalho, solo) com microclima. Sincronização externa lê a humidade de um fornecedor compatível." />
-        <text name="rhm_moisture_source_native" text="Integrado (RHM)" />
-        <text name="rhm_moisture_source_external" text="Sincronização externa" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Campo" />
-        <text name="rhm_probe_forecast_na" text="N/D" />
-        <text name="rhm_probe_grain_function" text="Medidor digital de umidade de grãos para culturas em pé, colheitadeiras e carretas." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="Pressione BE para medir cultura, colheitadeira ou carreta" />
-        <text name="rhm_probe_hint_soil" text="Pressione BE para medir solo, leira ou fardo" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (GRÃO)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (SOLO / LEIRA)" />
-        <text name="rhm_probe_lbl_dew" text="Palha / Orvalho" />
-        <text name="rhm_probe_lbl_drag" text="Arrasto relhas" />
-        <text name="rhm_probe_lbl_limit" text="Limite &lt;=" />
-        <text name="rhm_probe_lbl_micro" text="Microclima" />
-        <text name="rhm_probe_lbl_soil" text="Solo" />
-        <text name="rhm_probe_lbl_soiltype" text="Solo" />
-        <text name="rhm_probe_lbl_window" text="Janela" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="Nenhuma cultura detectada" />
-        <text name="rhm_probe_scanning" text="Medindo..." />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="Sonda manual para umidade do solo (raízes) e umidade de leiras e fardos." />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonda de solo e leiras)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Solo" />
-        <text name="rhm_probe_use_soil_probe" text="Raiz: use a sonda de solo TerraProbe S1" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Alvo" />
-        <text name="rhm_probe_lbl_crop" text="Cultura" />
-        <text name="rhm_probe_lbl_limit_trend" text="Limite / Tend." />
-        <text name="rhm_probe_lbl_location" text="Local" />
-        <text name="rhm_probe_unit_grain" text="UMIDADE GRÃO" />
-        <text name="rhm_probe_unit_soil" text="UMIDADE SOLO" />
-        <text name="rhm_diag_cln_high_air" text="VENTO ALTO / PERDA SOPRO" />
-        <text name="rhm_diag_cln_low_air" text="VENTO BAIXO / PALHA NAS PENEIRAS" />
-        <text name="rhm_diag_cln_tight" text="PENEIRAS FECHADAS / RETORNO ALTO" />
-        <text name="rhm_diag_cln_wide" text="PENEIRAS ABERTAS / IMPUREZAS" />
-        <text name="rhm_diag_optimal" text="ÓTIMO" />
-        <text name="rhm_diag_sep_over" text="ROTAÇÃO ALTA / GRÃO QUEBRADO" />
-        <text name="rhm_diag_sep_tight" text="CÔNCAVO APERTADO / ALTA CARGA" />
-        <text name="rhm_diag_sep_under" text="TRILHA BAIXA / RISCO EMB." />
-        <text name="rhm_diag_sep_wide" text="ABERTURA ALTA / SEM TRILHAR" />
-        <text name="rhm_probe_badge_damp" text="ÚMIDO" />
-        <text name="rhm_probe_badge_dry" text="SECO" />
-        <text name="rhm_probe_badge_grain" text="GRÃO" />
-        <text name="rhm_probe_badge_heavy_dew" text="ORVALHO ALTO" />
-        <text name="rhm_probe_badge_muddy" text="LAMACENTO" />
-        <text name="rhm_probe_badge_optimal" text="ÓTIMO" />
-        <text name="rhm_probe_badge_soil" text="SOLO" />
-        <text name="rhm_probe_badge_soil_only" text="SÓ SOLO" />
-        <text name="rhm_probe_badge_sticky" text="PEGAJOSO" />
-        <text name="rhm_probe_badge_too_wet" text="MUITO ÚMIDO" />
-        <text name="rhm_probe_lcd_ready" text="PRONTO" />
-        <text name="rhm_probe_src_bale" text="Fardo" />
-        <text name="rhm_probe_src_combine" text="COLHEITADEIRA" />
-        <text name="rhm_probe_src_trailer" text="REBOQUE" />
-        <text name="rhm_probe_src_windrow" text="Leira" />
-        <text name="rhm_probe_unit_crop" text="UMIDADE CULTURA" />
-        <text name="rhm_probe_unit_forage" text="UMIDADE FORRAGEM" />
-        <text name="rhm_probe_unit_windrow" text="UMIDADE LEIRA" />
-        <text name="rhm_probe_unit_bale" text="UMIDADE FARDO" />
-        <text name="rhm_ui_terminal_default" text="TERMINAL DO OPERADOR" />
-        <text name="rhm_probe_empty_container" text="O depósito está vazio" />
-        <text name="rhm_probe_empty_hint" text="Sem grão colhido no interior para amostra" />
-        <text name="rhm_probe_no_stored_data" text="Sem registo de humidade para esta carga" />
-        <text name="rhm_tut_ext_moisture_title" text="MOD DE HUMIDADE EXTERNO DETETADO" />
-        <text name="rhm_tut_ext_moisture_msg" text="Um mod de humidade externo está ativo neste jogo. O Realistic Harvesting usa o seu próprio sistema por predefinição; para sincronizar a humidade do grão com esse mod, mude Fonte de Humidade para 'Sincronização Externa' nas Definições de Jogo." />
-        <text name="rhm_indep_launch_short" text="Arranque independente da barra" />
-        <text name="rhm_indep_launch_long" text="Separa o acionamento da barra de corte da ativação do sistema de debulha da ceifeira." />
-        <text name="rhm_probe_disabled_title" text="Sistema de humidade desativado" />
-        <text name="rhm_probe_disabled_badge" text="DESLIG." />
-        <text name="rhm_probe_disabled_hint" text="Ative a simulação de humidade nas definições do jogo" />
-        <text name="rhm_tab_moisture_map" text="Mapa RH" />
-        <text name="rhm_tab_moisture_map_desc" text="Vista interativa da humidade superficial, do solo e limites reais dos campos." />
-        <text name="rhm_map_layer_crop" text="Humidade Superficial" />
-        <text name="rhm_map_layer_soil" text="Humidade do Solo" />
-        <text name="rhm_map_legend_title" text="Zonas de Humidade" />
-        <text name="rhm_map_crop_tier_1" text="Seco / Favorável" />
-        <text name="rhm_map_crop_tier_2" text="Moderado" />
-        <text name="rhm_map_crop_tier_3" text="Húmido / Orvalho" />
-        <text name="rhm_map_crop_tier_4" text="Molhado" />
-        <text name="rhm_map_crop_tier_5" text="Saturado" />
-        <text name="rhm_map_soil_tier_1" text="Solo Seco" />
-        <text name="rhm_map_soil_tier_2" text="Solo Ideal" />
-        <text name="rhm_map_soil_tier_3" text="Solo Húmido" />
-        <text name="rhm_map_soil_tier_4" text="Solo Pegajoso" />
-        <text name="rhm_map_soil_tier_5" text="Lama / Saturado" />
-        <text name="rhm_map_crop_hint" text="Mostra a humidade superficial dos campos por orvalho, chuva, relevo e encostas." />
-        <text name="rhm_map_soil_hint" text="Mostra a humidade do solo arável em vales, encostas e parcelas." />
-        <text name="rhm_map_status_ready" text="Mapa atualizado" />
-        <text name="rhm_map_status_updating" text="A atualizar mapa... %d%%" />
-        <text name="rhm_map_status_disabled" text="A simulação de humidade está desativada nas definições." />
-        <text name="rhm_map_status_external" text="Fonte externa ativa para grãos; o mapa mostra a previsão nativa." />
-        <text name="rhm_map_btn_refresh" text="Atualizar Mapa" />
-        <text name="rhm_map_probe_tip" text="Use os medidores portáteis no campo para obter percentagens exatas." />
-        <text name="rhm_map_cond_dry" text="Condições: Seco e Favorável" />
-        <text name="rhm_map_cond_drying" text="Condições: A Secar Ativamente" />
-        <text name="rhm_map_cond_dew" text="Condições: Orvalho Superficial" />
-        <text name="rhm_map_cond_rain" text="Condições: Chuva / Humedecimento" />
-        <text name="rhm_map_status_no_fields" text="Sem dados de campo detetados" />
-        <text name="rhm_map_layer_fields" text="Os meus campos" />
-        <text name="rhm_map_fields_hint" text="Mostra limites reais lavrados, campos unidos, parcelas criadas e contratos ativos." />
-        <text name="rhm_map_fields_tip" text="Passe o cursor sobre um campo para ver área real, números e culturas." />
-        <text name="rhm_map_field_cat_single" text="Campo próprio" />
-        <text name="rhm_map_field_cat_merged" text="Campos unidos" />
-        <text name="rhm_map_field_cat_custom" text="Campo lavrado" />
-        <text name="rhm_map_field_cat_contract" text="Contrato ativo" />
-        <text name="rhm_map_inspector_title" text="INSPETOR DE CAMPO" />
-        <text name="rhm_map_field_summary_title" text="Resumo da quinta" />
-        <text name="rhm_map_fields_scanning" text="A analisar campos... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d campos (%d unidos) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Passe o cursor sobre um campo para inspecionar área e culturas." />
-        <text name="rhm_map_field_custom_fmt" text="Campo próprio #%d" />
-        <text name="rhm_map_crop_state_ready" text="Pronto" />
-        <text name="rhm_map_crop_state_growing" text="Em crescimento" />
-        <text name="rhm_map_crop_state_cut" text="Colhido" />
-        <text name="rhm_map_crop_state_withered" text="Murcho" />
-        <text name="rhm_map_crop_state_bare" text="Lavrado / Vazio" />
-        <text name="rhm_map_status_initializing" text="A inicializar mapa..." />
-        <text name="rhm_fields_contract_past" text="Contrato Anterior" />
-        <text name="rhm_status_ended" text="Terminado" />
-        <text name="rhm_col_type" text="Tipo" />
-        <text name="rhm_fields_open_details" text="Abrir detalhes" />
-        <text name="rhm_fields_back_to_list" text="Voltar à lista" />
-        <text name="rhm_fields_crops_switcher" text="Culturas:" />
-        <text name="rhm_fields_card_straw" text="PALHA E SUBPRODUTOS" />
-        <text name="rhm_fields_straw_status" text="Estado da palha" />
-        <text name="rhm_fields_straw_revenue" text="Margem da palha" />
-        <text name="rhm_fields_straw_collected" text="Massa recolhida" />
-        <text name="rhm_fields_straw_pickup_area" text="Área recolhida" />
-        <text name="rhm_fields_straw_pickup_loss" text="Perda na recolha" />
-        <text name="rhm_fields_straw_state_collecting" text="A recolher" />
-        <text name="rhm_fields_straw_state_collected" text="Recolhida" />
-        <text name="rhm_fields_straw_state_not_collected" text="Não recolhida" />
-        <text name="rhm_fields_straw_state_expected" text="Esperada" />
-        <text name="rhm_fields_straw_state_none" text="Sem palha" />
-        <text name="rhm_fields_straw_inline" text="+Palha %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Palha" />
-        <text name="rhm_fields_card_composition" text="COMPOSIÇÃO DO CAMPO" />
-        <text name="rhm_fields_comp_type" text="Tipo de parcela" />
-        <text name="rhm_fields_comp_merged" text="Bloco unido (%d campos)" />
-        <text name="rhm_fields_comp_single" text="Parcela única" />
-        <text name="rhm_fields_comp_custom" text="Campo lavrado" />
-        <text name="rhm_fields_comp_members" text="Campos incluídos" />
-        <text name="rhm_fields_comp_owner" text="Propriedade" />
-        <text name="rhm_fields_ops_log_title" text="REGISTO DE OPERAÇÕES" />
-        <text name="rhm_fields_op_harvest" text="Colheita" />
-        <text name="rhm_fields_op_straw" text="Palha" />
-        <text name="rhm_fields_op_active" text="Ativo" />
-        <text name="rhm_fields_no_ops" text="Sem operações registadas para esta cultura" />
-        <text name="rhm_fields_margin_split" text="Cultura: %s  |  Palha: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Velocidade" />
-        <text name="rhm_fields_loss_short_settings" text="Definições" />
-        <text name="rhm_fields_loss_short_moisture" text="Humidade" />
-        <text name="rhm_fields_loss_short_wear" text="Desgaste" />
-        <text name="rhm_fields_loss_short_slope" text="Inclinação" />
-        <text name="rhm_fields_all_crops" text="Todas as culturas" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Arquivado" />
-        <text name="rhm_fields_no_season_data" text="Sem dados nesta temporada" />
-        <text name="rhm_hud_clog_rev" text="REV" />
-        <text name="rhm_status_parked_offbase" text="Estacionado" />
-        <text name="rhm_status_idle_offbase" text="Em marcha lenta" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD e Visualização" />
+        <text name="input_RH_OPEN_MENU" text="RH: Menu de calibração" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: Alternar HUD de colheita" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: Alternar cursor do mouse" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: Fechar notificação" />
+        <text name="rh_ai_settings_retained" text="Configurações manuais mantidas" />
+        <text name="rh_ai_auto_tuned" text="Autoajustado" />
+        <text name="rh_difficulty" text="Dificuldade" />
+        <text name="rh_difficulty_motor" text="Potência do motor" />
+        <text name="rh_difficulty_motor_long" text="Determina a física de carga do motor. Arcade = Desativado (sem sobrecarga), Normal = +18% de reserva, Realista = 100% física autêntica." />
+        <text name="rh_difficulty_loss" text="Perda de colheita" />
+        <text name="rh_difficulty_loss_long" text="Determina as perdas de colheita. Arcade = 0% (sem perdas), Normal = perdas padrão, Realista = perdas aumentadas (200%)." />
+        <text name="rh_diff_1" text="Arcade" />
+        <text name="rh_diff_2" text="Normal" />
+        <text name="rh_diff_3" text="Realista" />
+        <text name="rh_show_yield" text="Mostrar monitor de rendimento" />
+        <text name="rh_show_yield_short" text="Mostrar rendimento" />
+        <text name="rh_show_yield_long" text="Exibir a produtividade em tempo real no HUD (t/ha ou bu/ac)." />
+        <text name="rh_hud_short" text="Mostrar HUD" />
+        <text name="rh_hud_long" text="Exibir informações de colheita" />
+        <text name="rh_speedlimit_short" text="Limitador de velocidade" />
+        <text name="rh_speedlimit_long" text="Regula automaticamente a velocidade de colheita conforme a carga do motor, densidade da cultura e largura da plataforma." />
+        <text name="rh_croploss_short" text="Habilitar perda de colheita" />
+        <text name="rh_croploss_long" text="Calcular perda de colheita quando sobrecarregado" />
+        <text name="rh_show_speed_short" text="Mostrar velocidade" />
+        <text name="rh_show_speed_long" text="Mostrar velocidade atual e recomendada no HUD" />
+        <text name="rh_show_load_short" text="Mostrar carga do motor" />
+        <text name="rh_show_load_long" text="Mostrar porcentagem de carga do motor no HUD" />
+        <text name="rh_show_productivity_short" text="Mostrar produtividade" />
+        <text name="rh_show_productivity_long" text="Mostrar rendimento (t/h) no HUD" />
+        <text name="rh_show_croploss_short" text="Mostrar perda" />
+        <text name="rh_show_moisture_short" text="Mostrar umidade" />
+        <text name="rh_show_moisture_long" text="Mostrar porcentagem de umidade no HUD" />
+        <text name="rh_moisture_enable_short" text="Impacto da humidade" />
+        <text name="rh_moisture_enable_long" text="Simula maior resistência de debulha e perdas com palha húmida durante orvalho, chuva ou colheita húmida. Desative para colher sem penalizações de clima." />
+        <text name="rh_ui_fan_speed" text="Velocidade Ventoinha" />
+        <text name="rh_ui_rotor_speed" text="Velocidade Rotor" />
+        <text name="rh_ui_upper_sieve" text="Peneira Superior" />
+        <text name="rh_ui_lower_sieve" text="Peneira Inferior" />
+        <text name="rh_ui_feeder_speed" text="Folga do côncavo" />
+        <text name="rh_ui_profile_delete" text="EXCLUIR" />
+        <text name="rh_show_croploss_long" text="Mostrar porcentagem de perda no HUD" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Áudio da Cabine" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Física e Velocidade" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Ambiente e Campo" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Entupimento" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Controlos, IA e Viagem" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Unidades e Dicas" />
+        <text name="rh_alarm_sounds_short" text="Alarme Sonoro de Sobrecarga" />
+        <text name="rh_alarm_sounds_long" text="Modo do alarme sonoro na cabine com sobrecarga severa (105%+) ou perdas elevadas (&gt;5%)." />
+        <text name="rh_alarm_mode_smart" text="Inteligente (3 bipes)" />
+        <text name="rh_alarm_mode_continuous" text="Contínuo" />
+        <text name="rh_alarm_mode_off" text="Desativado" />
+        <text name="rh_sound_volume_short" text="Volume dos Sons" />
+        <text name="rh_sound_volume_long" text="Ajusta o volume do alarme sonoro de sobrecarga na cabine." />
+        <text name="rh_target_load" text="Carga Alvo" />
+        <text name="rh_ui_picker_speed" text="Velocidade do Recolhedor" />
+        <text name="rh_ui_cotton_doffer" text="Tambores removedores" />
+        <text name="rh_ui_forage_fan" text="Velocidade do Soprador" />
+        <text name="rh_ui_forage_drum" text="Tambor Picador" />
+        <text name="rh_ui_forage_feeder" text="Rolos Alimentadores" />
+        <text name="rh_ui_root_roller" text="Rolos de Limpeza" />
+        <text name="rh_ui_root_feeder" text="Esteira Elevadora" />
+        <text name="rh_ui_grape_shaker" text="Velocidade dos sacudidores" />
+        <text name="rh_ui_olive_shaker" text="Velocidade dos batedores" />
+        <text name="rh_ui_grape_conveyor" text="Velocidade da esteira" />
+        <text name="rh_ui_grape_fan" text="Exaustores de limpeza" />
+        <text name="rh_units_short" text="Unidades" />
+        <text name="rh_units_long" text="Escolha o sistema de medição (velocidade, massa, área)" />
+        <text name="rh_unit_metric" text="Métrico (km/h, t/h, ha)" />
+        <text name="rh_unit_imperial" text="Imperial (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Imperial com bushels (mph, bu/h, ac)" />
+        <text name="rh_reset" text="Restaurar configurações RH" />
+        <text name="rh_warning_turn_on_combine" text="Ligue a colheitadeira primeiro!" />
+        <text name="rh_warning_turn_on_cutter" text="Ligue a plataforma de corte!" />
+        <text name="rh_configuration_title" text="Sistemas Realistic Harvesting" />
+        <text name="rh_package_standard" text="Nível 1: Mecânico" />
+        <text name="rh_package_sensor" text="Nível 2: Sensores de perdas" />
+        <text name="rh_package_yield" text="Nível 3: Telemetria e umidade" />
+        <text name="rh_package_opti" text="Nível 4: Auto-Otimização Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Otimização: colha alguns metros para iniciar o autoajuste!" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Otimização: ajustes calibrados para %s!" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Física de Carga do Motor &amp; Velocidade" />
+        <text name="rh_help_overview_sub1" text="Balanço de potência: arrasto da máquina e processamento da cultura" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting substitui velocidades arcade fixas por um modelo de equilíbrio de potência do motor em tempo real. A potência disponível divide-se dinamicamente entre perdas de transmissão (8 % grão, 9 % forragem, 10 % raízes), acionamento mecânico da barra, energia de debulha ou corte (conforme humidade e densidade), picador de palha, carga da TDF do sem-fim de descarga e resistência extra de ervas daninhas ou solo húmido, seco demais ou congelado. A percentagem de carga do motor no HUD mostra exatamente a potência usada neste momento." />
+        <text name="rh_help_overview_sub2" text="Regulador inteligente de velocidade e dois modos de controlo" />
+        <text name="rh_help_overview_2" text="Ao entrar na cultura, a ceifeira arranca a velocidade segura para encher o alimentador suavemente. Depois o regulador ajusta o avanço para manter a carga junto ao alvo (habitualmente 85–90 %) sem exceder o limite de fábrica da barra.&#10;&#10;Nas definições ESC há dois modos:&#10;- Adaptativo (Antecipação) (Recomendado): analisa até 9 m à frente e mantém ritmo constante em rodados e falhas curtas.&#10;- Por nível de máquina: controlador PI gradual conforme o nível eletrónico — controlo reativo sem antecipação em T1–T2 (reação mais lenta, zona morta maior e leve oscilação de carga), enquanto T3–T4 e IA desbloqueiam os 9 m preditivos." />
+        <text name="rh_help_overview_sub3" text="Picador de palha vs. formação de leira" />
+        <text name="rh_help_overview_3" text="Picar e espalhar palha consome bastantes cavalos de potência do motor, sobretudo em cereais densos ou húmidos. Se a ceifeira perder velocidade sob carga pesada, desliga o picador de palha usando a tecla padrão do jogo para deixar a palha em leira. Desacoplar o picador liberta potência substancial para a debulha e aumenta tipicamente a velocidade de trabalho em 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Arranque independente da barra e resistência de ervas daninhas" />
+        <text name="rh_help_overview_4" text="Com «Arranque independente da barra» ativo, ligar a ceifeira arranca apenas o cilindro/rotor — a barra permanece desligada até ser iniciada em separado (ambos ligam juntos com ajudante IA). Isto permite acelerar o cilindro ou esvaziar resíduos sem ceifar.&#10;&#10;Se «Resistência de ervas daninhas» estiver ativa, ervas densas enrolam-se na barra e no tambor, elevando a carga e o risco de entupimento até o campo ser tratado." />
+        <text name="rh_help_hud_title" text="2. HUD Interativo &amp; Comandos" />
+        <text name="rh_help_hud_sub1" text="Modo Compacto (4 células) vs. Monitor de produtividade (8 células)" />
+        <text name="rh_help_hud_1" text="Na cabina, o HUD tem dois modos (ESC → Definições gerais → Modo de exibição do HUD); o estilo do painel escolhe-se em Variante de layout do HUD (OEM Modern ou Precision Card):&#10;- Compacto (4 células): Carga (% / CV), Perdas (% / Velocidade), Humidade (% / Ervas %) e Rendimento / Débito / Ritmo (ha/h VIVO/MÉD).&#10;- Monitor de rendimento (8 células): Linha 1 = Carga (% / CV), Perdas (% / Velocidade), Humidade %, Ervas % / Arrasto %; Linha 2 = Fluxo (kg/s / t/h), Rendimento (Vivo / Méd), Área (ha % / Ritmo VIVO/MÉD) e Massa total (t / kL / Tempo) — mais indicadores ao vivo de Entupimento % e Estado do solo." />
+        <text name="rh_help_hud_sub2" text="Movimento, encaixe e células interativas (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="Pode reposicionar e interagir livremente com o HUD na cabina:&#10;- Prima o botão central do rato (MMB) para libertar o cursor sem pausar (MMB ou Esc voltam à câmara).&#10;- Arraste o HUD com o botão esquerdo; junto à ajuda F1, relógio ou bordas encaixa magneticamente.&#10;- Clique em cada célula para alternar vistas (ex.: kg/s vs. t/h, ou Ervas % vs. Arrasto %)." />
+        <text name="rh_help_hud_sub3" text="Telemetria de entupimento, humidade e solo no HUD" />
+        <text name="rh_help_hud_3" text="Durante a operação, o HUD avisa antes de um problema parar a máquina:&#10;- Um indicador de entupimento mostra a acumulação (amarelo 35 %, laranja/vermelho 65 % embraiagem, alerta 100 % bloqueio).&#10;- Humidade mostra humidade do grão %, orvalho em cordões ou estado do solo (Seco / Ótimo / Pegajoso / Lamacento / Congelado) para raízes.&#10;- Ao levantar a barra nas cabeceiras, o último rendimento estável é retido brevemente para evitar cintilação." />
+        <text name="rh_help_hud_sub4" text="Porque máquinas antigas mostram traços (--%) em vez de números" />
+        <text name="rh_help_hud_4" text="Se uma ceifeira básica mostrar «-- [T3]» em Humidade, Ervas, Rendimento ou Fluxo, é realismo intencional:&#10;- Nível 1 (Mecânico): sem sensores eletrónicos de perdas ou humidade; a célula 2 mostra Velocidade até instalar sensores de perdas.&#10;- Nível 2 (Sensores de perdas): desbloqueia sensores nos crivos (Perdas % ao vivo).&#10;- Nível 3 (Telemetria) e Nível 4 (Auto-Optimize Pro): desbloqueiam Humidade, Ervas, Rendimento e Fluxo.&#10;Alterável em ESC → Definições de jogo → Progressão de sensores («Progressão realista» ou «Telemetria livre»)." />
+        <text name="rh_help_calibration_title" text="3. Terminal de calibração na cabina (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Afinação de ceifeiras Nível 1 e teclas físicas" />
+        <text name="rh_help_calibration_main_text" text="Prima Shift direito + K dentro da ceifeira para abrir o terminal OEM de 4 separadores (Colheita / Definições / Sistemas / Perfis).&#10;&#10;Máquinas Nível 1 são mecânicas, mas permitem explorar e carregar predefinições integradas FACTORY no separador Perfis. Apenas guardar perfis próprios e ferramentas ao vivo de Perdas, Conselheiro e IA desbloqueiam nos Níveis 2–4. Os comandos principais podem ser associados nos controlos FS25." />
+        <text name="rh_help_calibration_rotor_sub" text="Níveis 2–3: física acoplada, cartão Qualidade, Conselheiro e Perfis" />
+        <text name="rh_help_calibration_rotor_text" text="Cada ajuste controla uma física acoplada de 2 fases em vez de caixas verdes estáticas:&#10;- Nível 2 desbloqueia o monitor de Perdas e Qualidade ao vivo: Separação, Limpeza, Retorno %, pré-visualização Classes 1–4, Impurezas % e Partido %, mais perfis personalizados junto às predefinições de Fábrica integradas.&#10;- Nível 3 adiciona telemetria de humidade, o separador Sistemas ao vivo (humidade em 3 camadas, repartição de potência, declive/ervas daninhas/desgaste) e o indicador +/- do Conselheiro a apontar diretamente para o melhor ajuste nas condições atuais do campo." />
+        <text name="rh_help_calibration_presets_sub" text="Nível 4 Auto-Optimize Pro: estratégias, Auto-Trim e Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Ceifeiras Nível 4 desbloqueiam três estratégias no separador Colheita:&#10;- Equilibrado: compromisso ideal entre débito, perdas e qualidade.&#10;- Qualidade: rotor mais suave, côncavo aberto e maior ar para proteger Classe 1 (+5 %).&#10;- Máx. ritmo: debulha agressiva e crivos abertos para velocidade máxima em campos densos.&#10;&#10;Ative Auto-Trim opcional (desligado por defeito) para microajustes com zona morta ±2 % (1,5 s jogador; 2,5 s IA) e Anti-Slug (desligado por defeito) para abrandar antes do entupimento. O botão «AUTO-TUNE» fica no separador Definições e ajusta todos os controlos de imediato." />
+        <text name="rh_help_calibration_nav_sub" text="Arrasto, encaixe e fecho limpo com Esc" />
+        <text name="rh_help_calibration_nav_text" text="Tal como o HUD, o Terminal de Calibração pode ser arrastado pela barra superior e encaixado magneticamente abaixo do relógio superior direito.&#10;&#10;Prime Shift Direito + K (RShift+K) novamente ou Esc para fechar o tablet de forma limpa — Esc fecha apenas a janela de guardar perfil ou o próprio tablet sem abrir por baixo o menu de pausa do FS25." />
+        <text name="rh_help_presets_title" text="4. Manual de Calibração de Culturas (RPM &amp; mm)" />
+        <text name="rh_help_presets_sub1" text="Configurações Universais: Por que RPM e mm são idênticos em todas as ceifeiras" />
+        <text name="rh_help_presets_1" text="No tablet de calibração (Shift direito + K), todos os parâmetros estão em unidades físicas reais: RPM e folga (mm). Regra agronómica fundamental: os ajustes ótimos base de uma cultura são IDÊNTICOS em todas as ceifeiras, seja qual for a potência (300–800 CV) ou largura da barra. O trigo exige sempre ~800 RPM no rotor e ~950 RPM no ventilador, ou ficará por debulhar ou sairá com a palha. Potência e largura determinam apenas velocidade (km/h) e débito (t/h)." />
+        <text name="rh_help_presets_sub2" text="Cereais, milho, oleaginosas e leguminosas" />
+        <text name="rh_help_presets_2" text="Para máquinas Nível 1, as predefinições integradas FACTORY e as marcas neutras Base são pontos de partida fiáveis. Valores secos exatos:&#10;&#10;- Trigo: Rotor 800 RPM | Côncavo 10 mm | Ventilador 950 RPM | Crivo sup. 14 mm | Crivo inf. 7 mm.&#10;&#10;- Cevada: Rotor 800 RPM | Côncavo 12 mm | Ventilador 1000 RPM | Crivo sup. 14 mm | Crivo inf. 8 mm (aristas duras).&#10;&#10;- Aveia: Rotor 700 RPM | Côncavo 15 mm | Ventilador 750 RPM | Crivo sup. 15 mm | Crivo inf. 7 mm (casca leve).&#10;&#10;- Milho: Rotor 330 RPM | Côncavo 30 mm | Ventilador 950 RPM | Crivo sup. 20 mm | Crivo inf. 12 mm.&#10;&#10;- Girassol: Rotor 350 RPM | Côncavo 34 mm | Ventilador 750 RPM | Crivo sup. 18 mm | Crivo inf. 10 mm.&#10;&#10;- Colza: Rotor 500 RPM | Côncavo 20 mm | Ventilador 700 RPM | Crivo sup. 9 mm | Crivo inf. 4 mm.&#10;&#10;- Soja: Rotor 560 RPM | Côncavo 18 mm | Ventilador 980 RPM | Crivo sup. 16 mm | Crivo inf. 9 mm.&#10;&#10;- Ervilhas, feijões, leguminosas: Rotor 430 RPM | Côncavo 23 mm | Ventilador 1000 RPM | Crivo sup. 18 mm | Crivo inf. 9 mm.&#10;&#10;- Arroz e arroz longo: Rotor 720 RPM | Côncavo 15 mm | Ventilador 1050 RPM | Crivo sup. 16 mm | Crivo inf. 7 mm.&#10;&#10;- Sorgo: Rotor 600 RPM | Côncavo 18 mm | Ventilador 980 RPM | Crivo sup. 15 mm | Crivo inf. 8 mm.&#10;&#10;- Semente de relva / trevo: Rotor 800 RPM | Côncavo 10 mm | Ventilador 450 RPM | Crivo sup. 7 mm | Crivo inf. 3 mm.&#10;&#10;- Papoila: Rotor 450 RPM | Côncavo 18 mm | Ventilador 450 RPM | Crivo sup. 7 mm | Crivo inf. 3 mm." />
+        <text name="rh_help_presets_sub3" text="Gadanheiras-trituradoras, colhedoras de raiz e máquinas especiais" />
+        <text name="rh_help_presets_3" text="Em máquinas especializadas, Shift+K ativa os respetivos órgãos:&#10;&#10;- Ensiladoras (Soprador / Tambor / Rolos): Silagem de milho 1320 / 1160 / 480 RPM. Recolha de cordões (feno/palha/erva) 1180 / 1120 / 460 RPM. Corte direto erva/luzerna 1260 / 1130 / 420 RPM. Choupo 1350 / 1160 / 400 RPM.&#10;&#10;- Colhedoras de raízes (Ventilador / Rolos de limpeza / Tapete): Batata 610 / 200 / 310 RPM. Beterraba açucareira/vermelha 640 / 240 / 300 RPM. Cenoura/pastinaga 630 / 210 / 300 RPM. Cebola 850 / 210 / 260 RPM.&#10;&#10;- Hortícolas (interface raízes): Feijão-verde 670 / 190 / 300 RPM. Espinafre 520 / 160 / 280 RPM.&#10;&#10;- Algodão: Soprador 3700 RPM, Tambores de fusos 220 RPM, Alimentador 220 RPM.&#10;&#10;- Cana-de-açúcar: Ventilador 880 RPM, Rolos de limpeza 280 RPM, Tapete 300 RPM.&#10;&#10;- Uvas: Sacudidores 460 RPM, Tapete 115 RPM, Extratores 1280 RPM.&#10;&#10;- Azeitonas: Varejadores 550 RPM, Tapete 110 RPM, Extratores 1320 RPM." />
+        <text name="rh_help_presets_sub4" text="Ajuste assimétrico, risco de secura excessiva e predefinições de Fábrica" />
+        <text name="rh_help_presets_4" text="Os controlos atuam de forma assimétrica com compromissos reais:&#10;- Um côncavo mais fechado ou rotor mais rápido reduz as perdas de grão por debulhar, mas aumenta o grão partido, a carga de palhiço e o consumo de potência.&#10;- Um ventilador mais forte remove impurezas e palhiço, mas expulsa sementes leves pela traseira; crivos mais abertos aumentam a capacidade e reduzem o retorno, mas deixam passar mais impurezas para a tremonha.&#10;&#10;A humidade importa em ambos os extremos: cultura húmida (acima do limite seguro) aumenta o atrito e limita a Classe de qualidade («Húmido!»), enquanto grão seco demais (abaixo do mínimo seguro, ex. &lt;10,5 %) parte e estilhaça com mais facilidade. As predefinições de Fábrica só de leitura estão sempre disponíveis no separador Perfis." />
+        <text name="rh_help_presets_sub5" text="Culturas adicionadas e mapas personalizados: Autodeteção" />
+        <text name="rh_help_presets_5" text="1. Culturas de mod suportadas no RH:&#10;&#10;- Centeio, triticale, espelta: 800 / 10 mm / 950 / 14/7 mm.&#10;&#10;- Trigo-sarraceno: 550 / 18 mm / 750 / 12/6 mm.&#10;&#10;- Painço: 800 / 10 mm / Ventilador auto por densidade / 14/7 mm.&#10;&#10;- Linho, mostarda: 850 / 11 mm / 800 / 9/4 mm.&#10;&#10;- Papoila: 450 / 18 mm / 450 / 7/3 mm.&#10;&#10;- Cânhamo: 650 / 18 mm / 850 / 14/7 mm.&#10;&#10;- Cártamo: 350 / 34 mm / 750 / 18/10 mm.&#10;&#10;- Trevo / semente de relva: 800 / 10 mm / 450 / 7/3 mm.&#10;&#10;- Luzerna (forragem): 1260 / 1130 / 420 RPM.&#10;&#10;2. Descoberta automática de culturas do mapa: o RH lê massa por litro e palha diretamente do mapa. Regra das 4 famílias para T1: cereais com palha como trigo; oleaginosas pequenas como colza; leguminosas como ervilhas/feijões; relvas finas com ar mínimo. O Nível 2 desbloqueia o Monitor de Perdas e Qualidade, o Nível 3 adiciona o Conselheiro +/- ao vivo e o Nível 4 desbloqueia Estratégias e AUTO-TUNE." />
+        <text name="rh_help_trip_title" text="5. Dossiê de campo, viagem e análise da frota (Shift+J)" />
+        <text name="rh_help_trip_sub1" text="Centro analítico de 5 separadores (na cabina e a pé)" />
+        <text name="rh_help_trip_1" text="Prime Shift Direito + J (RShift+J) a qualquer momento — tanto dentro da ceifeira como a pé — para abrir o Centro Analítico (prime RShift+J de novo ou Esc para fechar). Na cabina são mostrados 5 separadores (ou 4 separadores agrícolas a pé):&#10;1. Viagem atual (odómetro dentro da ceifeira)&#10;2. Campos da fazenda e Dossiê de campo&#10;3. Frota de ceifeiras (telemetria ao vivo de todas as máquinas)&#10;4. Análise da época (resumos anuais e por cultura)&#10;5. 'RH Map' (mapa interativo de humidade e limites digitalizados)." />
+        <text name="rh_help_trip_sub2" text="Viagem atual, 5 causas de perda e reinício rápido (RShift+R)" />
+        <text name="rh_help_trip_2" text="Dentro de uma ceifeira, Viagem atual regista a área colhida (ha), peso líquido (t), combustível gasto (L), tempo de trabalho, produtividade (t/ha), prejuízo financeiro e nota de eficiência do operador de [A] (melhor) a [D]. Cinco barras de diagnóstico detalham as causas exatas das perdas: Velocidade/Sobrecarga, Definições de calibração, Humidade, Desgaste da barra de corte e Inclinação do campo.&#10;&#10;Mantém premido Shift Direito + R (RShift+R) durante 1 segundo na cabina para reiniciar o contador e arquivar a passagem, ou usa 'Reinício automático de viagem' (Inteligente / Mudança de cultura / Manual) nas definições de ESC." />
+        <text name="rh_help_trip_sub3" text="Campos da fazenda redesenhado e Dossiê de campo integrado" />
+        <text name="rh_help_trip_3" text="O separador «Campos da fazenda» mostra uma linha resumo limpa por campo ou grupo unido com a área real digitalizada (ha), progresso %, rendimento, palha agrupada uma vez por campo e Classe de qualidade. Clicar numa linha abre o Dossiê de campo integrado com operações por ceifeira e estado atual de humidade e cultura." />
+        <text name="rh_help_trip_sub4" text="Frota de ceifeiras e análise plurianual de épocas" />
+        <text name="rh_help_trip_4" text="«Colheitadeiras no Campo» acompanha ao vivo cada máquina da exploração a partir de qualquer lugar. A análise de épocas guarda rendimentos plurianuais, combustível, perdas, causas dominantes e o balanço de qualidade no silo (bónus líquidos vs penalizações). Os contratos ativos acionam automaticamente uma nova digitalização no Mapa RH quando são aceites, concluídos ou cancelados." />
+        <text name="rh_help_croploss_title" text="6. Perdas de colheita &amp; Diagnóstico de causas" />
+        <text name="rh_help_croploss_sub1" text="Deduções físicas no depósito e comportamento da leira de palha" />
+        <text name="rh_help_croploss_1" text="As perdas no Realistic Harvesting são totalmente físicas: o grão por debulhar ou soprado para fora é deduzido diretamente do rendimento que entra no depósito em vez de ser apenas um número fictício. Exceder a carga ótima ou cortar mal afinado reduz visivelmente a tonelagem colhida.&#10;&#10;Quando o modo de leira de palha está ativo, o grão não separado sai pela traseira para a leira; em ensiladoras e colhedoras de algodão, a perda de debulha é 0% porque toda a biomassa é colhida." />
+        <text name="rh_help_croploss_sub2" text="Cinco fatores principais de perda e como os minimizar" />
+        <text name="rh_help_croploss_2" text="As perdas são monitorizadas por 5 causas em Shift+J:&#10;1. Velocidade e sobrecarga: as perdas sobem suavemente acima de 80 % (curva quadrática até 110 %, depois queda acentuada acima de 110 %).&#10;2. Ajustes e retrilha: rotor/côncavo/ventilador/crivos desalinhados elevam perdas de separação, limpeza ou retorno.&#10;3. Humidade e secura excessiva: palha húmida trava e perde grão; grão seco demais (&lt; minDry) parte e debulha.&#10;4. Desgaste: lâminas rombas e peças gastas aumentam quebra e carga.&#10;5. Declives: inclinação lateral acumula grão de um lado." />
+        <text name="rh_help_croploss_sub3" text="Alarme de sobrecarga na cabina e diagnóstico no ecrã" />
+        <text name="rh_help_croploss_3" text="O alarme na cabina dispara a &gt;=105 % de carga ou &gt;=5,0 % de perdas (com sensores T2+ ou sempre em Telemetria livre) e desliga abaixo de 100 % de carga e &lt;4,0 % de perdas. Em «Inteligente (3 bipes)» emite três sinais curtos a cada 18 s.&#10;&#10;Ao ouvi-lo, reduza velocidade, verifique o Monitor de perdas e Conselheiro +/- em Shift+K (sobretudo SEP/CLN), entupimento % ou desligue o picador." />
+        <text name="rh_help_upgrades_title" text="7. Pacotes de eletrónica (Tiers 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Quatro níveis de eletrónica no concessionário e oficina" />
+        <text name="rh_help_upgrades_1" text="Cada ceifeira suporta 4 pacotes eletrónicos (preço ajustado dinamicamente ao valor da máquina):&#10;- Nível 1 «Mecânico» (0 €): manómetros manuais, predefinições integradas FACTORY.&#10;- Nível 2 «Sensores de perdas» (~2 %, 3.000–12.000 €): Monitor de perdas ao vivo, Separação/Limpeza/Retorno, Qualidade e Perfis.&#10;- Nível 3 «Telemetria» (~4,5 %, 7.500–28.000 €): sensor de humidade, separador Sistemas e Conselheiro +/-.&#10;- Nível 4 «Auto-Optimize Pro» (~8 %, 14.000–55.000 €): estratégias Equilibrado / Qualidade / Máx. ritmo, Auto-Trim, Anti-Slug e AUTO-TUNE.&#10;&#10;Ceifeiras de contrato alugadas também surgem com um nível aleatório (1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Nível 1 (Mecânico) vs Nível 2 (Sensores de perdas)" />
+        <text name="rh_help_upgrades_2" text="As ceifeiras de nível 1 não têm sensores eletrónicos: com «Progressão realista», o HUD mostra «-- [T3]» nos sensores bloqueados e define a célula 2 como Velocidade por defeito, enquanto a calibração usa alvos físicos RPM/mm e predefinições integradas FACTORY. Atualizar para o nível 2 desbloqueia de imediato a % de perdas ao vivo no HUD, a repartição Separação/Limpeza/Retorno, a pré-visualização da Classe de qualidade (Impurezas/Partido) e a gravação de perfis personalizados." />
+        <text name="rh_help_upgrades_sub3" text="Nível 3 (Telemetria) e Nível 4 (Auto-Otimização Pro)" />
+        <text name="rh_help_upgrades_3" text="O Nível 3 «Telemetria» (~4,5 %, 7.500–28.000 €) adiciona telemetria ótica de humidade, vista Sistemas e Conselheiro +/- por estratégia. O Nível 4 «Auto-Optimize Pro» (~8 %, 14.000–55.000 €) oferece Equilibrado / Qualidade / Máx. ritmo, Auto-Trim opcional (1,5 s jogador / 2,5 s IA, desligado por defeito), Anti-Slug (desligado por defeito) e AUTO-TUNE no separador Definições." />
+        <text name="rh_help_ai_workers_title" text="8. Trabalhadores contratados &amp; Pilotos automáticos" />
+        <text name="rh_help_ai_workers_sub1" text="Controlo de velocidade do motor e imunidade a entupimentos da IA" />
+        <text name="rh_help_ai_workers_1" text="Os trabalhadores IA contratados e pilotos automáticos de campo são governados automaticamente pelo controlador de carga do motor da ceifeira para que deixem de atravessar campos a velocidades irrealistas com perdas enormes. O regulador mantém os ajudantes numa faixa produtiva de 85–95% de carga e abranda-os automaticamente se as perdas ultrapassarem o limite alvo da tua exploração.&#10;&#10;Para manter os ajudantes automáticos fiáveis sem vigilância, os trabalhadores IA são imunes ao entupimento do alimentador." />
+        <text name="rh_help_ai_workers_sub2" text="Competência do trabalhador: efeito do nível da máquina" />
+        <text name="rh_help_ai_workers_2" text="Quando um ajudante conduz, a precisão reflete o nível eletrónico instalado: Nível 1 até ±10 % de variação, Nível 2 ±6 %, Nível 3 ±2 % e Nível 4 (Auto-Optimize Pro) 0 % de erro." />
+        <text name="rh_help_ai_workers_sub3" text="Manter afinações do jogador &amp; Descarga em andamento" />
+        <text name="rh_help_ai_workers_3" text="Se calibrar Shift+K manualmente ou guardar um perfil, verifique «Ajuste por ajudantes IA»: por defeito é «Manter configurações». Os ajudantes respeitam assim os seus valores. «Sempre autoajustar» recalcula segundo o nível, e «Desactivado» proíbe alterações. A descarga em andamento funciona perfeitamente." />
+        <text name="rh_help_moisture_title" text="9. Sistema de humidade de 3 camadas e meteorologia" />
+        <text name="rh_help_moisture_sub1" text="Três camadas físicas de humidade independentes" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting modela três canais de humidade em simultâneo:&#10;1. Humidade interna do grão (%): muda lentamente conforme hora e clima, definindo armazenagem segura e energia de debulha.&#10;2. Humidade superficial (orvalho, palha e cordões): reage depressa ao orvalho e chuva — palha húmida enrola e piora a separação.&#10;3. Humidade do solo (Seco / Ótimo / Pegajoso / Lamacento / Congelado): controla resistência nas raízes e secagem do terreno." />
+        <text name="rh_help_moisture_sub2" text="Ciclo diurno de secagem, chuva e microclima do campo" />
+        <text name="rh_help_moisture_2" text="A humidade evolui suavemente ao longo de 24 h conforme o terreno:&#10;- Noite e madrugada (03:00–08:30): orvalho eleva humidade superficial e do grão.&#10;- Janela solar (11:30–18:30): vento e sol secam grão e palha até à janela ótima.&#10;- Terreno e solo: encostas sombreadas, baixas e argilas retêm humidade mais tempo do que altos arenosos.&#10;- Chuva: humidade sobe acima de 22 %, tornando a colheita pesada, com perdas e propensa a entupimentos." />
+        <text name="rh_help_moisture_sub3" text="Física de humidade seca demais, ótima, húmida e congelada" />
+        <text name="rh_help_moisture_3" text="A humidade abrange três zonas operacionais face à janela segura de cada cultura (ex. 10,5–14,5 % para trigo):&#10;- Seco demais (abaixo de minDry): menor exigência de potência, mas os grãos quebradiços partem e estilhaçam mais facilmente — reduza as RPM do rotor e abra ligeiramente o côncavo.&#10;- Janela ótima (de minDry até ao limite): potência normal e pleno potencial de Classe 1.&#10;- Húmido / Molhado (acima do limite): maior atrito, menor velocidade, risco de entupimento e teto de Classe de qualidade (aviso «Húmido!» — Classe 2/3/4 consoante o excesso)." />
+        <text name="rh_help_moisture_sub4" text="Simulação integrada vs. sincronização externa de humidade" />
+        <text name="rh_help_moisture_4" text="Em ESC → Definições do jogo → Fonte de humidade, os administradores do servidor podem escolher:&#10;- Integrada (RH): usa o motor nativo de humidade de 3 camadas em todo o lado (campos, HUD, mapa, sondas e física).&#10;- Sincronização externa: obtém leituras de humidade de grão/leira de um mod externo de humidade compatível para a física da ceifeira, Shift+K, sondas e HUD, mantendo as camadas nativas de solo e forragem.&#10;&#10;Se usares um mod de humidade não suportado ou preferires ignorar penalizações de humidade, também podes desligar a Simulação de humidade nas definições de ESC." />
+        <text name="rh_help_probes_title" text="10. Sondas de humidade e mapa de humidade do campo" />
+        <text name="rh_help_probes_sub1" text="Medidor de humidade de grão (€450 — Loja → Ferramentas manuais)" />
+        <text name="rh_help_probes_1" text="Compre o medidor portátil de humidade de grãos (450 €) em Ferramentas manuais para inspecionar lotes a pé:&#10;- Analise culturas maduras, tremonhas, reboques ou silos (mantenha clique esquerdo 1,5 s).&#10;- Leia Humidade %, faixa segura, temperatura ambiente, microclima, Classe de qualidade, Impurezas % e Grão partido %.&#10;- Inclui seletor multicultura &lt; N / M &gt; para silos; restolho e solo nu são ignorados." />
+        <text name="rh_help_probes_sub2" text="Sonda de humidade do solo e leiras (€320 — Loja → Ferramentas manuais)" />
+        <text name="rh_help_probes_2" text="Compre a sonda de humidade do solo (320 €) em Ferramentas manuais para solo, cordões e raízes (mantenha clique esquerdo 1,35 s):&#10;- Solo nu ou campos de raízes: Humidade do solo % e Estado (Seco / Ótimo / Pegajoso / Lamacento / Congelado) — essencial antes de batatas ou beterraba.&#10;- Cordões e fardos de palha, feno ou erva: mede humidade superficial % diretamente no LCD.&#10;- Colhedoras, reboques e silos de raízes: inspeciona qualidade (Tara terra %, Pisados %, Classe 1–4)." />
+        <text name="rh_help_probes_sub3" text="Mapa interativo de humidade e campos digitalizados (Shift+J → Separador 5)" />
+        <text name="rh_help_probes_3" text="Abra Shift+J e mude para o separador 5 (Mapa RH) para inspecionar toda a exploração vista de cima:&#10;- Camada «Humidade Superficial»: humidade ao vivo da cultura, bolsas de orvalho, encostas sombreadas e janelas de secagem.&#10;- Camada «Humidade do Solo»: humidade subterrânea para culturas de raiz e secagem.&#10;- Camada «Os meus campos»: geometria lavrada digitalizada automaticamente (grupos unidos, parcelas personalizadas e contratos ativos). Os contratos lançam automaticamente uma nova digitalização em segundo plano ao aceitar, terminar ou cancelar, e o botão Atualizar bloqueia com % de progresso ao vivo durante a digitalização." />
+        <text name="rh_help_clog_title" text="11. Sistema de entupimento do alimentador e cilindro" />
+        <text name="rh_help_clog_sub1" text="Três estágios de gravidade e autolimpeza por equilíbrio" />
+        <text name="rh_help_clog_1" text="Forçar demasiado a ceifeira em culturas húmidas, com ervas daninhas ou mal calibradas acumula material no alimentador e cilindro:&#10;- 0–34% (Normal): fluxo limpo.&#10;- 35–64% (Aviso): som de esforço na cabina e barra de aviso no HUD.&#10;- 65–99% (Embraiagem deslizante): a embraiagem protetora atua com abrandamento automático opcional e alívio intermitente de admissão.&#10;- 100% (Bloqueio total): a debulha desliga-se e a colheita em avanço para.&#10;&#10;O entupimento baseia-se em equilíbrio e não numa contagem decrescente fixa: abrandar (menor carga) permite ao cilindro limpar-se em direção ao equilíbrio, e trabalhar com a ceifeira e a cabeça em vazio nas cabeceiras purga a acumulação rapidamente." />
+        <text name="rh_help_clog_sub2" text="Desentupimento: Inversão do alimentador (RShift+B) e limpeza manual (RShift+C)" />
+        <text name="rh_help_clog_2" text="Estão disponíveis dois métodos autênticos de desentupimento consoante o Modo de entupimento do servidor:&#10;1. Inversão do alimentador na cabina (Manter Shift Direito + B / RShift+B): imobiliza totalmente a máquina (&lt; 1.2 km/h) e mantém RShift+B para rodar o alimentador ao contrário e expelir o tampão. Limpa entupimentos de embraiagem (35–99%) em todos os modos e bloqueios a 100% no modo 'Só inversão'.&#10;2. Limpeza manual a pé (Manter Shift Direito + C / RShift+C): no modo 'Realista', um bloqueio total de 100% trava a transmissão — sai da cabina, aproxima-te da cabeça/alimentador e mantém RShift+C durante 10 segundos para retirar a massa presa." />
+        <text name="rh_help_clog_sub3" text="Causas, máquinas suportadas e compatibilidade com mods" />
+        <text name="rh_help_clog_3" text="O entupimento advém de sobrecarga pura aguda (&gt;=103 %; 100 % bem calibrado mantém 0 %/s), picos de massa, excesso de humidade/orvalho, ervas verdes e má calibração em Shift+K.&#10;- Suportado: ceifeiras de grão, ensiladoras e colhedoras de raízes (algodão, cana, uva e azeitona isentos).&#10;- Ajudantes IA: imunes a entupimentos para não pararem sem vigilância.&#10;- Compatibilidade: se for detetado um addon externo, o RH cede automaticamente o controlo." />
+        <text name="rh_help_special_title" text="12. Ensiladoras, culturas de raízes e maquinaria especial" />
+        <text name="rh_help_special_sub1" text="Ensiladoras automotrizes: divisão de potência e leiras" />
+        <text name="rh_help_special_1" text="As ensiladoras picam plantas inteiras para silagem, pelo que a perda de debulha de grão é sempre 0%. A potência disponível do motor divide-se entre os rolos alimentadores (18%), o tambor picador (62%) e o acelerador de descarga (20%).&#10;&#10;Ao recolher leiras de feno, palha ou relva com um cabeçalho recolhedor, leiras densas ou húmidas aumentam a resistência dos rolos e o risco de entupimento — verifica primeiro a humidade da leira com a Sonda de solo e leiras." />
+        <text name="rh_help_special_sub2" text="Colhedoras de raízes: humidade do solo e resistência ao arranque" />
+        <text name="rh_help_special_2" text="As colhedoras de raízes (batata, beterraba, cenoura, pastinaga, cebola) arrastam relhas subterrâneas pesadas (~26 CV/m base seca mais 10 % perdas de transmissão), limitando a velocidade a 5–8 km/h.&#10;&#10;A humidade do solo (Sonda de Humidade do Solo ou RH Map) influencia bastante a resistência: solo ótimo avança suavemente, enquanto lama (+0–35 %), torrões secos (+0–28 %) e solo congelado (+0–50 %) elevam muito a carga e os riscos." />
+        <text name="rh_help_special_sub3" text="Algodão, vinha, olival &amp; Plataformas modulares (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="As colhedoras de algodão consomem até 55 cv por tonelada de rama para girar os fusos e enfardar os fardos redondos. As vindimadoras e colhedoras de azeitona simulam o atrito dos sacudidores e ventiladores de limpeza. Se operar o trator de via larga NEXAT de 1.100 cv com o módulo de debulha NEXCO, o RH faz passar toda a potência por todas as ligações de alfaias sem perdas artificiais." />
+        <text name="rh_help_difficulty_title" text="13. Modos de dificuldade e definições" />
+        <text name="rh_help_difficulty_sub1" text="Predefinições de dificuldade e opções de física (ESC → Definições do jogo)" />
+        <text name="rh_help_difficulty_1" text="Personalize o realismo em Escape → Definições de jogo → Realistic Harvesting:&#10;- Limite do motor e perdas: Arcade, Normal (defeito) ou Realista.&#10;- Modo regulador: Adaptativo (Antecipação) ou Por nível de máquina.&#10;- Qualidade e classes: Desativado, Só análise ou Completo (preços).&#10;- Progressão de sensores: Progressão realista ou Telemetria livre.&#10;- Opções físicas: Limitador de velocidade, Humidade (Integrada / Sinc. externa), Perdas, Resistência de ervas daninhas, Proteção de velocidade em ervas, Perdas em inclinação, Desgaste, Carga do sem-fim de descarga e Arranque independente da barra." />
+        <text name="rh_help_difficulty_sub2" text="Entupimento, afinação de IA e opções de reinício de viagem" />
+        <text name="rh_help_difficulty_2" text="Ajuste fiabilidade e automação nas definições de jogo:&#10;- Entupimento do alimentador (4 opções): Modo (Off / Só marcha-atrás / Realista), Sensibilidade (Baixa / Padrão / Alta), Fatores (Só sobrecarga / Todos) e Abrandamento auto (ON por defeito).&#10;- Ajuste por ajudantes IA: Manter configurações, Sempre autoajustar ou Desactivado.&#10;- Reinício automático: Inteligente (Campo / Cultura), Só troca de cultura ou Manual (ShiftD+R).&#10;- Nota: Auto-Trim e Anti-Slug (T4) vêm em OFF e mudam-se em Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="Visualização do HUD, alertas sonoros, unidades e regras multijogador" />
+        <text name="rh_help_difficulty_3" text="Personalize a interface em Definições gerais (por jogador):&#10;- Visibilidade HUD, Modo de exibição do HUD (Compacto 4 células / Monitor 8 células), Variante de layout do HUD (OEM Modern / Precision Card), células e Tutoriais.&#10;- Unidades: Métrico (t/ha, t/h), Imperial ou Bushels.&#10;- Alarme de sobrecarga: Inteligente (3 bipes), Contínuo ou Desativado, mais Volume (0–100 %).&#10;&#10;Em multijogador, a física é controlada exclusivamente pelo administrador do servidor." />
+        <text name="rh_help_quality_title" text="14. Qualidade do grão e classificação no silo" />
+        <text name="rh_help_quality_sub1" text="Quatro classes de qualidade e métricas por cultura" />
+        <text name="rh_help_quality_1" text="Grãos, raízes, uvas e azeitonas são avaliados por métricas físicas:&#10;- Classe 1 (+5 % preço): limpo, íntegro e seco (Impurezas &lt;=1,8 %, Partido &lt;=2,2 %, excesso humidade &lt;=0,5 %).&#10;- Classe 2 (0 % padrão): qualidade base de mercado (Impurezas &lt;=3,8 %, Partido &lt;=4,8 %, excesso &lt;=2,5 %).&#10;- Classe 3 (-8 %): impurezas, dano ou humidade notáveis (Impurezas &lt;=7,0 %, Partido &lt;=9,0 %, excesso &lt;=5,5 %).&#10;- Classe 4 (-16 %): lote muito contaminado, danificado ou húmido.&#10;&#10;Métricas adaptativas: grão (Impurezas e Partido), raízes (Tara terra e Pisados, sem humidade na venda), uva/azeitona (Folhas e Pisados). Configure «Qualidade e classes» (Desativado / Só análise / Completo (preços)) em ESC." />
+        <text name="rh_help_quality_sub2" text="Mistura completa de lotes e recibos de venda" />
+        <text name="rh_help_quality_2" text="A qualidade acompanha a colheita ponderada por volume da tremonha para reboques, silos, comboios e pontos de venda. Misturar Classe 1 limpa com Classe 3 suja gera uma média ponderada exata.&#10;&#10;Verifique qualquer lote a pé com Medidor de Humidade de Grãos (grão, uva, azeitona) ou Sonda de Humidade do Solo (raízes). No modo Completo (preços), o silo aplica bónus ou descontos automaticamente, mostra recibo e regista o saldo em Shift+J." />
+        <text name="rh_help_quality_sub3" text="Proteção de contratos e exclusão de transformados" />
+        <text name="rh_help_quality_3" text="As entregas de contratos ativos estão protegidas por 3 camadas para que nunca sofram penalizações ou bónus inesperados sobre grão emprestado. Os produtos transformados de fábrica (grão limpo ou seco, farinha, beterraba cortada, pellets, resíduos) são ignorados automaticamente pelo controlo de qualidade e pela classificação no silo." />
+        <text name="rh_ui_card_engine_load" text="CARGA DO MOTOR" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-AJUSTE" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (BLOQ.)" />
+        <text name="rh_ui_btn_save_profile" text="SALVAR PERFIL" />
+        <text name="rh_ui_btn_save_locked" text="SALVAR (BLOQ.)" />
+        <text name="rh_msg_profile_saved" text="Perfil salvo: %s" />
+        <text name="rh_msg_profile_loaded" text="Perfil carregado: %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="Ajuste por ajudantes IA" />
+        <text name="rh_setting_ai_tuning_long" text="Controla como trabalhadores e Courseplay calibram a colheitadeira. 'Manter meus ajustes' preserva seus valores. 'Sempre autoajustar' recalcula pelo nível. 'Desativado' impede alterações." />
+        <text name="rh_setting_ai_tuning_keep" text="Manter configurações" />
+        <text name="rh_setting_ai_tuning_auto" text="Sempre autoajustar" />
+        <text name="rh_setting_ai_tuning_disabled" text="Desactivado" />
+        <text name="rh_crop_straw_windrow" text="Fileira de palha" />
+        <text name="rh_crop_grass_windrow" text="Fileira de grama" />
+        <text name="rh_crop_drygrass_windrow" text="Fileira de feno" />
+        <text name="rh_crop_alfalfa_windrow" text="Fileira de alfafa" />
+        <text name="rh_crop_clover_windrow" text="Fileira de trevo" />
+        <text name="rh_crop_maize_forage" text="Silagem de milho" />
+        <text name="rh_windrow_format" text="Fileira: %s" />
+        <text name="rh_setting_enableTutorials" text="Dicas de tutorial" />
+        <text name="rh_setting_enableTutorials_long" text="Mostra dicas interativas e orientações durante a colheita." />
+        <text name="rh_tut_welcome_msg" text="Bem-vindo ao Realistic Harvesting! A velocidade ajusta-se dinamicamente à carga do motor, densidade e plataforma. Abra o terminal com (Shift direito + K)." />
+        <text name="rh_tut_overload_title" text="Sobrecarga do Motor" />
+        <text name="rh_tut_overload_msg" text="O motor está sob esforço extremo! A transmissão hidrostática desacelera para evitar entupimento do cilindro. Levante a plataforma ou reduza a largura de corte." />
+        <text name="rh_tut_loss_title" text="Perda Excessiva de Grãos" />
+        <text name="rh_tut_loss_msg" text="A perda de grão atrás da ceifeira está criticamente alta! Abra Shift direito + K para verificar Separação, Limpeza e Retorno, siga as dicas do Conselheiro (nível 3+) e ajuste rotor, côncavo, ventilador e crivos." />
+        <text name="rh_tut_moisture_title" text="Umidade Elevada" />
+        <text name="rh_tut_moisture_msg" text="Umidade alta ou chuva em andamento! Palha úmida aumenta a resistência mecânica e sobrecarrega o motor. Colha em períodos secos." />
+        <text name="rh_tut_headland_title" text="Memória de Velocidade" />
+        <text name="rh_tut_headland_msg" text="Ao levantar a plataforma na cabeceira, a colheitadeira memoriza a velocidade de trabalho para retomar a passada seguinte com suavidade." />
+        <text name="rh_tut_upgrade_title" text="Melhorias da Colheitadeira" />
+        <text name="rh_tut_upgrade_msg" text="As ceifeiras básicas são puramente mecânicas. Atualize a eletrónica na loja ou oficina: Nível 2 (Sensores de perdas e cartão Qualidade), Nível 3 (Telemetria de humidade e Conselheiro ao vivo +/-), Nível 4 (Estratégias, Auto-Trim e Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="HUD Interativo" />
+        <text name="rh_tut_hud_drag_msg" text="Pressione o botão do meio do mouse para liberar o cursor e segure o botão esquerdo para arrastar ou encaixar o HUD." />
+        <text name="rh_tut_trip_title" text="Contador de Talhão e Registro" />
+        <text name="rh_tut_trip_msg" text="Pressione Shift Dir. + J para ver resumo, perdas e frota. Segure Shift Dir. + R por 1 segundo para zerar o contador!" />
+        <text name="rh_tut_chopper_title" text="Carga do Picador de Palha" />
+        <text name="rh_tut_chopper_msg" text="Picar palha consome de 15 a 20% a mais de potência do motor em comparação com enleirar. Se precisar de mais velocidade em lavouras densas, mude para enleiramento." />
+        <text name="rh_setting_wear_loss_short" text="Perdas por Desgaste Mecânico" />
+        <text name="rh_setting_wear_loss_long" text="Simula perdas de grãos causadas pelo desgaste das máquinas. Facas cegas debulham as plantas (até +3% de perdas e +15% de arrasto). Rotor e peneiras desgastados derrubam grãos não trilhados (até +3% de perdas)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: Registro de colheita e mapa" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: Zerar contador (segurar)" />
+        <text name="rh_trip_reset_done" text="Contador de campo redefinido!" />
+        <text name="rh_tab_trip" text="Campo Atual / Contador" />
+        <text name="rh_tab_trip_desc" text="Telemetria em tempo real de volume colhido, área trabalhada, produtividade média e perdas financeiras." />
+        <text name="rh_tab_analytics" text="Causas de Perdas e Avaliação" />
+        <text name="rh_tab_analytics_desc" text="Distribuição das perdas, nota de eficiência do operador e recomendações do computador de bordo." />
+        <text name="rh_tab_fleet" text="Colheitadeiras no Campo" />
+        <text name="rh_tab_fleet_desc" text="Telemetria em tempo real, capacidade e status de todas as colheitadeiras da sua fazenda." />
+        <text name="rh_driver_parked" text="Sem operador" />
+        <text name="rh_driver_cp_ai" text="IA (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="Trabalhador IA" />
+        <text name="rh_driver_player" text="Jogador" />
+        <text name="rh_driver_idle_on" text="Marcha lenta" />
+        <text name="rh_field_yard" text="Fazenda / Base" />
+        <text name="rh_field_format" text="Campo %d" />
+        <text name="rh_fleet_throughput" text="Capacidade" />
+        <text name="rh_fleet_wear_state" text="Desgaste da máquina" />
+        <text name="rh_fleet_total_count" text="Total de colheitadeiras" />
+        <text name="rh_season_all_time" text="Todas as Safras (Histórico)" />
+        <text name="rh_season_format" text="Safra %d (Ano %d)" />
+        <text name="rh_season_current_suffix" text="[Atual]" />
+        <text name="rh_col_status" text="Status" />
+        <text name="rh_status_harvesting" text="Colhendo (ativo)" />
+        <text name="rh_status_on_field_idle" text="No campo (marcha lenta)" />
+        <text name="rh_status_on_field_stopped" text="No campo (parado)" />
+        <text name="rh_status_in_transit" text="Em trânsito / Estrada" />
+        <text name="rh_status_in_cab" text="Ocupado (Jogador)" />
+        <text name="rh_status_parked_yard" text="Estacionado na base" />
+        <text name="rh_card_field_harvest" text="TALHÃO E CULTURA ATUAL" />
+        <text name="rh_field_number" text="Número do campo" />
+        <text name="rh_trip_no_field" text="Fora do campo" />
+        <text name="rh_crop_type" text="Cultura" />
+        <text name="rh_harvested_area" text="Área colhida" />
+        <text name="rh_clean_harvest" text="Colheita limpa" />
+        <text name="rh_average_yield" text="Produtividade média" />
+        <text name="rh_card_loss_finances" text="PERDAS E FINANÇAS" />
+        <text name="rh_loss_volume" text="Volume perdido" />
+        <text name="rh_loss_share" text="Índice de perdas" />
+        <text name="rh_financial_loss" text="Impacto financeiro" />
+        <text name="rh_card_performance" text="DESEMPENHO E TEMPO" />
+        <text name="rh_avg_working_speed" text="Velocidade média de trabalho" />
+        <text name="rh_avg_engine_load" text="Carga média do motor" />
+        <text name="rh_session_duration" text="Duração da sessão" />
+        <text name="rh_btn_reset_trip" text="Redefinir contador de campo" />
+        <text name="rh_causes_title" text="PRINCIPAIS CAUSAS DE PERDAS" />
+        <text name="rh_cause_speed" text="Velocidade e sobrecarga do cilindro" />
+        <text name="rh_cause_moisture" text="Umidade da cultura e orvalho" />
+        <text name="rh_cause_wear" text="Desgaste da plataforma e trilhadora" />
+        <text name="rh_cause_slope" text="Inclinação do campo e relevo" />
+        <text name="rh_scorecard_title" text="BOLETIM DE EFICIÊNCIA DO OPERADOR" />
+        <text name="rh_rank_title_a" text="Grau A: Ótimo" />
+        <text name="rh_rank_desc_a" text="Taxa de perda abaixo de 1,5%. Configuração da colheitadeira e velocidade perfeitamente equilibradas." />
+        <text name="rh_rank_title_b" text="Grau B: Aceitável" />
+        <text name="rh_rank_desc_b" text="Taxa de perda entre 1,5% e 3,0%. Pequenos ajustes de velocidade ou abertura do côncavo recomendados." />
+        <text name="rh_rank_title_c" text="Grau C: Perdas elevadas" />
+        <text name="rh_rank_desc_c" text="Taxa de perda entre 3,0% e 4,5%. Reduza a velocidade ou verifique o corte da plataforma." />
+        <text name="rh_rank_title_d" text="Grau D: Perdas críticas" />
+        <text name="rh_rank_desc_d" text="Taxa de perda acima de 4,5%! Sobrecarga grave das peneiras ou descalibração detectada." />
+        <text name="rh_guidance_title" text="ORIENTAÇÕES DO COMPUTADOR DE BORDO" />
+        <text name="rh_advice_perfect" text="Eficiência de colheita ideal. Todos os parâmetros de separação e velocidade estão bem calibrados." />
+        <text name="rh_advice_speed" text="Perdas elevadas causadas pelo excesso de velocidade. Reduza a velocidade para descarregar as peneiras." />
+        <text name="rh_advice_moisture" text="Perdas provocadas por alta umidade ou orvalho matinal. Aguarde o campo secar ou diminua a velocidade." />
+        <text name="rh_advice_wear" text="Perdas elevadas por desgaste das facas ou barras da trilhadora. Faça manutenção na oficina." />
+        <text name="rh_advice_slope" text="A inclinação lateral em terrenos inclinados desequilibra as peneiras. Reduza a velocidade nas encostas." />
+        <text name="rh_col_machine" text="Máquina" />
+        <text name="rh_col_hours" text="Tempo ativo de colheita" />
+        <text name="rh_col_harvested" text="Colhido" />
+        <text name="rh_col_lost" text="Perdas" />
+        <text name="rh_col_rank" text="Grau" />
+        <text name="rh_fleet_no_combines" text="Nenhuma colheitadeira encontrada" />
+        <text name="rh_setting_autoreset_title" text="AUTOREDEFINIÇÃO AO MUDAR DE CAMPO" />
+        <text name="rh_setting_autoreset_desc" text="Arquiva e redefine automaticamente o contador de campo ao mudar de campo." />
+        <text name="rh_setting_autoreset_smart" text="Inteligente (Campo / Cultura)" />
+        <text name="rh_setting_autoreset_crop" text="Apenas mudança de cultura" />
+        <text name="rh_setting_autoreset_disabled" text="Desativado (Manual)" />
+        <text name="rh_col_field" text="Campo" />
+        <text name="rh_col_speed" text="Velocidade" />
+        <text name="rh_col_load" text="Carga" />
+        <text name="rh_col_loss" text="Perdas" />
+        <text name="rh_col_tank" text="Tanque" />
+        <text name="rh_col_area" text="Área" />
+        <text name="rh_col_driver" text="Operador" />
+        <text name="rh_col_cutter" text="Plataforma" />
+        <text name="rh_col_throughput" text="Capacidade" />
+        <text name="rh_col_yield" text="Produtividade" />
+        <text name="rh_col_wear" text="Desgaste" />
+        <text name="rh_efficiency_index" text="Grau de eficiência" />
+        <text name="rh_trip_footer_hint" text="O hodômetro registra a área colhida e o volume de grãos limpos do talhão ativo. Pode ser zerado a qualquer momento." />
+        <text name="rh_detail_area" text="Área total colhida no campo" />
+        <text name="rh_detail_clean_grain" text="de grãos limpos" />
+        <text name="rh_detail_yield" text="Produtividade média na área colhida" />
+        <text name="rh_detail_throughput" text="Capacidade atual de trilha" />
+        <text name="rh_detail_lost_grain" text="de grãos perdidos" />
+        <text name="rh_detail_financial_loss" text="Impacto financeiro das perdas de grãos" />
+        <text name="rh_detail_speed" text="Velocidade média de avanço da colheitadeira" />
+        <text name="rh_tab_fields" text="Campos da fazenda" />
+        <text name="rh_tab_fields_desc" text="Visão detalhada da colheita, rendimentos, perdas e contratos por campo da fazenda." />
+        <text name="rh_card_field_yield" text="PRODUÇÃO &amp; RENDIMENTO" />
+        <text name="rh_card_field_losses" text="PERDAS &amp; QUALIDADE" />
+        <text name="rh_fields_owned" text="Próprio" />
+        <text name="rh_fields_contract" text="Contrato" />
+        <text name="rh_fields_no_data" text="Nenhum campo registrado" />
+        <text name="rh_contract_tag" text="(Contrato)" />
+        <text name="rh_status_completed" text="Colhido" />
+        <text name="rh_status_idle_yard" text="Na fazenda (em espera)" />
+        <text name="rh_field_transit" text="Em trânsito / Estrada" />
+        <text name="rh_cause_none" text="Operação ideal (sem perdas)" />
+        <text name="rh_field_operations" text="Operações de colheita" />
+        <text name="rh_fields_nominal_area" text="Área nominal" />
+        <text name="rh_status_in_progress" text="Em andamento" />
+        <text name="rh_fields_harvested_area" text="Área colhida" />
+        <text name="rh_ops_many" text="colheitas" />
+        <text name="rh_loss_disabled" text="Simulação desativada" />
+        <text name="rh_loss_disabled_desc" text="A simulação de perda de colheita está desativada nas configurações do mod." />
+        <text name="rh_filter_active" text="Em serviço" />
+        <text name="rh_filter_all" text="Todas" />
+        <text name="rh_filter_sold" text="Vendidas" />
+        <text name="rh_status_sold" text="Vendida (Arquivo)" />
+        <text name="rh_field_sold" text="[Vendida]" />
+        <text name="rh_driver_sold" text="Desativado" />
+        <text name="rh_fleet_no_sold_combines" text="Nenhuma colheitadeira vendida no arquivo" />
+        <text name="rh_fleet_total_count_active" text="Colheitadeiras ativas" />
+        <text name="rh_fleet_total_count_sold" text="Colheitadeiras vendidas" />
+        <text name="rh_slopeloss_short" text="Perdas em declive" />
+        <text name="rh_slopeloss_long" text="Simula a acumulação de grãos num dos lados dos crivos em encostas e declives superiores a 4° (até 5% de perda). Desative para eliminar penalizações de inclinação." />
+        <text name="rh_weedload_short" text="Resistência de ervas daninhas" />
+        <text name="rh_weedload_long" text="Ervas daninhas fibrosas enrolam-se nos cilindros e aumentam a resistência mecânica e a carga do motor (até +25%). Desative para impedir o impacto das ervas na potência." />
+        <text name="rh_unloading_load_short" text="Carga do sem-fim de descarga" />
+        <text name="rh_unloading_load_long" text="Simula a potência mecânica consumida pelo sem-fim ou tapete durante a descarga (aprox. 7–10% da carga do motor), reduzindo ligeiramente a velocidade de trabalho ao descarregar em movimento. Desative para remover esta carga." />
+        <text name="rh_grain_quality_mode_short" text="Qualidade e classes" />
+        <text name="rh_grain_quality_mode_long" text="Monitoriza impurezas, grão partido, retorno e classes de qualidade (1–4) em cereais, raízes, uvas e azeitonas. O modo completo ajusta preços (+5% / 0% / -8% / -16%)." />
+        <text name="rh_grain_quality_off" text="Desativado" />
+        <text name="rh_grain_quality_analytics" text="Só análise" />
+        <text name="rh_grain_quality_full" text="Completo (preço)" />
+        <text name="rh_strategy_label" text="Estratégia" />
+        <text name="rh_strategy_balanced" text="Equilibrado" />
+        <text name="rh_strategy_purity" text="Qualidade" />
+        <text name="rh_strategy_throughput" text="Máx. ritmo" />
+        <text name="rh_quality_grade_title" text="Classe qualidade" />
+        <text name="rh_quality_class_1" text="Classe 1" />
+        <text name="rh_quality_class_2" text="Classe 2" />
+        <text name="rh_quality_class_3" text="Classe 3" />
+        <text name="rh_quality_class_4" text="Classe 4" />
+        <text name="rh_quality_impurity_short" text="Impureza" />
+        <text name="rh_quality_cracked_short" text="Partido" />
+        <text name="rh_quality_tailings_short" text="Retorno" />
+        <text name="rh_quality_dirt_short" text="Terra" />
+        <text name="rh_quality_bruise_short" text="Danos" />
+        <text name="rh_quality_leaves_short" text="Folhas" />
+        <text name="rh_fleet_badge_mission" text="[Contrato]" />
+        <text name="rh_fleet_badge_leased" text="[Alugada]" />
+        <text name="rh_cause_settings" text="Configurações e calibração da máquina" />
+        <text name="rh_advice_settings" text="Perda dominante causada por calibração não otimizada. Ajuste a folga do côncavo, velocidade do cilindro e peneiras para a cultura atual." />
+        <text name="rh_fuel_consumption" text="Consumo de combustível" />
+        <text name="rh_fuel_used" text="Combustível usado" />
+        <text name="rh_net_margin" text="Margem operacional líquida" />
+        <text name="rh_tut_calib_warn_title" text="CALIBRAÇÃO DA COLHEITADEIRA" />
+        <text name="rh_tut_calib_warn_msg" text="A colheitadeira ainda não está calibrada para %s! Pressione Shift Dir. + K para ajustar os parâmetros." />
+        <text name="rh_tut_calib_warn_params_msg" text="Ajustes incorretos detectados para %s (%s fora da tolerância)! Isso reduz o rendimento e gera perdas. Pressione Shift+K para calibrar." />
+        <text name="rh_tut_calib_ok_title" text="CALIBRAÇÃO IDEAL CONFIRMADA" />
+        <text name="rh_tut_calib_ok_msg" text="Todos os componentes de trilha e limpeza estão calibrados na faixa ideal para %s. Operando com eficiência máxima!" />
+        <text name="rh_tut_weed_title" text="RESISTÊNCIA DE PLANTAS DANINHAS" />
+        <text name="rh_tut_weed_msg" text="Manchas densas de plantas daninhas aumentam muito o arrasto no corte e no rotor (+15–25% de carga). A velocidade é reduzida automaticamente para evitar embuchamento." />
+        <text name="rh_tut_slope_title" text="PERDAS EM INCLINAÇÃO" />
+        <text name="rh_tut_slope_msg" text="Operar em encostas inclina o bandejão e peneiras, acumulando grãos em uma das laterais e causando perdas na palha. Reduza a velocidade em terrenos inclinados." />
+        <text name="rh_tut_wear_title" text="DESGASTE DE FACAS E ROTOR" />
+        <text name="rh_tut_wear_msg" text="Facas gastas e elementos de trilha cegos elevam o arrasto e provocam debulha prematura na plataforma. Faça a manutenção na oficina." />
+        <text name="rh_field_progress" text="Progresso da colheita" />
+        <text name="rh_filter_owned" text="Próprias" />
+        <text name="rh_filter_contracts" text="Contratos" />
+        <text name="rh_hud_style_title" text="Modo de exibição do HUD" />
+        <text name="rh_hud_style_desc" text="Selecione entre a barra de telemetria compacta (4 células) e o monitor de produtividade expandido (8 células com fluxo de massa, produtividade média, progresso da área e odómetro)." />
+        <text name="rh_hud_style_compact" text="Compacto (4 células)" />
+        <text name="rh_hud_style_expanded" text="Monitor de produtividade (8 células)" />
+        <text name="rh_hud_layout_title" text="Variante de layout do HUD" />
+        <text name="rh_hud_layout_desc" text="Escolha a disposição visual das células do HUD: OEM Moderno (unidades em linha numa base fixa) ou Cartão de precisão (microcabeçalhos acima de cada valor)." />
+        <text name="rh_hud_layout_oem" text="OEM Moderno (Em linha)" />
+        <text name="rh_hud_layout_card" text="Cartão de precisão (Cabeçalho acima)" />
+        <text name="rh_hud_hdr_load" text="CARGA" />
+        <text name="rh_hud_hdr_loss" text="PERDAS" />
+        <text name="rh_hud_hdr_speed" text="VELOCIDADE" />
+        <text name="rh_hud_hdr_moisture" text="UMIDADE" />
+        <text name="rh_hud_hdr_weed" text="ERVAS" />
+        <text name="rh_hud_hdr_productivity" text="FLUXO" />
+        <text name="rh_hud_hdr_yield" text="PRODUTIV" />
+        <text name="rh_hud_hdr_area_rate" text="RITMO" />
+        <text name="rh_hud_hdr_field" text="ÁREA" />
+        <text name="rh_hud_hdr_trip" text="MASSA TOTAL" />
+        <text name="rh_hud_hdr_history" text="TEMPO" />
+        <text name="rh_hud_hdr_power" text="POTÊNCIA" />
+        <text name="rh_hud_hdr_weed_drag" text="RESISTÊNCIA" />
+        <text name="rh_hud_hdr_throughput" text="RENDIMENTO" />
+        <text name="rh_hud_hdr_avg_yield" text="PRODUTIV. MÉDIA" />
+        <text name="rh_hud_hdr_volume" text="VOLUME" />
+        <text name="rh_ui_sub_forage_drum" text="RPM tambor picador" />
+        <text name="rh_ui_sub_forage_feeder" text="Velocidade rolos alimentadores" />
+        <text name="rh_ui_sub_forage_blower" text="RPM acelerador de descarga" />
+        <text name="rh_ui_sub_root_roller" text="RPM rolos de limpeza" />
+        <text name="rh_ui_sub_root_feeder" text="Velocidade tapete de entrada" />
+        <text name="rh_ui_sub_root_blower" text="Velocidade ventilador de limpeza" />
+        <text name="rh_ui_sub_cotton_spindle" text="RPM dos fusos" />
+        <text name="rh_ui_sub_cotton_doffer" text="RPM dos removedores" />
+        <text name="rh_ui_sub_cotton_fan" text="RPM do duto de ar" />
+        <text name="rh_ui_sub_mechanical_calib" text="Calibração mecânica" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: Aplicar autoajuste (Nível 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: Rotação do rotor (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: Rotação do rotor (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: Côncavo / alim. (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: Côncavo / alim. (-)" />
+        <text name="input_RH_FAN_INC" text="RH: Rotação ventilador (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: Rotação ventilador (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: Peneira superior (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: Peneira superior (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: Peneira inferior (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: Peneira inferior (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: Carga alvo do motor (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: Carga alvo do motor (-)" />
+        <text name="rh_warn_external_physics_override" text="Aviso: um mod externo modificou funções internas de física do Realistic Harvesting fora da API oficial. Isto pode causar carga de motor incorreta, bloqueio no limitador de velocidade ou perdas erradas. Desative os complementos não oficiais de terceiros." />
+        <text name="rh_warn_conflicting_combine_mod" text="Aviso: outro mod de realismo ou controlo de velocidade e carga de ceifeiras foi carregado em conjunto com o Realistic Harvesting. Executar dois controladores de física de ceifeira ao mesmo tempo pode causar conflitos no limite de velocidade, carga do motor e perdas de colheita. Por favor, mantenha apenas um ativado neste jogo guardado." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: Reverter alimentador (segurar)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: Desobstruir (a pé)" />
+        <text name="rh_setting_clog_mode_title" text="Entupimento da ceifeira" />
+        <text name="rh_setting_clog_mode_desc" text="Simula entupimento por sobrecarga, humidade ou ervas. Só inversão: na cabine; Realista: sair para bloqueios graves." />
+        <text name="rh_clog_mode_off" text="Desativado" />
+        <text name="rh_clog_mode_reverse" text="Só inversão" />
+        <text name="rh_clog_mode_realistic" text="Realista (Inversão + A pé)" />
+        <text name="rh_setting_clog_sens_title" text="Sensibilidade de entupimento" />
+        <text name="rh_setting_clog_sens_desc" text="Ajusta a rapidez do entupimento sob sobrecarga ou condições difíceis." />
+        <text name="rh_clog_sens_low" text="Baixa (0.6x)" />
+        <text name="rh_clog_sens_std" text="Padrão (1.0x)" />
+        <text name="rh_clog_sens_high" text="Alta (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Causas de entupimento" />
+        <text name="rh_setting_clog_factors_desc" text="Escolhe entre sobrecarga extrema apenas ou incluir humidade, ervas e má calibração." />
+        <text name="rh_clog_factors_overload" text="Só sobrecarga" />
+        <text name="rh_clog_factors_all" text="Todos (Carga + Humidade e Ervas)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Alimentador encravado! Pare completamente e mantenha RShift+B!" />
+        <text name="rh_clog_warn_blocked_foot" text="Alimentador encravado! Saia da cabine e limpe junto ao corte (RShift+C)!" />
+        <text name="rh_clog_warn_need_onfoot" text="Bloqueio severo! Saia da cabine e limpe manualmente junto ao corte!" />
+        <text name="rh_clog_warn_stop_first" text="Pare totalmente a ceifeira antes de inverter!" />
+        <text name="rh_clog_cleared_msg" text="Entupimento resolvido!" />
+        <text name="rh_clog_onfoot_prompt" text="Mantenha RShift+C para limpar" />
+        <text name="rh_clog_cause_overload" text="Sobrecarga" />
+        <text name="rh_clog_cause_moisture" text="Humidade alta" />
+        <text name="rh_clog_cause_weeds" text="Ervas daninhas" />
+        <text name="rh_clog_cause_settings" text="Calibração" />
+        <text name="rh_clog_cause_surge" text="Pico de massa" />
+        <text name="rh_hud_clog_slug" text="OBSTR." />
+        <text name="rh_hud_clog_slip" text="PATIN" />
+        <text name="rh_hud_clog_jam" text="TRAVADO" />
+        <text name="rh_hud_clog_clear" text="LIMPAR" />
+        <text name="rh_tut_clog_title" text="ENTUPIMENTO" />
+        <text name="rh_tut_clog_msg" text="Sobrecarga prolongada ou umidade pode travar o alimentador. Pare e segure Shift Dir. + B para reverter (no modo Realista, limpe a pé com Shift Dir. + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Redução auto de velocidade (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Reduz automaticamente a velocidade de avanço quando o entupimento ultrapassa 65% para evitar um bloqueio total a 100%." />
+        <text name="rh_speed_governor_mode_short" text="Modo do regulador de velocidade" />
+        <text name="rh_speed_governor_mode_long" text="Seleciona como o limitador de velocidade controla a sua ceifeira-debulhadora: Adaptativo (Antecipação) analisa até 9 m à frente para uma marcha suave em todas as máquinas, ou Por nível da máquina ajusta a resposta de reativo (T1-T2) até Antecipação (T3-T4)." />
+        <text name="rh_speed_governor_predictive" text="Adaptativo (Antecipação)" />
+        <text name="rh_speed_governor_tier_based" text="Por nível da máquina" />
+        <text name="rh_setting_weed_slowdown_title" text="Proteção de velocidade em ervas" />
+        <text name="rh_setting_weed_slowdown_desc" text="Reduz suavemente a carga alvo do motor (até -14 %) em ervas densas para manter a colheita estável." />
+        <text name="rh_clog_cab_prompt" text="Mantenha RShift+B para reverter alimentador" />
+        <text name="rh_clog_reversing_title" text="Revertendo alimentador..." />
+        <text name="rh_warn_detected_mod" text="Mod(s) detectado(s): %s" />
+        <text name="rh_warn_modified_functions" text="Função(ões) modificada(s): %s" />
+        <text name="rh_moisture_source_title" text="Fonte de humidade" />
+        <text name="rh_moisture_source_desc" text="Seleciona qual motor de humidade controla a física da colheita. Integrado (RH) usa o modelo de 3 camadas (grão, palha/orvalho, solo) com microclima. Sincronização externa lê a humidade de um fornecedor compatível." />
+        <text name="rh_moisture_source_native" text="Integrado (RH)" />
+        <text name="rh_moisture_source_external" text="Sincronização externa" />
+        <text name="rh_probe_action_grain" text="Medir humidade do grão (Manter)" />
+        <text name="rh_probe_action_soil" text="Amostrar humidade do solo (Manter)" />
+        <text name="rh_probe_adv_dew" text="Orvalho intenso na palha - evitar picar" />
+        <text name="rh_probe_adv_optimal" text="Humidade ótima para colheita" />
+        <text name="rh_probe_adv_tune" text="Húmido - ajustar rotor e crivos" />
+        <text name="rh_probe_adv_wait" text="Húmido demais - aguarde secagem" />
+        <text name="rh_probe_aim_crop" text="Aponte para cultura em pé, ceifeira ou reboque" />
+        <text name="rh_probe_fc_dry_at" text="Seguro às" />
+        <text name="rh_probe_fc_rain_soon" text="Chuva em breve" />
+        <text name="rh_probe_fc_raining" text="A chover" />
+        <text name="rh_probe_fc_ready" text="Pronto para colher" />
+        <text name="rh_probe_fc_slow_dry" text="Secagem &gt; 18h" />
+        <text name="rh_probe_fc_wetting" text="Humidade a subir" />
+        <text name="rh_probe_field_prefix" text="Campo" />
+        <text name="rh_probe_forecast_na" text="N/D" />
+        <text name="rh_probe_grain_function" text="Medidor digital de umidade de grãos para culturas em pé, colheitadeiras e carretas." />
+        <text name="rh_probe_grain_name" text="Medidor de Humidade de Grãos" />
+        <text name="rh_probe_hud_grain_title" text="MEDIDOR DE HUMIDADE DE GRÃOS" />
+        <text name="rh_probe_hud_soil_title" text="SONDA DE HUMIDADE DO SOLO" />
+        <text name="rh_probe_lbl_dew" text="Palha / Orvalho" />
+        <text name="rh_probe_lbl_drag" text="Arrasto relhas" />
+        <text name="rh_probe_lbl_limit" text="Limite &lt;=" />
+        <text name="rh_probe_lbl_range" text="Faixa segura" />
+        <text name="rh_probe_lbl_micro" text="Microclima" />
+        <text name="rh_probe_lbl_window" text="Janela" />
+        <text name="rh_probe_micro_edge" text="Borda do campo" />
+        <text name="rh_probe_micro_hollow" text="Baixada (húmida)" />
+        <text name="rh_probe_micro_north" text="Encosta Norte" />
+        <text name="rh_probe_micro_open" text="Campo aberto" />
+        <text name="rh_probe_micro_ridge" text="Cume (seco)" />
+        <text name="rh_probe_micro_south" text="Encosta Sul" />
+        <text name="rh_probe_no_crop" text="Nenhuma cultura detectada" />
+        <text name="rh_probe_soil_dry" text="Solo seco e firme - escavação fácil" />
+        <text name="rh_probe_soil_function" text="Sonda manual para umidade do solo (raízes) e umidade de leiras e fardos." />
+        <text name="rh_probe_soil_muddy" text="Lamaçal! Grande arrasto e risco de entupimento" />
+        <text name="rh_probe_soil_name" text="Sonda de Humidade do Solo" />
+        <text name="rh_probe_soil_optimal" text="Humidade do solo ótima para raízes" />
+        <text name="rh_probe_soil_sticky" text="Solo pegajoso - abra as turbinas de limpeza" />
+        <text name="rh_probe_soiltype_loam" text="Franco" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Areia franca" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Franco arenoso" />
+        <text name="rh_probe_soiltype_silty_clay" text="Argila siltosa" />
+        <text name="rh_probe_topsoil" text="Solo" />
+        <text name="rh_probe_use_soil_probe" text="Raiz: use a sonda de humidade do solo" />
+        <text name="rh_probe_dew_damp" text="Húmido" />
+        <text name="rh_probe_dew_dry" text="Seco" />
+        <text name="rh_probe_dew_heavy" text="Orvalho intenso" />
+        <text name="rh_probe_lbl_crop" text="Cultura" />
+        <text name="rh_probe_lbl_limit_trend" text="Limite / Tend." />
+        <text name="rh_probe_lbl_location" text="Local" />
+        <text name="rh_probe_unit_grain" text="UMIDADE GRÃO" />
+        <text name="rh_probe_unit_soil" text="UMIDADE SOLO" />
+        <text name="rh_diag_cln_high_air" text="VENTO ALTO / PERDA SOPRO" />
+        <text name="rh_diag_cln_low_air" text="VENTO BAIXO / PALHA NAS PENEIRAS" />
+        <text name="rh_diag_cln_tight" text="PENEIRAS FECHADAS / RETORNO ALTO" />
+        <text name="rh_diag_cln_wide" text="PENEIRAS ABERTAS / IMPUREZAS" />
+        <text name="rh_diag_optimal" text="ÓTIMO" />
+        <text name="rh_diag_sep_over" text="ROTAÇÃO ALTA / GRÃO QUEBRADO" />
+        <text name="rh_diag_sep_under" text="TRILHA BAIXA / RISCO EMB." />
+        <text name="rh_diag_sep_wide" text="ABERTURA ALTA / SEM TRILHAR" />
+        <text name="rh_probe_badge_damp" text="ÚMIDO" />
+        <text name="rh_probe_badge_dry" text="SECO" />
+        <text name="rh_probe_badge_grain" text="GRÃO" />
+        <text name="rh_probe_badge_heavy_dew" text="ORVALHO ALTO" />
+        <text name="rh_probe_badge_muddy" text="LAMACENTO" />
+        <text name="rh_probe_badge_optimal" text="ÓTIMO" />
+        <text name="rh_probe_badge_soil" text="SOLO" />
+        <text name="rh_probe_badge_soil_only" text="SÓ SOLO" />
+        <text name="rh_probe_badge_sticky" text="PEGAJOSO" />
+        <text name="rh_probe_badge_too_wet" text="MUITO ÚMIDO" />
+        <text name="rh_probe_src_bale" text="Fardo" />
+        <text name="rh_probe_src_combine" text="COLHEITADEIRA" />
+        <text name="rh_probe_src_trailer" text="REBOQUE" />
+        <text name="rh_probe_src_windrow" text="Leira" />
+        <text name="rh_probe_unit_crop" text="UMIDADE CULTURA" />
+        <text name="rh_probe_unit_forage" text="UMIDADE FORRAGEM" />
+        <text name="rh_probe_unit_windrow" text="UMIDADE LEIRA" />
+        <text name="rh_probe_unit_bale" text="UMIDADE FARDO" />
+        <text name="rh_probe_empty_container" text="O depósito está vazio" />
+        <text name="rh_probe_empty_hint" text="Sem grão colhido no interior para amostra" />
+        <text name="rh_probe_no_stored_data" text="Sem registo de humidade para esta carga" />
+        <text name="rh_tut_ext_moisture_title" text="MOD DE HUMIDADE EXTERNO DETETADO" />
+        <text name="rh_tut_ext_moisture_msg" text="Um mod de humidade externo está ativo neste jogo. O Realistic Harvesting usa o seu próprio sistema por predefinição; para sincronizar a humidade do grão com esse mod, mude Fonte de Humidade para 'Sincronização Externa' nas Definições de Jogo." />
+        <text name="rh_tut_quality_title" text="QUALIDADE E CLASSES DE GRÃO" />
+        <text name="rh_tut_quality_msg" text="Cereais, raízes, uvas e azeitonas colhidos são classificados em Classes 1–4 (+5% / 0% / -8% / -16% na venda) e misturam-se em reboques e silos." />
+        <text name="rh_tut_strategies_title" text="CALIBRAÇÃO ACOPLADA E ESTRATÉGIAS" />
+        <text name="rh_tut_strategies_msg" text="Rotor/côncavo e ventilador/crivos interagem: mais debulha reduz perdas mas parte grão; mais ar limpa melhor mas arrisca soprar fora. Tier 3 mostra +/-; Tier 4 adiciona Equilíbrio, Qualidade e Máx. Débito com Auto-Trim." />
+        <text name="rh_tut_probe_title" text="SONDA DE HUMIDADE E QUALIDADE" />
+        <text name="rh_tut_probe_msg" text="Segure o botão esquerdo para medir culturas, tremonhas, reboques, silos, solo ou leiras. O medidor de grão lê também Classe, Impurezas % e Partido %." />
+        <text name="rh_tut_overdry_title" text="RISCO DE EXCESSO DE SECA" />
+        <text name="rh_tut_overdry_msg" text="A humidade desceu abaixo do limite seguro! Grãos muito secos partem-se facilmente. Reduza o rotor ou abra ligeiramente o côncavo em Shift+K." />
+        <text name="rh_tut_sticky_soil_title" text="SOLO HÚMIDO E PEGAJOSO" />
+        <text name="rh_tut_sticky_soil_msg" text="Solo molhado adere às raízes, aumentando a terra e descendo a Classe. Aguarde solo mais seco ou aumente o soprador e rolos." />
+        <text name="rh_tut_contract_tier_title" text="CEIFEIRA DE CONTRATO" />
+        <text name="rh_tut_contract_tier_msg" text="Ceifeiras alugadas em contrato têm o seu próprio pacote eletrónico (Tier 1–4). O grão de contrato está protegido de bónus/penalizações." />
+        <text name="rh_indep_launch_short" text="Arranque independente da barra" />
+        <text name="rh_indep_launch_long" text="Separa o acionamento da barra de corte da ativação do sistema de debulha da ceifeira." />
+        <text name="rh_probe_disabled_title" text="Sistema de humidade desativado" />
+        <text name="rh_probe_disabled_badge" text="DESLIG." />
+        <text name="rh_probe_disabled_hint" text="Ative a simulação de humidade nas definições do jogo" />
+        <text name="rh_map_layer_crop" text="Humidade Superficial" />
+        <text name="rh_map_layer_soil" text="Humidade do Solo" />
+        <text name="rh_map_crop_tier_1" text="Seco / Favorável" />
+        <text name="rh_map_crop_tier_2" text="Moderado" />
+        <text name="rh_map_crop_tier_3" text="Húmido / Orvalho" />
+        <text name="rh_map_crop_tier_4" text="Molhado" />
+        <text name="rh_map_crop_tier_5" text="Saturado" />
+        <text name="rh_map_soil_tier_1" text="Solo Seco" />
+        <text name="rh_map_soil_tier_2" text="Solo Ideal" />
+        <text name="rh_map_soil_tier_3" text="Solo Húmido" />
+        <text name="rh_map_soil_tier_4" text="Solo Pegajoso" />
+        <text name="rh_map_soil_tier_5" text="Lama / Saturado" />
+        <text name="rh_map_crop_hint" text="Mostra a humidade superficial dos campos por orvalho, chuva, relevo e encostas." />
+        <text name="rh_map_soil_hint" text="Mostra a humidade do solo arável em vales, encostas e parcelas." />
+        <text name="rh_map_status_ready" text="Mapa atualizado" />
+        <text name="rh_map_status_updating" text="A atualizar mapa... %d%%" />
+        <text name="rh_map_status_disabled" text="A simulação de humidade está desativada nas definições." />
+        <text name="rh_map_status_external" text="Fonte externa ativa para grãos; o mapa mostra a previsão nativa." />
+        <text name="rh_map_btn_refresh" text="Atualizar Mapa" />
+        <text name="rh_map_probe_tip" text="Use os medidores portáteis no campo para obter percentagens exatas." />
+        <text name="rh_map_cond_dry" text="Condições: Seco e Favorável" />
+        <text name="rh_map_cond_drying" text="Condições: A Secar Ativamente" />
+        <text name="rh_map_cond_dew" text="Condições: Orvalho Superficial" />
+        <text name="rh_map_cond_rain" text="Condições: Chuva / Humedecimento" />
+        <text name="rh_map_status_no_fields" text="Sem dados de campo detetados" />
+        <text name="rh_map_layer_fields" text="Os meus campos" />
+        <text name="rh_map_fields_hint" text="Mostra limites reais lavrados, campos unidos, parcelas criadas e contratos ativos." />
+        <text name="rh_map_fields_tip" text="Passe o cursor sobre um campo para ver área real, números e culturas." />
+        <text name="rh_map_field_cat_single" text="Campo próprio" />
+        <text name="rh_map_field_cat_merged" text="Campos unidos" />
+        <text name="rh_map_field_cat_custom" text="Campo lavrado" />
+        <text name="rh_map_field_cat_contract" text="Contrato ativo" />
+        <text name="rh_map_inspector_title" text="INSPETOR DE CAMPO" />
+        <text name="rh_map_field_summary_title" text="Resumo da quinta" />
+        <text name="rh_map_fields_scanning" text="A analisar campos... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d campos (%d unidos) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Passe o cursor sobre um campo para inspecionar área e culturas." />
+        <text name="rh_map_field_custom_fmt" text="Campo próprio #%d" />
+        <text name="rh_map_crop_state_ready" text="Maduro" />
+        <text name="rh_map_crop_state_growing" text="Em crescimento" />
+        <text name="rh_map_crop_state_cut" text="Colhido" />
+        <text name="rh_map_crop_state_withered" text="Murcho" />
+        <text name="rh_map_crop_state_bare" text="Lavrado / Vazio" />
+        <text name="rh_map_status_initializing" text="A inicializar mapa..." />
+        <text name="rh_fields_contract_past" text="Contrato Anterior" />
+        <text name="rh_status_ended" text="Terminado" />
+        <text name="rh_col_type" text="Tipo" />
+        <text name="rh_fields_open_details" text="Abrir detalhes" />
+        <text name="rh_fields_back_to_list" text="Voltar à lista" />
+        <text name="rh_fields_crops_switcher" text="Culturas:" />
+        <text name="rh_fields_card_straw" text="PALHA E SUBPRODUTOS" />
+        <text name="rh_fields_straw_status" text="Estado da palha" />
+        <text name="rh_fields_straw_revenue" text="Margem da palha" />
+        <text name="rh_fields_straw_collected" text="Massa recolhida" />
+        <text name="rh_fields_straw_pickup_area" text="Área recolhida" />
+        <text name="rh_fields_straw_pickup_loss" text="Perda na recolha" />
+        <text name="rh_fields_straw_state_collecting" text="A recolher" />
+        <text name="rh_fields_straw_state_collected" text="Recolhida" />
+        <text name="rh_fields_straw_state_not_collected" text="Não recolhida" />
+        <text name="rh_fields_straw_state_expected" text="Esperada" />
+        <text name="rh_fields_straw_state_none" text="Sem palha" />
+        <text name="rh_fields_straw_inline" text="+Palha %s" />
+        <text name="rh_fields_straw_badge_collected" text="Palha" />
+        <text name="rh_fields_card_composition" text="COMPOSIÇÃO DO CAMPO" />
+        <text name="rh_fields_comp_type" text="Tipo de parcela" />
+        <text name="rh_fields_comp_merged" text="Bloco unido (%d campos)" />
+        <text name="rh_fields_comp_single" text="Parcela única" />
+        <text name="rh_fields_comp_custom" text="Campo lavrado" />
+        <text name="rh_fields_comp_members" text="Campos incluídos" />
+        <text name="rh_fields_comp_owner" text="Propriedade" />
+        <text name="rh_fields_ops_log_title" text="REGISTO DE OPERAÇÕES" />
+        <text name="rh_fields_op_harvest" text="Colheita" />
+        <text name="rh_fields_op_straw" text="Palha" />
+        <text name="rh_fields_no_ops" text="Sem operações registadas para esta cultura" />
+        <text name="rh_fields_margin_split" text="Cultura: %s  |  Palha: %s" />
+        <text name="rh_fields_loss_short_speed" text="Velocidade" />
+        <text name="rh_fields_loss_short_settings" text="Definições" />
+        <text name="rh_fields_loss_short_moisture" text="Humidade" />
+        <text name="rh_fields_loss_short_wear" text="Desgaste" />
+        <text name="rh_fields_loss_short_slope" text="Inclinação" />
+        <text name="rh_fields_all_crops" text="Todas as culturas" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Arquivado" />
+        <text name="rh_fields_no_season_data" text="Sem dados nesta temporada" />
+        <text name="rh_hud_clog_rev" text="REV" />
+        <text name="rh_status_parked_offbase" text="Estacionado" />
+        <text name="rh_status_idle_offbase" text="Em marcha lenta" />
+        <text name="rh_probe_badge_overdry" text="SECO DEMAIS" />
+        <text name="rh_probe_badge_frozen" text="CONGELADO" />
+        <text name="rh_probe_adv_overdry" text="Seco demais! Risco de quebra e debulha - reduza rotor/ventilador ou espere orvalho" />
+        <text name="rh_probe_soil_overdry" text="Solo muito seco - torrões duros aumentam arrasto e quebra de raízes" />
+        <text name="rh_probe_soil_frozen" text="Solo congelado! Alto arrasto e grave risco de danos" />
+        <text name="rh_probe_fc_overdry" text="Seco demais - espere orvalho" />
+        <text name="rh_probe_fc_frozen" text="Congelado - espere degelo" />
+        <text name="rh_probe_fc_safe_at" text="Ótimo às" />
+        <text name="rh_map_cond_overdry" text="Condições: Seca / Seco demais" />
+        <text name="rh_map_cond_frozen" text="Condições: Geada / Solo congelado" />
+        <text name="rh_setting_tier_prog_title" text="Progressão de sensores" />
+        <text name="rh_setting_tier_prog_desc" text="Define se os níveis eletrónicos desbloqueiam sensores no HUD (Realista: T2 perdas e alerta precoce, T3 humidade, rendimento, fluxo e ervas) ou se o HUD fica sempre visível (Telemetria livre)." />
+        <text name="rh_setting_tier_prog_realistic" text="Progressão realista" />
+        <text name="rh_setting_tier_prog_free" text="Telemetria livre" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Colheita" />
+        <text name="rh_oem_tab_settings" text="Ajustes" />
+        <text name="rh_oem_tab_systems" text="Sistemas" />
+        <text name="rh_oem_tab_profiles" text="Perfis" />
+        <text name="rh_oem_field" text="Campo" />
+        <text name="rh_oem_no_field" text="Campo --" />
+        <text name="rh_oem_crop" text="Cultura" />
+        <text name="rh_oem_quick_settings" text="Ajustes atuais" />
+        <text name="rh_oem_edit" text="Editar &gt;" />
+        <text name="rh_oem_straw" text="Palha" />
+        <text name="rh_oem_chopper" text="Picador" />
+        <text name="rh_oem_windrow" text="Cordão (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Veloc. / Máx." />
+        <text name="rh_oem_speed_eff" text="Ef. veloc." />
+        <text name="rh_oem_clogging" text="Entupimento" />
+        <text name="rh_oem_reversing" text="Invertendo..." />
+        <text name="rh_oem_reverse_btn" text="Reverter limpeza (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Descarga direta" />
+        <text name="rh_oem_bale" text="Fardo" />
+        <text name="rh_oem_tank" text="Depósito" />
+        <text name="rh_oem_tank_na" text="Sem depósito" />
+        <text name="rh_oem_preset_custom" text="Manual" />
+        <text name="rh_oem_preset_factory" text="Fábrica" />
+        <text name="rh_oem_change" text="Lista" />
+        <text name="rh_oem_dew" text="Orvalho" />
+        <text name="rh_oem_soil" text="Solo" />
+        <text name="rh_oem_air" text="Ar" />
+        <text name="rh_oem_dry_idx" text="Secura" />
+        <text name="rh_oem_frost" text="Geada" />
+        <text name="rh_oem_monitor_work" text="Monitor trabalho" />
+        <text name="rh_oem_monitor_loss" text="Monitor perdas" />
+        <text name="rh_oem_req_t2" text="Requer Nível 2" />
+        <text name="rh_oem_lbl_cal" text="Cal" />
+        <text name="rh_oem_lbl_env" text="Amb" />
+        <text name="rh_oem_lbl_wear" text="Desg" />
+        <text name="rh_oem_lbl_load" text="Carg" />
+        <text name="rh_oem_sep_label" text="Separação" />
+        <text name="rh_oem_cln_label" text="Limpeza" />
+        <text name="rh_oem_wet_cap" text="Húmido!" />
+        <text name="rh_oem_manual" text="MANUAL" />
+        <text name="rh_oem_moisture_3layer" text="Humidade e clima (3 camadas)" />
+        <text name="rh_oem_window" text="Escala de umidade" />
+        <text name="rh_oem_opt_short" text="Ót." />
+        <text name="rh_oem_forecast_18h" text="Previsão 18 h" />
+        <text name="rh_oem_fc_unavailable" text="Sem previsão" />
+        <text name="rh_oem_fc_optimal" text="Pronto a colher" />
+        <text name="rh_oem_fc_raining" text="A chover" />
+        <text name="rh_oem_fc_rain_in" text="Chuva em" />
+        <text name="rh_oem_power_balance" text="Balanço potência" />
+        <text name="rh_oem_p_base" text="Base" />
+        <text name="rh_oem_p_hdr" text="Cabeça" />
+        <text name="rh_oem_field_mech" text="Declive, ervas e desgaste" />
+        <text name="rh_oem_roll_pitch" text="Rolagem / Incl." />
+        <text name="rh_oem_wear_cutter" text="Desg. cabeça" />
+        <text name="rh_oem_wear_thresher" text="Desg. debulha" />
+        <text name="rh_oem_wear_unit" text="Desg. unidade" />
+        <text name="rh_oem_filter_all" text="Todos" />
+        <text name="rh_oem_filter_crop" text="Cultura atual" />
+        <text name="rh_oem_no_profiles" text="Sem perfis guardados." />
+        <text name="rh_oem_load" text="Carregar" />
+        <text name="rh_oem_update" text="Atual." />
+        <text name="rh_oem_lock_t3_title" text="Requer pacote Telemetria (Nível 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Atualize na oficina para humidade 3 camadas, previsão 18 h e potência." />
+        <text name="rh_oem_proc_grain" text="Debulha" />
+        <text name="rh_oem_proc_forage" text="Picagem" />
+        <text name="rh_oem_proc_root" text="Separação" />
+        <text name="rh_oem_proc_cotton" text="Fusos" />
+        <text name="rh_oem_proc_grape" text="Agitação" />
+        <text name="rh_oem_proc_olive" text="Batedores" />
+        <text name="rh_oem_status_opt" text="ÓTIMO" />
+        <text name="rh_oem_status_frozen" text="GELADO" />
+        <text name="rh_oem_status_mud" text="LAMA" />
+        <text name="rh_oem_status_wet" text="MOLHADO" />
+        <text name="rh_oem_status_sticky" text="PEGAJOSO" />
+        <text name="rh_oem_status_damp" text="HÚMIDO" />
+        <text name="rh_oem_status_clods" text="TORRÕES" />
+        <text name="rh_oem_status_dry" text="RESSECADO" />
+        <text name="rh_finance_quality_bonus" text="Bónus de qualidade do grão" />
+        <text name="rh_finance_quality_penalty" text="Desconto de qualidade do grão" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Classe de qualidade" />
+        <text name="rh_quality_analytics_title" text="Qualidade da colheita e impacto no silo" />
+        <text name="rh_quality_elevator_impact" text="Bónus / desconto de qualidade" />
+        <text name="rh_quality_graded_sales" text="%d entregas classificadas" />
+        <text name="rh_ui_btn_factory" text="Fábrica" />
+        <text name="rh_oem_badge_factory" text="FÁBRICA" />
+        <text name="rh_oem_base_tick" text="Base" />
+        <text name="rh_oem_advisor_t3" text="Consultor [T3]" />
+        <text name="rh_adv_optimal" text="Definições equilibradas para o campo" />
+        <text name="rh_adv_fan_up" text="Palha/impurezas: subir ventilador" />
+        <text name="rh_adv_fan_dn" text="Perda por sopro: baixar ventilador" />
+        <text name="rh_adv_rot_up" text="Debulha fraca: subir rotor" />
+        <text name="rh_adv_rot_dn" text="Grão partido: baixar rotor" />
+        <text name="rh_adv_conc_up" text="Grão danificado: abrir côncavo" />
+        <text name="rh_adv_conc_dn" text="Espigas inteiras: fechar côncavo" />
+        <text name="rh_adv_up_open" text="Perda no crivo: abrir superior" />
+        <text name="rh_adv_up_close" text="Retorno alto: fechar superior" />
+        <text name="rh_adv_lo_open" text="Retorno alto: abrir inferior" />
+        <text name="rh_adv_lo_close" text="Impurezas altas: fechar inferior" />
+        <text name="rh_adv_root_fan_up" text="Muita terra: aumentar fluxo de ar" />
+        <text name="rh_adv_root_fan_dn" text="Perda excessiva: reduzir ar" />
+        <text name="rh_adv_root_rot_up" text="Tubérculos sujos: acelerar rolos" />
+        <text name="rh_adv_root_rot_dn" text="Danos altos: abrandar rolos" />
+        <text name="rh_adv_root_fdr_up" text="Aumentar fluxo de alimentação" />
+        <text name="rh_adv_root_fdr_dn" text="Reduzir velocidade de alimentação" />
+        <text name="rh_adv_spec_rot_up" text="Frutos por apanhar: subir agitador" />
+        <text name="rh_adv_spec_rot_dn" text="Frutos danificados: baixar agitador" />
+        <text name="rh_adv_spec_fan_up" text="Muitas folhas: subir extrator" />
+        <text name="rh_adv_spec_fan_dn" text="Perda de frutos: baixar ventilador" />
+        <text name="rh_adv_spec_fdr_up" text="Acelerar tapete" />
+        <text name="rh_adv_spec_fdr_dn" text="Abrandar tapete" />
+        <text name="rh_adv_forage_up" text="Subir velocidade para biomassa" />
+        <text name="rh_adv_forage_dn" text="Reduzir velocidade para poupar CV" />
+        <text name="rh_probe_err_use_soil_probe" text="Raízes: usar a sonda de humidade do solo" />
+        <text name="rh_probe_adv_root_ok" text="Carga limpa dentro da norma" />
+        <text name="rh_probe_adv_root_dirt" text="Muita terra: aumentar ar / rolos" />
+        <text name="rh_probe_adv_root_bruise" text="Danos elevados: reduzir rolos" />
+        <text name="rh_probe_adv_root_mixed" text="Verificar ar e rotação dos rolos" />
+        <text name="rh_probe_lbl_temp" text="Temperatura" />
+        <text name="rh_probe_lbl_soil_type" text="Tipo de Solo" />
+        <text name="rh_probe_scanning" text="A MEDIR..." />
     </texts>
 </l10n>

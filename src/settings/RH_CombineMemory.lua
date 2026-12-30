@@ -1,0 +1,1060 @@
+-- EN: Manages per-combine settings memory including current crop detection, operating mode (AUTO/MANUAL),
+--     and per-parameter settings (fan, rotor, sieves, feeder). Interfaces with RH_ProfileManager for
+--     global persistent profiles, and sends network events when settings change in multiplayer.
+-- UA: Керує пам'яттю налаштувань для кожного комбайна: detectування поточної культури,
+--     режим роботи (AUTO/MANUAL), і налаштування параметрів (вентилятор, ротор, решета, подача).
+--     Взаємодіє з RH_ProfileManager для глобальних збережених профілів, і надсилає мережеві події
+--     при зміні налаштувань у мультиплеєрі.
+RH_CombineMemory = {}
+local CombineMemory_mt = Class(RH_CombineMemory)
+
+local function sendEventToServer(event)
+    local conn = g_client and g_client.getServerConnection and g_client:getServerConnection()
+    if conn ~= nil then
+        conn:sendEvent(event)
+        return true
+    end
+    return false
+end
+
+-- EN: Tier 4 harvest automation strategy constants.
+-- UA: Константи стратегій автоналаштування Tier 4.
+RH_CombineMemory.STRATEGY_BALANCED = 1
+RH_CombineMemory.STRATEGY_PURITY = 2
+RH_CombineMemory.STRATEGY_THROUGHPUT = 3
+
+---EN: Single-source-of-truth crop quality grader (Class 1..4) and elevator price modifier (+5% / 0% / -8% / -16%).
+---UA: Єдина функція класифікації якості партії (Клас 1..4) та модифікатора ціни елеватора (+5% / 0% / -8% / -16%).
+function RH_CombineMemory.computeCropQualityGrade(impurityPct, crackedPct, moisturePct, moistureLimit, ignoreMoisture)
+    local imp = impurityPct or 0.0
+    local crk = crackedPct or 0.0
+    local wetEx = 0.0
+    if (not ignoreMoisture) and (moisturePct or 0.0) > 0.1 then
+        wetEx = math.max(0.0, moisturePct - (moistureLimit or 14.5))
+    end
+    if imp <= 1.8 and crk <= 2.2 and wetEx <= 0.5 then
+        return 1, 0.05
+    elseif imp <= 3.8 and crk <= 4.8 and wetEx <= 2.5 then
+        return 2, 0.00
+    elseif imp <= 7.0 and crk <= 9.0 and wetEx <= 5.5 then
+        return 3, -0.08
+    else
+        return 4, -0.16
+    end
+end
+
+---EN: Dynamic crop sensitivity multipliers (fragility, buoyancy, chaffLoad) with full modded-crop support.
+---UA: Динамічні коефіцієнти чутливості культури (крихкість, летючість, полова) з підтримкою модових культур.
+local function getEnvironmentContext()
+    if RH_MoistureAdapter and RH_MoistureAdapter.getEnvironmentContext then
+        return RH_MoistureAdapter.getEnvironmentContext()
+    end
+    return 12.0, false
+end
+RH_CombineMemory.getEnvironmentContext = getEnvironmentContext
+
+---EN: Returns live yield when valid, or falls back to the last valid yield for the active crop
+---    so brief gaps/resets never make optimal target bands or auto-trim jump to 0 t/ha.
+---UA: Повертає живу врожайність або останнє валідне значення для поточної культури,
+---    щоб короткі паузи/скидання не змушували зелені зони та авто-трім стрибати до 0 т/га.
+local function resolveStableYield(rhSpec)
+    if not rhSpec then
+        return 0
+    end
+    local liveYield = (rhSpec.data and rhSpec.data.yield) or 0
+    if liveYield > 0.1 then
+        rhSpec._rhLastValidYield = liveYield
+        return liveYield
+    end
+    return (rhSpec._rhLastValidYield and rhSpec._rhLastValidYield > 0.1 and rhSpec._rhLastValidYield)
+        or (rhSpec.data and rhSpec.data.lastValidYield and rhSpec.data.lastValidYield > 0.1 and rhSpec.data.lastValidYield)
+        or (rhSpec.loadCalculator and rhSpec.loadCalculator.lastValidYield and rhSpec.loadCalculator.lastValidYield > 0.1 and rhSpec.loadCalculator.lastValidYield)
+        or 0
+end
+
+-- EN: Creates a new RH_CombineMemory instance tied to a specific combine vehicle.
+--     Initializes all parameters to 50% and sets AUTO mode as default.
+-- UA: Створює новий екземпляр RH_CombineMemory, прив'язаний до конкретного комбайна.
+--     Ініціалізує всі параметри до 50% та встановлює AUTO як режим за замовчуванням.
+RH_CombineMemory.resolveStableYield = resolveStableYield
+
+function RH_CombineMemory.new(combine, machineType, threshingType)
+    local self = setmetatable({}, CombineMemory_mt)
+
+    self.combine = combine
+    self.machineType = machineType or "grain"
+    self.threshingType = threshingType or "grain"
+
+    self.currentProfile = nil -- EN: Name of the currently active profile / UA: Назва поточного активного профілю
+    self.currentCrop = nil    -- EN: Currently detected crop name / UA: Поточна визначена культура
+
+    -- EN: Dynamically initialize only the parameters for this machine type (not all 5 for every type).
+    -- UA: Динамічно ініціалізуємо тільки параметри для цього типу машини (не всі 5 для кожного типу).
+    self.currentSettings = {}
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+    for _, paramName in ipairs(activeParams) do
+        -- EN: Factory baseline variation: machines leave dealership with slight mechanical offsets around 50%
+        -- UA: Заводська варіація: машини виходять з дилерського центру з невеликими відхиленнями навколо 50%
+        local offset = math.random(-8, 8)
+        self.currentSettings[paramName] = math.max(25, math.min(75, 50 + offset))
+    end
+    if self.currentSettings["feeder"] ~= nil then
+        self.currentSettings["concave"] = self.currentSettings["feeder"]
+    end
+    self.currentSettings["targetEngineLoad"] = 90
+
+    self.currentYieldCalibration = 1.0
+
+    -- EN: Track calibration status per-combine and per-crop to protect player settings from AI helpers
+    -- UA: Відстеження статусу калібрування на рівні машини та культур для захисту налаштувань від наймитів
+    self.isCalibrated = false
+    self.calibratedCrops = {}
+    self.hasManualTuning = false
+    self.playerAutoTrim = false
+    self.antiSlugEnabled = false
+    self.harvestStrategy = RH_CombineMemory.STRATEGY_BALANCED
+    self.tailingsRatio = 0.0
+    self.sepLossPct = 0.0
+    self.clnLossPct = 0.0
+    self.sieveSpeedBonus = 0.0
+    self.instantImpurityPct = 0.0
+    self.instantCrackedPct = 0.0
+    self.instantGrainGrade = 0
+    self.hasQualitySupport = false
+
+    self.showWarnings = true
+
+    return self
+end
+
+-- EN: Saves the current settings as a global profile for the given crop in RH_ProfileManager.
+--     Profiles persist across sessions in the user's modSettings folder.
+-- UA: Зберігає поточні налаштування як глобальний профіль для заданої культури в RH_ProfileManager.
+--     Профілі зберігаються між сесіями в папці modSettings користувача.
+function RH_CombineMemory:saveCurrentProfile(cropName)
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm then
+        local wasCalibrated = self.calibratedCrops and self.calibratedCrops[cropName]
+        pm:saveProfile(cropName, self.currentSettings)
+        self.aiTunedCrop = nil
+        self.isCalibrated = true
+        self.hasManualTuning = true
+        if cropName and cropName ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+        end
+        if not wasCalibrated and cropName == self.currentCrop and self.combine then
+            if g_server and RH_Combine and RH_Combine.raiseSettingsDirty then
+                RH_Combine.raiseSettingsDirty(self.combine)
+            elseif g_client then
+                local event = RH_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
+                sendEventToServer(event)
+            end
+        end
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [OK] Profile saved globally: %s", cropName))
+        return true
+    end
+    rh_log("RH [RH_CombineMemory]: RH: [!] Failed to save global profile: RH_ProfileManager not found")
+    return false
+end
+
+-- EN: Saves current settings with a custom profile name into RH_ProfileManager.
+-- UA: Зберігає поточні налаштування з власною назвою профілю в RH_ProfileManager.
+function RH_CombineMemory:saveCurrentProfileNamed(name, cropName)
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm then
+        cropName = cropName or self.currentCrop
+        local wasCalibrated = self.calibratedCrops and self.calibratedCrops[cropName]
+        pm:saveNamedProfile(name, cropName, self.currentSettings)
+        self.aiTunedCrop = nil
+        self.isCalibrated = true
+        self.hasManualTuning = true
+        if cropName and cropName ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+        end
+        if not wasCalibrated and cropName == self.currentCrop and self.combine then
+            if g_server and RH_Combine and RH_Combine.raiseSettingsDirty then
+                RH_Combine.raiseSettingsDirty(self.combine)
+            elseif g_client then
+                local event = RH_CombineSettingsEvent.new(self.combine, "CALIBRATE", 0, false, nil, cropName)
+                sendEventToServer(event)
+            end
+        end
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [OK] Named profile '%s' (%s) saved globally", tostring(name), tostring(cropName)))
+        return true
+    end
+    rh_log("RH [RH_CombineMemory]: RH: [!] Failed to save named profile: RH_ProfileManager not found")
+    return false
+end
+
+-- EN: Applies a full settings profile table directly to the combine memory.
+-- UA: Застосовує таблицю повного профілю налаштувань безпосередньо до пам'яті комбайна.
+function RH_CombineMemory:applySettingsProfile(profile, cropName)
+    if not profile then return false end
+    local targetCrop = cropName or self.currentCrop
+
+    if g_client and self.combine then
+        local event = RH_CombineSettingsEvent.new(self.combine, "", 0, true, profile, targetCrop, "MANUAL")
+        if not g_server then
+            sendEventToServer(event)
+        else
+            event:run(nil)
+        end
+    else
+        if targetCrop and targetCrop ~= "" and self.currentCrop ~= targetCrop then
+            self:switchCrop(targetCrop)
+        end
+        self.aiTunedCrop = nil
+        local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+        for _, paramName in ipairs(activeParams) do
+            if profile[paramName] ~= nil then
+                local clamped = math.max(0, math.min(100, profile[paramName]))
+                self.currentSettings[paramName] = clamped
+                if paramName == "feeder" then
+                    self.currentSettings["concave"] = clamped
+                end
+            end
+        end
+        if profile.targetEngineLoad ~= nil then
+            self.currentSettings.targetEngineLoad = profile.targetEngineLoad
+        end
+        self.isCalibrated = true
+        self.hasManualTuning = true
+        if targetCrop and targetCrop ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[targetCrop] = true
+        end
+    end
+    return true
+end
+
+-- EN: Applies automatic or default settings for a specified crop.
+--     AUTO mode adds a small random deviation around the optimal values (server-only randomness).
+--     RESET mode (forceOptimal=false) sets all parameters to neutral 50%.
+-- UA: Застосовує автоматичні або стандартні налаштування для заданої культури.
+--     AUTO режим додає невелике випадкове відхилення від оптимальних значень (тільки на сервері).
+--     Режим RESET (forceOptimal=false) встановлює всі параметри на нейтральні 50%.
+function RH_CombineMemory:autoConfigureForCrop(cropName, forceOptimal, context)
+    if not cropName then
+        rh_log("RH [RH_CombineMemory]: RH: [!] autoConfigureForCrop called with nil cropName, skipping")
+        return false
+    end
+
+    if not context and self.combine and self.combine.spec_rh_Combine then
+        local rhSpec = self.combine.spec_rh_Combine
+        local dayTimeHours, isRaining = getEnvironmentContext()
+        context = {
+            machineType = self.machineType,
+            moisture = (rhSpec.data and rhSpec.data.moisture) or 0,
+            moistureLimit = (rhSpec.data and rhSpec.data.moistureLimit) or nil,
+            moistureMinDry = (rhSpec.data and rhSpec.data.moistureMinDry) or nil,
+            dryLossRate = (rhSpec.data and rhSpec.data.dryLossRate) or nil,
+            soilFrost = (rhSpec.data and rhSpec.data.soilFrost) or nil,
+            soilTypeIdx = (rhSpec.data and rhSpec.data.soilTypeIdx) or nil,
+            moistureMode = (rhSpec.data and rhSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhSpec.data and rhSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhSpec.data and rhSpec.data.soilMoisturePct) or nil,
+            yield = resolveStableYield(rhSpec),
+            weedRatio = (rhSpec.data and rhSpec.data.weedRatio) or (rhSpec.loadCalculator and rhSpec.loadCalculator.currentWeedRatio) or 0,
+            isPickup = (rhSpec.data and rhSpec.data.isPickup) or false,
+            fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex),
+            fruitType = rhSpec.lastFruitType,
+            dayTime = dayTimeHours,
+            isRaining = isRaining,
+        }
+    end
+
+    local optimalSettings = RH_CombineSettingsDatabase:getSettingsForCrop(cropName, context)
+
+    if not optimalSettings then
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [!] No settings found for crop: %s", cropName))
+        -- EN: Crop is unknown but we still proceed with defaults.
+        -- UA: Культура невідома, але продовжуємо зі значеннями за замовчуванням.
+    end
+
+    local pkgLevel = 1
+    if self.combine and self.combine.spec_rh_Combine then
+        pkgLevel = self.combine.spec_rh_Combine.packageLevel or 1
+    end
+    local canAutoOptimal = (pkgLevel >= 4)
+
+    self.aiTunedCrop = nil
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+    if forceOptimal and canAutoOptimal then
+        -- EN: AUTO mode (Tier 4): analytical coupled optimizer respecting active strategy.
+        -- UA: Режим AUTO (Тір 4): аналітичний оптимізатор з урахуванням активної стратегії.
+        local optTarget = self:computeOptimalForStrategy(cropName, context, self.harvestStrategy or 1)
+        if optTarget then
+            for _, pName in ipairs(activeParams) do
+                local optVal = optTarget[pName]
+                local clamped = math.max(5, math.min(95, math.floor(((optVal ~= nil) and optVal or 50) + 0.5)))
+                self.currentSettings[pName] = clamped
+                if pName == "feeder" then
+                    self.currentSettings["concave"] = clamped
+                end
+            end
+        end
+        self.isCalibrated = true
+        if cropName and cropName ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+        end
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [OK] Opti-Harvest AI coupled settings applied for: %s (strat=%d)", cropName, self.harvestStrategy or 1))
+    else
+        -- EN: Factory baseline preset (available on all tiers).
+        -- UA: Заводський базовий пресет (доступний на всіх тірах).
+        local factory = RH_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context)
+        for _, pName in ipairs(activeParams) do
+            local val = (factory and factory[pName] ~= nil) and factory[pName] or 50
+            self.currentSettings[pName] = val
+            if pName == "feeder" then
+                self.currentSettings["concave"] = val
+            end
+        end
+        self.currentSettings["targetEngineLoad"] = 90
+
+        self.isCalibrated = (factory ~= nil)
+        self.hasManualTuning = false
+        if cropName and cropName ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = (factory ~= nil) and true or nil
+        end
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [OK] Factory preset applied for: %s", cropName))
+    end
+
+    -- EN: Reset yield calibration when switching to a new crop without an existing profile.
+    -- UA: Скидаємо калібрування врожайності при переключенні на нову культуру без існуючого профілю.
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if not pm or not pm:getProfile(cropName) then
+        self.currentYieldCalibration = 1.0
+    end
+
+    self.currentCrop = cropName
+
+    if RH_Api and RH_Api.dispatch then
+        RH_Api.dispatch("onSettingsChanged", self.combine, self.currentSettings)
+    end
+
+    return true
+end
+
+---EN: Automatically tunes the combine settings for an active automated worker
+---    based on the machine's installed electronics package level (Tiers 1–4).
+---UA: Автоматично налаштовує комбайн для наймита або автопілота відповідно до встановленого
+---    рівня електроніки (Тір 1–4).
+function RH_CombineMemory:applyAiWorkerTuning(cropName, context, suppliedProfile)
+    if not cropName or cropName == "" then
+        cropName = self.currentCrop
+    end
+    if self.machineType == "forage" and (cropName == "MAIZE" or cropName == "CORN") then
+        cropName = "MAIZE_FORAGE"
+    end
+    if not cropName then
+        return false
+    end
+
+    local aiTuningMode = 1 -- 1 = Keep Player Settings, 2 = Always Auto-Tune, 3 = Disabled
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+        aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
+    end
+
+    if aiTuningMode == 3 then
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] AI Helper Tuning disabled in settings - skipping tuning for %s", tostring(cropName)))
+        return true
+    end
+
+    if aiTuningMode == 1 then
+        local hasPlayerSettings = (self.hasManualTuning == true)
+            or (self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+            or (self.calibratedCrops ~= nil and self.calibratedCrops[cropName] == true and self.aiTunedCrop ~= cropName)
+            or (self.combine ~= nil and self.combine._rhSettingsLoadedFromSavegame == true and self.isCalibrated == true and self.aiTunedCrop ~= cropName)
+
+        if hasPlayerSettings then
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            if self.combine and self.combine.spec_rh_Combine and self.combine.spec_rh_Combine.loadCalculator then
+                self.combine.spec_rh_Combine.loadCalculator.currentCrop = cropName
+            end
+            rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] Keep Player Settings retained manual/profile settings for %s", tostring(cropName)))
+            return true
+        end
+
+        -- Machine is uncalibrated: check if the player has a saved preset for this crop before falling back to AI tier tuning
+        local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+        local savedProfile = suppliedProfile or (pm and pm:getProfile(cropName))
+        if savedProfile then
+            local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+            for _, pName in ipairs(activeParams) do
+                if savedProfile[pName] ~= nil then
+                    local clamped = math.max(0, math.min(100, savedProfile[pName]))
+                    self.currentSettings[pName] = clamped
+                    if pName == "feeder" then
+                        self.currentSettings["concave"] = clamped
+                    end
+                end
+            end
+            if savedProfile.targetEngineLoad ~= nil then
+                self.currentSettings.targetEngineLoad = math.max(70, math.min(100, savedProfile.targetEngineLoad))
+            end
+            self.currentCrop = cropName
+            self.aiTunedCrop = nil
+            self.isCalibrated = true
+            self.hasManualTuning = true
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[cropName] = true
+            if self.combine and self.combine.spec_rh_Combine and self.combine.spec_rh_Combine.loadCalculator then
+                self.combine.spec_rh_Combine.loadCalculator.currentCrop = cropName
+            end
+            if self.combine and g_server and RH_Combine and RH_Combine.raiseSettingsDirty then
+                RH_Combine.raiseSettingsDirty(self.combine)
+            end
+            rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] Keep Player Settings loaded saved user profile for %s", tostring(cropName)))
+            return true
+        end
+    end
+
+    -- EN: All AI workers calibrate combine on entry according to their electronics tier.
+    -- UA: Усі наймити калібрують комбайн при посадці відповідно до свого рівня електроніки.
+    self.currentCrop = cropName
+    self.isCalibrated = true
+    self.calibratedCrops = self.calibratedCrops or {}
+    self.calibratedCrops[cropName] = true
+
+    if self.combine and self.combine.spec_rh_Combine and self.combine.spec_rh_Combine.loadCalculator then
+        self.combine.spec_rh_Combine.loadCalculator.currentCrop = cropName
+    end
+
+    local pkgLevel = 1
+    if self.combine and self.combine.spec_rh_Combine then
+        pkgLevel = self.combine.spec_rh_Combine.packageLevel or 1
+    end
+
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+
+    -- Electronics package tier-based tuning for automated workers
+    if not context and self.combine and self.combine.spec_rh_Combine then
+        local rhSpec = self.combine.spec_rh_Combine
+        local dayTimeHours, isRaining = getEnvironmentContext()
+        context = {
+            machineType = self.machineType,
+            moisture = (rhSpec.data and rhSpec.data.moisture) or 0,
+            moistureLimit = (rhSpec.data and rhSpec.data.moistureLimit) or nil,
+            moistureMinDry = (rhSpec.data and rhSpec.data.moistureMinDry) or nil,
+            dryLossRate = (rhSpec.data and rhSpec.data.dryLossRate) or nil,
+            soilFrost = (rhSpec.data and rhSpec.data.soilFrost) or nil,
+            soilTypeIdx = (rhSpec.data and rhSpec.data.soilTypeIdx) or nil,
+            moistureMode = (rhSpec.data and rhSpec.data.moistureMode) or nil,
+            strawWetnessRatio = (rhSpec.data and rhSpec.data.strawWetnessRatio) or nil,
+            soilMoisturePct = (rhSpec.data and rhSpec.data.soilMoisturePct) or nil,
+            yield = resolveStableYield(rhSpec),
+            weedRatio = (rhSpec.data and rhSpec.data.weedRatio) or (rhSpec.loadCalculator and rhSpec.loadCalculator.currentWeedRatio) or 0,
+            isPickup = (rhSpec.data and rhSpec.data.isPickup) or false,
+            fillType = rhSpec.lastFillType or (rhSpec.trip and rhSpec.trip.fillTypeIndex),
+            fruitType = rhSpec.lastFruitType,
+            dayTime = dayTimeHours,
+            isRaining = isRaining,
+        }
+    end
+
+    local targetStrat = (pkgLevel >= 4) and (self.harvestStrategy or 1) or 1
+    local optimalTarget = (pkgLevel >= 4)
+        and self:computeOptimalForStrategy(cropName, context, targetStrat)
+        or (RH_CombineSettingsDatabase:getFactoryPresetForCrop(cropName, context) or self:computeOptimalForStrategy(cropName, context, 1))
+    if not optimalTarget then
+        return false
+    end
+
+    -- Tier-based variance around target (Tier 1: Factory ±10%, Tier 2: ±6%, Tier 3: ±2%, Tier 4: Exact strategy 0%)
+    local varianceRange = 10
+    if pkgLevel == 2 then
+        varianceRange = 6
+    elseif pkgLevel == 3 then
+        varianceRange = 2
+    elseif pkgLevel >= 4 then
+        varianceRange = 0
+    end
+
+    local keptCount = 0
+    local adjustedCount = 0
+
+    for _, pName in ipairs(activeParams) do
+        local optVal = optimalTarget[pName] or 50
+        local curVal = self.currentSettings[pName]
+        local workerOffset = (varianceRange > 0) and math.random(-varianceRange, varianceRange) or 0
+        local workerVal = math.max(5, math.min(95, math.floor(optVal + workerOffset + 0.5)))
+
+        if curVal ~= nil then
+            local curError = math.abs(curVal - optVal)
+            local workerError = math.abs(workerVal - optVal)
+
+            -- EN: Smart AI Tuning: If player's existing manual setting is already closer to optimal
+            --     or already within the worker's tier variance tolerance, do NOT downgrade it!
+            -- UA: Розумне налаштування наймита: якщо поточне налаштування гравця вже ближче до оптимуму
+            --     або в межах допустимої похибки наймита, НЕ погіршуємо його!
+            local keepPlayerSetting = false
+            if pkgLevel >= 4 then
+                keepPlayerSetting = (curError == 0)
+            else
+                keepPlayerSetting = (curError <= workerError) or (curError <= varianceRange)
+            end
+
+            if keepPlayerSetting then
+                keptCount = keptCount + 1
+            else
+                self.currentSettings[pName] = workerVal
+                if pName == "feeder" then
+                    self.currentSettings["concave"] = workerVal
+                end
+                adjustedCount = adjustedCount + 1
+            end
+        else
+            self.currentSettings[pName] = workerVal
+            if pName == "feeder" then
+                self.currentSettings["concave"] = workerVal
+            end
+            adjustedCount = adjustedCount + 1
+        end
+    end
+
+    local cropTitle = cropName
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCropTitle then
+        cropTitle = RH_CombineSettingsDatabase:getCropTitle(cropName)
+    end
+
+    if pkgLevel >= 4 then
+        rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] Tier 4 (Opti-Harvest AI) applied perfect settings for %s (%d adjusted, %d retained)", cropName, adjustedCount, keptCount))
+    else
+        if adjustedCount == 0 then
+            rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] Tier %d kept player's manual settings for %s (all within ±%d%%)", pkgLevel, cropName, varianceRange))
+        else
+            rh_log(string.format("RH [RH_CombineMemory]: RH: [AI WORKER] Tier %d tuned %s (adjusted %d, kept %d within ±%d%%)", pkgLevel, cropName, adjustedCount, keptCount, varianceRange))
+        end
+    end
+
+    if self.combine and (self.combine.getIsEntered and self.combine:getIsEntered()) then
+        local title = "RH [AI]"
+        local msg = ""
+        if pkgLevel >= 4 then
+            local t4Text = (g_i18n and g_i18n.hasText and g_i18n:hasText("rh_ui_btn_ai_auto")) and g_i18n:getText("rh_ui_btn_ai_auto") or "Auto-Optimize Pro"
+            msg = string.format("%s (%s)", t4Text, tostring(cropTitle))
+        elseif adjustedCount == 0 then
+            title = string.format("RH [AI Tier %d]", pkgLevel)
+            local retainedText = (g_i18n and g_i18n.hasText and g_i18n:hasText("rh_ai_settings_retained")) and g_i18n:getText("rh_ai_settings_retained") or "Manual Settings Retained"
+            msg = string.format("%s (%s)", retainedText, tostring(cropTitle))
+        else
+            title = string.format("RH [AI Tier %d]", pkgLevel)
+            local tunedText = (g_i18n and g_i18n.hasText and g_i18n:hasText("rh_ai_auto_tuned")) and g_i18n:getText("rh_ai_auto_tuned") or "Auto-Calibrated"
+            msg = string.format("%s (%s)", tunedText, tostring(cropTitle))
+        end
+        if RH_NotificationManager and RH_NotificationManager.INSTANCE then
+            RH_NotificationManager.INSTANCE:showNotification(title, msg, 4000)
+        elseif g_currentMission and g_currentMission.hud and g_currentMission.hud.showInGameMessage then
+            g_currentMission.hud:showInGameMessage("Realistic Harvesting", title .. ": " .. msg, -1)
+        end
+    end
+
+    self.aiTunedCrop = cropName
+    self.isCalibrated = true
+    self.calibratedCrops = self.calibratedCrops or {}
+    self.calibratedCrops[cropName] = true
+
+    self.currentCrop = cropName
+    if self.combine and self.combine.spec_rh_Combine and self.combine.spec_rh_Combine.loadCalculator then
+        self.combine.spec_rh_Combine.loadCalculator.currentCrop = cropName
+    end
+
+    -- In multiplayer, notify clients of updated helper settings
+    if self.combine and g_server and RH_Combine and RH_Combine.raiseSettingsDirty then
+        RH_Combine.raiseSettingsDirty(self.combine)
+    end
+
+    return true
+end
+
+-- EN: Sends a network request to the server to apply AUTO settings for the current crop.
+--     In singleplayer, processes the event locally.
+-- UA: Надсилає мережевий запит на сервер для застосування AUTO налаштувань для поточної культури.
+--     В однокористувацькій грі обробляє подію локально.
+function RH_CombineMemory:requestAutoSettings()
+    local pkgLevel = 1
+    if self.combine and self.combine.spec_rh_Combine then
+        pkgLevel = self.combine.spec_rh_Combine.packageLevel or 1
+    end
+
+    if pkgLevel < 4 then
+        rh_log("RH [RH_CombineMemory]: [!] requestAutoSettings ignored: requires Tier 4 (Opti-Harvest AI)")
+        return
+    end
+
+    if not self.currentCrop then
+        local text = g_i18n:hasText("rh_msg_auto_need_crop") and g_i18n:getText("rh_msg_auto_need_crop") or "Opti-Harvest AI: Harvest a few meters to begin auto-calibration!"
+        if RH_NotificationManager and RH_NotificationManager.INSTANCE then
+            RH_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", text, 4000)
+        elseif g_currentMission and g_currentMission.hud and g_currentMission.hud.showInGameMessage then
+            g_currentMission.hud:showInGameMessage("Realistic Harvesting", text, -1)
+        end
+        return
+    end
+
+    if not self.combine or not (g_client or g_server) then return false end
+    local event = RH_CombineSettingsEvent.new(self.combine, "AUTO_SET", 1, false, nil, self.currentCrop)
+    if g_server then
+        event:run(nil)
+    else
+        sendEventToServer(event)
+    end
+    return true
+end
+
+-- Show success only after the server has applied the requested calibration.
+function RH_CombineMemory:showAutoSettingsApplied()
+    local cropTitle = self.currentCrop
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCropTitle then
+        cropTitle = RH_CombineSettingsDatabase:getCropTitle(self.currentCrop)
+    end
+    local formatStr = g_i18n:hasText("rh_msg_auto_calibrated") and g_i18n:getText("rh_msg_auto_calibrated") or "Opti-Harvest AI: Auto-calibrated for %s!"
+    local msg = string.format(formatStr, tostring(cropTitle))
+    if RH_NotificationManager and RH_NotificationManager.INSTANCE then
+        RH_NotificationManager.INSTANCE:showNotification("Realistic Harvesting", msg, 4000)
+    elseif g_currentMission and g_currentMission.hud and g_currentMission.hud.showInGameMessage then
+        g_currentMission.hud:showInGameMessage("Realistic Harvesting", msg, -1)
+    end
+end
+
+-- EN: Sends a network request to the server to reset all settings to 50%.
+-- UA: Надсилає мережевий запит на сервер для скидання всіх налаштувань до 50%.
+function RH_CombineMemory:requestResetSettings()
+    if not self.currentCrop then return end
+
+    if g_client and self.combine then
+        local event = RH_CombineSettingsEvent.new(self.combine, "RESET_SET", 1)
+        if not g_server then
+            sendEventToServer(event)
+        else
+            event:run(nil)
+        end
+        rh_log("RH [RH_CombineMemory]: RH: [Sync] Requested RESET settings from server")
+    end
+end
+
+-- EN: Loads the global user-saved profile for the current crop from RH_ProfileManager.
+--     If in multiplayer (client), sends a RH_CombineSettingsEvent with the full profile.
+--     Returns false if no profile exists.
+-- UA: Завантажує глобально збережений профіль користувача для поточної культури з RH_ProfileManager.
+--     У мультиплеєрі (клієнт) надсилає RH_CombineSettingsEvent з повним профілем.
+--     Повертає false якщо профіль відсутній.
+function RH_CombineMemory:setParameter(paramName, value)
+    -- Symmetrical concave / feeder mapping for grain combine clearance
+    local altParam = nil
+    if paramName == "concave" and self.currentSettings["feeder"] ~= nil then
+        altParam = "feeder"
+    elseif paramName == "feeder" and self.currentSettings["concave"] ~= nil then
+        altParam = "concave"
+    end
+
+    if self.currentSettings[paramName] ~= nil or (altParam and self.currentSettings[altParam] ~= nil) then
+        self.aiTunedCrop = nil
+        if paramName == "targetEngineLoad" then
+            self.currentSettings[paramName] = math.max(70, math.min(100, value))
+            return true
+        end
+        local clamped = math.max(0, math.min(100, value))
+        if self.currentSettings[paramName] ~= nil then
+            self.currentSettings[paramName] = clamped
+        end
+        if altParam and self.currentSettings[altParam] ~= nil then
+            self.currentSettings[altParam] = clamped
+        end
+        self.aiTunedCrop = nil
+        self.hasManualTuning = true
+        self.manualTunedCrop = self.currentCrop
+        self.isCalibrated = true
+        if self.currentCrop and self.currentCrop ~= "" then
+            self.calibratedCrops = self.calibratedCrops or {}
+            self.calibratedCrops[self.currentCrop] = true
+        end
+        return true
+    end
+    return false
+end
+
+---EN: Loads a saved named profile from RH_ProfileManager into the current combine.
+---UA: Завантажує збережений іменований профіль із RH_ProfileManager у поточний комбайн.
+function RH_CombineMemory:loadProfile(profileName)
+    if not profileName or profileName == "" then
+        return false
+    end
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if not pm then
+        return false
+    end
+    local list = pm.getNamedProfiles and pm:getNamedProfiles() or {}
+    local targetLower = string.lower(tostring(profileName))
+    for _, prof in ipairs(list) do
+        if prof and prof.name and string.lower(tostring(prof.name)) == targetLower then
+            if self.applyNamedProfile then
+                self:applyNamedProfile(prof)
+            elseif prof.settings then
+                self:applySettingsProfile(prof.settings, prof.crop or self.currentCrop)
+                self.currentProfile = prof.name
+            end
+            return true
+        end
+    end
+    return false
+end
+
+-- EN: Returns the number of profiles currently available.
+-- UA: Повертає кількість поточно доступних профілів.
+function RH_CombineMemory:getProfileCount()
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm and pm.getNamedProfiles then
+        local list = pm:getNamedProfiles()
+        return list and #list or 0
+    end
+    return self.profileCount or 0
+end
+
+-- EN: Returns an alphabetically sorted list of all saved profile names.
+-- UA: Повертає алфавітно відсортований список всіх збережених назв профілів.
+function RH_CombineMemory:getProfileNames()
+    local names = {}
+    local pm = g_realisticHarvestManager and g_realisticHarvestManager.profileManager
+    if pm and pm.getNamedProfiles then
+        local list = pm:getNamedProfiles()
+        for _, prof in ipairs(list or {}) do
+            if prof and prof.name then
+                table.insert(names, tostring(prof.name))
+            end
+        end
+    elseif self.savedProfiles then
+        for profileName, _ in pairs(self.savedProfiles) do
+            table.insert(names, profileName)
+        end
+    end
+    table.sort(names)
+    return names
+end
+
+-- EN: Updates harvesting statistics for the current profile: total harvested and rolling average loss.
+--     Uses the crop's actual fill type density from g_fillTypeManager for accurate mass calculation.
+-- UA: Оновлює статистику збирання для поточного профілю: загальний збір і ковзаюче середнє втрат.
+--     Використовує реальну густину типу врожаю з g_fillTypeManager для точного розрахунку маси.
+function RH_CombineMemory:updateStatistics(harvestedLiters, cropLoss, cropName)
+    if self.currentProfile and self.savedProfiles and self.savedProfiles[self.currentProfile] then
+        local profile = self.savedProfiles[self.currentProfile]
+
+        -- EN: Get density from fill type manager, fallback to 0.75 kg/L if not available.
+        -- UA: Отримуємо густину з менеджера типів врожаю, запасний варіант 0.75 кг/л.
+        local density = (RH_UnitConverter and RH_UnitConverter.getCropDensityKgPerLiter and RH_UnitConverter.getCropDensityKgPerLiter(cropName)) or 0.75
+
+        local tons = harvestedLiters * density / 1000
+        profile.stats.totalHarvested = profile.stats.totalHarvested + tons
+
+        -- EN: Update rolling average loss (5% blend toward new value).
+        -- UA: Оновлюємо ковзаюче середнє втрат (5% змішування до нового значення).
+        if profile.stats.averageLoss == 0 then
+            profile.stats.averageLoss = cropLoss
+        else
+            profile.stats.averageLoss = profile.stats.averageLoss * 0.95 + cropLoss * 0.05
+        end
+    end
+end
+
+-- EN: Switches to a new crop: updates the active crop name and synchronizes with server.
+--     Does NOT auto-save or auto-load profiles, and does NOT alter combine settings.
+--     The combine's mechanical settings remain untouched until the player manually adjusts them,
+--     loads a saved preset via [Load Preset], or triggers AUTO calibration (Tier 4).
+-- UA: Перемикається на нову культуру: оновлює активну назву культури та синхронізує з сервером.
+--     НЕ зберігає та НЕ завантажує профілі автоматично, і НЕ змінює налаштування комбайна.
+--     Механічні налаштування комбайна залишаються незмінними, доки гравець вручну не налаштує їх,
+--     не завантажить збережений пресет через [Load Preset], або не запустить AUTO калібрування (Тір 4).
+function RH_CombineMemory:switchCrop(newCropName)
+    if not newCropName then
+        return
+    end
+
+    -- EN: Normalize alias to canonical crop key (e.g. PEAS -> PEA, CORN -> MAIZE)
+    -- UA: Нормалізуємо аліас до канонічного ключа культури (напр. PEAS -> PEA, CORN -> MAIZE)
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.getCanonicalCropName then
+        newCropName = RH_CombineSettingsDatabase:getCanonicalCropName(newCropName) or newCropName
+    end
+
+    if self.machineType == "forage" and (newCropName == "MAIZE" or newCropName == "CORN") then
+        newCropName = "MAIZE_FORAGE"
+    end
+
+    -- EN: Normalize alias to active map crop name if needed (e.g. LINSEED -> FLAX if map uses FLAX)
+    -- UA: Нормалізуємо аліас до активної назви культури карти якщо потрібно (напр. LINSEED -> FLAX якщо карта має FLAX)
+    if RH_CombineSettingsDatabase and RH_CombineSettingsDatabase.validMapCrops then
+        if not RH_CombineSettingsDatabase.validMapCrops[newCropName] then
+            local alias = RH_CombineSettingsDatabase.cropAliases and RH_CombineSettingsDatabase.cropAliases[newCropName]
+            if alias and RH_CombineSettingsDatabase.validMapCrops[alias] then
+                newCropName = alias
+            end
+        end
+    end
+
+    if newCropName == self.currentCrop then
+        return
+    end
+
+    self.currentCrop = newCropName
+    self.aiTunedCrop = nil
+    if self.combine and self.combine.spec_rh_Combine then
+        self.combine.spec_rh_Combine._lastAiTunedCrop = nil
+        self.combine.spec_rh_Combine._rhLastValidYield = 0
+        if self.combine.spec_rh_Combine.loadCalculator then
+            self.combine.spec_rh_Combine.loadCalculator.lastValidYield = 0
+            self.combine.spec_rh_Combine.loadCalculator.currentCrop = newCropName
+        end
+    end
+    if self.calibratedCrops and self.calibratedCrops[newCropName] then
+        self.isCalibrated = true
+    else
+        self.isCalibrated = false
+    end
+
+    -- EN: Reset yield calibration for new crop
+    -- UA: Скидаємо калібрування врожайності для нової культури
+    self.currentYieldCalibration = 1.0
+
+    rh_log(string.format("RH [RH_CombineMemory]: RH: Detected crop: %s (current settings retained)", newCropName))
+
+    -- EN: Synchronize with server if in multiplayer
+    -- UA: Синхронізуємо з сервером у мультиплеєрі
+    if self.combine then
+        if g_client and not g_server then
+            local event = RH_CombineSettingsEvent.new(self.combine, "CROP", 0, false, nil, newCropName)
+            sendEventToServer(event)
+        elseif g_server and RH_Combine and RH_Combine.raiseSettingsDirty then
+            RH_Combine.raiseSettingsDirty(self.combine)
+        end
+    end
+
+    if RH_Api and RH_Api.dispatch then
+        RH_Api.dispatch("onCropChanged", self.combine, newCropName)
+    end
+end
+
+-- ============================================================================
+-- EN: GUI HELPER WRAPPERS — simplify interaction between GUI and memory.
+-- UA: ОБГОРТКИ ДЛЯ GUI — спрощують взаємодію між GUI і пам'яттю.
+-- ============================================================================
+
+-- EN: Updates a single setting and sends a network event to the server in multiplayer.
+-- UA: Оновлює одне налаштування і надсилає мережеву подію серверу в мультиплеєрі.
+function RH_CombineMemory:updateSetting(param, value)
+    local success = self:setParameter(param, value)
+    if success then
+
+        if RH_Api and RH_Api.dispatch then
+            RH_Api.dispatch("onSettingsChanged", self.combine, self.currentSettings)
+        end
+
+        if (g_client or g_server) and self.combine then
+            local event = RH_CombineSettingsEvent.new(self.combine, param, self.currentSettings[param], false, nil)
+            if not g_server then
+                sendEventToServer(event)
+            else
+                event:run(nil)
+            end
+        end
+    end
+    return success
+end
+
+-- EN: Alias for saveCurrentProfile for backward compatibility with GUI code.
+-- UA: Псевдонім для saveCurrentProfile для зворотної сумісності з кодом GUI.
+function RH_CombineMemory:saveProfile(cropName)
+    return self:saveCurrentProfile(cropName)
+end
+
+---EN: Dynamic auto-trim active settings towards live optimal targets on Tier 4 Opti-Harvest AI
+---    (for AI workers following aiHelperTuning, and for player-driven combines when playerAutoTrim is enabled).
+---UA: Динамічне підлаштування активних налаштувань до живих оптимальних цілей на комбайні Tier 4 Opti-Harvest AI
+---    (для AI-помічника з урахуванням aiHelperTuning, та для гравця коли увімкнений playerAutoTrim).
+function RH_CombineMemory:updateAutoTrim(dt, forceImmediate)
+    if not self.currentCrop then
+        return
+    end
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec or (rhSpec.packageLevel or 1) < 4 then
+        return
+    end
+
+    local isAi = (self.combine and RH_Combine and RH_Combine.isAiWorkerActive and RH_Combine.isAiWorkerActive(self.combine)) == true
+    local playerTrimOn = (self.playerAutoTrim == true)
+
+    if playerTrimOn then
+        local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(self.combine)) or self.combine
+        local speed = (self.combine and self.combine.getLastSpeed and self.combine:getLastSpeed()) or 0
+        if speed < 0.5 and carrier and carrier ~= self.combine and carrier.getLastSpeed then
+            speed = carrier:getLastSpeed() or 0
+        end
+        if not forceImmediate then
+            if speed < 1.0 then
+                return
+            end
+            self.autoTrimTimer = (self.autoTrimTimer or 0) + dt
+            if self.autoTrimTimer < 1500 then
+                return
+            end
+            self.autoTrimTimer = 0
+        else
+            self.autoTrimTimer = 0
+        end
+    elseif isAi then
+        local aiTuningMode = 1
+        if g_realisticHarvestManager and g_realisticHarvestManager.settings then
+            aiTuningMode = g_realisticHarvestManager.settings.aiHelperTuning or 1
+        end
+        if aiTuningMode == 3 then
+            return
+        end
+        if aiTuningMode == 1 and ((self.hasManualTuning == true) or (self.aiTunedCrop ~= self.currentCrop)) then
+            return
+        end
+        local carrier = (RH_Combine and RH_Combine.getMotorizedCarrier and RH_Combine.getMotorizedCarrier(self.combine)) or self.combine
+        local speed = (self.combine and self.combine.getLastSpeed and self.combine:getLastSpeed()) or 0
+        if speed < 0.5 and carrier and carrier ~= self.combine and carrier.getLastSpeed then
+            speed = carrier:getLastSpeed() or 0
+        end
+        if speed < 1.0 then
+            return
+        end
+        self.autoTrimTimer = (self.autoTrimTimer or 0) + dt
+        if self.autoTrimTimer < 2500 then
+            return
+        end
+        self.autoTrimTimer = 0
+    else
+        return
+    end
+
+    local context = self:_fillLiveContext(nil)
+    local optTarget = self:computeOptimalForStrategy(self.currentCrop, context, self.harvestStrategy or 1)
+    if not optTarget then return end
+
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+    local changed = false
+
+    for _, pName in ipairs(activeParams) do
+        local target = optTarget[pName]
+        if target ~= nil then
+            target = math.max(5, math.min(95, target))
+            local cur = self.currentSettings[pName] or 50
+            local diff = math.abs(cur - target)
+            -- +-2% deadband hysteresis prevents oscillation
+            if diff >= 2 then
+                local stepSize = 1
+                if diff >= 18 then
+                    stepSize = 5
+                elseif diff >= 10 then
+                    stepSize = 3
+                elseif diff >= 5 then
+                    stepSize = 2
+                end
+                local direction = (target > cur) and 1 or -1
+                local nextVal = cur + (direction * stepSize)
+                self.currentSettings[pName] = nextVal
+                if pName == "feeder" then
+                    self.currentSettings["concave"] = nextVal
+                end
+                changed = true
+            end
+        end
+    end
+
+    if changed then
+        self.lastAutoTrimTime = g_time or 0
+        if self.combine and RH_Combine and RH_Combine.raiseSettingsDirty then
+            RH_Combine.raiseSettingsDirty(self.combine)
+        end
+    end
+end
+
+---EN: Returns true when Tier 4 Auto-Trim is enabled and any active param differs >= 2% from strategy target.
+---UA: Повертає true якщо Auto-Trim Tier 4 увімкнений і будь-який параметр відрізняється на >= 2% від цілі стратегії.
+function RH_CombineMemory:isAutoTrimAdjusting(cropName, context)
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec or (rhSpec.packageLevel or 1) < 4 or self.playerAutoTrim ~= true then
+        return false
+    end
+    cropName = cropName or self.currentCrop
+    if not cropName then return false end
+    local opt = self:computeOptimalForStrategy(cropName, context, self.harvestStrategy or 1)
+    if not opt then return false end
+    local activeParams = RH_CombineSettingsDatabase:getParamsForMachineType(self.machineType)
+    for _, p in ipairs(activeParams) do
+        local cur = self.currentSettings[p]
+        local tgt = opt[p]
+        if cur ~= nil and tgt ~= nil and math.abs(cur - tgt) >= 2 then
+            return true
+        end
+    end
+    return false
+end
+
+---EN: Requests enabling/disabling player Auto-Trim on Tier 4 combines (server-authoritative).
+---UA: Надсилає запит на увімкнення/вимкнення Auto-Trim для гравця на комбайні Tier 4.
+function RH_CombineMemory:requestSetPlayerAutoTrim(enabled)
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec or (rhSpec.packageLevel or 1) < 4 then
+        return false
+    end
+    if not self.combine or not (g_client or g_server) then return false end
+    local val = (enabled == true) and 1 or 0
+    local event = RH_CombineSettingsEvent.new(self.combine, "AUTO_TRIM", val)
+    if g_server then
+        event:run(nil)
+    else
+        sendEventToServer(event)
+    end
+    return true
+end
+
+---EN: Requests enabling/disabling Active Anti-Slug speed protection on Tier 4 combines (server-authoritative).
+---UA: Надсилає запит на увімкнення/вимкнення захисту Anti-Slug на комбайні Tier 4.
+function RH_CombineMemory:requestSetAntiSlug(enabled)
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec or (rhSpec.packageLevel or 1) < 4 then
+        return false
+    end
+    if not self.combine or not (g_client or g_server) then return false end
+    local val = (enabled == true) and 1 or 0
+    local event = RH_CombineSettingsEvent.new(self.combine, "ANTI_SLUG", val)
+    if g_server then
+        event:run(nil)
+    else
+        sendEventToServer(event)
+    end
+    return true
+end
+
+---EN: Returns signed parameter target offset for active Tier 4 harvest strategy (0 for Balanced or Tier < 4).
+---UA: Повертає знаковий зсув цільового параметра для стратегії Tier 4.
+function RH_CombineMemory:requestSetHarvestStrategy(strategy)
+    local rhSpec = self.combine and self.combine.spec_rh_Combine
+    if not rhSpec or (rhSpec.packageLevel or 1) < 4 then
+        return false
+    end
+    if not self.combine or not (g_client or g_server) then return false end
+    local val = math.max(1, math.min(3, math.floor((tonumber(strategy) or 1) + 0.5)))
+    local event = RH_CombineSettingsEvent.new(self.combine, "STRATEGY", val)
+    if g_server then
+        event:run(nil)
+    else
+        sendEventToServer(event)
+    end
+    return true
+end
+
+---EN: Computes displayed sweet-spot center & tolerance for a given electronics tier (zero allocations).
+---    Tier 1: hidden (nil, nil).
+---    Tier 2: wide approximate factory guide without live weather/moisture offset + stable per-crop bias (-5..+5).
+---    Tier 3-4: exact live optimal target and tolerance.
+---UA: Обчислює центр і ширину зеленої зони для заданого рівня електроніки (без алокацій таблиць).
+
+rh_log("RH [RH_CombineMemory]: [OK] RH_CombineMemory class loaded")

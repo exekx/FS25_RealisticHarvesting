@@ -1,832 +1,837 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="rhm_section_visuals" text="Realistic Harvesting - HUD a Zobrazení" />
-        <text name="input_RHM_OPEN_MENU" text="RH: Menu kalibrace kombajnu" />
-        <text name="input_RHM_TOGGLE_HUD" text="RH: Přepnout HUD sklizně" />
-        <text name="input_RHM_TOGGLE_MOUSE_CURSOR" text="RH: Přepnout kurzor myši" />
-        <text name="input_RHM_CLOSE_NOTIFICATION" text="RH: Zavřít oznámení" />
-        <text name="rhm_hud_load" text="ZÁTĚŽ" />
-        <text name="rhm_hud_loss" text="ZTRÁTA" />
-        <text name="rhm_hud_moist" text="VLHKOST" />
-        <text name="rhm_ai_settings_retained" text="Ruční nastavení zachováno" />
-        <text name="rhm_ai_auto_tuned" text="Automaticky naladěno" />
-        <text name="rhm_difficulty" text="Obtížnost" />
-        <text name="rhm_difficulty_motor" text="Výkon motoru" />
-        <text name="rhm_difficulty_motor_short" text="Motor" />
-        <text name="rhm_difficulty_motor_long" text="Určuje fyziku zatížení motoru. Arkáda = Vypnuto (bez přetížení), Normální = +35% výkonové rezervy, Realistická = 100% autentická fyzika." />
-        <text name="rhm_difficulty_loss" text="Ztráta úrody" />
-        <text name="rhm_difficulty_loss_short" text="Ztráta" />
-        <text name="rhm_difficulty_loss_long" text="Určuje ztráty plodin. Arkáda = 0% (žádné ztráty), Normální = standardní ztráty, Realistická = zvýšené ztráty (200%)." />
-        <text name="rhm_diff_1" text="Arkáda" />
-        <text name="rhm_difficulty_long" text="Arkáda: Bez přetížení a ztrát (čistá vanilla). Normální: Vyvážená fyzika (+35%). Realistická: Čistá simulace (0%)." />
-        <text name="rhm_diff_2" text="Normální" />
-        <text name="rhm_diff_3" text="Realistická" />
-        <text name="rhm_show_yield" text="Zobrazit monitor výnosu" />
-        <text name="rhm_show_yield_short" text="Zobrazit výnos" />
-        <text name="rhm_show_yield_long" text="Zobrazí aktuální výnos v HUD (t/ha nebo bu/ac)." />
-        <text name="rhm_yield_label" text="Výnos" />
-        <text name="rhm_hud_short" text="Zobrazit HUD" />
-        <text name="rhm_hud_long" text="Zobrazit informace o sklizni" />
-        <text name="rhm_speedlimit_short" text="Omezovač rychlosti" />
-        <text name="rhm_speedlimit_long" text="Automaticky reguluje rychlost sklizně podle zatížení motoru, hustoty porostu a záběru žací lišty." />
-        <text name="rhm_croploss_short" text="Povolit ztrátu úrody" />
-        <text name="rhm_croploss_long" text="Vypočítat ztrátu úrody při přetížení" />
-        <text name="rhm_show_speed_short" text="Zobrazit rychlost" />
-        <text name="rhm_show_speed_long" text="Zobrazit aktuální a doporučenou rychlost v HUD" />
-        <text name="rhm_show_load_short" text="Zobrazit zatížení" />
-        <text name="rhm_show_load_long" text="Zobrazit procento zatížení motoru v HUD" />
-        <text name="rhm_show_productivity_short" text="Zobrazit produktivitu" />
-        <text name="rhm_show_productivity_long" text="Zobrazit průchodnost (t/h) v HUD" />
-        <text name="rhm_show_croploss_short" text="Zobrazit ztrátu" />
-        <text name="rhm_show_moisture_short" text="Zobrazit vlhkost" />
-        <text name="rhm_show_moisture_long" text="Zobrazit procento vlhkosti plodin na HUDu" />
-        <text name="rhm_moisture_enable_short" text="Vliv vlhkosti" />
-        <text name="rhm_moisture_enable_long" text="Simuluje zvýšený odpor výmlatu a ztráty na separaci z vlhké slámy při rose, dešti či vlhkém zrnu. Vypněte pro sklizeň bez povětrnostních postihů." />
-        <text name="rhm_ui_title_main" text="Kalibrace Kombajnu" />
-        <text name="rhm_ui_page_settings" text="Nastavení" />
-        <text name="rhm_ui_page_profiles" text="Profily" />
-        <text name="rhm_ui_current_crop" text="Aktuální Plodina" />
-        <text name="rhm_ui_load" text="Zatížení Motoru" />
-        <text name="rhm_ui_loss" text="Ztráta" />
-        <text name="rhm_ui_fan_speed" text="Otáčky Ventilátoru" />
-        <text name="rhm_ui_rotor_speed" text="Otáčky Rotoru" />
-        <text name="rhm_ui_upper_sieve" text="Horní Síto" />
-        <text name="rhm_ui_lower_sieve" text="Spodní Síto" />
-        <text name="rhm_ui_feeder_speed" text="Mezera mláticího koše" />
-        <text name="rhm_ui_mode_auto" text="AUTO" />
-        <text name="rhm_ui_mode_manual" text="MANUÁLNÍ" />
-        <text name="rhm_ui_btn_reset" text="RESETOVAT" />
-        <text name="rhm_ui_profile_create" text="NOVÝ PROFIL" />
-        <text name="rhm_ui_profile_save" text="ULOŽIT" />
-        <text name="rhm_ui_profile_load" text="NAČÍST" />
-        <text name="rhm_ui_profile_delete" text="SMAZAT" />
-        <text name="rhm_ui_profile_name_placeholder" text="Název profilu..." />
-        <text name="rhm_hud_yield_label" text="VÝNOS" />
-        <text name="rhm_hud_load_label" text="ZAT" />
-        <text name="rhm_hud_loss_label" text="ZTR" />
-        <text name="rhm_loss_level_low" text="NÍZKÁ" />
-        <text name="rhm_loss_level_med" text="STŘED" />
-        <text name="rhm_loss_level_high" text="VYS" />
-        <text name="rhm_show_croploss_long" text="Zobrazit procento ztráty v HUD" />
-        <text name="rhm_show_load_warn_short" text="Zobrazit varování o zatížení" />
-        <text name="rhm_show_load_warn_long" text="Zobrazovat upozornění na obrazovce při vysokém nebo kritickém přetížení motoru." />
-        <text name="rhm_overload_sounds_short" text="Zvuky přetížení a namáhání" />
-        <text name="rhm_overload_sounds_long" text="Přehrávat zvuky přetížení, prokluzu spojky, ucpání a zpětného chodu." />
-        <text name="rhm_section_audio" text="Realistic Harvesting - Zvuk v kabině" />
-        <text name="rhm_section_physics_speed" text="Realistic Harvesting - Fyzika a Rychlost" />
-        <text name="rhm_section_environment" text="Realistic Harvesting - Prostředí a Pole" />
-        <text name="rhm_section_clogging" text="Realistic Harvesting - Ucpávání" />
-        <text name="rhm_section_controls_ai" text="Realistic Harvesting - Ovládání, AI a Počítadlo" />
-        <text name="rhm_section_units_hints" text="Realistic Harvesting - Jednotky a Tipy" />
-        <text name="rhm_alarm_sounds_short" text="Bzučák přetížení" />
-        <text name="rhm_alarm_sounds_long" text="Režim zvukového bzučáku v kabině při silném přetížení (105%+) nebo vysokých ztrátách (&gt;5%)." />
-        <text name="rhm_alarm_mode_smart" text="Chytrý (3 pípnutí)" />
-        <text name="rhm_alarm_mode_continuous" text="Nepřetržitý" />
-        <text name="rhm_alarm_mode_off" text="Vypnuto" />
-        <text name="rhm_sound_volume_short" text="Hlasitost zvuku" />
-        <text name="rhm_sound_volume_long" text="Nastavuje hlasitost bzučáku alarmu přetížení v kabině." />
-        <text name="rhm_target_load" text="Cílové zatížení" />
-        <text name="rhm_gui_title" text="Nastavení Kombajnu" />
-        <text name="rhm_gui_crop" text="Plodina:" />
-        <text name="rhm_gui_none" text="ŽÁDNÁ" />
-        <text name="rhm_gui_btn_auto" text="AUTO" />
-        <text name="rhm_gui_btn_load_preset" text="Načíst profil" />
-        <text name="rhm_gui_btn_save" text="Uložit profil" />
-        <text name="rhm_gui_btn_reset" text="Obnovit" />
-        <text name="rhm_gui_engine_load" text="Zatížení motoru: %.0f%%" />
-        <text name="rhm_gui_loss" text="Ztráta: %.1f%%" />
-        <text name="rhm_gui_preview_loss" text="Odhad ztráty: %.1f%%" />
-        <text name="rhm_gui_close_hint" text="RShift+K pro zavření" />
-        <text name="rhm_gui_no_combine" text="Žádný kombajn" />
-        <text name="rhm_gui_not_init" text="Kombajn neinicializován" />
-        <text name="rhm_ui_drum_speed" text="Rychlost bubnu" />
-        <text name="rhm_ui_roller_speed" text="Rychlost válce" />
-        <text name="rhm_ui_picker_speed" text="Rychlost sběrače" />
-        <text name="rhm_ui_forage_fan" text="Urychlovač" />
-        <text name="rhm_ui_forage_drum" text="Řezací buben" />
-        <text name="rhm_ui_forage_feeder" text="Vkládací válce" />
-        <text name="rhm_ui_root_roller" text="Čisticí válce" />
-        <text name="rhm_ui_root_feeder" text="Prosévací pás" />
-        <text name="rhm_ui_grape_shaker" text="Rychlost vytřásadel" />
-        <text name="rhm_ui_olive_shaker" text="Rychlost mlátidel" />
-        <text name="rhm_ui_grape_conveyor" text="Rychlost dopravníku" />
-        <text name="rhm_ui_grape_fan" text="Čisticí ventilátory" />
-        <text name="rhm_units_short" text="Jednotky" />
-        <text name="rhm_units_long" text="Vyberte měrný systém (rychlost, hmotnost, plocha)" />
-        <text name="rhm_unit_metric" text="Metrický (km/h, t/h, ha)" />
-        <text name="rhm_unit_imperial" text="Imperiální (mph, ton/h, ac)" />
-        <text name="rhm_unit_bushels" text="Imperiální s bušly (mph, bu/h, ac)" />
-        <text name="rhm_reset" text="Resetovat nastavení RH" />
-        <text name="rhm_loss_low" text="NÍZKÉ" />
-        <text name="rhm_loss_med" text="STŘEDNÍ" />
-        <text name="rhm_loss_high" text="VYSOKÉ" />
-        <text name="rhm_warning_turn_on_combine" text="Nejprve zapněte kombajn!" />
-        <text name="rhm_warning_turn_on_cutter" text="Zapněte žací lištu!" />
-        <text name="rhm_warn_overload_high" text="Kombajn přetížen! Snižte rychlost." />
-        <text name="rhm_warn_overload_critical" text="KOMBAJN KRITICKY PŘETÍŽEN! Vážné ztráty sklizně!" />
-        <text name="rhm_configuration_title" text="Systémy Realistic Harvesting" />
-        <text name="rhm_package_standard" text="Úroveň 1: Mechanika" />
-        <text name="rhm_package_sensor" text="Úroveň 2: Senzory ztrát" />
-        <text name="rhm_package_yield" text="Úroveň 3: Telemetrie a vlhkost" />
-        <text name="rhm_package_opti" text="Úroveň 4: Auto-Optimalizace Pro" />
-        <text name="rhm_msg_req_level_4" text="Vyžaduje balíček Auto-Optimalizace Pro (Úroveň 4) v obchodě." />
-        <text name="rhm_msg_auto_need_crop" text="Auto-Optimalizace: skliďte pár metrů porostu pro spuštění ladění!" />
-        <text name="rhm_msg_auto_calibrated" text="Auto-Optimalizace: nastavení vyladěno pro %s!" />
-        <text name="rhm_help_category" text="Realistic Harvesting" />
-        <text name="rhm_help_title" text="Průvodce Realistic Harvesting" />
-        <text name="rhm_help_overview_title" text="1. Fyzika zatížení motoru a rychlost" />
-        <text name="rhm_help_overview_sub1" text="Výkonová bilance: Odpor stroje a zpracování plodiny" />
-        <text name="rhm_help_overview_1" text="Realistic Harvesting nahrazuje pevné arkádové rychlosti sklizně fyzikálním modelem výkonové bilance motoru v reálném čase. Dostupný výkon motoru se dynamicky dělí mezi čtyři zátěže: hydrostatické ztráty pohonu (8% u obilních kombajnů, 10% u sklízečů okopanin), mechanický pohon žací lišty, energii na výmlat nebo řezání (ovlivněnou vlhkostí a hustotou porostu) a dodatečný odpor plevele či mokré půdy. Procento Zatížení motoru na HUD ukazuje přesný podíl právě využívaného výkonu." />
-        <text name="rhm_help_overview_sub2" text="Chytrý regulátor rychlosti a tři režimy řízení" />
-        <text name="rhm_help_overview_2" text="Při vjezdu do porostu drží kombajn bezpečnou rychlost, poté udržuje cílové zatížení (85-90%) bez překročení limitu lišty.&#10;&#10;Tři režimy v ESC:&#10;- Adaptivní (Doporučeno): skenuje až 9 m dopředu a drží plynulou rychlost přes kolejové řádky.&#10;- Podle úrovně stroje: fyzické přetížení u úrovní 1-2, Adaptivní u 3-4 a AI.&#10;- Klasický: reaktivní omezení." />
-        <text name="rhm_help_overview_sub3" text="Drtič slámy vs. řádkování — úspora výkonu" />
-        <text name="rhm_help_overview_3" text="Drcení a rozhazování slámy spotřebovává značný výkon motoru, zejména v hustých nebo vlhkých obilninách. Pokud kombajn při vysokém zatížení zpomaluje, vypněte drtič slámy standardní klávesou hry a ukládejte slámu na řádek. Odpojení drtiče uvolní podstatnou část výkonu pro mlácení a obvykle zvýší pracovní rychlost o 1.5–3.0 km/h." />
-        <text name="rhm_help_overview_sub4" text="Nezávislé spuštění lišty a odpor plevele" />
-        <text name="rhm_help_overview_4" text="Když je v nastavení zapnuto 'Nezávislé spuštění lišty', zapnutí kombajnu spustí pouze mláticí buben/rotor — žací lišta zůstane vypnutá, dokud ji nezapnete samostatně (při najmutí AI pracovníka se obě části spustí společně). Můžete tak čistě roztočit buben nebo domlátit zbytky hmoty bez nechtěného sečení.&#10;&#10;Pokud je zapnuto 'Zatížení plevelem', hustý plevel se namotává na žací lištu a buben, což zvyšuje odpor motoru a riziko ucpání, dokud pole nepostříkáte nebo neoplejete." />
-        <text name="rhm_help_hud_title" text="2. Interaktivní HUD a ovládání" />
-        <text name="rhm_help_hud_sub1" text="Kompaktní režim (4 buňky) vs. Výnosový monitor (8 buněk)" />
-        <text name="rhm_help_hud_1" text="Uvnitř kombajnu lze panel HUD používat ve dvou rozvrženích (přepínání v ESC → Obecná nastavení → Rozvržení HUD):&#10;- Kompaktní (4 buňky): Zatížení motoru %, Ztráty % (nebo Doporučená rychlost), Vlhkost % (nebo tempo ha/h) a Výnos (nebo Průchodnost).&#10;- Výnosový monitor (8 buněk): současně zobrazuje Zatížení motoru, Pracovní rychlost, Výnos, Průchodnost, Vlhkost %, Ztráty %, Plošný výkon (ha/h) a Hustotu plevele / Odpor plevele — plus živé ukazatele Ucpání % a Stavu půdy, pokud jsou relevantní." />
-        <text name="rhm_help_hud_sub2" text="Přesouvání, dokování a interaktivní buňky (MMB + LMB)" />
-        <text name="rhm_help_hud_2" text="HUD panel můžete v kabině libovolně přemísťovat a ovládat:&#10;- Stiskněte prostřední tlačítko myši (MMB) pro odemknutí kurzoru bez pozastavení hry (opětovným stiskem MMB nebo Esc se vrátíte k ovládání kamery).&#10;- Táhněte HUD levým tlačítkem myši (LMB) kamkoli na obrazovku; při přiblížení k oknu nápovědy F1, hodinám vpravo nahoře nebo okrajům obrazovky se magneticky přichytí.&#10;- Kliknutím na jednotlivé buňky přepínáte dílčí pohledy (např. t/h vs. l/h nebo Plevel % vs. Odpor plevele %)." />
-        <text name="rhm_help_hud_sub3" text="Telemetrie ucpání, vlhkosti a půdy na HUD" />
-        <text name="rhm_help_hud_3" text="Během práce vás HUD varuje dříve, než problém stroj zastaví:&#10;- Ukazatel Ucpání dopravníku se objeví při hromadění hmoty (zežloutne při 35% Varování, zoranžoví/zčervená při 65% Prokluz spojky a spustí poplach při 100% Zablokování).&#10;- Vlhkost zobrazuje % vlhkosti zrna, povrchovou vlhkost řádku nebo podpovrchový stav půdy (Suchá / Optimální / Lepkavá / Blátivá) u sklízečů okopanin.&#10;- Zvednutí lišty na souvrati krátce podrží poslední stabilní údaj o výnosu, aby čísla neblikala." />
-        <text name="rhm_help_hud_sub4" text="Proč starší stroje ukazují pomlčky (--%) místo čísel" />
-        <text name="rhm_help_hud_4" text="Pokud základní kombajn ukazuje '--%', je to záměr:&#10;- Úroveň 1 (Mechanika): bez senzorů.&#10;- Úroveň 2 (Senzory ztrát): aktivuje ztráty % v HUD.&#10;- Úroveň 3 (Telemetrie) a Úroveň 4 (Auto-Optimalizace Pro): přidávají senzor vlhkosti." />
-        <text name="rhm_help_calibration_title" text="3. Palubní kalibrační terminál (Shift+K)" />
-        <text name="rhm_help_calibration_main_sub" text="Seřízení kombajnů Úrovně 1 a hardwarové klávesy" />
-        <text name="rhm_help_calibration_main_text" text="Stisknutím Pravý Shift + K (RShift+K) v kombajnu otevřete Kalibrační terminál. Stroje Úrovně 1 jsou čistě mechanické: zelené optimální zóny, uložené profily a tlačítka AI jsou uzamčeny, takže obsluha nastavuje parametry ručně podle plodiny a zatížení motoru.&#10;&#10;Všechny hlavní prvky (Otáčky rotoru/bubnu, Mláticí koš mm, Otáčky ventilátoru, Horní a Dolní síto mm a Cílové zatížení %) lze také namapovat na klávesnici, volant nebo joystick v nabídce Ovládání FS25." />
-        <text name="rhm_help_calibration_rotor_sub" text="Úroveň 2–3: Zelené optimální zóny, ukazatele SEP / CLN a uložené profily" />
-        <text name="rhm_help_calibration_rotor_text" text="Vylepšení na Úroveň 2 odemkne jasně zelené optimální zóny na každém posuvníku a ukládání vlastních profilů plodin:&#10;- Živé ukazatele SEP (Separace) a CLN (Čištění) na tabletu okamžitě ukážou, zda ztráty způsobuje buben/koš, nebo ventilátor/síta.&#10;- Pomocí [-] / [+] nebo přetažením nastavte posuvníky do zelených zón (které se automaticky posouvají při růstu vlhkosti plodiny), poté klikněte na 'SAVE PROFILE' (přidejte volitelné poznámky/štítky) a spravujte uložená nastavení kdykoli v posuvné záložce 'PROFILES'.&#10;- Úroveň 3 přidává živé karty Zatížení motoru, Účinnosti a Předpokládaných ztrát." />
-        <text name="rhm_help_calibration_presets_sub" text="Úroveň 4 Auto-Optimalizace Pro: ladění jedním kliknutím" />
-        <text name="rhm_help_calibration_presets_text" text="Úroveň 4 odemyká tlačítko 'AUTO-LADĚNÍ' a průběžné dolaďování za jízdy.&#10;&#10;Při sklizni každé 2 sekundy upravuje rotor a ventilátor." />
-        <text name="rhm_help_calibration_nav_sub" text="Přetahování, dokování a čisté zavření klávesou Esc" />
-        <text name="rhm_help_calibration_nav_text" text="Stejně jako HUD lze i Kalibrační terminál táhnout za horní lištu a magneticky jej přichytit pod hodiny vpravo nahoře.&#10;&#10;Stiskněte znovu RShift+K nebo stiskněte Esc pro čisté zavření tabletu — Esc zavře pouze okno pro uložení profilu nebo samotný tablet, aniž by se pod ním otevřela pauza FS25." />
-        <text name="rhm_help_presets_title" text="4. Příručka nastavení plodin (RPM a mm)" />
-        <text name="rhm_help_presets_sub1" text="Univerzální nastavení: Proč jsou RPM a mm stejné pro všechny kombajny" />
-        <text name="rhm_help_presets_1" text="Na kalibračním terminálu v kabině (Pravý Shift + K) jsou všechny parametry zobrazeny v reálných fyzikálních jednotkách: otáčkách za minutu (RPM) a mezerách v milimetrech (mm). Základní agronomické pravidlo: výchozí optimální nastavení pro jakoukoli plodinu je TOTOŽNÉ pro všechny modely sklízecích mlátiček, bez ohledu na výkon motoru (od 300 do 800 koní) či šířku žací lišty! Biologické vlastnosti klasu pšenice či palice kukuřice se nemění: pšenice vždy vyžaduje obvodovou rychlost bubnu cca ~800 RPM a proud vzduchu cca ~960 RPM, jinak zůstane zrno nevymlácené nebo vyletí do plev. Výkon motoru a záběr lišty určují pouze pracovní pojezdovou rychlost (km/h) a průchodnost (t/h), které systém RHM reguluje automaticky k zamezení přetížení." />
-        <text name="rhm_help_presets_sub2" text="Obiloviny, kukuřice, olejniny a luskoviny" />
-        <text name="rhm_help_presets_2" text="U kombajnů základní třídy (Tier 1) bez podsvícení zelených zón optima použijte tyto tovární výchozí hodnoty:&#10;&#10;- Pšenice: Otáčky Rotoru 780–820 RPM | Mezera mláticího koše 5–7 mm | Otáčky Ventilátoru 940–980 RPM | Horní Síto 14–15 mm | Spodní Síto 6–8 mm.&#10;&#10;- Ječmen: Rotor 780–820 RPM | Koš 6–8 mm | Ventilátor 980–1020 RPM | Horní Síto 14–15 mm | Spodní Síto 7–9 mm (tuhé osiny vyžadují silnější proud vzduchu).&#10;&#10;- Oves: Rotor 680–720 RPM | Koš 5–7 mm | Ventilátor 730–770 RPM | Horní Síto 14–16 mm | Spodní Síto 6–8 mm (lehké pluchy; vítr &gt;850 RPM vyfukuje zrno).&#10;&#10;- Kukuřice na zrno: Rotor 310–350 RPM | Koš 28–32 mm | Ventilátor 930–970 RPM | Horní Síto 19–21 mm | Spodní Síto 11–13 mm (POZOR: minimální otáčky rotoru, aby se nedrtily palice!).&#10;&#10;- Slunečnice: Rotor 340–380 RPM | Koš 23–27 mm | Ventilátor 730–770 RPM | Horní Síto 17–19 mm | Spodní Síto 9–11 mm (šetrný výmlat chrání suché úbory).&#10;&#10;- Řepka: Rotor 480–520 RPM | Koš 16–19 mm | Ventilátor 680–720 RPM | Horní Síto 8–10 mm | Spodní Síto 3–5 mm (drobná semena; vítr &gt;750 RPM vyfukuje úrodu).&#10;&#10;- Sója: Rotor 540–580 RPM | Koš 17–19 mm | Ventilátor 960–1000 RPM | Horní Síto 15–17 mm | Spodní Síto 8–10 mm (mírné otáčky chrání klíček).&#10;&#10;- Hrách, Bob: Rotor 410–450 RPM | Koš 14–16 mm | Ventilátor 980–1020 RPM | Horní Síto 17–19 mm | Spodní Síto 8–10 mm.&#10;&#10;- Rýže a Dlouhozrnná rýže: Rotor 700–740 RPM | Mezera koše 6–8 mm | Ventilátor 1030–1070 RPM | Horní síto 15–17 mm | Dolní síto 6–8 mm (abrazivní vlhká sláma).&#10;&#10;- Čirok: Rotor 580–620 RPM | Mezera koše 17–19 mm | Ventilátor 1080–1120 RPM | Horní síto 14–16 mm | Dolní síto 7–8 mm (husté laty vyžadují silný proud vzduchu).&#10;&#10;- Travní semeno (Mák, Jetel): Rotor 780–820 RPM | Koš 4–6 mm | Ventilátor 430–470 RPM | Horní Síto 6–8 mm | Spodní Síto 2–4 mm (minimální průtok vzduchu!)." />
-        <text name="rhm_help_presets_sub3" text="Řezačky, sklízeče okopanin a speciální stroje" />
-        <text name="rhm_help_presets_3" text="U specializované techniky Shift+K otevírá příslušné pracovní agregáty:&#10;&#10;- Sklízecí řezačky: Ztráty zrna jsou nulové (0%). Kukuřičná siláž — Metač 1300–1350 RPM, Řezací buben 1150–1170 RPM, Vkládací válce 470–500 RPM. Sběr řádku (seno/sláma) — Metač 1150–1200 RPM, Buben 1070–1100 RPM, Válce 450–470 RPM. Přímá seč trav — Metač 1230–1270 RPM, Buben 1120–1140 RPM, Válce 410–430 RPM. Topol (štěpka) — Urychlovač 1350–1400 RPM, Řezací buben 1180–1200 RPM, Vkládací válce 380–400 RPM.&#10;&#10;- Vyorávače okopanin: Brambory — Turbína 600–620 RPM, Čisticí válce 190–210 RPM, Prosévací pás 300–320 RPM (chrání hlízy před otlučením). Cukrová a Červená řepa (Beetroot) — Turbína 630–650 RPM, Válce 230–250 RPM, Dopravník 290–310 RPM. Mrkev, Pastinák — Turbína 620–640 RPM, Válce 200–220 RPM, Pás 300–310 RPM. Cibule — Turbína 840–860 RPM, Válce 200–220 RPM, Pás 260–270 RPM.&#10;&#10;- Zeleninové sklízeče: Zelené fazolky (Green Beans) — Čisticí ventilátor 700–720 RPM, Odzrňovací rotor 170–190 RPM, Výtah 280–300 RPM. Špenát (Spinach) — Ventilátor 550–580 RPM, Žací buben 140–160 RPM, Výtah 270–290 RPM (šetrný sběr listů).&#10;&#10;- Bavlna: Dmychadlo 3600–3800 RPM, Vřetena 210–230 RPM, Válce 210–230 RPM.&#10;&#10;- Cukrová třtina (Sugar Cane): Primární odsavač 1150–1200 RPM, Řezací bubny 180–200 RPM, Výtahový dopravník 280–300 RPM.&#10;&#10;- Vinná réva: Setřásače 450–470 RPM, Dopravník 110–120 RPM, Odsávací ventilátory 1250–1300 RPM.&#10;&#10;- Olivy: Setřásače 540–560 RPM, Dopravník 105–115 RPM, Ventilátory 1300–1350 RPM." />
-        <text name="rhm_help_presets_sub4" text="Vlhkostní zóny plodin a kalibrace pro vlhké obilí" />
-        <text name="rhm_help_presets_4" text="Vlhkost ovlivňuje odpor při mlácení a ztráty zrna ve třech jasných zónách vzhledem k bezpečnému limitu každé plodiny (např. 14.0% u pšenice, 9.0% u řepky, 15.0% u kukuřice):&#10;- Zelená zóna (do limitu): optimální suchý porost; žádný postih za vlhkost a plná účinnost.&#10;- Žlutá zóna (+0.1% až +4.0% nad limit): vlhká sláma zvyšuje zátěž; úprava posuvníků na posunuté zelené cíle dramaticky sníží ztráty za cenu vyššího zatížení motoru.&#10;- Červená zóna (&gt; +4.0% nad limit nebo déšť): velmi mokrý porost; ani optimální nastavení neodstraní všechny ztráty z vlhkosti a odpor stroje prudce roste.&#10;&#10;Praktické pravidlo pro vlhké obilí (14–16%): zvyšte otáčky rotoru (+50–80 RPM), zvyšte otáčky ventilátoru (+30–50 RPM) a mírně pootevřete horní síto (+1–2 mm). Tablety Úrovně 2–4 posouvají zelená pásma automaticky." />
-        <text name="rhm_help_presets_sub5" text="Modové plodiny a vlastní mapy: Integrované profily a autodetekce" />
-        <text name="rhm_help_presets_5" text="1. Modové plodiny integrované v databázi RHM:&#10;&#10;- Žito, Tritikale, Špalda: seřiďte jako pšenici (Rotor 780–820 RPM, Koš 5–7 mm, Ventilátor 940–980 RPM, Síta 14/7 mm).&#10;&#10;- Pohanka: Rotor 530–570 RPM, Koš 12–14 mm, Ventilátor 730–770 RPM, Síta 12/6 mm.&#10;&#10;- Proso: Rotor 780–820 RPM, Koš 5–7 mm, Ventilátor 850–890 RPM, Síta 14/7 mm.&#10;&#10;- Len, Hořčice: Rotor 830–870 RPM, Koš 14–16 mm, Ventilátor 780–820 RPM, Síta 9/4 mm.&#10;&#10;- Mák: Rotor 430–470 RPM, Koš 12–14 mm, Ventilátor 430–470 RPM, Síta 7/3 mm (mikrosemena!).&#10;&#10;- Konopí: Rotor 630–670 RPM, Koš 12–14 mm, Ventilátor 830–870 RPM, Síta 14/7 mm.&#10;&#10;- Světlice: jako slunečnice (Rotor 340–380 RPM, Ventilátor 730–770 RPM, Síta 18/10 mm).&#10;&#10;- Jetel / Travní semeno: Rotor 780–820 RPM, Koš 4–6 mm, Ventilátor 430–470 RPM, Síta 7/3 mm.&#10;&#10;- Vojtěška (senáž): Řezačka — Metač ~1250, Buben ~1130, Válce ~420 RPM.&#10;&#10;2. Autodetekce neznámých plodin: RHM čte objemovou hmotnost zrna a přítomnost slámy z mapy. Pravidlo 4 skupin (Tier 1): obilniny se slámou = jako pšenice; drobnosemenné olejniny = jako řepka; luskoviny = jako hrách/sója; traviny = minimální vzduch. Na Tier 2–4 se zelené optimum počítá automaticky." />
-        <text name="rhm_help_trip_title" text="5. Karta pole, jízda a analytika flotily (Shift+J)" />
-        <text name="rhm_help_trip_sub1" text="Analytické centrum s 5 záložkami (v kabině i pěšky)" />
-        <text name="rhm_help_trip_1" text="Stiskněte Pravý Shift + J (RShift+J) kdykoli — v kombajnu i pěšky — a otevřete Analytické centrum (další RShift+J nebo Esc okno zavře). V kombajnu se zobrazuje 5 záložek (pěšky 4 záložky farmy):&#10;1. Aktuální jízda (denní počítadlo v kombajnu)&#10;2. Pole farmy a Karta pole&#10;3. Flotila kombajnů (živá telemetrie všech sklízečů farmy)&#10;4. Sezónní analytika (roční přehledy a přehledy dle plodin)&#10;5. RH Map (interaktivní mapa vlhkosti a naskenovaných hranic polí)." />
-        <text name="rhm_help_trip_sub2" text="Aktuální jízda, 5 příčin ztrát a rychlý reset (RShift+R)" />
-        <text name="rhm_help_trip_2" text="V kombajnu Aktuální jízda živě sleduje sklizenou plochu (ha), čistou hmotnost (t), spotřebované palivo (L), pracovní čas, výnos (t/ha), finanční ztrátu a známku efektivity obsluhy od [A] (nejlepší) po [D]. Pět diagnostických ukazatelů rozkládá přesné příčiny ztrát: Rychlost/Přetížení, Kalibrační nastavení, Vlhkost, Opotřebení lišty a Sklon pole.&#10;&#10;Podržte RShift+R po dobu 1 sekundy v kabině pro vynulování jízdy a její archivaci, nebo v nastavení ESC zvolte 'Automatický reset jízdy' (Chytrý / Změna plodiny / Ruční)." />
-        <text name="rhm_help_trip_sub3" text="Přepracovaná Pole farmy a integrovaná Karta pole" />
-        <text name="rhm_help_trip_3" text="Záložka Pole farmy zobrazuje jeden přehledný souhrnný řádek na každé pole nebo sloučený blok polí (žádné duplicitní řádky plodin či slámy), s filtry pro Vlastnictví (Vše / Vlastní / Zakázky), Stav (Probíhá / Připraveno / Roste / Sklizeno) a Sezónu/Celkem.&#10;&#10;Stiskněte X (nebo 'Otevřít pole') na libovolném řádku pro otevření podrobné Karty pole: prohlédněte si skutečnou naskenovanou výměru, záložky plodin při více plodinách na sloučené parcele, samostatnou kartu Slámy (stav, marže, sebraná hmotnost), 5 ukazatelů příčin ztrát, složení parcely a Provozní deník po jednotlivých strojích." />
-        <text name="rhm_help_trip_sub4" text="Flotila kombajnů a víceletá sezónní analytika" />
-        <text name="rhm_help_trip_4" text="Flotila kombajnů vám umožní sledovat každý sklízeč na farmě v reálném čase odkudkoli — aktuální polohu (Pole # nebo Zaparkováno na základně), rychlost, zatížení motoru, průchodnost (t/h), stav zásobníku zrna, opotřebení lišty a úroveň elektroniky.&#10;&#10;Sezónní analytika shrnuje víceletou výkonnost farmy, nejúspěšnější plodiny a celkové statistiky ztrát napříč sezónami." />
-        <text name="rhm_help_croploss_title" text="6. Ztráty úrody a diagnostika příčin" />
-        <text name="rhm_help_croploss_sub1" text="Fyzické odečty ze zásobníku zrna a chování řádku slámy" />
-        <text name="rhm_help_croploss_1" text="Ztráty sklizně jsou v Realistic Harvesting zcela fyzikální: nevymlácené nebo vyfoukané zrno se přímo odečítá z výnosu vstupujícího do zásobníku místo falešných čísel. Překračování optimální zátěže nebo sklizeň se špatným nastavením viditelně snižuje sklizenou tonáž.&#10;&#10;Při zapnutém řádkování slámy odchází neoddělené zrno zadem na řádek; u sklízecích řezaček a sběračů bavlny jsou ztráty výmlatem 0%, protože se sklízí celá biomasa." />
-        <text name="rhm_help_croploss_sub2" text="Pět hlavních příčin ztrát a jak je minimalizovat" />
-        <text name="rhm_help_croploss_2" text="Všechny ztráty jsou sledovány v 5 příčinách zobrazených v Shift+J:&#10;1. Rychlost a přetížení: tlačení zatížení motoru nad 85–95% zahlcuje separaci a síta.&#10;2. Kalibrační nastavení: hodnoty rotoru, koše, ventilátoru nebo sít mimo zelenou zónu drtí zrna nebo vyfukují čistá zrna zadem ven.&#10;3. Vlhkost plodiny: sklizeň nad bezpečným limitem plodiny ve Žluté či Červené zóně způsobí, že mokrá sláma zachytává zrna.&#10;4. Opotřebení lišty: tupé žabky kosy vymlacují klasy již na liště — pravidelně lišty opravujte.&#10;5. Sklon pole: boční náklon (&gt;4°) přesouvá hmotu na jednu stranu sítové skříně a snižuje separaci." />
-        <text name="rhm_help_croploss_sub3" text="Výstraha přetížení v kabině a diagnostika na obrazovce" />
-        <text name="rhm_help_croploss_3" text="Když zatížení motoru překročí 95% nebo ztráty prudce vzrostou, terminál v kabině spustí alarm přetížení. V doporučeném režimu 'Chytrý bzučák' vydá tři krátké signály s 18sekundovou prodlevou, aby vás varoval bez neustálého hluku.&#10;&#10;Jakmile uslyšíte alarm, uberte pojezdovou rychlost, zkontrolujte kalibrační zóny v Shift+K (hlavně SEP/CLN), ověřte % ucpání nebo vypněte drtič slámy pro obnovení výkonové rezervy." />
-        <text name="rhm_help_upgrades_title" text="7. Balíčky elektroniky kombajnu (Tier 1–4)" />
-        <text name="rhm_help_upgrades_sub1" text="Čtyři úrovně elektroniky u prodejce a v dílně" />
-        <text name="rhm_help_upgrades_1" text="Každý kombajn lze v obchodě nebo dílně vybavit:&#10;- Úroveň 1 'Mechanika' (0 €)&#10;- Úroveň 2 'Senzory ztrát' (3 500 €)&#10;- Úroveň 3 'Telemetrie a vlhkost' (8 500 €)&#10;- Úroveň 4 'Auto-Optimalizace Pro' (15 000 €)" />
-        <text name="rhm_help_upgrades_sub2" text="Úroveň 1 (Mechanika) vs Úroveň 2 (Senzory ztrát)" />
-        <text name="rhm_help_upgrades_2" text="Kombajny Úrovně 1 nemají elektronické senzory: HUD ukazuje '--%' u ztrát i vlhkosti, zelené zóny na posuvnících Shift+K jsou skryté a najatí AI pracovníci dělají velké chyby v nastavení (až ±18%).&#10;&#10;Úroveň 2 (€3,500) instaluje piezoelektrické senzory ztrát na sítech (živé Ztráty % na HUD), odhaluje zelené optimální zóny na všech posuvnících Shift+K, odemyká paměť plodin 'SAVE PROFILE' / 'PROFILES' a snižuje chybu kalibrace AI pracovníků na ±10%." />
-        <text name="rhm_help_upgrades_sub3" text="Úroveň 3 (Telemetrie) a Úroveň 4 (Auto-Optimalizace Pro)" />
-        <text name="rhm_help_upgrades_3" text="Úroveň 3 (8 500 €): senzor vlhkosti, živé karty, flotila a chyba AI ±4%.&#10;&#10;Úroveň 4 (15 000 €): 'AUTO-LADĚNÍ', korekce každé 2 s a 0% chyby AI." />
-        <text name="rhm_help_ai_workers_title" text="8. Najatí pracovníci a autopiloti" />
-        <text name="rhm_help_ai_workers_sub1" text="Řízení otáček motoru a imunita AI proti ucpání" />
-        <text name="rhm_help_ai_workers_1" text="Najatí AI pracovníci a polní autopiloty jsou automaticky řízeni regulátorem zatížení motoru kombajnu, takže už neprojíždějí pole nereálnou rychlostí s obrovskými ztrátami. Regulátor udržuje pomocníky v produktivním pásmu 85–95% zatížení a automaticky je zpomalí, pokud ztráty překročí cílový limit vaší farmy.&#10;&#10;Aby automatizovaní pomocníci zůstali spolehliví i bez dozoru, jsou AI pracovníci imunní vůči ucpání dopravníku." />
-        <text name="rhm_help_ai_workers_sub2" text="Odbornost pracovníků: vliv úrovně techniky na kvalitu sklizně" />
-        <text name="rhm_help_ai_workers_2" text="Přesnost pomocníků závisí na úrovni: Úr. 1 ±18%, Úr. 2 ±10%, Úr. 3 ±4%, Úr. 4 (Auto-Optimalizace Pro) 0%." />
-        <text name="rhm_help_ai_workers_sub3" text="Zachování manuálního nastavení hráče a logistika vykládání" />
-        <text name="rhm_help_ai_workers_3" text="Pokud jste kombajn osobně zkalibrovali v Shift+K nebo uložili profil pro danou plodinu, zkontrolujte nastavení hry: položka „Nastavení pomocníky“ je ve výchozím stavu nastavena na „Ponechat mé“. V tomto režimu pomocník vaše hodnoty nikdy nepřepíše a sklízí přesně podle vašeho nastavení. Volba „Automaticky přizpůsobit“ nutí pomocníka přepočítat parametry podle úrovně stroje, zatímco volba „Vypnuto“ změnu parametrů zcela zakazuje. Překládání zrna za jízdy do souběžně jedoucích odvozců je plně podporováno bez nutnosti zastavovat kombajn." />
-        <text name="rhm_help_moisture_title" text="9. Třívrstvý systém vlhkosti a počasí" />
-        <text name="rhm_help_moisture_sub1" text="Tři nezávislé fyzikální vrstvy vlhkosti" />
-        <text name="rhm_help_moisture_1" text="Realistic Harvesting simuluje tři samostatné kanály vlhkosti současně:&#10;1. Vnitřní vlhkost zrna / plodiny (%): vnitřní vlhkost semen, která se mění pomalu během dne a podle počasí a určuje bezpečnou skladovací sušinu i energii mlácení.&#10;2. Povrchová vlhkost (Rosa, Sláma a Řádky): rychle reaguje na ranní/večerní rosu a déšť — vlhká sláma se snadno namotává a zhoršuje separaci i při téměř suchém zrnu.&#10;3. Podpovrchová vlhkost půdy (Suchá / Optimální / Lepkavá / Blátivá): řídí tahový odpor u sklízečů okopanin a sleduje rychlost vysychání pole." />
-        <text name="rhm_help_moisture_sub2" text="Denní cyklus vysychání, déšť a mikroklima pole" />
-        <text name="rhm_help_moisture_2" text="Vlhkost se plynule mění během 24 hodin a podle terénu:&#10;- Noc a brzké ráno (03:00–08:30): rosa zvyšuje povrchovou vlhkost i vlhkost porostu.&#10;- Denní sluneční okno (11:30–18:30): vítr a slunce vysušují zrno i slámu zpět do optimální Zelené zóny.&#10;- Terén a typ půdy: stinné severní svahy, nížiny a těžké jílovité půdy drží vlhkost déle než slunné vrcholky kopců nebo písčité parcely.&#10;- Déšť: vlhkost vyskočí nad 22%, takže sklizeň obilí je těžká, ztrátová a náchylná k ucpání dopravníku." />
-        <text name="rhm_help_moisture_sub3" text="Fyzika Zelené, Žluté a Červené vlhkostní zóny" />
-        <text name="rhm_help_moisture_3" text="Podle toho, o kolik je vlhkost porostu nad bezpečným prahem plodiny:&#10;- Zelená zóna (do bezpečného limitu): normální potřeba výkonu a žádné ztráty z vlhkosti.&#10;- Žlutá zóna (+0.1% až +4.0% nad limit): vyšší výkonový odpor; doladění posuvníků Shift+K do posunutých zelených cílů udrží ztráty velmi nízko, ačkoli zatížení motoru stoupá.&#10;- Červená zóna (&gt; +4.0% nad limit nebo déšť): promočená sláma klade mlácení silný odpor, pojezdová rychlost klesá a část ztrát z vlhkosti zůstává nevyhnutelná i při optimální kalibraci." />
-        <text name="rhm_help_moisture_sub4" text="Vestavěná simulace vs. externí synchronizace vlhkosti" />
-        <text name="rhm_help_moisture_4" text="V ESC → Nastavení hry → Zdroj vlhkosti mohou správci serveru zvolit:&#10;- Vestavěný (RHM): používá nativní 3vrstvý vlhkostní engine všude (pole, HUD, mapa, sondy i fyzika).&#10;- Externí synchronizace: přebírá údaje o vlhkosti zrna/řádku z podporovaného externího vlhkostního modu do fyziky kombajnu, Shift+K, sond a HUD při zachování nativních vrstev půdy a pícnin.&#10;&#10;Pokud používáte nepodporovaný vlhkostní mod nebo chcete postihy za vlhkost přeskočit, můžete Simulaci vlhkosti v nastavení ESC také vypnout." />
-        <text name="rhm_help_probes_title" text="10. Vlhkoměry a mapa vlhkosti polí" />
-        <text name="rhm_help_probes_sub1" text="Vlhkoměr obilí (€450 — Obchod → Ruční nářadí)" />
-        <text name="rhm_help_probes_1" text="Kupte ruční Vlhkoměr obilí v obchodě FS25 v kategorii Ruční nářadí a zkontrolujte porost pěšky dříve, než vyjedete s kombajnem:&#10;- Vejděte do jakéhokoli stojícího, skliditelného porostu a podržte klávesu skenování (1.5 s měření).&#10;- Přečtěte si přesnou Vlhkost zrna %, bezpečný limit plodiny, stav Zóny (Optimální / Vlhká / Příliš mokrá) a hodinovou předpověď Okna schnutí přímo na LCD displeji přístroje a v infookně.&#10;- Poznámka: Vlhkoměr obilí skenuje pouze stojící skliditelné porosty (ignoruje strniště, holou půdu i řádky)." />
-        <text name="rhm_help_probes_sub2" text="Sonda vlhkosti půdy a řádku (€320 — Obchod → Ruční nářadí)" />
-        <text name="rhm_help_probes_2" text="Kupte Sondu vlhkosti půdy a řádku v Ručním nářadí pro kontrolu stavu půdy a posečených řádků:&#10;- Na holé půdě nebo polích s okopaninami: provede 1.35 s měření zobrazující Podpovrchovou vlhkost půdy % a Stav půdy (Suchá / Optimální / Lepkavá / Blátivá) — nezbytné před vyoráváním brambor nebo řepy.&#10;- Na řádcích a balících slámy, sena či trávy: měří Vlhkost řádku / povrchovou % a trend vysychání přímo na LCD displeji, abyste věděli, kdy jsou řádky připraveny k lisování nebo sběru." />
-        <text name="rhm_help_probes_sub3" text="Interaktivní mapa vlhkosti a naskenovaných polí (Shift+J → Záložka 5)" />
-        <text name="rhm_help_probes_3" text="Otevřete Shift+J a přepněte na Záložku 5 (RH Map) pro pohled na celou farmu shora:&#10;- Vrstva povrchové vlhkosti: zobrazuje živou vlhkost polí, kapsy rosy, severní stinné svahy a okna schnutí.&#10;- Vrstva půdní vlhkosti: ukazuje podpovrchovou vlhkost a vliv typu půdy pro okopaninové plodiny a vysychání polí.&#10;- Vrstva Moje pole: zobrazuje automaticky naskenovanou skutečnou zoranou geometrii (včetně sloučených bloků, vlastnoručně zoraných parcel a aktivních zakázek). Najeďte na jakékoli pole pro zobrazení skutečné výměry (ha) a stojících plodin." />
-        <text name="rhm_help_clog_title" text="11. Systém ucpávání dopravníku a bubnu" />
-        <text name="rhm_help_clog_sub1" text="Tři stupně závažnosti a rovnovážné samočištění" />
-        <text name="rhm_help_clog_1" text="Příliš tvrdé tlačení kombajnu ve vlhkém, zapleveleném nebo špatně seřízeném porostu hromadí ucpání v šikmém dopravníku a bubnu:&#10;- 0–34% (Normální): čistý tok.&#10;- 35–64% (Varování): zvuk námahy v kabině a varovná lišta na HUD.&#10;- 65–99% (Prokluz spojky): sepne ochranná spojka s volitelným automatickým zpomalením a přerušovaným odlehčením podávání.&#10;- 100% (Tvrdé zablokování): mlátička se vypne a sklizeň vpřed se zastaví.&#10;&#10;Ucpávání funguje na principu rovnováhy, nikoli jako jistý odpočet: zpomalení (nižší zatížení) umožní bubnu vyčistit se zpět k rovnováze a chod kombajnu i lišty naprázdno na souvrati nános rychle vyčistí." />
-        <text name="rhm_help_clog_sub2" text="Uvolnění ucpání: Zpětný chod dopravníku (RShift+B) a Ruční čištění (RShift+C)" />
-        <text name="rhm_help_clog_2" text="Podle režimu ucpávání na serveru jsou podporovány dva autentické způsoby uvolnění:&#10;1. Zpětný chod dopravníku z kabiny (Podržte RShift+B): úplně zastavte (&lt; 1.2 km/h) a držte RShift+B pro roztočení dopravníku vzad a vyhození chuchvalce. Uvolní 35–99% zablokování spojky ve všech režimech a 100% zablokování v režimu 'Pouze zpětný chod'.&#10;2. Ruční čištění pěšky (Podržte RShift+C): v 'Realistickém' režimu 100% tvrdé zablokování zamkne pohon — vystupte z kabiny, dojděte k liště/dopravníku a držte RShift+C po dobu 10 sekund pro vytažení zaseknuté hmoty." />
-        <text name="rhm_help_clog_sub3" text="Příčiny, podporované stroje a kompatibilita s mody" />
-        <text name="rhm_help_clog_3" text="Ucpávání způsobují prudká přetížení motoru (&gt;=95%), náhlé nárazy hmoty (chuchvalce/silné řádky při vysokém zatížení), nadměrná vlhkost/rosa, zelený plevel a výrazné rozkalibrování v Shift+K.&#10;- Podporované stroje: obilní kombajny, sklízecí řezačky a sklízeče okopanin (bavlna, cukrová třtina, réva a olivy jsou vyňaty).&#10;- AI pracovníci: imunní vůči ucpání, aby se automatizovaní pomocníci nikdy nezasekli bez dozoru.&#10;- Kompatibilita: pokud je detekován externí doplněk pro ucpávání, RHM mu automaticky přenechá řízení ucpávání, aby nedocházelo ke dvojímu blokování." />
-        <text name="rhm_help_special_title" text="12. Sklízecí řezačky, okopaniny a speciální stroje" />
-        <text name="rhm_help_special_sub1" text="Samojízdné sklízecí řezačky: Dělení výkonu a řádky" />
-        <text name="rhm_help_special_1" text="Sklízecí řezačky řežou celé rostliny na siláž, takže ztráta výmlatem zrna je vždy 0%. Dostupný výkon motoru se dělí mezi vkládací válce (18%), řezací buben (62%) a metací urychlovač (20%).&#10;&#10;Při sběru řádků sena, slámy nebo trávy sběracím adaptérem zvyšují husté či vlhké řádky odpor vkládacích válců a riziko ucpání — nejprve zkontrolujte vlhkost řádku ruční Sondou půdy a řádku." />
-        <text name="rhm_help_special_sub2" text="Sklízeče okopanin: Vlhkost půdy a odpor vyorávání" />
-        <text name="rhm_help_special_2" text="Sklízeče okopanin (brambory, cukrová řepa, mrkev, pastinák, cibule) táhnou podzemní radlice půdou, což vyžaduje velký tahový výkon (~7 hp na metr pracovního záběru plus 10% odpor podvozku) a přirozeně omezuje rychlost na 5–8 km/h.&#10;&#10;Podpovrchová vlhkost půdy (ověřitelná Sondou půdy nebo na RH Map) silně ovlivňuje odpor: Optimální půda se sklízí hladce, zatímco Lepkavá nebo Blátivá půda zvyšuje valivý/tahový odpor i riziko ucpání dopravníku." />
-        <text name="rhm_help_special_sub3" text="Bavlna, vinná réva, olivy a systémové nosiče nářadí (NEXAT / NEXCO)" />
-        <text name="rhm_help_special_3" text="Sklízeče bavlny spotřebovávají až 55 koní na každou sklizenou tunu suroviny kvůli vysokootáčkovým vřetenovým bubnům a hydraulickému lisování kulatých balíků. Sklízeče hroznů a oliv počítají s odporem vibračních střasadel a čisticích ventilátorů. A pokud využíváte širokorozchodný systémový nosič NEXAT (1 100 k) s kombajnovým modulem NEXCO, systém RHM automaticky přenáší plný výkon pohonné jednotky skrze celou hierarchii připojených modulů, což zaručuje bezchybný provoz bez poklesu výkonu." />
-        <text name="rhm_help_difficulty_title" text="13. Režimy obtížnosti a nastavení" />
-        <text name="rhm_help_difficulty_sub1" text="Předvolby obtížnosti a přepínače fyziky (ESC → Nastavení hry)" />
-        <text name="rhm_help_difficulty_1" text="Upravte realismus v ESC → Nastavení hry:&#10;- Obtížnost: Arkáda, Normální nebo Realistická.&#10;- Regulátor: Adaptivní, Podle úrovně stroje nebo Klasický.&#10;- Samostatné přepínače vlhkosti, ztrát, plevele, svahu a opotřebení." />
-        <text name="rhm_help_difficulty_sub2" text="Ucpávání, ladění AI a možnosti resetu jízdy" />
-        <text name="rhm_help_difficulty_2" text="Dolaďte automatizaci a mechanickou spolehlivost v Nastavení hry:&#10;- Ucpávání dopravníku (6 možností): Režim (Vypnuto / Pouze zpětný chod / Realistický), Citlivost (Nízká / Standardní / Vysoká), Faktory (Pouze přetížení / Všechny faktory) a Automatické zpomalení při prokluzu spojky.&#10;- Kalibrace AI pracovníka: Zachovat nastavení hráče (doporučeno), Vždy autokalibrovat nebo Vypnuto.&#10;- Automatický reset jízdy: Chytrý (Změna pole/plodiny), Pouze změna plodiny nebo Ruční (RShift+R)." />
-        <text name="rhm_help_difficulty_sub3" text="Zobrazení HUD, zvuková varování, jednotky a pravidla pro více hráčů" />
-        <text name="rhm_help_difficulty_3" text="Přizpůsobte rozhraní v Obecných nastaveních (ukládá se pro každého hráče):&#10;- Viditelnost HUD, Rozvržení HUD (Kompaktní 4 buňky vs. Výnosový monitor 8 buněk), Styl HUD, přepínače jednotlivých buněk a Výuková okna.&#10;- Měrné jednotky: Metrické (t/ha, t/h), Imperiální nebo Bušly.&#10;- Alarm přetížení: Chytrý bzučák (3 signály + prodleva), Nepřetržitý nebo Vypnutý, plus Hlasitost (0–100%).&#10;&#10;V režimu více hráčů (Multiplayer) ovládá všechna herní nastavení fyziky výhradně správce serveru." />
-        <text name="rhm_ui_section_separation" text="Separace" />
-        <text name="rhm_ui_section_cleaning" text="Čištění" />
-        <text name="rhm_ui_section_discharge" text="Výhoz" />
-        <text name="rhm_ui_section_performance" text="Výkon" />
-        <text name="rhm_ui_tier1_manual" text="ÚR. 1 - MECHANIKA" />
-        <text name="rhm_ui_tier2_sensors" text="ÚR. 2 - SENZORY" />
-        <text name="rhm_ui_tier3_monitor" text="ÚR. 3 - TELEMETRIE" />
-        <text name="rhm_ui_tier4_opti" text="ÚR. 4 - AUTO-PRO" />
-        <text name="rhm_ui_arcade_badge" text="ARKÁDA" />
-        <text name="rhm_ui_card_engine_load" text="ZATÍŽENÍ MOTORU" />
-        <text name="rhm_ui_card_efficiency" text="EFEKTIVITA" />
-        <text name="rhm_ui_card_predicted_loss" text="ODHADOVANÁ ZTRÁTA" />
-        <text name="rhm_ui_btn_ai_auto" text="AUTO-LADĚNÍ" />
-        <text name="rhm_ui_btn_auto_locked" text="AUTO (ZAMČ.)" />
-        <text name="rhm_ui_btn_load_preset" text="NAČÍST" />
-        <text name="rhm_ui_btn_save_profile" text="ULOŽIT" />
-        <text name="rhm_ui_btn_load_locked" text="NAČÍST (ZAMČ.)" />
-        <text name="rhm_ui_btn_save_locked" text="ULOŽIT (ZAMČ.)" />
-        <text name="rhm_ui_btn_reset_defaults" text="OBNOVIT TOVÁRNÍ NASTAVENÍ" />
-        <text name="rhm_ui_status_optimal" text="OPTIMÁLNÍ" />
-        <text name="rhm_ui_status_low" text="NÍZKÉ" />
-        <text name="rhm_ui_status_high" text="VYSOKÉ" />
-        <text name="rhm_ui_env_optimal" text="OPTIMÁLNÍ PODMÍNKY" />
-        <text name="rhm_ui_env_moisture" text="VYSOKÁ VLHKOST" />
-        <text name="rhm_ui_env_weeds" text="ZAPLEVELENÍ" />
-        <text name="rhm_ui_env_damp_weeds" text="VLHKO A PLEVEL" />
-        <text name="rhm_msg_req_tier4" text="Vyžaduje Auto-Optimalizace Pro (Úroveň 4)" />
-        <text name="rhm_msg_req_tier3" text="Vyžaduje Telemetrii a vlhkost (Úroveň 3)" />
-        <text name="rhm_msg_req_tier2" text="Profily vyžadují Senzory ztrát (Úroveň 2 nebo vyšší)" />
-        <text name="rhm_msg_profile_saved" text="Profil uložen: %s" />
-        <text name="rhm_msg_profile_loaded" text="Profil načten: %s" />
-        <text name="rhm_msg_profile_not_found" text="Pro tuto plodinu nebyl nalezen žádný profil" />
-        <text name="rhm_ui_combine_not_init" text="Sklízeč není inicializován" />
-        <text name="rhm_unit_t_per_hour" text="t/h" />
-        <text name="rhm_unit_ha_per_hour" text="ha/h" />
-        <text name="rhm_setting_ai_tuning" text="Nastavení pomocníků" />
-        <text name="rhm_setting_ai_tuning_long" text="Určuje, jak pomocníci a Courseplay pracují s kalibrací. 'Zachovat moje' drží ruční hodnoty a profily. 'Vždy doladit' přepočítá podle úrovně. 'Vypnuto' zakazuje změny." />
-        <text name="rhm_setting_ai_tuning_keep" text="Zachovat nastavení" />
-        <text name="rhm_setting_ai_tuning_auto" text="Vždy automaticky" />
-        <text name="rhm_setting_ai_tuning_disabled" text="Vypnuto" />
-        <text name="rhm_crop_straw_windrow" text="Řádek slámy" />
-        <text name="rhm_crop_grass_windrow" text="Řádek trávy" />
-        <text name="rhm_crop_drygrass_windrow" text="Řádek sena" />
-        <text name="rhm_crop_alfalfa_windrow" text="Řádek vojtěšky" />
-        <text name="rhm_crop_clover_windrow" text="Řádek jetele" />
-        <text name="rhm_crop_maize_forage" text="Kukuřičná siláž" />
-        <text name="rhm_windrow_format" text="Řádek: %s" />
-        <text name="rhm_setting_enableTutorials" text="Tipy a nápověda" />
-        <text name="rhm_setting_enableTutorials_long" text="Zobrazovat interaktivní nápovědu a tipy během sklizně." />
-        <text name="rhm_ui_btn_close_notification" text="Rozumím (Enter / LMB)" />
-        <text name="rhm_tut_welcome_title" text="Realistic Harvesting" />
-        <text name="rhm_tut_welcome_msg" text="Vítejte v Realistic Harvesting! Rychlost sklízeče se dynamicky řídí zatížením motoru, hustotou porostu a lištou. Otevřete terminál pomocí (Pravý Shift + K)." />
-        <text name="rhm_tut_overload_title" text="Přetížení Motoru" />
-        <text name="rhm_tut_overload_msg" text="Motor pracuje na hranici výkonu! Hydrostatický pohon zpomaluje stroj, aby zabránil ucpání mláticího bubnu. Přizvedněte lištu nebo snižte záběr." />
-        <text name="rhm_tut_loss_title" text="Vysoké Ztráty Zrna" />
-        <text name="rhm_tut_loss_msg" text="Za sklízečem byly zjištěny vysoké ztráty! Otáčky rotoru nebo nastavení sít neodpovídají plodině. Stiskněte (Pravý Shift + K) pro kalibraci." />
-        <text name="rhm_tut_moisture_title" text="Vysoká Vlhkost" />
-        <text name="rhm_tut_moisture_msg" text="Vlhkost zrna je vysoká nebo začalo pršet! Mokrá hmota klade velký odpor a přetěžuje motor. Pokud je to možné, sklízejte za sucha." />
-        <text name="rhm_tut_headland_title" text="Paměť Pracovní Rychlosti" />
-        <text name="rhm_tut_headland_msg" text="Při zvednutí lišty na souvrati si sklízeč pamatuje pracovní rychlost. Do nového řádku se plynule rozjede bez škubání." />
-        <text name="rhm_tut_upgrade_title" text="Vylepšení Sklízeče" />
-        <text name="rhm_tut_upgrade_msg" text="Základní kombajny vyžadují ruční ladění. V dílně odemkněte Senzory ztrát (Úr. 2), Telemetrii (Úr. 3) nebo Auto-Optimalizaci Pro (Úr. 4)." />
-        <text name="rhm_tut_hud_drag_title" text="Interaktivní HUD" />
-        <text name="rhm_tut_hud_drag_msg" text="Stiskněte prostřední tlačítko myši pro odemčení kurzoru a pak levým tlačítkem přetáhněte nebo přichyťte HUD." />
-        <text name="rhm_tut_trip_title" text="Polní Počítadlo a Záznamy" />
-        <text name="rhm_tut_trip_msg" text="Stiskněte Pravý Shift + J pro přehled sklizně a flotily. Podržte Pravý Shift + R 1 s v kabině pro vynulování!" />
-        <text name="rhm_tut_chopper_title" text="Zatížení Drtiče Slámy" />
-        <text name="rhm_tut_chopper_msg" text="Drcení slámy spotřebuje o 15-20% více výkonu motoru než ukládání do řádku. Pokud v hustém porostu potřebujete vyšší rychlost sklizně, přepněte na tvorbu řádku." />
-        <text name="rhm_setting_wear_loss_short" text="Ztráty opotřebením techniky" />
-        <text name="rhm_setting_wear_loss_long" text="Simuluje ztráty zrna způsobené opotřebením stroje. Tupé nože lišty vyklepávají zrno (až +3% ztrát a +15% odporu). Opotřebovaný buben a síta propouštějí nevymlácené zrno (až +3% ztrát)." />
-        <text name="rhm_ui_wear_loss" text="Ztráta opotřebením" />
-        <text name="rhm_ui_cutter_wear" text="Opotřebení lišty" />
-        <text name="rhm_ui_combine_wear" text="Opotřebení mlátičky" />
-        <text name="input_RHM_OPEN_HARVEST_MENU" text="RH: Záznamy sklizně a mapa" />
-        <text name="input_RHM_QUICK_RESET_TRIP" text="RH: Vynulovat počitadlo (podržet)" />
-        <text name="rhm_trip_reset_done" text="Polní počítadlo bylo resetováno!" />
-        <text name="rhm_tab_trip" text="Aktuální pole / Počítadlo" />
-        <text name="rhm_tab_trip_desc" text="Živá telemetrie sklizeného objemu, obdělané plochy, průměrného výnosu a ztrát pro aktuální práci." />
-        <text name="rhm_tab_analytics" text="Příčiny ztrát &amp; Hodnocení" />
-        <text name="rhm_tab_analytics_desc" text="Rozdělení ztrát, hodnocení efektivity obsluhy a doporučení palubního diagnostického počítače." />
-        <text name="rhm_tab_fleet" text="Kombajny na poli" />
-        <text name="rhm_tab_fleet_desc" text="Telemetrie v reálném čase, průchodnost a stav všech sklízecích mlátiček vaší farmy." />
-        <text name="rhm_tab_settings" text="Nastavení farmy a AI" />
-        <text name="rhm_tab_settings_desc" text="Konfigurace omezovače rychlosti pomocníků, generování výdrolu a možnosti automatického resetu." />
-        <text name="rhm_driver_parked" text="Bez řidiče" />
-        <text name="rhm_driver_cp_ai" text="AI (Courseplay)" />
-        <text name="rhm_driver_hired_ai" text="Pomocník AI" />
-        <text name="rhm_driver_player" text="Hráč" />
-        <text name="rhm_driver_idle_on" text="Volnoběh" />
-        <text name="rhm_field_yard" text="Farma / Dvůr" />
-        <text name="rhm_field_format" text="Pole %d" />
-        <text name="rhm_fleet_driver" text="Řidič" />
-        <text name="rhm_fleet_cutter" text="Šířka lišty" />
-        <text name="rhm_fleet_grain_tank" text="Naplnění zásobníku" />
-        <text name="rhm_fleet_throughput" text="Průchodnost" />
-        <text name="rhm_fleet_realtime_yield" text="Okamžitý výnos" />
-        <text name="rhm_fleet_crop_loss" text="Míra ztrát" />
-        <text name="rhm_fleet_wear_state" text="Opotřebení stroje" />
-        <text name="rhm_fleet_total_count" text="Celkem kombajnů" />
-        <text name="rhm_btn_subtab_fleet" text="FLOTILA KOMBAJNŮ" />
-        <text name="rhm_btn_subtab_history" text="HISTORIE SEZÓNY / VŠECHNA POLE" />
-        <text name="rhm_season_all_time" text="Všechny sezóny (Celá historie)" />
-        <text name="rhm_season_format" text="Sezóna %d (Rok %d)" />
-        <text name="rhm_season_current_suffix" text="[Aktuální]" />
-        <text name="rhm_card_season_harvest" text="SKLIZEŇ A PLOCHA SEZÓNY" />
-        <text name="rhm_card_season_losses" text="ZTRÁTY A FINANCE SEZÓNY" />
-        <text name="rhm_card_season_telemetry" text="METRIKY A ČAS SKLIZNĚ" />
-        <text name="rhm_season_operations" text="Dokončené práce" />
-        <text name="rhm_season_active_status" text="Aktivní sezóna" />
-        <text name="rhm_season_archived_status" text="Archivovaná sezóna" />
-        <text name="rhm_season_all_time_status" text="Kompletní historie" />
-        <text name="rhm_hist_total_area" text="Celková sklizená plocha" />
-        <text name="rhm_hist_total_harvest" text="Čistá sklizeň celkem" />
-        <text name="rhm_hist_avg_loss" text="Průměrné ztráty" />
-        <text name="rhm_hist_total_money" text="Celková finanční ztráta" />
-        <text name="rhm_col_season" text="Sezóna" />
-        <text name="rhm_col_status" text="Stav" />
-        <text name="rhm_hist_empty" text="Zatím žádné sezónní záznamy" />
-        <text name="rhm_status_harvesting" text="Sklízí (aktivní)" />
-        <text name="rhm_status_on_field_idle" text="Na poli (volnoběh)" />
-        <text name="rhm_status_on_field_stopped" text="Na poli (zastaveno)" />
-        <text name="rhm_status_in_transit" text="Na cestě / Přesun" />
-        <text name="rhm_status_in_cab" text="Obsazeno (Hráč)" />
-        <text name="rhm_status_parked_yard" text="Zaparkováno na dvoře" />
-        <text name="rhm_card_field_harvest" text="AKTUÁLNÍ POLE A PLODINA" />
-        <text name="rhm_field_number" text="Číslo pole" />
-        <text name="rhm_trip_no_field" text="Mimo pole" />
-        <text name="rhm_crop_type" text="Plodina" />
-        <text name="rhm_harvested_area" text="Sklizená plocha" />
-        <text name="rhm_clean_harvest" text="Čistá sklizeň" />
-        <text name="rhm_average_yield" text="Průměrný výnos" />
-        <text name="rhm_card_loss_finances" text="ZTRÁTY A FINANCE" />
-        <text name="rhm_loss_volume" text="Ztracený objem" />
-        <text name="rhm_loss_share" text="Míra ztrát" />
-        <text name="rhm_financial_loss" text="Finanční dopad" />
-        <text name="rhm_card_performance" text="VÝKON A ČAS" />
-        <text name="rhm_avg_working_speed" text="Průměrná pracovní rychlost" />
-        <text name="rhm_avg_engine_load" text="Průměrné zatížení motoru" />
-        <text name="rhm_session_duration" text="Doba trvání relace" />
-        <text name="rhm_btn_reset_trip" text="Resetovat polní počítadlo" />
-        <text name="rhm_causes_title" text="HLAVNÍ PŘÍČINY ZTRÁT" />
-        <text name="rhm_cause_speed" text="Rychlost a přetížení mláticího ústrojí" />
-        <text name="rhm_cause_moisture" text="Vlhkost plodiny a rosa" />
-        <text name="rhm_cause_wear" text="Opotřebení žací lišty a mlátičky" />
-        <text name="rhm_cause_slope" text="Svažitost pole a sklon" />
-        <text name="rhm_scorecard_title" text="HODNOCENÍ EFEKTIVITY OBSLUHY" />
-        <text name="rhm_rank_title_a" text="Třída A: Optimální" />
-        <text name="rhm_rank_desc_a" text="Míra ztrát pod 1,5%. Nastavení mlátičky i pracovní rychlost jsou v dokonalé rovnováze." />
-        <text name="rhm_rank_title_b" text="Třída B: Přijatelné" />
-        <text name="rhm_rank_desc_b" text="Míra ztrát mezi 1,5% a 3,0%. Doporučuje se mírná úprava rychlosti nebo koše." />
-        <text name="rhm_rank_title_c" text="Třída C: Zvýšené ztráty" />
-        <text name="rhm_rank_desc_c" text="Míra ztrát mezi 3,0% a 4,5%. Snižte rychlost nebo zkontrolujte ostrost žací lišty." />
-        <text name="rhm_rank_title_d" text="Třída D: Kritické ztráty" />
-        <text name="rhm_rank_desc_d" text="Míra ztrát přesahuje 4,5%! Zjištěno vážné přetížení sít nebo nesprávná kalibrace." />
-        <text name="rhm_guidance_title" text="DOPORUČENÍ PALUBNÍHO POČÍTAČE" />
-        <text name="rhm_advice_perfect" text="Efektivita sklizně je optimální. Všechny parametry separace jsou vyvážené." />
-        <text name="rhm_advice_speed" text="Hlavní příčinou ztrát je nadměrná rychlost. Zpomalte pro odlehčení sítové skříně." />
-        <text name="rhm_advice_moisture" text="Ztráty způsobené vysokou vlhkostí nebo ranní rosou. Počkejte na proschnutí nebo zpomalte." />
-        <text name="rhm_advice_wear" text="Zvýšené ztráty vlivem opotřebení nožů nebo mlatek. Proveďte údržbu v dílně." />
-        <text name="rhm_advice_slope" text="Boční náklon na svahu způsobuje nerovnoměrné zatížení sít. Snižte rychlost ve svazích." />
-        <text name="rhm_col_machine" text="Stroj" />
-        <text name="rhm_col_hours" text="Čas aktivní sklizně" />
-        <text name="rhm_col_harvested" text="Sklizeno" />
-        <text name="rhm_col_lost" text="Ztráty" />
-        <text name="rhm_col_rank" text="Třída" />
-        <text name="rhm_fleet_no_combines" text="Nebyly nalezeny žádné kombajny" />
-        <text name="rhm_setting_ai_limiter_title" text="OMEZOVAČ RYCHLOSTI AI" />
-        <text name="rhm_setting_ai_limiter_desc" text="Automaticky omezuje pracovní rychlost najatých pracovníků, pokud ztráty překročí limit." />
-        <text name="rhm_setting_ai_threshold_title" text="AI LIMIT ZTRÁT" />
-        <text name="rhm_setting_ai_threshold_desc" text="Maximální přípustné procento ztrát, než AI pomocník automaticky zpomalí." />
-        <text name="rhm_setting_volunteer_title" text="VÝDROL" />
-        <text name="rhm_setting_volunteer_desc" text="Vytváří ložiska plevele a výdrolu za kombajnem v místech vysokých ztrát (&gt;3%)." />
-        <text name="rhm_setting_autoreset_title" text="AUTOMATICKÝ RESET PŘI ZMĚNĚ POLE" />
-        <text name="rhm_setting_autoreset_desc" text="Automaticky archivovat a resetovat polní počítadlo při přejezdu na jiné pole." />
-        <text name="rhm_setting_autoreset_smart" text="Inteligentní (Pole / Plodina)" />
-        <text name="rhm_setting_autoreset_crop" text="Pouze změna plodiny" />
-        <text name="rhm_setting_autoreset_disabled" text="Vypnuto (Ručně)" />
-        <text name="rhm_col_field" text="Pole" />
-        <text name="rhm_col_speed" text="Rychlost" />
-        <text name="rhm_col_load" text="Zatížení" />
-        <text name="rhm_col_loss" text="Ztráty" />
-        <text name="rhm_col_tank" text="Zásobník" />
-        <text name="rhm_col_area" text="Plocha" />
-        <text name="rhm_col_money" text="Ztráta" />
-        <text name="rhm_col_driver" text="Řidič" />
-        <text name="rhm_col_cutter" text="Lišta" />
-        <text name="rhm_col_throughput" text="Průchodnost" />
-        <text name="rhm_col_yield" text="Výnos" />
-        <text name="rhm_col_wear" text="Opotřebení" />
-        <text name="rhm_kpi_field" text="POLE" />
-        <text name="rhm_kpi_crop" text="PLODINA" />
-        <text name="rhm_kpi_area" text="PLOCHA" />
-        <text name="rhm_kpi_harvest" text="SKLIZEŇ" />
-        <text name="rhm_kpi_yield" text="VÝNOS" />
-        <text name="rhm_kpi_loss" text="ZTRÁTA" />
-        <text name="rhm_kpi_speed" text="RYCHLOST" />
-        <text name="rhm_efficiency_index" text="Třída efektivity" />
-        <text name="rhm_trip_footer_hint" text="Dílčí počítadlo zaznamenává sklizenou plochu a čisté zrno pro aktivní pole. Kdykoliv můžete vynulovat." />
-        <text name="rhm_detail_area" text="Celková sklizená plocha pole" />
-        <text name="rhm_detail_clean_grain" text="čistého zrna" />
-        <text name="rhm_detail_yield" text="Průměrný výnos na sklizené ploše" />
-        <text name="rhm_detail_throughput" text="Aktuální průchodnost mlácení" />
-        <text name="rhm_detail_lost_grain" text="ztraceného zrna" />
-        <text name="rhm_detail_loss_rating" text="Míra ztrát vůči biologickému výnosu" />
-        <text name="rhm_detail_financial_loss" text="Finanční ztráta způsobená ztrátami při sklizni" />
-        <text name="rhm_detail_speed" text="Průměrná pracovní rychlost kombajnu" />
-        <text name="rhm_detail_load" text="Průměrné zatížení motoru" />
-        <text name="rhm_detail_duration" text="Doba aktivní práce" />
-        <text name="rhm_detail_wear" text="Mechanické opotřebení mláticího ústrojí" />
-        <text name="rhm_rating_normal" text="Optimální (&lt; 1.5%)" />
-        <text name="rhm_rating_moderate" text="Mírné (1.5 - 3.0%)" />
-        <text name="rhm_rating_elevated" text="Zvýšené (&gt; 3.0%)" />
-        <text name="rhm_rating_critical" text="Kritické (&gt; 4.5%)" />
-        <text name="rhm_tab_fields" text="Pole farmy" />
-        <text name="rhm_tab_fields_desc" text="Podrobný přehled sklizně, výnosů, ztrát a zakázek na jednotlivých polích." />
-        <text name="rhm_card_field_land" text="POZEMKY A POKROK" />
-        <text name="rhm_card_field_yield" text="SKLIZEŇ A VÝNOS" />
-        <text name="rhm_card_field_losses" text="ZTRÁTY A KVALITA" />
-        <text name="rhm_fields_total_owned" text="Vlastní pole" />
-        <text name="rhm_fields_best_yield" text="Nejlepší výnos" />
-        <text name="rhm_fields_owned" text="Vlastní" />
-        <text name="rhm_fields_contract" text="Smlouva" />
-        <text name="rhm_fields_no_data" text="Žádná pole nezaznamenána" />
-        <text name="rhm_contract_tag" text="(Smlouva)" />
-        <text name="rhm_status_completed" text="Sklizeno" />
-        <text name="rhm_status_idle_yard" text="Na dvoře (čeká)" />
-        <text name="rhm_fields_external" text="Externí" />
-        <text name="rhm_field_transit" text="Na cestě / Přejezd" />
-        <text name="rhm_detail_loss_money" text="Finanční dopad ztrát úrody" />
-        <text name="rhm_cause_none" text="Optimální provoz (žádné ztráty)" />
-        <text name="rhm_fields_all_overview" text="[*] Přehled farmy (všechna pole)" />
-        <text name="rhm_field_operations" text="Sklizňové operace" />
-        <text name="rhm_fields_nominal_area" text="Celková výměra" />
-        <text name="rhm_status_in_progress" text="Probíhá" />
-        <text name="rhm_fields_harvested_area" text="Sklizená plocha" />
-        <text name="rhm_ops_one" text="sklizeň" />
-        <text name="rhm_ops_few" text="sklizně" />
-        <text name="rhm_ops_many" text="sklizní" />
-        <text name="rhm_loss_disabled" text="Simulace vypnuta" />
-        <text name="rhm_loss_disabled_desc" text="Simulace ztrát úrody je v nastavení modu vypnuta." />
-        <text name="rhm_filter_active" text="V provozu" />
-        <text name="rhm_filter_all" text="Vše" />
-        <text name="rhm_filter_sold" text="Prodané" />
-        <text name="rhm_status_sold" text="Prodáno (Archiv)" />
-        <text name="rhm_field_sold" text="[Prodáno]" />
-        <text name="rhm_driver_sold" text="Odhlášeno" />
-        <text name="rhm_fleet_no_sold_combines" text="V archivu nejsou žádné prodané kombajny" />
-        <text name="rhm_fleet_total_count_active" text="Aktivní kombajny" />
-        <text name="rhm_fleet_total_count_sold" text="Prodané kombajny" />
-        <text name="rhm_slopeloss_short" text="Ztráty ve svahu" />
-        <text name="rhm_slopeloss_long" text="Simuluje sesouvání zrna k jedné straně sít na svazích nad 4° (až 5% ztrát). Vypněte, pokud nechcete penalizaci za sklon terénu." />
-        <text name="rhm_weedload_short" text="Odpor plevelů" />
-        <text name="rhm_weedload_long" text="Šťavnatý a vláknitý plevel se namotává na mláticí buben a zvyšuje mechanický odpor i zatížení motoru (až +25%). Vypněte pro eliminaci vlivu plevelů na výkon." />
-        <text name="rhm_fleet_badge_mission" text="[Zakázka]" />
-        <text name="rhm_fleet_badge_leased" text="[Pronajato]" />
-        <text name="rhm_cause_settings" text="Nastavení a kalibrace stroje" />
-        <text name="rhm_advice_settings" text="Hlavní ztráta způsobená neoptimálním nastavením. Upravte mezeru koše, otáčky bubnu a síta pro aktuální plodinu." />
-        <text name="rhm_fuel_consumption" text="Spotřeba paliva" />
-        <text name="rhm_fuel_used" text="Spotřebované palivo" />
-        <text name="rhm_fuel_rate" text="Měrná spotřeba" />
-        <text name="rhm_cluster_merged" text="Sloučené pole" />
-        <text name="rhm_gross_revenue" text="Hrubý příjem ze sklizně" />
-        <text name="rhm_fuel_expense" text="Náklady na palivo" />
-        <text name="rhm_net_margin" text="Čistá provozní marže" />
-        <text name="rhm_tut_calib_warn_title" text="KALIBRACE SKLÍZECÍ MLÁTIČKY" />
-        <text name="rhm_tut_calib_warn_msg" text="Kombajn ještě není kalibrován pro %s! Stiskněte Pravý Shift + K pro úpravu nastavení." />
-        <text name="rhm_tut_calib_warn_params_msg" text="Zjištěno nevhodné nastavení pro %s (%s mimo toleranci)! Způsobuje snížení výkonu a ztráty zrna. Stiskněte Shift+K pro kalibraci." />
-        <text name="rhm_tut_calib_ok_title" text="OPTIMÁLNÍ NASTAVENÍ OVĚŘENO" />
-        <text name="rhm_tut_calib_ok_msg" text="Všechny mechanismy mlácení a čištění jsou nastaveny v optimální toleranci pro %s. Stroj pracuje s maximální účinností!" />
-        <text name="rhm_tut_weed_title" text="ODPOR ZAPLEVELENÍ" />
-        <text name="rhm_tut_weed_msg" text="Hustý plevel pod lištou výrazně zvyšuje odpor sečení i bubnu (+15–25% zatížení). Kombajn automaticky zpomaluje, aby nedošlo k ucpání." />
-        <text name="rhm_tut_slope_title" text="ZTRÁTY VE SVAHU" />
-        <text name="rhm_tut_slope_msg" text="Při práci ve svahu se materiál na sítech sesouvá k jedné straně a zrno uniká s plevami. Snižte na svahu rychlost jízdy." />
-        <text name="rhm_tut_wear_title" text="OPOTŘEBENÍ ŽACÍ LIŠTY A ROTORU" />
-        <text name="rhm_tut_wear_msg" text="Opotřebené žabky kosy a tupé mláticí lišty zvyšují odpor vkládání a způsobují ztráty zrna před lištou. Opravte stroj v dílně." />
-        <text name="rhm_field_progress" text="Postup sklizně" />
-        <text name="rhm_filter_owned" text="Vlastní" />
-        <text name="rhm_filter_contracts" text="Smlouvy" />
-        <text name="rhm_hud_style_title" text="Režim zobrazení HUD" />
-        <text name="rhm_hud_style_desc" text="Vyberte mezi kompaktním jednorázovým telemetrickým panelem (4 buňky) a rozšířeným monitorem výnosu (8 buněk s průtokem hmoty, průměrným výnosem, postupem pole a počítadlem)." />
-        <text name="rhm_hud_style_compact" text="Kompaktní (4 buňky)" />
-        <text name="rhm_hud_style_expanded" text="Monitor výnosu (8 buněk)" />
-        <text name="rhm_hud_layout_title" text="Varianta rozvržení HUD" />
-        <text name="rhm_hud_layout_desc" text="Vyberte uspořádání buněk: Moderní OEM (jednotky v řádku), Karta precizního zemědělství (záhlaví nahoře), Čistý minimalismus (pouze ikony a hodnoty) nebo Klasický skládaný (dvouřádkový)." />
-        <text name="rhm_hud_layout_oem" text="Moderní OEM (V jednom řádku)" />
-        <text name="rhm_hud_layout_card" text="Karta precizního zemědělství (Záhlaví nahoře)" />
-        <text name="rhm_hud_layout_clean" text="Čistý minimalismus" />
-        <text name="rhm_hud_layout_stacked" text="Klasický skládaný" />
-        <text name="rhm_hud_hdr_load" text="ZATÍŽENÍ" />
-        <text name="rhm_hud_hdr_loss" text="ZTRÁTY" />
-        <text name="rhm_hud_hdr_speed" text="RYCHLOST" />
-        <text name="rhm_hud_hdr_moisture" text="VLHKOST" />
-        <text name="rhm_hud_hdr_weed" text="PLEVEL" />
-        <text name="rhm_hud_hdr_productivity" text="PRŮTOK" />
-        <text name="rhm_hud_hdr_yield" text="VÝNOS" />
-        <text name="rhm_hud_hdr_area_rate" text="VÝKON" />
-        <text name="rhm_hud_hdr_field" text="PLOCHA" />
-        <text name="rhm_hud_hdr_trip" text="CELK. HMOT" />
-        <text name="rhm_hud_hdr_history" text="ČAS PRÁCE" />
-        <text name="rhm_hud_hdr_power" text="VÝKON" />
-        <text name="rhm_hud_hdr_weed_drag" text="ODPOR PLEVELU" />
-        <text name="rhm_hud_hdr_throughput" text="PRŮCHODNOST" />
-        <text name="rhm_hud_hdr_avg_yield" text="PRŮMĚRNÝ VÝNOS" />
-        <text name="rhm_hud_hdr_volume" text="OBJEM" />
-        <text name="rhm_threshing_walker" text="Straw Walker" />
-        <text name="rhm_threshing_rotor" text="Axial Rotor" />
-        <text name="rhm_threshing_hybrid" text="Hybrid APS" />
-        <text name="rhm_threshing_forage" text="Forage Chopper" />
-        <text name="rhm_threshing_root" text="Root Harvester" />
-        <text name="rhm_threshing_specialty" text="Specialty" />
-        <text name="rhm_ui_profiles_subtitle" text="SAVED CROP CONFIGURATIONS" />
-        <text name="rhm_ui_profiles_col_name" text="PROFILE NAME" />
-        <text name="rhm_ui_profiles_col_breakdown" text="BREAKDOWN (ROTOR / CONCAVE / FAN / SIEVES / LOAD)" />
-        <text name="rhm_ui_profiles_col_crop" text="CROP" />
-        <text name="rhm_ui_profiles_empty_sub" text="Configure settings in the SETTINGS tab and click [SAVE PROFILE] to save custom presets." />
-        <text name="rhm_ui_btn_load_combine" text="LOAD IN COMBINE" />
-        <text name="rhm_ui_card_speed_efficiency" text="SPEED EFFICIENCY" />
-        <text name="rhm_ui_profile_summary_fmt" text="Rotor: %d%% | Concave: %d%% | Fan: %d%% | Sieves: %d / %d%% | Load: %d%%" />
-        <text name="rhm_ui_sub_rotor_rpm" text="Rotor RPM Setpoint" />
-        <text name="rhm_ui_sub_threshing_clearance" text="Threshing Clearance mm" />
-        <text name="rhm_ui_sub_fan_airflow" text="Cleaning Airflow RPM" />
-        <text name="rhm_ui_sub_chaffer_opening" text="Chaffer Sieve Opening mm" />
-        <text name="rhm_ui_sub_shoe_opening" text="Shoe Sieve Opening mm" />
-        <text name="rhm_ui_sub_governor_cruise" text="Governor Cruise Setpoint %" />
-        <text name="rhm_ui_sub_chop_length" text="Theoretical Cut Length mm" />
-        <text name="rhm_ui_sub_kernel_processor" text="Cracker Roll Clearance mm" />
-        <text name="rhm_ui_sub_forage_drum" text="Chopping Drum RPM" />
-        <text name="rhm_ui_sub_forage_feeder" text="Feed Rolls Velocity" />
-        <text name="rhm_ui_sub_forage_blower" text="Accelerator Discharge RPM" />
-        <text name="rhm_ui_sub_root_roller" text="Cleaning Roller RPM" />
-        <text name="rhm_ui_sub_root_feeder" text="Intake Web Speed" />
-        <text name="rhm_ui_sub_root_blower" text="Cleaning Blower Velocity" />
-        <text name="rhm_ui_sub_shaking_intensity" text="Web Agitation Frequency %" />
-        <text name="rhm_ui_sub_mechanical_calib" text="Mechanical Calibration" />
-        <text name="input_RHM_APPLY_AUTO_CALIB" text="RH: Použít auto-ladění (Úr. 4)" />
-        <text name="input_RHM_ROTOR_INC" text="RH: Otáčky rotoru (+)" />
-        <text name="input_RHM_ROTOR_DEC" text="RH: Otáčky rotoru (-)" />
-        <text name="input_RHM_CONCAVE_INC" text="RH: Mlatkový koš / posuv (+)" />
-        <text name="input_RHM_CONCAVE_DEC" text="RH: Mlatkový koš / posuv (-)" />
-        <text name="input_RHM_FAN_INC" text="RH: Otáčky ventilátoru (+)" />
-        <text name="input_RHM_FAN_DEC" text="RH: Otáčky ventilátoru (-)" />
-        <text name="input_RHM_UPPER_SIEVE_INC" text="RH: Horní síto (+)" />
-        <text name="input_RHM_UPPER_SIEVE_DEC" text="RH: Horní síto (-)" />
-        <text name="input_RHM_LOWER_SIEVE_INC" text="RH: Dolní síto (+)" />
-        <text name="input_RHM_LOWER_SIEVE_DEC" text="RH: Dolní síto (-)" />
-        <text name="input_RHM_TARGET_LOAD_INC" text="RH: Cílové zatížení (+)" />
-        <text name="input_RHM_TARGET_LOAD_DEC" text="RH: Cílové zatížení (-)" />
-        <text name="rhm_warn_external_physics_override" text="Upozornění: externí mód upravil interní fyzikální funkce Realistic Harvesting mimo oficiální API. To může způsobit nepřesné zatížení motoru, zaseknutí omezovače rychlosti nebo chybné ztráty zrna. Vypněte prosím neoficiální doplňky třetích stran." />
-        <text name="rhm_warn_conflicting_combine_mod" text="Upozornění: společně s Realistic Harvesting je načten další mod pro realismus nebo řízení rychlosti a zatížení sklízecích mlátiček. Současné používání dvou fyzikálních systémů mlátičky může způsobovat konflikty omezení rychlosti, zatížení motoru a ztrát sklizně. Ponechte prosím v této uložené hře aktivní pouze jeden z nich." />
-        <text name="input_RHM_REVERSE_FEEDER" text="RH: Zpětný chod (podržet)" />
-        <text name="input_RHM_CLEAR_CLOG" text="RH: Vyčistit ucpání (pěšky)" />
-        <text name="rhm_setting_clog_mode_title" text="Ucpávání kombajnu" />
-        <text name="rhm_setting_clog_mode_desc" text="Simuluje ucpání při přetížení, vlhkosti nebo plevelu. Pouze zpětný chod: z kabiny; Realistický: pěšky u lišty." />
-        <text name="rhm_clog_mode_off" text="Vypnuto" />
-        <text name="rhm_clog_mode_reverse" text="Pouze zpětný chod" />
-        <text name="rhm_clog_mode_realistic" text="Realistický (Zpětný + Pěšky)" />
-        <text name="rhm_setting_clog_sens_title" text="Citlivost ucpání" />
-        <text name="rhm_setting_clog_sens_desc" text="Určuje rychlost hromadění ucpání při přetížení nebo náročných podmínkách." />
-        <text name="rhm_clog_sens_low" text="Nízká (0.6x)" />
-        <text name="rhm_clog_sens_std" text="Standardní (1.0x)" />
-        <text name="rhm_clog_sens_high" text="Vysoká (1.5x)" />
-        <text name="rhm_setting_clog_factors_title" text="Příčiny ucpání" />
-        <text name="rhm_setting_clog_factors_desc" text="Zvolte, zda ucpání způsobí jen extrémní přetížení, nebo i vlhkost, plevel a seřízení." />
-        <text name="rhm_clog_factors_overload" text="Pouze přetížení" />
-        <text name="rhm_clog_factors_all" text="Vše (Zatížení + Vlhkost a Plevel)" />
-        <text name="rhm_clog_warn_slip" text="Prokluzová spojka aktivní! Zastavte a podržte RShift+B pro zpětný chod!" />
-        <text name="rhm_clog_warn_blocked_reverse" text="Kombajn je ucpaný! Zastavte a podržte RShift+B!" />
-        <text name="rhm_clog_warn_blocked_foot" text="Kombajn je ucpaný! Vystupte a vyčistěte u lišty (RShift+C)!" />
-        <text name="rhm_clog_warn_need_onfoot" text="Silné ucpání! Vystupte z kabiny a ručně vyčistěte prostor u lišty!" />
-        <text name="rhm_clog_warn_stop_first" text="Před zpětným chodem úplně zastavte!" />
-        <text name="rhm_clog_cleared_msg" text="Ucpání odstraněno!" />
-        <text name="rhm_clog_onfoot_prompt" text="Podržte RShift+C pro vyčištění" />
-        <text name="rhm_clog_cause_overload" text="Přetížení" />
-        <text name="rhm_clog_cause_moisture" text="Vysoká vlhkost" />
-        <text name="rhm_clog_cause_weeds" text="Plevel" />
-        <text name="rhm_clog_cause_settings" text="Kalibrace" />
-        <text name="rhm_clog_cause_surge" text="Náraz hmoty" />
-        <text name="rhm_hud_clog_slug" text="UCPÁNÍ" />
-        <text name="rhm_hud_clog_slip" text="SPOJKA" />
-        <text name="rhm_hud_clog_jam" text="ZABLOK." />
-        <text name="rhm_hud_clog_clear" text="ČISTIT" />
-        <text name="rhm_ui_clog_risk" text="Riziko ucpání" />
-        <text name="rhm_tut_clog_title" text="UCPÁNÍ KOMBAJNU" />
-        <text name="rhm_tut_clog_msg" text="Dlouhé přetížení nebo vlhkost mohou ucpat podavač. Zastavte a podržte Pravý Shift + B pro zpětný chod (v Realistickém režimu čistěte pěšky přes Pravý Shift + C)." />
-        <text name="rhm_setting_clog_slowdown_title" text="Auto-zpomalení při zahlcení (&gt;65%)" />
-        <text name="rhm_setting_clog_slowdown_desc" text="Automaticky snižuje pojezdovou rychlost při zahlcení nad 65 %, aby se předešlo úplnému ucpání na 100 %." />
-        <text name="rhm_speed_governor_mode_short" text="Režim regulátoru rychlosti" />
-        <text name="rhm_speed_governor_mode_long" text="Volí řízení rychlosti: Adaptivní skenuje až 9 m dopředu, Podle úrovně stroje využívá fyzické přetížení na úrovni 1-2 a Adaptivní na 3-4/AI, nebo Klasický." />
-        <text name="rhm_speed_governor_predictive" text="Adaptivní (Předvídavý)" />
-        <text name="rhm_speed_governor_tier_based" text="Podle úrovně stroje" />
-        <text name="rhm_speed_governor_classic" text="Klasický" />
-        <text name="rhm_setting_weed_slowdown_title" text="Ochrana rychlosti v pleveli" />
-        <text name="rhm_setting_weed_slowdown_desc" text="Mírně snižuje cílové zatížení v hustém pleveli a včas zpomalí AI při varování před ucpáním (35-65%)." />
-        <text name="rhm_clog_cab_prompt" text="Podrzte RShift+B pro zpetny chod" />
-        <text name="rhm_clog_reversing_title" text="Zpetny chod cisteni..." />
-        <text name="rhm_warn_detected_mod" text="Zjištěný mod(y): %s" />
-        <text name="rhm_warn_modified_functions" text="Upravené funkce: %s" />
-        <text name="rhm_moisture_source_title" text="Zdroj vlhkosti" />
-        <text name="rhm_moisture_source_desc" text="Volí systém vlhkosti pro fyziku sklizně. Vestavěný (RHM) používá 3vrstvý model (zrno, stéblo/rosa, půda) s mikroklimatem pole. Externí synchronizace načítá vlhkost zrna z kompatibilního zdroje." />
-        <text name="rhm_moisture_source_native" text="Vestavěný (RHM)" />
-        <text name="rhm_moisture_source_external" text="Externí synchronizace" />
-        <text name="rhm_probe_action_grain" text="Measure Grain Moisture" />
-        <text name="rhm_probe_action_soil" text="Sample Soil Moisture" />
-        <text name="rhm_probe_adv_dew" text="Heavy dew on straw - avoid chopping" />
-        <text name="rhm_probe_adv_optimal" text="Optimal harvest moisture" />
-        <text name="rhm_probe_adv_tune" text="Damp - tune Green Zone / slow down" />
-        <text name="rhm_probe_adv_wait" text="Too wet - wait for drying window" />
-        <text name="rhm_probe_aim_crop" text="Aim at standing crop, combine, or trailer" />
-        <text name="rhm_probe_fc_dry_at" text="Safe at" />
-        <text name="rhm_probe_fc_rain_soon" text="Rain soon" />
-        <text name="rhm_probe_fc_raining" text="Raining" />
-        <text name="rhm_probe_fc_ready" text="Ready to harvest" />
-        <text name="rhm_probe_fc_slow_dry" text="Drying &gt; 18h" />
-        <text name="rhm_probe_fc_wetting" text="Moisture rising" />
-        <text name="rhm_probe_field_prefix" text="Pole" />
-        <text name="rhm_probe_forecast_na" text="N/A" />
-        <text name="rhm_probe_grain_function" text="Digitální vlhkoměr zrna pro stojící porosty, kombajny a přívěsy." />
-        <text name="rhm_probe_grain_name" text="RHM ProGrain M1 (Grain Moisture Meter)" />
-        <text name="rhm_probe_hint_grain" text="Stiskněte LTM pro změření porostu, kombajnu nebo přívěsu" />
-        <text name="rhm_probe_hint_soil" text="Stiskněte LTM pro změření půdy, řádku nebo balíku" />
-        <text name="rhm_probe_hud_grain_title" text="RHM PROGRAIN M1 (ZRNO)" />
-        <text name="rhm_probe_hud_soil_title" text="RHM TERRAPROBE S1 (PŮDA / ŘÁDEK)" />
-        <text name="rhm_probe_lbl_dew" text="Sláma / Rosa" />
-        <text name="rhm_probe_lbl_drag" text="Share Drag" />
-        <text name="rhm_probe_lbl_limit" text="Limit &lt;=" />
-        <text name="rhm_probe_lbl_micro" text="Mikroklima" />
-        <text name="rhm_probe_lbl_soil" text="Půda" />
-        <text name="rhm_probe_lbl_soiltype" text="Půda" />
-        <text name="rhm_probe_lbl_window" text="Okno sklizně" />
-        <text name="rhm_probe_micro_edge" text="Field Edge" />
-        <text name="rhm_probe_micro_hollow" text="Hollow (wet)" />
-        <text name="rhm_probe_micro_north" text="North Slope" />
-        <text name="rhm_probe_micro_open" text="Open Field" />
-        <text name="rhm_probe_micro_ridge" text="Ridge (dry)" />
-        <text name="rhm_probe_micro_south" text="South Slope" />
-        <text name="rhm_probe_no_crop" text="No crop detected" />
-        <text name="rhm_probe_scanning" text="Sampling..." />
-        <text name="rhm_probe_soil_dry" text="Dry firm ground - easy digging" />
-        <text name="rhm_probe_soil_function" text="Ruční sonda pro měření vlhkosti půdy (okopaniny) i vlhkosti řádků a balíků." />
-        <text name="rhm_probe_soil_muddy" text="Muddy! High share drag &amp; mud clog risk" />
-        <text name="rhm_probe_soil_name" text="RHM TerraProbe S1 (Sonda půdy a řádků)" />
-        <text name="rhm_probe_soil_optimal" text="Optimal soil moisture for root harvest" />
-        <text name="rhm_probe_soil_sticky" text="Sticky soil - open root cleaner turbines" />
-        <text name="rhm_probe_soiltype_loam" text="Loam" />
-        <text name="rhm_probe_soiltype_loamy_sand" text="Loamy Sand" />
-        <text name="rhm_probe_soiltype_sandy_loam" text="Sandy Loam" />
-        <text name="rhm_probe_soiltype_silty_clay" text="Silty Clay" />
-        <text name="rhm_probe_topsoil" text="Topsoil Sample" />
-        <text name="rhm_probe_use_soil_probe" text="Okopanina: použijte půdní sondu TerraProbe S1" />
-        <text name="rhm_probe_dew_damp" text="Damp" />
-        <text name="rhm_probe_dew_dry" text="Dry" />
-        <text name="rhm_probe_dew_heavy" text="Heavy Dew" />
-        <text name="rhm_probe_lbl_aim" text="Cíl" />
-        <text name="rhm_probe_lbl_crop" text="Plodina" />
-        <text name="rhm_probe_lbl_limit_trend" text="Safe / Trend" />
-        <text name="rhm_probe_lbl_location" text="Místo" />
-        <text name="rhm_probe_unit_grain" text="VLHKOST ZRNA" />
-        <text name="rhm_probe_unit_soil" text="VLHKOST PŮDY" />
-        <text name="rhm_diag_cln_high_air" text="HIGH AIRFLOW / BLOWOUT LOSS" />
-        <text name="rhm_diag_cln_low_air" text="LOW AIRFLOW / CHAFF MAT" />
-        <text name="rhm_diag_cln_tight" text="SIEVES TIGHT / TAILINGS OVERFLOW" />
-        <text name="rhm_diag_cln_wide" text="SIEVES WIDE / TRASH IN TANK" />
-        <text name="rhm_diag_optimal" text="OPTIMÁLNÍ" />
-        <text name="rhm_diag_sep_over" text="OVER-SPEED / GRAIN CRACK" />
-        <text name="rhm_diag_sep_tight" text="TIGHT CONCAVE / HIGH DRAG" />
-        <text name="rhm_diag_sep_under" text="UNDER-THRESH / SLUG RISK" />
-        <text name="rhm_diag_sep_wide" text="WIDE CLEARANCE / UNTHRESHED" />
-        <text name="rhm_probe_badge_damp" text="VLHKO" />
-        <text name="rhm_probe_badge_dry" text="SUCHO" />
-        <text name="rhm_probe_badge_grain" text="ZRNO" />
-        <text name="rhm_probe_badge_heavy_dew" text="SILNÁ ROSA" />
-        <text name="rhm_probe_badge_muddy" text="BLÁTO" />
-        <text name="rhm_probe_badge_optimal" text="OPTIMÁLNÍ" />
-        <text name="rhm_probe_badge_soil" text="PŮDA" />
-        <text name="rhm_probe_badge_soil_only" text="JEN PŮDA" />
-        <text name="rhm_probe_badge_sticky" text="LEPKAVÉ" />
-        <text name="rhm_probe_badge_too_wet" text="MOC MOKRO" />
-        <text name="rhm_probe_lcd_ready" text="PŘIPRAVENO" />
-        <text name="rhm_probe_src_bale" text="Bale" />
-        <text name="rhm_probe_src_combine" text="COMBINE" />
-        <text name="rhm_probe_src_trailer" text="TRAILER" />
-        <text name="rhm_probe_src_windrow" text="Windrow" />
-        <text name="rhm_probe_unit_crop" text="VLHKOST PLODINY" />
-        <text name="rhm_probe_unit_forage" text="VLHKOST SILÁŽE" />
-        <text name="rhm_probe_unit_windrow" text="VLHKOST ŘÁDKU" />
-        <text name="rhm_probe_unit_bale" text="VLHKOST BALÍKU" />
-        <text name="rhm_ui_terminal_default" text="TERMINÁL OPERÁTORA" />
-        <text name="rhm_probe_empty_container" text="Zásobník je prázdný" />
-        <text name="rhm_probe_empty_hint" text="Uvnitř není žádné sklizené zrno k odběru vzorku" />
-        <text name="rhm_probe_no_stored_data" text="Pro tento náklad není záznam vlhkosti" />
-        <text name="rhm_tut_ext_moisture_title" text="ZJIŠTĚN EXTERNÍ MOD VLHKOSTI" />
-        <text name="rhm_tut_ext_moisture_msg" text="V této hře je aktivní externí mod vlhkosti. Realistic Harvesting ve výchozím nastavení používá vlastní systém vlhkosti; chcete-li synchronizovat vlhkost zrna s externím modem, přepněte Zdroj vlhkosti na 'Externí synchronizace' v nastavení hry." />
-        <text name="rhm_indep_launch_short" text="Nezávislé spuštění žací lišty" />
-        <text name="rhm_indep_launch_long" text="Odděluje zapnutí žací lišty od spuštění mlátičky kombajnu pro nezávislé ovládání." />
-        <text name="rhm_probe_disabled_title" text="Systém vlhkosti vypnut" />
-        <text name="rhm_probe_disabled_badge" text="VYP" />
-        <text name="rhm_probe_disabled_hint" text="Zapněte simulaci vlhkosti v nastavení hry" />
-        <text name="rhm_tab_moisture_map" text="Mapa RH" />
-        <text name="rhm_tab_moisture_map_desc" text="Interaktivní mapa povrchové vlhkosti, vlhkosti půdy a skutečných hranic polí." />
-        <text name="rhm_map_layer_crop" text="Povrchová vlhkost" />
-        <text name="rhm_map_layer_soil" text="Vlhkost půdy" />
-        <text name="rhm_map_legend_title" text="Zóny vlhkosti" />
-        <text name="rhm_map_crop_tier_1" text="Sucho / Příznivě" />
-        <text name="rhm_map_crop_tier_2" text="Mírně" />
-        <text name="rhm_map_crop_tier_3" text="Vlhko / Rosa" />
-        <text name="rhm_map_crop_tier_4" text="Mokro" />
-        <text name="rhm_map_crop_tier_5" text="Nasyceno" />
-        <text name="rhm_map_soil_tier_1" text="Suchá půda" />
-        <text name="rhm_map_soil_tier_2" text="Optimální půda" />
-        <text name="rhm_map_soil_tier_3" text="Vlhká půda" />
-        <text name="rhm_map_soil_tier_4" text="Lepkavá půda" />
-        <text name="rhm_map_soil_tier_5" text="Bláto / Nasycená" />
-        <text name="rhm_map_crop_hint" text="Zobrazuje povrchovou vlhkost polí z rosy, deště, terénního reliéfu a svahů." />
-        <text name="rhm_map_soil_hint" text="Zobrazuje vlhkost ornice s ohledem na prohlubně a svahy." />
-        <text name="rhm_map_status_ready" text="Mapa je aktuální" />
-        <text name="rhm_map_status_updating" text="Aktualizace mapy... %d%%" />
-        <text name="rhm_map_status_disabled" text="Simulace vlhkosti je vypnuta v nastavení hry." />
-        <text name="rhm_map_status_external" text="Aktivní externí zdroj vlhkosti; mapa plodin zobrazuje nativní model." />
-        <text name="rhm_map_btn_refresh" text="Obnovit mapu" />
-        <text name="rhm_map_probe_tip" text="Pro přesná procenta v terénu použijte ruční vlhkoměr zrna nebo půdy." />
-        <text name="rhm_map_cond_dry" text="Podmínky: Sucho a příznivo" />
-        <text name="rhm_map_cond_drying" text="Podmínky: Aktivní prosychání" />
-        <text name="rhm_map_cond_dew" text="Podmínky: Povrchová rosa" />
-        <text name="rhm_map_cond_rain" text="Podmínky: Déšť / Zavlhčení" />
-        <text name="rhm_map_status_no_fields" text="Nebyla zjištěna žádná data polí" />
-        <text name="rhm_map_layer_fields" text="Moje pole" />
-        <text name="rhm_map_fields_hint" text="Zobrazuje skutečné zoráné hranice polí, sloučená pole, vlastní parcely a aktivní zakázky." />
-        <text name="rhm_map_fields_tip" text="Najeďte na zvýrazněné pole pro zobrazení skutečné plochy, čísel a plodin." />
-        <text name="rhm_map_field_cat_single" text="Vlastní pole" />
-        <text name="rhm_map_field_cat_merged" text="Sloučená pole" />
-        <text name="rhm_map_field_cat_custom" text="Vlastní zorané pole" />
-        <text name="rhm_map_field_cat_contract" text="Aktivní zakázka" />
-        <text name="rhm_map_inspector_title" text="INSPEKTOR POLE" />
-        <text name="rhm_map_field_summary_title" text="Přehled farmy" />
-        <text name="rhm_map_fields_scanning" text="Skenování polí... %d%%" />
-        <text name="rhm_map_fields_summary_line" text="%d polí (%d slouč.) | %s" />
-        <text name="rhm_map_fields_hover_prompt" text="Najeďte na zvýrazněné pole pro zobrazení plochy a plodin." />
-        <text name="rhm_map_field_custom_fmt" text="Vlastní pole #%d" />
-        <text name="rhm_map_crop_state_ready" text="Připraveno" />
-        <text name="rhm_map_crop_state_growing" text="Roste" />
-        <text name="rhm_map_crop_state_cut" text="Sklizeno" />
-        <text name="rhm_map_crop_state_withered" text="Uschlé" />
-        <text name="rhm_map_crop_state_bare" text="Zoráno / Prázdné" />
-        <text name="rhm_map_status_initializing" text="Inicializace mapy..." />
-        <text name="rhm_fields_contract_past" text="Ukončená zakázka" />
-        <text name="rhm_status_ended" text="Ukončeno" />
-        <text name="rhm_col_type" text="Typ" />
-        <text name="rhm_fields_open_details" text="Otevřít pole" />
-        <text name="rhm_fields_back_to_list" text="Zpět na seznam" />
-        <text name="rhm_fields_crops_switcher" text="Plodiny:" />
-        <text name="rhm_fields_card_straw" text="SLÁMA A VEDLEJŠÍ PRODUKTY" />
-        <text name="rhm_fields_straw_status" text="Stav slámy" />
-        <text name="rhm_fields_straw_revenue" text="Zisk ze slámy" />
-        <text name="rhm_fields_straw_collected" text="Sebraná hmota" />
-        <text name="rhm_fields_straw_pickup_area" text="Plocha sběru" />
-        <text name="rhm_fields_straw_pickup_loss" text="Ztráty sběru" />
-        <text name="rhm_fields_straw_state_collecting" text="Sbírá se" />
-        <text name="rhm_fields_straw_state_collected" text="Sebráno" />
-        <text name="rhm_fields_straw_state_not_collected" text="Nesebráno" />
-        <text name="rhm_fields_straw_state_expected" text="Očekáváno" />
-        <text name="rhm_fields_straw_state_none" text="Bez slámy" />
-        <text name="rhm_fields_straw_inline" text="+Sláma %s" />
-        <text name="rhm_fields_straw_badge_collected" text="Sláma" />
-        <text name="rhm_fields_card_composition" text="SLOŽENÍ POLE" />
-        <text name="rhm_fields_comp_type" text="Typ parcely" />
-        <text name="rhm_fields_comp_merged" text="Sloučený blok (%d polí)" />
-        <text name="rhm_fields_comp_single" text="Samostatné pole" />
-        <text name="rhm_fields_comp_custom" text="Vlastnoručně zorané pole" />
-        <text name="rhm_fields_comp_members" text="Zahrnutá pole mapy" />
-        <text name="rhm_fields_comp_owner" text="Vlastnictví" />
-        <text name="rhm_fields_ops_log_title" text="DENÍK OPERACÍ POLE" />
-        <text name="rhm_fields_op_harvest" text="Sklizeň" />
-        <text name="rhm_fields_op_straw" text="Sláma" />
-        <text name="rhm_fields_op_active" text="Probíhá" />
-        <text name="rhm_fields_no_ops" text="Pro tuto plodinu nejsou zaznamenány operace" />
-        <text name="rhm_fields_margin_split" text="Plodina: %s  |  Sláma: %s" />
-        <text name="rhm_fields_loss_short_speed" text="Rychlost" />
-        <text name="rhm_fields_loss_short_settings" text="Nastavení" />
-        <text name="rhm_fields_loss_short_moisture" text="Vlhkost" />
-        <text name="rhm_fields_loss_short_wear" text="Opotřebení" />
-        <text name="rhm_fields_loss_short_slope" text="Svah" />
-        <text name="rhm_fields_all_crops" text="Všechny plodiny" />
-        <text name="rhm_fields_more_crops_fmt" text="%s (+%d)" />
-        <text name="rhm_fields_op_archived" text="Archiv" />
-        <text name="rhm_fields_no_season_data" text="V této sezóně nejsou žádná data" />
-        <text name="rhm_hud_clog_rev" text="REV" />
-        <text name="rhm_status_parked_offbase" text="Zaparkováno" />
-        <text name="rhm_status_idle_offbase" text="Volnoběh" />
+        <text name="rh_section_visuals" text="Realistic Harvesting - HUD a Zobrazení" />
+        <text name="input_RH_OPEN_MENU" text="RH: Menu kalibrace kombajnu" />
+        <text name="input_RH_TOGGLE_HUD" text="RH: Přepnout HUD sklizně" />
+        <text name="input_RH_TOGGLE_MOUSE_CURSOR" text="RH: Přepnout kurzor myši" />
+        <text name="input_RH_CLOSE_NOTIFICATION" text="RH: Zavřít oznámení" />
+        <text name="rh_ai_settings_retained" text="Ruční nastavení zachováno" />
+        <text name="rh_ai_auto_tuned" text="Automaticky naladěno" />
+        <text name="rh_difficulty" text="Obtížnost" />
+        <text name="rh_difficulty_motor" text="Výkon motoru" />
+        <text name="rh_difficulty_motor_long" text="Určuje fyziku zatížení motoru. Arkáda = Vypnuto (bez přetížení), Normální = +18% výkonové rezervy, Realistická = 100% autentická fyzika." />
+        <text name="rh_difficulty_loss" text="Ztráta úrody" />
+        <text name="rh_difficulty_loss_long" text="Určuje ztráty plodin. Arkáda = 0% (žádné ztráty), Normální = standardní ztráty, Realistická = zvýšené ztráty (200%)." />
+        <text name="rh_diff_1" text="Arkáda" />
+        <text name="rh_diff_2" text="Normální" />
+        <text name="rh_diff_3" text="Realistická" />
+        <text name="rh_show_yield" text="Zobrazit monitor výnosu" />
+        <text name="rh_show_yield_short" text="Zobrazit výnos" />
+        <text name="rh_show_yield_long" text="Zobrazí aktuální výnos v HUD (t/ha nebo bu/ac)." />
+        <text name="rh_hud_short" text="Zobrazit HUD" />
+        <text name="rh_hud_long" text="Zobrazit informace o sklizni" />
+        <text name="rh_speedlimit_short" text="Omezovač rychlosti" />
+        <text name="rh_speedlimit_long" text="Automaticky reguluje rychlost sklizně podle zatížení motoru, hustoty porostu a záběru žací lišty." />
+        <text name="rh_croploss_short" text="Povolit ztrátu úrody" />
+        <text name="rh_croploss_long" text="Vypočítat ztrátu úrody při přetížení" />
+        <text name="rh_show_speed_short" text="Zobrazit rychlost" />
+        <text name="rh_show_speed_long" text="Zobrazit aktuální a doporučenou rychlost v HUD" />
+        <text name="rh_show_load_short" text="Zobrazit zatížení" />
+        <text name="rh_show_load_long" text="Zobrazit procento zatížení motoru v HUD" />
+        <text name="rh_show_productivity_short" text="Zobrazit produktivitu" />
+        <text name="rh_show_productivity_long" text="Zobrazit průchodnost (t/h) v HUD" />
+        <text name="rh_show_croploss_short" text="Zobrazit ztrátu" />
+        <text name="rh_show_moisture_short" text="Zobrazit vlhkost" />
+        <text name="rh_show_moisture_long" text="Zobrazit procento vlhkosti plodin na HUDu" />
+        <text name="rh_moisture_enable_short" text="Vliv vlhkosti" />
+        <text name="rh_moisture_enable_long" text="Simuluje zvýšený odpor výmlatu a ztráty na separaci z vlhké slámy při rose, dešti či vlhkém zrnu. Vypněte pro sklizeň bez povětrnostních postihů." />
+        <text name="rh_ui_fan_speed" text="Otáčky Ventilátoru" />
+        <text name="rh_ui_rotor_speed" text="Otáčky Rotoru" />
+        <text name="rh_ui_upper_sieve" text="Horní Síto" />
+        <text name="rh_ui_lower_sieve" text="Spodní Síto" />
+        <text name="rh_ui_feeder_speed" text="Mezera mláticího koše" />
+        <text name="rh_ui_profile_delete" text="SMAZAT" />
+        <text name="rh_show_croploss_long" text="Zobrazit procento ztráty v HUD" />
+        <text name="rh_section_audio" text="Realistic Harvesting - Zvuk v kabině" />
+        <text name="rh_section_physics_speed" text="Realistic Harvesting - Fyzika a Rychlost" />
+        <text name="rh_section_environment" text="Realistic Harvesting - Prostředí a Pole" />
+        <text name="rh_section_clogging" text="Realistic Harvesting - Ucpávání" />
+        <text name="rh_section_controls_ai" text="Realistic Harvesting - Ovládání, AI a Počítadlo" />
+        <text name="rh_section_units_hints" text="Realistic Harvesting - Jednotky a Tipy" />
+        <text name="rh_alarm_sounds_short" text="Bzučák přetížení" />
+        <text name="rh_alarm_sounds_long" text="Režim zvukového bzučáku v kabině při silném přetížení (105%+) nebo vysokých ztrátách (&gt;5%)." />
+        <text name="rh_alarm_mode_smart" text="Chytrý (3 pípnutí)" />
+        <text name="rh_alarm_mode_continuous" text="Nepřetržitý" />
+        <text name="rh_alarm_mode_off" text="Vypnuto" />
+        <text name="rh_sound_volume_short" text="Hlasitost zvuku" />
+        <text name="rh_sound_volume_long" text="Nastavuje hlasitost bzučáku alarmu přetížení v kabině." />
+        <text name="rh_target_load" text="Cílové zatížení" />
+        <text name="rh_ui_picker_speed" text="Rychlost sběrače" />
+        <text name="rh_ui_cotton_doffer" text="Snímací bubny" />
+        <text name="rh_ui_forage_fan" text="Urychlovač" />
+        <text name="rh_ui_forage_drum" text="Řezací buben" />
+        <text name="rh_ui_forage_feeder" text="Vkládací válce" />
+        <text name="rh_ui_root_roller" text="Čisticí válce" />
+        <text name="rh_ui_root_feeder" text="Prosévací pás" />
+        <text name="rh_ui_grape_shaker" text="Rychlost vytřásadel" />
+        <text name="rh_ui_olive_shaker" text="Rychlost mlátidel" />
+        <text name="rh_ui_grape_conveyor" text="Rychlost dopravníku" />
+        <text name="rh_ui_grape_fan" text="Čisticí ventilátory" />
+        <text name="rh_units_short" text="Jednotky" />
+        <text name="rh_units_long" text="Vyberte měrný systém (rychlost, hmotnost, plocha)" />
+        <text name="rh_unit_metric" text="Metrický (km/h, t/h, ha)" />
+        <text name="rh_unit_imperial" text="Imperiální (mph, ton/h, ac)" />
+        <text name="rh_unit_bushels" text="Imperiální s bušly (mph, bu/h, ac)" />
+        <text name="rh_reset" text="Resetovat nastavení RH" />
+        <text name="rh_warning_turn_on_combine" text="Nejprve zapněte kombajn!" />
+        <text name="rh_warning_turn_on_cutter" text="Zapněte žací lištu!" />
+        <text name="rh_configuration_title" text="Systémy Realistic Harvesting" />
+        <text name="rh_package_standard" text="Úroveň 1: Mechanika" />
+        <text name="rh_package_sensor" text="Úroveň 2: Senzory ztrát" />
+        <text name="rh_package_yield" text="Úroveň 3: Telemetrie a vlhkost" />
+        <text name="rh_package_opti" text="Úroveň 4: Auto-Optimalizace Pro" />
+        <text name="rh_msg_auto_need_crop" text="Auto-Optimalizace: skliďte pár metrů porostu pro spuštění ladění!" />
+        <text name="rh_msg_auto_calibrated" text="Auto-Optimalizace: nastavení vyladěno pro %s!" />
+        <text name="rh_help_category" text="Realistic Harvesting" />
+        <text name="rh_help_overview_title" text="1. Fyzika zatížení motoru a rychlost" />
+        <text name="rh_help_overview_sub1" text="Výkonová bilance: Odpor stroje a zpracování plodiny" />
+        <text name="rh_help_overview_1" text="Realistic Harvesting nahrazuje pevné arkádové rychlosti sklizně modelem výkonové bilance motoru v reálném čase. Dostupný výkon se dynamicky dělí mezi ztráty pohonu (8 % obilniny, 9 % řezačky, 10 % okopaniny), mechanický pohon lišty, energii výmlatu nebo řezání (dle vlhkosti a hustoty porostu), drtič slámy, zátěž vývodového hřídele výsypného šneku a extra odpor plevelů či mokré, přesušené nebo zmrzlé půdy. Procento zatížení na HUD přesně ukazuje aktuálně využitý podíl výkonu." />
+        <text name="rh_help_overview_sub2" text="Chytrý regulátor rychlosti a dva režimy řízení" />
+        <text name="rh_help_overview_2" text="Při vjezdu do porostu začíná mlátička bezpečnou rychlostí pro plynulé naplnění šikmého dopravníku. Pak regulátor upravuje pojezd tak, aby držel zatížení kolem cíle (obvykle 85–90 %) bez překročení limitu lišty.&#10;&#10;V nastavení ESC lze zvolit dva režimy:&#10;- Adaptivní (Předvídavý) (Doporučeno): snímá až 9 m vpřed a drží tempo přes kolejové řádky i krátké mezery.&#10;- Podle úrovně stroje: odstupňovaný PI regulátor dle elektroniky — reaktivní řízení bez předvídání na T1–T2 (pomalejší reakce, širší pásmo necitlivosti, jemné kolísání zatížení), zatímco T3–T4 a AI odemykají plných 9 m s předvídáním." />
+        <text name="rh_help_overview_sub3" text="Drtič slámy vs. řádkování — úspora výkonu" />
+        <text name="rh_help_overview_3" text="Drcení a rozhazování slámy spotřebovává značný výkon motoru, zejména v hustých nebo vlhkých obilninách. Pokud kombajn při vysokém zatížení zpomaluje, vypněte drtič slámy standardní klávesou hry a ukládejte slámu na řádek. Odpojení drtiče uvolní podstatnou část výkonu pro mlácení a obvykle zvýší pracovní rychlost o 1.5–3.0 km/h." />
+        <text name="rh_help_overview_sub4" text="Nezávislé spuštění žací lišty a odpor plevelů" />
+        <text name="rh_help_overview_4" text="Když je zapnuto „Nezávislé spuštění žací lišty“, zapnutí mlátičky roztočí jen buben/rotor — lišta zůstává vypnutá do samostatného spuštění (oba celky se spustí spolu s pomocníkem AI). Umožní to bezpečně roztočit buben nebo vyprázdnit zbytky bez sečení.&#10;&#10;Při zapnutém „Odporu plevelů“ se hustý plevel namotává na lištu i buben, zvyšuje zatížení a riziko ucpání, dokud pole není ošetřeno." />
+        <text name="rh_help_hud_title" text="2. Interaktivní HUD a ovládání" />
+        <text name="rh_help_hud_sub1" text="Kompaktní režim (4 buňky) vs. Výnosový monitor (8 buněk)" />
+        <text name="rh_help_hud_1" text="V kabině má HUD dva režimy (ESC → Obecná nastavení → Režim zobrazení HUD); styl rámečku určíte ve Varianta rozvržení HUD (OEM Modern nebo Precision Card):&#10;- Kompaktní (4 buňky): Zatížení (% / k), Ztráty (% / Rychlost), Vlhkost (% / Plevel %) a Výnos / Průchodnost / Výkonnost (ha/h LIVE/PRŮM).&#10;- Monitor výnosu (8 buněk): Řádek 1 = Zatížení (% / k), Ztráty (% / Rychlost), Vlhkost %, Plevel % / Odpor %; Řádek 2 = Průtok (kg/s / t/h), Výnos (Live / Prům.), Plocha (ha % / Výkonnost LIVE/PRŮM) a Celková hmotnost (t / kL / Čas práce) — plus živé ukazatele Ucpání % a Stavu půdy." />
+        <text name="rh_help_hud_sub2" text="Přesouvání, dokování a interaktivní buňky (MMB + LMB)" />
+        <text name="rh_help_hud_2" text="HUD můžete v kabině libovolně přesouvat a ovládat:&#10;- Stiskem prostředního tlačítka myši (MMB) odemknete kurzor bez pauzy (MMB nebo Esc vrátí kameru).&#10;- Tažením levým tlačítkem přesunete HUD kamkoli; u nápovědy F1, hodin či okrajů se magneticky přichytí.&#10;- Kliknutím na buňku přepnete dílčí pohled (např. kg/s vs. t/h nebo Plevel % vs. Odpor %)." />
+        <text name="rh_help_hud_sub3" text="Telemetrie ucpání, vlhkosti a půdy na HUD" />
+        <text name="rh_help_hud_3" text="Během práce HUD varuje dříve, než problém stroj zastaví:&#10;- Ukazatel ucpání dopravníku sleduje hromadění hmoty (žlutá 35 %, oranžovo-červená 65 % spojka, alarm 100 % blokace).&#10;- Vlhkost ukazuje vlhkost zrna %, rosu na řádcích nebo stav půdy (Suchá / Optimální / Lepkavá / Blátivá / Zmrzlá) pro okopaniny.&#10;- Při zvednutí lišty na souvrati se poslední stabilní hodnota výnosu krátce podrží, aby čísla neblikala." />
+        <text name="rh_help_hud_sub4" text="Proč starší stroje ukazují pomlčky (--%) místo čísel" />
+        <text name="rh_help_hud_4" text="Pokud základní mlátička zobrazuje „-- [T3]“ u Vlhkosti, Plevelu, Výnosu nebo Průtoku, jde o záměrný realismus:&#10;- Úroveň 1 (Mechanická): bez elektronických senzorů ztrát a vlhkosti; Buňka 2 ukazuje Rychlost do instalace senzorů ztrát.&#10;- Úroveň 2 (Senzory ztrát): odemyká senzory ztrát na sítech (Ztráty % živě).&#10;- Úroveň 3 (Telemetrie) a Úroveň 4 (Auto-Optimize Pro): odemykají Vlhkost, Plevel, Výnos a Průtok.&#10;Změnit lze v ESC → Nastavení hry → Progrese senzorů („Realistická progrese“ nebo „Volná telemetrie“)." />
+        <text name="rh_help_calibration_title" text="3. Palubní kalibrační terminál (Shift+K)" />
+        <text name="rh_help_calibration_main_sub" text="Seřízení kombajnů Úrovně 1 a hardwarové klávesy" />
+        <text name="rh_help_calibration_main_text" text="Stiskněte pravý Shift + K v mlátičce pro otevření 4záložkového terminálu OEM (Sklizeň / Nastavení / Systémy / Profily).&#10;&#10;Stroje Úrovně 1 jsou čistě mechanické, ale stále lze procházet a načítat vestavěné presety FACTORY na záložce Profily. Pouze ukládání vlastních profilů a živé nástroje Ztrát, Rádce a AI se odemykají na Úrovních 2–4. Základní ovládání lze namapovat i v nastavení FS25." />
+        <text name="rh_help_calibration_rotor_sub" text="Úroveň 2–3: Provázaná fyzika, karta kvality, rádce a profily" />
+        <text name="rh_help_calibration_rotor_text" text="Každé nastavení řídí provázanou dvoustupňovou fyziku místo statických zelených polí:&#10;- Úroveň 2 odemyká živý Monitor ztrát a kvality: Separace, Čištění, Návrat %, náhled Tříd 1–4, Nečistoty % a Zlomky % a ukládání vlastních profilů vedle vestavěných továrních presetů.&#10;- Úroveň 3 přidává telemetrii vlhkosti, živou záložku Systémy (3-vrstvá vlhkost, rozdělení výkonu, svah/plevel/opotřebení) a indikátor Rádce +/- ukazující nejlepší úpravu pro aktuální podmínky." />
+        <text name="rh_help_calibration_presets_sub" text="Úroveň 4 Auto-Optimize Pro: Strategie, Auto-Trim a Anti-Slug" />
+        <text name="rh_help_calibration_presets_text" text="Mlátičky Úrovně 4 odemykají tři strategie na záložce Sklizeň:&#10;- Vyvážený: nejlepší kompromis mezi výkonem, ztrátami a kvalitou.&#10;- Kvalita: jemnější rotor, širší koš a silnější vítr pro Třídu 1 (+5 %).&#10;- Max. výkon: agresivní výmlat a otevřená síta pro špičkovou rychlost v hustém porostu.&#10;&#10;Zapněte volitelný Auto-Trim (ve výchozím stavu vypnuto) pro krokové dolaďování s pásmem necitlivosti ±2 % (1,5 s hráč; 2,5 s AI) a Anti-Slug (vypnuto) pro zpomalení před ucpáním. Tlačítko „AUTO-TUNE“ je na záložce Nastavení a okamžitě nastaví všechny posuvníky." />
+        <text name="rh_help_calibration_nav_sub" text="Přetahování, dokování a čisté zavření klávesou Esc" />
+        <text name="rh_help_calibration_nav_text" text="Stejně jako HUD lze i Kalibrační terminál táhnout za horní lištu a magneticky jej přichytit pod hodiny vpravo nahoře.&#10;&#10;Stiskněte znovu RShift+K nebo stiskněte Esc pro čisté zavření tabletu — Esc zavře pouze okno pro uložení profilu nebo samotný tablet, aniž by se pod ním otevřela pauza FS25." />
+        <text name="rh_help_presets_title" text="4. Příručka nastavení plodin (RPM a mm)" />
+        <text name="rh_help_presets_sub1" text="Univerzální nastavení: Proč jsou RPM a mm stejné pro všechny kombajny" />
+        <text name="rh_help_presets_1" text="Na tabletu kalibrace (Pravý Shift + K) jsou všechny parametry ve skutečných fyzikálních jednotkách: ot./min (RPM) a mezera (mm). Zlaté agronomické pravidlo: optimální základní nastavení plodiny je STEJNÉ na všech mlátičkách bez ohledu na výkon (300–800 k) či šířku lišty! Pšenice vždy vyžaduje ~800 RPM rotoru a ~950 RPM ventilátoru, jinak zůstane nevymlácená nebo odletí s plevami. Výkon a šířka určují jen rychlost (km/h) a průchodnost (t/h)." />
+        <text name="rh_help_presets_sub2" text="Obiloviny, kukuřice, olejniny a luskoviny" />
+        <text name="rh_help_presets_2" text="Pro stroje Úrovně 1 poskytují spolehlivý základ vestavěné presety FACTORY a neutrální značky Base. Přesné suché základní hodnoty:&#10;&#10;- Pšenice: Rotor 800 RPM | Koš 10 mm | Ventilátor 950 RPM | Horní síto 14 mm | Dolní síto 7 mm.&#10;&#10;- Ječmen: Rotor 800 RPM | Koš 12 mm | Ventilátor 1000 RPM | Horní síto 14 mm | Dolní síto 8 mm (tvrdé osiny).&#10;&#10;- Oves: Rotor 700 RPM | Koš 15 mm | Ventilátor 750 RPM | Horní síto 15 mm | Dolní síto 7 mm (lehké plevy).&#10;&#10;- Kukuřice: Rotor 330 RPM | Koš 30 mm | Ventilátor 950 RPM | Horní síto 20 mm | Dolní síto 12 mm.&#10;&#10;- Slunečnice: Rotor 350 RPM | Koš 34 mm | Ventilátor 750 RPM | Horní síto 18 mm | Dolní síto 10 mm.&#10;&#10;- Řepka: Rotor 500 RPM | Koš 20 mm | Ventilátor 700 RPM | Horní síto 9 mm | Dolní síto 4 mm.&#10;&#10;- Sója: Rotor 560 RPM | Koš 18 mm | Ventilátor 980 RPM | Horní síto 16 mm | Dolní síto 9 mm.&#10;&#10;- Hrách, fazole, luštěniny: Rotor 430 RPM | Koš 23 mm | Ventilátor 1000 RPM | Horní síto 18 mm | Dolní síto 9 mm.&#10;&#10;- Rýže a dlouhozrnná rýže: Rotor 720 RPM | Koš 15 mm | Ventilátor 1050 RPM | Horní síto 16 mm | Dolní síto 7 mm.&#10;&#10;- Čirok: Rotor 600 RPM | Koš 18 mm | Ventilátor 980 RPM | Horní síto 15 mm | Dolní síto 8 mm.&#10;&#10;- Travní semeno / jetel: Rotor 800 RPM | Koš 10 mm | Ventilátor 450 RPM | Horní síto 7 mm | Dolní síto 3 mm.&#10;&#10;- Mák: Rotor 450 RPM | Koš 18 mm | Ventilátor 450 RPM | Horní síto 7 mm | Dolní síto 3 mm." />
+        <text name="rh_help_presets_sub3" text="Řezačky, sklízeče okopanin a speciální stroje" />
+        <text name="rh_help_presets_3" text="U specializovaných strojů aktivuje Shift+K příslušné jednotky:&#10;&#10;- Řezačky (Ventilátor / Buben / Vkládací válce): Kukuřičná siláž 1320 / 1160 / 480 RPM. Sběr řádků (seno/sláma/tráva) 1180 / 1120 / 460 RPM. Přímá sklizeň trávy/vojtěšky 1260 / 1130 / 420 RPM. Topol 1350 / 1160 / 400 RPM.&#10;&#10;- Sklízeče okopanin (Ventilátor / Čisticí válce / Pás): Brambory 610 / 200 / 310 RPM. Cukrová/červená řepa 640 / 240 / 300 RPM. Mrkev/pastinák 630 / 210 / 300 RPM. Cibule 850 / 210 / 260 RPM.&#10;&#10;- Zelenina (UI okopanin): Zelené fazolky 670 / 190 / 300 RPM. Špenát 520 / 160 / 280 RPM.&#10;&#10;- Bavlna: Ventilátor 3700 RPM, Vřetenové bubny 220 RPM, Podavač 220 RPM.&#10;&#10;- Cukrová třtina: Ventilátor 880 RPM, Čisticí válce 280 RPM, Dopravník 300 RPM.&#10;&#10;- Hrozny: Setřásače 460 RPM, Pás 115 RPM, Odsávací ventilátory 1280 RPM.&#10;&#10;- Olivy: Otřásače 550 RPM, Pás 110 RPM, Odsávací ventilátory 1320 RPM." />
+        <text name="rh_help_presets_sub4" text="Asymetrické ladění, riziko přesušení a tovární presety" />
+        <text name="rh_help_presets_4" text="Posuvníky fungují asymetricky se skutečnými kompromisy:&#10;- Těsnější mláticí koš nebo vyšší otáčky rotoru snižují ztráty nedovymlácením, ale zvyšují zlomky zrna, zátěž plevami a odběr výkonu.&#10;- Silnější ventilátor odstraňuje nečistoty a plevy, ale vyfukuje lehká semena; širší síta zvyšují průchodnost a snižují návrat, ale propouští více nečistot do zásobníku.&#10;&#10;Vlhkost rozhoduje na obou koncích: vlhký porost (nad bezpečným limitem) zvyšuje tření a omezuje Třídu kvality („Mokré!“), zatímco přesušené zrno (pod minimální hranicí, např. &lt;10,5 %) snáze praská a láme se. Vestavěné tovární presety jen pro čtení jsou vždy dostupné v záložce Profily." />
+        <text name="rh_help_presets_sub5" text="Modové plodiny a vlastní mapy: Integrované profily a autodetekce" />
+        <text name="rh_help_presets_5" text="1. Podporované mod plodiny v databázi RH:&#10;&#10;- Žito, tritikale, špalda: 800 / 10 mm / 950 / 14/7 mm.&#10;&#10;- Pohanka: 550 / 18 mm / 750 / 12/6 mm.&#10;&#10;- Proso: 800 / 10 mm / Auto ventilátor dle hustoty / 14/7 mm.&#10;&#10;- Len, hořčice: 850 / 11 mm / 800 / 9/4 mm.&#10;&#10;- Mák: 450 / 18 mm / 450 / 7/3 mm.&#10;&#10;- Konopí: 650 / 18 mm / 850 / 14/7 mm.&#10;&#10;- Světlice: 350 / 34 mm / 750 / 18/10 mm.&#10;&#10;- Jetel / travní semeno: 800 / 10 mm / 450 / 7/3 mm.&#10;&#10;- Vojtěška (píce): 1260 / 1130 / 420 RPM.&#10;&#10;2. Autodetekce plodin z mapy: RH čte objemovou hmotnost zrna a přítomnost slámy přímo z mapy. Pravidlo 4 rodin pro T1: obilniny se slámou jako pšenice; drobné olejniny jako řepka; luštěniny jako hrách/fazole; jemné trávy s minimálním větrem. Úroveň 2 odemyká Monitor ztrát a kvality, Úroveň 3 přidává živého Rádce +/- a Úroveň 4 odemyká Strategie a AUTO-TUNE." />
+        <text name="rh_help_trip_title" text="5. Karta pole, jízda a analytika flotily (Shift+J)" />
+        <text name="rh_help_trip_sub1" text="Analytické centrum s 5 záložkami (v kabině i pěšky)" />
+        <text name="rh_help_trip_1" text="Stiskněte Pravý Shift + J (RShift+J) kdykoli — v kombajnu i pěšky — a otevřete Analytické centrum (další RShift+J nebo Esc okno zavře). V kombajnu se zobrazuje 5 záložek (pěšky 4 záložky farmy):&#10;1. Aktuální jízda (denní počítadlo v kombajnu)&#10;2. Pole farmy a Karta pole&#10;3. Flotila kombajnů (živá telemetrie všech sklízečů farmy)&#10;4. Sezónní analytika (roční přehledy a přehledy dle plodin)&#10;5. RH Map (interaktivní mapa vlhkosti a naskenovaných hranic polí)." />
+        <text name="rh_help_trip_sub2" text="Aktuální jízda, 5 příčin ztrát a rychlý reset (RShift+R)" />
+        <text name="rh_help_trip_2" text="V kombajnu Aktuální jízda živě sleduje sklizenou plochu (ha), čistou hmotnost (t), spotřebované palivo (L), pracovní čas, výnos (t/ha), finanční ztrátu a známku efektivity obsluhy od [A] (nejlepší) po [D]. Pět diagnostických ukazatelů rozkládá přesné příčiny ztrát: Rychlost/Přetížení, Kalibrační nastavení, Vlhkost, Opotřebení lišty a Sklon pole.&#10;&#10;Podržte RShift+R po dobu 1 sekundy v kabině pro vynulování jízdy a její archivaci, nebo v nastavení ESC zvolte 'Automatický reset jízdy' (Chytrý / Změna plodiny / Ruční)." />
+        <text name="rh_help_trip_sub3" text="Přepracovaná Pole farmy a integrovaná Karta pole" />
+        <text name="rh_help_trip_3" text="Záložka Pole farmy zobrazuje jeden přehledný řádek na pole nebo sloučený shluk se skutečnou naskenovanou plochou (ha), postupem %, výnosem, slámou přiřazenou jednou na pole a Třídou kvality. Kliknutím na řádek se otevře Karta pole s operacemi jednotlivých kombajnů a aktuálním stavem vlhkosti i plodiny." />
+        <text name="rh_help_trip_sub4" text="Flotila kombajnů a víceletá sezónní analytika" />
+        <text name="rh_help_trip_4" text="Flotila kombajnů sleduje živě každou farmovou sklízecí mlátičku odkudkoli. Sezónní analytika ukládá víceletý výnos, palivo, ztráty, hlavní příčiny a Bilanci kvality výkupu (čisté bonusy vs. srážky). Aktivní smlouvy automaticky spustí nové skenování pole na RH Map při přijetí, dokončení nebo zrušení." />
+        <text name="rh_help_croploss_title" text="6. Ztráty úrody a diagnostika příčin" />
+        <text name="rh_help_croploss_sub1" text="Fyzické odečty ze zásobníku zrna a chování řádku slámy" />
+        <text name="rh_help_croploss_1" text="Ztráty sklizně jsou v Realistic Harvesting zcela fyzikální: nevymlácené nebo vyfoukané zrno se přímo odečítá z výnosu vstupujícího do zásobníku místo falešných čísel. Překračování optimální zátěže nebo sklizeň se špatným nastavením viditelně snižuje sklizenou tonáž.&#10;&#10;Při zapnutém řádkování slámy odchází neoddělené zrno zadem na řádek; u sklízecích řezaček a sběračů bavlny jsou ztráty výmlatem 0%, protože se sklízí celá biomasa." />
+        <text name="rh_help_croploss_sub2" text="Pět hlavních příčin ztrát a jak je minimalizovat" />
+        <text name="rh_help_croploss_2" text="Ztráty jsou sledovány dle 5 příčin v Shift+J:&#10;1. Rychlost a přetížení: začínají plynule nad 80 % zatížení (kvadratická křivka do 110 %, pak prudký nárůst nad 110 %).&#10;2. Nastavení a nedovymlat: rozladěný rotor/koš/ventilátor/síta zvyšují ztráty separace, čištění nebo návrat.&#10;3. Vlhkost a přesušení: vlhká sláma brzdí a zvyšuje ztráty; přesušené zrno (&lt; minDry) snáz praská a vypadává.&#10;4. Opotřebení: tupé nože a opotřebené díly zvyšují lámání a odpor.&#10;5. Svahy: boční náklon shrnuje zrno na jednu stranu sít." />
+        <text name="rh_help_croploss_sub3" text="Výstraha přetížení v kabině a diagnostika na obrazovce" />
+        <text name="rh_help_croploss_3" text="Alarm v kabině se spustí při &gt;=105 % zatížení nebo &gt;=5,0 % ztrát (se senzory T2+ nebo vždy ve Volné telemetrii) a resetuje pod 100 % zatížení a &lt;4,0 % ztrát. V režimu „Chytrý (3 pípnutí)“ zazní tři krátké tóny každých 18 s.&#10;&#10;Po alarmu zpomalte, zkontrolujte Monitor ztrát a Rádce +/- v Shift+K (hlavně SEP/CLN), ucpání % nebo vypněte drtič slámy." />
+        <text name="rh_help_upgrades_title" text="7. Balíčky elektroniky kombajnu (Tier 1–4)" />
+        <text name="rh_help_upgrades_sub1" text="Čtyři úrovně elektroniky u prodejce a v dílně" />
+        <text name="rh_help_upgrades_1" text="Každá mlátička podporuje 4 balíčky elektroniky (ceny se dynamicky škálují dle ceny stroje):&#10;- Úroveň 1 „Mechanická“ (0 €): ruční budíky, vestavěné presety FACTORY.&#10;- Úroveň 2 „Senzory ztrát“ (~2 %, 3 000–12 000 €): živý Monitor ztrát, Separace/Čištění/Návrat, karta Kvality a Profily.&#10;- Úroveň 3 „Telemetrie“ (~4,5 %, 7 500–28 000 €): senzor vlhkosti, záložka Systémy a Rádce +/-.&#10;- Úroveň 4 „Auto-Optimize Pro“ (~8 %, 14 000–55 000 €): strategie Vyvážený / Kvalita / Max. výkon, Auto-Trim, Anti-Slug a AUTO-TUNE.&#10;&#10;Půjčené smluvní mlátičky mají rovněž náhodný balíček elektroniky (Úroveň 1–4)." />
+        <text name="rh_help_upgrades_sub2" text="Úroveň 1 (Mechanika) vs Úroveň 2 (Senzory ztrát)" />
+        <text name="rh_help_upgrades_2" text="Mlátičky Úrovně 1 nemají elektronické senzory: v režimu Realistické progrese HUD zobrazuje „-- [T3]“ u uzamčených senzorů a v Buňce 2 výchozí Rychlost, zatímco kalibrace používá fyzické hodnoty ot./min / mm a vestavěné presety FACTORY. Vylepšení na Úroveň 2 okamžitě odemyká živé Ztráty % na HUD, rozklad Separace/Čištění/Návrat, náhled Třídy kvality (Nečistoty/Zlomky) a ukládání vlastních profilů." />
+        <text name="rh_help_upgrades_sub3" text="Úroveň 3 (Telemetrie) a Úroveň 4 (Auto-Optimalizace Pro)" />
+        <text name="rh_help_upgrades_3" text="Úroveň 3 „Telemetrie“ (~4,5 %, 7 500–28 000 €) přidává optickou telemetrii vlhkosti, přehled Systémy a Rádce +/- podle strategie. Úroveň 4 „Auto-Optimize Pro“ (~8 %, 14 000–55 000 €) přidává Vyvážený / Kvalita / Max. výkon, volitelný Auto-Trim (1,5 s hráč / 2,5 s AI, výchozí VYP), Anti-Slug (výchozí VYP) a AUTO-TUNE na záložce Nastavení." />
+        <text name="rh_help_ai_workers_title" text="8. Najatí pracovníci a autopiloti" />
+        <text name="rh_help_ai_workers_sub1" text="Řízení otáček motoru a imunita AI proti ucpání" />
+        <text name="rh_help_ai_workers_1" text="Najatí AI pracovníci a polní autopiloty jsou automaticky řízeni regulátorem zatížení motoru kombajnu, takže už neprojíždějí pole nereálnou rychlostí s obrovskými ztrátami. Regulátor udržuje pomocníky v produktivním pásmu 85–95% zatížení a automaticky je zpomalí, pokud ztráty překročí cílový limit vaší farmy.&#10;&#10;Aby automatizovaní pomocníci zůstali spolehliví i bez dozoru, jsou AI pracovníci imunní vůči ucpání dopravníku." />
+        <text name="rh_help_ai_workers_sub2" text="Odbornost pracovníků: vliv úrovně techniky na kvalitu sklizně" />
+        <text name="rh_help_ai_workers_2" text="Když řídí najatý pomocník, jeho přesnost odpovídá nainstalované úrovni elektroniky: Úroveň 1 má odchylku až ±10 %, Úroveň 2 ±6 %, Úroveň 3 ±2 % a Úroveň 4 (Auto-Optimize Pro) 0 % chyby." />
+        <text name="rh_help_ai_workers_sub3" text="Zachování manuálního nastavení hráče a logistika vykládání" />
+        <text name="rh_help_ai_workers_3" text="Pokud ladíte Shift+K ručně nebo ukládáte profil, zkontrolujte „Nastavení pomocníků“: výchozí hodnota je „Zachovat nastavení“. Pomocníci pak respektují vaše hodnoty. „Vždy automaticky“ přepočítává dle úrovně stroje, zatímco „Vypnuto“ zakazuje změny. Vysýpání za jízdy je plně podporováno." />
+        <text name="rh_help_moisture_title" text="9. Třívrstvý systém vlhkosti a počasí" />
+        <text name="rh_help_moisture_sub1" text="Tři nezávislé fyzikální vrstvy vlhkosti" />
+        <text name="rh_help_moisture_1" text="Realistic Harvesting modeluje tři kanály vlhkosti současně:&#10;1. Vnitřní vlhkost zrna (%): mění se pomalu během dne a počasí, určuje bezpečné skladování a energii výmlatu.&#10;2. Povrchová vlhkost (rosa, sláma a řádky): rychle reaguje na rosu a déšť — vlhká sláma se namotává a zhoršuje separaci.&#10;3. Vlhkost půdy (Suchá / Optimální / Lepkavá / Blátivá / Zmrzlá): řídí odpor u okopanin a rychlost vysychání pole." />
+        <text name="rh_help_moisture_sub2" text="Denní cyklus vysychání, déšť a mikroklima pole" />
+        <text name="rh_help_moisture_2" text="Vlhkost se plynule mění po celých 24 hodin podle terénu:&#10;- Noc a časné ráno (03:00–08:30): rosa zvyšuje povrchovou vlhkost i vlhkost zrna.&#10;- Slunečné okno dne (11:30–18:30): vítr a slunce suší zrno a slámu do optimálního okna.&#10;- Terén a typ půdy: stinné severní svahy, prohlubně a těžké jíly drží vlhkost déle než písčité kopce.&#10;- Déšť: vlhkost přesáhne 22 %, sklizeň je těžká, ztrátová a náchylná k ucpání." />
+        <text name="rh_help_moisture_sub3" text="Fyzika přesušené, optimální, mokré a zmrzlé vlhkosti" />
+        <text name="rh_help_moisture_3" text="Vlhkost pokrývá tři provozní pásma vzhledem k bezpečnému oknu každé plodiny (např. 10,5–14,5 % u pšenice):&#10;- Přesušené (pod minDry): nižší spotřeba výkonu, ale křehká zrna snáze praskají a drtí se — snižte otáčky rotoru a mírně otevřete mláticí koš.&#10;- Optimální okno (minDry až limit): normální výkon, plný potenciál Třídy kvality 1.&#10;- Vlhké / Mokré (nad limitem): vyšší tření, nižší rychlost, riziko ucpání a omezení Třídy kvality (varování „Mokré!“ — Třída 2/3/4 dle přebytečné vlhkosti)." />
+        <text name="rh_help_moisture_sub4" text="Vestavěná simulace vs. externí synchronizace vlhkosti" />
+        <text name="rh_help_moisture_4" text="V ESC → Nastavení hry → Zdroj vlhkosti mohou správci serveru zvolit:&#10;- Vestavěný (RH): používá nativní 3vrstvý vlhkostní engine všude (pole, HUD, mapa, sondy i fyzika).&#10;- Externí synchronizace: přebírá údaje o vlhkosti zrna/řádku z podporovaného externího vlhkostního modu do fyziky kombajnu, Shift+K, sond a HUD při zachování nativních vrstev půdy a pícnin.&#10;&#10;Pokud používáte nepodporovaný vlhkostní mod nebo chcete postihy za vlhkost přeskočit, můžete Simulaci vlhkosti v nastavení ESC také vypnout." />
+        <text name="rh_help_probes_title" text="10. Vlhkoměry a mapa vlhkosti polí" />
+        <text name="rh_help_probes_sub1" text="Vlhkoměr obilí (€450 — Obchod → Ruční nářadí)" />
+        <text name="rh_help_probes_1" text="Kupte ruční vlhkoměr zrna (450 €) v Ručním nářadí pro kontrolu úrody pěšky:&#10;- Skenujte stojící zralý porost, zásobníky, vleky nebo sila (podržte LTM 1,5 s).&#10;- Čtěte Vlhkost %, bezpečný rozsah, okolní teplotu, mikroklima, Třídu kvality, Nečistoty % a Poškozené %.&#10;- Obsahuje přepínač plodin &lt; N / M &gt; pro sila; strniště a prázdná zem se ignorují." />
+        <text name="rh_help_probes_sub2" text="Sonda vlhkosti půdy a řádku (€320 — Obchod → Ruční nářadí)" />
+        <text name="rh_help_probes_2" text="Kupte sondu vlhkosti půdy (320 €) v Ručním nářadí pro půdu, řádky a okopaniny (podržte LTM 1,35 s):&#10;- Na holé půdě či polích okopanin: Vlhkost půdy % a stav (Suchá / Optimální / Lepkavá / Blátivá / Zmrzlá) — důležité před bramborami či řepou.&#10;- Na řádcích a balících slámy, sena či trávy: měří povrchovou vlhkost % přímo na LCD.&#10;- Na sklízečích, vlecích a silech okopanin: kontroluje kvalitu (Zemina %, Otlačené %, Třída 1–4)." />
+        <text name="rh_help_probes_sub3" text="Interaktivní mapa vlhkosti a naskenovaných polí (Shift+J → Záložka 5)" />
+        <text name="rh_help_probes_3" text="Otevřete Shift+J a přepněte na záložku 5 (RH Map) pro pohled na celou farmu shora:&#10;- Vrstva povrchové vlhkosti: živá vlhkost plodin, kapsy rosy, stinné svahy a okna vysychání.&#10;- Vrstva vlhkosti půdy: podpovrchová vlhkost pro okopaniny a vysychání.&#10;- Vrstva Moje pole: automaticky naskenovaná zoraná geometrie (sloučené shluky, vlastní pozemky a aktivní smlouvy). Smlouvy spustí automatické přeskenování na pozadí při přijetí, dokončení nebo zrušení a tlačítko Obnovit se během skenování uzamkne s ukazatelem %." />
+        <text name="rh_help_clog_title" text="11. Systém ucpávání dopravníku a bubnu" />
+        <text name="rh_help_clog_sub1" text="Tři stupně závažnosti a rovnovážné samočištění" />
+        <text name="rh_help_clog_1" text="Příliš tvrdé tlačení kombajnu ve vlhkém, zapleveleném nebo špatně seřízeném porostu hromadí ucpání v šikmém dopravníku a bubnu:&#10;- 0–34% (Normální): čistý tok.&#10;- 35–64% (Varování): zvuk námahy v kabině a varovná lišta na HUD.&#10;- 65–99% (Prokluz spojky): sepne ochranná spojka s volitelným automatickým zpomalením a přerušovaným odlehčením podávání.&#10;- 100% (Tvrdé zablokování): mlátička se vypne a sklizeň vpřed se zastaví.&#10;&#10;Ucpávání funguje na principu rovnováhy, nikoli jako jistý odpočet: zpomalení (nižší zatížení) umožní bubnu vyčistit se zpět k rovnováze a chod kombajnu i lišty naprázdno na souvrati nános rychle vyčistí." />
+        <text name="rh_help_clog_sub2" text="Uvolnění ucpání: Zpětný chod dopravníku (RShift+B) a Ruční čištění (RShift+C)" />
+        <text name="rh_help_clog_2" text="Podle režimu ucpávání na serveru jsou podporovány dva autentické způsoby uvolnění:&#10;1. Zpětný chod dopravníku z kabiny (Podržte RShift+B): úplně zastavte (&lt; 1.2 km/h) a držte RShift+B pro roztočení dopravníku vzad a vyhození chuchvalce. Uvolní 35–99% zablokování spojky ve všech režimech a 100% zablokování v režimu 'Pouze zpětný chod'.&#10;2. Ruční čištění pěšky (Podržte RShift+C): v 'Realistickém' režimu 100% tvrdé zablokování zamkne pohon — vystupte z kabiny, dojděte k liště/dopravníku a držte RShift+C po dobu 10 sekund pro vytažení zaseknuté hmoty." />
+        <text name="rh_help_clog_sub3" text="Příčiny, podporované stroje a kompatibilita s mody" />
+        <text name="rh_help_clog_3" text="Ucpání způsobuje akutní čisté přetížení motoru (&gt;=103 %; správně vyladěných 100 % drží 0 %/s), náhlé vlny hmoty, nadbytek vlhkosti/rosy, zelený plevel a hrubé rozladění Shift+K.&#10;- Podporováno: obilní mlátičky, řezačky a sklízeče okopanin (bavlna, třtina, hrozny a olivy vyňaty).&#10;- AI pomocníci: imunní vůči ucpání, aby se bez dozoru nezastavovali.&#10;- Kompatibilita: při zjištění externího addonu ucpání předá RH řízení automaticky." />
+        <text name="rh_help_special_title" text="12. Sklízecí řezačky, okopaniny a speciální stroje" />
+        <text name="rh_help_special_sub1" text="Samojízdné sklízecí řezačky: Dělení výkonu a řádky" />
+        <text name="rh_help_special_1" text="Sklízecí řezačky řežou celé rostliny na siláž, takže ztráta výmlatem zrna je vždy 0%. Dostupný výkon motoru se dělí mezi vkládací válce (18%), řezací buben (62%) a metací urychlovač (20%).&#10;&#10;Při sběru řádků sena, slámy nebo trávy sběracím adaptérem zvyšují husté či vlhké řádky odpor vkládacích válců a riziko ucpání — nejprve zkontrolujte vlhkost řádku ruční Sondou půdy a řádku." />
+        <text name="rh_help_special_sub2" text="Sklízeče okopanin: Vlhkost půdy a odpor vyorávání" />
+        <text name="rh_help_special_2" text="Sklízeče okopanin (brambory, cukrová řepa, mrkev, pastinák, cibule) táhnou podzemní radlice s vysokým odporem (~26 k/m suchý základ plus 10 % ztráty pohonu), čímž přirozeně omezují rychlost na 5–8 km/h.&#10;&#10;Vlhkost půdy (sonda vlhkosti půdy nebo RH Map) silně ovlivňuje odpor: optimální půda jde hladce, zatímco bláto (+0–35 %), přesušené hroudy (+0–28 %) a zmrzlá zem (+0–50 %) výrazně zvyšují tah a riziko." />
+        <text name="rh_help_special_sub3" text="Bavlna, vinná réva, olivy a systémové nosiče nářadí (NEXAT / NEXCO)" />
+        <text name="rh_help_special_3" text="Sklízeče bavlny spotřebovávají až 55 koní na každou sklizenou tunu suroviny kvůli vysokootáčkovým vřetenovým bubnům a hydraulickému lisování kulatých balíků. Sklízeče hroznů a oliv počítají s odporem vibračních střasadel a čisticích ventilátorů. A pokud využíváte širokorozchodný systémový nosič NEXAT (1 100 k) s kombajnovým modulem NEXCO, systém RH automaticky přenáší plný výkon pohonné jednotky skrze celou hierarchii připojených modulů, což zaručuje bezchybný provoz bez poklesu výkonu." />
+        <text name="rh_help_difficulty_title" text="13. Režimy obtížnosti a nastavení" />
+        <text name="rh_help_difficulty_sub1" text="Předvolby obtížnosti a přepínače fyziky (ESC → Nastavení hry)" />
+        <text name="rh_help_difficulty_1" text="Upravte realismus v Escape → Nastavení hry → Realistic Harvesting:&#10;- Limit motoru a penalizace ztrát: Arkáda, Normální (výchozí) nebo Realistický.&#10;- Režim regulátoru: Adaptivní (Předvídavý) nebo Podle úrovně stroje.&#10;- Kvalita a třídy sklizně: Vyp., Jen analýza nebo Plný (ceny).&#10;- Progrese senzorů: Realistická progrese nebo Volná telemetrie.&#10;- Fyzika: Omezovač rychlosti, Vlhkost (Vestavěná / Externí synchr.), Ztráty, Odpor plevelů, Ochrana rychlosti v pleveli, Ztráty na svahu, Opotřebení, Zátěž výsypného šneku a Nezávislé spuštění žací lišty." />
+        <text name="rh_help_difficulty_sub2" text="Ucpávání, ladění AI a možnosti resetu jízdy" />
+        <text name="rh_help_difficulty_2" text="Dolaďte spolehlivost a automatizaci v nastavení hry:&#10;- Ucpání dopravníku (4 možnosti): Režim (Vyp. / Jen couvání / Realistický), Citlivost (Nízká / Standard / Vysoká), Příčiny (Jen přetížení / Všechny) a Auto-zpomalení (ZAP. výchozí).&#10;- Nastavení pomocníků: Zachovat nastavení, Vždy automaticky nebo Vypnuto.&#10;- Auto-reset počítadla: Chytrý (Pole / Plodina), Jen změna plodiny nebo Ruční (PShift+R).&#10;- Poznámka: Auto-Trim a Anti-Slug (T4) jsou výchozí VYP. a přepínají se v Shift+K." />
+        <text name="rh_help_difficulty_sub3" text="Zobrazení HUD, zvuková varování, jednotky a pravidla pro více hráčů" />
+        <text name="rh_help_difficulty_3" text="Přizpůsobte rozhraní v Obecných nastaveních (pro každého hráče):&#10;- Viditelnost HUD, Režim zobrazení HUD (Kompaktní 4 buňky / Monitor 8 buněk), Varianta rozvržení HUD (OEM Modern / Precision Card), buňky a Nápovědy.&#10;- Jednotky: Metrické (t/ha, t/h), Imperiální nebo Bušly.&#10;- Alarm přetížení: Chytrý (3 pípnutí), Nepřetržitý nebo Vypnuto, plus Hlasitost (0–100 %).&#10;&#10;V multiplayeru ovládá fyziku výhradně správce serveru." />
+        <text name="rh_help_quality_title" text="14. Kvalita zrna a hodnocení ve výkupu" />
+        <text name="rh_help_quality_sub1" text="Čtyři třídy kvality a metriky plodin" />
+        <text name="rh_help_quality_1" text="Sklizené zrno, okopaniny, hrozny a olivy jsou hodnoceny fyzickými metrikami kvality:&#10;- Třída 1 (+5 % cena): čisté, celé a suché (Nečistoty &lt;=1,8 %, Zlomky &lt;=2,2 %, nadvlhkost &lt;=0,5 %).&#10;- Třída 2 (0 % standard): běžná tržní kvalita (Nečistoty &lt;=3,8 %, Zlomky &lt;=4,8 %, nadvlhkost &lt;=2,5 %).&#10;- Třída 3 (-8 %): znatelné nečistoty, poškození či vlhko (Nečistoty &lt;=7,0 %, Zlomky &lt;=9,0 %, nadvlhkost &lt;=5,5 %).&#10;- Třída 4 (-16 %): silně znečištěná, poškozená nebo mokrá sklizeň.&#10;&#10;Metriky se přizpůsobují: zrno (Nečistoty a Zlomky), okopaniny (Zemina a Otlačené, bez vlhkosti při prodeji), hrozny/olivy (Listí a Otlačené). Nastavte „Kvalita a třídy sklizně“ (Vyp. / Jen analýza / Plný (ceny)) v ESC." />
+        <text name="rh_help_quality_sub2" text="Míchání šarží a stvrzenky z výkupu" />
+        <text name="rh_help_quality_2" text="Kvalita putuje objemově váženě ze zásobníku do vleků, sil, vlaků i výkupů. Smíchání čisté Třídy 1 se špinavou Třídou 3 vytvoří přesný vážený průměr.&#10;&#10;Zkontrolujte jakoukoli šarži pěšky pomocí vlhkoměru zrna (zrno, hrozny, olivy) nebo sondy vlhkosti půdy (okopaniny). V režimu Plný (ceny) výkup automaticky zúčtuje bonusy/srážky, ukáže stvrzenku a zapíše bilanci do Shift+J." />
+        <text name="rh_help_quality_sub3" text="Ochrana smluv a vyřazení zpracovaných výrobků" />
+        <text name="rh_help_quality_3" text="Dodávky aktivních smluvních sklizní jsou chráněny 3 vrstvami, takže smlouvy nikdy neúčtují neočekávané srážky ani bonusy na zapůjčeném zrnu. Zpracované tovární výrobky (vyčištěné/sušené zrno, mouka, řezanka cukrové řepy, pelety, odpad) jsou sledováním kvality a výkupem automaticky ignorovány." />
+        <text name="rh_ui_card_engine_load" text="ZATÍŽENÍ MOTORU" />
+        <text name="rh_ui_btn_ai_auto" text="AUTO-LADĚNÍ" />
+        <text name="rh_ui_btn_auto_locked" text="AUTO (ZAMČ.)" />
+        <text name="rh_ui_btn_save_profile" text="ULOŽIT" />
+        <text name="rh_ui_btn_save_locked" text="ULOŽIT (ZAMČ.)" />
+        <text name="rh_msg_profile_saved" text="Profil uložen: %s" />
+        <text name="rh_msg_profile_loaded" text="Profil načten: %s" />
+        <text name="rh_unit_t_per_hour" text="t/h" />
+        <text name="rh_unit_ha_per_hour" text="ha/h" />
+        <text name="rh_setting_ai_tuning" text="Nastavení pomocníků" />
+        <text name="rh_setting_ai_tuning_long" text="Určuje, jak pomocníci a Courseplay pracují s kalibrací. 'Zachovat moje' drží ruční hodnoty a profily. 'Vždy doladit' přepočítá podle úrovně. 'Vypnuto' zakazuje změny." />
+        <text name="rh_setting_ai_tuning_keep" text="Zachovat nastavení" />
+        <text name="rh_setting_ai_tuning_auto" text="Vždy automaticky" />
+        <text name="rh_setting_ai_tuning_disabled" text="Vypnuto" />
+        <text name="rh_crop_straw_windrow" text="Řádek slámy" />
+        <text name="rh_crop_grass_windrow" text="Řádek trávy" />
+        <text name="rh_crop_drygrass_windrow" text="Řádek sena" />
+        <text name="rh_crop_alfalfa_windrow" text="Řádek vojtěšky" />
+        <text name="rh_crop_clover_windrow" text="Řádek jetele" />
+        <text name="rh_crop_maize_forage" text="Kukuřičná siláž" />
+        <text name="rh_windrow_format" text="Řádek: %s" />
+        <text name="rh_setting_enableTutorials" text="Tipy a nápověda" />
+        <text name="rh_setting_enableTutorials_long" text="Zobrazovat interaktivní nápovědu a tipy během sklizně." />
+        <text name="rh_tut_welcome_msg" text="Vítejte v Realistic Harvesting! Rychlost sklízeče se dynamicky řídí zatížením motoru, hustotou porostu a lištou. Otevřete terminál pomocí (Pravý Shift + K)." />
+        <text name="rh_tut_overload_title" text="Přetížení Motoru" />
+        <text name="rh_tut_overload_msg" text="Motor pracuje na hranici výkonu! Hydrostatický pohon zpomaluje stroj, aby zabránil ucpání mláticího bubnu. Přizvedněte lištu nebo snižte záběr." />
+        <text name="rh_tut_loss_title" text="Vysoké Ztráty Zrna" />
+        <text name="rh_tut_loss_msg" text="Ztráty zrna za mlátičkou jsou kriticky vysoké! Otevřete Pravý Shift + K pro kontrolu Separace, Čištění a Návratu, řiďte se tipy Rádce (Úroveň 3+) a dolaďte rotor, koš, ventilátor i síta." />
+        <text name="rh_tut_moisture_title" text="Vysoká Vlhkost" />
+        <text name="rh_tut_moisture_msg" text="Vlhkost zrna je vysoká nebo začalo pršet! Mokrá hmota klade velký odpor a přetěžuje motor. Pokud je to možné, sklízejte za sucha." />
+        <text name="rh_tut_headland_title" text="Paměť Pracovní Rychlosti" />
+        <text name="rh_tut_headland_msg" text="Při zvednutí lišty na souvrati si sklízeč pamatuje pracovní rychlost. Do nového řádku se plynule rozjede bez škubání." />
+        <text name="rh_tut_upgrade_title" text="Vylepšení Sklízeče" />
+        <text name="rh_tut_upgrade_msg" text="Základní mlátičky pracují čistě mechanicky. Vylepšete elektroniku v obchodě nebo dílně: Úroveň 2 (Senzory ztrát a Karta kvality), Úroveň 3 (Telemetrie vlhkosti a Živý Rádce +/-), Úroveň 4 (Strategie, Auto-Trim a Anti-Slug)." />
+        <text name="rh_tut_hud_drag_title" text="Interaktivní HUD" />
+        <text name="rh_tut_hud_drag_msg" text="Stiskněte prostřední tlačítko myši pro odemčení kurzoru a pak levým tlačítkem přetáhněte nebo přichyťte HUD." />
+        <text name="rh_tut_trip_title" text="Polní Počítadlo a Záznamy" />
+        <text name="rh_tut_trip_msg" text="Stiskněte Pravý Shift + J pro přehled sklizně a flotily. Podržte Pravý Shift + R 1 s v kabině pro vynulování!" />
+        <text name="rh_tut_chopper_title" text="Zatížení Drtiče Slámy" />
+        <text name="rh_tut_chopper_msg" text="Drcení slámy spotřebuje o 15-20% více výkonu motoru než ukládání do řádku. Pokud v hustém porostu potřebujete vyšší rychlost sklizně, přepněte na tvorbu řádku." />
+        <text name="rh_setting_wear_loss_short" text="Ztráty opotřebením techniky" />
+        <text name="rh_setting_wear_loss_long" text="Simuluje ztráty zrna způsobené opotřebením stroje. Tupé nože lišty vyklepávají zrno (až +3% ztrát a +15% odporu). Opotřebovaný buben a síta propouštějí nevymlácené zrno (až +3% ztrát)." />
+        <text name="input_RH_OPEN_HARVEST_MENU" text="RH: Záznamy sklizně a mapa" />
+        <text name="input_RH_QUICK_RESET_TRIP" text="RH: Vynulovat počitadlo (podržet)" />
+        <text name="rh_trip_reset_done" text="Polní počítadlo bylo resetováno!" />
+        <text name="rh_tab_trip" text="Aktuální pole / Počítadlo" />
+        <text name="rh_tab_trip_desc" text="Živá telemetrie sklizeného objemu, obdělané plochy, průměrného výnosu a ztrát pro aktuální práci." />
+        <text name="rh_tab_analytics" text="Příčiny ztrát &amp; Hodnocení" />
+        <text name="rh_tab_analytics_desc" text="Rozdělení ztrát, hodnocení efektivity obsluhy a doporučení palubního diagnostického počítače." />
+        <text name="rh_tab_fleet" text="Kombajny na poli" />
+        <text name="rh_tab_fleet_desc" text="Telemetrie v reálném čase, průchodnost a stav všech sklízecích mlátiček vaší farmy." />
+        <text name="rh_driver_parked" text="Bez řidiče" />
+        <text name="rh_driver_cp_ai" text="AI (Courseplay)" />
+        <text name="rh_driver_hired_ai" text="Pomocník AI" />
+        <text name="rh_driver_player" text="Hráč" />
+        <text name="rh_driver_idle_on" text="Volnoběh" />
+        <text name="rh_field_yard" text="Farma / Dvůr" />
+        <text name="rh_field_format" text="Pole %d" />
+        <text name="rh_fleet_throughput" text="Průchodnost" />
+        <text name="rh_fleet_wear_state" text="Opotřebení stroje" />
+        <text name="rh_fleet_total_count" text="Celkem kombajnů" />
+        <text name="rh_season_all_time" text="Všechny sezóny (Celá historie)" />
+        <text name="rh_season_format" text="Sezóna %d (Rok %d)" />
+        <text name="rh_season_current_suffix" text="[Aktuální]" />
+        <text name="rh_col_status" text="Stav" />
+        <text name="rh_status_harvesting" text="Sklízí (aktivní)" />
+        <text name="rh_status_on_field_idle" text="Na poli (volnoběh)" />
+        <text name="rh_status_on_field_stopped" text="Na poli (zastaveno)" />
+        <text name="rh_status_in_transit" text="Na cestě / Přesun" />
+        <text name="rh_status_in_cab" text="Obsazeno (Hráč)" />
+        <text name="rh_status_parked_yard" text="Zaparkováno na dvoře" />
+        <text name="rh_card_field_harvest" text="AKTUÁLNÍ POLE A PLODINA" />
+        <text name="rh_field_number" text="Číslo pole" />
+        <text name="rh_trip_no_field" text="Mimo pole" />
+        <text name="rh_crop_type" text="Plodina" />
+        <text name="rh_harvested_area" text="Sklizená plocha" />
+        <text name="rh_clean_harvest" text="Čistá sklizeň" />
+        <text name="rh_average_yield" text="Průměrný výnos" />
+        <text name="rh_card_loss_finances" text="ZTRÁTY A FINANCE" />
+        <text name="rh_loss_volume" text="Ztracený objem" />
+        <text name="rh_loss_share" text="Míra ztrát" />
+        <text name="rh_financial_loss" text="Finanční dopad" />
+        <text name="rh_card_performance" text="VÝKON A ČAS" />
+        <text name="rh_avg_working_speed" text="Průměrná pracovní rychlost" />
+        <text name="rh_avg_engine_load" text="Průměrné zatížení motoru" />
+        <text name="rh_session_duration" text="Doba trvání relace" />
+        <text name="rh_btn_reset_trip" text="Resetovat polní počítadlo" />
+        <text name="rh_causes_title" text="HLAVNÍ PŘÍČINY ZTRÁT" />
+        <text name="rh_cause_speed" text="Rychlost a přetížení mláticího ústrojí" />
+        <text name="rh_cause_moisture" text="Vlhkost plodiny a rosa" />
+        <text name="rh_cause_wear" text="Opotřebení žací lišty a mlátičky" />
+        <text name="rh_cause_slope" text="Svažitost pole a sklon" />
+        <text name="rh_scorecard_title" text="HODNOCENÍ EFEKTIVITY OBSLUHY" />
+        <text name="rh_rank_title_a" text="Třída A: Optimální" />
+        <text name="rh_rank_desc_a" text="Míra ztrát pod 1,5%. Nastavení mlátičky i pracovní rychlost jsou v dokonalé rovnováze." />
+        <text name="rh_rank_title_b" text="Třída B: Přijatelné" />
+        <text name="rh_rank_desc_b" text="Míra ztrát mezi 1,5% a 3,0%. Doporučuje se mírná úprava rychlosti nebo koše." />
+        <text name="rh_rank_title_c" text="Třída C: Zvýšené ztráty" />
+        <text name="rh_rank_desc_c" text="Míra ztrát mezi 3,0% a 4,5%. Snižte rychlost nebo zkontrolujte ostrost žací lišty." />
+        <text name="rh_rank_title_d" text="Třída D: Kritické ztráty" />
+        <text name="rh_rank_desc_d" text="Míra ztrát přesahuje 4,5%! Zjištěno vážné přetížení sít nebo nesprávná kalibrace." />
+        <text name="rh_guidance_title" text="DOPORUČENÍ PALUBNÍHO POČÍTAČE" />
+        <text name="rh_advice_perfect" text="Efektivita sklizně je optimální. Všechny parametry separace jsou vyvážené." />
+        <text name="rh_advice_speed" text="Hlavní příčinou ztrát je nadměrná rychlost. Zpomalte pro odlehčení sítové skříně." />
+        <text name="rh_advice_moisture" text="Ztráty způsobené vysokou vlhkostí nebo ranní rosou. Počkejte na proschnutí nebo zpomalte." />
+        <text name="rh_advice_wear" text="Zvýšené ztráty vlivem opotřebení nožů nebo mlatek. Proveďte údržbu v dílně." />
+        <text name="rh_advice_slope" text="Boční náklon na svahu způsobuje nerovnoměrné zatížení sít. Snižte rychlost ve svazích." />
+        <text name="rh_col_machine" text="Stroj" />
+        <text name="rh_col_hours" text="Čas aktivní sklizně" />
+        <text name="rh_col_harvested" text="Sklizeno" />
+        <text name="rh_col_lost" text="Ztráty" />
+        <text name="rh_col_rank" text="Třída" />
+        <text name="rh_fleet_no_combines" text="Nebyly nalezeny žádné kombajny" />
+        <text name="rh_setting_autoreset_title" text="AUTOMATICKÝ RESET PŘI ZMĚNĚ POLE" />
+        <text name="rh_setting_autoreset_desc" text="Automaticky archivovat a resetovat polní počítadlo při přejezdu na jiné pole." />
+        <text name="rh_setting_autoreset_smart" text="Inteligentní (Pole / Plodina)" />
+        <text name="rh_setting_autoreset_crop" text="Pouze změna plodiny" />
+        <text name="rh_setting_autoreset_disabled" text="Vypnuto (Ručně)" />
+        <text name="rh_col_field" text="Pole" />
+        <text name="rh_col_speed" text="Rychlost" />
+        <text name="rh_col_load" text="Zatížení" />
+        <text name="rh_col_loss" text="Ztráty" />
+        <text name="rh_col_tank" text="Zásobník" />
+        <text name="rh_col_area" text="Plocha" />
+        <text name="rh_col_driver" text="Řidič" />
+        <text name="rh_col_cutter" text="Lišta" />
+        <text name="rh_col_throughput" text="Průchodnost" />
+        <text name="rh_col_yield" text="Výnos" />
+        <text name="rh_col_wear" text="Opotřebení" />
+        <text name="rh_efficiency_index" text="Třída efektivity" />
+        <text name="rh_trip_footer_hint" text="Dílčí počítadlo zaznamenává sklizenou plochu a čisté zrno pro aktivní pole. Kdykoliv můžete vynulovat." />
+        <text name="rh_detail_area" text="Celková sklizená plocha pole" />
+        <text name="rh_detail_clean_grain" text="čistého zrna" />
+        <text name="rh_detail_yield" text="Průměrný výnos na sklizené ploše" />
+        <text name="rh_detail_throughput" text="Aktuální průchodnost mlácení" />
+        <text name="rh_detail_lost_grain" text="ztraceného zrna" />
+        <text name="rh_detail_financial_loss" text="Finanční ztráta způsobená ztrátami při sklizni" />
+        <text name="rh_detail_speed" text="Průměrná pracovní rychlost kombajnu" />
+        <text name="rh_tab_fields" text="Pole farmy" />
+        <text name="rh_tab_fields_desc" text="Podrobný přehled sklizně, výnosů, ztrát a zakázek na jednotlivých polích." />
+        <text name="rh_card_field_yield" text="SKLIZEŇ A VÝNOS" />
+        <text name="rh_card_field_losses" text="ZTRÁTY A KVALITA" />
+        <text name="rh_fields_owned" text="Vlastní" />
+        <text name="rh_fields_contract" text="Smlouva" />
+        <text name="rh_fields_no_data" text="Žádná pole nezaznamenána" />
+        <text name="rh_contract_tag" text="(Smlouva)" />
+        <text name="rh_status_completed" text="Sklizeno" />
+        <text name="rh_status_idle_yard" text="Na dvoře (čeká)" />
+        <text name="rh_field_transit" text="Na cestě / Přejezd" />
+        <text name="rh_cause_none" text="Optimální provoz (žádné ztráty)" />
+        <text name="rh_field_operations" text="Sklizňové operace" />
+        <text name="rh_fields_nominal_area" text="Celková výměra" />
+        <text name="rh_status_in_progress" text="Probíhá" />
+        <text name="rh_fields_harvested_area" text="Sklizená plocha" />
+        <text name="rh_ops_many" text="sklizní" />
+        <text name="rh_loss_disabled" text="Simulace vypnuta" />
+        <text name="rh_loss_disabled_desc" text="Simulace ztrát úrody je v nastavení modu vypnuta." />
+        <text name="rh_filter_active" text="V provozu" />
+        <text name="rh_filter_all" text="Vše" />
+        <text name="rh_filter_sold" text="Prodané" />
+        <text name="rh_status_sold" text="Prodáno (Archiv)" />
+        <text name="rh_field_sold" text="[Prodáno]" />
+        <text name="rh_driver_sold" text="Odhlášeno" />
+        <text name="rh_fleet_no_sold_combines" text="V archivu nejsou žádné prodané kombajny" />
+        <text name="rh_fleet_total_count_active" text="Aktivní kombajny" />
+        <text name="rh_fleet_total_count_sold" text="Prodané kombajny" />
+        <text name="rh_slopeloss_short" text="Ztráty ve svahu" />
+        <text name="rh_slopeloss_long" text="Simuluje sesouvání zrna k jedné straně sít na svazích nad 4° (až 5% ztrát). Vypněte, pokud nechcete penalizaci za sklon terénu." />
+        <text name="rh_weedload_short" text="Odpor plevelů" />
+        <text name="rh_weedload_long" text="Šťavnatý a vláknitý plevel se namotává na mláticí buben a zvyšuje mechanický odpor i zatížení motoru (až +25%). Vypněte pro eliminaci vlivu plevelů na výkon." />
+        <text name="rh_unloading_load_short" text="Zátěž výsypného šneku" />
+        <text name="rh_unloading_load_long" text="Simuluje mechanický odběr výkonu výsypným šnekem nebo dopravníkem při vykládání (cca 7–10 % zatížení motoru), čímž mírně snižuje pracovní rychlost při vykládce za jízdy. Vypnutím tuto zátěž zrušíte." />
+        <text name="rh_grain_quality_mode_short" text="Kvalita a třídy sklizně" />
+        <text name="rh_grain_quality_mode_long" text="Sleduje nečistoty, poškozené zrno, úhrabky a třídy kvality (1–4) pro obiloviny, okopaniny, víno a olivy. Plný režim upravuje ceny (+5 % / 0 % / -8 % / -16 %)." />
+        <text name="rh_grain_quality_off" text="Vypnuto" />
+        <text name="rh_grain_quality_analytics" text="Pouze analýza" />
+        <text name="rh_grain_quality_full" text="Plný (cena)" />
+        <text name="rh_strategy_label" text="Strategie" />
+        <text name="rh_strategy_balanced" text="Vyvážená" />
+        <text name="rh_strategy_purity" text="Kvalita" />
+        <text name="rh_strategy_throughput" text="Max. výkon" />
+        <text name="rh_quality_grade_title" text="Třída kvality" />
+        <text name="rh_quality_class_1" text="Třída 1" />
+        <text name="rh_quality_class_2" text="Třída 2" />
+        <text name="rh_quality_class_3" text="Třída 3" />
+        <text name="rh_quality_class_4" text="Třída 4" />
+        <text name="rh_quality_impurity_short" text="Nečist." />
+        <text name="rh_quality_cracked_short" text="Poškoz." />
+        <text name="rh_quality_tailings_short" text="Úhrabky" />
+        <text name="rh_quality_dirt_short" text="Hlína" />
+        <text name="rh_quality_bruise_short" text="Otlač." />
+        <text name="rh_quality_leaves_short" text="Listí" />
+        <text name="rh_fleet_badge_mission" text="[Zakázka]" />
+        <text name="rh_fleet_badge_leased" text="[Pronajato]" />
+        <text name="rh_cause_settings" text="Nastavení a kalibrace stroje" />
+        <text name="rh_advice_settings" text="Hlavní ztráta způsobená neoptimálním nastavením. Upravte mezeru koše, otáčky bubnu a síta pro aktuální plodinu." />
+        <text name="rh_fuel_consumption" text="Spotřeba paliva" />
+        <text name="rh_fuel_used" text="Spotřebované palivo" />
+        <text name="rh_net_margin" text="Čistá provozní marže" />
+        <text name="rh_tut_calib_warn_title" text="KALIBRACE SKLÍZECÍ MLÁTIČKY" />
+        <text name="rh_tut_calib_warn_msg" text="Kombajn ještě není kalibrován pro %s! Stiskněte Pravý Shift + K pro úpravu nastavení." />
+        <text name="rh_tut_calib_warn_params_msg" text="Zjištěno nevhodné nastavení pro %s (%s mimo toleranci)! Způsobuje snížení výkonu a ztráty zrna. Stiskněte Shift+K pro kalibraci." />
+        <text name="rh_tut_calib_ok_title" text="OPTIMÁLNÍ NASTAVENÍ OVĚŘENO" />
+        <text name="rh_tut_calib_ok_msg" text="Všechny mechanismy mlácení a čištění jsou nastaveny v optimální toleranci pro %s. Stroj pracuje s maximální účinností!" />
+        <text name="rh_tut_weed_title" text="ODPOR ZAPLEVELENÍ" />
+        <text name="rh_tut_weed_msg" text="Hustý plevel pod lištou výrazně zvyšuje odpor sečení i bubnu (+15–25% zatížení). Kombajn automaticky zpomaluje, aby nedošlo k ucpání." />
+        <text name="rh_tut_slope_title" text="ZTRÁTY VE SVAHU" />
+        <text name="rh_tut_slope_msg" text="Při práci ve svahu se materiál na sítech sesouvá k jedné straně a zrno uniká s plevami. Snižte na svahu rychlost jízdy." />
+        <text name="rh_tut_wear_title" text="OPOTŘEBENÍ ŽACÍ LIŠTY A ROTORU" />
+        <text name="rh_tut_wear_msg" text="Opotřebené žabky kosy a tupé mláticí lišty zvyšují odpor vkládání a způsobují ztráty zrna před lištou. Opravte stroj v dílně." />
+        <text name="rh_field_progress" text="Postup sklizně" />
+        <text name="rh_filter_owned" text="Vlastní" />
+        <text name="rh_filter_contracts" text="Smlouvy" />
+        <text name="rh_hud_style_title" text="Režim zobrazení HUD" />
+        <text name="rh_hud_style_desc" text="Vyberte mezi kompaktním jednorázovým telemetrickým panelem (4 buňky) a rozšířeným monitorem výnosu (8 buněk s průtokem hmoty, průměrným výnosem, postupem pole a počítadlem)." />
+        <text name="rh_hud_style_compact" text="Kompaktní (4 buňky)" />
+        <text name="rh_hud_style_expanded" text="Monitor výnosu (8 buněk)" />
+        <text name="rh_hud_layout_title" text="Varianta rozvržení HUD" />
+        <text name="rh_hud_layout_desc" text="Zvolte vizuální uspořádání buněk HUD: Moderní OEM (jednotky v jednom řádku na pevné účaří) nebo Karta precizního zemědělství (mikrozáhlaví nad každou hodnotou)." />
+        <text name="rh_hud_layout_oem" text="Moderní OEM (V jednom řádku)" />
+        <text name="rh_hud_layout_card" text="Karta precizního zemědělství (Záhlaví nahoře)" />
+        <text name="rh_hud_hdr_load" text="ZATÍŽENÍ" />
+        <text name="rh_hud_hdr_loss" text="ZTRÁTY" />
+        <text name="rh_hud_hdr_speed" text="RYCHLOST" />
+        <text name="rh_hud_hdr_moisture" text="VLHKOST" />
+        <text name="rh_hud_hdr_weed" text="PLEVEL" />
+        <text name="rh_hud_hdr_productivity" text="PRŮTOK" />
+        <text name="rh_hud_hdr_yield" text="VÝNOS" />
+        <text name="rh_hud_hdr_area_rate" text="VÝKON" />
+        <text name="rh_hud_hdr_field" text="PLOCHA" />
+        <text name="rh_hud_hdr_trip" text="CELK. HMOT" />
+        <text name="rh_hud_hdr_history" text="ČAS PRÁCE" />
+        <text name="rh_hud_hdr_power" text="VÝKON" />
+        <text name="rh_hud_hdr_weed_drag" text="ODPOR PLEVELU" />
+        <text name="rh_hud_hdr_throughput" text="PRŮCHODNOST" />
+        <text name="rh_hud_hdr_avg_yield" text="PRŮMĚRNÝ VÝNOS" />
+        <text name="rh_hud_hdr_volume" text="OBJEM" />
+        <text name="rh_ui_sub_forage_drum" text="Otáčky řezacího bubnu" />
+        <text name="rh_ui_sub_forage_feeder" text="Rychlost vkládacích válců" />
+        <text name="rh_ui_sub_forage_blower" text="Otáčky metače" />
+        <text name="rh_ui_sub_root_roller" text="Otáčky čisticích válců" />
+        <text name="rh_ui_sub_root_feeder" text="Rychlost příjmového pásu" />
+        <text name="rh_ui_sub_root_blower" text="Rychlost čisticího dmychadla" />
+        <text name="rh_ui_sub_cotton_spindle" text="Otáčky vřetenového bubnu" />
+        <text name="rh_ui_sub_cotton_doffer" text="Otáčky snímacího bubnu" />
+        <text name="rh_ui_sub_cotton_fan" text="Otáčky vzduchového kanálu" />
+        <text name="rh_ui_sub_mechanical_calib" text="Mechanická kalibrace" />
+        <text name="input_RH_APPLY_AUTO_CALIB" text="RH: Použít auto-ladění (Úr. 4)" />
+        <text name="input_RH_ROTOR_INC" text="RH: Otáčky rotoru (+)" />
+        <text name="input_RH_ROTOR_DEC" text="RH: Otáčky rotoru (-)" />
+        <text name="input_RH_CONCAVE_INC" text="RH: Mlatkový koš / posuv (+)" />
+        <text name="input_RH_CONCAVE_DEC" text="RH: Mlatkový koš / posuv (-)" />
+        <text name="input_RH_FAN_INC" text="RH: Otáčky ventilátoru (+)" />
+        <text name="input_RH_FAN_DEC" text="RH: Otáčky ventilátoru (-)" />
+        <text name="input_RH_UPPER_SIEVE_INC" text="RH: Horní síto (+)" />
+        <text name="input_RH_UPPER_SIEVE_DEC" text="RH: Horní síto (-)" />
+        <text name="input_RH_LOWER_SIEVE_INC" text="RH: Dolní síto (+)" />
+        <text name="input_RH_LOWER_SIEVE_DEC" text="RH: Dolní síto (-)" />
+        <text name="input_RH_TARGET_LOAD_INC" text="RH: Cílové zatížení (+)" />
+        <text name="input_RH_TARGET_LOAD_DEC" text="RH: Cílové zatížení (-)" />
+        <text name="rh_warn_external_physics_override" text="Upozornění: externí mód upravil interní fyzikální funkce Realistic Harvesting mimo oficiální API. To může způsobit nepřesné zatížení motoru, zaseknutí omezovače rychlosti nebo chybné ztráty zrna. Vypněte prosím neoficiální doplňky třetích stran." />
+        <text name="rh_warn_conflicting_combine_mod" text="Upozornění: společně s Realistic Harvesting je načten další mod pro realismus nebo řízení rychlosti a zatížení sklízecích mlátiček. Současné používání dvou fyzikálních systémů mlátičky může způsobovat konflikty omezení rychlosti, zatížení motoru a ztrát sklizně. Ponechte prosím v této uložené hře aktivní pouze jeden z nich." />
+        <text name="input_RH_REVERSE_FEEDER" text="RH: Zpětný chod (podržet)" />
+        <text name="input_RH_CLEAR_CLOG" text="RH: Vyčistit ucpání (pěšky)" />
+        <text name="rh_setting_clog_mode_title" text="Ucpávání kombajnu" />
+        <text name="rh_setting_clog_mode_desc" text="Simuluje ucpání při přetížení, vlhkosti nebo plevelu. Pouze zpětný chod: z kabiny; Realistický: pěšky u lišty." />
+        <text name="rh_clog_mode_off" text="Vypnuto" />
+        <text name="rh_clog_mode_reverse" text="Pouze zpětný chod" />
+        <text name="rh_clog_mode_realistic" text="Realistický (Zpětný + Pěšky)" />
+        <text name="rh_setting_clog_sens_title" text="Citlivost ucpání" />
+        <text name="rh_setting_clog_sens_desc" text="Určuje rychlost hromadění ucpání při přetížení nebo náročných podmínkách." />
+        <text name="rh_clog_sens_low" text="Nízká (0.6x)" />
+        <text name="rh_clog_sens_std" text="Standardní (1.0x)" />
+        <text name="rh_clog_sens_high" text="Vysoká (1.5x)" />
+        <text name="rh_setting_clog_factors_title" text="Příčiny ucpání" />
+        <text name="rh_setting_clog_factors_desc" text="Zvolte, zda ucpání způsobí jen extrémní přetížení, nebo i vlhkost, plevel a seřízení." />
+        <text name="rh_clog_factors_overload" text="Pouze přetížení" />
+        <text name="rh_clog_factors_all" text="Vše (Zatížení + Vlhkost a Plevel)" />
+        <text name="rh_clog_warn_blocked_reverse" text="Kombajn je ucpaný! Zastavte a podržte RShift+B!" />
+        <text name="rh_clog_warn_blocked_foot" text="Kombajn je ucpaný! Vystupte a vyčistěte u lišty (RShift+C)!" />
+        <text name="rh_clog_warn_need_onfoot" text="Silné ucpání! Vystupte z kabiny a ručně vyčistěte prostor u lišty!" />
+        <text name="rh_clog_warn_stop_first" text="Před zpětným chodem úplně zastavte!" />
+        <text name="rh_clog_cleared_msg" text="Ucpání odstraněno!" />
+        <text name="rh_clog_onfoot_prompt" text="Podržte RShift+C pro vyčištění" />
+        <text name="rh_clog_cause_overload" text="Přetížení" />
+        <text name="rh_clog_cause_moisture" text="Vysoká vlhkost" />
+        <text name="rh_clog_cause_weeds" text="Plevel" />
+        <text name="rh_clog_cause_settings" text="Kalibrace" />
+        <text name="rh_clog_cause_surge" text="Náraz hmoty" />
+        <text name="rh_hud_clog_slug" text="UCPÁNÍ" />
+        <text name="rh_hud_clog_slip" text="SPOJKA" />
+        <text name="rh_hud_clog_jam" text="ZABLOK." />
+        <text name="rh_hud_clog_clear" text="ČISTIT" />
+        <text name="rh_tut_clog_title" text="UCPÁNÍ KOMBAJNU" />
+        <text name="rh_tut_clog_msg" text="Dlouhé přetížení nebo vlhkost mohou ucpat podavač. Zastavte a podržte Pravý Shift + B pro zpětný chod (v Realistickém režimu čistěte pěšky přes Pravý Shift + C)." />
+        <text name="rh_setting_clog_slowdown_title" text="Auto-zpomalení při zahlcení (&gt;65%)" />
+        <text name="rh_setting_clog_slowdown_desc" text="Automaticky snižuje pojezdovou rychlost při zahlcení nad 65 %, aby se předešlo úplnému ucpání na 100 %." />
+        <text name="rh_speed_governor_mode_short" text="Režim regulátoru rychlosti" />
+        <text name="rh_speed_governor_mode_long" text="Určuje způsob, jakým omezovač rychlosti řídí kombajn: Adaptivní (Předvídavý) snímá až 9 m dopředu pro plynulou jízdu na všech strojích, nebo Podle úrovně stroje škáluje odezvu od reaktivního T1-T2 po předvídavý T3-T4." />
+        <text name="rh_speed_governor_predictive" text="Adaptivní (Předvídavý)" />
+        <text name="rh_speed_governor_tier_based" text="Podle úrovně stroje" />
+        <text name="rh_setting_weed_slowdown_title" text="Ochrana rychlosti v pleveli" />
+        <text name="rh_setting_weed_slowdown_desc" text="Jemně snižuje cílové zatížení motoru (až o -14 %) v hustém pleveli pro stabilní sklizeň." />
+        <text name="rh_clog_cab_prompt" text="Podrzte RShift+B pro zpetny chod" />
+        <text name="rh_clog_reversing_title" text="Zpetny chod cisteni..." />
+        <text name="rh_warn_detected_mod" text="Zjištěný mod(y): %s" />
+        <text name="rh_warn_modified_functions" text="Upravené funkce: %s" />
+        <text name="rh_moisture_source_title" text="Zdroj vlhkosti" />
+        <text name="rh_moisture_source_desc" text="Volí systém vlhkosti pro fyziku sklizně. Vestavěný (RH) používá 3vrstvý model (zrno, stéblo/rosa, půda) s mikroklimatem pole. Externí synchronizace načítá vlhkost zrna z kompatibilního zdroje." />
+        <text name="rh_moisture_source_native" text="Vestavěný (RH)" />
+        <text name="rh_moisture_source_external" text="Externí synchronizace" />
+        <text name="rh_probe_action_grain" text="Změřit vlhkost zrna (Podržet)" />
+        <text name="rh_probe_action_soil" text="Vzorek vlhkosti půdy (Podržet)" />
+        <text name="rh_probe_adv_dew" text="Silná rosa na slámě - neřežte" />
+        <text name="rh_probe_adv_optimal" text="Optimální vlhkost pro sklizeň" />
+        <text name="rh_probe_adv_tune" text="Vlhko - upravte rotor a síta" />
+        <text name="rh_probe_adv_wait" text="Příliš vlhké - počkejte na oschnutí" />
+        <text name="rh_probe_aim_crop" text="Zamiřte na porost, kombajn nebo vlek" />
+        <text name="rh_probe_fc_dry_at" text="Bezpečné v" />
+        <text name="rh_probe_fc_rain_soon" text="Brzy déšť" />
+        <text name="rh_probe_fc_raining" text="Prší" />
+        <text name="rh_probe_fc_ready" text="Připraveno ke sklizni" />
+        <text name="rh_probe_fc_slow_dry" text="Sušení &gt; 18 h" />
+        <text name="rh_probe_fc_wetting" text="Vlhkost stoupá" />
+        <text name="rh_probe_field_prefix" text="Pole" />
+        <text name="rh_probe_forecast_na" text="N/D" />
+        <text name="rh_probe_grain_function" text="Digitální vlhkoměr zrna pro stojící porosty, kombajny a přívěsy." />
+        <text name="rh_probe_grain_name" text="Vlhkoměr zrna" />
+        <text name="rh_probe_hud_grain_title" text="VLHKOMĚR ZRNA" />
+        <text name="rh_probe_hud_soil_title" text="SONDA VLHKOSTI PŮDY" />
+        <text name="rh_probe_lbl_dew" text="Sláma / Rosa" />
+        <text name="rh_probe_lbl_drag" text="Odpor radlice" />
+        <text name="rh_probe_lbl_limit" text="Limit &lt;=" />
+        <text name="rh_probe_lbl_range" text="Norma" />
+        <text name="rh_probe_lbl_micro" text="Mikroklima" />
+        <text name="rh_probe_lbl_window" text="Okno sklizně" />
+        <text name="rh_probe_micro_edge" text="Okraj pole" />
+        <text name="rh_probe_micro_hollow" text="Prohlubeň (vlhko)" />
+        <text name="rh_probe_micro_north" text="Severní svah" />
+        <text name="rh_probe_micro_open" text="Otevřené pole" />
+        <text name="rh_probe_micro_ridge" text="Hřeben (sucho)" />
+        <text name="rh_probe_micro_south" text="Jižní svah" />
+        <text name="rh_probe_no_crop" text="Žádná plodina nenalezena" />
+        <text name="rh_probe_soil_dry" text="Suchá pevná půda - snadná vyorávka" />
+        <text name="rh_probe_soil_function" text="Ruční sonda pro měření vlhkosti půdy (okopaniny) i vlhkosti řádků a balíků." />
+        <text name="rh_probe_soil_muddy" text="Blátivo! Vysoký odpor radlice a riziko ucpání" />
+        <text name="rh_probe_soil_name" text="Sonda vlhkosti půdy" />
+        <text name="rh_probe_soil_optimal" text="Optimální vlhkost půdy pro sklizeň okopanin" />
+        <text name="rh_probe_soil_sticky" text="Lepkavá půda - otevřete čisticí turbíny" />
+        <text name="rh_probe_soiltype_loam" text="Hlína" />
+        <text name="rh_probe_soiltype_loamy_sand" text="Hlinitý písek" />
+        <text name="rh_probe_soiltype_sandy_loam" text="Písčitá hlína" />
+        <text name="rh_probe_soiltype_silty_clay" text="Prachovitý jíl" />
+        <text name="rh_probe_topsoil" text="Vzorek ornice" />
+        <text name="rh_probe_use_soil_probe" text="Okopanina: použijte sondu vlhkosti půdy" />
+        <text name="rh_probe_dew_damp" text="Vlhko" />
+        <text name="rh_probe_dew_dry" text="Sucho" />
+        <text name="rh_probe_dew_heavy" text="Silná rosa" />
+        <text name="rh_probe_lbl_crop" text="Plodina" />
+        <text name="rh_probe_lbl_limit_trend" text="Limit / Trend" />
+        <text name="rh_probe_lbl_location" text="Místo" />
+        <text name="rh_probe_unit_grain" text="VLHKOST ZRNA" />
+        <text name="rh_probe_unit_soil" text="VLHKOST PŮDY" />
+        <text name="rh_diag_cln_high_air" text="SILNÝ VZDUCH / VYFUKOVÁNÍ" />
+        <text name="rh_diag_cln_low_air" text="SLABÝ VZDUCH / VRSTVA PLEV" />
+        <text name="rh_diag_cln_tight" text="TĚSNÁ SÍTA / PŘEPLNĚNÝ NÁVRAT" />
+        <text name="rh_diag_cln_wide" text="ŠIROKÁ SÍTA / NEČISTOTY V ZÁSOBNÍKU" />
+        <text name="rh_diag_optimal" text="OPTIMÁLNÍ" />
+        <text name="rh_diag_sep_over" text="PŘETOČENÍ / ZLOMKY ZRNA" />
+        <text name="rh_diag_sep_under" text="NEDOVYMLÁCENÍ / RIZIKO UCPÁNÍ" />
+        <text name="rh_diag_sep_wide" text="ŠIROKÁ MEZERA / NEDOVYMLÁCENO" />
+        <text name="rh_probe_badge_damp" text="VLHKO" />
+        <text name="rh_probe_badge_dry" text="SUCHO" />
+        <text name="rh_probe_badge_grain" text="ZRNO" />
+        <text name="rh_probe_badge_heavy_dew" text="SILNÁ ROSA" />
+        <text name="rh_probe_badge_muddy" text="BLÁTO" />
+        <text name="rh_probe_badge_optimal" text="OPTIMÁLNÍ" />
+        <text name="rh_probe_badge_soil" text="PŮDA" />
+        <text name="rh_probe_badge_soil_only" text="JEN PŮDA" />
+        <text name="rh_probe_badge_sticky" text="LEPKAVÉ" />
+        <text name="rh_probe_badge_too_wet" text="MOC MOKRO" />
+        <text name="rh_probe_src_bale" text="Balík" />
+        <text name="rh_probe_src_combine" text="KOMBAJN" />
+        <text name="rh_probe_src_trailer" text="VLEK" />
+        <text name="rh_probe_src_windrow" text="Řádek" />
+        <text name="rh_probe_unit_crop" text="VLHKOST PLODINY" />
+        <text name="rh_probe_unit_forage" text="VLHKOST SILÁŽE" />
+        <text name="rh_probe_unit_windrow" text="VLHKOST ŘÁDKU" />
+        <text name="rh_probe_unit_bale" text="VLHKOST BALÍKU" />
+        <text name="rh_probe_empty_container" text="Zásobník je prázdný" />
+        <text name="rh_probe_empty_hint" text="Uvnitř není žádné sklizené zrno k odběru vzorku" />
+        <text name="rh_probe_no_stored_data" text="Pro tento náklad není záznam vlhkosti" />
+        <text name="rh_tut_ext_moisture_title" text="ZJIŠTĚN EXTERNÍ MOD VLHKOSTI" />
+        <text name="rh_tut_ext_moisture_msg" text="V této hře je aktivní externí mod vlhkosti. Realistic Harvesting ve výchozím nastavení používá vlastní systém vlhkosti; chcete-li synchronizovat vlhkost zrna s externím modem, přepněte Zdroj vlhkosti na 'Externí synchronizace' v nastavení hry." />
+        <text name="rh_tut_quality_title" text="KVALITA ZRNA A TŘÍDY" />
+        <text name="rh_tut_quality_msg" text="Sklizené zrno, okopaniny, hrozny i olivy se hodnotí ve Třídách 1–4 (+5% / 0% / -8% / -16% při prodeji) a míchají se ve vozech a silech." />
+        <text name="rh_tut_strategies_title" text="PROPOJENÁ KALIBRACE A STRATEGIE" />
+        <text name="rh_tut_strategies_msg" text="Rotor/koš a ventilátor/síta se ovlivňují navzájem. Tier 3 zobrazuje tipy +/-; Tier 4 přidává strategie Rovnováha, Kvalita a Max. výkon s Auto-Trim." />
+        <text name="rh_tut_probe_title" text="SONDA VLHKOSTI A KVALITY" />
+        <text name="rh_tut_probe_msg" text="Držte levé tlačítko myši pro měření porostu, zásobníku, vleku, sila, půdy či řádku. Zrnařský měřič ukáže i Třídu, Příměsi % a Poškození %." />
+        <text name="rh_tut_overdry_title" text="RIZIKO PŘESUŠENÍ" />
+        <text name="rh_tut_overdry_msg" text="Vlhkost klesla pod bezpečnou mez! Přesušené zrno snáze praská a vypadává. Snižte otáčky rotoru nebo pootevřete koš v Shift+K." />
+        <text name="rh_tut_sticky_soil_title" text="LEPKAVÁ MOKRÁ PŮDA" />
+        <text name="rh_tut_sticky_soil_msg" text="Vlhká hlína se lepí na kořeny a snižuje Třídu kvality. Počkejte na sušší půdu nebo zvyšte ventilátor a válce." />
+        <text name="rh_tut_contract_tier_title" text="KONTRAKTNÍ KOMBAJN" />
+        <text name="rh_tut_contract_tier_msg" text="Půjčené kontraktní kombajny mají vlastní balíček elektroniky (Tier 1–4). Kontraktní zrno je chráněno před bonusy a pokutami." />
+        <text name="rh_indep_launch_short" text="Nezávislé spuštění žací lišty" />
+        <text name="rh_indep_launch_long" text="Odděluje zapnutí žací lišty od spuštění mlátičky kombajnu pro nezávislé ovládání." />
+        <text name="rh_probe_disabled_title" text="Systém vlhkosti vypnut" />
+        <text name="rh_probe_disabled_badge" text="VYP" />
+        <text name="rh_probe_disabled_hint" text="Zapněte simulaci vlhkosti v nastavení hry" />
+        <text name="rh_map_layer_crop" text="Povrchová vlhkost" />
+        <text name="rh_map_layer_soil" text="Vlhkost půdy" />
+        <text name="rh_map_crop_tier_1" text="Sucho / Příznivě" />
+        <text name="rh_map_crop_tier_2" text="Mírně" />
+        <text name="rh_map_crop_tier_3" text="Vlhko / Rosa" />
+        <text name="rh_map_crop_tier_4" text="Mokro" />
+        <text name="rh_map_crop_tier_5" text="Nasyceno" />
+        <text name="rh_map_soil_tier_1" text="Suchá půda" />
+        <text name="rh_map_soil_tier_2" text="Optimální půda" />
+        <text name="rh_map_soil_tier_3" text="Vlhká půda" />
+        <text name="rh_map_soil_tier_4" text="Lepkavá půda" />
+        <text name="rh_map_soil_tier_5" text="Bláto / Nasycená" />
+        <text name="rh_map_crop_hint" text="Zobrazuje povrchovou vlhkost polí z rosy, deště, terénního reliéfu a svahů." />
+        <text name="rh_map_soil_hint" text="Zobrazuje vlhkost ornice s ohledem na prohlubně a svahy." />
+        <text name="rh_map_status_ready" text="Mapa je aktuální" />
+        <text name="rh_map_status_updating" text="Aktualizace mapy... %d%%" />
+        <text name="rh_map_status_disabled" text="Simulace vlhkosti je vypnuta v nastavení hry." />
+        <text name="rh_map_status_external" text="Aktivní externí zdroj vlhkosti; mapa plodin zobrazuje nativní model." />
+        <text name="rh_map_btn_refresh" text="Obnovit mapu" />
+        <text name="rh_map_probe_tip" text="Pro přesná procenta v terénu použijte ruční vlhkoměr zrna nebo půdy." />
+        <text name="rh_map_cond_dry" text="Podmínky: Sucho a příznivo" />
+        <text name="rh_map_cond_drying" text="Podmínky: Aktivní prosychání" />
+        <text name="rh_map_cond_dew" text="Podmínky: Povrchová rosa" />
+        <text name="rh_map_cond_rain" text="Podmínky: Déšť / Zavlhčení" />
+        <text name="rh_map_status_no_fields" text="Nebyla zjištěna žádná data polí" />
+        <text name="rh_map_layer_fields" text="Moje pole" />
+        <text name="rh_map_fields_hint" text="Zobrazuje skutečné zoráné hranice polí, sloučená pole, vlastní parcely a aktivní zakázky." />
+        <text name="rh_map_fields_tip" text="Najeďte na zvýrazněné pole pro zobrazení skutečné plochy, čísel a plodin." />
+        <text name="rh_map_field_cat_single" text="Vlastní pole" />
+        <text name="rh_map_field_cat_merged" text="Sloučená pole" />
+        <text name="rh_map_field_cat_custom" text="Vlastní zorané pole" />
+        <text name="rh_map_field_cat_contract" text="Aktivní zakázka" />
+        <text name="rh_map_inspector_title" text="INSPEKTOR POLE" />
+        <text name="rh_map_field_summary_title" text="Přehled farmy" />
+        <text name="rh_map_fields_scanning" text="Skenování polí... %d%%" />
+        <text name="rh_map_fields_summary_line" text="%d polí (%d slouč.) | %s" />
+        <text name="rh_map_fields_hover_prompt" text="Najeďte na zvýrazněné pole pro zobrazení plochy a plodin." />
+        <text name="rh_map_field_custom_fmt" text="Vlastní pole #%d" />
+        <text name="rh_map_crop_state_ready" text="Zralé" />
+        <text name="rh_map_crop_state_growing" text="Roste" />
+        <text name="rh_map_crop_state_cut" text="Sklizeno" />
+        <text name="rh_map_crop_state_withered" text="Uschlé" />
+        <text name="rh_map_crop_state_bare" text="Zoráno / Prázdné" />
+        <text name="rh_map_status_initializing" text="Inicializace mapy..." />
+        <text name="rh_fields_contract_past" text="Ukončená zakázka" />
+        <text name="rh_status_ended" text="Ukončeno" />
+        <text name="rh_col_type" text="Typ" />
+        <text name="rh_fields_open_details" text="Otevřít pole" />
+        <text name="rh_fields_back_to_list" text="Zpět na seznam" />
+        <text name="rh_fields_crops_switcher" text="Plodiny:" />
+        <text name="rh_fields_card_straw" text="SLÁMA A VEDLEJŠÍ PRODUKTY" />
+        <text name="rh_fields_straw_status" text="Stav slámy" />
+        <text name="rh_fields_straw_revenue" text="Zisk ze slámy" />
+        <text name="rh_fields_straw_collected" text="Sebraná hmota" />
+        <text name="rh_fields_straw_pickup_area" text="Plocha sběru" />
+        <text name="rh_fields_straw_pickup_loss" text="Ztráty sběru" />
+        <text name="rh_fields_straw_state_collecting" text="Sbírá se" />
+        <text name="rh_fields_straw_state_collected" text="Sebráno" />
+        <text name="rh_fields_straw_state_not_collected" text="Nesebráno" />
+        <text name="rh_fields_straw_state_expected" text="Očekáváno" />
+        <text name="rh_fields_straw_state_none" text="Bez slámy" />
+        <text name="rh_fields_straw_inline" text="+Sláma %s" />
+        <text name="rh_fields_straw_badge_collected" text="Sláma" />
+        <text name="rh_fields_card_composition" text="SLOŽENÍ POLE" />
+        <text name="rh_fields_comp_type" text="Typ parcely" />
+        <text name="rh_fields_comp_merged" text="Sloučený blok (%d polí)" />
+        <text name="rh_fields_comp_single" text="Samostatné pole" />
+        <text name="rh_fields_comp_custom" text="Vlastnoručně zorané pole" />
+        <text name="rh_fields_comp_members" text="Zahrnutá pole mapy" />
+        <text name="rh_fields_comp_owner" text="Vlastnictví" />
+        <text name="rh_fields_ops_log_title" text="DENÍK OPERACÍ POLE" />
+        <text name="rh_fields_op_harvest" text="Sklizeň" />
+        <text name="rh_fields_op_straw" text="Sláma" />
+        <text name="rh_fields_no_ops" text="Pro tuto plodinu nejsou zaznamenány operace" />
+        <text name="rh_fields_margin_split" text="Plodina: %s  |  Sláma: %s" />
+        <text name="rh_fields_loss_short_speed" text="Rychlost" />
+        <text name="rh_fields_loss_short_settings" text="Nastavení" />
+        <text name="rh_fields_loss_short_moisture" text="Vlhkost" />
+        <text name="rh_fields_loss_short_wear" text="Opotřebení" />
+        <text name="rh_fields_loss_short_slope" text="Svah" />
+        <text name="rh_fields_all_crops" text="Všechny plodiny" />
+        <text name="rh_fields_more_crops_fmt" text="%s (+%d)" />
+        <text name="rh_fields_op_archived" text="Archiv" />
+        <text name="rh_fields_no_season_data" text="V této sezóně nejsou žádná data" />
+        <text name="rh_hud_clog_rev" text="ZPĚT" />
+        <text name="rh_status_parked_offbase" text="Zaparkováno" />
+        <text name="rh_status_idle_offbase" text="Volnoběh" />
+        <text name="rh_probe_badge_overdry" text="PŘESUŠENO" />
+        <text name="rh_probe_badge_frozen" text="ZMRZLÁ" />
+        <text name="rh_probe_adv_overdry" text="Přesušeno! Riziko výdrolu a drcení - snižte rotor/ventilátor nebo počkejte na rosu" />
+        <text name="rh_probe_soil_overdry" text="Přeschlá půda - tvrdé hroudy zvyšují odpor a lámou kořeny" />
+        <text name="rh_probe_soil_frozen" text="Zmrzlá půda! Vysoký odpor a vážné riziko poškození" />
+        <text name="rh_probe_fc_overdry" text="Přesušeno - počkejte na rosu" />
+        <text name="rh_probe_fc_frozen" text="Zmrzlé - počkejte na oblevu" />
+        <text name="rh_probe_fc_safe_at" text="Optimální v" />
+        <text name="rh_map_cond_overdry" text="Podmínky: Sucho / Přesušení" />
+        <text name="rh_map_cond_frozen" text="Podmínky: Mráz / Zmrzlá půda" />
+        <text name="rh_setting_tier_prog_title" text="Progrese senzorů" />
+        <text name="rh_setting_tier_prog_desc" text="Určuje, zda úrovně elektroniky odemykají senzory HUD (Realistická: T2 ztráty a včasné ucpání, T3 vlhkost, výnos, průtok a plevel), nebo zda je HUD vždy viditelný (Volná telemetrie)." />
+        <text name="rh_setting_tier_prog_realistic" text="Realistická progrese" />
+        <text name="rh_setting_tier_prog_free" text="Volná telemetrie" />
+        <text name="rh_ui_auto_trim_label" text="Auto-Trim" />
+        <text name="rh_ui_anti_slug_label" text="Anti-Slug" />
+        <text name="rh_oem_tab_run" text="Sklizeň" />
+        <text name="rh_oem_tab_settings" text="Nastav." />
+        <text name="rh_oem_tab_systems" text="Systémy" />
+        <text name="rh_oem_tab_profiles" text="Profily" />
+        <text name="rh_oem_field" text="Pole" />
+        <text name="rh_oem_no_field" text="Pole --" />
+        <text name="rh_oem_crop" text="Plodina" />
+        <text name="rh_oem_quick_settings" text="Aktuální nastavení" />
+        <text name="rh_oem_edit" text="Upravit &gt;" />
+        <text name="rh_oem_straw" text="Sláma" />
+        <text name="rh_oem_chopper" text="Drtič" />
+        <text name="rh_oem_windrow" text="Řádek (0 HP)" />
+        <text name="rh_oem_speed_limit" text="Rychlost / Max." />
+        <text name="rh_oem_speed_eff" text="Ef. rychl." />
+        <text name="rh_oem_clogging" text="Ucpání" />
+        <text name="rh_oem_reversing" text="Zpět..." />
+        <text name="rh_oem_reverse_btn" text="Zpětný chod čištění (RShift+B)" />
+        <text name="rh_oem_trailer_direct" text="Přímý výsyp do vozu" />
+        <text name="rh_oem_bale" text="Balík" />
+        <text name="rh_oem_tank" text="Zásobník" />
+        <text name="rh_oem_tank_na" text="Bez zásobníku" />
+        <text name="rh_oem_preset_custom" text="Ručně" />
+        <text name="rh_oem_preset_factory" text="Tovární" />
+        <text name="rh_oem_change" text="Seznam" />
+        <text name="rh_oem_dew" text="Rosa" />
+        <text name="rh_oem_soil" text="Půda" />
+        <text name="rh_oem_air" text="Vzduch" />
+        <text name="rh_oem_dry_idx" text="Suchost" />
+        <text name="rh_oem_frost" text="Mráz" />
+        <text name="rh_oem_monitor_work" text="Monitor práce" />
+        <text name="rh_oem_monitor_loss" text="Monitor ztrát" />
+        <text name="rh_oem_req_t2" text="Vyžaduje Úr. 2" />
+        <text name="rh_oem_lbl_cal" text="Kal" />
+        <text name="rh_oem_lbl_env" text="Okolí" />
+        <text name="rh_oem_lbl_wear" text="Opotř" />
+        <text name="rh_oem_lbl_load" text="Zat" />
+        <text name="rh_oem_sep_label" text="Separace" />
+        <text name="rh_oem_cln_label" text="Čištění" />
+        <text name="rh_oem_wet_cap" text="Vlhko!" />
+        <text name="rh_oem_manual" text="RUČNÍ" />
+        <text name="rh_oem_moisture_3layer" text="Vlhkost a počasí (3 vrstvy)" />
+        <text name="rh_oem_window" text="Škála vlhkosti" />
+        <text name="rh_oem_opt_short" text="Opt." />
+        <text name="rh_oem_forecast_18h" text="Předpověď 18 h" />
+        <text name="rh_oem_fc_unavailable" text="Bez předpovědi" />
+        <text name="rh_oem_fc_optimal" text="Připraveno ke sklizni" />
+        <text name="rh_oem_fc_raining" text="Prší" />
+        <text name="rh_oem_fc_rain_in" text="Déšť za" />
+        <text name="rh_oem_power_balance" text="Bilance výkonu" />
+        <text name="rh_oem_p_base" text="Základ" />
+        <text name="rh_oem_p_hdr" text="Lišta" />
+        <text name="rh_oem_field_mech" text="Svah, plevel a opotřebení" />
+        <text name="rh_oem_roll_pitch" text="Náklon / Sklon" />
+        <text name="rh_oem_wear_cutter" text="Opotř. lišty" />
+        <text name="rh_oem_wear_thresher" text="Opotř. mlátičky" />
+        <text name="rh_oem_wear_unit" text="Opotř. jednotky" />
+        <text name="rh_oem_filter_all" text="Všechny" />
+        <text name="rh_oem_filter_crop" text="Aktuální plodina" />
+        <text name="rh_oem_no_profiles" text="Zatím žádné uložené profily." />
+        <text name="rh_oem_load" text="Načíst" />
+        <text name="rh_oem_update" text="Aktual." />
+        <text name="rh_oem_lock_t3_title" text="Vyžadován balíček Telemetrie (Úroveň 3)" />
+        <text name="rh_oem_lock_t3_desc" text="Vylepšete v dílně pro 3-vrstvou vlhkost, 18h předpověď a výkon." />
+        <text name="rh_oem_proc_grain" text="Výmlat" />
+        <text name="rh_oem_proc_forage" text="Řezání" />
+        <text name="rh_oem_proc_root" text="Separace" />
+        <text name="rh_oem_proc_cotton" text="Vřetena" />
+        <text name="rh_oem_proc_grape" text="Setřásání" />
+        <text name="rh_oem_proc_olive" text="Beatry" />
+        <text name="rh_oem_status_opt" text="OPTIMÁLNÍ" />
+        <text name="rh_oem_status_frozen" text="ZMRZLÁ" />
+        <text name="rh_oem_status_mud" text="BLÁTO" />
+        <text name="rh_oem_status_wet" text="MOKRÉ" />
+        <text name="rh_oem_status_sticky" text="LEPKAVÉ" />
+        <text name="rh_oem_status_damp" text="VLHKÉ" />
+        <text name="rh_oem_status_clods" text="HROUDY" />
+        <text name="rh_oem_status_dry" text="PŘESUŠENÉ" />
+        <text name="rh_finance_quality_bonus" text="Příplatek za kvalitu zrna" />
+        <text name="rh_finance_quality_penalty" text="Srážka za kvalitu zrna" />
+        <text name="rh_elevator_receipt_bonus" text="%s — %s (+%d%%, +%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_standard" text="%s — %s (0%%) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_elevator_receipt_penalty" text="%s — %s (%d%%, -%s) | %s %.1f%% · %s %.1f%%" />
+        <text name="rh_probe_lbl_grade" text="Třída kvality" />
+        <text name="rh_quality_analytics_title" text="Sezónní kvalita sklizně a vliv výkupu" />
+        <text name="rh_quality_elevator_impact" text="Příplatek / srážka ve výkupu" />
+        <text name="rh_quality_graded_sales" text="%d hodnocených dodávek" />
+        <text name="rh_ui_btn_factory" text="Tovární" />
+        <text name="rh_oem_badge_factory" text="TOVÁRNA" />
+        <text name="rh_oem_base_tick" text="Základ" />
+        <text name="rh_oem_advisor_t3" text="Poradce [T3]" />
+        <text name="rh_adv_optimal" text="Nastavení vyvážené pro toto pole" />
+        <text name="rh_adv_fan_up" text="Plevy/nečistoty: zvýšit ventilátor" />
+        <text name="rh_adv_fan_dn" text="Ztráty odfukem: snížit ventilátor" />
+        <text name="rh_adv_rot_up" text="Nedovymlat: zvýšit rotor" />
+        <text name="rh_adv_rot_dn" text="Prasklé zrno: snížit rotor" />
+        <text name="rh_adv_conc_up" text="Poškození zrna: otevřít koš" />
+        <text name="rh_adv_conc_dn" text="Nevymlácené klasy: přivřít koš" />
+        <text name="rh_adv_up_open" text="Ztráty síta: otevřít horní" />
+        <text name="rh_adv_up_close" text="Vysoký vrat: přivřít horní" />
+        <text name="rh_adv_lo_open" text="Vysoký vrat: otevřít dolní" />
+        <text name="rh_adv_lo_close" text="Nečistoty: přivřít dolní" />
+        <text name="rh_adv_root_fan_up" text="Hodně hlíny: zvýšit ofuk" />
+        <text name="rh_adv_root_fan_dn" text="Vysoké ztráty: snížit ofuk" />
+        <text name="rh_adv_root_rot_up" text="Špinavé hlízy: zrychlit válce" />
+        <text name="rh_adv_root_rot_dn" text="Poškození: zpomalit válce" />
+        <text name="rh_adv_root_fdr_up" text="Zvýšit průtok podavače" />
+        <text name="rh_adv_root_fdr_dn" text="Snížit rychlost podavače" />
+        <text name="rh_adv_spec_rot_up" text="Nesesbírané plody: zvýšit setřásání" />
+        <text name="rh_adv_spec_rot_dn" text="Pomačkané plody: snížit setřásání" />
+        <text name="rh_adv_spec_fan_up" text="Hodně listí: zvýšit odsávání" />
+        <text name="rh_adv_spec_fan_dn" text="Ztráta plodů: snížit ventilátor" />
+        <text name="rh_adv_spec_fdr_up" text="Zrychlit dopravník" />
+        <text name="rh_adv_spec_fdr_dn" text="Zpomalit dopravník" />
+        <text name="rh_adv_forage_up" text="Zvýšit rychlost pro biomasu" />
+        <text name="rh_adv_forage_dn" text="Snížit rychlost pro úsporu výkonu" />
+        <text name="rh_probe_err_use_soil_probe" text="Okopaniny: použijte sondu vlhkosti půdy" />
+        <text name="rh_probe_adv_root_ok" text="Čistá fůra v normě" />
+        <text name="rh_probe_adv_root_dirt" text="Hodně hlíny: zvýšit ofuk / válce" />
+        <text name="rh_probe_adv_root_bruise" text="Velké otlaky: zpomalit válce" />
+        <text name="rh_probe_adv_root_mixed" text="Zkontrolujte ofuk a otáčky válců" />
+        <text name="rh_probe_lbl_temp" text="Teplota" />
+        <text name="rh_probe_lbl_soil_type" text="Typ půdy" />
+        <text name="rh_probe_scanning" text="MĚŘENÍ..." />
     </texts>
 </l10n>
