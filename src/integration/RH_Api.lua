@@ -1348,7 +1348,7 @@ function RH_Api.getProviderWearAmount(vehicle)
         return nil
     end
     local wearAmount = RH_Api.getWearProviderValue("getWearAmount", vehicle)
-    if wearAmount == nil then
+    if type(wearAmount) ~= "number" or wearAmount ~= wearAmount then
         return nil
     end
     return math.max(0.0, math.min(1.0, wearAmount))

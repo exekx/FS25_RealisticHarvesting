@@ -1,6 +1,6 @@
 # Realistic Harvesting — Farming Simulator 25
 
-[![Version](https://img.shields.io/badge/version-1.6.6.0-brightgreen?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Version](https://img.shields.io/badge/version-1.6.6.1-brightgreen?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![FS25](https://img.shields.io/badge/FS25-Compatible-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 [![Multiplayer](https://img.shields.io/badge/Multiplayer-Supported-brightgreen?style=for-the-badge&logo=users)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![License](https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge&logo=gnu)](LICENSE)
@@ -44,7 +44,7 @@ When engine demand climbs toward capacity, the speed governor smoothly regulates
 
 ---
 
-### 🌟 Key Feature Highlights (v1.6.6.0)
+### 🌟 Key Feature Highlights (v1.6.6.1)
 
 - **Coupled 2-Stage Calibration Physics & 4-Tab OEM Terminal (`Right Shift + K`):** Asymmetric separation/cleaning & **tailings return load** physics across `grain`, `root`, `grape`/`olive`, `forage`, and `cotton` — replacing artificial green slider boxes with genuine directional trade-offs and subtle factory **`Base`** ticks inside a unified **4-tab OEM Terminal** (`Harvest` / `Settings` / `Systems` / `Profiles`), complete with built-in read-only **`FACTORY`** presets, `Factory` reset, Tier 3+ live directional **`+`/`-` Advisor**, Tier 4 **Harvest Strategies** (`Balanced` / `Quality` / `Max Output`), optional **`Auto-Trim`** & **`Anti-Slug`**, and one-click **`AUTO-TUNE`**.
 - **End-to-End Crop Quality & Elevator Grading (`Class 1`–`4`):** Volume-weighted tracking of Trash / Dirt Tare / Leaves, Cracked / Bruised %, and Moisture from combine hoppers through trailers, farm silos/extensions, trains, and selling stations (`+5%` / `0%` / `-8%` / `-16%` price modifiers in `Full (Pricing)` mode, plus `Analytics Only` and `Off`). Protected by 3-layer contract shielding and zero double-penalization with external moisture providers.

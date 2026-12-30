@@ -176,7 +176,7 @@ end
 function RH_SettingsManager:loadSettings(settingsObject)
     self:loadServerSettings(settingsObject)
 
-    if g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
+    if g_dedicatedServer == nil and g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
         self:loadClientSettings(settingsObject)
     end
 end
@@ -292,7 +292,7 @@ function RH_SettingsManager:saveSettings(settingsObject)
         self:saveServerSettings(settingsObject)
     end
 
-    if g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
+    if g_dedicatedServer == nil and g_currentMission and g_currentMission.getIsClient and g_currentMission:getIsClient() then
         self:saveClientSettings(settingsObject)
     end
 end

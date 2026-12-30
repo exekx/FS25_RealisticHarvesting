@@ -1,6 +1,6 @@
 # 🗺️ Realistic Harvesting — Development Roadmap
 
-[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.6.0-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
+[![Latest Stable](https://img.shields.io/badge/latest_stable_(main)-v1.6.6.1-green?style=for-the-badge&logo=github)](https://github.com/exekx/FS25_RealisticHarvesting)
 [![Platform](https://img.shields.io/badge/Platform-FS25_%2F_GIANTS_Engine_10-blue?style=for-the-badge&logo=farming-simulator)](https://www.farming-simulator.com/)
 
 > **Help shape the future of Realistic Harvesting!**
@@ -18,7 +18,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 | Stage | Scope / Version | Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **Released (`main`)** | `v1.0.0.0` → `v1.6.6.0` (`2026-01-19` – `2026-12-30`) | Core load physics, coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), clogging & reverse visuals, 3-layer moisture, hold-to-measure 3D probes, GPU LUT `RH Map`, Field Dossier, 3D gyroscope, pure `RH_*` architecture & 27 languages | ✅ Released |
+| **Released (`main`)** | `v1.0.0.0` → `v1.6.6.1` (`2026-01-19` – `2026-12-31`) | Core load physics, coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), clogging & reverse visuals, 3-layer moisture, hold-to-measure 3D probes, GPU LUT `RH Map`, Field Dossier, 3D gyroscope, pure `RH_*` architecture, wear-provider display API, DS isolation & 27 languages | ✅ Released |
 | **Planned — Short-Term** | `v1.6.6+` (Moisture Phase 2 — Remaining) | Tree-line / forest-belt shade microclimate scanner & extended moisture analytics in `Shift+J` | 📋 Planned |
 | **Planned — Mid-Term** | `v1.6.6+ / v1.7.0` (Visual Harvest Audit) | Spatial pass recording (`.grle`) & `Shift+J` gradient audit maps for loss, overload, speed drops & incident pins | 📋 Planned |
 | **Planned — Major** | `v1.7.0+` (Profiles & Sieve Leveling) | Internal 3D/4D self-leveling shoe detection for rigid combines & brand/model flow curves | 🔮 Planned |
@@ -55,7 +55,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 
 ---
 
-## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.6.0`)
+## ✅ Complete Released Version History (`v1.0.0.0` → `v1.6.6.1`)
 
 ### Development Eras Summary
 
@@ -65,7 +65,7 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 | **Era 2** | `v1.4.0.0` – `v1.5.4.1` | Mar – Sep 2026 | `Shift+K` Calibration Terminal, 4 electronics tiers, ASABE power-balance model, NEXAT & 27-language handbook |
 | **Era 3** | `v1.6.0.0` – `v1.6.4.3` | Sep – Oct 2026 | `Shift+J` Harvest Records, fleet/field ledger, diurnal moisture, native `rhm_Cutter` spec & root/specialty crops |
 | **Era 4** | `v1.6.5.0` – `v1.6.5.5` | Nov – Dec 2026 | Wear provider API, tablet redesign, biomass physics, clogging, 3-layer moisture, 3D probes, `RH Map`, Field Dossier, 3D gyroscope & DS weather/HUD hotfix |
-| **Era 5** | `v1.6.6.0` | Dec 2026 | Coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), External Moisture API, GPU LUT `RH Map`, reverse animations/visuals & pure `RH_*` architecture |
+| **Era 5** | `v1.6.6.0` – `v1.6.6.1` | Dec 2026 | Coupled 2-stage calibration, 4-tab OEM Terminal, Crop Quality & Elevator Grading (`Class 1–4`), External Moisture API, GPU LUT `RH Map`, reverse animations/visuals, pure `RH_*` architecture, DS `allocReg` hotfix & `getWearAmount` API |
 
 ---
 
@@ -190,6 +190,10 @@ Realistic Harvesting transforms combine harvesters, forage harvesters, root harv
 ---
 
 ### Era 5 — Coupled Physics, Grain Quality, OEM Terminal & Pure RH Architecture (Dec 2026)
+
+#### `v1.6.6.1` *(2026-12-31)*
+- [x] **Dedicated Server & High-Res Map `allocReg` Hotfix (`#95`):** Enforced strict `g_dedicatedServer == nil` isolation across all client-only UI/HUD/map paths and added `getDensityMapSize()` `<= 4x` ratio guarding for `RH_MoistureMap` `groundTypeFilter` (eliminating `Error in allocReg` / `TiledBitmapOperationCompiler failed` on `16384x16384` maps & Low graphics).
+- [x] **Wear Provider Display API (PR `#96`):** Added optional `getWearAmount(vehicle)` (`0..1`) callback in `RH_Api.registerWearProvider` and `RH_Api.getProviderWearAmount(vehicle)` (with `number`/`NaN` validation) wired into OEM Terminal, `Shift+J` Fleet/Trip pages, and `RH_Diagnostics`.
 
 #### `v1.6.6.0` *(2026-12-30)*
 - [x] **Coupled 2-Stage Asymmetric Threshing & Tailings Return (`0–100%`):** Directional separation/cleaning/tailings trade-offs, subtle factory `Base` ticks (static green slider boxes removed), read-only `[FACTORY]` presets, `Factory` reset, and unified 4-tab OEM Terminal (`Harvest` / `Settings` / `Systems` / `Profiles`) with Tier 3+ live `+/-` Advisor (legacy Classic Tablet renderer & `terminalStyle` removed).

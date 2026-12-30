@@ -568,8 +568,15 @@ function RH_MoistureMap:ensureInitialized()
 
             self.surfaceModifier = DensityMapModifier.new(self.surfaceBitMap, 0, RH_MoistureMap.STATIC_BITS, terrainNode)
             self.soilModifier = DensityMapModifier.new(self.soilBitMap, 0, RH_MoistureMap.STATIC_BITS, terrainNode)
-            self.groundTypeFilter = DensityMapFilter.new(self.groundTypeMapId, groundTypeFirstCh, groundTypeNumCh)
-            self.groundTypeFilter:setValueCompareParams(DensityValueCompareType.GREATER, 0)
+            -- Avoid GIANTS Engine 10 TiledBitmapOperationCompiler allocReg overflow when filter resolution > 4x target BitVectorMap (e.g. 16384/2048 or 8192/1024).
+            local groundMapSize = (getDensityMapSize ~= nil and self.groundTypeMapId ~= nil) and getDensityMapSize(self.groundTypeMapId) or 0
+            self.groundMapResolution = groundMapSize
+            if groundMapSize == 0 or groundMapSize <= (self.bitMapResolution * 4) then
+                self.groundTypeFilter = DensityMapFilter.new(self.groundTypeMapId, groundTypeFirstCh, groundTypeNumCh)
+                self.groundTypeFilter:setValueCompareParams(DensityValueCompareType.GREATER, 0)
+            else
+                self.groundTypeFilter = nil
+            end
             self.visOverlay = createDensityMapVisualizationOverlay("rhMoistureVis", visRes, visRes)
 
             self.fieldsBitMap = createBitVectorMap("rhFieldsVisMap")
@@ -918,8 +925,9 @@ function RH_MoistureMap:bakeRowChunk(iz, ixStart, ixEnd)
     local cEnd = ixEnd or gridSize
 
     if self.useNativeOverlay then
-        -- Clip static spatial anomaly at full visResolution with groundTypeFilter (skip purely non-field cells)
+        -- Clip static spatial anomaly with groundTypeFilter when safe (<= 4x ratio), otherwise strictly by cell center
         local halfCell = cellSize * 0.52
+        local useFilter = (self.groundTypeFilter ~= nil)
         for ix = cStart, cEnd - 1 do
             local wxCenter = -halfSize + (ix + 0.5) * cellSize
             local onField = isFieldGroundAt(self, wxCenter, wzCenter)
@@ -928,11 +936,15 @@ function RH_MoistureMap:bakeRowChunk(iz, ixStart, ixEnd)
                 self._bakeSoilCells = self._bakeSoilCells + 1
             end
 
-            if onField
-                or isFieldGroundAt(self, wxCenter - halfCell, wzCenter - halfCell)
-                or isFieldGroundAt(self, wxCenter + halfCell, wzCenter - halfCell)
-                or isFieldGroundAt(self, wxCenter - halfCell, wzCenter + halfCell)
-                or isFieldGroundAt(self, wxCenter + halfCell, wzCenter + halfCell) then
+            local includeCell = onField
+            if (not includeCell) and useFilter then
+                includeCell = isFieldGroundAt(self, wxCenter - halfCell, wzCenter - halfCell)
+                    or isFieldGroundAt(self, wxCenter + halfCell, wzCenter - halfCell)
+                    or isFieldGroundAt(self, wxCenter - halfCell, wzCenter + halfCell)
+                    or isFieldGroundAt(self, wxCenter + halfCell, wzCenter + halfCell)
+            end
+
+            if includeCell then
                 local relief, northSlope, soilTex, h0 = self:sampleCoarseBilinear(moistureSys, wxCenter, wzCenter, false)
                 local elevDelta = getElevDelta(self, h0)
                 local spotNoise = moistureSys:sampleSpatialNoise(wxCenter, wzCenter)
@@ -1337,7 +1349,7 @@ function RH_MoistureMap:ensureUpToDate(layer, forceRebuild)
 end
 
 function RH_MoistureMap:update(dt)
-    if g_currentMission == nil or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission:getIsClient() then
         return
     end
 
@@ -1538,7 +1550,7 @@ function RH_MoistureMap:finishBake()
 end
 
 function RH_MoistureMap:prewarmOnMissionLoad()
-    if g_currentMission == nil or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission:getIsClient() then
         return
     end
     if not self:ensureInitialized() then

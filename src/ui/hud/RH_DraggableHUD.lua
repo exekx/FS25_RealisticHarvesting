@@ -442,7 +442,7 @@ function RH_DraggableHUD:drawDockSnapPlaceholder(dockX, dockY, dockW, dockH)
 end
 
 function RH_DraggableHUD:isVisible()
-    if not (g_currentMission and g_currentMission:getIsClient()) then
+    if g_dedicatedServer ~= nil or not (g_currentMission and g_currentMission:getIsClient()) then
         return false
     end
     if not (self.settings and self.settings.showHUD) then

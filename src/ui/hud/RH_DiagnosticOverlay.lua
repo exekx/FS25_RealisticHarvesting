@@ -18,7 +18,7 @@ end
 -- ============================================================================
 
 function RH_DiagnosticTool:ensureOverlay()
-    if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
         return nil
     end
     if self.pixelOverlay == nil then

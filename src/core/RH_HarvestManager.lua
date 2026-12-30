@@ -8,6 +8,12 @@ RH_RealisticHarvestManager = {}
 RH_HarvestManager = RH_RealisticHarvestManager
 local RealisticHarvestManager_mt = Class(RH_RealisticHarvestManager)
 
+-- EN: Returns true only on instances with a local render/UI client (never headless Dedicated Server).
+-- UA: Повертає true лише за наявності локального графічного клієнта (ніколи на Dedicated Server).
+local function isRenderClient(mission)
+    return g_dedicatedServer == nil and mission ~= nil and mission.getIsClient ~= nil and mission:getIsClient()
+end
+
 -- EN: Initializes all mod subsystems: settings, UI, HUD, calibration GUI, and console commands.
 --     Creates the HUD and settings UI only on the game client (not dedicated server).
 -- UA: Ініціалізує всі підсистеми мода: налаштування, UI, HUD, GUI калібрування і консольні команди.
@@ -33,7 +39,7 @@ function RH_RealisticHarvestManager.new(mission, modDirectory, modName)
 
     -- EN: Multi-layer settings hooking to guarantee reliable injection into the game settings menu.
     -- UA: Багаторівневе підключення до налаштувань для надійної ін'єкції в меню гри.
-    if mission:getIsClient() and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
+    if isRenderClient(mission) and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
         RH_SettingsUI.installMenuHooks()
     end
 
@@ -72,7 +78,7 @@ function RH_RealisticHarvestManager.new(mission, modDirectory, modName)
 
     -- EN: Create the draggable HUD overlay (client only, handles display of live data).
     -- UA: Створюємо перетягуваний HUD (тільки клієнт, відображає живі дані).
-    if mission:getIsClient() then
+    if isRenderClient(mission) then
         if RH_MoistureMap then
             self.moistureMap = RH_MoistureMap.new()
         end
@@ -96,7 +102,7 @@ function RH_RealisticHarvestManager.new(mission, modDirectory, modName)
 
     -- EN: Create the visual calibration GUI (client only, for manual settings adjustment).
     -- UA: Створюємо візуальний GUI калібрування (тільки клієнт, для ручного регулювання).
-    if mission:getIsClient() then
+    if isRenderClient(mission) then
         self.clogClearHUD:initOverlay()
         self.calibrationGUI = RH_CombineTerminalController.new(modDirectory)
         self:registerGlobalActionEvents()
@@ -129,7 +135,7 @@ end
 -- EN: Toggles interactive mouse cursor mode for HUD interaction and camera suspension.
 -- UA: Перемикає режим інтерактивного курсора миші для взаємодії з HUD та призупинення камери.
 function RH_RealisticHarvestManager:toggleMouseCursor(vehicle)
-    if not self.mission or not self.mission:getIsClient() then return end
+    if not isRenderClient(self.mission) then return end
 
     -- If calibration tablet is open, cursor is already active and managed by it
     if self.calibrationGUI and self.calibrationGUI.isOpen then
@@ -149,7 +155,7 @@ end
 -- EN: Sets cursor visibility state and freezes or restores vehicle camera rotation.
 -- UA: Встановлює стан видимості курсора та заморожує або відновлює обертання камери.
 function RH_RealisticHarvestManager:setMouseCursorVisible(visible, vehicle)
-    if not self.mission or not self.mission:getIsClient() then return end
+    if not isRenderClient(self.mission) then return end
 
     local targetVehicle = vehicle or self:getControlledVehicle()
     self.isCursorVisible = visible == true
@@ -189,7 +195,7 @@ end
 ---EN: Registers global action events for the on-foot player context and general mission lifecycle.
 ---UA: Реєструє глобальні події дій для контексту пішого гравця та життєвого циклу місії.
 function RH_RealisticHarvestManager:registerGlobalActionEvents()
-    if not (self.mission and self.mission:getIsClient()) then
+    if not isRenderClient(self.mission) then
         return
     end
 
@@ -263,7 +269,7 @@ function RH_RealisticHarvestManager:registerGlobalActionEvents()
                 function(mission)
                     local mgr = g_realisticHarvestManager
                     if mgr == nil then return end
-                    if not (mission and mission:getIsClient()) then return end
+                    if not isRenderClient(mission) then return end
                     if not (g_inputBinding and InputAction and InputAction.RH_OPEN_HARVEST_MENU) then
                         return
                     end
@@ -337,7 +343,7 @@ end
 -- EN: Loads GUI profiles and XML frames for the native TabbedMenu harvest history dialog.
 -- UA: Завантажує профілі та XML-фрейми для нативного діалогу журналу врожаю (TabbedMenu).
 function RH_RealisticHarvestManager:loadHarvestHistoryGUI()
-    if not (g_gui and self.mission and self.mission:getIsClient()) then return end
+    if not (g_gui and isRenderClient(self.mission)) then return end
 
     g_gui:loadProfiles(self.modDirectory .. "src/ui/history/RH_GuiProfiles.xml")
 
@@ -385,7 +391,7 @@ end
 -- EN: Called after the mission finishes loading. Initializes HUD overlay assets (textures, positions).
 -- UA: Викликається після завершення завантаження місії. Ініціалізує ресурси HUD (текстури, позиції).
 function RH_RealisticHarvestManager:onMissionLoaded()
-    if self.mission and self.mission:getIsClient() and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
+    if isRenderClient(self.mission) and RH_SettingsUI and RH_SettingsUI.installMenuHooks then
         RH_SettingsUI.installMenuHooks()
     end
     if self.mission:getIsServer() and self.harvestTracker then
@@ -393,7 +399,7 @@ function RH_RealisticHarvestManager:onMissionLoaded()
         g_messageCenter:subscribe(MessageType.VEHICLE_REMOVED, self.harvestTracker.onVehiclesChanged, self.harvestTracker)
     end
 
-    if self.mission and self.mission:getIsClient() then
+    if isRenderClient(self.mission) then
         RH_SettingsUI.inject(self.settings)
         RH_SettingsUI.refreshUI(self.settings)
     end
@@ -408,7 +414,7 @@ function RH_RealisticHarvestManager:onMissionLoaded()
         self.hud:load()
     end
 
-    if self.mission and self.mission:getIsClient() then
+    if isRenderClient(self.mission) then
         self:loadHarvestHistoryGUI()
         self:registerGlobalActionEvents()
     end
@@ -476,7 +482,7 @@ function RH_RealisticHarvestManager:update(dt)
     end
 
     if RH_ModCompatibility and RH_ModCompatibility.updateRuntimeChecks then
-        RH_ModCompatibility.updateRuntimeChecks(self, dt, self.mission and self.mission:getIsClient())
+        RH_ModCompatibility.updateRuntimeChecks(self, dt, isRenderClient(self.mission))
     end
 
     -- EN: Server-side tracker ticks to broadcast stats to clients
@@ -494,7 +500,7 @@ function RH_RealisticHarvestManager:update(dt)
 
     -- EN: Dedicated servers have no local client, HUD or UI. Skip client updates.
     -- UA: Виділені сервери не мають локального клієнта, HUD або UI. Пропускаємо клієнтські оновлення.
-    if not self.mission:getIsClient() then
+    if not isRenderClient(self.mission) then
         return
     end
 
@@ -607,7 +613,7 @@ end
 -- EN: Draws the telemetry HUD inside the base game HUD layer so external vehicle HUDs and dropdowns render on top.
 -- UA: Малює телеметричний HUD на базовому шарі HUD гри, щоб зовнішні HUD та випадаючі списки рендерилися поверх нього.
 function RH_RealisticHarvestManager:drawHUDLayer()
-    if not (self.mission and self.mission:getIsClient()) then
+    if not isRenderClient(self.mission) then
         return
     end
     if not (self.hud and self.lastActiveCombine and self.settings and self.settings.showHUD) then
@@ -641,7 +647,7 @@ function RH_RealisticHarvestManager:draw()
     local hudLayerDrawn = (self._hudLayerDrawn == true)
     self._hudLayerDrawn = false
 
-    if not self.mission:getIsClient() then
+    if not isRenderClient(self.mission) then
         return
     end
 
@@ -752,7 +758,7 @@ end
 -- UA: Направляє події миші спочатку до GUI калібрування, а потім до HUD (для перетягування).
 --     GUI отримує пріоритет, щоб перехоплювати події до HUD.
 function RH_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button)
-    if not self.mission:getIsClient() then
+    if not isRenderClient(self.mission) then
         return false
     end
 
@@ -813,7 +819,7 @@ function RH_RealisticHarvestManager:mouseEvent(posX, posY, isDown, isUp, button)
 end
 
 function RH_RealisticHarvestManager:shouldSuppressPauseMenu()
-    if not (self.mission and self.mission:getIsClient()) then
+    if not isRenderClient(self.mission) then
         return false
     end
     local now = g_time or 0
@@ -861,7 +867,7 @@ end
 -- EN: Key event handler. Allows pressing ESC to cleanly close calibration GUI.
 -- UA: Обробник подій клавіатури. Дозволяє клавішею ESC чисто закривати GUI калібрування.
 function RH_RealisticHarvestManager:keyEvent(unicode, sym, modifier, isDown)
-    if not (self.mission and self.mission:getIsClient()) then
+    if not isRenderClient(self.mission) then
         return false
     end
     if sym == Input.KEY_esc and not isDown and self._escBlockActive == true then

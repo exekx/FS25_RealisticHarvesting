@@ -1231,7 +1231,7 @@ function RH_FieldScanner:getClientComponentByFieldId(farmId, fieldId)
 end
 
 function RH_FieldScanner:ensureClientFarmOverview(farmId, forceRebuild)
-    if g_currentMission == nil or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission:getIsClient() then
         return
     end
     if not self:ensureInitialized() then
@@ -1534,7 +1534,7 @@ function RH_FieldScanner:stepClientScan(job, unbudgeted)
 end
 
 function RH_FieldScanner:runClientFarmOverviewSync(farmId)
-    if g_currentMission == nil or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission:getIsClient() then
         return false
     end
     if farmId == nil or farmId <= 0 or (FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID) then

@@ -245,7 +245,7 @@ local function loadedMission(mission)
 
     -- EN: Register unified RH texture atlas (Help tabs, HUD telemetry, and Shift+J UI icons)
     -- UA: Реєструємо єдиний атлас іконок RH (вкладки довідки, HUD телеметрія та іконки Shift+J)
-    if mission ~= nil and mission:getIsClient() and g_overlayManager ~= nil and g_overlayManager.addTextureConfigFile ~= nil then
+    if g_dedicatedServer == nil and mission ~= nil and mission:getIsClient() and g_overlayManager ~= nil and g_overlayManager.addTextureConfigFile ~= nil then
         if not (g_overlayManager.textureConfigs and g_overlayManager.textureConfigs["rhUi"] ~= nil) then
             g_overlayManager:addTextureConfigFile(modDirectory .. "textures/rh_atlas.xml", "rhUi")
         end
@@ -290,7 +290,7 @@ local function loadedMission(mission)
         RH_ModCompatibility.init()
     end
 
-    if mission ~= nil and mission:getIsClient() and rh ~= nil and rh.moistureMap ~= nil and rh.moistureMap.prewarmOnMissionLoad ~= nil then
+    if g_dedicatedServer == nil and mission ~= nil and mission:getIsClient() and rh ~= nil and rh.moistureMap ~= nil and rh.moistureMap.prewarmOnMissionLoad ~= nil then
         rh.moistureMap:prewarmOnMissionLoad()
     end
 end

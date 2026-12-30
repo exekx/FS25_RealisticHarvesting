@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>exekx</author>
     <contributors>Squallqt</contributors>
-    <version>1.6.6.0</version>
+    <version>1.6.6.1</version>
     <modName>FS25_RealisticHarvesting</modName>
     <title>
         <en>Realistic Harvesting</en>
@@ -24,6 +24,10 @@ Features:
 - 4-Tier Price-Scaled Electronics Packages (Mechanical, Loss Sensors, Yield & Moisture Telemetry, Auto-Optimize Pro) and multi-tier AI helper variance (±10/6/2/0%)
 - Comprehensive support for Grain, Forage (windrow pickups), Root & Vegetable crops, Cotton, Sugarcane, Grapes, Olives, Swathing & modular carriers
 - Full multiplayer sync, native cab dashboard channels (rh.*), 21 actions (13 mappable calibration inputs), 14-page ESC help guide & 27 languages (832 keys)
+
+Changelog 1.6.6.1:
+- FIXED: Eliminated Dedicated Server `Error in allocReg` / `TiledBitmapOperationCompiler failed` spam and startup hangs on 4x/16x high-resolution maps by strictly isolating client-only UI/HUD/map paths behind `g_dedicatedServer == nil` and guarding `RH_MoistureMap`'s `groundTypeFilter` via `getDensityMapSize` whenever `groundMapSize > 4x bitMapResolution` (e.g. 16384x16384 maps & Low graphics)
+- ADDED: Optional `getWearAmount(vehicle)` (0..1) callback in `RH_Api.registerWearProvider` and `RH_Api.getProviderWearAmount(vehicle)` (with NaN/type validation) so external wear providers display accurate machine wear in the OEM Terminal, Shift+J Fleet & Trip tabs, and diagnostics
 
 Changelog 1.6.6.0:
 - ADDED: Coupled 2-stage asymmetric threshing & tailings return physics, Crop Quality & Elevator Grading (Class 1-4), Tier 4 Strategies/Auto-Trim/Anti-Slug, Over-Dry & Frozen topsoil physics, Unloading Auger Load, Sensor Progression & Official External Moisture Provider API
@@ -48,6 +52,10 @@ Funktionen:
 - Umfassende Unterstützung für Getreide, Häckselgut (Pick-Up/Schwad), Hackfrüchte & Gemüse, Baumwolle, Zuckerrohr, Trauben, Oliven & modulare Trägerfahrzeuge
 - Voller Multiplayer-Sync, native Kabinen-Kanäle (rh.*), 21 Aktionen (13 zuweisbare Kalibrierungs-Eingänge), 14-seitige ESC-Hilfe & 27 Sprachen (832 Schlüssel)
 
+Changelog 1.6.6.1:
+- BEHOBEN: `Error in allocReg` / `TiledBitmapOperationCompiler failed`-Spam und Hänger beim Dedicated-Server-Start auf hochauflösenden 4x/16x-Karten behoben (strikte `g_dedicatedServer == nil`-Isolation für Client-UI/HUD/Karte sowie `getDensityMapSize`-Prüfung für `groundTypeFilter` in `RH_MoistureMap` bei `> 4x` Auflösungsverhältnis bzw. Low-Grafik)
+- HINZUGEFÜGT: Optionaler Callback `getWearAmount(vehicle)` (0..1) in `RH_Api.registerWearProvider` und `RH_Api.getProviderWearAmount(vehicle)` (inkl. NaN-/Typ-Prüfung), damit externe Verschleiß-Provider den realen Maschinenverschleiß im OEM-Terminal, in Shift+J Flotte/Fahrt sowie in der Diagnose anzeigen
+
 Changelog 1.6.6.0:
 - HINZUGEFÜGT: Gekoppelte asymmetrische Dresch- & Überkehrphysik, Kornqualität & Klassen 1-4, Tier-4-Strategien/Auto-Trim/Anti-Slug, Übertrocknung & Bodenfrost, Entladeschneckenlast, Sensor-Progression & externe Feuchte-Provider-API
 - HINZUGEFÜGT: Rücklauf-Animationen & native Erntegut-/Staubeffekte (RShift+B) auch beim Rückwärtsfahren, 8-Bit-GPU-LUT-RH-Karte mit einheitlichen Feldgrenzen (2 m / 4 m auf 4x+-Karten) sowie Halte-Messsonden (Kornfeuchtemesser & Bodenfeuchtesonde) mit Mehrkultur-Siloscanner
@@ -70,6 +78,10 @@ Fonctionnalités :
 - 4 niveaux d'électronique indexés sur le prix (Mécanique, Capteurs de pertes, Télémétrie rendement & humidité, Auto-Optimize Pro) et dispersion IA multi-niveaux (±10/6/2/0%)
 - Prise en charge complète : céréales, ensilage (pick-up d'andains), racines & légumes, coton, canne à sucre, raisins, olives et porteurs modulaires
 - Synchronisation multijoueur complète, canaux cabine natifs (rh.*), 21 actions (13 commandes de calibrage assignables), aide ESC sur 14 pages & 27 langues (832 clés)
+
+Changelog 1.6.6.1 :
+- CORRECTION : Élimination du spam `Error in allocReg` / `TiledBitmapOperationCompiler failed` et des blocages au démarrage sur serveur dédié avec des cartes haute résolution 4x/16x (isolation stricte `g_dedicatedServer == nil` de l'UI/HUD/carte client et garde `getDensityMapSize` sur `groundTypeFilter` dans `RH_MoistureMap` dès que le ratio dépasse `4x` ou en profil graphique Low)
+- AJOUT : Callback optionnel `getWearAmount(vehicle)` (0..1) dans `RH_Api.registerWearProvider` et `RH_Api.getProviderWearAmount(vehicle)` (avec validation NaN/type) permettant aux fournisseurs externes d'usure d'afficher l'usure réelle dans le Terminal OEM, les onglets Flotte/Trajet (Shift+J) et le diagnostic
 
 Changelog 1.6.6.0 :
 - AJOUT : Physique asymétrique couplée & retour à otons, Qualité & classement silo (Classes 1-4), stratégies Tier 4/Auto-Trim/Anti-Slug, sur-séchage & gel, charge vis de vidange, Progression Capteurs et API externe d'humidité

@@ -959,7 +959,7 @@ function RH_DiagnosticTool:consoleClearHistory()
 end
 
 function RH_DiagnosticTool:consoleToggleWindow()
-    if g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
+    if g_dedicatedServer ~= nil or g_currentMission == nil or not g_currentMission.getIsClient or not g_currentMission:getIsClient() then
         print("Info: RH_Diag: Diagnostic overlay window is client-only.")
         return
     end
