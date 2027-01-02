@@ -619,9 +619,15 @@ addModEventListener(myRhBridge)
 | `getMoistureSource()` | Returns configured moisture source mode (`1` = `Built-in (RH)`, `2` = `External Sync`). |
 | `getActiveMoistureSource()` | Returns `sourceKind` (`"rh"`, `"api"`, `"global"`, `"grain"`), `providerId`, and `isExternalActive`. |
 | `getMoisture(vehicle)` / `getMoistureSnapshot(vehicle, fillType)` | Read active crop moisture (%) or full 3-layer moisture/microclimate snapshot. |
+| `getMoistureAtPosition(x, z, cropOrFillType, machineType, isPickup)` | Read full 3-layer moisture & microclimate snapshot at any world `(x, z)` coordinate (respects `enableMoisture` & `External Sync`). |
+| `getContainerMoisture(vehicle, fillType, fillUnitIdx)` | Read tracked moisture (%) inside a combine hopper or trailer compartment, or `nil`. |
 | `getEngineLoad(vehicle)` / `getPowerBreakdown(vehicle)` | Read live engine load (%) and 7-field HP distribution (`pTotal`, `effectiveHp`, `pBase`, `pHeader`, `pProcess`, `pChopper`, `pSoil`). |
 | `getGrainGrade(vehicle)` | Returns current crop quality class (`grade`, `0` = N/A, `1–4`) and elevator price modifier (`priceMod`). |
 | `getContainerQuality(vehicle, fillUnitIdx)` | Returns tracked batch quality table `{ fillType, moisture, impurity, cracked, grade, priceModifier, machineType }`, or `nil`. |
+| `getStorageQuality(storageOrPlaceable, fillType, farmId)` | Read volume-weighted crop quality & moisture (`liters`, `moisture`, `impurity`, `cracked`, `grade`, `priceModifier`, `machineType`, `isTracked`) from a `Storage` or `Placeable` (optional `farmId` filter for `perFarm` silos), or `nil`. |
+| `getStorageAllQualities(storageOrPlaceable, farmId)` | Returns an array of quality records for all stored/tracked crops in a `Storage` or `Placeable` (optional `farmId` filter). |
+| `setStorageQuality(storageOrPlaceable, fillType, values, farmId)` | **Server-only:** Update `moisture` / `impurity` / `cracked` (omit fields to keep them) for grain dryers & cleaners, with clamping, `NaN` protection, and throttled MP sync (optional `farmId` filter). Returns `boolean`. |
+| `transferStorageQuality(srcStorage, dstStorage, fillType, liters, farmId)` | **Server-only:** Transfer `liters` between storages/placeables while preserving and volume-weight blending exact quality & moisture without falling back to Class 2 (optional `farmId` filter). Returns `movedLiters`. |
 | `registerWearProvider(provider)` | Replace mechanical wear inputs (`getWearLoss`, `getEnginePowerHp`, `getPowerDemandFactor`) and the machine wear shown on RH screens (`getWearAmount`). |
 | `registerEventListener(eventName, callback)` | Subscribe to RH events (`"onOverload"`, `"onCropChanged"`, `"onSettingsChanged"`). |
 

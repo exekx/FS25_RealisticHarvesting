@@ -395,15 +395,19 @@ local function resolveClogLevel(combineSpec)
     return clogLevel
 end
 
-function RH_CutterReverseEffect.restore(cutter, resetEffects)
+function RH_CutterReverseEffect.restore(cutter, resetEffects, skipEngineEffects)
     local cutterSpec = cutter ~= nil and cutter.spec_cutter or nil
     local rhCutterSpec = cutter ~= nil and cutter.spec_rh_Cutter or nil
+    local skipEngine = (skipEngineEffects == true)
+        or (cutter ~= nil and (cutter.isDeleting == true or cutter.isDeleted == true))
     if cutterSpec ~= nil then
-        setParticleEffectsState(cutterSpec.cutterEffects, false, nil)
-        setParticleEffectsState(cutterSpec.fillEffects, false, nil)
+        if not skipEngine then
+            setParticleEffectsState(cutterSpec.cutterEffects, false, nil)
+            setParticleEffectsState(cutterSpec.fillEffects, false, nil)
+        end
         restoreEffectTable(cutterSpec.cutterEffects)
         restoreEffectTable(cutterSpec.fillEffects)
-        if resetEffects and g_effectManager ~= nil and g_effectManager.resetEffects ~= nil then
+        if resetEffects and not skipEngine and g_effectManager ~= nil and g_effectManager.resetEffects ~= nil then
             if cutterSpec.cutterEffects ~= nil then
                 g_effectManager:resetEffects(cutterSpec.cutterEffects)
             end

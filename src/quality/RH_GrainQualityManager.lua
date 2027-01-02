@@ -214,6 +214,7 @@ function RH_GrainQualityManager.new()
     self.storageKeyCache = setmetatable({}, { __mode = "k" })
     self.storageByKey = setmetatable({}, { __mode = "v" })
     self._storageScanDone = false
+    self._lastPlaceableCount = 0
     self.isMissionReady = false
 
     -- Pre-allocated synchronous discharge stack (zero allocations inside hot hooks)
@@ -222,6 +223,7 @@ function RH_GrainQualityManager.new()
         self._dischargeStack[i] = {
             active = false,
             hasBatch = false,
+            consumed = false,
             fillType = 0,
             moisture = 0.0,
             impurity = 0.0,
@@ -253,6 +255,7 @@ function RH_GrainQualityManager.new()
     -- Debounced elevator sale accumulator (per farmId)
     self._pendingSales = {}
     self._hasPendingSales = false
+    self._hasPendingStorageSync = false
 
     -- Register dedicated finance line items with safe fallback to HARVEST_INCOME
     self.moneyTypeBonus = MoneyType and MoneyType.HARVEST_INCOME or nil
@@ -328,7 +331,7 @@ function RH_GrainQualityManager:onVehicleRemoved(vehicle)
         end
     end
     if removedFu ~= nil and #removedFu > 0 then
-        g_server:broadcastEvent(RH_ContainerQualityEvent.new(removedFu))
+        g_server:broadcastEvent(RH_ContainerQualityEvent.new(removedFu), false)
     end
 end
 
@@ -346,6 +349,7 @@ function RH_GrainQualityManager:delete()
     self.storageByKey = setmetatable({}, { __mode = "v" })
     self._pendingSales = {}
     self._hasPendingSales = false
+    self._hasPendingStorageSync = false
     RH_GrainQualityManager._mTypeCache = {}
 end
 
@@ -440,6 +444,16 @@ function RH_GrainQualityManager:rebuildStorageKeyCache()
     end
 
     self._storageScanDone = true
+    self._lastPlaceableCount = #placeables
+end
+
+function RH_GrainQualityManager:isPlaceableCacheStale()
+    if not self._storageScanDone then
+        return true
+    end
+    local placeableSys = g_currentMission and g_currentMission.placeableSystem
+    local placeables = placeableSys and placeableSys.placeables
+    return placeables ~= nil and #placeables ~= (self._lastPlaceableCount or 0)
 end
 
 function RH_GrainQualityManager:resolveStorageByKey(sKey)
@@ -450,7 +464,7 @@ function RH_GrainQualityManager:resolveStorageByKey(sKey)
     if st ~= nil then
         return st
     end
-    if not self._storageScanDone then
+    if self:isPlaceableCacheStale() then
         self:rebuildStorageKeyCache()
         return self.storageByKey[sKey]
     end
@@ -465,7 +479,7 @@ function RH_GrainQualityManager:resolveStorageKey(storage)
     if key ~= nil then
         return key
     end
-    if not self._storageScanDone then
+    if self:isPlaceableCacheStale() then
         self:rebuildStorageKeyCache()
         key = self.storageKeyCache[storage]
         if key ~= nil then
@@ -569,6 +583,32 @@ function RH_GrainQualityManager:getFirstVehicleBatchForObject(vehicle)
     return nil
 end
 
+function RH_GrainQualityManager:getVehicleBatchByFillTypeForObject(vehicle, fillTypeIdx)
+    if vehicle == nil or fillTypeIdx == nil or fillTypeIdx <= 0 then
+        return nil
+    end
+    if type(vehicle.uniqueId) == "string" and vehicle.uniqueId ~= "" then
+        local prefix = vehicle.uniqueId .. "#"
+        local pLen = #prefix
+        for k, entry in pairs(self.vehicleBatches) do
+            if string.sub(k, 1, pLen) == prefix and entry ~= nil and entry.fillType == fillTypeIdx then
+                return entry
+            end
+        end
+    end
+    local netId = getNetObjId(vehicle)
+    if netId ~= nil and self.clientVehicleBatchesByNetId ~= nil then
+        local prefix = tostring(netId) .. "#"
+        local pLen = #prefix
+        for k, entry in pairs(self.clientVehicleBatchesByNetId) do
+            if string.sub(k, 1, pLen) == prefix and entry ~= nil and entry.fillType == fillTypeIdx then
+                return entry
+            end
+        end
+    end
+    return nil
+end
+
 function RH_GrainQualityManager:applySyncedVehicleBatchByNetId(netObjId, fuIdx, fillType, moisture, impurity, cracked, mTypeCode)
     if netObjId == nil or netObjId <= 0 then
         return
@@ -625,7 +665,7 @@ function RH_GrainQualityManager:broadcastVehicleBatchIfNeeded(entry, force, vehi
             g_server:broadcastEvent(RH_ContainerQualityEvent.new(
                 netId, entry.fuIdx, entry.fillType,
                 entry.moisture, entry.impurity, entry.cracked, mCode
-            ))
+            ), false)
             entry.lastSyncTime = now
             entry.lastSyncImp = entry.impurity
             entry.lastSyncCrk = entry.cracked
@@ -646,7 +686,7 @@ function RH_GrainQualityManager:clearVehicleBatch(uniqueId, fillUnitIndex, shoul
         if self.vehicleBatches[key] ~= nil then
             self.vehicleBatches[key] = nil
             if shouldBroadcast and g_server ~= nil and RH_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
-                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, idx, 0, 0, 0, 0, 1))
+                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, idx, 0, 0, 0, 0, 1), false)
             end
         end
         local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
@@ -898,12 +938,16 @@ function RH_GrainQualityManager:broadcastStorageBatchIfNeeded(entry, force, stor
             g_server:broadcastEvent(RH_ContainerQualityEvent.new(
                 netId, 0, entry.fillType,
                 entry.moisture, entry.impurity, entry.cracked, mCode
-            ))
+            ), false)
             entry.lastSyncTime = now
             entry.lastSyncImp = entry.impurity
             entry.lastSyncCrk = entry.cracked
             entry.lastSyncMoist = entry.moisture
+            entry._syncPending = false
         end
+    else
+        entry._syncPending = true
+        self._hasPendingStorageSync = true
     end
 end
 
@@ -932,8 +976,282 @@ function RH_GrainQualityManager:clearStorageEntries(sKey, storageObj)
         end
     end
     if clearedAny and g_server ~= nil and RH_ContainerQualityEvent ~= nil and netId ~= nil and netId > 0 then
-        g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, 0, 0, 0, 0, 0, 1))
+        g_server:broadcastEvent(RH_ContainerQualityEvent.new(netId, 0, 0, 0, 0, 0, 1), false)
     end
+end
+
+local function isFiniteNumber(v)
+    return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+function RH_GrainQualityManager.resolveFillTypeIndex(fillType)
+    if isFiniteNumber(fillType) then
+        local ft = math.floor(fillType)
+        if ft > 0 and (FillType == nil or ft ~= FillType.UNKNOWN) then
+            return ft
+        end
+        return nil
+    elseif type(fillType) == "string" and fillType ~= "" and g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeIndexByName ~= nil then
+        local ft = g_fillTypeManager:getFillTypeIndexByName(string.upper(fillType))
+        if ft ~= nil and ft > 0 and (FillType == nil or ft ~= FillType.UNKNOWN) then
+            return ft
+        end
+    end
+    return nil
+end
+
+local function getStorageOwnerFarmId(st)
+    if st == nil then
+        return nil
+    end
+    if st.getOwnerFarmId ~= nil then
+        return st:getOwnerFarmId()
+    end
+    return st.ownerFarmId
+end
+
+function RH_GrainQualityManager:collectTargetStorages(storageOrPlaceable, farmId)
+    local out = {}
+    if type(storageOrPlaceable) ~= "table" then
+        return out
+    end
+    if storageOrPlaceable.getFillLevel ~= nil and storageOrPlaceable.setFillLevel ~= nil then
+        out[1] = storageOrPlaceable
+        return out
+    end
+    local filterFarm = (type(farmId) == "number") and farmId or nil
+    local seen = {}
+    local function add(st)
+        if st ~= nil and seen[st] == nil then
+            seen[st] = true
+            out[#out + 1] = st
+        end
+    end
+    local siloSpec = storageOrPlaceable.spec_silo
+    if siloSpec ~= nil and siloSpec.storages ~= nil then
+        for _, st in ipairs(siloSpec.storages) do
+            if st ~= nil then
+                local stFarm = getStorageOwnerFarmId(st)
+                if filterFarm == nil or stFarm == nil or stFarm == filterFarm then
+                    add(st)
+                end
+            end
+        end
+    end
+    local extSpec = storageOrPlaceable.spec_siloExtension
+    if extSpec ~= nil then
+        add(extSpec.storage)
+    end
+    local prodSpec = storageOrPlaceable.spec_productionPoint
+    if prodSpec ~= nil and prodSpec.productionPoint ~= nil then
+        add(prodSpec.productionPoint.storage)
+    end
+    local facSpec = storageOrPlaceable.spec_factory
+    if facSpec ~= nil then
+        add(facSpec.storage)
+    end
+    local conSpec = storageOrPlaceable.spec_constructible
+    if conSpec ~= nil then
+        add(conSpec.storage)
+    end
+    return out
+end
+
+function RH_GrainQualityManager:setStorageBatchValues(storageOrPlaceable, fillType, values, farmId)
+    if g_server == nil or self:getQualityMode() <= 1 or type(values) ~= "table" then
+        return false
+    end
+    local ft = RH_GrainQualityManager.resolveFillTypeIndex(fillType)
+    local mType = ft ~= nil and RH_GrainQualityManager.resolveQualityMachineType(ft) or nil
+    if ft == nil or mType == nil then
+        return false
+    end
+
+    local hasMoist = isFiniteNumber(values.moisture)
+    local hasImp = isFiniteNumber(values.impurity)
+    local hasCrk = isFiniteNumber(values.cracked)
+    if not hasMoist and not hasImp and not hasCrk then
+        return false
+    end
+
+    local clampedMoist = nil
+    if hasMoist then
+        if mType == "root" or values.moisture <= 0.0 then
+            clampedMoist = 0.0
+        else
+            clampedMoist = math.max(4.0, math.min(50.0, values.moisture))
+        end
+    end
+    local clampedImp = hasImp and math.max(0.0, math.min(25.0, values.impurity)) or nil
+    local clampedCrk = hasCrk and math.max(0.0, math.min(25.0, values.cracked)) or nil
+
+    local storages = self:collectTargetStorages(storageOrPlaceable, farmId)
+    local updated = false
+    for _, st in ipairs(storages) do
+        local sKey = self:resolveStorageKey(st)
+        if sKey == nil then
+            self:rebuildStorageKeyCache()
+            sKey = self:resolveStorageKey(st)
+        end
+        if sKey ~= nil then
+            local lvl = (st.getFillLevel ~= nil and st:getFillLevel(ft)) or 0.0
+            local key = makeStorageKey(sKey, ft)
+            local existing = self.storageBatches[key]
+            if lvl > 0.5 or existing ~= nil then
+                if existing == nil then
+                    existing = {
+                        storageKey = sKey,
+                        fillType = ft,
+                        moisture = 0.0,
+                        impurity = RH_GrainQualityManager.STD_IMPURITY,
+                        cracked = RH_GrainQualityManager.STD_CRACKED,
+                        contractRatio = 0.0,
+                        machineType = mType,
+                        lastSyncTime = 0,
+                        lastSyncImp = -1,
+                        lastSyncCrk = -1,
+                        lastSyncMoist = -1,
+                    }
+                    self.storageBatches[key] = existing
+                end
+                if clampedMoist ~= nil then
+                    existing.moisture = clampedMoist
+                end
+                if clampedImp ~= nil then
+                    existing.impurity = clampedImp
+                end
+                if clampedCrk ~= nil then
+                    existing.cracked = clampedCrk
+                end
+                existing.machineType = mType
+                self:broadcastStorageBatchIfNeeded(existing, false, st)
+                updated = true
+            end
+        end
+    end
+    return updated
+end
+
+function RH_GrainQualityManager:transferBetweenStorages(srcTarget, dstTarget, fillType, liters, farmId)
+    if g_server == nil or srcTarget == nil or dstTarget == nil or srcTarget == dstTarget
+        or not isFiniteNumber(liters) or liters <= 0.01 then
+        return 0.0
+    end
+    local ft = RH_GrainQualityManager.resolveFillTypeIndex(fillType)
+    if ft == nil then
+        return 0.0
+    end
+    local srcStorages = self:collectTargetStorages(srcTarget, farmId)
+    local dstStorages = self:collectTargetStorages(dstTarget, farmId)
+    local hasMulti = (#srcStorages > 1 or #dstStorages > 1)
+    local qMode = self:getQualityMode()
+    local qmType = RH_GrainQualityManager.resolveQualityMachineType(ft)
+    local remaining = liters
+    local totalMoved = 0.0
+
+    for _, srcSt in ipairs(srcStorages) do
+        if remaining <= 0.01 then
+            break
+        end
+        local srcAvail = (srcSt.getFillLevel ~= nil and srcSt:getFillLevel(ft)) or 0.0
+        if srcAvail > 0.01 then
+            local srcFarm = getStorageOwnerFarmId(srcSt)
+            for _, dstSt in ipairs(dstStorages) do
+                if remaining <= 0.01 or srcAvail <= 0.01 then
+                    break
+                end
+                local dstFarm = getStorageOwnerFarmId(dstSt)
+                local sameFarmAllowed = (farmId ~= nil) or (not hasMulti)
+                    or srcFarm == nil or dstFarm == nil or srcFarm == 0 or dstFarm == 0 or srcFarm == dstFarm
+                if dstSt ~= srcSt and sameFarmAllowed
+                    and (dstSt.getIsFillTypeSupported == nil or dstSt:getIsFillTypeSupported(ft)) then
+                    local dstFree = (dstSt.getFreeCapacity ~= nil and dstSt:getFreeCapacity(ft)) or math.huge
+                    local chunk = math.min(remaining, srcAvail, dstFree)
+                    if chunk > 0.01 then
+                        local srcBatch = (qMode > 1 and qmType ~= nil) and self:getStorageBatchForObject(srcSt, ft) or nil
+                        local mType = (srcBatch and srcBatch.machineType) or qmType or "grain"
+                        local srcMoist = (mType == "root") and 0.0 or ((srcBatch and srcBatch.moisture) or 0.0)
+                        local srcImp = (srcBatch and srcBatch.impurity) or RH_GrainQualityManager.STD_IMPURITY
+                        local srcCrk = (srcBatch and srcBatch.cracked) or RH_GrainQualityManager.STD_CRACKED
+                        local srcContract = (srcBatch and srcBatch.contractRatio) or 0.0
+
+                        local dstPrev = (dstSt.getFillLevel ~= nil and dstSt:getFillLevel(ft)) or 0.0
+                        local pushedStack = false
+                        local hookConsumed = false
+                        if qMode > 1 and qmType ~= nil and self._dischargeStackTop < 8 then
+                            self._dischargeStackTop = self._dischargeStackTop + 1
+                            local slot = self._dischargeStack[self._dischargeStackTop]
+                            slot.active = true
+                            slot.hasBatch = true
+                            slot.consumed = false
+                            slot.fillType = ft
+                            slot.moisture = srcMoist
+                            slot.impurity = srcImp
+                            slot.cracked = srcCrk
+                            slot.contractRatio = srcContract
+                            slot.machineType = mType
+                            pushedStack = true
+                        end
+
+                        dstSt:setFillLevel(dstPrev + chunk, ft)
+
+                        if pushedStack then
+                            local slot = self._dischargeStack[self._dischargeStackTop]
+                            hookConsumed = (slot.consumed == true)
+                            slot.active = false
+                            slot.hasBatch = false
+                            slot.consumed = false
+                            self._dischargeStackTop = self._dischargeStackTop - 1
+                        end
+
+                        local dstNew = (dstSt.getFillLevel ~= nil and dstSt:getFillLevel(ft)) or (dstPrev + chunk)
+                        local moved = math.max(0.0, dstNew - dstPrev)
+                        if moved > 0.01 then
+                            if qMode > 1 and qmType ~= nil and not hookConsumed then
+                                local dstKey = self:resolveStorageKey(dstSt)
+                                if dstKey ~= nil then
+                                    self:blendIntoStorage(
+                                        dstKey, ft, dstPrev, moved,
+                                        srcMoist, srcImp, srcCrk, srcContract, mType, dstSt
+                                    )
+                                end
+                            end
+
+                            local prevAccum = self._loadAccum.active
+                            self._loadAccum.active = false
+                            srcSt:setFillLevel(math.max(0.0, srcAvail - moved), ft)
+                            self._loadAccum.active = prevAccum
+
+                            local srcAfter = (srcSt.getFillLevel ~= nil and srcSt:getFillLevel(ft))
+                                or math.max(0.0, srcAvail - moved)
+                            if srcAfter <= 0.5 then
+                                local srcKey = self:resolveStorageKey(srcSt)
+                                if srcKey ~= nil then
+                                    local kRem = makeStorageKey(srcKey, ft)
+                                    if self.storageBatches[kRem] ~= nil then
+                                        self.storageBatches[kRem] = nil
+                                        local netIdRem = getNetObjId(srcSt)
+                                        if g_server ~= nil and RH_ContainerQualityEvent ~= nil
+                                            and netIdRem ~= nil and netIdRem > 0 then
+                                            g_server:broadcastEvent(
+                                                RH_ContainerQualityEvent.new(netIdRem, 0, ft, -1.0, 0, 0, 1),
+                                                false
+                                            )
+                                        end
+                                    end
+                                end
+                            end
+
+                            totalMoved = totalMoved + moved
+                            remaining = remaining - moved
+                            srcAvail = math.max(0.0, srcAvail - moved)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return totalMoved
 end
 
 -- ----------------------------------------------------------------------------
@@ -1037,6 +1355,25 @@ function RH_GrainQualityManager:accumulateSale(farmId, fillTypeIdx, liters, base
 end
 
 function RH_GrainQualityManager:update(dt)
+    if not self._hasPendingSales and not self._hasPendingStorageSync then
+        return
+    end
+
+    if self._hasPendingStorageSync and g_server ~= nil then
+        local syncNow = (g_currentMission and g_currentMission.time) or g_time or 0
+        local keepStorageSync = false
+        for _, entry in pairs(self.storageBatches) do
+            if entry ~= nil and entry._syncPending == true then
+                if (syncNow - (entry.lastSyncTime or 0)) >= 1500 then
+                    self:broadcastStorageBatchIfNeeded(entry, true, nil)
+                else
+                    keepStorageSync = true
+                end
+            end
+        end
+        self._hasPendingStorageSync = keepStorageSync
+    end
+
     if not self._hasPendingSales then
         return
     end
@@ -1193,6 +1530,9 @@ function RH_GrainQualityManager:prune()
     end
 
     -- Prune storage batches whose storage is empty or no longer present
+    if self:isPlaceableCacheStale() then
+        self:rebuildStorageKeyCache()
+    end
     if self._storageScanDone then
         local keyToStorage = {}
         for st, sKey in pairs(self.storageKeyCache) do
@@ -1352,7 +1692,7 @@ function RH_GrainQualityManager:sendInitialStateToClient(connection)
     if connection == nil or RH_ContainerQualityEvent == nil then
         return
     end
-    if not self._storageScanDone then
+    if self:isPlaceableCacheStale() then
         self:rebuildStorageKeyCache()
     end
     self:prune()

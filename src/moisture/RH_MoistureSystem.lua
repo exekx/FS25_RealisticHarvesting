@@ -854,7 +854,7 @@ local function computeSiteReliefAndAspect(cx, cz)
     local centerHeight = 0.0
     local terrainNode = getTerrainRootNode()
 
-    if terrainNode ~= nil and getTerrainHeightAtWorldPos ~= nil then
+    if terrainNode ~= nil and terrainNode ~= 0 and getTerrainHeightAtWorldPos ~= nil then
         local h0 = getTerrainHeightAtWorldPos(terrainNode, cx, 0, cz)
         if type(h0) == "number" then
             centerHeight = h0

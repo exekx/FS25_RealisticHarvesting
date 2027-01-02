@@ -931,6 +931,165 @@ function RH_Api.getMoistureSnapshot(vehicle, fillType)
     return nil
 end
 
+---EN: Returns complete 3-layer moisture & microclimate snapshot at any world (x, z) position.
+---    Honors enableMoisture and Moisture Source (Built-in vs External Sync). Returns nil when disabled or invalid coords.
+---UA: Повертає 3-шаровий знімок вологості та мікроклімату у довільній точці карти (x, z).
+---@param x number world X coordinate
+---@param z number world Z coordinate
+---@param cropNameOrFillType string|number|nil crop name or fillTypeIndex
+---@param machineType string|nil optional machine type override ("grain", "root", "forage", etc.)
+---@param isPickup boolean|nil true if sampling windrow/pickup material
+---@return table|nil snapshot
+function RH_Api.getMoistureAtPosition(x, z, cropNameOrFillType, machineType, isPickup)
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return nil
+    end
+    if type(x) ~= "number" or x ~= x or x == math.huge or x == -math.huge then
+        return nil
+    end
+    if type(z) ~= "number" or z ~= z or z == math.huge or z == -math.huge then
+        return nil
+    end
+    if RH_MoistureAdapter == nil or RH_MoistureAdapter.samplePositionInto == nil then
+        return nil
+    end
+
+    local cropName = nil
+    local fillTypeIdx = nil
+    if type(cropNameOrFillType) == "number" and cropNameOrFillType == cropNameOrFillType
+        and cropNameOrFillType ~= math.huge and cropNameOrFillType ~= -math.huge and cropNameOrFillType > 0 then
+        fillTypeIdx = math.floor(cropNameOrFillType)
+        if g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeNameByIndex ~= nil then
+            cropName = g_fillTypeManager:getFillTypeNameByIndex(fillTypeIdx)
+        end
+    elseif type(cropNameOrFillType) == "string" and cropNameOrFillType ~= "" then
+        cropName = string.upper(cropNameOrFillType)
+        if g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeIndexByName ~= nil then
+            fillTypeIdx = g_fillTypeManager:getFillTypeIndexByName(cropName)
+        end
+    end
+
+    local resolvedMType = machineType
+    if resolvedMType == nil and cropName ~= nil then
+        local nativeSys = RH_MoistureAdapter.getNativeSystem and RH_MoistureAdapter.getNativeSystem() or nil
+        if nativeSys ~= nil and nativeSys.resolveMachineTypeForCrop ~= nil then
+            resolvedMType = nativeSys:resolveMachineTypeForCrop(cropName, isPickup == true)
+        end
+    end
+
+    return RH_MoistureAdapter.samplePositionInto({}, x, z, cropName, resolvedMType, isPickup == true, fillTypeIdx)
+end
+
+---EN: Returns tracked moisture (%) inside a combine hopper or trailer compartment, or nil if unavailable/disabled.
+---UA: Повертає відстежувану вологість (%) у бункері комбайна чи причепі або nil.
+---@param vehicle table|nil
+---@param fillType string|number|nil
+---@param fillUnitIndex number|nil
+---@return number|nil moisturePct
+function RH_Api.getContainerMoisture(vehicle, fillType, fillUnitIndex)
+    if type(vehicle) ~= "table" then
+        return nil
+    end
+    if g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false then
+        return nil
+    end
+
+    if RH_MoistureAdapter ~= nil and RH_MoistureAdapter.isUsingExternalProvider ~= nil
+        and RH_MoistureAdapter.isUsingExternalProvider() and RH_MoistureAdapter.getObjectMoisture ~= nil then
+        local extM = RH_MoistureAdapter.getObjectMoisture(vehicle, fillType, fillUnitIndex)
+        if type(extM) == "number" and extM == extM and extM ~= math.huge and extM ~= -math.huge and extM > 0.0 then
+            return extM
+        end
+    end
+
+    local reqFt = nil
+    if fillType ~= nil then
+        if RH_GrainQualityManager ~= nil and RH_GrainQualityManager.resolveFillTypeIndex ~= nil then
+            reqFt = RH_GrainQualityManager.resolveFillTypeIndex(fillType)
+        elseif type(fillType) == "number" and fillType == fillType
+            and fillType ~= math.huge and fillType ~= -math.huge and fillType > 0 then
+            reqFt = math.floor(fillType)
+        elseif type(fillType) == "string" and fillType ~= ""
+            and g_fillTypeManager ~= nil and g_fillTypeManager.getFillTypeIndexByName ~= nil then
+            reqFt = g_fillTypeManager:getFillTypeIndexByName(string.upper(fillType))
+        end
+        if reqFt == nil or reqFt <= 0 then
+            return nil
+        end
+    end
+
+    if vehicle.spec_rh_Combine ~= nil then
+        local spec = vehicle.spec_rh_Combine
+        local cSpec = vehicle.spec_combine
+        local cFu = cSpec and cSpec.fillUnitIndex
+        if cFu ~= nil and (fillUnitIndex == nil or fillUnitIndex == cFu)
+            and spec.data ~= nil and spec.data.moistureMode ~= "soil" then
+            local hasFill = (vehicle.getFillUnitFillLevel == nil) or ((vehicle:getFillUnitFillLevel(cFu) or 0) > 0.1)
+            local ftMatch = true
+            if reqFt ~= nil then
+                local curFt = (vehicle.getFillUnitFillType and vehicle:getFillUnitFillType(cFu)) or spec.lastFillType or 0
+                ftMatch = (curFt == reqFt)
+            end
+            if hasFill and ftMatch and type(spec.tankMoisturePct) == "number" and spec.tankMoisturePct > 0.1 then
+                return spec.tankMoisturePct
+            end
+        end
+        if fillUnitIndex ~= nil and fillUnitIndex ~= cFu then
+            -- Allow checking non-hopper compartments via grainQualityManager below
+        else
+            return nil
+        end
+    end
+
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if qm ~= nil then
+        if fillUnitIndex ~= nil then
+            local batch = (qm.getVehicleBatchForObject ~= nil) and qm:getVehicleBatchForObject(vehicle, fillUnitIndex) or nil
+            if batch ~= nil and (reqFt == nil or batch.fillType == reqFt)
+                and type(batch.moisture) == "number" and batch.moisture > 0.1 then
+                return batch.moisture
+            end
+        else
+            local batch = nil
+            if reqFt ~= nil and qm.getVehicleBatchByFillTypeForObject ~= nil then
+                batch = qm:getVehicleBatchByFillTypeForObject(vehicle, reqFt)
+            elseif qm.getFirstVehicleBatchForObject ~= nil then
+                batch = qm:getFirstVehicleBatchForObject(vehicle)
+            end
+            if batch ~= nil and (reqFt == nil or batch.fillType == reqFt)
+                and type(batch.moisture) == "number" and batch.moisture > 0.1 then
+                return batch.moisture
+            end
+        end
+    end
+
+    local ms = g_realisticHarvestManager and g_realisticHarvestManager.moistureSystem
+    if ms ~= nil and ms.getContainerMoistureForVehicle ~= nil then
+        local cm, cmFt = ms:getContainerMoistureForVehicle(vehicle)
+        if fillUnitIndex ~= nil then
+            if vehicle.getFillUnitFillLevel ~= nil and (vehicle:getFillUnitFillLevel(fillUnitIndex) or 0) > 0.1 then
+                local fuFt = (vehicle.getFillUnitFillType ~= nil and vehicle:getFillUnitFillType(fillUnitIndex)) or 0
+                if (reqFt == nil or fuFt == reqFt)
+                    and type(cm) == "number" and cm > 0.1
+                    and (cmFt == nil or cmFt == 0 or cmFt == fuFt) then
+                    return cm
+                end
+            end
+            return nil
+        end
+        if type(cm) == "number" and cm > 0.1 and (reqFt == nil or cmFt == nil or cmFt == 0 or cmFt == reqFt) then
+            return cm
+        end
+    end
+    if fillUnitIndex == nil and reqFt == nil and type(vehicle.rhStoredMoisturePct) == "number" and vehicle.rhStoredMoisturePct > 0.1 then
+        return vehicle.rhStoredMoisturePct
+    end
+
+    return nil
+end
+
 ---EN: Returns local stalk/straw surface wetness percentage (0.0 to 100.0 %) at the harvester position.
 ---UA: Повертає локальну вологість стебла/соломи (роса/дощ, 0..100%) у позиції комбайна.
 ---@param vehicle table|nil
@@ -2326,6 +2485,207 @@ function RH_Api.getContainerQuality(vehicle, fillUnitIndex)
         priceModifier = priceMod,
         machineType = mType,
     }
+end
+
+local function buildStorageQualityRecord(ft, liters, moist, imp, crk, mType, isTracked, hasExtMoist, isMoistOn)
+    local ftName = (g_fillTypeManager and g_fillTypeManager.getFillTypeNameByIndex and ft > 0)
+        and g_fillTypeManager:getFillTypeNameByIndex(ft) or nil
+    local limit = (RH_MoistureAdapter and RH_MoistureAdapter.getCropMoistureLimit)
+        and RH_MoistureAdapter.getCropMoistureLimit(ftName, ft, mType, false) or 14.5
+    local grade, priceMod = 0, 0.0
+    if RH_CombineMemory and RH_CombineMemory.computeCropQualityGrade then
+        grade, priceMod = RH_CombineMemory.computeCropQualityGrade(
+            imp, crk, moist, limit,
+            mType == "root" or hasExtMoist or not isMoistOn
+        )
+    end
+    return {
+        fillType = ft,
+        liters = liters,
+        moisture = moist,
+        impurity = imp,
+        cracked = crk,
+        grade = grade,
+        priceModifier = priceMod,
+        machineType = mType,
+        isTracked = isTracked,
+    }
+end
+
+---EN: Returns volume-weighted quality & moisture for a crop inside a Storage or silo/production Placeable.
+---UA: Повертає об'ємно-зважену якість та вологість культури всередині Storage або Placeable-сховища.
+---@param storageOrPlaceable table|nil
+---@param fillType number|string
+---@param farmId number|nil optional farm filter for perFarm multi-storage silos
+---@return table|nil quality
+function RH_Api.getStorageQuality(storageOrPlaceable, fillType, farmId)
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if storageOrPlaceable == nil or qm == nil or qm:getQualityMode() <= 1 then
+        return nil
+    end
+    local ft = RH_GrainQualityManager.resolveFillTypeIndex(fillType)
+    local defaultMType = ft ~= nil and RH_GrainQualityManager.resolveQualityMachineType(ft) or nil
+    if ft == nil or defaultMType == nil then
+        return nil
+    end
+    local storages = qm:collectTargetStorages(storageOrPlaceable, farmId)
+    if #storages == 0 then
+        return nil
+    end
+
+    local totalLiters = 0.0
+    local sumImp, sumCrk = 0.0, 0.0
+    local sumMoist, sumMoistLiters = 0.0, 0.0
+    local isTracked = false
+    local mType = defaultMType
+    local fallbackBatch = nil
+
+    for _, st in ipairs(storages) do
+        local lvl = (st.getFillLevel ~= nil and st:getFillLevel(ft)) or 0.0
+        local b = qm:getStorageBatchForObject(st, ft)
+        if b ~= nil and fallbackBatch == nil then
+            fallbackBatch = b
+        end
+        if lvl > 0.5 then
+            totalLiters = totalLiters + lvl
+            if b ~= nil then
+                isTracked = true
+                mType = b.machineType or mType
+                sumImp = sumImp + (b.impurity or 0.0) * lvl
+                sumCrk = sumCrk + (b.cracked or 0.0) * lvl
+                if mType ~= "root" and (b.moisture or 0.0) > 0.1 then
+                    sumMoist = sumMoist + b.moisture * lvl
+                    sumMoistLiters = sumMoistLiters + lvl
+                end
+            else
+                sumImp = sumImp + RH_GrainQualityManager.STD_IMPURITY * lvl
+                sumCrk = sumCrk + RH_GrainQualityManager.STD_CRACKED * lvl
+            end
+        end
+    end
+
+    local hasExtMoist = (RH_MoistureAdapter ~= nil
+        and RH_MoistureAdapter.hasExternalPricingProvider ~= nil
+        and RH_MoistureAdapter.hasExternalPricingProvider())
+    local isMoistOn = not (g_realisticHarvestManager and g_realisticHarvestManager.settings
+        and g_realisticHarvestManager.settings.enableMoisture == false)
+
+    if totalLiters > 0.5 then
+        local moist = (sumMoistLiters > 0.1) and (sumMoist / sumMoistLiters) or 0.0
+        return buildStorageQualityRecord(
+            ft, totalLiters, moist, sumImp / totalLiters, sumCrk / totalLiters,
+            mType, isTracked, hasExtMoist, isMoistOn
+        )
+    end
+    if fallbackBatch ~= nil then
+        local bmType = fallbackBatch.machineType or defaultMType
+        local bMoist = (bmType == "root") and 0.0 or (fallbackBatch.moisture or 0.0)
+        return buildStorageQualityRecord(
+            ft, 0.0, bMoist, fallbackBatch.impurity or 0.0, fallbackBatch.cracked or 0.0,
+            bmType, true, hasExtMoist, isMoistOn
+        )
+    end
+    return nil
+end
+
+---EN: Returns an array of quality records for all tracked/stored crops inside a Storage or Placeable.
+---UA: Повертає масив записів якості для всіх культур всередині Storage або Placeable-сховища.
+---@param storageOrPlaceable table|nil
+---@param farmId number|nil optional farm filter for perFarm multi-storage silos
+---@return table records
+function RH_Api.getStorageAllQualities(storageOrPlaceable, farmId)
+    local results = {}
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if storageOrPlaceable == nil or qm == nil or qm:getQualityMode() <= 1 then
+        return results
+    end
+    local storages = qm:collectTargetStorages(storageOrPlaceable, farmId)
+    local seenFt = {}
+    local ftList = {}
+    for _, st in ipairs(storages) do
+        local levels = (st.getFillLevels ~= nil and st:getFillLevels()) or st.fillLevels
+        if levels ~= nil then
+            for ftIdx, lvl in pairs(levels) do
+                if type(ftIdx) == "number" and ftIdx > 0 and (lvl or 0) > 0.5 and seenFt[ftIdx] == nil then
+                    if RH_GrainQualityManager.resolveQualityMachineType(ftIdx) ~= nil then
+                        seenFt[ftIdx] = true
+                        ftList[#ftList + 1] = ftIdx
+                    end
+                end
+            end
+        end
+        local sKey = qm:resolveStorageKey(st)
+        if sKey ~= nil then
+            local prefix = sKey .. "#"
+            local pLen = #prefix
+            for k, entry in pairs(qm.storageBatches) do
+                if string.sub(k, 1, pLen) == prefix and entry ~= nil then
+                    local ftIdx = entry.fillType
+                    if type(ftIdx) == "number" and ftIdx > 0 and seenFt[ftIdx] == nil then
+                        seenFt[ftIdx] = true
+                        ftList[#ftList + 1] = ftIdx
+                    end
+                end
+            end
+        end
+        if g_server == nil and qm.clientStorageBatchesByNetId ~= nil
+            and RH_VehicleUtil ~= nil and RH_VehicleUtil.getNetObjId ~= nil then
+            local netId = RH_VehicleUtil.getNetObjId(st)
+            if netId ~= nil and netId > 0 then
+                local nPrefix = tostring(netId) .. "#"
+                local nLen = #nPrefix
+                for k, entry in pairs(qm.clientStorageBatchesByNetId) do
+                    if string.sub(k, 1, nLen) == nPrefix and entry ~= nil then
+                        local ftIdx = entry.fillType
+                        if type(ftIdx) == "number" and ftIdx > 0 and seenFt[ftIdx] == nil then
+                            seenFt[ftIdx] = true
+                            ftList[#ftList + 1] = ftIdx
+                        end
+                    end
+                end
+            end
+        end
+    end
+    table.sort(ftList)
+    for _, ftIdx in ipairs(ftList) do
+        local rec = RH_Api.getStorageQuality(storageOrPlaceable, ftIdx, farmId)
+        if rec ~= nil then
+            results[#results + 1] = rec
+        end
+    end
+    return results
+end
+
+---EN: Server-only: updates moisture/impurity/cracked for a crop inside a Storage or Placeable and syncs in MP.
+---    Pass nil for any field you want to leave unchanged. Useful for grain dryers and cleaners.
+---UA: Тільки сервер: оновлює якість і вологість культури в сховищі та синхронізує в MP (сушарки, очисники).
+---@param storageOrPlaceable table
+---@param fillType number|string
+---@param values table { moisture = number|nil, impurity = number|nil, cracked = number|nil }
+---@param farmId number|nil optional farm filter for perFarm multi-storage silos
+---@return boolean updated
+function RH_Api.setStorageQuality(storageOrPlaceable, fillType, values, farmId)
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if qm == nil or qm.setStorageBatchValues == nil then
+        return false
+    end
+    return qm:setStorageBatchValues(storageOrPlaceable, fillType, values, farmId)
+end
+
+---EN: Server-only: moves liters of a crop between Storages/Placeables while preserving & blending quality/moisture.
+---UA: Тільки сервер: переміщує культуру між сховищами зі збереженням та зваженим змішуванням якості й вологості.
+---@param srcStorage table
+---@param dstStorage table
+---@param fillType number|string
+---@param liters number
+---@param farmId number|nil optional farm filter for perFarm multi-storage silos
+---@return number movedLiters
+function RH_Api.transferStorageQuality(srcStorage, dstStorage, fillType, liters, farmId)
+    local qm = g_realisticHarvestManager and g_realisticHarvestManager.grainQualityManager
+    if qm == nil or qm.transferBetweenStorages == nil then
+        return 0.0
+    end
+    return qm:transferBetweenStorages(srcStorage, dstStorage, fillType, liters, farmId)
 end
 
 -- ============================================================================

@@ -512,7 +512,7 @@ end
 function RH_Cutter:onDelete()
     resetCutterAnimOverrides(self)
     if RH_CutterReverseEffect ~= nil then
-        RH_CutterReverseEffect.restore(self, true)
+        RH_CutterReverseEffect.restore(self, false, true)
     end
     if self.spec_rh_Cutter ~= nil then
         self.spec_rh_Cutter._rhVisual = nil

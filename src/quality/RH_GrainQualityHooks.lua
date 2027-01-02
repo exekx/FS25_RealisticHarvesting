@@ -302,7 +302,7 @@ function RH_GrainQualityManager.installGlobalHooks()
                                 mgr.storageBatches[kOff] = nil
                                 local netIdOff = getNetObjId(self)
                                 if g_server ~= nil and RH_ContainerQualityEvent ~= nil and netIdOff ~= nil and netIdOff > 0 then
-                                    g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdOff, 0, fillType, -1.0, 0, 0, 1))
+                                    g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdOff, 0, fillType, -1.0, 0, 0, 1), false)
                                 end
                             end
                         end
@@ -327,6 +327,7 @@ function RH_GrainQualityManager.installGlobalHooks()
                             sKey, fillType, prevFill, delta,
                             top.moisture, top.impurity, top.cracked, top.contractRatio, top.machineType, self
                         )
+                        top.consumed = true
                     else
                         -- Refill/purchase without an active discharge uses clean Standard Class 2 baseline
                         mgr:blendIntoStorage(
@@ -362,7 +363,7 @@ function RH_GrainQualityManager.installGlobalHooks()
                             mgr.storageBatches[kRem] = nil
                             local netIdRem = getNetObjId(self)
                             if g_server ~= nil and RH_ContainerQualityEvent ~= nil and netIdRem ~= nil and netIdRem > 0 then
-                                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdRem, 0, fillType, -1.0, 0, 0, 1))
+                                g_server:broadcastEvent(RH_ContainerQualityEvent.new(netIdRem, 0, fillType, -1.0, 0, 0, 1), false)
                             end
                         end
                     end
